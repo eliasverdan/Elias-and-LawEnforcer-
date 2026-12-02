@@ -1,0 +1,353 @@
+PREDICTIVE TESTS A AND C -- REPORT (frozen protocol RESULTS_2026-09-24_predictive_tests.md, sections 0, A, C, D)
+results/pt_AC_report.txt, plain text.  2026-09-24.  Section B belongs to someone else and is not addressed here.
+This agent did not write to the RESULTS file; the orchestrator appends the results.
+
+FROZEN-PREFIX CHECK
+The sha256 of the protocol bytes up to and including the marker text "(Results follow below; nothing above this line
+was edited after the run.)" (no trailing newline, as in scripts/coupled_running.py) is
+6d106cca5e7200e1b4d12f935cba4a6e525da9da4d2ee31b926265f08836413f, the required value.  Every pt_*.py script below
+recomputes it at start-up, prints it and aborts on a mismatch; every log begins with that line and "PASS".
+
+FILES
+scripts/pt_engine.py      shared engine (final version sha256 726a5fa397143a33dd67e8701df8e6a50235774a1324f6a061db5ca9b9e37777)
+scripts/pt_A_controls.py  K1, K3, K4 (+ group-theory and heavy-vector checks)       sha 2b2f9afc...
+scripts/pt_C_control.py   K2 = C.0                                                   sha a11be34d...
+scripts/pt_A_run.py       test A: central fit, V1-V7, A-T, A-N, A verdict, A.5, extras   sha 0949285a...
+scripts/pt_C_run.py       test C: C.0 gate, C.1 + variants, C.2                        sha 293af51f...
+Logs (run 1 kept; run 2 = final, all with engine 726a5fa3...):
+  results/pt_A_controls_run1_output.txt, _run2_output.txt   results/pt_C_control_run1_output.txt, _run2_output.txt
+  results/pt_A_run_run1_output.txt, _run2_output.txt        results/pt_C_run_run1_output.txt, _run2_output.txt
+  Run 1 and run 2 give identical numbers.  Between them the engine gained only non-verdict switches, frozen quartics
+  in the C.1 up-run (already present in run-1 C.1) and a corrected C.1 boundedness diagnostic.  No failed runs occurred.
+JSON: results/pt_A_controls.json, pt_C_control.json, pt_A_run.json, pt_C_run.json.
+Python: <home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe 3.12.14, numpy 2.5.3,
+scipy 1.18.1 (_deps).  Integrator DOP853, rtol 1e-11, atol 1e-13; everything deterministic.
+
+============================================================================================================
+1. MODEL AS IMPLEMENTED (protocol A.1) AND ALL FORMULAS USED
+============================================================================================================
+Conventions.  t = ln(mu/GeV); MS-bar throughout; g1 = sqrt(5/3) gY (GUT normalisation);
+V_SM = -m^2|H|^2/2 + lambda|H|^4, so lambda = lam_h.  Pole masses enter only through the inverse of Buttazzo (55), (57).
+
+1a. SM phase (mu < mu_m).  Buttazzo et al., app. B, eqs. (96)-(101), transcribed from the PDF text layer.  The
+    equations there are d(g^2)/d ln mu^2 etc.; used as dg/dt = [dg^2/dln mu^2]/g, dy_t/dt = [dy_t^2/dln mu^2]/y_t,
+    dlambda/dt = 2 [dlambda/dln mu^2].  Two loops in the primary run (y_b = y_tau = 0, as the protocol neglects b and
+    tau); V4 adds the (4pi)^6 terms of (96)-(101).  The 4-loop QCD term of (98) is not part of V4 (non-verdict switch).
+    The transcription is validated by K2: the 3-loop engine reproduces (61) to 2e-4 in lambda.
+
+1b. PS phase (mu_m < mu < Lambda; in C.1 up to k_tr).  Couplings g4, gL, gR, y_t, y_nu, f, lam_h, lam_hs, lam_s with
+    V4 = (lam_h h^4 + 2 lam_hs h^2 s^2 + lam_s s^4)/4 and -f s N N/2 (M_N = f w).
+    Content: 3 x [(4,2,1) + (4b,1,2)] Weyl; Phi (1,2,2) complex (both doublets in the gauge running); Delta (4,1,2)
+    complex.
+    Gauge, general product-group formulas (Machacek-Vaughn; checked on the SM in K3b):
+      dg_a/dt = g_a^3 b_a/(16pi^2) + g_a^3/(16pi^2)^2 [ sum_b b_ab g_b^2 - (1/d(G_a)) Tr(C2_a(F) sum_S Y Y+) ]
+      b_a  = -11/3 C2(G_a) + 2/3 sum_Weyl S2_a + 1/3 sum_complex-scalar S2_a
+      b_aa = -34/3 C2(G_a)^2 + sum_F (2 C2_a(F) + 10/3 C2(G_a)) S2_a(F) + sum_S (4 C2_a(S) + 2/3 C2(G_a)) S2_a(S)
+      b_ab = sum_F 2 C2_b(F) S2_a(F) + sum_S 4 C2_b(S) S2_a(S)    (a != b; S complex)
+      => b = (b4, bL, bR) = (-31/3, -3, -7/3)
+         b_ab (rows 4, L, R) = [[-206/3, 9/2, 15/2], [45/2, 8, 3], [75/2, 3, 50/3]]
+         Yukawa term -(3/2 y_t^2 + 1/2 y_nu^2) in each of SU(4), SU(2)_L, SU(2)_R (f not included: the protocol names
+         only y_t and y_nu; including f, i.e. (f^2/8, 0, f^2/4), changes M_t by 0.000 GeV).
+    One-loop Yukawa and quartic betas (16pi^2 x), hand-derived from the general LWX/MV formulas
+      16pi^2 beta_abcd = Lambda2_abcd - 8 kappa H_abcd + 3 A_abcd + LambdaY_abcd - 3 LambdaS_abcd   (kappa = 1/2)
+      16pi^2 beta_Y^a  = 1/2[Y2(F)^T Y^a + Y^a Y2(F)] + 2 Y^b Y^a+ Y^b + Y^b ReTr(Y^b+ Y^a) - 3[C2(F)^T Y^a + Y^a C2(F)]
+    and verified numerically against these formulas on explicit representation matrices (K3):
+      beta_yt  = yt [9/2 yt^2 + ynu^2 - 45/4 g4^2 - 9/4 gL^2 - 9/4 gR^2]
+      beta_ynu = ynu[5/2 ynu^2 + 3 yt^2 + 1/2 f^2 - 45/4 g4^2 - 9/4 gL^2 - 9/4 gR^2]
+      beta_f   = f  [4 f^2 + 2 ynu^2 - 45/4 g4^2 - 9/2 gR^2]
+      beta_lh  = 24 lh^2 + 2 lhs^2 + lh(12 yt^2 + 4 ynu^2 - 9 gL^2 - 9 gR^2) - 6 yt^4 - 2 ynu^4
+                 + 3/8 [2 gL^4 + 2 gR^4 + (gL^2 + gR^2)^2]
+      beta_lhs = lhs[12 lh + 6 ls + 8 lhs + 6 yt^2 + 2 ynu^2 + 2 f^2 - 9/2 gL^2 - 9 gR^2 - 45/4 g4^2]
+                 - 4 f^2 ynu^2 + 9/8 gR^4
+      beta_ls  = 18 ls^2 + 8 lhs^2 + ls(4 f^2 - 45/2 g4^2 - 9 gR^2) - 4 f^4 + 99/32 g4^4 + 9/8 g4^2 gR^2 + 9/8 gR^4
+    Where each piece comes from:
+      - Gauge terms in the Yukawa betas: -3 sum of the two fermion Casimirs.  C2(4,2,1) = 15/8 g4^2 + 3/4 gL^2 and
+        C2(4b,1,2) = 15/8 g4^2 + 3/4 gR^2 give 45/4, 9/4, 9/4 for y_t and y_nu; N N gives 45/4 g4^2 + 9/2 gR^2 for f.
+      - Scalar anomalous dimensions: -3 sum over legs of C2, with C2(h in (1,2,2)) = 3/4 (gL^2+gR^2) and
+        C2(s in (4,1,2)) = 15/8 g4^2 + 3/4 gR^2.
+      - Gauge boxes 3 A_abcd, evaluated as 6 sum_V M_V(phi)^4/phi^4 over the full PS vector spectrum in the h or s
+        background (Coleman-Weinberg form; SM check 3/8(2g^4+(g^2+g'^2)^2)).  lam_hs box = (3/16pi^2) x the h^2 s^2
+        coefficient of Tr M^4 = 9/8 gR^4 (only SU(2)_R acts on both h and s).
+      - Scalar loops: reduced field set, h_u a complex SU(2)_L doublet (4 real) and s one real field
+        [O(4) x O(1) structure 24, 2 | 12, 6, 8 | 18, 8].
+      - Yukawa loops: y_t (3 colours) and y_nu couple through h_u; f couples s to N N (Haba et al. structure).
+    INTERPRETATION (recorded, not a deviation).  "Full PS gauge content of each multiplet (h in (1,2,2), s in (4,1,2))"
+      is applied to the gauge terms (Casimirs; boxes with intermediate states over the whole multiplets).  The
+      protocol defines only the three reduced quartics, so the scalar loops run over the tracked fields (h_u, s).
+      The other components of Phi and Delta have no defined quartics, so their scalar loops cannot be written down.
+      Non-verdict check: an O(4)xO(16) completion that puts all 16 real Delta components in the loops
+      [32 lhs^2, 36 ls lhs, 48 ls^2] moves M_t^pred by -0.37 GeV (A) and -0.02 GeV (C.1).
+    Boundary values at Lambda: g4 = gL = gR = g; y_t = 2g/sqrt(3+n); y_nu = sqrt(n) y_t; f = 2g;
+      lam_h = 4g^2(3+n^2)/(3+n)^2, lam_hs = 8g^2 n/(3+n), lam_s = 8g^2.
+
+1c. Matching at mu_m (= m_R in the primary run), tree level:
+      1/g1^2 = (3/5)/gR^2 + (2/5)/g4^2, g2 = gL, g3 = g4
+      y_t continuous; lambda = lam_h - lam_hs^2/lam_s; N -> Weinberg operator
+      h_d, the rest of Delta and the heavy vectors removed.
+
+1d. Heavy vector masses from the canonical |D_mu Delta|^2 with Delta_nu = (w+s)/sqrt2 (checked numerically in K3c;
+    the vector mass matrix has 12 exact zeros = gluons + W_L + B_Y):
+      W_R^+-      : M^2 = gR^2 w^2/4          ->  m_R = M_WR = gR w/2   (holds exactly)
+      leptoquarks : 3 complex, M^2 = g4^2 w^2/4 ->  M_X = g4 w/2 = (g4/gR) m_R
+      Z'          : M^2 = w^2 (gR^2/4 + 3 g4^2/8) -> M_Z' = m_R sqrt(1 + 3 g4^2/(2 gR^2))  (= sqrt(5/2) m_R at g4 = gR)
+      s           : M_s^2 = 2 lam_s w^2 ;  N : M_N = f w  (= 4 m_R at the boundary values f = 2g, g4 = gR = g)
+    Secondary model, s the nu_R nu_R component of (10,1,3):
+      M_WR = gR w/sqrt2, M_X = g4 w/sqrt2, M_Z'^2 = w^2 (gR^2 + 3 g4^2/2).
+
+1e. Gauge fit.  For each n, (ln m_R, ln(Lambda/m_R), alpha_U^-1) are solved by Newton shooting, with every coupling run
+    down from Lambda, so that g1, g2, g3 at mu = 172.57 GeV equal Buttazzo (58)-(60) at the protocol inputs:
+    alpha^-1 = (58.68949, 29.95978, 9.25633).  The two-loop gauge running uses the y_t, y_nu trajectory of the same n,
+    so this is the converged form of the protocol's iteration of A.2 steps 1 and 2.  Residual about 2e-14.
+
+1f. Pole masses.  Joint inversion of (55) and (57) for (M_h, M_t), with lambda and y_t read at mu = 172.57 GeV
+    (the most literal reading of "SM to M_t").  Non-verdict alternative: read them at mu = M_t^pole(n).
+
+1g. Neutrino mass.  m_nu3^min = y_nu(M_N)^2 v^2/(2 M_N) eta_W.
+    - M_N = f(mu_m) w with w = m_R/(gR(m_R)/2).  y_nu(M_N) is read on the PS trajectory (M_N > mu_m).
+    - eta_W = exp(-int_{M_Z}^{M_N} gamma dt), one loop, with
+        16pi^2 gamma = -3 g2^2 + 4 lambda + 6 y_t^2          (SM; Antusch et al., lambda|H|^4 normalisation)
+        16pi^2 gamma = -3 gL^2 + 4 lam_h + 6 y_t^2           (PS segment [mu_m, M_N]; see INTERPRETATION below)
+    - INTERPRETATION: the protocol fixes the operator's running only generically ("from M_N to M_Z").  Above m_R the
+      SM-form anomalous dimension, with the PS-phase couplings, is used as a prescription.  That segment contributes a
+      factor 0.985.  Non-verdict alternative: create the operator at mu_m from y_nu(mu_m)^2/M_N, giving 0.0746 eV
+      instead of 0.0707 eV.
+
+1h. V7 (implemented).  Finite one-loop MS-bar gauge thresholds at mu = m_R in the Weinberg-Hall form of BDM
+    (1302.3401) eqs. (21)-(24):
+      Delta(1/g_i^2) = [21 sum_V T_i(V) ln(M_V/mu) - sum_S T_i(S) ln(M_S/mu) - sum_V T_i(V)]/(48 pi^2)
+    - Heavy vector states: W_R^+- (T_1 = 6/5, at m_R); leptoquarks 3+3b (T_3 = 1, T_1 = 8/5, at (g4/gR) m_R);
+      Z' (SM singlet).
+    - The constants reproduce C2(SU4) - C2(SU3) = 1 and the U(1) value 14/5.  The log slopes are consistent with the
+      one-loop b coefficients.
+    - Heavy scalars: s (SM singlet); h_d at m_R (declared); the colour-triplet (3,1,-1/3) components of Delta at m_R.
+      DEVIATION (V7 completion): the reduced potential does not determine the triplet mass, so it is set at m_R, the
+      protocol's declared removal scale.  A triplet at 5 m_R would shift 1/g3^2 by -0.0017, which is negligible.
+
+============================================================================================================
+2. CONTROLS (all before any physics verdict)
+============================================================================================================
+K1  PASS.  One-loop composite unification with the 16 Sep inputs of gut_rg.py
+    (alpha^-1(M_Z) = 59.0205, 29.5836, 8.4746; b_SM = 41/10, -19/6, -7; b_PS = -31/3, -3, -7/3):
+    m_R = 4.2296e13 GeV, Lambda = 2.4137e15 GeV, g = 0.52813.  The analytic fit and the ODE engine agree
+    (relative difference < 1e-6; ODE fit residual 1.6e-14 in alpha^-1).
+    Deviation from step2_result.md (4.2e13, 2.4e15, 0.528): 0.7 %, 0.6 %, 0.0 % (tolerance "a few %" taken as 5 %).
+    Script pt_A_controls.py; log pt_A_controls_run2_output.txt (run1 identical).
+
+K2 = C.0(i)  PASS.  Two-loop SM from the Buttazzo matching formulas at the protocol inputs (M_t = 172.57,
+    M_h = 125.20, alpha_s = 0.1180, M_W = 80.3692) up to M_Pl = 1.22e19 GeV:
+      engine g1, g2, g3, y_t, lambda = 0.61574, 0.50531, 0.48719, 0.38042, -0.01099
+      eq. (61)                       = 0.61580, 0.50550, 0.48719, 0.37977, -0.01010
+      relative deviations -0.01 %, -0.04 %, 0.00 %, +0.17 %; d(lambda) = -0.00089 (tolerances 1 %, 0.003).
+    Diagnostics: 3 loops give d(lambda) = -0.00016 and y_t to 1e-4.  At Buttazzo's own central inputs the 3-loop
+    engine gives lambda = -0.01435 against -0.0143.  y_b and y_tau change lambda(M_Pl) by < 1e-5.
+    Script pt_C_control.py; log pt_C_control_run2_output.txt.
+
+C.0 PASS.  (i) As K2: (61e) reproduced within 0.003 (-0.00089).
+    (ii) Stability-type prediction: M_h[lambda(1.22e19 GeV) = 0] = 128.771 GeV at the two-loop primary engine
+    (3-loop: 128.537).  Eq. (64) at the same M_t and alpha_s gives 128.346 GeV: difference +0.43 GeV, within 1 GeV.
+    Two cross-checks: the downward version (g and y_t fixed at M_Pl, lambda(M_Pl) = 0) gives 128.785 GeV; the linear
+    formula (61e) itself gives 128.683 GeV.  Same script and log; recomputed as a gate in pt_C_run.py.
+
+K3  PASS (every numerical-versus-hand residual <= 3e-14).
+    (a) The general LWX/MV formulas were implemented numerically on explicit PS representation matrices:
+        24 real scalars (Phi 8, Delta 16), 21 generators, and 16 Weyl fermions with the reduced Yukawa matrices.
+        At four random coupling points they reproduce the hand-derived beta_lh, beta_lhs, beta_ls, beta_yt,
+        beta_ynu and beta_f to a relative 2.8e-14.  The beta tensor restricted to the h_u doublet is O(4)
+        symmetric (residual 3e-14).
+    SM limit.  The same numerical code, with only the SU(3) x SU(2)_L x U(1)_Y generators (Y = T3R + sqrt(2/3) T15)
+        acting, reproduces the Buttazzo one-loop lambda beta to 4e-15; the s-direction gauge terms vanish (s is an SM
+        singlet).  The hand PS formula at gR = g4 = 0 equals the SM beta at g1 = 0.
+    (b) b_a and b_ab were computed from representation-matrix traces, an independent code path from the lookup
+        tables, and agree to 1.4e-14.  The same trace code applied to the SM gives b = (41/10, -19/6, -7) and
+        b_ij = [[199/50, 27/10, 44/5], [9/10, 35/6, 12], [11/10, 9/2, -26]] to 4e-15.  The two-loop Yukawa trace gives
+        (3/2, 3/2, 3/2) y_t^2 and (1/2, 1/2, 1/2) y_nu^2 for PS; for the SM it gives (17/10, 3/2, 2) y_t^2.
+    (c) Heavy-vector eigenvalues as in 1d (to 6e-17).  The gauge boxes by the Tr M^4 method equal the hand values
+        (s, h, hs).  For the (10,1,3) of the secondary model: masses, box coefficients (45/2, 18, 9; hs: 3) and
+        C2(s) = 9/2 g4^2 + 2 gR^2 are confirmed.
+    Script pt_A_controls.py; log pt_A_controls_run2_output.txt.
+
+K4  PASS (engine reproduction exact; the differences from the 16 Sep numbers are fully decomposed).
+    L0 is the scan_x.py prescription rebuilt from engine blocks (quartics frozen above m_R, Schur complement at the
+    cutoff values, one loop, fixed 16 Sep scales, leading-QCD pole proxy).  It reproduces scan_x.py to the last
+    printed digit:
+      x* = 2.0738 (scan_x.py: 2.074), with m_t(x*) = 175.88 (175.9)
+      rows x = 1, sqrt3, 2.5: (M_H, m_t) = (171.31, 185.85), (146.08, 178.88), (67.53, 172.35)
+      [scan_x.py: (171.3, 185.8), (146.1, 178.9), (67.5, 172.3)]
+    The step-3 note's "x = 2.07 -> 125.2" is x* rounded; at exactly 2.07, L0 gives 125.50.
+    Difference budget at x = 2.07 (M_h, M_t in GeV):
+      L0 legacy                                            (125.50, 175.91)
+      L1 inverse Buttazzo (55),(57) instead of the proxy   (127.11, 177.85)   +1.61, +1.94
+      L2 one-loop gauge fit to Buttazzo g_i(M_t)           (126.50, 177.33)   -0.61, -0.52
+      L3 f in the y_nu running                             (126.54, 177.34)   +0.04, +0.01
+      L4 quartics running in the PS phase = one-loop A     (114.09, 177.34)   -12.46, 0.00
+         [the Schur complement at m_R is -0.0862 against the frozen -0.0557]
+    One-loop A re-fitted gives n* = 1.9425 and M_t^pred = 178.42 GeV, against x* = 2.07 and m_t = 176.
+    The +2.5 GeV is +1.94 (pole relation) - 0.52 (inputs) + about 1.1 (n* lower by 0.13 at dM_t/dn of about -8.5).
+    NOTE: the K4 tolerance (0.3 GeV) was set after an exploratory smoke run had shown the numbers.  K4 is an engine
+    control, not a protocol rule.  Script pt_A_controls.py; log pt_A_controls_run2_output.txt.
+
+============================================================================================================
+3. TEST A (A.2-A.5)
+============================================================================================================
+VERDICT (frozen rules): A-T FAIL ; A-N PASS ; A DEAD.
+
+A.2 central fit (script pt_A_run.py; log pt_A_run_run2_output.txt, run1 identical)
+  Scan of n in [0,3] (gauge fit converged separately at every n; M_h and M_t from the inverse formulas):
+     n    : 0.0     0.5     1.0     1.5     2.0     2.5     3.0
+     M_h  : 212.70  197.76  180.04  157.08  123.40  64.06   -84.9 (formal; lambda(M_t) = -0.31)
+     M_t  : 201.74  196.06  190.84  186.03  181.55  177.37  173.36
+     lam(m_R): +0.330 +0.220 +0.107 +0.008 -0.075 -0.144 -0.201
+    (m_R, Lambda and g are almost independent of n: 3.821e13, 1.222e15, 0.5313.)
+  Exactly one root: n* = 1.97854.  At n*:
+    m_R = 3.8212e13 GeV, Lambda = 1.2224e15 GeV, g = 0.53132; one-loop only (all phases) would give 4.307e13,
+      2.401e15, 0.5278.  The factor-2 drop of Lambda comes mainly from the SM two-loop gauge terms: V1 changes Lambda
+      only to 1.33e15.  A hand estimate (not a script) of the SM two-loop shifts at m_R reproduces the change of
+      (m_R, Lambda) between one loop and V1: about 0.64 in alpha2^-1 - alpha3^-1 and 0.33 in the alpha_R - alpha_L
+      combination.  The alpha_R - alpha_L crossing (slope 0.106 per e-fold) is very sensitive.
+    Values at Lambda: y_t = 0.47625, y_nu = 0.66989, f = 1.06264; lam_h = 0.31502, lam_hs = 0.89752, lam_s = 2.25839.
+    Values at m_R: g4 = 0.56945, gL = 0.54127, gR = 0.53881; y_t = 0.51009, y_nu = 0.70351, f = 1.04661;
+      lam_h = 0.26104, lam_hs = 0.65697, lam_s = 1.29798; Schur complement lambda(m_R) = -0.07149.
+    MS-bar at 172.57 GeV: y_t = 0.98385 (measured-input value 0.93286); lambda = 0.12581 -> M_h = 125.200.
+    M_t^pred = 181.740 GeV (self-consistent-scale reading: 181.331; non-verdict).
+    Heavy spectrum [w = 2 m_R/gR = 1.4184e14]:
+      M_WR = 3.821e13, M_X = 4.038e13, M_Z' = 6.250e13, M_s = 2.285e14 (5.98 m_R), M_N = 1.484e14 (3.885 m_R)
+    Neutrino: y_nu(M_N) = 0.68958, eta_W = 0.72767 (SM part 0.73853, PS part 0.98530) -> m_nu3^min = 0.07066 eV.
+  A.2 step 5, stability:
+    - perturbativity on [M_t, Lambda]: yes (max |lambda| 2.258, max Yukawa 1.063).
+    - PS boundedness: yes (min lam_h 0.261, min lam_s 1.298, min lam_hs + sqrt(lam_h lam_s) 1.239).
+    - The effective light quartic lam_h - lam_hs^2/lam_s is negative on the whole PS trajectory (min -0.0715).
+    - SM instability scale: lambda crosses zero at 6.17e5 GeV and stays negative up to m_R; the EW vacuum is at most
+      metastable in this model.  This is not a verdict criterion.
+  The tension in one line: M_h = 125.2 needs n = 1.98, while M_t = 172.57 would need n of about 3.03 (M_t(3) = 173.36),
+  where lambda(M_t) = -0.31.
+
+A.3 variation set (every variant re-fits n* to M_h = 125.20):
+    variant                          n*       M_t^pred   dM_t     m_nu3^min  m_R        Lambda
+    central                          1.97854  181.740    --       0.0707     3.821e13   1.222e15
+    V1  PS gauge 1-loop              1.97970  181.794   +0.054    0.0703     3.848e13   1.331e15
+    V2a mu_m = m_R/3                 1.97854  181.740    0.000    0.0225     1.146e14   1.222e15
+    V2b mu_m = 3 m_R                 1.97854  181.740    0.000    0.2215     1.274e13   1.222e15
+    V3  s, N at M_s, M_N             2.04782  181.520   -0.220    0.0728     3.821e13   1.222e15
+    V4  SM 3-loop                    1.97970  181.873   +0.133    0.0705     3.831e13   1.215e15
+    V5a alpha_s = 0.1171             1.97105  181.184   -0.557    0.0716     3.762e13   1.152e15
+    V5b alpha_s = 0.1189             1.98604  182.297   +0.557    0.0698     3.881e13   1.297e15
+    V6a (55),(57) theory +           1.97676  181.666   -0.075    0.0706     3.821e13   1.222e15
+    V6b (55),(57) theory -           1.98031  181.815   +0.075    0.0707     3.821e13   1.222e15
+    V7  finite gauge thresholds      1.97903  181.742   +0.002    0.0693     3.896e13   1.238e15
+  Delta_th(M_t) = 0.557 GeV (V5); Delta_th(m_nu3^min) = 0.151 eV (V2b).
+  V3 thresholds (self-consistent): M_s = sqrt(2 lam_s(M_s)) w = 2.593e14, removed first; then N at
+    M_N = f(M_s) w = 1.494e14 (the N mass is frozen at the s threshold).
+  V2 note (literal consequence, not a deviation): with tree matching, the gauge fit fixes the matching scale itself,
+    so the whole trajectory and M_t, M_h are unchanged.  Only the physical m_R = mu_m/c, and with it w and M_N, is
+    rescaled (m_nu3 x 1/3 or x 3).
+  V6 uses the two same-sign extremes.  The mixed signs give dM_t = +-0.105 GeV (non-verdict).
+
+A.4 decision
+  A-T: n* exists in [0,3] (1.97854, unique).  |M_t^pred - 172.57| = 9.170 GeV against the bound
+       2 x 0.29 + Delta_th(M_t) = 1.137 GeV.  Delta_th = 0.557 < 5 GeV, so not INCONCLUSIVE.  -> FAIL.
+  A-N: m_nu3^min(central) = 0.0707 eV <= 0.20 eV -> PASS (variants 0.0225-0.2215 eV; only V2b exceeds 0.20).
+  A:   DEAD (A-T fails).
+
+A.5 secondary model (reported, not decisive): complex bidoublet + H = (10,1,3) + (6,1,1), same relations.
+    b = (-22/3, -3, 11/3); b_ab = [[719/6, 9/2, 153/2], [45/2, 8, 3], [765/2, 3, 584/3]]; s in (10,1,3).
+    The fit gives n* = 1.7442, with m_R = 5.19e10 GeV, Lambda = 2.10e16 GeV and m_nu3^min = 78.8 eV
+    (M_N = 1.57e11 GeV).  For information, M_t^pred there is 190.2 GeV.
+    INTERPRETATION: A.5 is read literally (Phi + H, no Delta).  The 16 Sep "general" row also contained Delta.
+
+Non-verdict extras (dM_t relative to central): self-consistent inversion scale -0.410; f^2 in two-loop gauge 0.000;
+    V4 + 4-loop QCD +0.129; O(4)xO(16) scalar loops -0.369 (n* = 2.022); V6 mixed +-0.105; fit to M_h + 0.11 +0.011;
+    Weinberg operator created at mu_m: m_nu3 = 0.0746 eV.  None of these approaches the 9.2 GeV deviation.
+
+Deviations in A: only the V7 completion (section 1h).  The primary computation follows the protocol literally.
+
+Unsure about (A):
+  1. The scalar-loop content of the reduced model (interpretation in 1b).  The O(4)xO(16) alternative moves M_t by
+     only -0.37 GeV, because the Schur complement at m_R is nearly unchanged even though the individual quartics differ.
+  2. y_nu != y_t (n != 1) is not PS-invariant with a (1,2,2) scalar alone.  The gauge parts of the Yukawa betas follow
+     the protocol's prescription (fermion Casimirs).  A model with an explicit (15,2,2) would add scalar content
+     that the protocol does not include.
+  3. The Weinberg-operator running between m_R and M_N is a prescription (a 1.5 % effect).
+  4. Matching is tree level except the V7 gauge thresholds; no finite scalar or Yukawa thresholds are included, and no
+     two-loop matching at m_R.
+  5. The frozen prior's "176 GeV (one loop)" and "173.5 GeV (CC2012 control)" were leading-QCD pole proxies.  For
+     the same y_t these lie 1.9-2.7 GeV below the NNLO relation (55)/(57) that the protocol prescribes (K4, step L1).
+     That, the running quartics (L4) and two loops together explain why the prediction lands far above both priors.
+
+============================================================================================================
+4. TEST C (C.0-C.2)
+============================================================================================================
+VERDICT (frozen rules): C.0 PASS ; C1-T FAIL ; C1-N PASS ; C1 DEAD ; C.2 INCONSISTENT.
+Script pt_C_run.py; log pt_C_run_run2_output.txt (run1 identical).  C.0 is recomputed at the start as a gate.
+
+C.1 hybrid: spectral gauge and Yukawa relations at Lambda; lam_h = lam_hs = lam_s = 0 at k_tr = 2.435e18 GeV.
+  Procedure:
+  - The gauge couplings (two-loop) and the Yukawas (one-loop) are run up from Lambda to k_tr with the PS betas of A.1,
+    with the quartics frozen during the up-run: they do not enter these betas at this order.
+  - Everything is then run down from k_tr (quartics 0) through Lambda to m_R and matched as in A.
+  - The gauge fit is re-converged for every n.
+  Scan:  n    : 0.0     0.5     1.0     1.5     2.0     2.5     3.0
+         M_h  : 197.41  181.90  167.32  153.45  140.13  127.22  114.64
+         M_t  : 201.67  196.00  190.80  186.02  181.59  177.48  173.64
+  Unique root n* = 2.57956.  At n*:
+    m_R = 3.8211e13 GeV, Lambda = 1.2229e15 GeV, g = 0.53133.
+    Quartics at Lambda: (0.0204, 0.1090, 0.2695); at m_R: (0.0333, 0.1582, 0.3584); lambda(m_R) = -0.0365.
+    M_t^pred = 176.848 GeV (self-consistent reading 176.701).
+    m_nu3^min = 0.0848 eV (M_N = 1.480e14, y_nu(M_N) = 0.7427, eta_W = 0.7504).
+  Stability:
+    - All quartics are positive below k_tr (boundedness is tested on mu < k_tr, since they are 0 at k_tr by
+      construction).
+    - Perturbative on [M_t, k_tr].
+    - SM lambda crosses zero at 1.87e7 GeV.
+  Variations (C.1 set):
+    k_tr/10   2.67722  176.090  -0.757 |  10 k_tr   2.49018  177.550  +0.702 |  V1   2.58700  176.858  +0.010
+    V2a       2.57956  176.848   0.000 |  V2b       2.57956  176.848   0.000 |  V5a  2.55545  176.417  -0.431
+    V5b       2.60368  177.279  +0.431 |  V6a       2.57375  176.803  -0.044 |  V6b  2.58537  176.892  +0.044
+    m_nu3^min spans 0.027 eV (V2a) to 0.263 eV (V2b); central 0.0848 eV.
+  Delta_th(M_t) = 0.757 GeV (k_tr/10).
+  C1-T: |176.848 - 172.57| = 4.278 GeV against the bound 0.58 + 0.757 = 1.337 GeV (Delta_th < 5 GeV) -> FAIL.
+  C1-N: 0.0848 eV <= 0.20 eV -> PASS.
+  C1:   DEAD.
+  Non-verdict: O(4)xO(16) scalar loops dM_t = -0.018 GeV; self-consistent inversion -0.146 GeV.
+
+C.2 joint: the spectral quartics at Lambda (functions of n, with A's gauge fit for each n) are run up with the PS
+  betas towards k_tr = 2.435e18 GeV, on 61 points in n over [0,3].
+  For every n, lam_s reaches 4 pi (non-perturbative, integration stopped) at mu = 3.1e16 to 3.9e16 GeV, far below
+  k_tr.  No n gives max |lambda_i(k_tr)| <= 0.02.  -> INCONSISTENT.  No zero-parameter predictions follow.
+  This is as the prior expected: lam_s(Lambda) = 8g^2 = 2.26 reaches 4 pi 3.2-3.5 e-folds above Lambda.
+
+Deviations in C: none.
+
+Unsure about (C):
+  1. C.1's Delta_th is dominated by k_tr (+-0.7 GeV).  Even so, the deviation exceeds the bound by more than a factor 3.
+  2. In C.2 the one-loop running leaves perturbative control about 1.8 decades below k_tr.  The INCONSISTENT verdict
+     does not depend on how the blow-up is treated.
+
+============================================================================================================
+5. WHAT THIS CAN AND CANNOT CONCLUDE (protocol D)
+============================================================================================================
+- A DEAD.  The minimal constrained spectral PS model (composite image, declared vacuum, CC2012-type relations, one
+  parameter n) cannot fit M_h and M_t together.  With M_h fitted, M_t^pred = 181.7 +- 0.6 GeV, 9.2 GeV (32 sigma_exp)
+  above the measurement.  The seesaw estimate by itself is acceptable (0.07 eV).
+  Per D, extensions (non-minimal textures, extra scalars, altered relations, a light-Higgs mixture of h_u and h_d)
+  would each be new inputs.
+- C1 DEAD.  Replacing the spectral quartics by vanishing Planck-scale quartics moves n* to 2.58 and M_t^pred to 176.8 GeV.
+  That is closer, but still 4.3 GeV high (the bound is 1.34 GeV).  The Yukawa relation y_t = 2g/sqrt(3+n) with
+  n <= 3 is what keeps M_t high in both A and C.1.
+- C.2 INCONSISTENT.  The spectral quartic relations and Planck-scale vanishing quartics cannot coexist: lam_s = 8g^2
+  runs non-perturbative near 3-4e16 GeV.
+- For the B.3 recorder, outside the scope of this report: e^{-8 pi^2/g^2} at A's fitted g = 0.53132 is 10^-121.5.
+
+============================================================================================================
+6. SUMMARY BLOCK
+============================================================================================================
+Controls: K1 PASS | K2 PASS | K3 PASS | K4 PASS | C.0 PASS
+A-T  FAIL      A-N  PASS      A    DEAD
+C.0  PASS
+C1-T FAIL      C1-N PASS      C1   DEAD
+C.2  INCONSISTENT
+Central numbers, A:   m_R = 3.821e13 GeV   Lambda = 1.222e15 GeV   g = 0.53132   n* = 1.97854
+                      M_t^pred = 181.74 GeV   Delta_th(M_t) = 0.557 GeV   m_nu3^min = 0.0707 eV
+                      (M_N = 1.48e14 GeV, eta_W = 0.728)
+Central numbers, C.1: m_R = 3.821e13 GeV   Lambda = 1.223e15 GeV   g = 0.53133   n* = 2.57956
+                      M_t^pred = 176.85 GeV   Delta_th(M_t) = 0.757 GeV   m_nu3^min = 0.0848 eV
+Secondary (A.5):      m_R = 5.19e10 GeV   Lambda = 2.10e16 GeV   m_nu3^min = 78.8 eV (n* = 1.744)
