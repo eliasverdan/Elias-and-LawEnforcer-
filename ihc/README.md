@@ -2,7 +2,7 @@
 
 Owner: Elias. Papers by Samuel Peacock and Lauren Hall.
 
-**[🔭 Launch the IHC Observatory](https://eliasverdan.github.io/Elias-and-LawEnforcer-/)**: interactive companion to the IHC papers.
+**[Launch the IHC Observatory](https://eliasverdan.github.io/Elias-and-LawEnforcer-/)**: interactive companion to the IHC papers.
 
 This section holds the **published** IHC material: the five papers as they appear on Zenodo, and the scripts that check their results. Working notes, the audit, journal-submission versions and results found after publication stay in the private working repository and are not copied here.
 
