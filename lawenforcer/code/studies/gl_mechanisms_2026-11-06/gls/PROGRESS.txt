@@ -1,0 +1,92 @@
+TEST GL-S PROGRESS (does the (15,2,2) with its fermion-mass Yukawas flip W1's signs (ii) and (iv)?)
+
+Started 6 Nov 2026, ~13:45 UTC. Agent: GL-S (one of three parallel GL follow-ups).
+Brief: ../working/BRIEF_COMMON.txt, ../working/BRIEF_GLS.txt. Motivation: ../NOTE.md s.2.3(b).
+
+Status (14:25 UTC): machinery built and controlled; protocol being written (not yet frozen). No decisive quantity
+computed.
+
+Done (pre-freeze, machinery and controls only)
+- gls_count.py (run1): exact Racah-Speiser counts. (R,L,P): 37 X-neutral, 21 X- and PQ-neutral. With Sigma (15,2,2):
+  191 X-neutral, 83 X- and PQ-neutral.
+- gls_basis.py (run1): PQ-neutral bases by W1's contraction code: basis_rlp_pq.pkl (21; sha256 4d296c52...6028),
+  basis_sigma_pq.pkl (83; sha256 3c16b148...438e). Counts match; gauge invariance 1e-15; Sigma Yukawa
+  (-s psi_L^T conj(Sigma) psi^c) gauge invariant to 2e-16.
+- gls_fit.py rlp / sigma (run1): structure constants (W1's betacore.Model.fit) -> gls_fit_rlp.npz, gls_fit_sigma.npz
+  (+ _meta.json). Residuals <= 8e-14; direct beta-functional check at random points 1e-15; parity matrix exact.
+  Fit time 150 s (sigma).
+- gls_controls.py (run1, gls_controls_run1_output.txt, gls_controls_output.json):
+  K0 W1 reproduced with this code on the 21-basis: M_WR (0.5681 S/D, lambda_N 1, 1e16) 7.520697e13 / 6.621148e13
+     (W1: same to 2.5e-9), mu*, B, V(D5, m_R), Phi up/down blocks identical.
+  K1 FastVS (dense per-type evaluator with Sigma) exact to 5e-16; build 6 s.
+  K2 parity preserved by the Sigma-model beta function with the Sigma Yukawa (1.3e-13).
+  K3 Yukawa projection residual 7e-16. K4 timings: up-run 3 s, down-run 0.2 s, flat-first multistart 16 s.
+  Symmetry of the D5 block: holomorphic part 0, off-sector 7e-19, Phi/Sigma-Delta 0.
+
+Library: gls_model.py (model, basis builder), gls_rg.py (running, GW, sector analysis, FastVS, multistart).
+
+14:26 UTC: protocol ../working/GLS_PROTOCOL.txt FROZEN, sha256 0ae8e0c8f0176f2e9e22ad7e67ade6c6d54ea494deb883e41def9aa843d82684
+  (witness ../working/GLS_FREEZE_WITNESS.txt). D0 (clerical) and D1 (implementation) recorded below its marker.
+14:40 UTC: decisive runs launched in the background (one python process each):
+  gls_run.py E1 -> gls_run_E1.jsonl (+ gls_run_E1_run1_output.txt)    [10 E1 points x 10 fits]
+  gls_flat.py k 3 (k = 0,1,2) -> gls_flat_E1_k.jsonl (+ gls_flat_run1_partk_output.txt)   [global checks]
+Then: gls_run.py E2, E3, VOUT, VNOY, VLL; gls_analyze.py (applies the frozen rules) -> gls_analysis.json;
+report gls/GLS_REPORT.txt; results R1.. below the protocol's marker.
+15:12 UTC: D2 - the first launch oversubscribed the cores (8 processes x all BLAS threads); all stopped (tasklist
+  clean), partial files kept as *_stopped_oversubscription.*, nothing read but counts. VLL (variant) had completed:
+  gls_run_VLL.jsonl / gls_run_VLL_run1_output.txt.
+15:15 UTC: relaunched with OMP/OPENBLAS/MKL_NUM_THREADS = 2: E1 (gls_run_E1_run2_output.txt), flat parts 0-2
+  (gls_flat_run2_partk_output.txt), then VNOY and VOUT (run2). E2 and E3 after E1.
+  VLL first look (variant, first-order LL, not decisive): full LL gives Delta_ii > 0 (up heavier) and Delta_iv
+  ~ +0.23 to +0.92 (coloured Sigma above); W1-style LL (gauge box only) reproduces the referee's ref_iv numbers
+  (coloured min -0.0709, singlet -0.0515 relative to lambda_N) -> Delta_iv = -0.0194.
+  gls_analyze.py: flat glob fixed to exclude the stopped files.
+15:47 UTC: E1 complete (gls_run_E1.jsonl, 100 records; run2 output). D3: flat-first re-partitioned into 5 resumable
+  parts (gls_flat_E1_b0..b4.jsonl + the 27 records of gls_flat_E1_0..2.jsonl). VNOY, VOUT complete (run2).
+  PROVISIONAL E1 READING (gls_analyze.py; frozen rules; flat checks still running but cannot change these):
+  - 90 of 100 (point, fit) pairs admissible (F(0.9), y = 1.65, has a Landau pole below 1e16 GeV at every point).
+  - GW vacuum at 90/90; M_WR = 3.86-4.34e14 GeV at W1's points with Sigma: NOT in band (0/90).
+  - (ii): Delta_ii(mu*) in [+1.1e-5, +1.1e-2] > 0 at all 90 -> UNCHANGED (up-type heavier, as W1 R9).
+  - (iv): Delta_iv(mu*) in [-1.70e-2, -2.8e-3] < 0 at all 90 -> UNCHANGED; lightest coloured = LQ2_a1 (Sigma[3,i],
+    a = 1: couples L_L to d^c) everywhere; no tachyon outside the doublets (sph_nd min ~ +0.056).
+  - R5: NO-CHANGE.
+  - Scale reading: Delta_iv rises with mu (m_R -0.031, mu* -0.013, v -0.002 for F(0.5)); for F(0.7) it is positive at
+    2mu* and v (+0.003, +0.006): (iv) not ROBUST there. At m_R two F(0.7) records have Delta_ii = -1.4e-5, -8.9e-6
+    (phi_d, sigma_d near-degenerate; second-order mixing).
+  - VNOY: Delta_ii = 0 (3e-14; the lightest doublets are the unlifted Sigma singlets), Delta_iv = -0.017.
+    VOUT: Delta_iv = -0.027..-0.025 and negative non-doublet spherical Hessian at 89/89 (coloured Sigma tachyonic).
+    VLL: full first-order LL Delta_iv = +0.12..+0.94 (overshoots: the gamma push at first order); W1-style LL
+    -0.0194 (reproduces the W1 referee's ref_iv numbers).
+  - E2 (0.4 D): M_WR(lambda_N) from 1.13e15 (0.1) down to 3.75e14 (18.7): the band is not entered for lambda_N <= 30.
+Next: E2 (other patterns), E3, flat-first completion; gls_attrib.py (diagnostic); R-lines; report.
+16:12 UTC: E2 complete: no pattern enters the band at 1e16 for lambda_N in [0.1, 30] (M_WR(30) = 3.45-3.73e14).
+  D4 recorded (post-freeze additions X1 EXPLORATORY in gls_run.py, gls_attrib.py DIAGNOSTIC). gls_charges.py: sector
+  quantum numbers (LQ2_a1 = (3bar,2)_{-1/6}, LQ1_a0 = (3,2)_{1/6}, LQ1_a1/LQ2_a0 = (3,2)_{7/6} pair, octets).
+  R1-R9 written below the protocol's marker. GLS_REPORT.txt drafted (sections 1, 2, 3.1, 3.2, 4-7).
+  gls_attrib complete: col - light at mu* = gauge -0.040, gamma +0.048..+0.080, scalar -0.022..-0.043 (light = phi_d,
+  F(0.5), F(0.7)); light = sigma_d (F'(0.5)): gauge -0.0135, gamma -0.0037, scalar +0.0005 -> total -0.017.
+  phi_d-sigma_d mixing <= 1.4e-5 at mu*, <= 8.4e-5 at m_R (second order).
+  X1 so far: Lambda_b = 1e15, lambda_N 0.3, (0.4, D): M_WR ~ 5.0e13 (in band), Delta_iv -0.008..-0.014, Delta_ii > 0.
+  Still running: flat-first (71/100; all admissible so far flat first), X1 (47/72), E3 (51/270).
+Remaining: R10 flat, R11 E3, R12 X1, R13 attrib, R14 R5/genericity; report sections 3.3-3.6; final analyze run.
+16:33 UTC: flat-first complete: D5 flat first and the exact global minimiser at 90/90 admissible (R10 written).
+  FINAL FROZEN VERDICTS (gls_analyze_run1_output.txt): (ii) UNCHANGED; (iv) UNCHANGED; R5 NO-CHANGE.
+  X1 complete (EXPLORATORY): band reached with Sigma at Lambda_b = 1-2e15 GeV (27 in-band records); there
+  Delta_ii > 0 and Delta_iv in [-0.0169, -0.0032] (both signs as at W1's points).
+  GLS_REPORT.txt nearly complete; waiting for E3 (123/270 at 16:33) to write R11-R14 and finish the report.
+  E3 note: at (1e16, lambda_N 1, f 1e-3 H, F(0.3)) Delta_ii = -2.2e-7 at mu* (box ~1e-8-1e-7 at f = 1e-3; second-order
+  terms of either sign compete; near-degenerate; outside E1).
+17:15 UTC: DONE. D5 (E3 finished in four resumable parts). E3 complete: 243 admissible; Delta_ii < 0 at 4/243 (all
+  f = 1e-3, |.| <= 4.2e-6), Delta_iv > 0 at 1/243 ((2.435e18, 1, 0.5681 D, F(0.7)), +5.2e-4). Final analysis:
+  gls_analyze_run2_output.txt, gls_analysis.json. R10-R14 written below the protocol's marker (frozen hash intact).
+  Report: GLS_REPORT.txt (final). Verdicts as frozen: (ii) UNCHANGED; (iv) UNCHANGED; R5 NO-CHANGE.
+  No GL-S python process left running (tasklist); nothing written into N/gauge_loop_so77_2026-11-05/.
+  Not refereed.
+
+Added by the main session after the referee read (6 Nov 2026; working/referee_gls.txt S4). Time-stamp corrections:
+the labels 14:40, 15:12 and 15:15 above are neither UTC nor local time; from 15:47 on the labels are local time
+(UTC+1) written as UTC. True UTC, from the file times: decisive runs launched 14:28; D2 stop 14:31:45-14:32:17 and
+relaunch 14:32; E1 complete 14:47 (the entry's E2 (0.4, D) line was added after 14:50, since E2 started at 14:49:41);
+E2 complete 14:55:31; flat-first complete 15:30 (the "16:33" entry was written about 15:33); DONE at 16:12. No
+decisive output predates the freeze at 14:26:00 UTC. Refereed: 1 MUST-FIX, 4 SHOULD-FIX, 7 MINOR, applied (see the
+corrections block below the protocol's marker and the report).

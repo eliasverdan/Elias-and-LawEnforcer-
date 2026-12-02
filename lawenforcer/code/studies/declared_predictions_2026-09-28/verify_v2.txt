@@ -1,0 +1,647 @@
+VERIFICATION OF protocol_v2.txt (TEST DIP FROZEN PREFIX) AGAINST design.txt AND BOTH REFEREE REPORTS
+Agent "verifier", 28 September 2026. Independent of the editor. protocol_v2.txt and every other existing file were
+left unedited. Nothing was committed.
+
+Files written by the verifier (this folder only; all ran under the Codex 3.12.14 interpreter, PYTHONIOENCODING=utf-8):
+- verify_hashes.py -> verify_hashes_run1_output.txt. It checks every (path, sha256) pair stated in the prefix, the
+  marker, the line endings, .gitattributes and the import order of numpy.
+- verify_numbers.py -> verify_numbers_run1_output.txt (3.4 min). It re-derives the verdict-bearing numbers by its own
+  code paths:
+  - eta and s by ODE, not quad;
+  - f_max by backward integration from f(Lambda), not forward shooting;
+  - a hand-derived one-loop b;
+  - heavy vectors from explicit generators;
+  - T0 by its own PMNS product form, a 72 x 72 grid, Powell polish and its own bisection.
+- verify_e1.py -> verify_e1_run1_output.txt and verify_e1_run2_output.txt. It is a structural check of the editor's
+  new claim E1 (D3). Run 1 had a bug in the verifier's own script: the adjoint rotation matrix was transposed. That
+  run is kept; run 2 is clean.
+- verify_timing.py -> verify_timing_run1_output.txt. It is a budget check. The run was stopped by the 10-minute cap
+  after the first measurement.
+
+
+====================================================================================================================
+VERDICT: FIX-FIRST
+====================================================================================================================
+The v2 prefix is close to ready:
+- Every BLOCKER of both referees is addressed.
+- OD1-OD8 are implemented.
+- All 15 stated hashes match the files.
+- The marker line is exact, occurs once and is the last line of the file (LF endings; git text attribute unset).
+- Every verdict-bearing number reproduces independently to the printed digits (table in part C).
+- The editor's unreviewed physics claim E1 is structurally correct (part D).
+
+Six text fixes should be made before hashing, none of which changes an expected label:
+- two decision-rule conflicts or undefined cases (P1, P6);
+- one runnability trap that can make the run BROKEN or run on an unfrozen numpy (P2);
+- a budget line that the measured cost does not support (P3; relevant to OD3);
+- a check whose test datum does not match the card it decides (P4);
+- one missing R-LR existence check behind A4p's CLASS (P5).
+
+The replacement text is given below. Two more items are thin-margin risks that the orchestrator must decide
+consciously (R1, R2). P7-P17 are nice-to-have. After P1-P6 the prefix is READY-TO-FREEZE. No further referee round is
+needed.
+
+
+====================================================================================================================
+A. REMAINING PROBLEMS (numbered; exact replacement text)
+====================================================================================================================
+
+--- Must fix before freezing -------------------------------------------------------------------------------------
+
+P1. Conflicting consistency rules: B1/B2 say "every U point", while sec. 7 and sec. 8.3 say "most favourable U point".
+    This conflict is new in v2.
+  - The quotes:
+    - B1: "Rule: CONSISTENT iff, at every U point, M_X exceeds the D12 K_L bound ...".
+    - B2: "... every gauge coupling < 2 on [m_R, Lambda] at every U point".
+    - Sec. 7: "the exclusion and consistency rules use the most favourable point".
+    - Sec. 8.3 INCONSISTENT row: "is INCONSISTENT at the most favourable U point".
+  - The consequence: one U point failing would label B1 INCONSISTENT by B1's rule while the overall INCONSISTENT row
+    would not fire. The item label and the sec. 7 rule then disagree.
+  - The margins are 7 and 3 orders, so no expected outcome depends on this. It is still a frozen-rule conflict.
+  - Replacement:
+    - B1: replace "Rule: CONSISTENT iff, at every U point, M_X exceeds" with "Rule: CONSISTENT iff, at the most
+      favourable U point (sec. 7), M_X exceeds". After "otherwise INCONSISTENT." add "Every U point at which a bound
+      fails is reported."
+    - B2: replace "Rule: CONSISTENT iff m_R < Lambda < Mbar_Pl and every gauge coupling < 2 on [m_R, Lambda] at every
+      U point." with "Rule: CONSISTENT iff, at the most favourable U point (sec. 7), m_R < Lambda < Mbar_Pl and every
+      gauge coupling < 2 on [m_R, Lambda]; every U point at which a condition fails is reported."
+
+P2. Import order: rule 3 says pt_engine is imported "before scipy". It must be imported before numpy.
+  - The Codex runtime carries a global numpy 2.3.5
+    (<home>/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/Lib/site-packages).
+  - If numpy is imported before pt_engine, as edit_numbers.py does, numpy 2.3.5 is loaded and then run against scipy
+    1.18.1 from _deps (verify_hashes_run1_output.txt).
+  - Rule 5 freezes numpy 2.5.3, and K0 "checks ... the runtime versions of rule 5". A DIP script written in the
+    editor's style would therefore be BROKEN at K0, or, if K0 only prints, it would run on an unfrozen numpy.
+  - The editor's drafting numbers were computed with numpy 2.3.5. verify_numbers.py reproduces them with 2.5.3 to
+    every printed digit, so no number changes.
+  - Replacement in rule 3, first bullet: replace "Its own startup() is not called. It is imported before scipy (it
+    puts SR/scripts/_deps on sys.path)." with
+    "Its own startup() is not called. It is the first import of every DIP script, before numpy, scipy, sympy and
+    fst_check2. It puts SR/scripts/_deps on sys.path, and the Codex runtime also carries a global numpy 2.3.5 that an
+    earlier numpy import would load (NOTES/verify_hashes_run1_output.txt). K0 checks that numpy, scipy, sympy and
+    mpmath are loaded from SR/scripts/_deps with the versions of rule 5 (mpmath 1.3.0)."
+
+P3. The budget does not support OD3 for S1. The S1 rows are estimates (fix log OPEN 5), and the measured cost is much
+    higher.
+  - The measurement: one dense SVD (with V^T) of the 4608 x 18432 real generator matrix of the N_f = 3 menu
+    (inv_family_menu_check.menu_basis scaled to 3 families) takes 488 s on this laptop with the frozen numpy
+    (verify_timing_run1_output.txt).
+  - A 4100 x 18432 S1(i) span SVD scales to about 6.5 min.
+  - Implemented densely, as the existing scripts do, the S1 steps would take:
+    - S1(c) and S6: 2-3 menu SVDs (about 16-24 min);
+    - S1(i): the V2 SVD, the +500 rank check and the Y_u = Y_d control (about 15 min), plus principal angles.
+  - That makes dip_structure alone about 45-60 min against the table's ~35 min, and the total about 1.6-2 h against
+    the stated ~70 min.
+  - Cheap exact alternatives exist:
+    - The menu (odd, Hermitian, J_+-real operators) is the image of an analytic orthogonal projector.
+    - V1 and V2 of S1(i) lie inside the menu: a and b are even, D is odd, and S() takes self-adjoint parts and
+      J-symmetrises.
+    - So every S1(i) span can be computed in the 2352 menu coordinates.
+  - Replacement:
+    - In sec. 12, dip_common bullet, append: "Linear-algebra plan (fixed for the budget; it changes no tolerance or
+      label):
+      - the menu of S1(c), S6 and K11(c) is the image of the orthogonal projector Pi(X) = (Y + J Y J^-1)/2, where Y is
+        the Hermitian part of (X - gamma_F X gamma_F)/2;
+      - its dimension is the trace of Pi over the odd elementary basis;
+      - its orthonormal basis is computed once per finite-geometry basis and N_f, and reused;
+      - V1 and V2 of S1(i) lie in that space, which is checked (projection residual <= 1e-10). Every S1(i) and K13
+        span, rank and principal angle is computed in its coordinates (at most 4100 x 2352);
+      - U V2 U^dag is represented by U applied to the orthonormal basis of V2, not by a new SVD."
+    - In the budget table, replace the three S1/K13 rows with:
+      "| dip_controls: K13 (reuses the S1(i) basis of V2) | ~1 min |"
+      "| dip_structure: S1(a)-(h), N_f = 1, 2, 3, two bases (menu by the projector Pi; one orthonormal N_f = 3 basis per finite-geometry basis) | ~15 min |"
+      "| dip_structure: S1(i) (in menu coordinates; V1, V2, +500 samples, U_F, U_PQ, controls, PS decomposition) | ~5 min |"
+    - Replace the total line with "| total | ~75 min (~85 min if IO must be re-run over U). A dense SVD of the
+      4608 x 18432 N_f = 3 generator matrix takes 488 s here (NOTES/verify_timing_run1_output.txt); the plan above
+      avoids repeating it. |"
+
+P4. S1(i) decides reading N's C0 potential and A10, but its test datum is not the C0 datum. It is used with P, and C0
+    adopts P.
+  - The quote: "a three-family D_F in the CC ansatz with random complex Y_u, Y_d (linearly independent), random
+    (15,2,2) parts on both slots ...".
+  - C0 adopts P, so its Dirac family matrices are Hermitian (sec. 1.3, S3(b)). The frozen test uses the V-noP datum
+    instead.
+  - PQ-OPEN is expected in both cases: the physics referee's reduced model gives residual 0.75 with Hermitian
+    Y_u, Y_d. But the check that decides C0 should use the C0 datum.
+  - Replacement for the first sentence of S1(i):
+    "(i) configuration-space covariance (N_f = 3, abstract CC basis, seed 20260928), for two data in the CC ansatz,
+    both with a random rank-3 complex symmetric F on the nu_R line only (one-sided vacuum) and entries O(1):
+    - (P) the C0 datum: random Hermitian Y_u, Y_d (linearly independent) and Hermitian (15,2,2) family matrices on
+      both slots;
+    - (noP) the V-noP datum: the same with random complex, non-Hermitian matrices.
+    U_F must pass for both. The PQ record that fixes reading N's potential and A10 in C0 is that of (P); the record of
+    (noP) is used under V-noP; both are printed. K13(a) uses (P)."
+  - Budget: negligible once P3 is adopted.
+
+P5. A4p's CLASS in C0 needs a Delta B = 1 operator that exists in R-LR, but S2 does not check P-invariance.
+  - Class rule 4 makes an item LR-GENERIC if it holds in R-LR but not in R-PS. C0 adopts P, so to rule out
+    LR-GENERIC, S2 must show that some Delta B = 1 route survives in P-symmetric form.
+  - This is almost certainly true: I_SS = eps S_L S_R is P-invariant by itself. But nothing frozen checks it.
+  - Addition to S2, after "Control: the F-neutral invariant S_L S_R^dag has F charge 0 (<= 1e-12).":
+    "For a card with P (C0), each Delta B = 1 route is also built in P-symmetrised form (the operator plus its P image;
+    P-invariance <= 1e-12 relative) and must keep a nonzero Delta B = 1 component. A4p is CONTRAST (reference model
+    R-LR, sec. 1.4) only if some route passes in that form."
+
+P6. The T0 bisection has undefined failure modes, so a choice could be made after seeing data.
+  - The quote (sec. 5.1): "bracketed by the last rejected and the first accepted grid point where a grid exists, and
+    by [1e-6, 0.1] eV otherwise".
+  - The protocol does not say what happens when g has the same sign at both ends of [1e-6, 0.1] eV (brentq raises).
+  - Nor does it say what happens when acceptance is not monotone in m_lightest (then the "last rejected" point can lie
+    above the "first accepted" one).
+  - The verifier checked the primary setting: all rejected at 12 points below m_1,min and all accepted at 12 points
+    above it. Monotone.
+  - Replacement: replace the quoted clause with
+    "bracketed by the first accepted grid point and the grid point just below it where a grid exists, and by
+    [1e-6, 0.1] eV otherwise. If g(0.1 eV) > 0 the setting's accepted set is empty (m_lightest,min = none, and the
+    setting counts as excluded). If g(1e-6 eV) <= 0, m_lightest,min is recorded as < 1e-6 eV.
+    After the root is found, g is evaluated at 6 log-spaced points on each side, in [1e-6 eV, 0.999 m_min] and
+    [1.001 m_min, 0.1 eV]. If a point below is accepted or a point above is rejected, the setting is re-run on the
+    full 400-point grid, m_lightest,min is the refined first accepted grid point, and the setting is flagged
+    NON-MONOTONE (reported)."
+
+--- Risks the orchestrator must decide consciously (not text errors) ----------------------------------------------
+
+R1. The V-mu margin on A4p is 3.1 (fix log OPEN 4). The verifier reproduces it:
+  - route 1 at M_low = 3 m_R gives 7.6549e31 yr against 2.4e32 yr;
+  - the variant flips to NON-DISCRIMINATING if alpha_H < 0.00813 GeV^3, i.e. 1.77 times below 0.0144, or equivalently
+    if the rate prefactor is 3.1 times smaller.
+  If it flips, A4p becomes FRAGILE and the reading-N headline becomes ACCOMMODATING. The frozen formula is itself
+  called "order of magnitude". Normalisation conventions of the chiral-Lagrangian estimate (f_pi convention; direct
+  lattice form factor W0 ~ 0.13 GeV^2 against alpha_H (1 + D + F)/(sqrt2 f_pi) = 0.18 GeV^2; both from memory, to be
+  checked) move the rate by a factor of about 2.
+  - Recommendation: before hashing, web-check alpha_H (RBC/UKQCD 2017), the f_pi convention of the Gamma formula and
+    A_R, and re-run edit_b4_routes.py.
+  - Alternatively, record in sec. 9 that the V-mu margin is 3.1 and was seen before freezing.
+  - Either way the rule stays deterministic.
+
+R2. The D2' ordering treatment is still open (fix log OPEN 2). No expected label depends on it: IO has
+    m_3,min = 7.94 meV, so it passes under either reading. The frozen D2'-ORDERING rule is adequate (wording: P8).
+
+--- Nice-to-have --------------------------------------------------------------------------------------------------
+
+P7. The m_bb expectation is slightly low, and the fix log's "correction" of the physics referee is wrong.
+  - The sup of m_bb on the NO accepted set with m_1 < 0.023 eV is reached as m_1 -> 0.023 eV. The verifier gets
+    24.2 meV on a 72 x 72 phase grid (verify_numbers (E)). The analytic aligned-phase value is 24.2 meV.
+  - The editor's 23.4 meV comes from a 60-point m_1 grid whose last point below 0.023 eV is about 0.0217 eV.
+  - Replace "~23 meV" with "~24 meV" in D7 ("Maximal m_bb on the NO accepted set with m_1 < 0.023 eV: ~23 meV"), in
+    sec. 5.1 ("expected ~23 meV, NO"), in KL6 and in sec. 11.
+  - Expectations only; no rule is affected.
+
+P8. The D2' ordering rule wording (sec. 0.5).
+  - Replace "If the bound is NO-only, IO points have no admissible cosmological bound and are not excluded by
+    cosmology." with "If the bound is NO-only, IO points are compared only with D3 (secondary, never decisive), so no
+    cosmological row can exclude them." The reason: D3 is admissible by K12.
+  - Replace "if they differ, the more favourable reading decides" with "if they differ, the reading under which the
+    item is not excluded (T0-ALLOWED, NOT-EXCLUDED) decides, and every flag is printed under both readings".
+
+P9. The priors are internally inconsistent (sec. 10).
+  - "All controls PASS 90 %" implies BROKEN >= 10 %, but "BROKEN or INCONCLUSIVE" is given as 8 %.
+  - T0's primary label and flags are known in advance (sec. 9): D2' passes by 20 meV, and the most favourable U point
+    can only lower m_1,min.
+  - Suggested values:
+    - "all controls PASS ... | 94 %";
+    - "T0-ALLOWED | 97 % (MARGINAL < 1 %, D2-TENSION 97 %, NO-ONLY 3 %, FRAGILE 5 %, NO-N1-LEPTOGENESIS 97 %)";
+    - "T0-EXCLUDED | < 1 %".
+
+P10. B4's EXCLUDED rule is written for A4 as a whole, but A4 is now split.
+  - Replace "Rules: EXCLUDED iff a published discovery (>= 5 sigma) of any nucleon-decay channel or of n-nbar exists"
+    with "Rules: A4p is EXCLUDED iff a published discovery (>= 5 sigma) of any Delta B = 1 nucleon-decay channel
+    exists; A4n iff one of n-nbar oscillation or of a Delta B = 2 dinucleon decay exists".
+
+P11. S3(c) has no consequence for a non-certified operator, and A10's FORCED status is undefined when S1(i)'s PQ record
+     is UNDECIDED.
+  - Add after "Label STRUCTURE-CERTIFIED iff all hold.": "Otherwise, after a rule-10 bug check, an operator that fails
+    G_PS invariance or U(1)_F neutrality is dropped (the entries it alone fills are zero), each entry's reality follows
+    the P-mapping result, and the label NOT-CERTIFIED is reported."
+  - In the A10 row, after "yes in C0 iff S1(i) returns PQ-CLOSED and S3(d) HOLDS", add "; UNDECIDED iff S1(i)'s PQ
+    record or S3(d) is UNDECIDED and the other does not exclude it".
+  - A10 can never qualify, so neither change can move the overall label.
+
+P12. S1's label, which decides A4, also counts the U_PQ residuals of (a)-(f).
+  - Replace "Label: HOLDS iff every residual of (a)-(g) in both bases for all N_f, and of (i) for U_F, is at or below
+    its tolerance" with "Label (it decides A4 and uses U_F only): HOLDS iff every U_F residual of (a)-(f), every
+    residual of (g), in both bases for all N_f, and the U_F residual of (i) are at or below their tolerances; the U_PQ
+    residuals of (a)-(f) are printed with the PQ record".
+  - Restrict the UNDECIDED and FAILS clauses in the same way.
+
+P13. Some seeds are unnamed. Rule 5 says the seed is "named in each check", but S1(a)-(c), S2, S3(c), S7, K5, K11 and
+     K13 name none.
+  - Append to rule 5: "A check that names no seed uses default_rng(20260928 + k), with k its position in the list
+    K0-K13, S1-S10, B1-B10 (K0 = 0, ..., K13 = 13, S1 = 14, ..., S10 = 23, B1 = 24, ..., B10 = 33)".
+
+P14. Rule 1 says "the frozen RESULTS file" but never names it. Only design.txt's preface did, outside the prefix.
+  - Insert after "the frozen RESULTS file's bytes": " (SR/RESULTS_2026-09-28_declared_input_predictions.md)".
+
+P15. The sec. 8.3 INCONCLUSIVE row is meant to be applied under reading G too, but under G A4 is NOT FORCED by
+     definition.
+  - Append to the rule: "(readings N and PQ; under reading G this row does not apply)".
+
+P16. The T2 caveat of D11 is missing in three places. D11 correctly says heavy mixing = PMNS "exactly iff the
+     charged-lepton mass matrix is Hermitian". But sec. 0.1(b), sec. 1.5 (T2 bullet) and sec. 11 (T2 bullet) state
+     the equality without the caveat.
+  - Add in each: "(exactly only if the charged-lepton mass matrix is Hermitian; otherwise up to the left-right
+    charged-lepton misalignment, NOT-ASSESSED, D11)".
+
+P17. B6(c) is vacuous by construction: K12 admits only rows that allow the NO minimum, so B6(c) can never be EXCLUDED.
+  - Append to B6(c): "(By K12 no admissible row can exclude the generic minimum; B6(c) is kept as the record of the
+    comparison.)"
+
+
+====================================================================================================================
+B. REFEREE ITEMS: STATUS IN protocol_v2.txt
+====================================================================================================================
+FIXED = fixed correctly. NOT FIXED = missing. WRONGLY FIXED = the fix is incorrect. "(P#)" points to part A.
+
+PHYSICS REFEREE (referee_physics.txt)
+
+BL1(a). V-G listed as a C-variant made A4 FRAGILE.
+- Status: FIXED.
+- Quote (sec. 7): "R (reading variants V-G, V-PQ) ... They never raise FRAGILE and never change a primary label."
+- Quote (rule 6): "The reading variants (V-G, V-PQ) are alternative declared frameworks".
+
+BL1(b). S2 was empty under V-noP.
+- Status: FIXED.
+- Quote (S2): "I_RR = eps S_R S_R, I_LL = eps S_L S_L, the F-violating Yukawa S_R^dag (4,2,1)(4,2,1)";
+  "Under V-noP (no S_L) S2 uses I_RR and the Yukawa route for A4p".
+
+BL1(c). The two DISCRIMINATING rules disagreed.
+- Status: FIXED (modified per OD2).
+- Quote (sec. 1.4): "every physical heavy mass ... in [M_low, Lambda] ... every dimensionless coupling of modulus
+  <= 0.1"; "evaluated for C0 and for every model-choice variant's content".
+- V-MIN is unchanged because the reference-model masses are free. The verifier confirms that route 1 at m_R governs.
+
+BL2. Class rule 1 was circular, and the symmetry list was open.
+- Status: FIXED.
+- Quote (sec. 1.4): "Rule 1 never reclassifies an item that follows from the FORM of the construction's action".
+- Quote (sec. 1.2): "The list is closed: a further symmetry found in the run is reported, never imposed".
+- Quote (sec. 8.3): "The reading-N label is never quoted without the reading-G label."
+
+BL3. The DESI data were misread (OD1).
+- Status: FIXED, with one sub-number WRONGLY FIXED.
+- Quote (D2' row): "PRIMARY for every three-neutrino prediction"; D2 "REPORTED".
+- Quote (T0 flags): "MARGINAL iff 0.023 eV - m_lightest,min(NO) < 3e-3 eV"; "D2-TENSION".
+- No "inconsistent" statement remains (grep). The data-sheet hash is unchanged and matches.
+- The sub-number: the fix log's "m_bb maximum recomputed (23.4 meV, not ~24)" is wrong. The referee's ~24 meV is
+  right (P7). This is an expectation only.
+
+BL4. K8 failed from grid resolution.
+- Status: FIXED.
+- Quote (K8): "[0.97, 1.00] x 3.69e-3 eV, and the first accepted point of the 400-point grid ... [1.00, 1.03]".
+- The verifier gets 0.9919 and 1.0102 at grid index 285, with index 284 rejected.
+
+BL5. B6(a) could produce a spurious RESTRICTED outcome.
+- Status: FIXED (the protocol referee's construction).
+- Quote (B6(a)): "RESTRICTED is not a possible outcome, and no item is classified after the run".
+- The editor's s = 0.8977 at the primary cap is consistent with the verifier's inputs.
+
+BL6. The "desert" statements were false.
+- Status: FIXED.
+- Quote (D10): "SM plus three gauge-singlet N_i with masses f_i w <= f_max w (unbounded below ...)".
+- Quote (A13): "Below m_R: the SM, the N_i and higher-dimension operators suppressed by m_R".
+
+BL7. A consistency failure had no overall label.
+- Status: FIXED.
+- Quote (sec. 8.3): "| INCONSISTENT | some forced consistency item of C0 (B1, B2, A13) is INCONSISTENT at the most
+  favourable U point".
+- The new B1/B2 text conflicts with this row (P1).
+
+SF1. The T0 expectations and the eta scaling were wrong.
+- Status: FIXED.
+- Quote (D7): "m_1,min = 2.864e-3 eV, Sigma_min(NO) = 0.06219 eV"; "falls only as ~cap^-0.5".
+- The verifier gets 2.8640e-3 eV and 0.06219 eV.
+
+SF2. The maximal-mixing point had a massless state.
+- Status: FIXED (modified).
+- Quote (D2): route 2 "maximal at th = pi/4, M_1 = M_low, M_2 = Lambda"; "A degenerate 'maximal mixing' point ... is
+  not admissible".
+- The verifier gets 3.7886e30 yr for route 2.
+
+SF3. The n-nbar threshold used x100 instead of /100.
+- Status: FIXED.
+- Quote (sec. 1.4): "n-nbar: 4.7e8 s/100 = 4.7e6 s".
+
+SF4. S1(i) closure is necessary, not sufficient; the card table overrides the span.
+- Status: FIXED.
+- Quote (S1(i)): "PQ decisions are statements about the linear hull ... PQ-CLOSED is taken as sufficient ...
+  (declared)".
+- Quote (sec. 1.2): "in C0 the sec. 1.3 table overrides it".
+
+SF5. The U_F theorem; S1(e) is only a sanity check.
+- Status: FIXED.
+- Quote (sec. 0.2): "The exactness of U(1)_F ... is a theorem; S1 is an implementation check of it".
+- Quote (S1(e)): "a sanity check, not a symmetry test". The prior is set to 97 %.
+
+SF6. The D13 LVK bound and the B9 rule.
+- Status: FIXED.
+- Quote (D13): "G mu <~ 4e-15 for the one-loop-distribution model".
+- Quote (B9): "CONSISTENT iff a history exists in which PS breaks before the end of inflation ...".
+
+SF7. The B1 normalisation.
+- Status: FIXED.
+- Quote (D12): "M_X > g4 x 1.28e6 GeV ... derived with M_X = g4 w".
+- Quote (B1): "M_X exceeds the D12 K_L bound g4(m_R) x 1.28e6 GeV".
+
+SF8. KL4.
+- Status: FIXED.
+- Quote (KL4): "not accompanied by light menu scalars shifting m_R".
+
+SF9. K11(d) could fail for physics reasons.
+- Status: FIXED (modified).
+- Quote (K11(d)): "a complex alpha_2-type term added by hand to the (1,2) entry: d > 1e-6 in at least 50 %".
+- A positive control, K11(e), is added. Both can fail, and neither fails for physics reasons.
+
+SF10. There was no negative control for closure.
+- Status: FIXED (modified).
+- Quote (K13(a)): "U_fam = e^{i theta} on the family-1 particle states ... must return non-closed".
+- The verifier agrees with the replacement. V2 is linear in the family matrices of D, because a and b are
+  family-universal. A rephased generic family matrix is therefore not in the span, so the control cannot fail for
+  physics reasons.
+
+SF11. Card T2.
+- Status: FIXED.
+- Quote (D11): "M_N1/M_N3 in [0, 0.417], M_N2/M_N3 in [0.1726, 0.4456]"; "v_L >= 0.0411 eV, w/v_L <= 2.87e24".
+- The verifier reproduces every number. The referee's 0.085 was the value at the D2 cut, and the editor's
+  correction is right.
+
+SF12. B6(c) had no rule.
+- Status: FIXED.
+- Quote (B6(c)): "EXCLUDED iff for both orderings the generic minimum (m_lightest = 0) violates D2' ...". The rule is
+  vacuous (P17).
+
+SF13. The Haar-variant label.
+- Status: FIXED.
+- Quote (sec. 5.1): "computed on the union of the 50 accepted sets (most favourable: the minimum of the 50 values of
+  m_1,min)".
+
+SF14. B1 carried two classes.
+- Status: FIXED.
+- Quote (B1): "CLASS: m_R NOT-A-PREDICTION (rule 1: surplus 0; its value is the LR-generic D-parity scale)".
+
+SF15. Why SR2 - SR1 only.
+- Status: FIXED.
+- Quote (D5): "the only such pairs are the charge -+1/3 colour triplets ... SR2 - SR1 contains no T_-1/3 and no S
+  triplet".
+- The verifier re-derived the argument: sextets and T_-4/3 have no 4B-partner, and Delta_L, Phi and Sigma are
+  SU(2)_L non-singlets. It is correct.
+
+N1-N9.
+- Status: FIXED, except N3, which is REJECTED with a valid reason.
+- The engine code confirms N3's reason: f enters ps_rhs only if has_s and has_N, and yuk2_f is off.
+- The physical effect of f on y_nu running is thereby declared omitted. That is acceptable for a NOT-A-PREDICTION
+  quantity: 2 y_nu^2 is about 0.35 against 8.5 f^2 of about 21 in beta_f.
+
+PROTOCOL REFEREE (referee_protocol.txt)
+
+B1. The FRAGILE rule.
+- Status: FIXED.
+- Quote (sec. 7): "the tuple (FORCED, CLASS with its sub-flag, TYPE, DISCRIMINATING, label) is recomputed ... FRAGILE
+  is raised on the item iff some component of the tuple differs from its C0 value". An N/E rule is added.
+
+B2. Two DISCRIMINATING rules; an inadmissible reference point.
+- Status: FIXED (modified).
+- There is now a single rule (sec. 1.4).
+- The editor rejected the referee's point mu^2 = M^2/2, correctly: its eigenvalues are M^2/2 and 3M^2/2, so the
+  lighter state sits at m_R/sqrt2 < m_R, outside [m_R, Lambda].
+
+B3. K8.
+- Status: FIXED (as physics BL4).
+
+B4. S1 band gaps and tolerance.
+- Status: FIXED.
+- Quote: "1e-11 for (a), (b), (d)-(g); 1e-10 for (c); 1e-9 for (i)"; "UNDECIDED iff some residual exceeds its
+  tolerance and none exceeds 1e-4"; "FAILS iff some residual exceeds 1e-4". There is no gap.
+- The residual is the sine of the principal angle, and the rank rule is stated. The U_PQ residuals leak into the A4
+  label (P12).
+
+B5. S3(c) was not computable.
+- Status: FIXED (modified via OD5).
+- Quote (S3(d)): "Units w = 1"; "HOLDS iff d <= 1e-10 in every sample; FAILS iff d > 1e-6 in at least one sample;
+  UNDECIDED otherwise"; the tuning is by 200 bisection steps.
+- The reduction drops terms of relative order (v/w)^2 = 4.3e-24 (checked). The toy resolution of 2e-13 gives a margin
+  of about 500 on 1e-10.
+
+B6. The DESI statistics.
+- Status: FIXED per OD1. OD1 overrides the referee's "D2 decisive".
+
+B7. B6(a).
+- Status: FIXED. The sec. 8.3 RESTRICTED sentence is gone.
+
+B8. The T0 budget.
+- Status: FIXED for T0: bisection-only U and C settings, 50 Haar draws at 45 x 45.
+- The T0 timings are plausible: the verifier's heavier code (72 x 72 grid, 6 Powell polishes, 26 steps) takes 15-27 s
+  per NO bisection setting and 90 s for IO. The total budget is not supported for S1 (P3).
+
+B9. Undefined overall-table cases.
+- Status: FIXED.
+- An INCONSISTENT row is added. INCONCLUSIVE now comes after EXCLUDED and covers S1/S2 only.
+- The rule "S3 cannot make the label INCONCLUSIVE" is added.
+- The S2 PARTIAL case is resolved by the A4p/A4n split.
+
+S1. The group of reading N.
+- Status: FIXED (OD2 closed list, sec. 1.2).
+
+S2. A4 versus the reading.
+- Status: FIXED (sec. 1.4, rule 1).
+
+S3. S5 was incomplete.
+- Status: FIXED (modified).
+- There is an explicit list plus the support check S5(iv) and the D5 quantum-number argument, which the verifier
+  confirmed. The labels SR-PS-GENERIC, SR-NCG and SR-BROKEN are all reachable.
+
+S4. The configuration space.
+- Status: FIXED.
+- Quote: "S(X) = X_sa + J X_sa J^-1".
+
+S5(a). The KeyError 'c4s'.
+- Status: FIXED.
+- The verifier confirmed it in the engine: c4s and cRs are read at l.312, and a44, a4R, aRR and hRR only inside
+  "if has_s".
+
+S5(b). The Yukawa treatment.
+- Status: FIXED.
+- Quote (sec. 1.3): "y_nu(m_R) = y_t(m_R), both running with the engine betas".
+
+S5(c). The fst_check2 side effects.
+- Status: FIXED.
+- The scratch directory is used. fst_check2's only file write is np.save("fst_state.npy") (checked), and fst_check
+  writes nothing.
+- The numpy import-order trap remains (P2).
+
+S5(d). The Lorentzian menu.
+- Status: FIXED.
+- It is built as gamma_F x (Euclidean menu), which the repair record l.53 states verbatim, with direct oddness,
+  J_- and Krein checks.
+
+S5(e). Full hashes.
+- Status: FIXED. 15 of 15 match.
+
+S5(f). The commit.
+- Status: FIXED (rule 11).
+
+S6. V7 in the root.
+- Status: FIXED.
+- The verifier's one-loop estimate: d1 - 0.4 d3 = -2.44e-3 shifts ln m_R by 0.0219, i.e. x1.0222. This matches
+  4.6182e13 GeV.
+
+S7. K7.
+- Status: FIXED.
+- b = (4/3, 26/3, 26/3) re-derived by hand. The one-loop Lambda is 1.4352e15 GeV with g = 0.57353. The Test LR
+  numbers match theory_lambda and jl_fits (1.434e15 GeV, 0.53395).
+
+S8. eta(M_Z).
+- Status: FIXED. The verifier gets 0.76744.
+
+S9. MARGINAL placement and expectations.
+- Status: FIXED (per OD1).
+
+S10. The ceiling normalisation.
+- Status: FIXED. The verifier gets 1.47226.
+
+S11. The IO floor.
+- Status: FIXED. The verifier gets 18.199 meV.
+
+S12. The one-family control.
+- Status: FIXED.
+- Quote: "y_u != +-y_d (both y_+- nonzero) must give PQ-CLOSED; ... y_u = y_d must give PQ-OPEN".
+
+S13. A4's teeth.
+- Status: FIXED.
+- Quote (sec. 11): "M_S <~ 1.8e14 GeV ~ 4 m_R". The verifier gets 1.8036e14 GeV = 3.992 m_R.
+
+S14. Numbers seen before freezing.
+- Status: FIXED (sec. 9).
+
+N1-N8.
+- Status: FIXED, or MODIFIED with valid reasons. The N1 eta_W comparison was rightly rejected: Test A's SM segment
+  runs with its fitted M_t = 181.74 GeV.
+- K2 reproduces m_nu3_min = 0.070656 eV to 2e-8 relative from the JSON values.
+
+NOT FIXED: none. WRONGLY FIXED: only the m_bb sub-number of physics BL3 (P7), which is cosmetic.
+
+
+====================================================================================================================
+C. ORCHESTRATOR DECISIONS OD1-OD8
+====================================================================================================================
+OD1: IMPLEMENTED.
+- D2' is PRIMARY (sec. 0.5, B6, T0, T2); D2 is REPORTED and sets D2-TENSION; D3 is secondary; D4 is INADMISSIBLE.
+- No statement calling the data sheet inconsistent remains. The data-sheet hash matches.
+- K6 checks only the used numbers (0.0588, 0.0989, 0.103, 0.132 eV; the verifier gets 0.05878, 0.09892, 0.10273 and
+  0.13210 eV). K12 is as specified.
+- Wording issue: P8.
+
+OD2: IMPLEMENTED.
+- The reading is a framework choice; N, G and PQ labels are all printed; V-G and V-PQ are exempt from FRAGILE.
+- FRAGILE covers model-choice variants only and uses the full tuple (plus the sub-flag).
+- The list is closed, with U(1)_PQ imposed iff PQ-CLOSED. U(1)_F's status is decided by S1 (sec. 1.2, and the
+  FAILS consequence in S1).
+- Class rule 1 carries the form-of-action exemption, stated explicitly.
+
+OD3: IMPLEMENTED for T0, with line-by-line timings reproduced. The S1 lines are not credible as written (P3); with
+     P3's plan the total is about 75 min.
+
+OD4: IMPLEMENTED.
+- Card T2 (sec. 1.5, D11, 5.2, B10): CLASS LR-GENERIC, FORCED = CONDITIONAL, never changes the overall label.
+- The ratios and the ceiling condition are verified.
+- The Hermiticity caveat is added in D11 but not propagated (P16).
+
+OD5: IMPLEMENTED.
+- S3(d) runs in C0 only if PQ-CLOSED and always under V-PQ. If PQ-OPEN, A10 is NOT FORCED by D3 with S1(i) as its
+  check.
+- S3(d) is numerically decidable: w = 1, double precision, tolerances 1e-10 / 1e-6, an UNDECIDED band, and the tuning
+  and vevs specified.
+
+OD6: IMPLEMENTED.
+- Full hashes for all imported, re-implemented and read files, including fst_check.py; all match.
+- fst_check3 is not needed (justified). The fst_check2 side effect is handled by the scratch cwd.
+- 'c4s' is handled by explicit dummy keys, as stated. The numpy-order trap remains (P2).
+
+OD7: IMPLEMENTED.
+- The marker line is byte-exact, occurs exactly once and is the last line. The file has 1205 LF lines and no CR.
+- The drafting prefix sha256 is 11eca62c4d3730e833fd599a8ee0f7b0d1cebcd3d25226ec69fdb5c3adf55536, the same value in
+  the verifier's recomputation and the editor's. The frozen hash is to be taken on the RESULTS file.
+
+OD8: IMPLEMENTED.
+- Every disagreement is decided with a reason in the fix log. The verifier agrees with each decision.
+- The structure (sec. 0-12) and house style are kept; sec. 0.0 is added inside the prefix.
+
+
+====================================================================================================================
+D. THE EDITOR'S NEW CLAIM E1 (sec. 2 D3): CHECKED, STRUCTURALLY CORRECT
+====================================================================================================================
+verify_e1_run2_output.txt, on explicit tensors (Phi 2x2; Sigma^a, a = 1..15; Delta symmetric 4x4 (x) SU(2) triplet):
+- O_1 = Tr_2(Phi^dag Sigma^a) X^a_R and O_2 (its triplet analogue) are G_PS-invariant: the largest relative residual
+  over 20 random fields and group elements is 1.4e-14.
+- They are U(1)_F- and U(1)_PQ-neutral (residuals of order 1e-16).
+- P (linear: Phi -> Phi^dag, Sigma -> Sigma^dag, Delta_R <-> Delta_L) maps O^R to a G_PS-invariant operator of Delta_L
+  (residual 5.9e-15), with P^2 = 1.
+- That operator differs from conj(O^R). The P-invariant potential c (O^R + P O^R) + h.c. therefore leaves arg c free.
+  This is the same mechanism that makes alpha_2 complex in the minimal LR model with P (standard, from memory).
+- At the D5 vev only Sigma^15 (the B-L direction) contributes. The identity Tr_2(Phi^dag Sigma^15) =
+  H_3^dag H_1 + H_2^dag H_4 holds to 5e-16, and:
+  - O_1 -> -0.153 (H_3^dag H_1 + H_2^dag H_4);
+  - O_2 -> 0.153 (H_3^dag H_1 - H_2^dag H_4).
+  So they fill independent complex (1,3) and (2,4) entries, as D3 claims.
+- Consequence, as D3 states: with Sigma at m_R, the light doublet carries an O(1) Sigma admixture with a phase that
+  no symmetry removes. theta-bar is then O(1) at tree level even if PQ-CLOSED, and also under V-PQ.
+- theory.txt C9 fails at tree level. A10 can never qualify, so the overall label is unaffected.
+- The S3(c) certification in the run is still the frozen decider. The verifier's check is a structural confirmation,
+  not a substitute.
+
+
+====================================================================================================================
+E. RE-DERIVED NUMBERS (protocol_v2 value | verifier value | verifier's method)
+====================================================================================================================
+- m_R: 4.51799e13 GeV | 4.517990e13 GeV (K1 rel. -9e-6, gL 3.2e-5) | engine sm_rhs, own root.
+- g2, g3, y_t, lambda at m_R: 0.540761, 0.568100, 0.45848, -0.00855 | identical.
+- eta(m_R -> M_Z) / eta(m_R -> M_t): 0.7674 / 0.7821 | 0.76744 / 0.78212 | extra ODE component.
+- s (light-quark suppression): 0.9045 | 0.90450 | extra ODE component.
+- w: 1.18156e14 GeV | 1.18156e14 GeV.
+- sin^2 theta_W(m_R): 0.3840 | 0.3840.
+- b(MENU-LR): (4/3, 26/3, 26/3) | hand-derived (4/3, 26/3, 26/3) = engine.
+- Lambda, one loop: 1.4352e15 GeV, g 0.57353 | 1.43520e15 GeV, 0.57353 | analytic.
+- Lambda, two loops: 1.3527e15 GeV, g 0.58081 | 1.35271e15 GeV, 0.58081 | engine ps_rhs.
+- f_max (c_f = 17/2, sqrt(4 pi)): 1.5882 | 1.58820 | backward from f(Lambda); f monotone on [m_R, Lambda].
+- f_max (c_f = 17/2, sqrt(2 pi)): 1.4723 | 1.47226.
+- f_max (c_f = 4): 2.1275 | 2.12755.
+- f_max, one-loop trajectory: physics referee 1.577 | 1.57742 | engine 1-loop and a hand-written run agree.
+- cap (M2) / cap (M3): 1.8765e14 / 3.5551e14 GeV | 1.87655e14 / 3.55508e14 GeV.
+- B4 route 1, |yy'| = 1e-2, M_low = m_R: 9.45e29 yr (margin 254) | 9.4504e29 yr (margin 254).
+- B4 route 2 at its admissible maximum: 3.79e30 yr | 3.7886e30 yr.
+- B4 under V-mu (3 m_R), route 1: 7.66e31 yr (margin 3.1) | 7.6549e31 yr (margin 3.14); flips if alpha_H < 0.00813
+  GeV^3 (R1).
+- Largest discriminating scale: 1.80e14 GeV = 3.99 m_R | 1.8036e14 GeV = 3.992 m_R.
+- D7-implied |yy'|: < 6.3e-5 | < 6.275e-5.
+- n-nbar at 0.1 / 1: 4.7e51 s / 4.7e47 s | 4.738e51 s / 4.738e47 s.
+- Heavy vectors, M2: M_X/M_WR 1.0505, M_Z'/M_WR 2.3045, 9 massive | 1.05056, 2.30456, 9 massive (+ the 12 SU(3) x
+  SU(2)_L x U(1) massless) | explicit generators on the (10,1,3) vev.
+- Heavy vectors, M3: M_Z'/M_WR 1.6296 | 1.62957 | explicit generators on the (4,1,2) vev.
+- M_WR, M_X, M_Z' at the primary point: 4.518e13, 4.746e13, 1.041e14 GeV | 4.5180e13, 4.7464e13, 1.0412e14 GeV.
+- T0 primary, NO: m_1,min 2.864e-3 eV, Sigma 0.06219 eV | 2.8640e-3 eV, 0.06219 eV | own PMNS product form, 72 x 72
+  grid, Powell, own bisection.
+- T0, V_L = 1 / eta(M_t) / eta = 1: 2.686e-3 / 2.891e-3 / 3.243e-3 eV | 2.6861e-3 / 2.8911e-3 / 3.2432e-3 eV.
+- T0, IO: m_3,min 7.94e-3 eV, Sigma 0.1081 eV | 7.9415e-3 eV, 0.10813 eV.
+- T0 acceptance monotone around m_1,min: (assumed) | yes: 12/12 rejected below and 12/12 accepted above (P6).
+- K8: 3.660e-3 eV (0.992), grid index 285 (1.010) | 3.66009e-3 eV (0.9919), k = 285 (1.0102), k = 284 rejected.
+- Max m_bb on the NO accepted set with m_1 < 0.023 eV: ~23 meV | 24.2 meV (P7).
+- T2, NO: M_N1/M_N3 [0, 0.417], M_N2/M_N3 [0.1726, 0.4456], M_N1/M_N2 [0, 0.936] | identical.
+- T2, IO: M_N3/M_N2 [0, 0.419], M_N1/M_N2 [0.98481, 0.98749] | identical.
+- T2 ceiling, NO at m_1 = 0: v_L >= 0.0411 eV, w/v_L <= 2.87e24 | 4.1129e-2 eV, 2.8728e24. IO: 2.8895e24.
+- v^2/w: 0.51 eV | 0.5131 eV.
+- K6: 0.0588, 0.0989, 0.103, 0.132 eV | 0.05878, 0.09892, 0.10273, 0.13210 eV.
+- IO m_bb floor: 18.2 meV | 18.199 meV.
+- K2: m_nu3_min 0.070656 eV | 0.0706560015 eV from the JSON (2e-8 relative); 9e-7 relative from the rounded sec. 0.4
+  values.
+- Hashes, rules 3-4 (15 files): stated | 15/15 MATCH | own parser over the whole prefix; no truncated hash remains.
+- Budget, one dense SVD of 4608 x 18432: (not stated) | 488 s (P3) | verify_timing.
+
+
+====================================================================================================================
+F. FILES
+====================================================================================================================
+<repo>\spectral_route_2026-09\notes\declared_predictions_2026-09-28\
+  verify_v2.txt (this file)
+  verify_hashes.py, verify_hashes_run1_output.txt
+  verify_numbers.py, verify_numbers_run1_output.txt
+  verify_e1.py, verify_e1_run1_output.txt (bug in the verifier's own adjoint rotation; kept), verify_e1_run2_output.txt
+  verify_timing.py, verify_timing_run1_output.txt (stopped by the 10-min cap after the first SVD)

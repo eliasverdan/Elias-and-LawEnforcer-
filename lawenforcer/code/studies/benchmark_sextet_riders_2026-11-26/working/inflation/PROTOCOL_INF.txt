@@ -1,0 +1,100 @@
+RIDER INF: Checks VC-H, IH and IH-R re-run on the light-Higgs benchmark with the colour sextet (Test BS). PROTOCOL,
+26 Nov 2026. Written before any configuration of this rider was run. Frozen with the marker below; sha256 of the
+prefix and the UTC time in FREEZE_INF.txt.
+
+0. WHY AND WHAT
+ - Test BS (../../../benchmark_sextet_bs_2026-11-25/, DISPOSITIONS_BS precede) rebuilt K1 with one sextet (6,1,1)
+   (sextet number exact). Two points:
+   - H_b (ADOPTED): Lambda_b = 1.3750292912761855e15 GeV; out/S2H_H_b.json, M2H_H_b.json, S3H_H_b.json; M_h(dK1)
+     124.95 GeV (one-loop record value; K1 at the same stage: 124.754).
+   - H_a2 (alternative): Lambda_b = 1.5e15 GeV, f3 0.403 -> 0.368; out/S2H_H_a2.json, M2H_H_a2.json, S3H_H_a2.json;
+     M_h(dK1) 123.62 GeV.
+ - DISPOSITIONS_BS SHOULD 5: the inflation checks were not re-run. This rider re-runs, with procedures and labels
+   unchanged:
+   - Check VC, part H only (DISPOSITIONS_VC take precedence): the inflationary light-doublet mass at xi = 1/6, as
+     superseded by Check IH (Check IH computes VC-H's quantity). VC-T (thermal) only if cheap.
+   - Check IH (PROTOCOL_IH, DISPOSITIONS_IH): labels IH-SAFE / IH-MARGINAL / IH-VIOLATED, s.4, unchanged.
+   - Check IH-R (PROTOCOL_IHR, DISPOSITIONS_IHR): labels IHR-HOLDS / IHR-MARGINAL / IHR-FAILS, s.4, unchanged.
+
+1. WHAT IS RE-TARGETED (and nothing else)
+ The procedures are PROTOCOL_IH s.2 and PROTOCOL_IHR s.2. Only the BSM-side inputs change:
+ (a) xi_eff = (1/6)(1 - K/2B) + delta_thr at the matching scale(s).
+     - K, B: the matching's own K and B at the new point. For IH: the two-loop K_eff, B_eff along r1 at x = 1 (central),
+       the one-loop values (V6) and treatment (b) at x = 0.5, 2 (V7, V8); for IH-R: block F's K, B at k = 1/2, 1, 2.
+       These come from the parallel two-loop rider (../twoloop/, TWOLOOP_REPORT.txt), which re-runs Checks BV, LD, RI
+       at H_b and H_a2. If that rider does not supply them in time: ESTIMATE
+         K/2B(new) = K/2B(K1, record) + [K/2B_X(new) - K/2B_X(K1)],
+       with K/2B_X the one-loop X-subspace value of IH's Part A computed here at the same x (item (b)), labelled [E].
+     - delta_thr: PROTOCOL_IH s.2.1 Part A on Check VC's subspace X, at the new point, computed here (item (b)).
+ (b) Part A port. Check IH's ih_x / Check LD's ld_x / Check VC's vc_common, imported read-only, with the module
+     'ri_common' they import replaced in this process only by inf_rc.py, which exposes the same names (R, S, C, hs,
+     EN, RF, MR, LB, RUN, BELOW, couplings(tau), RDIR, BVW) built on:
+       - K1 control: the record engine and K1's boundary (gljn4/out/S2_c1_it1.json), exactly as ri_common;
+       - H_b, H_a2: Test BS's engine bs_eng.make_R('bsx') (the stored m_x/ fit, never refitted), Lambda_b, the final
+         boundary of out/S2H_<TAG>.json s2.final_boundary, and that file's Majorana f_in.
+     VC_CACHE is pointed at this folder's cache/ (nothing is written outside this folder). Start points: Check LD's
+     K1 joint point (ld_dir.json 'bv'/'joint') at each x; then align (light_direction + retune_joint('H'), at most 4
+     rounds, tol 1e-9) exactly as ih_xi.py. The sextet is not in X; it enters the scalar loops of V1 (convention H
+     projection as frozen) and, at xi = 1/6, not dV_R.
+     Points of x: x = 1 first (central); x = 0.5, 2 (V7, V8) and IH-R's x_k if time allows. Where not computed, delta_thr
+     at other x is taken as K1's delta_thr(x) shifted by the x = 1 difference new - K1, labelled [E].
+ (c) The history: H_K1 = m_phi / 2 with m_phi from the new points' neutrino side (S3H_<TAG>.json best row), instead of
+     K1's 1.3494e10 GeV. If unchanged to 1e-6, H_K1 = 6.747e9 GeV is kept exactly as frozen.
+ (d) The matched quartic lambda(x m_R) (equivalently the matched M_h) at each case: from TWOLOOP_REPORT.txt (two-loop
+     treatment (b) at x = 1, 0.5, 2; one loop at x = 1; RG-improved block F at k = 1/2, 1, 2, with mu_m). Until then,
+     and if it does not arrive, the result is given as a function of the matched M_h.
+ m_R in GeV (glh_lib.MR = HE.MR) is the same constant in Test BS's engine; the SM side (ih_sm_lib, glh_lib) is used
+ unchanged.
+
+2. COMPUTATIONS INDEPENDENT OF THE TWO-LOOP RIDER
+ S1 The SM-side survival bound as a function of the matched M_h: with ih_sm_lib unchanged (way (i), central M_t,
+    alpha_s, mu^2 = h^2 + R, curved loops, N = 60), H_max(M_h, xi) on M_h in [123.0, 127.0] GeV and xi(x m_R) in
+    {-0.07, -0.06, -0.05, -0.045, -0.042, -0.04, -0.035, -0.03}, at x = 1 (IH) and at K1's x_k = 0.4023, 0.8149,
+    1.6988 (IH-R); and M_h,req(xi) = the matched M_h at which H_max = H_K1 (brentq on lambda(x m_R)).
+ S2 The way-(ii) variations V1-V5 of PROTOCOL_IH (measured M_h 125.20 GeV) depend on the point only through
+    xi_eff(x = 1): computed at the new xi_eff. V9-V14 are the central case's variants: computed once the central
+    matched quartic is known (or tabulated against M_h).
+ S3 Part A at x = 1 (and others if time) at H_b and H_a2: X's one-loop K/2B, xi_dir without / with dV_R, delta_thr,
+    and VC-H's diagnostic (convention F, retune_joint('F'): K/2B and m^2/H^2 at H = 0.005 m_R).
+
+3. CONTROLS (must pass before any label)
+ INF-C1 (Part A port on K1): inf_rc in K1 mode reproduces Check IH's x = 1 Part A: X's K/2B 1.22088, xi_dir without
+   dV_R -0.03681, delta_thr -0.00879 (to 1e-4 absolute in xi, 2e-4 relative in K/2B); and IH-C1 (VC-H: K/2B 1.2210
+   +-5e-5, m^2/H^2 -0.44208 +-2e-5 at H = 0.005 m_R, convention F at Check BV's x = 1 point).
+ INF-C2 (SM side): Check IH's central H_max 3.1478848e9 GeV reproduced from ih_xi.json's inputs to 1e-6; IH-R's k = 1
+   H_max 1.22e10 GeV and M_h,req 125.6049 GeV reproduced to 1e-4 relative / 1e-3 GeV.
+ INF-C3 (engine): the new point's own record (S2H_<TAG>.json final: GW v, M_WR/m_R) reproduced by inf_rc's RUN to 1e-8
+   relative.
+ INF-C4 (history): S3H_<TAG>.json gives N5 and N6 True and m_phi; the CTRL file reproduces K1's 1.3494253e10.
+
+4. LABELS (frozen, reused unchanged)
+ - IH (PROTOCOL_IH s.4) at each point: IH-SAFE if H_max >= H_K1 in the central case and in every variation V1-V14;
+   IH-VIOLATED if below in all; IH-MARGINAL otherwise.
+ - IH-R (PROTOCOL_IHR s.4) at each point: IHR-HOLDS if H_max >= H_K1 at k = 1/2, 1, 2; IHR-MARGINAL if k = 1 passes and
+   k = 1/2 or 2 fails; IHR-FAILS if k = 1 fails.
+ - VC-H (PROTOCOL_VC): VC-H-VIOLATED was an estimate superseded by IH (DISPOSITIONS_IH); here reported as the sign
+   and size of m^2/H^2 = 12 xi_eff (tachyonic or not) at each point, with no new label.
+ - If the matched M_h is not available, each label is stated as a function of it (the M_h threshold per case).
+
+5. PREDICTIONS (before any run; scored as written)
+ P1 Controls INF-C1..C4 pass after debugging (80 %).
+ P2 m_phi, hence H_K1, unchanged at both points to 1e-6 (90 %): the neutrino side reuses K1's stored fit row.
+ P3 delta_thr(x = 1) at H_b within 0.001 of K1's -0.00879 (75 %); at H_a2 within [-0.013, -0.008] (65 %).
+ P4 X's one-loop K/2B at x = 1: H_b within 0.02 of K1's 1.2209 (70 %); H_a2 larger than K1's (65 %).
+ P5 xi_eff (central) tachyonic at both points, in [-0.06, -0.03] (85 %).
+ P6 IH label IH-MARGINAL at both points (85 %): V1 and V4 (measured M_h) pass and V2, V3 fail for any xi_eff in
+    [-0.08, -0.01] (structural).
+ P7 M_h,req at x = 1 within 0.1 GeV of K1's 125.57 for xi_eff in [-0.05, -0.035] (80 %).
+ P8 H_b: the central IH case fails (two-loop matched M_h below about 125.57 GeV) (65 %).
+ P9 H_b: IHR-MARGINAL (k = 1 passes, k = 1/2 fails) (55 %); IHR-FAILS 30 %; IHR-HOLDS 15 %.
+ P10 H_a2: IHR-FAILS (70 %); its central IH case fails (90 %).
+ P11 Nothing lowers the input count (99 %).
+
+6. LIMITS (stated now)
+ - All of PROTOCOL_IH s.6, PROTOCOL_IHR s.6, DISPOSITIONS_IH and DISPOSITIONS_IHR (two-loop potential +14 %, scale
+   -12/+9 %, Z_hh, d_tau terms +0.01 in xi at IH-R points, threshold at X's vacuum) apply unchanged.
+ - Sextet number exact (Test BS). The sextet's own curvature coupling is 1/6 (the framework), so it has no curvature
+   threshold; it enters only through the scalar loops of V1 and the point's couplings and vacuum.
+ - The parallel two-loop rider's numbers are taken as given (its own report); its errors propagate.
+ - Budget: 2-3 hours. What is not computed is stated.
+----- marker: everything above this line is frozen -----

@@ -1,0 +1,94 @@
+TEST TL: Checks BV, LD and RI re-run on the light-Higgs benchmark with the colour sextet. PROTOCOL, 26 Nov 2026.
+Written before any test configuration is run. Frozen with the marker below; sha256 of the prefix and UTC time in
+FREEZE_TL.txt.
+
+0. WHY
+ - Test BS (../../../benchmark_sextet_bs_2026-11-25/; DISPOSITIONS_BS.txt takes precedence) rebuilt K1 with one colour
+   sextet (6,1,1) completing Delta_R + Delta_L + Sigma to the 126 in the decuplets' norm (sextet number exact).
+   DISPOSITIONS_BS stage 2-3, SHOULD 5: the two-loop and RG-improved riders (Checks BV, LD, RI) were not re-run; at
+   H_a2 the referee estimated (not computed) that the two-loop range drops below the window at its low end (~121.7 GeV).
+ - The author's request (26 Nov): re-run the three pre-registered checks on the sextet benchmark, procedure unchanged.
+
+1. POINTS
+ - H_b (priority; ADOPTED benchmark): mode 'bsx', Lambda_b = 1.3750292912761855e15 GeV; final boundary
+   S2H_H_b.json['s2']['final_boundary'], Majorana couplings S2H_H_b.json['f_in']; sig of point A (A.json, as K1).
+   Record: M_h(dK1) 124.9455 GeV (M2H_H_b.json V0_own), V0-V7 123.99-125.90.
+ - H_a2 (alternative): mode 'bsx', Lambda_b = 1.5e15 GeV; S2H_H_a2.json final boundary and f_in (the S3 couplings).
+   Record: M_h(dK1) 123.6173 GeV.
+ - Controls: K1rec (the record's 191 engine, glhe_lib.make_HR('191') via bs_eng.make_R('record'); K1 from GL-JN4's
+   S2_c1_it1.json; Lambda_b 1.5e15) and K1p191 (bs_eng.make_R('patched191'): the sextet code path on the fg_fields
+   content WITHOUT the sextet, the record's 191 basis and fit = Test BS's control C0'; K1's boundary). This is the
+   "sextet engine with the sextet set to zero" option the engine allows: in 'bsx' the sextet cannot be zeroed without
+   changing the fit, so C0' is used.
+
+2. RETARGETING (exactly what changes; nothing else in the procedures)
+ 2.1 A shim twoloop/tl_target.py, imported first by every driver here, selected by the environment variable TL_POINT:
+   - builds R once with bs_eng.make_R(mode) (Test BS's engine; the stored m_x fit is loaded, never recomputed);
+   - glhe_lib.make_HR is replaced (this process only) by a function returning that R, so bv_common / ri_common /
+     vc_common (imported read-only from their folders) build on it;
+   - gljn4_common.load is wrapped: GL-JN4's out/S2_c1_it1.json returns {final_boundary, f_in} of the point
+     (for K1rec / K1p191 the record's file itself), out/M_c1_it1.json returns M2H_<point>.json (K1: the record's);
+   - glhe_lib.LB is set to the point's Lambda_b, and gljn_eng.restore_setting is wrapped to set it again after its
+     reset (the original resets LB to 1.5e15; bv_common.point() and ri_common call it before evaluate);
+   - VC_CACHE is pointed to twoloop/cache_<point> (never Check VC's or LD's caches).
+ 2.2 Driver copies in twoloop/ (tl_bv_run.py, tl_bv_btreat.py, tl_ld_dir.py, tl_ld_bv.py, tl_ld_btreat.py,
+   tl_ri_run.py, tl_ri_dir.py, tl_controls.py) of bv_run.py, bv_btreat.py, ld_dir.py, ld_bv.py, ld_btreat.py,
+   ri_run.py, referee_ri/ref_ri_dir.py. Changes allowed and only these:
+   (i) import tl_target first; (ii) outputs to twoloop/out/ with the point tag; (iii) inputs that were the earlier
+   check's own outputs (bv_run_K1.json, bv_btreat_K1.json, ri_run_k*.json, ld_dir.json) read from twoloop/out/ for the
+   same point; (iv) the scale list (x or k) may be given on the command line so that the work can be split over two
+   processes or ordered by priority; the per-scale procedure is unchanged; (v) printing of record comparisons.
+ 2.3 The libraries bv_common, bv_lib, bv_flow, ri_common, vc_common, ld_x, cb_lib, cb_couplings, glhe_lib, gljn*_eng,
+   ref_lib, glhs_lib, bs_eng, bs_model are imported read-only and unchanged. Nothing outside twoloop/ is written.
+
+3. THE CHECKS (procedures, deviations and dispositions of the originals, reused unchanged)
+ - BV (PROTOCOL_BV, DEVIATIONS_BV D1-D3, DISPOSITIONS_BV): at x = mu/m_R in {0.5, 1, 2(, 4)}: record formula (A),
+   direct one loop (B), direct two loops treatment (a) (C), and treatment (b) with the plane coefficients' two-loop
+   running extracted at x_ext = 2 (D2) and applied as (a, b, c) ln x at x = 0.5, 2 (, 4).
+   Labels (frozen): BV-HOLDS (x = 1 one- and two-loop M_h in the window and (b) in the window at x = 0.5 and 2);
+   BV-SHIFTS (x = 1 in, 0.5 or 2 out / no vacuum); BV-FAILS (x = 1 out or no two-loop vacuum).
+ - LD (PROTOCOL_LD, DISPOSITIONS_LD): r1 = the self-consistent one-loop light direction on Check VC's subspace X at BV's
+   one-loop vacuum and tuning (x = 0.5, 1, 2) and at RI's stored two-loop vacua (k = 1/2, 1, 2); Part B (BV along r1,
+   one loop, two loops (a), (b) at 0.5 and 2 with the extraction along r1(2)); Part R (RI's referee-aligned procedure
+   along r1). Labels (frozen): LD-HOLDS / LD-SHIFTS / LD-FAILS as BV's along r1; LD-RI-HOLDS / MARGINAL / FAILS.
+ - RI (PROTOCOL_RI, DISPOSITIONS_RI): tau = tau*(phi) + ln k, k in {1/2, 1, 2} (label), k = 4 reported; the as-run
+   (frozen) method gives the label; the referee's aligned-plane reading (ref_ri_dir part F; DISPOSITIONS_RI F1, the
+   record's primary reading 124.7-125.8 GeV) beside it. Labels (frozen): RI-HOLDS / RI-MARGINAL / RI-FAILS.
+ - Window 122.2-128.2 GeV throughout.
+
+4. CONTROLS (before any label is read)
+ - TL-C1 (retargeting, record engine): with K1rec through the shim, x = 1: BV's record row M_h(B held) 124.75414
+   (1e-3 GeV) and direct one loop lambda -0.010601 (BV -0.0106008667, to 1e-7), M_h 124.5605; RI-C2's one loop
+   (tau frozen at 0) lambda to 1e-6.
+ - TL-C2 (sextet code path, sextet absent): the same with K1p191, same targets and tolerances.
+ - TL-C3 (point loaded right): at H_b and H_a2, BV's x = 1 record row M_h(B held) equals M2H's V0_own (124.94552,
+   123.61729) to 1e-3 GeV, and the GW B and v equal M2H's B and v to 1e-6 relative.
+ - The originals' internal controls that run inside the drivers (BV-C6 residual; LD-C3; RI-C3) are read as frozen.
+ - Full two-loop reproductions of the record's headline numbers on K1rec are run only if time allows (each costs the
+   same as a test run); the record's numbers are cited [R] otherwise.
+
+5. PRIORITIES (budget 2-3 h, at most two processes)
+ 1 controls TL-C1..C3 (one loop);
+ 2 H_b: BV x = 1 (one, two loops) and (b) at 0.5 and 2 -> BV label; RI as-run k = 1, 1/2, 2 -> RI label;
+   LD at x = 1 along r1 (one, two loops), then LD (b) and Part R if time; RI aligned if time;
+ 3 H_a2: BV x = 1 and (b) at x = 2 (the referee's low-end concern) first, then x = 0.5, then RI / LD if time.
+ Anything not run is listed as NOT DONE; no label is given for a check whose label inputs were not all computed
+ (partial readings are reported as such).
+
+6. PREDICTIONS (before any run)
+ P1 The controls pass after debugging (85 %).
+ P2 H_b tracks K1 shifted by about +0.2 GeV (M_h(dK1) 124.95 vs 124.75): BV x = 1 one loop 124.6-125.0, two loops
+    (a) 124.9-125.4; (b) at x = 2 123.2-123.8 (70 %).
+ P3 H_b labels: BV-HOLDS 80 %, BV-SHIFTS 15 %, BV-FAILS 5 %; RI-HOLDS 85 %; LD-HOLDS 85 %.
+ P4 H_a2 tracks K1 shifted by about -1.1 GeV: BV (b) at x = 2 below 122.2 GeV (55 %); label BV-SHIFTS 50 %,
+    BV-HOLDS 40 %, BV-FAILS 10 %.
+ P5 The sextet's own contribution enters only through the heavy spectrum in V1, V2 and the couplings' running; at the
+    sextet's mass (0.82 M_WR) it moves no x = 1 number by more than 0.5 GeV beyond what the point's own M_h(dK1)
+    shift implies (60 %).
+ P6 Nothing lowers the input count (99 %).
+
+7. LIMITS
+ - All limits of BV, LD, RI and of Test BS (sextet number exact; one sextet) carry over.
+ - V2 in CB's matching mode treats the sextet like every other heavy scalar (no new code).
+ - Time: H_a2 and the LD/RI-aligned parts may be partial; stated in the report.
+----- marker: everything above this line is frozen -----

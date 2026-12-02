@@ -1,0 +1,68 @@
+TEST GL-W -- do the vacuum-ordering and light-Higgs stability conditions bound the Higgs mass? (6 Nov 2026)
+
+Author's request: "run candidate 1".
+
+1. Question
+W1's content: (10,1,3) + (10bar,3,1) + (1,2,2), exact parity, three families. Keep W1's shape-neutral start for the
+decuplets, lambda_N A^2. Let the bidoublet start with its own couplings:
+  c(Lambda_b) = lambda_N A^2 + lambda_P P^2 + 2 kappa A P,   kappa = s sqrt(lambda_N lambda_P),
+with A = Tr R^dag R + Tr L^dag L and P = Tr Phi^dag Phi (the referee's normalisation, working/referee_scope/ref_item8.py).
+The point s = 1, lambda_P = lambda_N is W1's B1; s = 0, lambda_P = 0 is the referee's X0.
+
+Two conditions must both hold.
+ (a) ORDER: D5 goes flat first. The multistart minimum of V_4(mu*) on the unit sphere is D5-like (decuplet norm
+     >= 0.99) with V_min >= -1e-9, and the bidoublet quartic along H_u stays positive for every mu in [mu*, Lambda_b].
+ (b) LIGHT HIGGS: with H_u tuned light, the two-field matched quartic lambda_match = 4 (Lam_h - K^2/(4B)) at m_R is
+     positive, and the two-loop SM running gives an electroweak vacuum and an M_h.
+Question: over the admissible points, what Higgs masses are allowed?
+
+2. Method
+Copy the referee's validated machinery: W1's down-run, the GW point, the plane fit, the sphere multistart, and the
+two-loop SM. The referee's ref_item8.py reproduces GL-O's numbers; see working/referee_scope.txt. Everything goes to
+scope_w/; W1's engine is read-only.
+Grid:
+- Lambda_b = 1e16 GeV.
+- Cases: (f_max 0.5681, D, lambda_N 1); (0.5681, D, 30); (0.5681, S, 1).
+- lambda_P in {1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 0.1}.
+- s in {0, 0.5, 1}.
+- Sphere multistart with 4 special starts and 12 random ones, seed 3.
+Two cases have no GW point. They are excluded, and their count is reported.
+
+3. Verdict rule (fixed now)
+Let I be the allowed M_h interval over all admissible points.
+- EMPTY: no admissible point.
+- WINDOW-PREDICTS: I overlaps [122.2, 128.2] GeV and its full width is <= 10 GeV.
+- WINDOW-ACCOMMODATES: I overlaps it and is wider than 10 GeV.
+- WINDOW-EXCLUDES: I is non-empty and does not overlap it.
+R5: WINDOW-PREDICTS would be a consistency prediction of M_h under B1 for the decuplets plus B3. It is generic to
+LR-symmetric Pati-Salam with this content. Under the other outcomes no count falls.
+
+4. Priors
+EMPTY 15 %, WINDOW-PREDICTS 15 %, WINDOW-ACCOMMODATES 45 %, WINDOW-EXCLUDES 25 %.
+
+5. Caveats (stated now)
+- One-loop quartic running only.
+- Tree-level two-field matching; one-loop thresholds may be several GeV.
+- The grid is coarse, so I's edges are bracketed only to the grid spacing. The edge values are reported.
+
+6. Script: scope_w/glw_scan.py (asserts this prefix's hash); output beside it.
+----- marker: everything above this line is frozen -----
+
+RESULTS (6 Nov 2026; scope_w/glw_scan.py run 1, cases 0-2, outputs glw_scan_case{0,1,2}_run1_output.txt and json). No
+deviations.
+R1 (NUMERICAL). Case 1 (D, lambda_N 30): no GW point at any of the 21 grid points. Excluded, as the protocol allows.
+R2 (NUMERICAL). Cases 0 and 2 (D and S, lambda_N 1): of 21 points each, 2 are admissible: (lambda_P, s) = (0.03, 0.5)
+  with M_h = 133.9 GeV, and (0.1, 0.5) with M_h = 143.6-143.7 GeV.
+  - Every point with lambda_P <= 0.01 fails ORDER: the bidoublet direction goes flat first.
+  - s = 0 fails ORDER: a mixed minimum, decuplet weight 0.93-0.97, lies below D5.
+  - s = 1 passes ORDER at lambda_P = 0.1 but has lambda_match < 0, which rule (b) excludes.
+R3. I = [133.9, 143.7] GeV, width 9.8 GeV. It does not overlap [122.2, 128.2].
+VERDICT (frozen rule): WINDOW-EXCLUDES.
+Reading (not part of the verdict):
+- Rule (b) asked for lambda_match > 0. The SM itself needs lambda(m_R) about -0.0086 for 125.2 GeV (a metastable
+  vacuum, GL-O C-SM4). So rule (b) cuts off exactly the region where 125 GeV lies. Between s = 0.5 and s = 1,
+  lambda_match falls through zero with ORDER still true at lambda_P = 0.1 (and possibly at 0.03). An interior s would
+  therefore give 125 GeV in a metastable electroweak vacuum.
+- That would be a one-parameter fit (s tuned), not a prediction. The frozen verdict stands as written, and the
+  protocol's rule (b) is recorded as stricter than the physics needs.
+- Grid edges bracket I only to the grid spacing.

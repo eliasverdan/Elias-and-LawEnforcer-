@@ -1,0 +1,437 @@
+TEST GL-C PROTOCOL - is W1's strong-coupling scale a controlled prediction? (6 Nov 2026)
+Written before any decisive quantity was computed. Frozen by the sha256 of the bytes up to and including the marker
+line (witness: GLC_FREEZE_WITNESS.txt). Deviations (D1, D2, ...) and results (R1, R2, ...) go below the marker.
+N = spectral_route_2026-09/notes/. Code and outputs: N/gl_mechanisms_2026-11-06/glc/.
+
+0. Mandate, record, what is new
+- Author, 6 Nov: "do all 4 in parallel" (NOTE.md s.4; this is step 2, "Test W1-C"). Brief: working/BRIEF_GLC.txt,
+  rules: working/BRIEF_COMMON.txt.
+- Record used, not redone:
+  - W1 (N/gauge_loop_so77_2026-11-05/working/W1_PROTOCOL.txt, R1-R11, S1-S6, m1-m8): one-loop GW pass, in band only
+    at Lambda_b = 1e16 near the strong-coupling end; M_WR(lambda_N = 30) = 5.1-6.2e13 GeV at 1e16; V-2L +6-7 %;
+    scale variation +12 % at 2 mu*, +20 % at e mu*; no in-band point survives the full one-loop uncertainty.
+  - W5 (W5_PROTOCOL.txt and its referee corrections): the one-loop strong limit is converged
+    (|M(300)/M(100) - 1| = 0.21 %, 300 vs 1000: 0.08-0.09 %); without a threshold the band is met for
+    Lambda_b ~ 9.5e15 to 1.26-1.53e16; below about 9.5e15 the D5 quartic does not cross zero above m_R, so in W1's
+    convention the band is in effect [1.0, 1.7] m_R; lambda_N -> infinity with perturbative f is a Landau pole of the
+    scalar self-coupling at Lambda_b, not Bardeen-Hill-Lindner compositeness (W5 referee S2).
+- New here: (i) the limit on a 2e15-1e17 grid for 15 Majorana cases, with W1's K-conditions at the limit;
+  (ii) the full two-loop beta functions of the 37 quartic couplings (pure scalar, gauge-scalar, Yukawa), two-loop
+  gauge running and the scale variation, at the limit; (iii) the boundary region in the O(128) truncations through
+  five loops and the large-n comparison; (iv) m_R from the GW vacuum's own heavy spectrum, with self-consistent
+  rematching of the gauge couplings.
+
+1. Model and inputs (fixed)
+- W1's model unchanged (W1 protocol s.1): Delta_R (10,1,3), Delta_L (10,3,1), Phi (1,2,2), all complex, 128 real
+  scalars; three families; Majorana couplings f_i (family-diagonal), Dirac y on family 3 only (PQ exact); exact parity;
+  37-term quartic basis; matching at m_R = 4.518000e13 GeV with g4 = 0.568090, gL = gR = 0.540755, y_3 = 0.458480;
+  one-loop gauge and Yukawa up-run to 2.435e18, quartics run down from Lambda_b. W1's code is imported read-only.
+- Majorana cases: f_max in {1e-5, 0.3, 0.4, 0.5, 0.5681} x patterns S = (0, 0, f), H = (f/100, f/10, f),
+  D = (f, f, f): 15 cases. R3 = {(0.5681, D), (0.5681, S), (1e-5, H)} (the extremes); R5 = {(1e-5, H), (0.3, H),
+  (0.5681, S), (0.5681, H), (0.5681, D)} (W1's and W5's direction-check set).
+- GW assembly (W1): method 1: mu* = first zero of lambda_D5 = c.I(n_D5) going down from Lambda_b,
+  v = mu* exp(-A/2B - 1/4) (MS-bar, Landau gauge: 3/2 scalars and Weyl fermions, 5/6 vectors), M_WR = gR(mu*) v/sqrt2.
+  Method 2: the one-loop potential at scale mu with all couplings run to mu, v = mu exp(-(lambda(mu) + A)/2B - 1/4).
+- Extended convention (new, used where W1's has no value): if lambda_D5 does not cross zero above the matching scale,
+  M_WR is taken from method 2 at mu = the matching scale. It is continuous with method 1 where mu* equals the
+  matching scale, and it needs no running below the matching scale.
+- Band: [0.6, 1.7] m_R = [2.7108e13, 7.6806e13] GeV. "The limit": lambda_N = 1e4.
+
+2. C1 - the limit
+- Grid: Lambda_b = 2e15 x 50^(k/32), k = 0..32 (33 points, 2e15 to 1e17); 15 cases; lambda_N in {30, 1e2, 1e3, 1e4}.
+  Per point: method 1 down to m_R; if there is no crossing, "no crossing" (W1's convention) and M_WR^ext (extended
+  convention). At lambda_N = 1e4 also: A, B, mu*, v, Lambda_b/M_WR, the smallest spherical-Hessian eigenvalue of V_4
+  at D5 at mu* (W1 S4's test, w1_scan.sph_hess_min).
+- Windows per case (brentq, or bisection on the existence of a crossing, in ln Lambda_b, tolerance <= 1e-4):
+  M1 window [L_lo^M1, L_hi]: L_hi where M_WR^lim = 1.7 m_R;
+  L_lo^M1 the larger of (where mu*^lim = m_R) and (where M_WR^lim = 0.6 m_R). Extended window [L_lo^ext, L_hi], with
+  L_lo^ext where the extended M_WR^lim = 0.6 m_R (if it is below L_lo^M1).
+- Direction: W1's flat-first multistart at mu* (11 special + 16 random starts, L-BFGS, D3 tolerances; k3_scan's
+  flat_first) at lambda_N = 1e4, for the R5 cases at every grid point inside their M1 windows, and for all 15 cases
+  at the grid point nearest the geometric centre of each case's M1 window.
+- Verdict C1: ASYMPTOTE iff at every grid point with a crossing (all cases) |M(1e4)/M(1e3) - 1| < 2 %;
+  else NO-ASYMPTOTE. Also reported: max |M(1e3)/M(1e2) - 1| and |M(1e2)/M(30) - 1|; the windows; Lambda_b/M_WR at the
+  limit against Lambda_b and f; at the window points B > 0, no negative spherical Hessian, D5 flat first.
+
+3. C2 - higher orders
+3.1 The two-loop beta functions of the quartics, items (a) and (c) of the brief: Luo, Wang, Xiao,
+  hep-ph/0211440, eq. (sca4) of the arXiv source (which corrects Machacek-Vaughn 1983-85), all terms, in functional
+  form, for real scalars, Weyl fermions (kappa = 1/2) and a product gauge group:
+  - F(phi) := beta_abcd phi^4/4!. Every sum over the 24 permutations, contracted with phi^4, equals 24 times one term.
+    With V2 = V''(phi) = lambda phi phi/2, V3 = V'''(phi) = lambda phi, M = sum_a Y^a phi_a, u_A = t_A phi
+    (t_A = i theta^A real antisymmetric) and phi.{theta^A, theta^B}.phi = 2 u_A.u_B, each term becomes the functional
+    listed in glc/twoloop.py's header; "sum_i Q(i) lambda_abcd" becomes (Q phi).grad V.
+  - Product groups: g^2 theta theta -> sum_A g_A^2 theta^A theta^A; the g^6 bracket [161/6 C2(G) - 32/3 k S2(F) -
+    7/3 S2(S)] attaches to one gauge line; the g^4 bracket [35/3 C2(G) - 10/3 k S2(F) - 11/12 S2(S)] to the factor of
+    its Casimir; A^g lives inside one simple factor.
+  - Validated before the freeze on the Standard Model against Buttazzo et al., arXiv:1307.3536, app. A: all 21
+    coefficients of the two-loop beta_lambda (including g^6, g^4 lambda, g^2 lambda^2, y_t terms) to 5e-13; and in
+    W1's model by the O(n) control and the one-loop engine check (s.9).
+  - In W1's model the functional is evaluated at 44 fixed sample points and fitted onto the 37-term basis (residual
+    reported); the wave-function terms act group-wise (Schur; checked); the PQ-charged and parity-odd parts, zero in
+    exact arithmetic, are projected out (their size before projection is reported).
+  - Split for attribution: (a) = the pure-scalar terms (-Lbar^3 and the 1/2 Lambda^2(S) wave-function term);
+    (c) = all other two-loop terms.
+3.2 The limit at two loops. For the O(128) norm coupling the truncated two-loop flow, d lambda/dt = a lambda^2 -
+  b lambda^3 with a = 2(n+8)/16pi^2 = 1.72246 and b = 12(3n+14)/(16pi^2)^2 = 0.191524 (n = 128; W1's normalisation,
+  g = 6 lambda_N), has a UV fixed point at lambda* = a/b = 8.993: started at lambda_N > lambda* it runs to infinity in
+  the infrared. So lambda_N -> infinity has no two-loop counterpart (THEOREM for the truncation). At two loops the
+  limit is therefore defined by a matched start: the one-loop limit trajectory (lambda_N = 1e4) is run from Lambda_b
+  down to t_1 = ln Lambda_b - 1/(a lambda_1), where the one-loop pole solution of the norm coupling equals lambda_1;
+  below t_1 the higher orders are applied. Primary lambda_1 = 1 (the top of W1's natural range); variants 0.5 and 2.
+  This defines Lambda_b as the one-loop-extrapolated pole of the perturbative trajectory; the region above t_1 is the
+  boundary region (s.3.5).
+3.3 Runs at each C2 limit point (method 1, or the extended convention at mu = m_R if there is no crossing):
+  - R0: one-loop gauge and quartics, lambda_N = 1e4 (C1's value) -> M_0.
+  - Rb, item (b): two-loop gauge running (general formula: W1's V-2L matrix B and the Yukawa terms 2k Y4(F), i.e.
+    4 y^2 and 7.5 sum f_i^2 per factor, which includes W1's m1), one-loop quartics -> M_b.
+  - Rac: one-loop gauge; quartics with the full two-loop beta below t_1 -> M_ac; information.
+  - Rabc: two-loop gauge and the full two-loop quartic beta below t_1 -> M_abc (decisive).
+  - Rabc3: Rabc plus the O(n)-symmetric three-loop term 0.18742 lambda_N(t)^4 c_N below t_1, where
+    lambda_N(t) := sum_ab lambda_aabb / (2 n (n + 2)) is the O(128)-singlet projection of the quartic tensor (equal to
+    lambda for c = lambda c_N), the coefficient being Kleinert et al., hep-th/9503230, eq. (analbeta), converted to
+    W1's normalisation -> M_abc3.
+  - Attribution (information): first-order runs of Rac with the (a) part or the (c) part of the source only.
+  - Integration with the two-loop source: dc/dt = beta^(1)(c) + S(t). S is evaluated at 10 Chebyshev nodes on
+    [ln m_R, t_1] along the current trajectory and interpolated componentwise (barycentric Chebyshev). Rabc: S from
+    the one-loop trajectory (first order), integrate; S re-evaluated on that trajectory, integrate; the change of
+    M_WR between the two is reported, and if it exceeds 0.5 % a third evaluation is made and used. Rac, the
+    attribution runs and the lambda_1 variants are first order (one evaluation of S). The interpolation error is
+    checked at 3 off-node points.
+  - (d), scale variation: on the Rabc trajectory, method 2 at mu_j = mu* 2^(j/4), j = -4..4, restricted to
+    mu_j >= m_R (if Rabc has no crossing above m_R: mu_j = m_R 2^(j/4), j = 0..4); u_d := max_j |ln(M(mu_j)/M_abc)|.
+    Also reported: W1's range [mu* e^-1/2, mu* e], and (d) on R0.
+3.4 C2 limit points: for each R3 case, Lambda_c = sqrt(L_lo^M1 L_hi) of its M1 window (C1); and (0.5681, D) at
+  L_hi. If a case has an empty M1 window: the C1 grid point where M_WR^lim is closest to 1.3 m_R.
+  Variants lambda_1 = 0.5 and 2 for (0.5681, D) at its Lambda_c (Rabc only).
+3.5 Boundary region (reading BR) and the large-n comparison: the O(n) beta function through five loops (Kleinert et
+  al., hep-th/9503230, eq. (analbeta)) at n = 128 in W1's normalisation. For each truncation k = 1..5: (i) does it
+  have a UV fixed point (a zero at finite lambda > 0)? (ii) the RG time T_k(lambda_max -> 1) for lambda_max = infinity
+  (truncations without a fixed point only) and lambda_max = 2, 4; (iii) the size of each term relative to one loop at
+  lambda_N = 0.25, 0.5, 1, 2. Large n: the leading large-n (bubble-chain) rate n/8pi^2 against (n+8)/8pi^2, and the
+  O(1/n) series in x = 6 n lambda_N/16pi^2.
+3.6 Verdict C2 (fixed now). At each C2 limit point
+      ln F = |ln(M_abc / M_0)| + u_3 + u_d,   u_3 = |ln(M_abc3 / M_abc)|.
+  CONTROLLED if max F < 1.25 over the C2 limit points; SHIFTED if 1.25 <= max F < 2; UNCONTROLLED if max F >= 2.
+  Items (a), (b), (c) are computed; none is only bounded. Not computed: two-loop Yukawa running; the two-loop
+  effective potential (u_d stands for it). Variants (lambda_1 = 0.5, 2; quadrature combination; W1's scale range) are
+  reported and cannot change the verdict.
+  Reading BR (fixed now): BR-CONTROLLED iff no truncation k <= 5 has a UV fixed point and the truncations without one
+  agree on T(infinity -> 1) to within ln 1.25 = 0.223 e-fold; else BR-UNCONTROLLED. BR qualifies what Lambda_b means
+  (the one-loop-extrapolated pole, or a compositeness scale); it does not enter the C2 verdict.
+
+4. C3 - self-consistent thresholds
+4.1 Spectrum at a limit point (lambda_N = 1e4, W1's matching): scalar masses M^2 = v^2 V''_{c(mu*)}(n_D5) (tree,
+  couplings at mu*); the 9 Goldstones (span of t_A n_D5) are eaten; the radial mode (scalon, 8 B v^2), Z' and the
+  nu_R (masses f_i v times the Takagi values, reported) are SM singlets and give no gauge threshold; vectors W_R
+  (M_WR), leptoquarks (r_LQ = M_LQ/M_WR from the vector mass matrix), Z'. Bidoublet: the up-type doublet (column 0,
+  the one that gives the top and nu_R their Dirac masses) is tuned light (declared, input (v)) and stays in the SM
+  running; the down-type doublet sits at its own portal mass from the same Hessian (primary assumption).
+  SM quantum numbers of every mass eigenspace from the SM Casimirs built from W1's generators (glc_thresholds.py).
+4.2 m_R(own): Hall's one-loop matching with the record's machinery: i4_thresholds_dim5.py part T2 formulas
+  (scalars -(b/2pi) ln(M/mu); vectors -(T/12pi)(1 - 21 ln(M/mu)), T(LQ) = (8/5, 0, 1), T(W_R) = (6/5, 0, 0)),
+  Buttazzo inputs at M_t and the two-loop SM RGE of record_copies/pt_engine.py (as i2/i4), parity condition
+  (1/a1 - D1) - 0.6 (1/a2 - D2) - 0.4 (1/a3 - D3) = 0 at mu = M_WR -> M_WR = m_R(own).
+4.3 Own band: [m_R(own) e^-u, m_R(own) e^u], u = u_spec + u_match, with u_spec = |ln(m_R(own; tree masses with the
+  couplings run to mu = v) / m_R(own))| and u_match = max over kappa in {1/2, 2} of |ln(m_R(own; matching at
+  mu = kappa M_WR) / m_R(own))|. The SM inputs stay at the record's central values; their uncertainty (alpha_s
+  +-0.0009, M_W +-0.0133) moves both sides and is reported, not included.
+4.4 Self-consistent rematch: PS couplings at mu_m = m_R(own) from the threshold-corrected matching (g4, gL = gR),
+  y_t(mu_m) from the SM running, f as declared; the GW vacuum is recomputed (method 1 if mu*' >= mu_m, else the
+  extended convention at mu_m) -> M_WR'; rho' = M_WR'/m_R(own); rho = M_WR/m_R(own) without the rematch. A second
+  iteration (spectrum and m_R(own) at the rematched vacuum) is reported.
+4.5 Points: all 15 cases at L_lo^M1, at the M1-window centre, at L_hi and at L_lo^ext; the R3 cases on a 12-point
+  log grid spanning their extended windows; for the R3 cases Lambda_b^sc where rho' = 1 (brentq), with B, the
+  spherical Hessian and the flat-first multistart there (at mu*' or, under the extended convention, at mu_m).
+4.6 Verdict C3: CONSISTENT iff for some case and some Lambda_b in that case's extended window |ln rho'| <= u (u at
+  that point), with B > 0, no negative spherical Hessian and D5 flat first (checked at Lambda_b^sc); INCONSISTENT
+  otherwise. Reported also: m_R(own)/m_R, rho, Lambda_b^sc and whether it lies in the M1 window; variants (second
+  doublet at 1 TeV or at M_WR; SM inputs) as information.
+
+5. Overall verdict under R5 (fixed now)
+- "lambda_N REMOVED as a limit" iff C1 is ASYMPTOTE and C2 is CONTROLLED; otherwise "lambda_N NOT REMOVED".
+- In every case Lambda_b remains declared. The strong-coupling boundary condition is itself a premise (a sector that is
+  strongly coupled at Lambda_b, not named; W5 referee S2), so removing lambda_N trades a number for a premise: the
+  count of declared inputs does not fall by this test alone (R5, clause 1). Nothing here uses the DeWitt metric; the
+  computation is generic to left-right-symmetric Pati-Salam with this content (W1 R11), so R5's second clause fails
+  in every case.
+- BR qualifies the meaning of Lambda_b; C3 says whether the window survives the scenario's own thresholds.
+
+6. Priors (stated now)
+- C1: ASYMPTOTE 97 % (W5's convergence is record).
+- C2: CONTROLLED 25 %, SHIFTED 55 %, UNCONTROLLED 20 % (V-2L alone is +6 %, the scale variation +12 % at 2 mu*, and
+  the sensitivity of M_WR to the gauge-box rate is roughly ln(Lambda_b/mu*)/2 ~ 2.6 per unit relative change).
+- BR: BR-UNCONTROLLED 95 % (the two-loop fixed point of s.3.2 is known before computing).
+- C3: CONSISTENT 85 %.
+- Overall "lambda_N REMOVED as a limit": 24 %.
+
+7. What could go wrong
+- The matched start (lambda_1) decides how much of the flow is treated perturbatively; at lambda_N ~ 1 the O(128)
+  two- and three-loop terms are each about 11 % of one loop, so the perturbative region begins near there.
+- The product-group form of the g^6 and g^4 brackets is tested on SU(3) x SU(2) x U(1) only.
+- Sample-point fit: 44 points for 37 unknowns; the residual is reported at every evaluation.
+- Chebyshev interpolation of the two-loop source near t_1, where it varies fastest (checked off-node).
+- Two-loop Yukawa running and the two-loop effective potential are not computed.
+- C3: tree masses (the one-loop mass corrections other than the scalon's are not computed); the light doublet is a
+  tuning, and with W1's wrong-sign split (R9) a common Phi mass cannot make the up-type doublet the light one, so the
+  tuning must act on that doublet alone (stated, not modelled).
+- Memory and time: one two-loop beta evaluation takes 10-40 s depending on the machine's load (other agents' runs
+  share it); at most 3 of this test's python processes run at once.
+
+8. Reproducibility (glc/; outputs beside each script as <script>_run<N>_output.txt and JSON)
+- Machinery: twoloop.py (general two-loop functional), glc_common.py (W1 import, V''' evaluator, fit, RG drivers, GW
+  assembly), glc_thresholds.py (spectrum, SM quantum numbers, Hall matching).
+- Controls (before the freeze): sm_twoloop_control.py, controls_prefreeze.py, controls_thresholds.py.
+- Decisive (after the freeze; each asserts the frozen hash): c1_scan.py <worker> <nworkers> (grid and windows, the
+  15 cases split over workers) and c1_merge.py (verdict rule, tables), c1_direction.py (multistarts), c2_higher.py
+  (C2 runs; argument = limit-point label), c2_boundary.py (s.3.5), c3_thresholds.py (C3).
+
+9. Run before freezing (machinery and controls only; no decisive quantity)
+- sm_twoloop_control_run1_output.txt: SM two-loop beta_lambda, all 21 coefficients to 5e-13; one loop to 1e-15;
+  index form = functional to 2e-15 for the lambda-dependent terms. PASS.
+- controls_prefreeze_run1/run2_output.txt: K1 V''' evaluator exact (1e-15); K2 one-loop beta from the sample points =
+  W1's engine to 6e-14; K3 O(n) control -12(3n+14) lambda^3 c_N to 2e-12, Lambda^2 = 2(n+2) lambda^2 exactly; K4 gauge
+  B = W1's v2l matrix to 3e-8, Y4 = 4 per y and 7.5 per f; K5 W1 record values at Lambda_b = 1e16 (lambda_N = 30 and
+  1) to 1e-5; K6 timing (a lambda_N = 1e4 down-run from 2.435e18, no M_WR computed; one two-loop evaluation); K7 Schur
+  checks to 1e-14 and PQ/parity leakage before projection 1e-8 (run 1) and 1e-14 (run 2); K8 diagonal Yukawa
+  invariants = full to 3e-19 (run 2).
+- controls_blas_run1_output.txt: K9, the BLAS form of the functional (used in production) equals the reference form
+  (the one validated on the SM) term by term to 5e-16 in W1's model; sm_twoloop_control_run2_output.txt re-runs the
+  SM control on the BLAS form: PASS (largest coefficient difference 7.7e-13).
+- controls_thresholds_run1_output.txt: SM generators annihilate n_D5; i4 T2 reproduced (4.618e13 with all heavy
+  states at mu_R; 4.517990e13 without thresholds); the b-coefficients of the 114 heavy real directions found by the
+  spectrum code equal those of i4's K1 component list (2.7e-15); Hall's formula is matching-scale independent with
+  one-loop SM running (1e-11), 0.4 % per factor 2 with two-loop running. These used a control quartic, not a GW point.
+- Literature read before freezing: LWX hep-ph/0211440 (arXiv source), Buttazzo et al. 1307.3536 (source), Kleinert et
+  al. hep-th/9503230 (source); copies kept outside the repository (session scratchpad), cited here.
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS AND RESULTS (appended after the freeze; nothing above the marker was edited)
+
+D1 (2026-11-06 15:12 UTC; performance; recorded before any C2 or C3 result was computed). Under the machine's present load one two-loop
+   evaluation with the frozen fit (44 sample points, 37 basis terms) takes 66-92 s, which makes C2 cost several hours.
+   Change, in c2_higher.py only: the coefficient vector is set exactly PQ-neutral and parity-even, (c + P^T c)/2 with the
+   PQ-charged entries zeroed (it differs from the flow's c by the integrator's ~1e-11 parity-odd remnant), and the
+   two-loop functional is fitted onto the r = 13 dimensional PQ-neutral parity-even coefficient subspace with the first
+   r + 6 = 19 of the 44 sample points (glc_common.Model.beta2, fit = 'sym'). This is exact when c is PQ-neutral and
+   parity-even, because the beta function then is too. Checked before use on a limit trajectory ((0.5681, D),
+   Lambda_b = 1e16, two-loop gauge) at three scales (glc/d1_check.py):
+   - run 1, without symmetrising c: the total two-loop beta agrees with the frozen fit to 7.6e-8 (relative); the
+     check's own threshold, 1e-8, set too tightly, was missed (output kept: d1_check_run1_output.txt);
+   - run 2, with c symmetrised (the version used): the total agrees to 3.6e-11 and 9e-13; the separately fitted parts
+     (used only for the (a)/(c) attribution, information) agree to 3.4e-8; fit residuals 4e-14 and below; time per
+     evaluation 31-53 s against 66-90 s.
+   A relative change of 1e-8 in the two-loop beta moves M_WR by far less than 1e-8. Nothing else changes.
+
+RESULTS
+R1 (C1, convergence; NUMERICAL; glc/c1_scan_w0-2_run1_output.txt, c1_scan_out/, c1_merge_run1_output.txt). At the 317 grid
+   points (15 cases x 33 Lambda_b) where lambda_D5 crosses zero above m_R, |M(1e4)/M(1e3) - 1| <= 3.64e-4 (largest at
+   (0.5681, D), Lambda_b = 1e17); |M(1e3)/M(1e2) - 1| <= 3.3e-3; |M(1e2)/M(30) - 1| <= 7.8e-3. The crossing exists at
+   the same grid points for lambda_N = 1e3 and 1e4. The approach is ~ 1/lambda_N (0.34/lambda_N relative).
+   C1 VERDICT (frozen rule s.2): ASYMPTOTE.
+R2 (C1, windows at the limit; NUMERICAL). M1 window (W1's convention, crossing above m_R):
+   - f = 1e-5 (S, H, D): [7.648e15, 1.262e16] GeV; (0.3, S/H) [7.680e15, 1.269e16]; (0.3, D) [7.745e15, 1.282e16];
+     (0.4, S/H) [7.750e15, 1.282e16]; (0.4, D) [7.958e15, 1.322e16]; (0.5, S/H) [7.904e15, 1.309e16];
+     (0.5, D) [8.456e15, 1.412e16]; (0.5681, S/H) [8.088e15, 1.342e16]; (0.5681, D) [9.100e15, 1.527e16].
+   - Union over the 15 cases: [7.65e15, 1.53e16] GeV; each window spans a factor 1.65-1.68 in Lambda_b.
+   - The lower edge is where mu* = m_R; there M_WR = 4.60-4.70e13 GeV = 1.02-1.04 m_R, so W1's convention cannot give
+     M_WR below about 1.02 m_R (W5's "band in effect [1.0, 1.7] m_R"; W5's 9.5e15 was the first grid point above the
+     edge). Extended convention (method 2 at mu = m_R below the edge): 0.6 m_R is reached at Lambda_b = 4.00e15
+     (f = 1e-5) to 4.93e15 ((0.5681, D)).
+   - Window centres sqrt(L_lo^M1 L_hi) (C2 limit points): (1e-5, H) 9.8248e15 (M_WR 6.009e13), (0.5681, S) 1.0417e16
+     (5.988e13), (0.5681, D) 1.1787e16 (5.942e13); (0.5681, D) upper edge 1.5268e16.
+R3 (C1, Lambda_b/M_WR at the limit; NUMERICAL). 163-170 for f <= 0.4 (H, S) across 8.7e15-1e17, rising slowly with
+   Lambda_b; 171-177 for (0.4, D); 183-187 for (0.5, D); 198-201 for (0.5681, D). Local log slope d ln M_WR/d ln Lambda_b
+   0.980-0.996.
+R4 (C1, K-conditions at the limit; NUMERICAL). B > 0 at all 317 crossing points; no negative spherical-Hessian
+   eigenvalue at D5 at mu* (smallest +0.0840; at the 63 grid points inside the M1 windows +0.0857, B = 0.0081-0.0089).
+   Direction multistarts: R7 below (c1_direction.py).
+R5 (boundary region and large n; COMPUTER-ASSISTED for the truncations, ARGUED for the reading; glc/c2_boundary_run1_output.txt).
+   O(128) beta function of the norm coupling in W1's normalisation, from Kleinert et al. (control n = 1 reproduced:
+   3, -17/3, 145/8 + 12 zeta(3)): b_1..b_5 = +1.72246, -0.191525, +0.187422, -0.153192, +0.238434 (coefficients of
+   lambda_N^2..lambda_N^6).
+   - Truncations k = 2 and 4 have UV fixed points, at lambda_N = 8.993 and 2.510: the limit lambda_N -> infinity does
+     not exist there. k = 1, 3, 5 have Landau poles; the RG time from the pole down to lambda_N = 1 is 0.581, 0.394 and
+     0.240 e-fold (spread 0.340 e-fold, a factor 1.41 in the scale). T(2 -> 1) = 0.290, 0.344, 0.274, 0.372, 0.215 for
+     k = 1..5.
+   - Size of the k-loop term relative to one loop: at lambda_N = 1: -0.111, +0.109, -0.089, +0.138 (k = 2..5; no sign of
+     convergence); at 0.5: -0.056, +0.027, -0.011, +0.009; at 0.25: -0.028, +0.007, -0.001, +0.0005; at 2: -0.22,
+     +0.44, -0.71, +2.21.
+   - Large n: the leading (bubble-chain) rate n/8pi^2 = 1.6211 against the one-loop (n+8)/8pi^2 = 1.7225; the boundary
+     region from the pole to lambda_N = 1 lasts 0.617 against 0.581 e-fold (+0.036). The higher terms are the O(1/n)
+     series in x = 6 n lambda_N/16pi^2 = 4.86 lambda_N, which at lambda_N ~ 1 is not small (x ~ 5).
+   READING BR (frozen rule s.3.6): BR-UNCONTROLLED. The one-loop strong limit is the leading large-n answer; beyond it
+   the location of the effective pole relative to a compositeness scale is uncertain by at least 0.34 e-fold, and the
+   perturbative series of the norm coupling is useful only for lambda_N below about 0.5.
+R6 (C2, higher orders at the limit points; NUMERICAL; glc/c2_higher_<label>_run1_output.txt, c2_out/, c2_summary_run1_output.txt).
+   Limit points: window centres D_c (0.5681, D) 1.1787e16, S_c (0.5681, S) 1.0417e16, H_c (1e-5, H) 9.8248e15, and
+   D_hi (0.5681, D) at its upper edge 1.5268e16 GeV. Matched start at lambda_1 = 1 (t_1 = ln Lambda_b - 0.581); the
+   singlet lambda_N there is 1.038-1.040. Restart checks (zero source from t_1 reproduces R0 and Rb): 4e-9.
+   M_WR relative to the one-loop limit M_0 (= 5.94e13, 5.99e13, 6.01e13, 7.68e13 GeV):
+     label  (b) 2L gauge  Rac (1st order)  (a) only  (c) only  Rabc iterations 1/2/3       u_3     u_d     F
+     D_c    1.0662        0.9835           0.9770    1.0290    1.0500/1.0171/1.0195        0.0377  0.0958  1.1651
+     S_c    1.0617        1.0010           0.9770    1.0477    1.0639/1.0298/1.0323        0.0376  0.0919  1.1750
+     H_c    1.0597        1.0090           0.9770    1.0563    1.0703/1.0356/1.0381        0.0375  0.0902  1.1795
+     D_hi   1.0720        0.9826           0.9765    1.0291    1.0545/1.0217/1.0240        0.0377  0.0966  1.1712
+   - Two-loop quartic beta functions together (Rabc/Rb, converged): -4.4 % (D_c), -2.8 % (S_c), -2.0 % (H_c),
+     -4.5 % (D_hi). Two-loop gauge running alone: +6.0 % to +7.2 %. Net M_abc/M_0 = 1.019-1.038.
+   - The first-order attribution (information): the pure-scalar terms (a) give -2.3 % at every point; the gauge-scalar
+     and Yukawa terms (c) give +2.9 % (f = 0.5681, D) to +5.6 % (f = 1e-5), so the Majorana-Yukawa two-loop terms pull
+     M_WR down. The iteration moves the first-order result by -3.1 to -3.3 % at the second evaluation and by +0.23 to
+     +0.24 % at the third (an alternating approach with ratio about -0.07; residual about 0.02 %), so the first-order
+     split understates the quartic two-loop effect by about 3 %.
+   - u_3 (the O(128) three-loop singlet term) raises M_WR by 3.8 % at every point, against the two-loop pure-scalar
+     terms, as the alternating O(n) series of R5 suggests.
+   - (d): on the Rabc trajectory, mu in [m_R, 2 mu*] (mu*/2 lies below m_R): M_WR rises monotonically with mu, by
+     9.4-10.1 % at 2 mu*; u_d = 0.090-0.097. On R0 (one-loop running) u_d = 0.099-0.101. W1's range up to e mu* gives
+     0.18-0.19.
+   - Interpolation check: at 3 off-node points the 10-node interpolant of the source differs from a direct evaluation
+     by up to 11-17 % of its largest component (the steep lambda^3 part near t_1). Its effect on M_WR was measured
+     with an analytic proxy of the dominant pure-scalar source (glc/interp_diag_run1_output.txt): 10 plain nodes shift
+     M_WR by 4.7e-4 relative (0.9 % of the proxy's own -4.9 % effect); 16 nodes 1e-5; a (t_b - t)^3-weighted
+     interpolant is exact. Negligible against the verdict margin.
+   - Fit residuals <= 6e-14; PQ and parity leakage before projection <= 4e-14.
+   - Lambda_b/M_WR at the limit points: two loops 157.5-194.6 against one loop 163.5-198.8.
+   C2 VERDICT (frozen rule s.3.6): max F = 1.1795 (H_c) < 1.25: CONTROLLED. Margin: ln(1.25/1.1795) = 0.058.
+   Variants (cannot change the verdict): quadrature combination F = 1.130-1.145; with W1's scale range instead of a
+   factor 2, F = 1.276-1.291 (SHIFTED). The lambda_1 variants are in R7.
+R8 (C3, self-consistent thresholds; NUMERICAL; glc/c3_thresholds_run1_output.txt, c3_out/c3_all.json).
+   - Spectrum at the limit (tree masses at mu*, W1 matching): SM-charged heavy scalars at 0.78-1.19 M_WR (mostly below
+     M_WR), the down-type doublet at 0.90-0.98 M_WR, the scalon at 0.66-0.73 M_WR, leptoquark vectors at
+     g4/gR = 1.04-1.05 M_WR, Z' at 2.29-2.30 M_WR; no tachyon (smallest heavy m^2 = 0.61-0.82 M_WR^2 in the window range).
+     nu_R: f_i v/sqrt2, e.g. 4.57e13 GeV for f = 0.5681.
+   - m_R(own) = 0.956-0.973 m_R = 4.32-4.40e13 GeV at every point of every case: the heavy states below M_WR lower the
+     parity-matching scale by 2.7-4.4 % (the leptoquark constant alone would raise it by 2 %, i4 T2). Own band
+     u = u_spec + u_match = 0.013-0.031 (u_spec from tree masses at mu = v, 0.011-0.029; u_match 0.0020).
+   - The second doublet drops out exactly: a doublet of (1,2,2) has b1 - 0.6 b2 - 0.4 b3 = 1/10 - 1/10 = 0, so its mass
+     (portal value, 1 TeV or M_WR) leaves m_R(own) unchanged (ratios 1.0000). SM inputs: alpha_s +-0.0009 moves
+     m_R(own) by +-1.8 %, M_W +-0.0133 by +-5.0 % (as in the record).
+   - Second spectrum iteration after the rematch: changes m_R(own) by 1e-4 to 1.4e-3.
+   - Inside W1's M1 windows (crossing above the matching scale) rho' >= 1.061-1.077 for every case, outside the own
+     band (e^u <= 1.031): no point of W1's windows is consistent with the own spectrum.
+   - Lambda_b^sc (rho' = 1): (1e-5, H) 7.094e15, (0.5681, S) 7.542e15, (0.5681, D) 8.585e15 GeV, 7.2, 6.8 and 5.7 % below the M1
+     lower edges (7.648e15, 8.088e15, 9.100e15), inside the extended windows. There M_WR' = m_R(own) = 4.343e13,
+     4.338e13, 4.328e13 GeV (0.958-0.961 m_R); the D5 quartic's zero lies just below the matching scale, so M_WR' is
+     the extended convention's value (method 2 at mu_m); B' = 0.0081-0.0089 > 0; smallest spherical-Hessian eigenvalue
+     +0.086 to +0.090; D5 is the minimum of V_4(mu_m) on the sphere (flat-first multistart, minimum value +3e-4 to
+     +7e-4 > 0). No grid point of the 12-point scans fell inside |ln rho'| <= u (rho' steps of about 10 % between grid
+     points); the brentq points do.
+   C3 VERDICT (frozen rule s.4.6): CONSISTENT, through the pre-registered extended window only. In W1's own convention
+   the closest approach is 6.1-7.7 % off, outside the own band of about 3 %.
+R7 (C1 direction checks, and the C2 matched-start variants; NUMERICAL; glc/c1_direction_run1_output.txt,
+   c1_direction_output.json, c2_higher_D_c_l05/l2_run1_output.txt).
+   - W1's flat-first multistart at mu* (lambda_N = 1e4): 31 checks (21 at the grid points inside the M1 windows of
+     the R5 cases, 10 at the grid point nearest each other case's window centre). D5 (rank-one Delta_R, Delta_L = Phi
+     = 0, stabiliser 12) is the minimiser at 31 of 31; failures 0. Minimum of V_4 on the
+     sphere between -2.8e-17 and +2.9e-15 (zero up to rounding, as at mu*); smallest spherical-Hessian eigenvalue
+     +0.0857. With R4: D5 flat first, B > 0 and no tachyon hold at the limit throughout the windows.
+   - Matched-start variants at the (0.5681, D) window centre, first order (one evaluation of the source; compare the
+     first-order value 1.0500 and the converged 1.0195 at lambda_1 = 1):
+       lambda_1 = 0.5 (t_1 = ln Lambda_b - 1.161; singlet lambda_N(t_1) = 0.537): M_abc/M_0 =
+         1.0622, u_3 = 0.0184, u_d = 0.0902, F = 1.1840;
+       lambda_1 = 2 (t_1 = ln Lambda_b - 0.290; singlet lambda_N(t_1) = 2.038): M_abc/M_0 =
+         1.0511, u_3 = 0.0872, u_d = 0.0824, F = 1.2454
+         (interpolation check 0.77: the source is steepest there).
+     Reading: the three-loop estimate grows from 0.018 to 0.087 as the matched start moves from lambda_N = 0.5 to 2,
+     as R5's series predicts; with the perturbative region started at lambda_N = 2 the total reaches the 1.25 threshold.
+R9 (overall, frozen rule s.5; ARGUED for the reading).
+   - C1 ASYMPTOTE and C2 CONTROLLED: "lambda_N REMOVED as a limit".
+   - The count of declared inputs does not fall: removing lambda_N trades a number for the premise of a strongly
+     coupled boundary sector at Lambda_b (not named); Lambda_b, B1, B2, B3 stay declared (R5 clause 1). The computation is
+     generic to left-right-symmetric Pati-Salam with this content (W1 R11): R5 clause 2 fails.
+   - Qualifications, each pre-registered: BR-UNCONTROLLED (R5) means Lambda_b here is the one-loop-extrapolated pole of
+     the perturbative trajectory; its relation to a compositeness scale is uncertain by at least 0.34 e-fold (a factor
+     1.4), so Lambda_b/M_WR = 157-199 is not a statement about a compositeness scale. C2 passes by 0.058 in ln F and
+     becomes SHIFTED with W1's wider scale range (R6) or at the threshold with a matched start at lambda_N = 2 (R7).
+     C3 is CONSISTENT only through the extended convention: the self-consistent Lambda_b^sc = 7.1-8.6e15 GeV lies
+     5.7-7.2 % below W1's windows, where M_WR = m_R(own) = 0.958-0.961 m_R (R8).
+
+CORRECTIONS AFTER THE REFEREE READ (6 Nov 2026; working/referee_glc.txt, own code in working/referee_glc/;
+1 MUST-FIX, 4 SHOULD-FIX, 8 MINOR, all accepted; applied in the main session; nothing above the marker changed).
+
+What the referee confirmed
+- C1: M_WR(lambda_N = 1e4) at three Lambda_b for (1e-5, H) and (0.5681, D) to 1e-6, and the window edges to 1e-5,
+  with its own runner (DOP853) and GW assembly on W1's engine.
+- The two-loop quartic functional: every term checked against LWX v3. GL-C's functional and an independent index form
+  both reproduce the published two-loop betas of the Z2-symmetric two-Higgs-doublet model (arXiv:1503.08216; bosonic,
+  type I, type II) to 1e-14, and agree term by term in a Pati-Salam toy with SU(4) to 6e-15. The O(n) control and the
+  two-loop gauge matrix were checked by hand.
+- C2 by a coupled predictor-corrector integration (no Chebyshev nodes): F = 1.1754 (H_c) and 1.1611 (D_c), against
+  1.1795 and 1.1651; M_0 and M_b agree to 1e-6. The frozen factor-2 range is the rule (s.3.3 (d), s.3.6); W1's e-range
+  is a pre-registered variant, so CONTROLLED is the literal output and "narrowly" is honest.
+- BR: Kleinert et al. eq. (8) is transcribed correctly; b_1..b_5, the fixed points 8.9934 and 2.5100 and the
+  pole-to-1 times are reproduced.
+- C3: m_R(own) at the (1e-5, H) and (0.5681, D) centres identical; Lambda_b^sc reproduced (rho' = 0.99989, 0.99985);
+  the second doublet drops out exactly; the extended convention and window were in the frozen prefix.
+- Procedure: the prefix hash matches the witness. The freeze (14:51:04 UTC) precedes every decisive output (c1_scan
+  workers 14:51:39 UTC; c2_boundary run at 14:52:35 after its hash assertion; C2 runs from 15:13). D1 cannot be dated
+  by the protocol's file time (last written 16:24 UTC), but c2_higher.py, saved 15:02:13 UTC, already carries
+  "deviation D1", and both d1_check runs (15:05, 15:12) precede every C2 output. The verdict words are the printed
+  outputs of the frozen rules.
+- All four verdicts stand.
+
+Corrections
+MUST-FIX 1 (R8, R9; C3's qualifier "only through the extended window"). C3 moves the matching scale to m_R(own)
+  (s.4.4: "method 1 if mu*' >= mu_m, else the extended convention at mu_m"). W1's own convention, method 1, then holds
+  below C1's M1 windows, down to the rematched crossing edge, and for (0.5681, D) it is consistent with the own band:
+    case          rematched edge   C1's M1 edge   rho' at edge   u       own band met in W1's convention?
+    (1e-5, H)     7.3888e15        7.6484e15      1.0401         0.0292  no (closest approach 4.0 %)
+    (0.5681, S)   7.7984e15        8.0884e15      1.0330         0.0293  no (3.3 % against 2.9 %)
+    (0.5681, D)   8.7345e15        9.0999e15      1.0170         0.0295  YES, on Lambda_b = 8.7345-8.8468e15 GeV
+  At 8.79e15: rho' = 1.0237, u = 0.0297, mu*' = 4.3532e13 >= mu_m = 4.3251e13, B' = 0.00811 > 0, smallest
+  spherical-Hessian eigenvalue +0.0861, D5 flat first (W1's multistart, minimum 2e-17). The 12-point grid stepped over
+  the interval; GL-C's own c3_all.json already shows rematched crossings below the M1 edges for (1e-5, H) and
+  (0.5681, S).
+  Main-session check with GL-C's own functions (working/main_checks/check_glc_c3_edge.py and _output.txt): at
+  Lambda_b = 8.70, 8.79, 8.84, 8.90 and 9.0999e15 GeV the rematched crossing is False, True, True, True, True and
+  rho' = 1.0132, 1.0238, 1.0297, 1.0369, 1.0609 (u = 0.0294-0.0309), so the own band is met with method 1 at 8.79e15
+  and 8.84e15, as the referee found.
+  - R8's verdict line is replaced by: "C3 VERDICT (frozen rule s.4.6): CONSISTENT, for Lambda_b below C1's M1 windows
+    only. Inside those windows (matching at W1's m_R) the closest approach is 6.1-7.7 % off, outside the own band of
+    about 3 %. After the rematch, W1's own convention extends below them, to 7.39e15 (1e-5, H), 7.80e15 (0.5681, S)
+    and 8.73e15 (0.5681, D) GeV, where rho' = 1.040, 1.033, 1.017; for (0.5681, D) it meets the own band on
+    Lambda_b = 8.73-8.85e15 GeV (referee, working/referee_glc/ref_c3_edge_run1_output.txt)."
+  - In R8, "Inside W1's M1 windows (crossing above the matching scale) rho' >= 1.061-1.077 for every case" becomes
+    "Inside C1's M1 windows (crossing above W1's m_R) rho' >= 1.061-1.077 for every case".
+  - R9's C3 sentence is replaced by: "C3 is CONSISTENT only below C1's M1 windows: the exact self-consistent
+    Lambda_b^sc = 7.1-8.6e15 GeV (extended convention) lies 5.7-7.2 % below them, where M_WR = m_R(own) =
+    0.958-0.961 m_R (R8); for (0.5681, D) W1's own convention at the matching scale m_R(own) is also consistent, on
+    Lambda_b = 8.73-8.85e15 GeV (referee)."
+SHOULD-FIX 1 (R5, R9; "at least a factor 1.4"). The spread of the pole-type truncations is an indicator, not a bound,
+  and it does not fix the sign: the leading large-n flow gives 0.617 e-fold and a Pade [1/1] built from the one-, two-
+  and three-loop terms 0.630, both longer than one loop's 0.581; the three- and five-loop truncations give 0.394 and
+  0.240.
+  - R5 READING BR: "is uncertain by at least 0.34 e-fold" becomes "is uncertain by about 0.3-0.4 e-fold in either
+    direction (pole-type truncations: spread 0.34; the leading large-n flow and a Pade [1/1] give 0.62-0.63 against
+    one loop's 0.58; an indicator, not a bound)".
+  - R9: "uncertain by at least 0.34 e-fold (a factor 1.4)" becomes "uncertain by roughly a factor 1.4-1.5 either way
+    (an indicator, not a bound)".
+SHOULD-FIX 2 (R1). "C1 VERDICT (frozen rule s.2): ASYMPTOTE." becomes "C1 VERDICT (frozen rule s.2): ASYMPTOTE (one
+  loop; R5 for the higher-order truncations)." The truncated two- and four-loop flows have UV fixed points, so
+  "lambda_N -> infinity at Lambda_b" has no meaning there. Below lambda_N ~ 0.5-1 the infrared depends on one scale,
+  mu_1 = Lambda_b e^-0.58, which the matched start defines and C2 tests; Lambda_b is a label for the one-loop pole of
+  the perturbative trajectory.
+SHOULD-FIX 3 (R8, addition). "Once the extended window is admitted, CONSISTENT is close to automatic: there M_WR'
+  falls continuously from 1.02-1.04 m_R(own) to 0.6 m_R, so rho' = 1 is crossed in every case. The content is the
+  location of the crossing and that B' > 0, the spherical Hessian and D5-first hold there."
+SHOULD-FIX 4 (R7, R9; the lambda_1 = 2 variant). F = 1.245 there is a first-order number with an off-node
+  interpolation error of 0.77. The referee's coupled integration at the same point (47 graded steps; singlet
+  lambda_N(t_1) = 2.038) gives M_abc/M_0 = 1.01727, u_3 = 0.0675, u_d = 0.0962: F = 1.1982 (W1's e-range: 1.3115).
+  The pass does not hinge on lambda_1; it hinges on the scale range.
+  - R7's reading: "with the perturbative region started at lambda_N = 2 the total reaches the 1.25 threshold."
+    becomes "with the perturbative region started at lambda_N = 2 the first-order total reaches the 1.25 threshold;
+    the converged total is 1.198 (referee, working/referee_glc/ref_c2_D_c_l2_run1_output.txt)."
+  - R9: "or at the threshold with a matched start at lambda_N = 2 (R7)." becomes "; with a matched start at
+    lambda_N = 2 the first-order F reaches the threshold (1.245) but the converged F is 1.198 (R7; referee)."
+MINOR 3 (R5, addition). "(The two-loop fixed point that already decides BR was known before the freeze, s.3.2; the new
+  results are the four-loop fixed point and the spread of the pole-type truncations.)"
+MINOR 4 (R3). "163-170 for f <= 0.4 (H, S) across 8.7e15-1e17, rising slowly with Lambda_b; 171-177 for (0.4, D);
+  183-187 for (0.5, D); 198-201 for (0.5681, D)." becomes "163-173 for f <= 0.4 (H, S) across 8.7e15-1e17, rising
+  slowly with Lambda_b; 169-176 for (0.5, H/S); 173-180 for (0.5681, H/S); 171-177 for (0.4, D); 183-187 for (0.5, D);
+  198-201 for (0.5681, D)."
+MINOR 5 (R8). "SM-charged heavy scalars at 0.78-1.19 M_WR" becomes "0.76-1.19 M_WR" (minimum 0.763 at (0.5681, D),
+  L_hi).
+MINOR 1, 2, 6, 7 and 8 concern the report only and are applied there: the product-group validation (two-Higgs-doublet
+  model and SU(4) added); the e-range's relation to v ~ 2.7 mu*; the R5 outcome stated explicitly ("R5 is NOT met");
+  "two-loop running" covers the gauge couplings and quartics, the Yukawas run at one loop; C2 was not evaluated at
+  C3's points.

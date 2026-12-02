@@ -1,0 +1,104 @@
+TEST GL-HS -- PROGRESS (started 7 Nov 2026, 07:23 UTC)
+
+Brief: working/BRIEF_GLHS.txt (+ working/BRIEF_COMMON.txt).
+Protocol: working/GLHS_PROTOCOL.txt (not yet written). Witness: working/GLHS_FREEZE_WITNESS.txt (not yet).
+
+Status
+- 07:23 UTC: folder created. Reading the record (GL-H protocol/report/referee, GL-W report/json, gls engine).
+- Nothing computed yet. No decisive number seen.
+
+Next
+- Read GL-H code (glh/glh_lib.py, glh_run.py, glh_fp.py), referee scripts (working/referee_glh/*.py),
+  GL-W lib and windows json, referee_glw_sigma F(0.8) Lambda_b^sc points.
+- Write the protocol, freeze, then run.
+
+- 07:50 UTC: record read (GL-H protocol/report/referee + scripts, GL-W report/protocol/windows json/lib, GL-W referee
+  F(0.8) Lambda_b^sc points: (1e-5,H) 1.297893e15, (0.5681,D) 1.452684e15, (0.5681,S) 1.346456e15, rematched couplings
+  at mu_m = m_R(own) in glw/glw_thr_out/*.json and working/referee_glw_sigma/ref_wd_sc_output.txt).
+  Timings at a non-evaluation point (Lb 5e16, (0.2,H)): up-run 2.4 s (Yukawa beta 50 ms/call), FastBeta down-run at
+  lambda_N 1e4 0.3-2 s, flat_first (6 random) 28 s, quartic_coef 3 s. No decisive number seen.
+  Plan: glhs_lib.py = polynomial Yukawa beta (validated vs W1 betacore), (y,s) map of the 2x2 light blocks at the
+  matching scale per (case, Lambda_b, boundary), spline interpolation, complete search for self-consistent solutions
+  (model G all tan b, model P, both m_b/m_tau branches), exact refinement, GL-H chain with E in K (K = lam_h/2).
+  ARGUED (to check pre-freeze at a non-evaluation point): at lambda_N = 1e4 the three non-B1 boundaries flow to the
+  decoupled O(120)xO(128) ray (kappa -> 0), so GL-W's (B1) window need not apply to them.
+
+- 08:15 UTC (pre-freeze machinery; no decisive number):
+  glhs_lib.py (library), glhs_controls.py (run 1 failed: double-counting bug in PolyYukawa's cross-family term, kept as
+  glhs_controls_run1_output_failed_polybeta_double_count.txt; run 2 running K7), glhs_controls2.py run 1 done.
+  Controls so far: K1/K1b PolyYukawa = W1 routine to 4e-15, closure 1e-15 under gL = gR; K2 up-run = GL-S's to 1e-15;
+  K3/K12 FastBeta = GLS.run_down to 2e-11; K4 GL-H's referee X1 fixed point reproduced to all printed digits
+  (lam_h, eig, |E|, M_WR, two-field, dl_mf, dl_1loop, lambda(m_R) -0.152118, Delta_iv tree/CW); K5 parity; K8 K_plane
+  = h^dag bd h/2, K with E = lam_h/2; K9 closed-form S1 = light_state.
+  K6/K6b/K11 (boundary flow, THEOREM-level check + NUMERICAL): at lambda_N >= 1e3 the boundaries (1,0.5) and
+  (0.3,0.5) collapse onto one decoupled trajectory (kappa -> 0; 2e-5 apart at 1e4); B1 stays isotropic; (0.3,1) RUNS
+  AWAY (quartics -> -infinity within 0.07 e-folds; no vacuum). So GL-W's B1 window need not hold for the non-B1 ones:
+  secondary points = the decoupled trajectory's own windows (glhs_windows_nb.py).
+  Scripts written: glhs_run.py (B1 | NB | SEC passes), glhs_windows_nb.py, glhs_analyze.py. Next: protocol, freeze.
+
+- 08:20 UTC (pre-freeze): controls run 2 done (glhs_controls_run2_output.txt). K7 found the cubic tensor spline too
+  inaccurate (B1: S1-margin error 2e-4; (0.3,0.5): entry error 6 %, R_G error 4e-2), probably from the fill of the
+  inadmissible corner. Added InterpLocal (bicubic Lagrange on admissible 4x4 stencils only), per-combo validation
+  (12 exact off-grid points -> refinement margins 3x the observed errors), near-miss brackets, a band pre-check
+  (9 points) and the RUNAWAY check; GL-H's complex eigenvector phase replaced by a real eigen-decomposition in the
+  chain (GL-H's blocks() phase fix is ill-conditioned for nearly pure states: 'imag' up to 4e-2 came from it).
+  Diagnostics at NE running in the scratchpad (t6.py, t7.py, t8.py) to compare the two interpolators.
+  Protocol draft written (working/GLHS_PROTOCOL.txt, NOT frozen yet; K7 text pending).
+
+- 08:37 UTC FROZEN: working/GLHS_PROTOCOL.txt prefix sha256 099be15a0b3c36082946d850727b3ebab710bca619de6aea741a20ef705b6b6a
+  (witness working/GLHS_FREEZE_WITNESS.txt, 2026-11-07T08:36:55Z). Pre-freeze: controls run 2, controls2 run 1,
+  prefreeze_diag/ (interpolation diagnostics: InterpLocal adopted), smoke test glhs_smoke.py run 1 (all stages ran).
+- 08:38 UTC: pass B1 launched, two workers: python glhs_run.py 0 2 B1 / 1 2 B1 -> out/B1_w{0,1}.jsonl, maps/*_B1.npz,
+  glhs_run_B1_w{0,1}_run1_output.txt. Worker 0: 1e-05H_mR, 0.5681D_mR, 0.3H_mR, 0.5681D_sc, 0.5681S_sc;
+  worker 1: 0.4D_mR, 0.5681S_mR, 0.5D_mR, 0.5681H_mR, 1e-05H_sc. Expected ~1-2 h (map ~7 min per point under load).
+  Next: pass NB (python glhs_run.py k 2 NB), then glhs_windows_nb.py, pass SEC, glhs_conv.py, glhs_analyze.py.
+  If cut off: rerun any unfinished worker (the jsonl files append; dedupe by (setting, point, cfg) when analysing).
+
+- 09:10 UTC: B1 pass running. Maps ~890 s per three-point setting. First results (decisive, post-freeze):
+  (0.4,D) LO: 4 refined roots, 0 self-consistent (all fail S1 by 2e-3 to 5e-2: Delta_ii > 0 from the box).
+  (1e-5,H) LO: self-consistent model-G solutions exist (tan b 0.02-0.1 at y ~ 0.539, where phi and sigma cross and
+  up ~ down; S1 margins ~1e-6; tan b 0.8 at y 0.588, h ~ cos b phi_u + sin b sigma_d, S1 margin 1.8e-3). First one
+  (tan b 0.02): GW M1, M_WR 5.22e13 in band, ORDER ok, but Lam_h 0.020 vs K^2/(4B) 0.064 (K 0.0465, B 0.00845):
+  lambda(m_R) -0.178, no EW vacuum; (iv) CW -0.0126; survivor two-field test fails.
+
+- 09:47 UTC: B1 done so far: (0.4,D) LO/Lc/HI (0 self-consistent; S1 fails); (1e-5,H) LO (19 refined, 7
+  self-consistent, 0 admissible: every one has Lam_h ~ 0.020 vs K^2/(4B) ~ 0.060, lambda(m_R) -0.16 to -0.18, no EW
+  vacuum; (iv) CW -0.009 to -0.013; survivor test fails). f = 1e-5 points take ~50 min each under load (6 python
+  processes on the machine: GL-Z's glz_run x2, another agent's mpp_run x2, these two). Expect B1 to end ~12:45 UTC.
+  09:16 UTC incident: a python append rewrote the protocol with CRLF (prefix hash changed); LF bytes restored at 09:17,
+  hash re-verified = frozen value; recorded as D2 below the marker. Use the Edit tool for further additions.
+
+- 10:25 UTC: B1 done: (0.4,D) x3, (0.5681,S) x3, (0.5,D) Lc: 0 self-consistent (S1 fails); (1e-5,H) LO: 7 SC, Lc: 2 SC,
+  0 admissible (no EW vacuum, K^2/(4B) dominance). At f = 1e-5 most model-G roots sit on the phi/sigma level crossing
+  where the four neutral levels are degenerate to 1e-6..1e-8 (S3 fails there: R_G steep/jumping). Remaining B1: worker 0
+  (1e-5,H) HI, 0.5681D_mR, 0.3H_mR, 0.5681D_sc, 0.5681S_sc; worker 1 0.5681H_mR, 1e-05H_sc. When worker 1 ends, start
+  NB with one worker: python glhs_run.py 0 1 NB > glhs_run_NB_w0_run1_output.txt (writes out/NB_w0.jsonl).
+  D3 (exploratory pockets, glhs_pockets.py) written below the marker before any pocket computation.
+
+- 10:55 UTC: (1e-5,H) HI: 3 SC, 0 admissible (model-G SC solutions there have M_WR 7.78e13 > 1.7 m_R: out of band).
+  Model P IS self-consistent at f = 1e-5, branch sig = -1, at LO/Lc/HI (y 0.56-0.63, s 0.68-0.71, tan b ~0.020-0.021,
+  up state Sigma-dominated, sigma_u share ~0.75-0.80, d0 sigma_d-dominated): lambda(m_R) -0.169 / -0.138 / -0.111; only
+  HI has an EW vacuum (M_h 73.5 GeV) and it is not long-lived (lam_min -0.119 at 7.9e9 GeV, margin -0.065).
+  Everything self-consistent so far: (iv) CW -0.009 to -0.013 (wrong sign); survivor two-field test fails.
+
+- 11:37 UTC: B1 worker 1 finished (all its settings: 0 admissible). NB worker 1 started 11:19, STOPPED 11:24 for D4
+  (see protocol below the marker): the decoupled boundary (0.3,0.5) has D5 a saddle (colour-singlet doublets flatter
+  than D5) and M_WR 0.34-0.42 m_R at GL-W's points; (1,0.5) = (0.3,0.5) to 1.6e-4; (0.3,1) RUNAWAY. D4: decoupled
+  boundary ORDER-EXCLUDED if the doublet spherical Hessian at D5 is < -1e-3 at every admissible one of 10 compositions.
+  NB rerun as one worker (glhs_run.py 0 1 NB -> out/NB_w0.jsonl, glhs_run_NB_w0_run2_output.txt): so far every point
+  ORDER-EXCLUDED (Hessian -0.14 to -0.11) and (0.3,1) RUNAWAY. B1 worker 0 left: 0.3H_mR search, 0.5681D_sc, 0.5681S_sc.
+  Next: glhs_windows_nb.py, SEC pass (with D4), glhs_conv.py, glhs_pockets.py (exploratory D3), glhs_analyze.py, report.
+
+- 12:00 UTC: ALL FROZEN PASSES DONE. B1 (11:52), NB (D4; 11:40), SEC (D4; 11:53), windows_nb, conv, analyze run 2.
+  VERDICTS (frozen rules): Higgs window EMPTY (21 self-consistent, all f = 1e-5; 0 admissible; lambda(m_R) -0.20 to
+  -0.11, K^2/(4B) 0.048-0.068 > Lam_h 0.017-0.021; one short-lived EW vacuum at M_h 73.5 GeV); (iv) WRONG (CW -0.0133
+  to -0.0074); SURVIVOR-NOT-SELF-CONSISTENT (no SC solution near F(0.8): y <= 0.66); SECONDARY EMPTY / NSC (D4).
+  Results R1-R9 written below the protocol's marker; GLHS_REPORT.txt written (R10 pending).
+  Running now: exploratory D3 pocket check, two workers (glhs_pockets.py 0 2 / 1 2 -> out/POCKET_w{0,1}.jsonl,
+  glhs_pockets_w{0,1}_run2_output.txt); f >= 0.3 pockets first. When done: fill R10 in protocol and report.
+
+- 12:25 UTC: DONE. Exploratory D3 pocket check finished (R10): 46 roots, 25 self-consistent (16 at f >= 0.3, narrow
+  tan b windows ~0.014, ~0.029, 0.98), 0 admissible (lambda(m_R) -0.186 to -0.139 or out of band; (iv) negative).
+  Protocol results R1-R10 below the marker (prefix hash re-verified 099be15a...). GLHS_REPORT.txt final (not refereed).
+  Final verdicts: Higgs window EMPTY; (iv) WRONG; SURVIVOR-NOT-SELF-CONSISTENT; SECONDARY EMPTY / NSC (D4); R5 NOT MET.
+  No python process of this test is running.

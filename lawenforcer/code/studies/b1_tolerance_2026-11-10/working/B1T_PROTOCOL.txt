@@ -1,0 +1,329 @@
+TEST B1T - how exactly must the shape-neutral start B1 hold for gauge loops to give D5?  Protocol, 10 November 2026.
+Asked by the author on 10 Nov ("the large-n_f and d5 basin ideas seem worth testing?", then "Both in parallel").
+Everything above the marker line is frozen; deviations (D1, D2, ...) and results (R1, R2, ...) go below it.
+N = spectral_route_2026-09/notes/. Code and outputs: ../b1t/.
+Before the freeze: no engine number for this test. Known from the record and from Test IRU's referee, and used in the
+design: W1's in-band point (Lambda_b = 1e16 GeV, lambda_N = 1, (0.5, D): M_WR = 7.16e13 GeV); GL-HS's referee A4
+(strong limit lambda_N = 1e4, bi-O(n) family with the (15,2,2): B1 to about 1e-6); IRU's referee (D5 first in at
+most 3 of 12 random starts at sigma_M = 0.2, 1 of 16 at 0.5, 0 of 12 at 1.0, around cN at R = 1; small samples).
+
+1. The question
+The record says B1 "is an unstable ray of the quartic flow, which must hold to about 1e-6" (BRIEF s.4, from GL-HS).
+That number is for the formal strong limit. W1's window sits at lambda_N = 0.6 to 1. B1T measures, at W1's in-band
+point and along a ladder of lambda_N, how far the start may depart from the ray before D5 stops being the first flat
+direction. It does not ask where B1 comes from, and no outcome lowers the input count (s.6).
+
+2. Engine and conventions
+- W1's engine, read-only: N/gauge_loop_so77_2026-11-05/w1/ (37 quartic invariants; content Delta_R, Delta_L, Phi; 128
+  real scalars; no (15,2,2)); full one-loop flow with gauge and Yukawa terms, run_up from m_R = 4.518e13 GeV with
+  g4 = 0.568090, gL = gR = 0.540755, y3 = 0.458480. Classical scale invariance (B3): the vacuum is read off the first
+  flat direction (Gildener-Weinberg).
+- Test IRU's library, read-only: N/ir_universality_2026-11-09/iru/ (subspace E of parity-even couplings, dim 21; the
+  direction library: W1's 11 special directions and 20000 random unit vectors; labels; the search fmin).
+- The metric M: the symmetric positive-definite matrix, unique up to scale, for which M.Gm is totally symmetric (the
+  metric in which the one-loop scalar flow is a gradient flow; IRU's referee). Computed here from Gm by a null-space
+  solve. |c|_M = sqrt(c.M.c).
+- Directions. The linearised scalar flow at cN, restricted to E, has transverse eigenvalues 24/272 (18 directions,
+  unstable towards the infrared) and 288/272 (2 directions). e_1..e_20: an M-orthonormal eigenbasis (scipy eigh of
+  the pencil (M L, M) on E). The basis inside each degenerate eigenspace is not canonical; the vectors used are saved.
+  The 64 directions of a set: +e_i and -e_i (40), and 24 random M-unit vectors in the 18-dimensional unstable space
+  (coefficients uniform on the sphere, seed 20261110 + 77).
+- Start: c0 = lambda_N (cN + eps |cN|_M e) at Lambda_b = 1e16 GeV. eps is the relative departure in M.
+  Parity is kinematic, so parity-odd departures are not tested.
+
+3. The outcome of one start
+O1. If any library direction has V_c0 <= 0: UNBOUNDED-START.
+O2. Integrate W1's flow in x = ln(Lambda_b/mu) from 0 to ln(Lambda_b/m_R) (LSODA, rtol 1e-9), stopping if
+    |c| > 1e9 max(1, |c0|).
+O3. x_D5: the first zero of min(V(D5_R), V(D5_L)) along the trajectory (exact library rows; 400-point grid, then
+    root-finding). If there is none: NOT-D5 if some library direction is negative at the end or the cap was hit,
+    else NO-EXIT.
+O4. At 0.9 x_D5 and at 0.999 x_D5 look for a negative direction: the library first; then IRU's fmin (L-BFGS, gtol
+    1e-7) from the 16 lowest library directions, 16 Gaussian directions and every negative direction found earlier
+    in the same job, stopping below -1e-6 of the mean |V| on the library. If one is found: NOT-D5, with that vector
+    and its label kept (a certificate, given the flow). If none: D5-FIRST, with mu* = Lambda_b exp(-x_D5).
+A start PASSES iff its outcome is D5-FIRST. "NOT-D5" is certified by a vector; "D5-FIRST" means no earlier negative
+direction was found, so a tolerance below is an upper bound in that sense.
+
+4. The tolerance along a direction
+eps*(e): scan eps = eps_0, 10 eps_0, ... up to 10 until the first failure (eps_0 = 1e-6; 1e-9 at lambda_N = 1e4);
+then five bisections in ln eps between the last pass and the first failure. eps* is the last passing value (resolved
+to a factor 10^(1/32)). If eps_0 fails: eps* < eps_0. If 10 passes: eps* > 10.
+
+5. What is run
+R-main. Reference point W: lambda_N = 1, Majorana couplings (0.5, D) (W1's in-band point). The 64 directions.
+R-ladder. lambda_N in {0.1, 0.3, 3, 30, 1e4}, same pattern, the same 64 directions.
+R-var. lambda_N = 1 with (0.3, H): the 64 directions.
+R-mono. At W, for the six directions with the smallest eps*: outcomes on 25 values of eps, geometric from eps*/30 to
+    30 eps* (is the passing set an interval?).
+Reported per set: min, median and max of eps*; the direction of the minimum; the labels of the certificates at the
+first failure; mu*/mu*(eps = 0) at the last pass (range); and, for the minimum direction at eps*, the relative
+change of V_c0 against V_cN on D5_R, Sinv_R, S8_R, Phi_diag, Phi_up and the rms over the 20000 random directions.
+
+6. Verdict (fixed now), from R-main: eps_min = the smallest eps* over the 64 directions at W
+  B1T-REGION  iff eps_min >= 1e-2   (B1 need hold only to a per cent or more in M)
+  B1T-NARROW  iff 1e-4 <= eps_min < 1e-2
+  B1T-RAY     iff eps_min < 1e-4    (the strong-limit statement extends to the window)
+Reading for R5 (fixed now): no word lowers the count. A declared region is one declared item, as a declared ray is.
+  B1T-REGION or NARROW: the record's "must hold to about 1e-6" is a statement about the strong limit, to be
+    qualified at the window; an outside theory has to supply a start that is shape-neutral to eps_min, not exactly.
+  B1T-RAY: the 1e-6 statement extends to the window.
+The ladder is a diagnostic: eps_min against lambda_N, to be compared with the linearised growth
+(lambda_N/lambda_exit)^(1 - 24/272).
+
+7. Controls
+K-0   eps = 0 at every ladder point gives D5-FIRST; at W, mu* within 1 % of IRU's control K-B1 (7.01e13 GeV). A
+      ladder point where eps = 0 fails is reported as NO-B1-VACUUM and dropped.
+K-M   M is positive definite, the null space of the symmetry conditions is one-dimensional (second singular value at
+      least 1e6 times the first), |M.Gm - (M.Gm)^T(first two indices)| below 1e-9 relative, and the spectrum at cN in
+      E is 24/272 x 18, 288/272 x 2, 2 x 1 to 1e-8.
+K-full At W, for six directions (the three smallest and three largest eps*): IRU's full labelled exit search
+      (Searcher.exit_checked) at eps*/1.5 and at 1.5 eps*. Expected: label D5 below, not D5 above. Disagreements are
+      reported; two or more make the verdict PROVISIONAL.
+
+8. Priors (before any number of this test)
+B1T-REGION 40 %, B1T-NARROW 50 %, B1T-RAY 5 %, numerical failure or void control 5 %.
+At lambda_N = 1e4: eps_min below 1e-4: 85 %.
+
+9. Limits
+- One loop, at couplings where the expansion is not under control (W1: lambda_N of 0.6 to 1 lies within an e-fold of
+  the Landau pole and above tree unitarity).
+- Content B2 with the bidoublet, no (15,2,2). The window with the (15,2,2) (GL-W) needs GL-S's 83-coupling engine
+  and is not covered.
+- 64 directions do not exhaust a 20-dimensional sphere: eps_min is an upper bound on the radius of the largest
+  M-ball inside the D5 region. Parity-odd departures are not tested.
+- The basin is measured in M. Another metric gives other numbers; the V-changes of s.5 are reported for that reason.
+- Only the direction is tested. The start's size lambda_N and the scale Lambda_b stay declared, and the window's
+  other failures (the light doublet, the signs, the neutrinos) are untouched.
+
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS (10 Nov, after the freeze)
+D1 (performance; decided after the controls and before any tolerance was computed). The controls showed that one
+   passing start costs 20 to 27 s, which would make the frozen design take about 20 hours. Three changes:
+   (a) for lambda_N <= 30 the scan of s.4 starts at eps = 1e-4; only if that fails does it restart at the frozen
+       eps_0 = 1e-6. A direction that passes at 1e-4 is not checked at 1e-6 and 1e-5.
+   (b) three bisections, not five: eps* is resolved to a factor 10^(1/8) = 1.33.
+   (c) O4's search starts from the 8 lowest library directions, 8 Gaussian directions and the last 12 negative
+       directions found in the same job (frozen: 16, 16, all).
+   The sets were run in the order W, then K-full and R-mono, then L1e4, L0.1, L30, V, L0.3, L3 (file times;
+   [corrected after refereeing] the first version gave another order). The controls of R1 were produced by the
+   code as it was before (c) went in; that version is not kept. K-0 and K-M do not depend on it.
+
+RESULTS (10 Nov; unrefereed)
+R1 (controls; b1t/controls_run1_output.txt). K-M PASS: M positive definite (eigenvalues 1.1e-3 to 0.68); the null space
+   is one-dimensional (singular values at rounding level, then 14.6, 23.1; the 1.2e-6 printed is the square root of a
+   rounding-level eigenvalue of A^T A [referee]); symmetry residual 2e-14; spectrum at cN in E: 24/272 x 18,
+   288/272 x 2, 2 x 1. K-0 PASS at every ladder point: eps = 0 gives D5-FIRST, with mu* = 4.97e14 (lambda_N = 0.1),
+   1.25e14 (0.3), 7.03e13 (1; IRU's K-B1 has 7.01e13), 5.88e13 (3), 5.38e13 (30), 5.32e13 GeV (1e4), and 7.67e13 GeV
+   for the pattern (0.3, H) at lambda_N = 1.
+D2 (the run). Three workers started at the same moment; two failed at once with out-of-memory errors while loading
+   (outputs kept as tol_W_w{0,2}_run1_output_crashed_memory_error.txt; they had written no record). They were
+   restarted when memory was free (run 2), and later jobs start their workers 75 s apart (b1t/run_phase.sh). Each
+   worker carries its own list of negative directions, so a restart changes only that list.
+
+R2 (R-main; b1t/tol_W_w*.jsonl, summary_W_run1_output.txt). All 64 directions resolved, none below eps_0, none
+   above 10.
+     18 unstable basis directions, both signs (36):  eps* min 3.2e-3, median 2.4e-2, max 0.56
+     2 weakly stable basis directions, both signs (4): min 5.6e-2, median 6.6e-2, max 0.10
+     24 random directions in the unstable space:      min 4.2e-3, median 1.3e-2, max 7.5e-2
+     all 64: eps_min = 3.2e-3 (directions -e17 and -e1), median 1.8e-2; 50 of 64 at or above 1e-2; none below 1e-3.
+   - [corrected after refereeing] What comes first when D5 fails. The fast test's label belongs to the vector at
+     which its search stopped (the first value below -1e-6), not to a minimum: the pure bidoublet in 33 directions
+     (stabiliser 18 in 29, 16 in 4), a full-rank vector with all three fields in 15, other vectors in 8, an
+     unbounded start in 1. Polished to a minimum at the failing point (referee, r4_labels.py): the pure bidoublet
+     in 48 directions (the 33, 14 of the 15 full-rank vectors and one mixed one), other triplet or mixed
+     directions in 8, an unbounded start in 1. No full-rank direction is a minimum. In 7 directions the failure is
+     NO-EXIT: D5 no longer goes flat above the fixed matching scale m_R, which is a statement about the scale, not
+     about another direction.
+   - e_1..e_18 are this run's saved basis of a degenerate eigenspace. "-e17", "-e1", "+e9" have no meaning outside
+     this run; the invariant statement is that the nearest faces of the D5 region are bidoublet faces [referee].
+   - The tightest directions fail to the bidoublet. At eps* along -e17 the start differs from cN by +0.1 % on the
+     decuplet directions and by -0.7 % on Phi_diag (-0.6 % on Phi_up); the rms change over random directions is
+     0.01 %, and the Euclidean |delta c|/|cN| is 1.2 %. [corrected after refereeing] Phi_diag is not the bidoublet
+     direction that fails along -e17, so -0.7 % is not the bidoublet's tolerance. Along -e1 at its eps* the change
+     on Phi_diag is -5.6 %. Along the normal of the nearest face, at its last pass 2.90e-3, the quartic along the
+     failing bidoublet direction is 7.3 % below neutral, the rms change over random directions is 0.007 %, and the
+     Euclidean |delta c|/|cN| is 1.5 % (referee, r5_mindir.py).
+   - The scale moves inside the D5 region: mu*/mu*(eps = 0) at the last passing eps runs from 0.67 to 138 (median
+     1.01).
+VERDICT (frozen rule of s.6, R-main): B1T-NARROW (eps_min = 3.2e-3; prior 50 %). K-full and R-mono pending; the
+   ladder pending.
+
+R3 (K-full and R-mono at W; b1t/kfull_W_run1_output.txt, mono_W_run1_output.txt). K-full PASS: 0 disagreements of 12.
+   IRU's full labelled exit search gives D5 at eps*/1.5 and not D5 at 1.5 eps* for the three tightest directions
+   (-e17, -e1, -e2: the bidoublet above) and the three loosest (-e20, +e1, -e9). R-mono: for the six tightest
+   directions the passing set is an interval from below (13 passes then 12 failures on the 25-point grid, each).
+   The verdict B1T-NARROW is not provisional.
+   [corrected after refereeing] A limit of the definition, found by the referee (r7_saddle.py, r3b, r8b): O4 looks for a
+   negative direction at 0.999 and 0.9 x_D5, so it cannot see D5 turning into a saddle, where a nearby mixed
+   direction lies below D5 by less than 0.24 % of the mean |V|. At x_D5 itself D5 is a saddle at 4 of the 256
+   recorded last passes of W, V, L0.1 and L1e4 (W: +e1, whose tolerance is therefore between 0.16 and 0.24). No
+   quoted minimum or median is among them. L0.3, L3 and L30 were not checked. Along the portal-down direction the
+   test passes to s = 0 at lambda_N = 1e4 although D5 is a saddle at s = 0.7. A rerun should require D5 to be a
+   local minimum at x_D5.
+R4 (the strong limit, lambda_N = 1e4; b1t/tol_L1e4_w*.jsonl, summary_L1e4_run1_output.txt). All 64 directions resolved.
+     unstable basis directions (36): eps* min 5.6e-7, median 4.2e-6, max 0.56
+     weakly stable basis directions (4): 1.0e-3 each
+     random directions in the unstable space (24): min 1.0e-6, median 1.8e-6, max 1.3e-5
+     all 64: eps_min = 5.6e-7 (+e9, failing by NO-EXIT), median 3.2e-6; 59 of 64 below 1e-3.
+   - [corrected after refereeing] This is of the same order as GL-HS's "about 1e-6" at the strong limit (prior for
+     eps_min below 1e-4 there: 85 %). It is not the same quantity; the first version said "reproduces". GL-HS's
+     figure (gl_mechanisms working/referee_glhs.txt A4) is an ESTIMATE for one coupling, the portal multiplier s_b
+     of the bi-O(n) family, in the content with the (15,2,2) (exponent 0.953), for the pure quartic flow leaving
+     the isotropic ray. This one is a measured M-distance in the content without the (15,2,2) (exponent 0.912)
+     for "D5 first above m_R" over 64 directions. Its minimum (+e9) is a NO-EXIT failure, which is a statement
+     about the scale; for another direction coming first the smallest is 7.5e-7 (-e17, -e1, -e2: the bidoublet).
+     In GL-HS's own coordinate this engine gives, at lambda_N = 1e4: s may be raised by 8.7e-6 (first failure
+     1.0e-5, the bidoublet); lowered, D5 is still first at s = 0.99 and is a saddle at s = 0.7 (referee, r8_sb.py,
+     r8b_sb_saddle.py).
+   - Against the window: eps_min falls by a factor 5.6e3 for a factor 1e4 in lambda_N; the linearised growth
+     lambda_N^(1 - 24/272) gives 4.5e3. So the ABSOLUTE departure allowed is nearly the same at both ends:
+     lambda_N eps_min = 3.2e-3 at lambda_N = 1 and 5.6e-3 at 1e4, in units of |cN|_M.
+   - The record already had the absolute form: b1_origin_scoping_2026-11-08/BRIEF.txt l.25-26, "about 1e-6 relative to
+     lambda_N = 1e4 (absolute shape couplings of order 1e-2 or less at the pole)". B1T agrees with it and gives the
+     relative form at the window.
+
+R5 (the ladder and the second Majorana pattern; b1t/tol_<set>_w*.jsonl, summary_<set>_run1_output.txt; run of 10 Nov,
+   workers started 75 s apart, no crash). All 64 directions resolved in every set, none below eps_0, none above 10.
+   The tolerance grid has ratio 10^(1/8) = 1.33, so each eps* is known to that factor.
+     lambda_N   eps_min     (direction)  median    at or above 1e-2   lambda_N eps_min   NO-EXIT   mu*(0) [GeV]   max mu*/mu*(0)
+     0.1        2.4e-2      (-e17)       1.8e-1    64 of 64           2.4e-3             0         4.97e14        18
+     0.3        1.0e-2      (-e17)       7.5e-2    64 of 64           3.0e-3             3         1.25e14        74
+     1 (W)      3.2e-3      (-e17, -e1)  1.8e-2    50 of 64           3.2e-3             7         7.03e13        138
+     3          1.0e-3      (-e17)       7.5e-3    27 of 64           3.0e-3             14        5.88e13        168
+     30         1.3e-4      (-e17)       7.5e-4    6 of 64            4.0e-3             16        5.38e13        186
+     1e4        5.6e-7      (+e9)        3.2e-6    1 of 64            5.6e-3             16        5.32e13        188
+     V: lambda_N = 1, (0.3, H)
+                3.2e-3      (-e17)       2.4e-2    51 of 64           3.2e-3             5         7.67e13        127
+   - Scaling. Between lambda_N = 0.1 and 1e4, eps_min falls by 4.2e4 for a factor 1e5 in lambda_N: a slope of -0.925
+     in the logarithms. The linearised growth of s.6 gives -(1 - 24/272) = -0.912. The product lambda_N eps_min
+     rises by 2.4 over the five decades (linearised: 2.8) and is 3.0e-3 to 3.2e-3 between lambda_N = 0.3 and 3.
+     [referee] The M-norm of a departure itself grows by 1.47 to the exit at W (0.68 at 1e4), not by s.6's
+     (lambda_exit/lambda_N)^(24/272) = 0.82 (0.37): the anomalous dimensions multiply every quartic, the neutral
+     one too. The slope is not affected.
+   - Direction. -e17 is the tightest basis direction at every lambda_N up to 30, failing to the pure bidoublet
+     (at lambda_N = 0.1 the fast search stopped on a full-rank vector; not polished). At 1e4 the tightest is +e9,
+     failing by NO-EXIT (D5 not flat above m_R; no other direction comes first), with -e17, -e1 and -e2 at 7.5e-7
+     next. [corrected after refereeing] Without NO-EXIT the slope is -0.900 and lambda_N eps_min rises by 3.2.
+   - First failure. The pure bidoublet is the commonest first failure in every set (24 to 33 of 64 by the fast
+     search's stop label; lower bounds, see R2). NO-EXIT grows with lambda_N, from none at 0.1 to 16 at 30 and 1e4.
+   - Majorana pattern. Set V agrees with W within the grid: eps_min 3.2e-3 in both, medians 2.4e-2 and 1.8e-2.
+   - Scale. The median of mu*/mu*(0) at the last passing eps is 1.00 to 1.02 in every set, and the largest ratio
+     grows from 18 at lambda_N = 0.1 to 188 at 1e4.
+   - The frozen rule is read at W only. At lambda_N = 0.1 and 0.3 all 64 tolerances are at or above 1e-2; at 30 and
+     1e4 almost none is. So the word depends on lambda_N as the scaling says, and lambda_N eps_min does not.
+
+D3 (a check added after the freeze and after R2-R5 were known; b1t/b1t_worstdir.py). eps_min is a minimum over 64
+   directions, so it bounds the minimum over all directions only from above. If the boundary of the D5 region were
+   a half-space, the 40 basis results would give its normal, and the tolerance along the normal could be smaller
+   than eps_min by up to sqrt(18) = 4.2. R6 measures the tolerance along that estimated normal. It does not enter
+   the verdict, which the frozen rule takes from the 64 directions.
+R6 (b1t/worstdir_W_run1_output.txt, worstdir_W.json; W; five bisections, so each eps* is known to 7 %).
+     normal estimated from the 15 basis directions that fail to the bidoublet (largest components -e17 0.60,
+       -e1 0.60, -e2 0.45): half-space prediction 2.2e-3; MEASURED eps* = 3.4e-3 (first failure at 3.65e-3, the pure
+       bidoublet, stabiliser 18). Along the opposite direction eps* = 0.19.
+     normal estimated from all 20 basis directions: prediction 1.9e-3; MEASURED eps* = 3.9e-3 (the pure bidoublet).
+       Along the opposite direction eps* = 1.2.
+   - Neither direction is tighter than eps_min = 3.2e-3 (whose own first failure is at 4.2e-3 on the coarser grid).
+     The half-space prediction fails by a factor 1.6 to 2.0. [corrected after refereeing] The reason is not
+     curvature, as the first version said: the flow is linear in the departure to about 5 % at this distance
+     (referee). The boundary near B1 is made of several nearly flat faces, one for each bidoublet direction, and
+     NO-EXIT. -e17 lies near one face and -e1, -e2 near another, so a normal estimated from all three belongs to
+     neither.
+   - [corrected after refereeing] The referee minimised the linearised tolerance over all directions (28,487
+     competitor directions; the bidoublet sphere exactly; r2_linear.py, r5_mindir.py). The two nearest faces are
+     bidoublet faces at the same distance, 3.07e-3 linearised. Measured along either normal with this test: last
+     pass 2.90e-3, first failure 2.93e-3. That is 8 % below eps_min and is the smallest tolerance found at W. The
+     nearest face of another kind is NO-EXIT at 6.7e-3; faces where D5 turns into a saddle start at 2.8e-2 (r9).
+     B1T-NARROW would change to B1T-RAY only with a direction 29 times nearer. The linearised boundary reproduces
+     the 64 measured brackets below eps* = 2e-2, and the 40 signed basis results alone exclude any flat face nearer
+     than 3.16e-3 / sqrt(20) = 7.1e-4. So none is expected. This is a numerical search, not a proof.
+
+VERDICT (final; frozen rule of s.6, R-main at W): B1T-NARROW. eps_min = 3.2e-3 over the 64 frozen directions;
+   2.9e-3 along the nearest face's normal (referee). Refereed 10 Nov (working/referee_b1t.txt; dispositions in
+   working/DISPOSITIONS_B1T.txt, which takes precedence): the word stands; READING item 4 did not and is replaced.
+
+READING
+1. By the reading frozen in s.6, no word lowers the count: B1 stays one declared item, a declared region in place
+   of a declared ray. The test measures how wide the region is; it does not say where B1 comes from. [referee] It
+   does change the description of the declared item: a region with B1 near one of its faces (item 4), not a ray.
+2. [corrected after refereeing] The record's "must hold to about 1e-6" (GL-HS; b1_origin BRIEF l.25-26; the
+   outside-dynamics brief) is a relative figure at lambda_N = 1e4: an estimate for one coupling in the content
+   with the (15,2,2). R4 finds the same order in this content, in the full parity-even coupling space (eps_min
+   5.6e-7, set by NO-EXIT; 7.5e-7 for the bidoublet coming first; median 3.2e-6). At the window, lambda_N = 1, the
+   relative figure is 3.2e-3 in the tightest of the 64 directions (2.9e-3 along the nearest face's normal,
+   referee) and 1.8e-2 in the median direction. All of these are distances from B1 to the boundary of the D5
+   region along given directions, in M. They are not the size of the region (item 4).
+3. The quantity that is nearly independent of lambda_N is the absolute departure, lambda_N eps_min: 2.4e-3 to 5.6e-3
+   in units of |cN|_M over five decades (R5), with the slow rise the linearised flow gives.
+   [corrected after refereeing] The reason is in s.6's formula. Near the ray an unstable departure keeps its
+   absolute size up to the slow factor
+   (lambda(mu)/lambda_N)^(24/272) (GL-EB's A1 has this for 248 fields, with 3/64). The norm coupling forgets its
+   start: lambda(x) = lambda_N / (1 + 272 lambda_N x / 16 pi^2) tends to 16 pi^2 / (272 x), so at the exit it is
+   0.105 to 0.111 for every lambda_N from 1 to 1e4 (0.066 at 0.1). The gauge and Yukawa sources fix where the exit
+   is (x_D5 = 5.0 to 5.2). The referee's minimum over all directions of the linearised tolerance has slope -0.906
+   for the bidoublet faces (-0.92 overall), and lambda_N times the median tolerance rises by 1.8 over the same
+   five decades. Nothing was measured outside 0.1 <= lambda_N <= 1e4. The record's own
+   parenthetical ("absolute shape couplings of order 1e-2 or less at the pole") already had this form; B1T agrees
+   with it and sharpens the number to about 3e-3 |cN|_M in the tightest direction.
+4. [REPLACED after refereeing: the referee's MUST-FIX. The first version read: "What an outside theory has to
+   supply, on this evidence: at Lambda_b = 1e16 GeV, a parity-even quartic vector whose non-neutral part is below
+   about 3e-3 |cN|_M whatever lambda_N is. In the tightest directions that is the bidoublet's own quartic held
+   within 0.7 % of its shape-neutral value at lambda_N = 1 (R2), with the decuplet directions an order of
+   magnitude less sensitive." Both sentences were wrong.]
+   What the test says about the target of an outside theory. B1 lies inside a region of D5-first starts, about
+   3e-3 |cN|_M from its nearest face (2.9e-3 along that face's normal at lambda_N = 1; lambda_N times it runs from
+   2.3e-3 to 5.6e-3 between lambda_N = 0.1 and 1e4). A start whose non-neutral part is smaller than that is
+   sufficient on this evidence. It is not necessary: the region is not a small ball. The record already has
+   D5-first starts far from B1 in this content (the older test GL-W, "candidate 1", GL NOTE s.6.4,
+   gl_mechanisms working/GLW_PROTOCOL.txt R2: (lambda_P, s) = (0.03, 0.5), (0.1, 0.5), (0.1, 1)), and in this
+   engine D5 is first on the whole segment from B1 to (0.1, 1) and at (0.3, 1), (0.5, 1), (2, 1), (1, 0.5):
+   M-distances 0.10 to 0.33, the bidoublet's own quartic from 97 % below to 100 % above its neutral value
+   (referee, r3_glw.py, r3b). The nearest faces are the bidoublet's. With everything else neutral, at
+   lambda_N = 1: the bidoublet's quartic may be lowered by about 7 % along its most sensitive direction and by 8 %
+   as a whole (P^2), and raised without a failure up to eps = 10; the portal AP may be raised by 4 % and lowered
+   to half at least (at zero D5 is a saddle). Raising D5's own quartic by about 1.5 % delays its exit below m_R
+   (NO-EXIT; 6.7e-3 in M). So "the decuplet directions an order of magnitude less sensitive" was not right
+   either: in M the NO-EXIT face is 2.3 times farther than the bidoublet's, and in terms of the potential it is
+   nearer. The frozen reading of s.6 ("shape-neutral to eps_min") is therefore a sufficient condition only.
+   Checked by the main session with its own script, seeds, larger search and saddle check (working/main_check_b1t/
+   m1_check.py, b1t_lib only): D5 first, and a local minimum at its flat point, at (0.1, 1), (0.5, 1), (2, 1),
+   (0.03, 0.5) and (1, 0.5); not D5 at (0.03, 1) (the bidoublet) and (0.1, 0) (mixed); along the nearest face's
+   normal D5 first at 2.898e-3 and the bidoublet first at 2.933e-3, with the quartic along the failing direction
+   7.3 % below neutral at the last pass; -P^2 passes with the P^2 coefficient at 0.919 and fails at 0.913; +e1 at
+   0.237 is a saddle (-3.4e-5) and at 0.158 is not.
+5. [corrected by the main session on 10 Nov, before refereeing; the first version quoted "a factor of up to 138"
+   as if it were typical] D5 coming first does not fix the scale. At the edge of the passing region (the last
+   passing eps of each direction) mu*/mu*(0) at the window has median 1.01, a 5 % to 95 % range of 0.70 to 1.97,
+   and lies within 10 % of 1 in 20 of 64 directions. The ladder sets give the same picture (5 % point 0.42 to
+   0.85, 95 % point 1.9 to 2.2). The largest ratio, 138 at the window (18 to 188 across the ladder), is ONE
+   direction, -e9 (at lambda_N = 0.1 a second direction reaches 16.5 [referee]): there eps* = 0.56 at every
+   lambda_N, the failure is an unbounded start along D5 itself, and D5
+   goes flat almost at Lambda_b. Without it the range at the window is 0.67 to 3.6. A tolerance for the gauge-loop
+   window's numbers, as opposed to for D5 coming first, was not measured and is tighter in the directions that
+   move mu*.
+6. [corrected after refereeing] Limits beyond s.9: the minimum is over the directions tried (D3, R6; the referee's
+   linearised minimisation over all directions gives 2.9e-3 at W); each eps* is known to the grid factor 1.33;
+   one value of Lambda_b; two Majorana patterns, which agree; the fast outcome test was checked against the full
+   labelled search in 12 cases (R3) and against the referee's larger search in 68 cases, with no false pass. The
+   fast test cannot see another direction going flat within the last 0.1 % of x, nor D5 turning into a saddle:
+   the referee finds this at 4 of 256 recorded last passes (one each at W, V, lambda_N = 0.1 and 1e4: +e1, +e1,
+   +e17, -e12; r7_saddle.py). No minimum or median is affected. Where the saddle is the failure itself the
+   tolerance can be overstated by a large factor (the portal-down direction: the test passes to s = 0 at
+   lambda_N = 1e4, and D5 is a saddle at s = 0.7).
+   NO-EXIT (7 directions at W, 16 at lambda_N >= 30) is relative to the fixed matching scale m_R. The word is tied
+   to M. M gives the bidoublet's couplings little weight (one unit of eps along e1 changes the bidoublet's quartic
+   by 18 times its neutral value), so 2.9e-3 in M is 7 % of the bidoublet's quartic along the failing direction.
+   In the Euclidean norm of the 37 coefficients the smallest of the 64 tolerances is 0.8 % and 63 of 64 are at or
+   above 1 %. Read on the relative change of the potential, the same thresholds would say REGION for the vacuum
+   faces (5 to 8 %) and about 1.3 % for NO-EXIT; the frozen rule is on M. Parity-odd departures: six tried by the
+   referee, 7e-3 to 0.11 at W, none below the parity-even minimum.
+   Not done: the same sizing with the (15,2,2) (GL-S's engine), where the window sits; a tolerance for the
+   window's numbers (mu*, the light doublet) and not only for D5 coming first.
+   12 Nov (RR5, N/residue_rundown_2026-11-12/NOTE.md s.5; refereed once): sized with the (15,2,2) at GL-W's
+   combination (0.5, D), fit F(0.5), on 16 targeted and 2 random directions in place of the form's 120:
+   B1T-NARROW at lambda_N = 1 (not REGION by measurement; not RAY as far as a linear search went). Bidoublet
+   face between 2.37e-3 and 3.16e-3 (7.1 to 9.5 %); at the window centre the nearest face is NO-EXIT at
+   1.33e-3. RAY by the same thresholds at lambda_N = 1e4 (2.4e-7) and at the window's lower edge (7.5e-6,
+   NO-EXIT). The tolerance for the window's own numbers stays not done.

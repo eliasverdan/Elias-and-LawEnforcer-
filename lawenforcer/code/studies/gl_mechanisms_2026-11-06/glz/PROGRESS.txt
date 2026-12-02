@@ -1,0 +1,115 @@
+GL-Z PROGRESS (Test GL-Z: the compositeness start). All times UTC (file times on this machine are local, UTC+1).
+Brief: working/BRIEF_GLZ.txt (+ working/BRIEF_COMMON.txt).
+Protocol: working/GLZ_PROTOCOL.txt; witness: working/GLZ_FREEZE_WITNESS.txt. Report: glz/GLZ_REPORT.txt.
+
+STATUS
+- 07:20Z  Folder glz/ created. Read the record (NOTE.md, GL-M report/protocol/code/referee MUST-FIX 1, main_checks,
+          GL-S engine, GL-W report/lib, GL-C report, W5 referee S2, majorana_mechanisms SYNTHESIS, crux inputs table).
+- ~07:35Z glz_lib.py written (machinery only): FastYuk (exact polynomial of W1's one-loop Yukawa beta; coefficients
+          A = (3.75, 2, 7.5) for every structure, T = (0.5, 4, 1), gauge (45/4, 9/2)); Gauge1L (exact one loop, class-N
+          step at P_A's M_b); BVP trajectories (Z-A: downward shooting in ln y_3, ln|s_3| at Lambda_b; Z-F: all at
+          Lambda_b); GW point (W1 convention, extended convention, 2 mu*); window finder; top reach; doublet K/B/Lam_h.
+- ~07:45Z glz_controls.py runs 1-3: ALL PASS (K1 FastYuk = betacore to 2e-14; K2; K3 gauge 3e-9; K4; K5 shooting
+          closure 1e-11; K6 the whole chain in FIX mode reproduces GL-M's large-f windows and GL-W's extended edge to
+          2e-5; K7 top reach / kq normalisation). The record's f normalisation = W1's (A[y,f] = 15/4 = 2 x 15/8;
+          c_Y = 17/4 for one family).
+- ~07:50Z glz_hand_estimate.py (ESTIMATE, analytic): f(m_R) from f(Lambda_b) = inf, gauge frozen: D 2.11 (2e15),
+          1.81 (1e16), 1.38 (2.4e18); one family 2.35, 2.01, 1.53; QFP 0.971 (D), 1.079 (S). Z-F pole ratio
+          f^2:y^2:s^2 = 8:1:4, ratio exponents -0.0606 (slow): the literal equal start converges only as F_UV^-0.12.
+- ~07:55Z Timing (glz_timing.py) found the quartic down-run fails for strong starts at Lambda_b = 1e16. Diagnosis
+          (glz_diag_failure.py): a one-loop runaway 0.176 e-fold below Lambda_b ((Delta_L)^4- and
+          (Delta_R^+Delta_R)(Delta_L^+Delta_L)-type elements to -7e11). Added a runaway event (|c_k| >= 1e10) and probe
+          directions to glz_lib.down / gw_point; controls run 3 ALL PASS. glz_diag_failure2.py (Z-F pole-ratio step
+          failure below the cap) running.
+
+- ~08:05Z Z-F diagnosis rerun (run 2, RK45 only; run 1 stopped, LSODA too slow): the same runaway, 0.441 e-fold
+          below Lambda_b, Delta_L-Sigma portal element 49 at -3.6e9 before the 1e10 cap -> cap lowered to 1e9 and a
+          step failure with max|c| >= 1e8 counts as a runaway. Timing run 3: all six settings RUNAWAY by the event.
+          Controls run 4 ALL PASS (434 s; the machine is shared with another session's glhs_controls*.py).
+- 08:12Z  (UTC per the witness) PROTOCOL FROZEN: working/GLZ_PROTOCOL.txt, sha256
+          66e5a3d7b0ae2f0d6175cef14c4745d5bf101a7f63c5519d9a28ca7f51a5e41b (working/GLZ_FREEZE_WITNESS.txt).
+          [Times marked ~ are approximate; the witness time is exact.]
+- 08:13Z  REF launched, 2 workers: python glz_run.py REF k 2 -> glz_run_REF_w{0,1}.jsonl, logs
+          glz_run_REF_w{k}_run1_output.txt. Resumable (rerun the same command; finished jobs are skipped).
+
+- 08:28Z  First REF record (Z-A D F(0.7), 942 s): W1 values at 22/41 grid points (Lambda_b 1e14-1.2e16 and
+          2.0-2.6e16), RUNAWAY at 19. W1 window [0.448, 1.241]e15 GeV -> MISS-BELOW. BUT the D5 zero sits at
+          mu* = 0.86 Lambda_b, inside the strong region: f(mu*) ~ 9.9 (f/g_R ~ 17), B = 218 (GL-W: 0.008), probe S8_R
+          (Delta_R along 1_8) at V_4 = -28 at mu* and first negative at 0.988 Lambda_b, spherical Hessian at D5 -179.
+          So the 'window' is formed at the onset of the runaway; Z-3 (multistart) should come out LOST there.
+          f_3(m_R) = 4.35 (1e14) ... 2.56-2.14 in the window ... 1.17 (2.4e18) against the QFP 0.97.
+- 08:31Z  D1 written below the marker (run-end bisection only where the band can reach it; LAD and RD only);
+          glz_lib.find_windows(refine='needed'), glz_run.py uses it for LAD/RD. LAD job order changed (decisive
+          ladder points first; same job set).
+
+- 08:32-08:41Z REF results so far (reference lambda_N 1e4, F_UV 100), all W1 window + MISS-BELOW:
+          Z-A D F(0.5) [0.449, 1.246]e15 (W1 33 / RUNAWAY 8 grid points); Z-A D F(0.7) [0.448, 1.241]e15;
+          Z-A D F'(0.5) [0.4496, 1.2488]e15. At every window point mu*/Lambda_b = 0.858, f(mu*) ~ 9.7-9.8 (f/g_R ~ 17),
+          B ~ 218, spherical Hessian at D5 ~ -180, probe S8_R negative (V_4 ~ -28 at mu*). 2 mu* windows
+          [3.88, 10.38]e15 'MEETS' are formal: 2 mu* > Lambda_b, so method 2 is clamped at Lambda_b (the start).
+- 08:37-08:41Z Both REF workers crashed (empty save grid when a down-run stops in its first step; Z-A D F(0.8),
+          Z-A S F(0.7)). Fixed in glz_lib.gw_point (D2 below the marker); both restarted with resume:
+          logs glz_run_REF_w{0,1}_run2_output.txt (crashed logs kept, renamed).
+
+- 09:17Z  REF 8/9 done (W1 convention; extended identical): Z-A D F(0.5) [0.449, 1.246]e15, F(0.7) [0.448, 1.241],
+          F(0.8) [0.446, 1.221], F'(0.5) [0.4496, 1.2488] -> MISS-BELOW (mu*/Lb 0.86, f(mu*) ~ 9.5-9.8, B ~ 215-219,
+          S8_R at -28); Z-A S F(0.5) [0.409, 0.623]e15 (upper edge = runaway onset; Phi_up negative), F'(0.5)
+          [0.425, 1.177]e15 -> MISS-BELOW; Z-A S F(0.7), F(0.8) NO-WINDOW (runaway; first-step failures where the fit's
+          y_3 blows up, Lambda_b >~ 3e17). Z-F running on REF worker 0. LAD worker 0 started 09:17Z
+          (glz_run_LAD_w0.jsonl, log glz_run_LAD_w0_run1_output.txt).
+
+- 09:37Z  REF DONE (9/9). Z-F (pole ratio): W1 window [0.1649, 0.4594]e15 -> MISS-BELOW; window points mu*/Lb 0.678,
+          f(mu*) ~ 5.0, B ~ 15.9, sph -12.8, S8_R -2.5; top: y3(m_R) 0.98-0.74, s3 -1.96..-1.49, y_t^max 1.13-0.86,
+          exact composition exists -> TOP-ALLOWED (accommodated). Reading: on the Z-F grid y_t^max falls to 0.4583 at
+          2.4e18 (needed 0.45848) - post hoc, outside any window.
+          LAD w0 job 1 (Z-A D F(0.5), F_UV 40): W1 window [0.4021, 1.1161]e15 MISS-BELOW, no runaway (W1 40, EXT 1):
+          same words as the reference, edges -10 %, statuses differ -> SLOW at best.
+- 09:38Z  glz_flat.py 0 1 launched (13 D5 multistarts at REF window points; log glz_flat_w0_run1_output.txt,
+          records glz_flat_w0.jsonl). LAD w1 waits for that slot.
+
+- 10:07Z  Z-3 so far (glz_flat_w0.jsonl): flat first False at Z-F LO/L_c/HI (minV -2.51), Z-A S F(0.5) LO/L_c/HI
+          (-32, -58, -154), Z-A D F(0.5) LO (-28.0): the minimisers are the negative probes (S8_R, Phi_up).
+          LAD w0: Z-A D F(0.5) lambda_N 1e5: [0.4486, 1.2452]e15, statuses as the reference (W1 33 / RUNAWAY 8)
+          -> lambda_N converged to 0.1 %; F_UV 40 moved the edges by -10 % (no runaway) -> Z-A D at best SLOW.
+- 10:09Z  D1b (tightened refinement rule) written below the marker; glz_lib 'needed_b'; LAD w0 restarted with resume
+          (log glz_run_LAD_w0_run2_output.txt; old log kept as ..._run1_output_stopped_for_D1b.txt).
+          The machine runs 7 python processes of other sessions; my jobs get about half a core each.
+
+- 10:20Z  Z-3 DONE: 13/13 multistarts flat first False (glz_flat_w0.jsonl, log glz_flat_w0_run1_output.txt):
+          Z-F 3 (minV -2.51), Z-A S F(0.5) 3 (-32, -58, -154), Z-A D F(0.5) 3 (-27.96..-27.97), L_c of D F'(0.5)
+          (-28.01), D F(0.7) (-27.89), D F(0.8) (-27.71), S F'(0.5) (-24.84) -> Z-3 LOST for every start with a window.
+          LAD w1 started 10:20Z (glz_run_LAD_w1_run1_output.txt); LAD w0 running (run2).
+
+- 10:27Z  LAD so far: Z-A D F(0.5): lambda_N 1e5 [0.4486, 1.2452]e15, 1e7 [0.4486, 1.2451]e15 (statuses = ref:
+          lambda_N converged); F_UV 40 [0.4021, 1.1161]e15 (no runaway); F_UV 400: RUNAWAY 39 / W1 2 -> NO-WINDOW.
+          A word changes along the F_UV ladder -> Z-6 UNSTABLE for Z-A D F(0.5) (the reference window does not survive
+          F_UV -> infinity). Z-A S F(0.5) F_UV 40: [0.3436, 0.6408]e15 (ref [0.4093, 0.6231]).
+          R1-R7 (REF, Z-3, Z-5) written below the protocol's marker (working/GLZ_PROTOCOL.txt).
+
+- 11:07Z  LAD decisive results so far: Z-A D F(0.5): lambda_N 1e5, 1e6, 1e7 identical to the reference (converged);
+          F_UV 40 window [0.4021, 1.1161]e15; F_UV 400 NO-WINDOW (RUNAWAY 39); (1e4, 1000) NO-WINDOW (RUNAWAY 41/41)
+          -> Z-6 UNSTABLE, ORDER-DEPENDENT. Z-A S F(0.5): lambda_N 1e5 [0.4090, 0.6249], 1e7 [0.4089, 0.6253] (converged);
+          F_UV 40 [0.3436, 0.6408]; F_UV 400 NO-WINDOW -> UNSTABLE. Z-F F_UV 40: [0.4099, 1.1383]e15 MISS-BELOW.
+          D3 (dropped readings F_UV 2 sqrt(4 pi), 20) and D4 (crash fix: event on a step boundary) below the marker.
+          LAD w0 restarted (run3 log). A watcher (bash, background) stops LAD w1 after its job 17 (Z-F (1e4, 1000))
+          and starts RD (python glz_run.py RD 0 1 -> glz_run_RD_w0.jsonl). If LAD w1 crashes first (it runs the code
+          without D4), restart it: python glz_run.py LAD 1 2 (resume).
+
+- 11:46Z  LAD: Z-F lambda_N 1e5, 1e6, 1e7 = reference (converged); Z-F F_UV 40 [0.4099, 1.1383]e15, 400
+          [0.4565, 0.6243]e15 -> SLOW (words kept). Z-A S (1e4, 1000) NO-WINDOW -> ORDER-DEPENDENT.
+          Readings: Z-A D F(0.5) F_UV sqrt(4 pi): window [2.267e18, 2.4e18] MISS-ABOVE (S8_R -0.58 at mu*);
+          F_UV 4 pi: [1.340e16, 3.302e16] MISS-ABOVE (mu* ~ 0.006 Lambda_b, B 0.30, S8_R -1.0, sph -6.4).
+          So the D window crosses R between F_UV 4 pi and 40 -> D3b: F_UV = 20 restored (set L20, 3 jobs), run on
+          w1's slot after its last decisive job, then RD. PowerShell watcher (background) does the switch.
+
+- 12:05Z  All runs DONE: REF 9, LAD 27 (decisive 18 + readings sqrt(4 pi), 4 pi), L20 3 (D3b), RD 4, Z-3 13,
+          post-hoc multistarts 2 (glz_flat_reading.py). glz_verdict.py and glz_tables.py run. R1 correction and
+          R8-R11 below the protocol's marker. glz/GLZ_REPORT.txt written (final).
+          VERDICT (frozen): NO-COINCIDENCE. First failing condition: Z-A D F(0.5) and Z-A S F(0.5) (2) UNSTABLE;
+          Z-F (4) D5-FIRST LOST (Z-6 SLOW). All three ORDER-DEPENDENT. GL-M's continuity word PARTIAL, only through
+          tuned readings (Z-A D F(0.5) at F_UV 20, [1.69, 4.56]e15; literal Z-F at 4 pi, [2.84, 5.52]e15), neither a
+          D5 vacuum (min V_4 -1.69, -11.8). Z-5 TOP-ALLOWED (accommodated). R5 NOT MET.
+          No GL-Z python process is left running.
+
+NEXT
+- Nothing left to run. A referee read (GLZ_REPORT.txt s.6) is the next step; the report is not refereed.

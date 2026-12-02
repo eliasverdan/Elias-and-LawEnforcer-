@@ -1,0 +1,190 @@
+TEST GL-HE -- does GL-HR's 126.5 GeV point survive a controlled treatment of the PQ-breaking input (iii)? (7 Nov 2026)
+
+Author's request: "yes set it up". Brief: working/BRIEF_GLHE.txt (+ BRIEF_COMMON.txt). Code: glhe/ (glhe_basis.py,
+glhe_fit.py, glhe_lib.py, glhe_controls.py, glhe_run.py, glhe_analyze.py). Reused read-only: glhr/glhr_lib.py (HR,
+chain, light_eval, yline), glhs/glhs_lib.py, glh/glh_lib.py, gls/gls_rg.py, gls/gls_model.py, W1's modules.
+
+1. QUESTION
+GL-HR R6: at L1 idx 134 (pF 0.3, q 3, sAF = sAS = sFS = 1; Lambda_b 1.5e15 GeV, lambda_N 1, f 0.4 pattern D; branch
+sig = +1, y 0.52881, s 0.0059945) a DECLARED rank-one up-down mixing |E| = 0.029 at m_R gives C1-C4 (M_h 126.5 GeV).
+Uncontrolled there: (a) K = lam_h/2; (b) E declared at m_R, not run; (c) PQ-charged couplings absent from the running.
+Does the point (or a point in a frozen neighbourhood) keep C1-C4 when (iii) is a set of PQ-charged boundary couplings
+at Lambda_b, run with everything else, and what M_h results?
+
+2. ANALYTIC STEP (ARGUED / THEOREM, before any decisive number)
+(T1, THEOREM, selection rule, checked numerically in K1) The PQ-charged couplings enter the one-loop running of the
+neutral ones only quadratically and are themselves renormalised multiplicatively by neutral couplings (no gauge or
+Yukawa source: the Yukawas conserve PQ). So with zero charged boundary values they stay zero, and E(m_R) is linear in
+the charged boundary values up to O(b^2) back-reaction.
+(T2, COMPUTER-ASSISTED, K6) No charged invariant has a gradient at n_D5 (no type with three Delta_R's): the PQ-charged
+couplings do not tilt the D5 flat direction, V(n_D5) and hence mu*, A are unchanged at tree level; B changes only
+through the scalar masses at D5 (E enters the doublet masses).
+(T3) At n_D5, exactly 14 of the 108 charged invariants give a nonzero up-down holomorphic block E (types RR~PP, RR~PS,
+RR~SS and their conjugates; K6). Seven give a real E: 84 (RR~PP; E_phi-phi), 85 (RR~PS; E_sigma_u-phi_d), 86 (RR~PS;
+E_phi_u-sigma_d), 90, 93, 94, 96 (RR~SS; E_sigma-sigma). The seven 'im' ones give i times a real pattern: identical
+spectrum after rephasing the down components, so they are excluded from the directions (not from the running).
+(T4) Counting (ARGUED): with h the lowest state of the computed M4 (S1 automatic after the uniform doublet tuning), the
+three Yukawa equations on h are three conditions on (y, s, b). With b along a fixed direction (one amplitude), the
+self-consistent solutions are isolated points: one PQ number gives a discrete M_h. GL-HR's declared rank-one E
+(model G) has the y-line as a one-parameter family; reproducing its pattern needs the 4 entries of E, i.e. 4 boundary
+numbers (84, 85, 86, 93), of which one combination (the amplitude) is fixed by the fit.
+(T5) K: for an invariant of the form |Delta_R|^2 x bilinear (types RR~XY) the a^2 b^2 coefficient of V(a n + b r)
+contains E exactly, so GL-HR's K = lam_h/2 is exact at tree level for that part; what changes is the b^4 part (Lam_h)
+from charged couplings generated in the running, B, and the light state through E's running. Expected effect: small.
+
+3. METHOD
+3.1 Model. The 191-element X-neutral basis (glhe_basis.py: GL-S's 83 + 108 charged; 191 by Racah-Speiser; |PQ| = 2: 76,
+  |PQ| = 4: 32). One-loop structure constants on all 191 (glhe_fit.py, W1's formulas, streamed). All 191 run down from
+  Lambda_b (GL-HS's FastBeta and RK45 settings). Gauge and Yukawa running as GL-HR (up from m_R, polynomial Yukawa
+  beta). The boundary is GL-HR's L1 (neutral part unchanged) plus charged values b at Lambda_b.
+3.2 Controlled light sector (glhe_lib): at m_R, Mu, Md (Hermitian) and E (holomorphic up-down block) are read off
+  V_4''(n_D5) of the computed c(m_R) (convention checked: K3). h = lowest eigenvector of M4 = [[Mu, E], [E^T, Md]]
+  (real parts; imaginary parts recorded). (y, s) from the b and tau equations on h's down part (branch sig = +1, GL-HR's;
+  sig = -1 not run, reduced scope); RG = cb |y u0 + kq s u1| - y_t on h's up part. Fixed point: (y, s) -> run -> M4 ->
+  h -> (y, s), plain iteration to |dy| + |ds| < 1e-9 (1e-11 final), at most 40 iterations. The amplitude a of b = a bhat
+  is solved for RG = 0 (brentq on the fixed-point RG). S3 = |RG| < 1e-4 and the fixed point closed (< 1e-6).
+  S2 (|E| <= 0.01) is REPLACED by this controlled treatment (no cap on |E|; |E| is reported).
+3.3 Matching and C1-C4 (glhe_lib.full_record), no declared E anywhere (E is inside c):
+  C1 ORDER: GL-S flat_first multistart on the full unit sphere of the 191 model at the GW coefficients c_e (6 random +
+     special + Sigma starts, seed 77) returns D5 with minV >= -1e-9, and Lam_h(mu) > 0 along r for mu in
+     [mu_e, Lambda_b] (GL-HR's C1).
+  C2 GW point (GL-HS gw_point, W1 convention else EXT) with B > 0 and M_WR in [0.6, 1.7] m_R.
+  C3 S3 above (S1 automatic, S4 = admissible up-run and no runaway).
+  C4 lambda(m_R) = 4 (Lam_h - K^2/(4B)) + dl_mf + dl_1loop with Lam_h, K from GL-H's plane fit of the full V_4(c_m)
+     along (n_D5, r) (K exact, not lam_h/2; the lam_h/2 version reported), dl_mf = GL-HS tree exchange with the full
+     Hessian (E inside, tuning shift lam_h), dl_1loop = GL-HS V1_heavy with E inside; M_h in [122.2, 128.2] GeV and the
+     EW vacuum stable or LONG-LIVED (GL-H's criterion).
+  C5 (iv) with CW parts (GL-HS iv_at, E read off c_e), reported only.
+3.4 Stages (glhe_run.py):
+  A: at idx 134 and R6's (y, s): response J = dE(m_R)/db for the 7 real E-feeding invariants (finite difference
+     1e-3; linearity check at 2e-3). Target E_R6 = GL-HR's declared E at R6 (recomputed on the 191 model, charged
+     couplings zero). b_R6 = the solution with one invariant per E entry (84, 85, 86, 93; 4x4 solve). Then the exact
+     amplitude solve along b_R6 (bracket [0.7, 1.3]) and the full record. This is "the R6 point, controlled".
+  B: each of the 7 real E-feeding invariants alone (one PQ number), both signs: linear screen of RG(a) on 40
+     log-spaced amplitudes |a| in [0.05, 20] x 0.029/|J column| (c_m linear in b at R6's (y, s)), each sign change
+     refined exactly (at most 3 per direction), full record.
+  C: neighbourhood of idx 134: each L1 number (pF, q, sAF, sAS, sFS) times 0.9 and 1.1 (10 boundaries), for the
+     direction b_R6 and every B direction with a C1-C3 point at idx 134; amplitude re-solved (bracket [0.7, 1.3] x the
+     centre amplitude, else [0.4, 1.8]). PQ tuning: b_R6 with each of its 4 components shifted by +-0.1 max|b_R6|.
+  Workers: at most two python processes.
+3.5 Tuning measure (fixed now): for a feasible centre point and each parameter p (5 L1 numbers; 4 PQ components),
+  dM_h/dp by central difference from C's +-10 % points; relative width = 6.0 GeV / |dM_h/dp| / |p| (PQ: / max|b_R6|).
+  If a +-10 % point leaves the window or loses C1-C3, the width is bounded by that step (< 0.1 relative; recorded).
+
+4. VERDICT RULES (fixed now)
+Feasible point: S3 (controlled fit), C1 ORDER ok, C2 band, C4.
+SURVIVES: a feasible point at idx 134 (A or B) or in C, and its relative width (3.5) >= 1e-2 in every parameter.
+SURVIVES-TUNED: feasible points exist but the width < 1e-2 in some parameter.
+SHIFTS: no feasible point, but points with C1-C3 exist (A, B or C); M_h range over them given.
+FAILS: no point with C1-C3 anywhere in A-C; name the failing condition(s) at the A point (and the B points).
+The headline is the A point (the R6 point controlled); B and C widen the search as frozen.
+R5 reading (fixed now): any outcome is accommodation with added inputs. Input count of a feasible point: L1's 5
+boundary numbers (beyond lambda_N) + the PQ-charged numbers it uses (A: 4; B: 1). B1 is replaced by a multi-number
+boundary and (iii) by boundary couplings; the count of declared inputs rises; nothing is predicted unless a 1-number
+B direction lands in the window AND the M_h spread over all B directions with C1-C3 is <= 10 GeV (then a consistency
+statement, still generic to LR-symmetric PS with this content).
+
+5. PRIORS
+A point: C1-C4 hold (M_h within 2 GeV of 126.5) 60 %; M_h moves out of the window but C1-C3 hold 25 %; C1-C3 fail
+(ORDER with charged couplings, or no controlled fit) 15 %.
+Overall: SURVIVES 45 %, SURVIVES-TUNED 10 %, SHIFTS 30 %, FAILS 15 %.
+B: at least one single-invariant direction with C1-C3: 50 %; one in the window: 25 %.
+
+6. CONTROLS (glhe_controls.py; run before the freeze; glhe_controls_run1_output.txt, glhe_controls_output.json)
+Also built before the freeze: glhe_basis.py (run1: 191 = 83 + 108, joint rank 191, gauge invariance 8e-16, sha256
+f0eed402c48126d29f622ebfdd2118e4f3ac8299f627405ae4e063b74bcbe4e1) and glhe_fit.py (run1: worst fit residual 3.1e-14;
+direct beta-functional check with random charged c 5.1e-16; copied to glhe/m191/ under GL-S's file names).
+K1 191 -> 83: Gm (neutral block) vs gls/ max diff 1.3e-11 (scale 480); neutral outputs linear in a charged coupling
+   2.6e-12; charged from neutral x neutral 1.1e-11; T, F neutral diff 7e-13, 3e-14; charged T, F 8e-13, 3e-14; PQ
+   charge conservation of Gm 1.1e-11. PASS.
+K2 analytic: for the 18 holomorphic (PQ 4) invariants, sum_k Gm[m,k,Q] cN_k = 24 delta_mQ to 1.3e-11. PASS.
+K3 E convention: E_hess(E) read back as E exactly (0.0). PASS.
+K4 GL-HR R6 via GL-HR's chain, charged couplings zero, E declared: 191 model M_h 126.508566311 vs 126.508566353
+   (referee): 4.2e-8 GeV; 83 model exact. ORDER D5, M_WR 1.1183 m_R, S1 margin 0.014737. PASS (to 1e-6 relative).
+K5 GL-HR idx 134 L1 record: y-line B and M_WR at 8 points to 9e-10 relative; ORDER multistart D5, minV -7e-16. PASS.
+K6 D5 tilt: gradient of every charged invariant at n_D5 = 0 exactly; 14 E-feeding invariants (list in s.2 T3).
+K7 timing: one evaluation (up + 191 down + blocks) 0.64 s; flat_first on the 191 model with random charged c (1e-2;
+   not a physics point) 91 s, memory fine (it found a non-D5 minimum there, as expected for random charged c).
+No decisive quantity (no nonzero charged boundary through the light fit or the matching) was computed before the
+freeze.
+
+7. WHAT COULD GO WRONG
+- One band configuration, one branch (sig = +1), R6's L1 point and a +-10 % neighbourhood only.
+- One-loop running; one-loop thresholds without heavy-light mixing (as GL-HR).
+- ORDER multistart with 6 random starts in a 248-dim space with PQ-charged couplings that can open mixed
+  Delta_R-Phi-Sigma directions; a missed deeper minimum would make a feasible point false.
+- The B screen is linear in b at R6's (y, s); roots it misses are not refined. Solutions with |y| or |s| >= 3.5 are
+  dropped.
+- Fixed-point iteration may fail to converge (recorded as a failure, not a verdict).
+- The choice of one invariant per E entry for b_R6 (84, 85, 86, 93) is one of several equivalent splits of the RR~SS
+  entry; others differ by charged couplings not feeding E at tree level (their effect enters only via running).
+
+8. REPRODUCIBILITY
+glhe/glhe_run.py A -> glhe/out/A.json, out/A_D.npy; glhe_run.py B k 2 -> out/B_w<k>.jsonl; glhe_run.py C k 2 ->
+out/C_w<k>.jsonl; glhe_analyze.py -> glhe_analysis.json. Printed output as glhe_run_<stage>[_w<k>]_run<N>_output.txt.
+Scripts assert this prefix's sha256 (glhe_lib.assert_frozen).
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS
+D1 (2026-11-07T14:39Z, code bug, no result): glhe_run.py A run 1 stopped at the linear screen (the response matrix D
+  has the 7 JSET columns, the direction vector 108 entries; shape error). Fixed by restricting the direction to the
+  JSET entries (screen() only). Run 1 output kept as glhe_run_A_run1_output_failed_shape_bug.txt (it had printed only
+  J's singular values). No other change.
+D2 (2026-11-07T14:50Z, EXPLORATORY, cannot change the verdict; written after A and B, before C finished and before
+  any two-number result): B found no single-invariant fit. The A point is dominated by two inputs (b86 = -0.0956,
+  b84 = -9.2e-4; b85, b93 < 2e-4). glhe_two.py runs the two-number family (b84, b86 only) at idx 134: b86 = t x b86(A),
+  t in {1, 0.85, 0.7, 0.55, 1.15, 1.3, 1.6, 2}, b84 solved for RG = 0, full C1-C4 record; reports M_h along it.
+  Run after stage C (two-process limit).
+D3 (2026-11-07T15:20Z; written after C's ten neighbourhood results, before any finer-step result): C's +-10 % steps
+  lose C1-C3 or the solve for sAF (0.9: ORDER fails, M_h 140.6; 1.1: S4), sAS (0.9: S4; 1.1: no bracket) and sFS
+  (0.9: fixed point not converged; 1.1: ORDER fails, M_h 134.5). Under s.3.5 the width is then only bounded by the
+  step (< 0.1), which does not decide >= or < 1e-2. To decide it as s.3.5 intends, glhe_fine.py adds steps x0.97,
+  0.99, 1.01, 1.03 for sAF, sAS, sFS (same solve, bracket [0.7, 1.3] then [0.4, 1.8] x the A amplitude; full record).
+  Width then = 6.0 GeV / |dM_h/dp| / p from the +-1 % central difference, accepted only if the +-3 % points are
+  feasible (else bounded by 0.03; and if a +-1 % point fails, bounded by 0.01 -> SURVIVES-TUNED). The S4 cases are
+  checked for a down-run runaway of the neutral boundary alone (no charged couplings).
+D4 (2026-11-07T15:22Z; after C's first two PQ-tuning results (b86 -0.1: feasible, M_h 123.6; b84 -0.1: no bracket),
+  before the rest): the same finer-step logic for the PQ components: b_R6 with each of 84, 85, 86, 93 shifted by
+  +-0.01 and +-0.001 x max|b_R6| (glhe_fine.py, jobs 'pqfine'). Width = 6.0 GeV / |dM_h/db| / max|b_R6| from the
+  smallest step pair that is feasible on both sides; if even +-0.001 fails on a side: bounded by 1e-3 -> TUNED.
+
+RESULTS (glhe_run.py A run 2, B run 1, C run 1; glhe_fine.py run 1 (D3/D4); glhe_two.py run 1 (D2); glhe_analyze.py run 2)
+R1 (NUMERICAL) A, the R6 point controlled: boundary b84 -9.23e-4, b85 -1.74e-4, b86 -0.0956, b93 +2.8e-5 (4x4 solve,
+  amplitude 0.9734 after the fit); E(m_R) computed |E| 0.02827 (imag 1e-14); y 0.52662, s 0.006072, tan b 0.5651;
+  S3 yes; ORDER D5 (minV 3e-17, conv M1); M_WR 1.123 m_R; D5 not tilted (0 exactly); K(plane) = lam_h/2 to 2e-17;
+  two-field -0.005220, dl_mf -1.4e-5, dl_1loop -8.1e-6, lambda(m_R) -0.005242, M_h 126.21 GeV, long-lived; (iv) CW +0.0331.
+  C1-C4 hold. Declared-E value was 126.51 GeV: the controlled shift is -0.30 GeV.
+R2 (NUMERICAL) B: no single real E-feeding invariant (7 x 2 signs) gives a controlled fit; the screen sign changes are
+  poles (h's Phi_d part -> 0, y -> infinity); exact refines exit fit-out. One PQ number is not enough here.
+R3 (NUMERICAL) C (+-10 %): feasible at pF 0.9/1.1 (125.47/127.20), q 0.9 (123.40), b85 +-, b93 +-, b86 -0.1 (123.59).
+  q 1.1 M_h 128.67 (out of window); b86 +0.1 129.52 (out); sAF 0.9 ORDER fails (M_h 140.6); sAF 1.1, sAS 0.9 S4 at a
+  bracket end (neutral boundary alone admissible: D3 S4 check); sAS 1.1 no bracket; sFS 0.9 no convergence; sFS 1.1
+  ORDER fails (134.5); b84 +-0.1 max|b| no solution.
+R4 (NUMERICAL) D3/D4 finer steps: sAF x0.99/1.01/0.97/1.03: M_h 129.8/121.7/135.1/109.3 (C1-C3 hold, C4 fails at all
+  four); sAS 0.99 123.7 feasible, 1.01 129.1, 1.03 134.5, 0.97 no convergence; sFS 0.99 123.4 feasible, 1.01 128.5,
+  0.97 116.0, 1.03 132.0; b84 -/+0.001 max|b| (= -/+10 % of b84): 129.3 / 123.2 (feasible); +-0.01 no solution;
+  b85, b86, b93 +-0.001 and +-0.01: 125.9-126.5, all feasible.
+  Widths (s.3.5): pF 0.69, q 0.23, b86 0.20, b85 2.5, b93 22; sAF, sAS, sFS < 0.01 (linear estimate for sAF 0.015 from
+  dM_h/dsAF ~ -400 GeV, but both +-1 % points leave the window: bound 0.01 by D3's rule); b84 < 1e-3 of max|b|
+  (about 5 % of b84 itself).
+VERDICT (frozen rules + D3/D4): SURVIVES-TUNED. C1-C4 hold at the controlled R6 point (M_h 126.2 GeV) and at 13 nearby
+  points (M_h 123.2-127.2), but the window has relative width < 1e-2 in sAF, sAS, sFS and < 1e-3 (of max|b|) in b84.
+  M_h over C1-C3 points found: 109.3-135.1 GeV (fine steps included).
+R5 (EXPLORATORY, D2) two-number family (b84, b86 only), b86 = t b86(A): t 0.85: M_h 122.95 (feasible), 0.7: 119.2,
+  1.0: 126.21, 1.15: 129.0, 1.3: 131.4, 1.6: 134.9, 2.0: 137.7 (all C1-C3; |E| 0.020-0.056); t 0.55 no b84 root.
+  The 4-number point reduces to 2 numbers (b85, b93 irrelevant at 1e-2 level); M_h then runs with the remaining
+  free direction: accommodation.
+R5 READING: input count = L1's 5 boundary numbers + 2 PQ-charged numbers (b84, b86; b85, b93 negligible) beyond
+  lambda_N; (iii) is now two boundary couplings instead of a declared E. Count rises; nothing predicted.
+
+CORRECTIONS AFTER REFEREE (main session, 7 Nov 2026; working/referee_glhe.txt)
+- MUST-FIX 1: under the frozen width formula the portal widths are sAF 0.015, sAS 0.022, sFS 0.023 (all >= 1e-2);
+  "< 1e-2" came only from D3's added clause. SURVIVES-TUNED stands, set by b84: width 2e-3 of max|b| (about 0.2 of
+  |b84| itself), not < 1e-3.
+- MUST-FIX 2: the b84 -0.001 point (M_h 129.3 GeV) fails C4; it is not feasible.
+- SHOULD-FIX: input count under the frozen rule 5 + 4 = 9 (effective 5 + 2); 22 nearby feasible points, not 13; with
+  D2 the C1-C3 M_h range extends to 137.7 GeV; the pF 0.9, q 0.9 and sAS 0.99 points use the EXT convention (no exact
+  flat direction); two-loop effects ~2-3 GeV are comparable to the window half-width; the 191 -> 83 reduction holds to
+  fit noise (1e-11), not exactly.
+- Referee reruns: idx 134 ORDER D5 with 16 random starts (seed 2027), M_h 126.2122 GeV, K = lam_h/2, no tilt of D5.
+  Heavy-light mixing at one loop < 0.01 GeV; sig = -1 would not remove the sig = +1 point.

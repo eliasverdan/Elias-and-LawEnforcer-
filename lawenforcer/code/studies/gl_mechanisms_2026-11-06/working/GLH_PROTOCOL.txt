@@ -1,0 +1,143 @@
+TEST GL-H -- the Higgs-mass window in the realistic content (Sigma included), at the Sigma band (6 Nov 2026)
+
+Author's request: "Yes, freeze it". Brief: working/BRIEF_GLH.txt. Templates: GL-W (working/GLW_PROTOCOL.txt), GL-S
+(gls/GLS_REPORT.txt, X1). Code: glh/ (glh_lib.py library, glh_controls.py controls, glh_run.py decisive run).
+
+1. QUESTION
+Content: Delta_R (10,1,3), Delta_L (10,3,1), Phi (1,2,2), Sigma (15,2,2), all complex, three families, exact parity,
+W1's Majorana f patterns, Phi coupling y and Sigma coupling s on family 3 (no Phi~, Sigma~ Yukawas).
+Boundary at Lambda_b:  c0 = lambda_N A^2 + lambda_P P^2 + 2 kappa A P,  kappa = s_b sqrt(lambda_N lambda_P),
+  A = |Delta_R|^2 + |Delta_L|^2,  P = |Phi|^2 + |Sigma|^2.
+How Sigma enters: Sigma belongs to the light-Higgs sector and sits in P with Phi. lambda_P = lambda_N, s_b = 1 is exactly
+GL-S X1 (Sigma inside the full norm, B1 literal); control C2. (s_b is written s_b below to separate it from the Sigma
+Yukawa s.)
+Over the admissible points, which M_h are allowed, and does (iv) come out right with a self-consistent light Higgs?
+
+2. METHOD
+2.1 Running (GL-S, unchanged, imported read-only): one-loop gauge and Yukawas up from m_R, one-loop quartics down from
+  Lambda_b on the 83-element X- and PQ-neutral basis; GW point mu*, B, v, M_WR (GLS.gw).
+2.2 Truncation of the PQ-breaking input (iii) (reduced scope, stated now). The 191-element X-neutral basis is NOT run.
+  Justification (THEOREM, selection rule): the PQ-neutral beta functions can contain PQ-charged couplings only in
+  charge-neutral products, so at least quadratically; to first order in (iii) the 83-element running is exact, and
+  (iii)'s only first-order effect on the light sector is a holomorphic mixing E between the neutral up components
+  (z_Phi[0], z_Sigma15[0]) and the neutral down components (z_Phi[3], z_Sigma15[3]) (diagonal bidoublet pattern, keeps
+  U(1)_em; the Hermitian up-down mixing is forbidden by U(1)_Y). E is declared (not computed from invariants), taken at
+  m_R, rank one: E = u0 x^dag with u0 the lowest up state. Its running is not computed.
+2.3 Light state. M_u, M_d = 2x2 blocks of V_4''(n_D5) per unit v^2 at m_R on the neutral up / down components.
+  Target h = (cos b u0, sin b d). The x making h an eigenvector of M4 = [[M_u, E], [E^dag, M_d]] is closed form
+  (glh_lib.light_state); lambda_h its eigenvalue. Tuning (declared input (i)): a colour-singlet-doublet mass shift
+  -lambda_h v^2 so h is massless. Conditions for a SELF-CONSISTENT solution: (S1) h is the lowest eigenvector of M4
+  (no doublet tachyon after tuning); (S2) |E| <= 0.01 (per v^2; first-order regime); (S3) the Yukawa fit is imposed on
+  h: y_t = cb (y cu + kq s su), y_b = sb (y cd + kq s sd), y_tau = sb (y cd + kl s sd) (GL-S data: y_t 0.458480,
+  y_b, y_tau from the Test Y vector; kq = 1/sqrt12, kl = -3/sqrt12), and u0 (and d0 in model P) recomputed from the
+  running with those (y, s) reproduces h: iterate (y, s) -> run -> u0 -> fit, at most 8 iterations, converged when
+  |delta y| + |delta s| < 1e-5; (S4) the up-run with (y, s) is perturbative to Lambda_b (GL-S admissibility).
+  Models of (iii):
+   P (primary, minimal): d = d0, the lowest down state; then (y, s, beta) are fixed by the three masses.
+   G (general (iii)): d free; tan b fixed at 1.5 and at 3; d's angle solved from y_t (root with smallest max(|y|,|s|)).
+  (Reason: with Delta_ii > 0 (GL-S THEOREM) the up-dominated h of GL-S's fits cannot be lowest after tuning; h must
+  be down-dominated, tan b > 1.)
+  Start of the iteration: GL-S fit F(0.5).
+2.4 Matching at m_R (SM normalisation V = lambda |H|^4):
+  lambda(m_R) = 4 [Lam_h - K^2/(4B)] + dl_mf + dl_1loop,
+  - Lam_h, K: plane fit of V_4(c(m_R)) on (n_D5, r) (r = real unit direction of h; down part conjugated) (GL-W).
+  - dl_mf = -1/2 J^T H^-1 J: tree exchange of all heavy scalars other than the radial mode (J_i = V_4'''(n)[r,r,i],
+    H = V_4''(n) with the doublet tuning shift; Goldstones and h excluded). (An addition to GL-W's two-field
+    matching; reported separately too.)
+  - dl_1loop = 4 a4: a4 the p^4 coefficient of V1_heavy(v n + p r) in MS-bar at mu = m_R (Landau gauge, constants
+    3/2 scalars and fermions, 5/6 vectors), heavy subspaces fixed at p = 0: scalars outside {radial, Goldstones, h},
+    massive vectors (W_R, Z', leptoquark vectors), massive fermions (nu_R); polynomial fit in p^2 over p/v in
+    [0.01, 0.04]. Heavy-light mixing at one loop is not included.
+2.5 SM side: GL-W's two-loop SM (g1, g2, g3, y_t, lambda; scope_w/glw_scan.py, copied) from M_t = 172.57 GeV; M_h from
+  lambda(M_t) by GL-W's linear conversion. Electroweak vacuum: lambda(M_t) > 1e-4 solution exists. Metastability
+  allowed: LONG-LIVED iff lambda(mu) > -2 pi^2 / (3 ln(tau_U mu)) for all mu in [M_t, m_R] (tree-level tunnelling,
+  Isidori-Ridolfi-Strumia hep-ph/0104016; tau_U = 13.8 Gyr). This replaces GL-W's rule (b) lambda_match > 0.
+2.6 ORDER (as GL-W): at mu*, a global multistart of V_4(mu*) on the unit sphere (GL-S flat_first: W1's 11 special
+  starts, 9 Sigma starts, 6 random, seed 77) returns D5 (isD5) with minimum >= -1e-9; and Lam_h(mu) > 0 along r for
+  mu in [mu*, Lambda_b] (40 points).
+2.7 Band: GW vacuum exists (B > 0) and M_WR in [0.6, 1.7] m_R, at the self-consistent (y, s).
+2.8 (iv) at mu* with the self-consistent composition: Delta_iv = lambda_col - lambda_light, lambda_col the lowest
+  coloured Phi+Sigma eigenvalue (GL-S sectors), lambda_light the lowest eigenvalue of M4(mu*) with E held at its m_R
+  value. Tree, and with the finite CW parts as in the GL-S referee estimate (ref_cw.py method, own code: second
+  derivatives of the full one-loop V_1 at the GW vev, mu = mu*, along the real directions of h and of the lowest
+  coloured state, Richardson h, 2h). The decisive (iv) number is the CW one.
+2.9 Grid: the nine X1 band points (Lambda_b, lambda_N, (f, pattern)) = (1e15, 0.3, 0.4D), (1.5e15, 0.3, 0.4D),
+  (1.5e15, 0.3, 0.5681D), (1.5e15, 1, 0.4D), (1.5e15, 1, 0.5681D), (1.5e15, 3, 0.4D), (2e15, 1, 0.5681D),
+  (2e15, 3, 0.4D), (2e15, 3, 0.5681D); x lambda_P / lambda_N in {0.3, 1} x s_b in {0.5, 1} (36 configurations) x
+  models {P, G(1.5), G(3)}. ORDER's multistart is run once per configuration, at its first self-consistent solution
+  (the D5 check is insensitive to the Yukawa composition: GL-S R10, 90/90); Lam_h(mu) > 0 is checked per solution.
+  Order of conditions per solution: self-consistency (S1-S4) -> ORDER -> GW and band -> matching.
+
+3. VERDICT RULES (fixed now)
+Admissible solution: self-consistent (S1-S4), ORDER, GW vacuum, M_WR in band, electroweak vacuum stable or LONG-LIVED.
+Let I = the allowed M_h interval over all admissible solutions (models P and G together; P reported separately).
+- EMPTY: no admissible solution.
+- WINDOW-PREDICTS: I overlaps [122.2, 128.2] GeV and its full width <= 10 GeV.
+- WINDOW-ACCOMMODATES: I overlaps it and is wider than 10 GeV.
+- WINDOW-EXCLUDES: I non-empty, no overlap.
+(iv) verdict, over the self-consistent solutions that pass ORDER, GW and band (Delta_iv with CW parts at mu*):
+- RIGHT: Delta_iv > 0 at all; WRONG: < 0 at all; MIXED: both signs; NOT-SELF-CONSISTENT: no such solution.
+R5 reading (fixed now): any outcome is generic to LR-symmetric PS with this content and boundary (no DeWitt input); a
+WINDOW-PREDICTS would be a consistency prediction under B1 (decuplets) + B3 + the declared (i), (iii); it lowers no
+count. Under the other outcomes no count falls.
+
+4. PRIORS
+Higgs window: EMPTY 40 %, WINDOW-PREDICTS 10 %, WINDOW-ACCOMMODATES 30 %, WINDOW-EXCLUDES 20 %.
+Model P alone self-consistent anywhere: 10 %.
+(iv): RIGHT 10 %, MIXED 20 %, WRONG 40 %, NOT-SELF-CONSISTENT 30 %.
+
+5. CONTROLS (run before the freeze; glh/glh_controls.py, output glh_controls_run1_output.txt, glh_controls_output.json)
+C1 expansions A^2, P^2, AP on the basis; A^2 + 2AP + P^2 = GL-S norm. C2 GL-S X1 record (1.5e15, 1, 0.4D, F(0.5))
+reproduced at lambda_P = lambda_N, s_b = 1 (M_WR, mu*, Delta_iv, Delta_ii). C3 GL-W case 0 at (0.03, 0.5), (0.1, 0.5)
+reproduced (no Sigma, tree two-field, M_h 133.9 and 143.6-143.7). C4 threshold extraction vs analytic toy
+(a4 = kappa^2 ln(M^2/mu^2)/64pi^2). C5 r-embedding: r.V''.r = h^dag blockdiag(M_u, M_d*) h. C6 SM: lambda(m_R) =
+-0.0086 -> M_h ~ 125.2; metastability margin. C7 timing of thresholds and multistart (at a non-decisive mixed h): 114 s and 139 s.
+Run before freezing: only these controls. No self-consistent composition, no matched lambda at a decisive composition.
+
+6. WHAT COULD GO WRONG
+- The rank-one, m_R-only, unrun E is a model of (iii); a general E with running could differ at second order.
+- Model G fixes tan b at two values only: I's edges are bracketed by that and by the 36-point grid.
+- One-loop quartic running; one-loop thresholds without heavy-light mixing; GL-W's linear lambda(M_t) -> M_h.
+- Solutions near tan b = 1 (light_state singular) are avoided by the choice 1.5, 3.
+- Tree multi-field exchange with nearly degenerate second doublets can be large; it is reported separately.
+- The two-loop SM keeps only y_t; the tunnelling criterion is tree level (ESTIMATE).
+
+7. REPRODUCIBILITY
+glh/glh_run.py <worker k> <of m> -> glh/glh_run_w<k>.jsonl, glh_run_w<k>_run1_output.txt; glh/glh_analyze.py ->
+glh_analysis.json. Scripts assert this prefix's sha256.
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS
+D1 (2026-11-06T19:26:24Z, written after seeing the first frozen records, before any glh_fp result). The frozen procedure
+(plain iteration from F(0.5)) leaves the perturbative region in one or two steps in the records seen so far (fail S4):
+with the computed up state Sigma-dominated, the y_t equation then needs |s| ~ 3 or |y| >> 1. Plain iteration can miss
+fixed points. Added an EXPLORATORY reading glh/glh_fp.py: model G's self-consistency solved as a root problem in s
+(both cos(theta_d) signs, both up-angle solutions), on four configurations x tan b in {1.5, 3}; fixed points go through
+the frozen chain. It cannot change the frozen verdicts; it is reported as a reading.
+
+RESULTS (glh_run.py run 1, 3 workers, 108 records; glh_analyze.py run 2)
+R1 (NUMERICAL). Self-consistency fails at all 108 (configuration, model) pairs: 103 fail S4 (the fit on the computed
+  state leaves the perturbative region within 1-2 iterations), 5 fail S1 (model G: h not the lowest state). 0
+  self-consistent, 0 admissible. Cause: at every point the computed lowest up state is Sigma-dominated (phi share
+  0.07-0.35) and the lowest down state is pure sigma_d or phi_d (mixing 4e-4 to 6e-2). Model P then needs y ~ 15-19
+  or s ~ 95; model G needs s ~ -2.9 (tan b 1.5) or -5.0 (tan b 3) through the Sigma-u coupling, or y ~ 2.4-4.2.
+VERDICT (frozen rules): Higgs window EMPTY. (iv) NOT-SELF-CONSISTENT. R5: no count falls.
+R2 (EXPLORATORY, D1). glh_fp.py at 4 configurations x tan b {1.5, 3}: no admissible (y, s) with |s| in [0.01, 3]
+  satisfies the y_t equation and stays perturbative; no fixed point. Not covered: the window |s| just above
+  |X_d|/sin b (~0.0036-0.0043), where d is almost pure sigma_d and y ~ 0.8-1 (below the grid's lowest |s|).
+
+REFEREE CORRECTIONS (6 Nov 2026; working/referee_glh.txt: 2 MUST-FIX, 4 SHOULD-FIX, 3 MINOR, all accepted). R1 and R2
+above are kept as written; read them with these corrections. The verdicts stand.
+C-M1 (R2). The window |s| just above |X_d|/sin b is ~0.0031-0.0036 (|X_d| = 0.002986), not 0.0036-0.0043, and it is
+  not uncovered. It holds perturbative model-G fixed points (y 0.827 at tan b 1.5, 1.450 at tan b 3; up state
+  Phi-dominated, d ~ sigma_d). The frozen iteration reaches them in the 5 S1 records; the referee located them directly
+  (ORDER ok, M_WR in band). At all of them h is the highest state of M4 (S1 fails), and lambda(m_R) = -0.144 to -0.152
+  has no electroweak vacuum (K^2/(4B) dominates Lam_h). They are not admissible.
+C-M2 (R1). "103 fail S4" reads: 103 records end with S4; the plain iteration leaves the perturbative region within 1-3
+  steps. This is an iteration exit, not a proof: for rho 1, s_b 1 a perturbative fixed point exists in the |s| ~ 0.003
+  window but fails S1. For rho 0.3 or s_b 0.5 the up state is Sigma-dominated and no fixed point exists there. "Model G
+  needs ... y ~ 2.4-4.2" holds at the first step from F(0.5), not in general.
+C-S1. The matching's K and Lam_h omit E's first-order contribution (K should be h^dag M4 h). Moot here; fix if rerun.
+C-S3. glh_lib.py was modified 18 s after the controls output; the referee reproduced the S1 records with the final library.
+C-m1. The lowest down state is pure phi_d for rho 1, s_b 1 and pure sigma_d otherwise.
+C-m3. fit_variant's "root with smallest max(|y|,|s|)" picks y ~ 1.2-3.4 in the window at step 1.

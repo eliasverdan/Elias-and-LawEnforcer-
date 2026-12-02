@@ -1,0 +1,143 @@
+TEST GL-SQ PROTOCOL -- the perfect-square boundary: is M_h an output once the portals are fixed? (7 Nov 2026)
+Brief: working/BRIEF_GLSQ.txt (author: "yes, set up the perfect square test"); house rules working/BRIEF_COMMON.txt.
+Folder glsq/. Code reused read-only: glhe/ (glhe_lib: 191-invariant running, computed E, light_fit, fixed_point,
+full_record = GL-HE's C1-C4), glhr/, glhs/, glh/, gls/.
+
+1. QUESTION
+On the perfect-square family of GL-HR's L1 boundary (sAF = sAS = sFS = 1 exactly, so
+  V_4(Lambda_b) = (sqrt(lA) A + sqrt(lF) F + sqrt(lS) S)^2 + PQ-charged terms,  A, F, S the Delta, Phi, Sigma norms,
+lA = lambda_N, lF = pF, lS = q pF), with free pF, q, lambda_N, the PQ couplings and the Majorana pattern: how large is
+the C1-C3 region, how wide is M_h over it, how large is the C1-C4 part, and does fixing the portals narrow M_h
+relative to free portals? Grid caveat stated up front: 1 was a grid value of GL-HR's L1 scan (sAF, sAS, sFS in a
+coarse set), so the feasible point sitting at 1 may be a grid choice, not a sign of a principle.
+
+2. METHOD
+2.1 Fixed: Lambda_b = 1.5e15 GeV, as in GL-HR and GL-HE (the band condition is not solved for Lambda_b; it is checked:
+  C2 asks M_WR in [0.6, 1.7] m_R at this Lambda_b, as GL-HE did). Matching at m_R with W1's constants.
+2.2 PQ treatment = GL-HE's D2 chain, kept identical in code: b86 = t86 x b86(A) (A = GL-HE's out/A.json), b85 and b93
+  held at A's values (both irrelevant at the 1e-2 level, GL-HE R4/R5), b84 SOLVED for the y_t residual RG = 0 at the
+  (y, s) fixed point: scan b84 = f x b84(A), f in {0, .25, .5, .75, 1, 1.5, 2, 3, 4, 6} and {-1, -3}; the bracket
+  nearest f = 1 is refined by brentq (xtol 1e-12); then GL-HE's full_record. So the "b84, b86 grid" of the brief is
+  realised as a b86 grid with b84 on the S3 surface (a b84 grid off that surface would fail S3 by construction).
+2.3 Conditions exactly GL-HE's full_record: C3 = S3 (RG < 1e-4, fixed point < 1e-6) with S4 admissibility inside the
+  evaluation; C1 = ORDER (gls_rg.flat_first on all 248 fields, nrand = 16 random starts, seed 2027, plus GL-S's
+  special starts; ok = D5 first, minV >= -1e-9, Lh_min > 0); C2 = band; C4 = M_h in [122.2, 128.2] GeV and stable or
+  long-lived (GL-H thresholds). C1-C3 point := S3 and ORDER.ok and band.
+2.4 Grid (job list in glsq_run.py, priority order; worker k of 2 takes jobs with index % 2 == k):
+  G5 = 0.3 x 10^{-0.5, -0.25, 0, 0.25, 0.5} (pF), Q5 = 3 x the same (q); inner G3, Q3 = middle three of each.
+  P1  25 jobs: pF in G5, q in Q5; lambda_N 1, Majorana 0.4D, t86 1, sig +1.      (factor 10 in pF and q)
+  C    9 jobs: control, (pF, q) in G3 x Q3, one portal triple each (sAF, sAS, sFS) ~ U[0.8, 1.2]^3 (numpy seed
+              2611, 9 x 3 draws in order), otherwise as P1.
+  DIAG = the three diagonal points (G5[1], Q5[1]), (0.3, 3) [= idx 134], (G5[3], Q5[3]).
+  P2   6 jobs: DIAG x t86 in {0.7, 1.4}.
+  P3   6 jobs: DIAG x lambda_N in {0.3, 3}.
+  P4   3 jobs: DIAG, Majorana 0.5D (W1's set).
+  P5   3 jobs: DIAG, sig = -1 (fixed point started from A's (y, s)).
+  Total 52 jobs. REDUCED SCOPE (declared before the freeze): control K1 showed one full record with the 16-start ORDER
+  takes ~20 min; the brief's grid (~106 jobs) would need ~15 h. ORDER is therefore run only where S3 and band hold
+  (where it decides C1-C3; every C1-C3 point still gets 16 starts). The priority order is the list order; if the run
+  is cut, the verdict uses the finished jobs, with the cut declared as a deviation before analysis.
+2.5 Theory check (pre-freeze, not decisive): (a) exact algebra: c0_L1 at s = 1 equals the square (K4);
+  (b) one-loop running: project c(mu) at mu = Lambda_b ... m_R onto the six norm invariants; report sAF, sAS, sFS(mu)
+  and the direction-dependent remainder (T1); (c) argued paragraph on a heavy singlet (sign, B3, gauge/parity).
+
+3. OUTPUTS AND DECISION RULES (glsq_analyze.py, written after the freeze, implementing exactly this)
+3.1 P* = all P1-P5 jobs with C1-C3. M_h statistics over P*: min, max, 10/50/90 % quantiles, count. Points with C1-C3
+  but no M_h (lambda(m_R) out of the SM map) count as outside the window and are listed.
+3.2 Verdict (on P*):
+  EMPTY: P* empty.
+  EXCLUDES: P* nonempty and no P* point has M_h in [122.2, 128.2].
+  OUTPUT-NARROW: some P* point in the window and max - min of M_h over P* <= 10 GeV (a missing M_h counts as > 10).
+  OUTPUT-WIDE-ACCOMMODATES: some P* point in the window and the span > 10 GeV.
+  Also by stage (P1 only, and P1-P5) for reading; the verdict is on P1-P5 pooled.
+3.3 C1-C4 region: count of P* points with C4, as a fraction of |P*| (a grid-count fraction, not a measure).
+3.4 Spread per unit log: on P1, for each pair of grid neighbours (one step 0.25 decade in pF or q) both in P*:
+  dM_h / d ln p; report the median |.| per parameter, and the residual tuning width 6.0 GeV / median|dM_h/d ln p|
+  (GL-HE's frozen width formula, with p d/dp = d/d ln p, as corrected by its referee MUST-FIX 1: no extra
+  "a step point fails" clause). Same for t86 (P2 vs P1 at t 0.7/1/1.4) and lambda_N (P3 vs P1) at the DIAG points where available.
+3.5 NARROWS / NO-CHANGE: matched sets: P1 jobs at (pF, q) in G3 x Q3 (9) vs C (9). Need >= 3 C1-C3 points in each
+  set, else INDETERMINATE. NARROWS if span_P <= 0.5 span_C (spans of M_h over the C1-C3 points; also report the
+  standard deviations and the C1-C3 fraction of each set); else NO-CHANGE.
+3.6 R5 reading: under OUTPUT-NARROW the premise "perfect-square boundary" replaces the three portals; count relative to
+  GL-HE (frozen 5 + 4, effective 5 + 2 beyond lambda_N) falls by 3 minus 1 for the premise; otherwise the square is a
+  restriction that predicts nothing and the count is that of GL-HE minus 3 portals plus 1 premise, with M_h a fit.
+
+4. PRIORS (%)
+Verdict: OUTPUT-NARROW 20, OUTPUT-WIDE-ACCOMMODATES 76, EXCLUDES 2, EMPTY 2 (idx 134 is in P1 and was C1-C4 in GL-HE).
+Control: NARROWS 55, NO-CHANGE 25, INDETERMINATE 20 (free portals at +-20 % mostly lose ORDER or the solve; GL-HE
+saw dM_h/ds ~ 250-400 GeV).
+
+5. WHAT COULD GO WRONG
+- The grid is coarse (0.25 decade); a narrow C1-C3 sliver could be missed, or the span understated between points.
+- ORDER with 16 random starts in 248 dimensions is a sample (GL-HE referee caveat).
+- b84 root choice: the bracket nearest b84(A) only; other roots unexplored.
+- sig = -1 started from sig +1's (y, s): failures there may be convergence, not physics.
+- One Lambda_b; one-loop running; the next-order shift ~2-3 GeV (GL-HE referee S5) is comparable to the window.
+- The control's three triples per point are a small sample of the portal cube.
+
+6. REPRODUCIBILITY
+glsq/glsq_lib.py (machinery), glsq/glsq_controls.py (K1-K4, T1; pre-freeze), glsq/glsq_run.py (decisive; asserts the
+hash), glsq/glsq_analyze.py (post-freeze, implements s.3). Outputs out/run_w{0,1}.jsonl (one small line per job),
+*_runN_output.txt.
+
+7. RUN BEFORE THE FREEZE
+glsq_controls.py run 1 (K1-K4, T1): results recorded in s.8 below before the marker.
+
+8. PRE-FREEZE CONTROL RESULTS (glsq_controls_run1_output.txt, so far)
+K4: c0_L1 at s = 1 minus the perfect-square expansion: 0.0 exactly (two points). The L1 convention c0 = ... + 2 kAF A F
+  with kAF = sAF sqrt(lA lF) makes s = 1 exactly the square.
+K1: GL-HE A point (b from out/A.json), nrand 16 seed 2027: ORDER D5, band, C4; M_h 126.212167 GeV. GL-HE A.json gave
+  126.212015 (nrand 6); its referee quoted 126.2122. The 1.5e-4 GeV offset is from the fixed point re-solve (tol 1e-11
+  here vs A's amplitude solve), far below every decision threshold; the brief's 1e-6 target is met against the
+  referee's rounded value only to its quoted digits. Record time 1213 s.
+K2, K3, T1 were still running at the freeze (same process, started pre-freeze); their results go below the marker
+  as control results (they are not decisive quantities).
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS
+D1 (2026-11-07T20:47Z, code bug, before any analysis): glsq_lib.solve_point rounded the scan values to 6 digits before
+  the bracket test, so at idx 134 the exact root at f = 1 (RG rounded to 0.0) gave no bracket on the f > 0 side and the
+  f < 0 bracket (-3, -1) was taken: control K2 converged to b84 = +9.226e-4 = -b84(A) (RG is even in b84 to 2e-6, but
+  that mirror point has no M_h: lambda(m_R) out of the SM map). This violates s.2.2 ("bracket nearest f = 1").
+  Fix: exact values, a zero scan value is a root, brackets sorted by distance to f = 1. Worker 0's first three jobs
+  (0, 2, 4) ran with the bug; kept as out/run_w0_failed_bracket_bug_D1.jsonl and the matching output file; all jobs
+  rerun. Also: control T1 failed (shape: norm-invariant vectors have 191 entries, compared with c[:83]); it is a
+  control, fixed and rerun separately (glsq_controls_T1.py). K2 and K3 finished: K3 GL-HR idx 134 y-line max rel dev
+  9.0e-10 (pass); K2 as above (fails for the bug reason; rerun with the fix inside the main run as job 12 = idx 134).
+D2 (2026-11-08T02:00Z, analysis bug, no result changed): glsq_analyze.py run 1 globbed run_w*.jsonl and so read the
+  D1 failed file too (jobs 0, 2, 4 counted twice; none was C1-C3). Run 2 reads run_w0/run_w1 only.
+D3 (2026-11-08T02:00Z, control reading): glsq_controls_T1.py prints sAF = kAF/sqrt(lA lF) with kAF the coefficient of the
+  AF invariant, which in c0 is 2 kAF. Its s values are therefore 2 x GL-HR's s, and its "rank1" number is not the
+  square defect. The corrected values (s/2) are used below.
+
+RESULTS (glsq_run.py w0 run 2, w1 run 1, all 52 jobs; glsq_analyze.py run 2; glsq_controls_T1.py run 1)
+R1 (NUMERICAL) C1-C3 points on the square: 7 of 43 P jobs. P1 (25): 3 of them, (pF, q) = (0.169, 5.33) M_h 128.47
+  (C4 fails), (0.3, 3) 126.21 (C1-C4), (0.533, 1.69) 122.22 (C1-C4, at the window edge). P2: idx 134 with t86 0.7 /
+  1.4: 119.20 / 132.70. P3: (0.533, 5.33), lambda_N 3: 126.52 (C1-C4). P5: idx 134, sig -1: 126.21 (C1-C4).
+  P4 (0.5D): none. Other jobs fail on the band (M_WR from 0.42 to 9.1 m_R), ORDER, or have no b84 root.
+R2 (NUMERICAL) M_h over P*: 119.20-132.70 GeV, span 13.5; quantiles 10/50/90 % 121.0 / 126.2 / 130.2; std 4.0.
+  P1 alone: 122.2-128.5 (span 6.3). C1-C4: 4 of 7.
+R3 (NUMERICAL) No two C1-C3 points of P1 are grid neighbours, so the s.3.4 log-derivatives are undefined. The C1-C3
+  points lie on one anti-diagonal, lS = q pF = 0.90 at all three (one point per row); lS is the band variable. Off the band M_WR leaves
+  [0.6, 1.7] m_R within one 0.25-decade step. From P2: dM_h/d ln t86 ~ 17 GeV, so width 6/17 = 0.36 in t86.
+R4 (NUMERICAL) Control: 0 of 9 free-portal points are C1-C3 (band, ORDER or b84 failures); M_h where computed 97-139 GeV.
+R5 (COMPUTER-ASSISTED, corrected per D3) T1 running from the square at idx 134: portals s(mu) = 1 at Lambda_b, then
+  (sAF, sAS, sFS) = (1.006, 1.007, 1.005) at 5e14 GeV, (0.994, 1.056, 0.986) at m_R. The part of c(mu) outside the six
+  norm invariants is 0.9 % at 1e15 GeV, 24 % at 1e14 GeV and 37 % at m_R. The square is not RG-stable: the drift of
+  1-6 % is comparable to or larger than GL-HE's portal widths of 0.015-0.023.
+VERDICT (frozen s.3.2): OUTPUT-WIDE-ACCOMMODATES (span 13.5 GeV > 10, overlapping the window).
+  Control (s.3.5): INDETERMINATE (the control set has no C1-C3 point; free portals at +-20 % fail outright, which is
+  itself a narrowing of the feasible set, but not of M_h).
+  Reading: with t86 fixed at 1 (P1 + P3 + P5), M_h is 122.2-128.5, i.e. 'narrow' would hold, but t86 (b86) is a free
+  input and it alone moves M_h by 13.5 GeV across 0.7-1.4.
+R5 READING: the square replaces 3 portals with 1 premise, but M_h stays a fit of b86 and of the band position;
+  nothing is predicted. Count beyond lambda_N: 2 weights + 2 PQ numbers + the premise (vs GL-HE effective 5 + 2).
+
+CORRECTIONS AFTER REFEREE (8 Nov; working/referee_glsq.txt; 0 MUST / 4 SHOULD / 4 MINOR; both verdicts stand)
+F1  Job 50 (sig -1) uses b84 root -2.95e-4, not idx 134's -9.23e-4; "same physical point" is unproven. If a
+    duplicate, C1-C4 counts 3 of 6 distinct points. Verdict unchanged.
+F2  dM_h/d ln t86 = 19.5 GeV (not 17); relative width 0.31 (not 0.36).
+F3  The 37 % direction-dependent figure is T1's b=0 row and basis-dependent; actual-coupling row: 1.6 % at Lambda_b,
+    40.8 % at m_R.
+F4  The singlet was checked at tree level only; its one-loop effects (asked in the brief) were not done.
+Reduced scope cannot flip WIDE (more points only widen the span).

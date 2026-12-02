@@ -1,0 +1,442 @@
+TEST GL-S PROTOCOL - does the (15,2,2) that the fermion masses need flip W1's signs (ii) and (iv)?
+Written 6 Nov 2026 (14:25-15:00 UTC), before any decisive quantity was computed. Frozen by the sha256 of the bytes up to
+and including the marker line (witness: working/GLS_FREEZE_WITNESS.txt). Results and deviations go below the marker.
+N = spectral_route_2026-09/notes/. W1 = Workstream 1 of N/gauge_loop_so77_2026-11-05/ (working/W1_PROTOCOL.txt).
+Code and outputs: N/gl_mechanisms_2026-11-06/gls/.
+
+0. What was run before the freeze (machinery and controls only)
+- gls_count.py: exact Racah-Speiser counts of PS-invariant real quartics. (Delta_R, Delta_L, Phi): 37 U(1)_X-neutral
+  (W1's number), 21 also U(1)_PQ-neutral. With Sigma (15,2,2): 191 X-neutral, 83 X- and PQ-neutral.
+- gls_basis.py: the PQ-neutral bases by W1's contraction enumeration (invariants.py, imported read-only), restricted to
+  PQ-neutral slot types: basis_rlp_pq.pkl (21; sha256 4d296c52280297c731de1599e439e700c501c1b5a709d43ee0d7fd3ad4696028)
+  and basis_sigma_pq.pkl (83; sha256 3c16b1485883d2b3e411d9eff5025935c0ecb8aedaafe81c8e7448fbb816438e). Counts equal
+  the exact ones; gauge invariance 1e-15; the Sigma Yukawa structure is gauge invariant to 2e-16.
+- gls_fit.py rlp|sigma: W1's betacore.Model.fit, unchanged, on these bases (Yukawa structures f, y, s). Residuals
+  <= 8e-14; the fitted beta functional equals 1/2 tr V''^2 + 3/2 tr M_V^4 - sum tr (M_F M_F^dag)^2 + sum gamma_X
+  phi_X.grad_X V at 6 random points (random c, g, Yukawas) to 1.3e-15.
+- gls_controls.py (K0-K5): K0 reproduces W1 with this code on the 21-element basis at W1's in-band points
+  (0.5681, S) and (0.5681, D), lambda_N = 1, Lambda_b = 1e16: M_WR 7.520697e13 and 6.621148e13 GeV (W1: same to
+  2.5e-9), mu*, B, V_4(D5) at m_R and the Phi up/down blocks at m_R identical to W1's scan records. K1: the dense
+  evaluator with Sigma is exact (5e-16). K2: the Sigma-model beta function preserves parity with the Sigma Yukawa
+  (1.3e-13). K3: Yukawa projection residual 7e-16. K4: timings (up-run 3 s, down-run 0.2 s, multistart 16 s) at a
+  point outside every evaluation set (Lambda_b = 5e16, lambda_N = 0.05, (0.2, H)); only timings and the symmetry
+  checks of the D5 block were printed there (holomorphic part 0, off-sector couplings 7e-19, Phi/Sigma-Delta couplings
+  0). K5: the eight sectors of section 3 are orthonormal and complete.
+- No mass ordering, eigenvalue, GW scale or vacuum of the Sigma model has been computed or read at any point of any
+  evaluation set. The Yukawa fits of section 2 are closed form (gls_rg.fit_F, gls_rg.fit_Fp); their values at m_R
+  were printed (gls/gls_fits_closedform_output.txt): F gives y = 0.549-1.648, s = -0.685 to -0.228, tan b = 0.0138;
+  F' gives y = 0.4585-0.4590, s = -0.572 to -0.064, tan b = 0.0165-0.0495.
+- Analytic expectations used for the priors (ARGUED, section 7): the structure argument for (ii), and an order-of-
+  magnitude estimate for (iv) (no code).
+
+1. Question
+W1 left two signs wrong. (ii): at the D5 vacuum the up-type doublet comes out heavier (Majorana-Dirac box, R9).
+(iv): the coloured components of Sigma (15,2,2) lie below the light doublet (R10, a leading-log estimate without Sigma's
+Yukawas and without the anomalous-dimension and scalar-loop terms). The observed fermion masses need the (15,2,2) with
+its own Yukawa coupling (m_b != m_tau at m_R). Question: with Sigma in the content, its Yukawa fixed by Standard Model
+data, and W1's shape-neutral start, does the full one-loop running flip (ii) and/or (iv) at W1's in-band points?
+
+2. Model and inputs (fixed)
+- Content: W1's (Delta_R (10,1,3), Delta_L (10,3,1), Phi (1,2,2), all complex) plus Sigma (15,2,2), complex
+  (W1's fields.py, Content(with_sigma=True)); n = 248 real fields. Three families psi_L (4,2,1) + psi^c (4bar,1,2).
+- Yukawas (one family, W1's conventions): Majorana -1/2 f_i [psi^c^T H_R psi^c + psi_L^T conj(H_L) psi_L] (W1);
+  Dirac -psi_L^T [ y (1_4 (x) conj Phi) + s conj(Sigma) ] psi^c, conj(Sigma) as X[(i,al),(j,a)] = conj Sigma[i,j,al,a],
+  family 3 only (as W1). The colour-singlet (B-L) part of Sigma couples quarks with s/sqrt12 and leptons with
+  -3 s/sqrt12 (kq = 1/sqrt12, kl = -3/sqrt12). Up-type = doublet column a = 0 (the column that gives nu^c its Dirac
+  partner, as W1 R9).
+- Peccei-Quinn choice: no Phi~ and no Sigma~ coupling, so the U(1)_PQ (Delta_R 0, Delta_L 2, Phi 1, Sigma 1) is exact in
+  the Yukawas and the quartics (W1's choice, extended to Sigma); the quartic basis is the 83-element PQ-neutral one.
+  Input (iii) stays declared: a PQ-breaking soft mixing of the up- and down-type doublets is what lets the light
+  Higgs give mass to both t and b (crux s.14.1, (iii)). It is not modelled; the orderings below are those of the
+  PQ-exact mass matrix under a PS-universal, column-symmetric mass term, which cancels in every comparison.
+- Gauge: one loop with the content's b (with Sigma: b = (-2/3, -26/3, -26/3)); matching at m_R = 4.518000e13 GeV:
+  g4 = 0.568090, gL = gR = 0.540755 (W1).
+- Yukawa data at m_R: y_t = 0.458480 (W1's y_3), y_b = 1.099884/174.104, y_tau = 1.700188/174.104 (Test Y data vector
+  at m_R, N/test_y_2026-10-11/dry/ty_controls_run2_output.txt).
+- Fitting prescription (fixed now). Light Higgs h = cos(b) h_u + sin(b) h_d, h_u = cos(th_u) phi_u + sin(th_u) sigma_u,
+  h_d = cos(th_d) phi_d + sin(th_d) sigma_d (sigma = the normalised colour-singlet B-L component of Sigma, real
+  non-negative mixing). Equations, solved exactly in closed form for (y, s, b) at m_R:
+    y_t = cos b (y cos th_u + kq s sin th_u),  y_b = sin b (y cos th_d + kq s sin th_d),
+    y_tau = sin b (y cos th_d + kl s sin th_d).
+  Family F: th_u = th_d = th, sin^2 th in {0.1, 0.3, 0.5, 0.7, 0.9} (then y_nu(h) = y_t y_tau / y_b).
+  Family F': th_u = 0 (the record's PS relation m_D = m_u), sin^2 th_d in {0.1, 0.3, 0.5, 0.7, 0.9}.
+  The ten members are the "fits". Families 1 and 2 carry no Dirac Yukawa (their Yukawas are <= 6e-4). The composition
+  of h is an assumption of the fit, not imposed on the computed spectrum; the computed lightest states are reported
+  against it as a diagnostic.
+  A fit is admissible at a point iff the one-loop up-run from m_R to Lambda_b keeps every gauge and Yukawa coupling
+  below sqrt(4 pi) (event-terminated otherwise) and the Yukawa projection residual stays below 1e-8.
+- Boundary at Lambda_b (primary, premise B1 read literally: "the squared total norm of the scalars"):
+  c(Lambda_b) = lambda_N N, N = (|Delta_R|^2 + |Delta_L|^2 + |Phi|^2 + |Sigma|^2)^2 (Sigma inside the norm).
+
+3. Method (the decisive computation is the full one-loop RG: the brief's "upgrade" is part of it)
+- Why not the leading log: at the in-band points lambda_N = 0.62-1, and with Sigma inside the norm the norm coupling
+  runs at (n+8) lambda/(8 pi^2) = 3.24 lambda per e-fold (n = 248); the first-order log parameter is ~17 at
+  lambda_N = 1. So a first-order leading-log estimate is ambiguous by construction at every in-band point, and the
+  full one-loop running on the 83-element basis decides. The leading log is reported as variant V-LL.
+- Running: gauge and Yukawas up from m_R to Lambda_b (one loop, Sigma in the b's and in the general Yukawa beta
+  function); quartics down from Lambda_b (one loop, 83 couplings), as W1 (gls_rg.GLS; W1's betacore.Model.fit).
+- GW step (W1's): mu* = highest scale below Lambda_b where V_4(D5) = 0; A, B per unit field along D5 with all 248
+  scalars, the vectors and the Weyl fermions (MS-bar constants 3/2, 5/6); a GW vacuum exists iff mu* exists and B > 0;
+  v = mu* exp(-A/2B - 1/4); M_WR from the vector mass matrix at v n_D5 (reported).
+- Mass analysis at D5 (gls_rg.GLS.analyze), at the evaluation scale mu_ev = mu* (primary). The Phi+Sigma block of
+  V_4''(n_D5) per unit v^2 is written as a 64 x 64 Hermitian matrix in the complex coordinates (its holomorphic part,
+  PQ-charged, is checked to vanish) and split into sectors of the unbroken SU(3) x SU(2)_L x U(1)_Y:
+    sing_up / sing_dn: the colour-singlet doublets of Phi and of Sigma's B-L component, column a = 0 / a = 1;
+    LQ1_a0, LQ1_a1: Sigma[i,3] (i a quark colour: couples Q_L to nu^c / e^c);
+    LQ2_a0, LQ2_a1: Sigma[3,i] (couples L_L to u^c / d^c);   oct_a0, oct_a1: the colour octet.
+  Off-sector couplings are checked to vanish. Quantities:
+    lambda_up, lambda_dn = lowest eigenvalue of sing_up, sing_dn;  Delta_ii = lambda_up - lambda_dn;
+    lambda_light = min(lambda_up, lambda_dn);  lambda_col = lowest eigenvalue over the six coloured sectors (sector
+    recorded);  Delta_iv = lambda_col - lambda_light;  also Delta_iv_up = lambda_col - lambda_up (variant reading);
+    Sigma fractions of the lightest up and down states; the spherical Hessian of V_4 at D5 (all 248 directions),
+    and its minimum on the orthogonal complement of the 16 real colour-singlet doublet directions ("no tachyon").
+- Global check (gls_flat.py) at mu*: multistart L-BFGS on the unit sphere of all 248 fields (W1's 11 special starts,
+  9 Sigma starts, 16 random; W1's D3 tolerances). "D5 flat first" iff (a) the global minimum is >= -1e-9, or (b) the
+  minimiser is D5 up to parity and up to colour-singlet doublets: the larger of its Delta_R, Delta_L parts has Takagi
+  rank one, and the smaller of them and the coloured part of Sigma are both below 1e-5 of it (an admixture of the
+  colour-singlet doublets of Phi and Sigma is accepted in (b): it is input (v)'s business). Run at every E1 point for
+  every admissible fit.
+- Evaluation sets.
+  E1 (decisive; W1's in-band points, W1 R5 and S6): Lambda_b = 1e16 GeV; (f_max, pattern) in {(0.4, D), (0.5, D),
+    (0.5681, S), (0.5681, H), (0.5681, D)} (patterns S = (0, 0, 1), H = (0.01, 0.1, 1), D = (1, 1, 1) x f_max);
+    lambda_N in {W1's band entry, 1.0}, band entries 0.9761 (0.4 D), 0.7762 (0.5 D), 0.9211110535 (0.5681 S),
+    0.9210431502 (0.5681 H), 0.6219327719 (0.5681 D). Ten points; all ten fits at each.
+  E2 (reported; the band with Sigma): for each E1 pattern at Lambda_b = 1e16, M_WR(lambda_N) with the central fit
+    F(0.5) on a log grid of 25 values in [0.1, 30]; the band entry (M_WR = 1.7 m_R) by bisection; then all fits at that
+    lambda_N and at lambda_N = 1 if in band. Empty if the band is not entered.
+  E3 (reported; a representative part of the grid): Lambda_b in {1e16, 1e17, 2.435e18} x lambda_N in {0.01, 0.1, 1.0}
+    x (f_max, pattern) in {(1e-3, H), (0.3, H), (0.5681, D)} x all fits; analysis at mu* and at m_R; spherical Hessian.
+
+4. Controls (pre-freeze, section 0; repeated where cheap in the decisive scripts)
+- C-W1: the no-Sigma machinery reproduces W1 (K0). C-fit: residuals and the direct beta-functional check.
+- C-sym: per point, the holomorphic part, the off-sector couplings and the Phi/Sigma-Delta couplings at D5 must be
+  below 1e-10 relative to the largest block entry; the flow must keep parity (|P^T c - c| / |c| < 1e-8 at mu*).
+- C-fit-data: every fit reproduces (y_t, y_b, y_tau) at m_R to 1e-12.
+
+5. Decision rules and verdict words (numbers fixed)
+Per (E1 point, admissible fit), at mu_ev = mu*:
+- (ii) UP iff Delta_ii < -1e-9 (per unit v^2). If there is no GW vacuum, Delta_ii is taken at m_R.
+- (iv) ABOVE iff all of: a GW vacuum exists (mu* exists, B > 0); Delta_iv > +1e-9; the spherical Hessian at D5 has no
+  eigenvalue below -1e-9 outside the colour-singlet doublet directions; D5 is flat first (section 3).
+Verdicts (E1 only):
+- (ii): FLIPPED iff every E1 point has at least one admissible fit and UP holds for every admissible fit at every E1
+  point; UNCHANGED iff UP holds for no admissible fit at any E1 point; MIXED otherwise.
+- (iv): FLIPPED iff every E1 point has at least one admissible fit and ABOVE holds for every admissible fit at every E1
+  point; UNCHANGED iff ABOVE holds for no admissible fit at any E1 point; MIXED otherwise.
+- Points with no admissible fit count as neither UP nor ABOVE.
+- A point with |Delta| < 1e-4 is flagged NEAR-DEGENERATE in the report (the rule still applies).
+- Robustness reading (reported; cannot change a verdict): a sign is ROBUST at a point if it is the same at
+  mu in {m_R, mu*, min(v, Lambda_b), min(2 mu*, Lambda_b)}.
+
+6. R5 reading (fixed now)
+- Overall: COUNT-FALLS iff (ii) or (iv) is FLIPPED; otherwise NO-CHANGE.
+- Why a flip would add no input: Sigma's Yukawa is fixed by Standard Model masses (data, input (vi)); the fit family is
+  scanned whole and FLIPPED needs every admissible member, so no member is selected; Sigma's presence is required by
+  m_b != m_tau and is part of the construction's Dirac-sector fluctuations (the colour-singlet doublets H_3, H_4 in
+  Sigma of the DIP record, RESULTS_2026-09-28 D3); Sigma inside the norm is premise B1 read literally (W1's B1 is
+  already declared). Sigma outside the norm (V-out) is a variant and cannot produce COUNT-FALLS.
+- Bookkeeping to be stated with any COUNT-FALLS: the fall is relative to W1's ledger. W1's GW reading already adds
+  B1, B2, B3 and a declared lambda_N (with Lambda_b traded for the m_R/Lambda tuning), and removes only (i); removing
+  (iv) as well still leaves the programme's total above the paper's count without W1's premises.
+- R5's second clause: any flip here is a field-theory result in a left-right-symmetric Pati-Salam model with this
+  content (nothing uses the DeWitt metric), so it predicts nothing a generic such model does not. This is stated, not
+  tested.
+
+7. Priors (stated now)
+- (ii): FLIPPED 1 %, MIXED 4 %, UNCHANGED 95 %. Reason (ARGUED): at one loop the only up/down-asymmetric term in the
+  D5 doublet block is the Majorana-Dirac box, 4 f^2 v^2 |M_D[., nu^c]|^2 x log, positive semidefinite on the
+  directions that couple to nu^c. Gauge boxes, gamma terms and the lambda_N norm treat the two columns alike
+  (W1 R9). So the up block is the down block plus a PSD matrix, and by Weyl monotonicity its lowest eigenvalue cannot
+  be the lower one, whatever y and s are. Only second-order effects (products of the box with other generated terms)
+  could break this.
+- (iv): FLIPPED 25 %, MIXED 35 %, UNCHANGED 40 %. Reason (ARGUED, order of magnitude): W1's leading log keeps the gauge
+  box only; it puts the coloured Sigma minimum 0.06 v^2 below Phi at Lambda_b = 1e16. Two Casimir-monotone terms
+  of the full running push Sigma up against Phi for lambda_N > 0: the anomalous-dimension terms on lambda_N N
+  (gamma_Sigma - gamma_Phi = -12 g4^2 + Yukawa terms) and the lambda phi^2 Laplacian term of the generated gauge box.
+  Each is a few 1e-2 v^2 at lambda_N ~ 1 after the resummation of lambda's fast running, so the sign is not
+  predictable without the computation. The f^2 s^2 box lifts only the Q-nu^c leptoquarks (LQ1_a0), which may not be
+  the lightest coloured sector.
+- Overall: COUNT-FALLS 25 %, NO-CHANGE 75 %.
+
+8. What could go wrong
+- Strong coupling: with Sigma inside the norm and lambda_N ~ 1 the running just below Lambda_b is further outside the
+  one-loop regime than in W1 (rate 3.24 lambda per e-fold against 1.72); the in-band points may also leave the band.
+  This bears on robustness (sections 5, 9), not on the frozen rule.
+- Finite one-loop (Coleman-Weinberg) parts of the masses at the GW vacuum and two-loop running are not computed; the
+  scale variation is the proxy.
+- The fit families do not impose self-consistency between the assumed composition of h and the computed spectrum;
+  the declared PQ-breaking mixing (iii) is not modelled.
+- Phi~/Sigma~ Yukawas (PQ broken by Yukawas) need the 191-element basis and are not run; the (ii) argument of section 7
+  for that case is stated as ARGUED only.
+- Sigma thresholds below m_R are not modelled (the data vector at m_R assumes SM content below m_R).
+- Basis or sector errors: guarded by the counts, the direct beta check, K0 and the C-sym checks.
+
+9. Variants (reported; they cannot change a verdict)
+- V-mR: the E1 analysis at m_R (W1 R9's scale). V-scale: at min(v, Lambda_b) and min(2 mu*, Lambda_b) (section 5's
+  robustness).
+- V-out: Sigma outside the norm (c(Lambda_b) = lambda_N N_RLP), all E1 points and fits.
+- V-noY: Sigma in the content and the norm with s = 0 and W1's y = 0.458480 (attributes the effect of Sigma's Yukawa).
+- V-LL: first-order leading log at m_R with the couplings held at m_R (all one-loop terms, Sigma inside the norm), and
+  W1's own LL (lambda_N N and the gauge box only) recomputed on the same footing, at E1.
+- V-PQ (Phi~/Sigma~ Yukawas): ARGUED only (section 8).
+
+10. Reproducibility (gls/)
+- gls_count.py, gls_basis.py, gls_fit.py (sigma | rlp), gls_controls.py: pre-freeze.
+- gls_model.py, gls_rg.py: libraries (W1's fields, betacore, invariants, fastv2, w1_rg imported read-only, no bytecode).
+- gls_run.py <set> (E1 | E2 | E3 | VOUT | VNOY | VLL): decisive and variant runs; asserts the frozen hash; writes
+  gls_run_<set>.jsonl. gls_flat.py: the global checks at E1; asserts the hash; writes gls_flat_E1.jsonl.
+  gls_analyze.py: applies section 5's rules; writes gls_analysis.json and its printed log.
+- Printed outputs are kept as <script>_run<N>_output.txt.
+
+----- marker: everything above this line is frozen -----
+
+RESULTS AND DEVIATIONS (appended after the freeze; frozen 2026-11-06T14:26:00Z, witness GLS_FREEZE_WITNESS.txt)
+
+D0 (clerical; 14:40 UTC, before any result was read). The header's "Written 6 Nov 2026 (14:25-15:00 UTC)" is an
+estimate made while writing; the protocol was written from about 14:00 UTC and frozen at 14:26:00 UTC (witness).
+No effect on content.
+D1 (implementation; 14:40 UTC, before any result was read). (a) gls_flat.py runs the multistart of gls_rg.flat_first
+inline (same 20 special + 16 random starts, seed 77, gtol 1e-10, ftol 1e-14) so that it keeps the minimiser vector,
+which criterion (b) of s.3 needs; it runs as three background processes (jobs split by index), one python process
+each. (b) gls_run.py and gls_flat.py run the gauge and Yukawa couplings up to Lambda_b, the protocol's admissibility
+range; W1's scan ran them to 2.435e18 for every Lambda_b. On [m_R, Lambda_b] it is the same ODE (the K0 control ran
+to 2.435e18 and matched W1 to 2.5e-9).
+D2 (performance; 15:12 UTC). Eight GL-S python processes (E1, three flat-first parts, VNOY, VOUT, E2, E3), each with
+all BLAS threads, oversubscribed the 12 cores: about 85 s per E1 record against ~5 s expected from K4, and one or two
+flat-first records per process in 20 minutes. All were stopped (tasklist: none left). Only record counts were read; no
+content of any decisive or variant record was read. VLL had completed and is kept. The partial files are kept renamed
+*_stopped_oversubscription.*. Change: every run is relaunched with OMP_NUM_THREADS = OPENBLAS_NUM_THREADS =
+MKL_NUM_THREADS = 2 and at most six concurrent processes. Code, inputs, starts and rules are unchanged.
+D3 (performance; 15:48 UTC). The flat-first checks ran at about 0.8 records per minute (23 of 100 after 30 min).
+After E1 completed, the three flat-first processes were stopped and relaunched as five parts with a resume rule:
+gls_flat.py skips every job whose record is already complete in a non-stopped gls_flat_E1_*.jsonl file (cut lines
+are ignored). The 27 completed records are kept and used; they are the same deterministic computation. Starts,
+seeds, tolerances and the criterion are unchanged. Nothing of the flat-first records had been read.
+D4 (addition outside the protocol; 15:58 UTC, after E1, VNOY, VOUT, VLL and the first E2 pattern had been read). Two
+post-freeze additions, labelled EXPLORATORY or DIAGNOSTIC wherever reported; neither can change a verdict.
+(a) X1 (gls_run.py X1): with Sigma inside the norm the GW scale at W1's points is 3.9-4.3e14 GeV and E2's first pattern
+does not enter the band for lambda_N <= 30, so the same quantities are evaluated at Lambda_b in {1e15, 1.5e15, 2e15,
+3e15} GeV, lambda_N in {0.3, 1, 3}, (0.4, D) and (0.5681, D), fits F(0.5), F(0.7), F'(0.5), to see the signs where the
+band may lie with Sigma. (b) gls_attrib.py: the one-loop parts of the running (scalar loop, gauge box, fermion box,
+anomalous dimensions) integrated separately along the solved trajectories, and their exact first-order shares in the
+sector minima at mu*, at E1 for F(0.5), F(0.7), F'(0.5); also the reduced (phi, sigma) doublet blocks at mu* and m_R.
+
+RESULTS (6 Nov 2026, from 15:47 UTC; E1 complete: gls/gls_run_E1.jsonl, 100 records; aggregation gls/gls_analyze.py ->
+gls/gls_analysis.json. Units: eigenvalues of V_4''(n_D5) per unit v^2.)
+
+R1 (machinery; COMPUTER-ASSISTED). Section 0's checks hold; along every E1 record and scale: holomorphic (PQ-charged)
+  part of the Phi+Sigma block 0, off-sector couplings <= 1.2e-16 relative, Phi/Sigma-Delta couplings 0,
+  doublet-complement couplings 6e-18, |P^T c - c|/|c| <= 1.9e-12. Fits reproduce (y_t, y_b, y_tau) to 6e-17. The
+  sector quantum numbers from the unbroken generator at D5 (gls/gls_charges.py): singlet doublets |Y| = 1/2 (up-type
+  column at Y = -1/2 in this convention); LQ1_a0 (3,2)_{1/6} and LQ2_a1 (3bar,2)_{-1/6}; LQ1_a1 (3,2)_{7/6} and
+  LQ2_a0 (3bar,2)_{-7/6}; octets (8,2)_{-+1/2}.
+R2 (admissibility; NUMERICAL). 90 of the 100 (point, fit) pairs are admissible. F(0.9) (y = 1.648 at m_R) reaches
+  sqrt(4 pi) below 1e16 GeV at all ten points; the largest coupling in the admissible up-runs is 1.034.
+R3 (GW with Sigma; NUMERICAL). A GW vacuum (mu* exists, B > 0) at 90/90: mu* = 3.450-3.900e14 GeV,
+  B = 0.00768-0.00837 (scalars 50-53 %, vectors 48-53 %, fermions -0.6 to -2.9 %), M_WR = 3.861-4.340e14 GeV. No
+  pair is in the band [2.711e13, 7.681e13] GeV (W1 without Sigma at these parameters: 6.6-7.6e13 GeV).
+R4 ((ii); NUMERICAL, with a THEOREM). At mu*, Delta_ii in [+1.132e-5, +1.081e-2] at 90/90: the lightest up-type
+  doublet is the heavier. UP at 0/90.
+  THEOREM (one loop, first order in the generated couplings). If the colour-singlet doublet block is M_s (+) M_s + P,
+  the first two the up and down blocks of everything that treats the two doublet columns alike and P >= 0 acting on
+  the up block only, then lambda_min(up) >= lambda_min(down) (Weyl's monotonicity theorem), with equality iff a lowest
+  eigenvector of M_s is annihilated by P. In running down from a column-symmetric start the only column-asymmetric
+  source at one loop is the Majorana-Dirac box, +(1/16 pi^2) 4 sum_i |f_i v|^2 |M_D,i[., nu^c_i]|^2 per e-fold, which
+  is PSD on the up block; the gamma terms and the lambda-linear scalar-loop terms rescale it by positive factors or
+  add column-symmetric (Schur) pieces. So (ii) cannot flip at this order whatever y and s are; only second-order terms
+  can break the premise.
+  Numerically the inequality holds at mu*, v and 2 mu* at 90/90. At m_R it fails at 2/90, by -1.41e-5 and -8.90e-6
+  (F(0.7) at (0.5 D, lambda_N 1) and (0.5681 D, 0.6219)), where phi_d and sigma_d lie within ~1e-3 of each other and
+  the lowest down state mixes them (sigma fraction 0.84 and 0.99): second-order terms of size ~1e-5, below the
+  decision scale. With F'(0.9) (s = -0.064) Delta_ii = 1.1e-5 at mu*: the lightest up and down states are then the
+  nearly unlifted Sigma singlets, as the equality case predicts.
+R5 ((iv); NUMERICAL). At mu*, Delta_iv in [-1.698e-2, -2.839e-3] at 90/90; light doublet 0.0748-0.0920, lowest
+  coloured 0.0679-0.0753. The lowest coloured sector is LQ2_a1 ((3bar,2)_{-1/6}, couples L_L to d^c) at 90/90, with
+  its conjugate-type partner LQ1_a0 ((3,2)_{1/6}, couples Q_L to nu^c, lifted slightly by the f^2 s^2 box) within
+  ~1.5e-3 (example (0.5681, D, 1.0, F(0.5)): LQ1_a0 0.0736, LQ2_a1 0.0722, LQ1_a1 = LQ2_a0 0.1067, octets 0.1150;
+  up 0.0883, down 0.0849). The octet and the (3,2)_{7/6} pair lie above the light doublet. The spherical Hessian at
+  D5 outside the colour-singlet doublets is >= +0.0564 (no tachyon). By fit: F(0.1) and all F' -0.0165 to -0.0170;
+  F(0.3) -0.0154 to -0.0164; F(0.5) -0.0121 to -0.0132; F(0.7) -0.0028 to -0.0044. ABOVE at 0/90 (Delta_iv < 0
+  everywhere, so the flat-first check cannot change this; it is reported in R10).
+R6 (verdicts under the frozen rules, s.5-6). (ii) UNCHANGED. (iv) UNCHANGED. Overall under R5: NO-CHANGE.
+R7 (scale reading; reported, s.5). Delta_ii > 0 at all four scales at every pair except R4's two m_R records.
+  Delta_iv: at m_R in [-0.0314, -0.0301] (90/90 negative); at mu* as R5; at 2 mu* in [-0.0125, +0.0040] and at
+  min(v, Lambda_b) in [-0.0090, +0.0072], positive at 10/90 each - the F(0.7) fit at all ten points. So (iv) is wrong
+  at m_R and mu* everywhere and ROBUST for every fit except F(0.7) (y = 0.95, the largest admissible Phi coupling),
+  for which the sign lies within the one-loop scale uncertainty.
+R8 (variants; reported, s.9).
+  V-noY (s = 0, y = 0.458480): Delta_ii = 2e-14 to 3e-14 at mu* (the lightest up and down doublets are the Sigma
+    singlets, degenerate and without Yukawa coupling: the equality case of R4); Delta_iv = -0.0165 to -0.0170 at mu*,
+    -0.031 at m_R. M_WR = 4.0-4.3e14 GeV. NUMERICAL.
+  V-out (Sigma outside the norm): Delta_ii = +2.9e-5 to +9.9e-3; Delta_iv = -0.0267 to -0.0252; the spherical Hessian
+    outside the doublets is negative at 90/90 admissible pairs (min -0.0745): the coloured Sigma components are
+    tachyonic at D5, as W1 R10 found (-0.071 there). M_WR = 1.0-1.2e14 GeV. NUMERICAL.
+  V-LL (first-order leading log at m_R, couplings at m_R, all one-loop terms, Sigma inside the norm): Delta_ii =
+    +2.3e-3 to +6.0e-2; Delta_iv = +0.12 to +0.94 (coloured above). The first-order anomalous-dimension terms
+    (~0.27 lambda_N) overshoot the resummed running (R7: -0.031 at m_R) by an order of magnitude, as s.3 expected.
+    W1's own LL (lambda_N N and the gauge box only) gives Delta_iv = -0.0194 (lightest LQ1_a0, degenerate with LQ2_a1
+    in that reading). NUMERICAL-LL.
+R9 (E2; reported). With Sigma inside the norm and F(0.5), M_WR(lambda_N) at Lambda_b = 1e16 falls from
+  1.046-1.127e15 GeV (lambda_N = 0.1) to 3.45-3.73e14 GeV (lambda_N = 30) for the five patterns; none enters the band,
+  so E2 has no evaluation point. With Sigma inside the norm W1's GW window at Lambda_b = 1e16 GeV is gone: the
+  strong-coupling ratio is M_WR ~ Lambda_b/27-29 against Lambda_b/160-200 without Sigma (W1 R5, S6). NUMERICAL.
+R10 (global check at mu*; NUMERICAL). The multistart (20 special starts including 9 Sigma directions, 16 random) at
+  every E1 point and every admissible fit (90 records; gls/gls_flat_E1_0..2.jsonl and gls_flat_E1_b0..b4.jsonl): D5 is
+  flat first at 90/90; the global minimiser is D5 itself (Delta_L, Phi and Sigma components zero, Takagi rank one,
+  stabiliser 12) at 90/90, with min V_4 on the sphere in [-3.5e-15, +5.9e-17]. So the GW vacuum with Sigma is D5 at
+  W1's points; Sigma does not condense first. (Criterion (b) of s.3 was not needed.)
+D5 (performance; 16:55 UTC). E3's last block (Lambda_b = 2.435e18 GeV) runs stiff at about 1.3 records per minute.
+The E3 process was stopped after 214 complete records (tasklist: gone) and the remaining 56 records were relaunched
+as four parallel parts with a resume rule (gls_run.py E3 k 4: skip records already complete; append to
+gls_run_E3_part<k>.jsonl). Same code path, inputs and evaluation; E3 is a reported set.
+R11 (E3; reported; NUMERICAL). 270 records (gls/gls_run_E3.jsonl + gls_run_E3_part0..3.jsonl, D5), 243 admissible
+  (F(0.9) inadmissible at every Lambda_b), GW vacuum at 243/243, none in the band (M_WR >= 3.9e14 GeV). At mu*:
+  Delta_ii in [-4.2e-6, +1.27e-2]; it is negative at 4/243, all with f_max = 1e-3 (H) and lambda_N = 1, where the
+  Majorana-Dirac box itself is only ~1e-8 to 1e-7 and second-order terms of either sign compete (-2.2e-7 at
+  (1e16, F(0.3)), -8.3e-8 at (1e17, F(0.3)), -4.2e-6 at (2.435e18, F(0.1)), -1.8e-8 at (2.435e18, F(0.3)); NEAR-
+  DEGENERATE). Delta_iv in [-0.0192, +0.0005]; it is positive at 1/243: (2.435e18, lambda_N 1, (0.5681, D), F(0.7)),
+  +5.2e-4 at mu* (+0.011 at v), with M_WR = 1.5e17 GeV. By (Lambda_b, lambda_N) the Delta_iv ranges at mu* are
+  -0.0013 to -0.0014 (lambda_N = 0.01, where mu* lies close to Lambda_b), -0.0104 to -0.0115 (0.1), and -0.0192 to
+  +0.0005 (1.0). The lowest coloured sector is LQ2_a1 at 243/243; no tachyon outside the doublets at mu* (243/243).
+  At m_R the running has left the perturbative regime at Lambda_b = 2.435e18 GeV (|Delta| > 1 at m_R at all 81 of
+  those records; |V_4(D5)| > 10 at 27), so the m_R reading of E3 is not quantitative there (as W1 R4 found for
+  Lambda_b >= 1e18); mu* lies above the breakdown.
+R12 (X1; EXPLORATORY, D4(a)). 72 records, all admissible; GW vacuum at 54 (none at Lambda_b = 1e15 GeV except
+  lambda_N = 0.3 with (0.4, D), nor at (1.5e15, 3, 0.5681 D)); M_WR in the band at 27 records (nine parameter points
+  with Lambda_b = 1e15-2e15 GeV and lambda_N = 0.3-3). At those 27, at mu*: Delta_ii in [+1.19e-5, +1.08e-2] (> 0 at
+  27/27); Delta_iv in [-0.0169, -0.0032] (< 0 at 27/27; F(0.5) -0.0116 to -0.0146, F(0.7) -0.0032 to -0.0080,
+  F'(0.5) -0.0142 to -0.0169); lowest coloured LQ2_a1 at 27/27; spherical Hessian outside the doublets >= +0.0507.
+  Delta_iv > 0 at v at 9/27 and at 2 mu* at 6/27, all F(0.7). Delta_ii > 0 at all 72 records. So where the band lies
+  with Sigma inside the norm, both signs are as at W1's points.
+R13 (attribution; DIAGNOSTIC, D4(b); gls/gls_attrib.jsonl, 30 records, reconstruction of c(mu*) to 1.5e-7). Exact
+  first-order shares of the parts of the running in Delta_iv at mu*:
+    light doublet pure phi_d (F(0.5), F(0.7)): gauge box -0.040 to -0.041; anomalous dimensions +0.048 to +0.080;
+    scalar loops -0.022 to -0.043; fermion boxes 0; total -0.012 to -0.013 (F(0.5)) and -0.003 to -0.004 (F(0.7));
+    light doublet Sigma's colour singlet sigma_d (F'(0.5)): gauge box -0.0134 to -0.0137; anomalous dimensions -0.0036
+    to -0.0038; scalar loops +0.0005; total -0.0165 to -0.0170.
+  The phi_d-sigma_d mixing generated in the down block is <= 1.4e-5 at mu* and <= 8.4e-5 at m_R (second order); the
+  phi_u-sigma_u mixing from the box is 4e-4 to 3.3e-3. Reading (ARGUED): the anomalous-dimension push that lambda_N
+  gives the higher-Casimir Sigma exceeds the gauge-box deficit, but it is generated near Lambda_b where lambda is large,
+  and the same coupling's scalar loops damp it on the way down while the gauge box keeps accumulating; against Sigma's
+  own colour singlet the push cancels and the gauge box alone puts the (3,2)_{1/6} pair below.
+R14 (R5 and genericity; ARGUED). NO-CHANGE (R6). Every step is one-loop field theory in a left-right-symmetric
+  Pati-Salam model with this content; no step uses the DeWitt metric; a flip would not have met R5's second clause.
+  Side result for W1's ledger (NUMERICAL R3, R9; EXPLORATORY R12): with Sigma inside the norm the GW window moves from
+  Lambda_b = 1e16 GeV (W1) to about 1-2e15 GeV; at Lambda_b = 1e16 GeV the band is not reached for lambda_N <= 30.
+
+CORRECTIONS AFTER THE REFEREE READ (6 Nov 2026; working/referee_gls.txt, own independent code in working/referee_gls/
+that imports nothing from GL-S or W1; 1 MUST-FIX, 4 SHOULD-FIX, 7 MINOR, all accepted; applied in the main session;
+nothing above the marker changed).
+
+What the referee confirmed
+- The basis: the counts 37/21, 34/14, 84/32 and 191/83 (X-neutral / X- and PQ-neutral) by a Weyl-integration
+  quadrature on the maximal torus, a method different from the Racah-Speiser count; U(1)_X is an exact symmetry of
+  the model, so the 83 are all the invariants its symmetries allow. Rank 83 on 249 random points; gauge invariance
+  5e-15; PQ- and X-neutrality and parity closure.
+- The beta functional's structure constants against gls_fit_sigma.npz to 1.5e-13; gauge b with Sigma
+  (-2/3, -26/3, -26/3); the Yukawa structure, gauge invariant to 6e-15; kq = 1/sqrt12, kl = -3/sqrt12; all ten fits.
+- The sector analysis from the stabiliser of n_D5 (dimension 12): the joint (Y, C2(SU(3)), C2(SU(2)_L)) eigenspaces,
+  the up/down assignment by the coupling to nu^c, the lightest coloured state (3bar,2)_{-1/6} (LQ2_a1) with its
+  (3,2)_{1/6} partner within 1.5e-3.
+- GL-S's numbers at five E1 pairs, two X1 in-band points, V-out, both E3 exceptions and E2's lambda_N = 30 values,
+  to 7 significant figures; W1 without Sigma (7.520697e13, 6.621148e13 GeV).
+- The first-order (ii) THEOREM (with the scope in S1 below).
+- Procedure: the prefix hash matches; the stopped first launch equals the final records (<= 2e-9); gls_rg.py and
+  gls_model.py were last modified before the freeze; no decisive or variant output predates the freeze (witness
+  14:26:00.7 UTC, earliest post-freeze output 14:28:25.9 UTC). Applying the frozen rules to the frozen E1 records gives
+  (ii) UNCHANGED, (iv) UNCHANGED and R5 NO-CHANGE, as written.
+
+Corrections
+M1 (MUST-FIX; R2, R6, R7). The (iv) verdict is a property of the frozen fit grid. The grid jumps from F(0.7)
+  (y = 0.95 at m_R) to F(0.9) (y = 1.65, inadmissible). The fits in between are admissible up to y ~ 1.5 at m_R and
+  put the coloured Sigma states above the light doublet at mu* (Lambda_b = 1e16 GeV; referee's own code):
+    F(0.75) (y = 1.0422, s = -0.2503; y(1e16) = 1.19): Delta_iv(mu*) = +0.00092 to +0.00281 at all ten E1 points;
+    F(0.8)  (y = 1.1652; y(1e16) = 1.41-1.46):        +0.0100 to +0.0129 at all ten;
+    F(0.85) (y = 1.3454; y(1e16) = 2.07):             +0.0318 and +0.0349 at two points, positive at all four scales;
+    F(0.88) (y = 1.5043; y(1e16) = 3.27 < sqrt(4 pi)): +0.0603.
+  No tachyon outside the doublets (>= +0.056); B > 0; D5 flat first (global multistart) at (0.5681, D, 0.6219) for
+  F(0.75), F(0.8) and F(0.85). Mechanism: the lowest coloured state stays at 0.0703-0.0704 v^2 while the light doublet
+  (pure phi_d) falls: 0.0835 (F(0.5)), 0.0748 (F(0.7)), 0.0694 (F(0.75)), 0.0598 (F(0.8)), 0.0386 (F(0.85)), 0.0101
+  (F(0.88)). Caveat: in this range the computed light doublet is pure phi_d, while the fit assumes a Sigma-dominated
+  light Higgs (sin^2 th >= 0.75); the fit and the computed spectrum do not agree there (the declared caveat (iii)/(v),
+  now decisive for (iv)).
+  Main-session check with GL-S's own code (working/main_checks/check_gls_gap.py and _output.txt): at (0.5681, D, 0.6219)
+  and (0.5681, S, 1.0), Delta_iv(mu*) = -0.00441, -0.00284 for F(0.7) (GL-S's records), +0.00098, +0.00281 for
+  F(0.75) and +0.01062, +0.01287 for F(0.8), all admissible (largest up-run coupling 1.19 and 1.46), with lam_dn
+  falling 0.0748 -> 0.0694 -> 0.0598 at fixed lam_col 0.0704: as the referee found.
+  - R6 is replaced by: "R6 (verdicts under the frozen rules, s.5-6, on the frozen ten-fit grid). (ii) UNCHANGED.
+    (iv) UNCHANGED on the grid. With F(0.75)-F(0.88), which are admissible and not on the grid, the same rule gives
+    MIXED (referee). Overall under R5: NO-CHANGE either way."
+  - In R7, "ROBUST for every fit except F(0.7) (y = 0.95, the largest admissible Phi coupling)" becomes "ROBUST on the
+    frozen grid for every fit except F(0.7) (y = 0.95, the largest Phi coupling on the grid; the admissible range
+    extends to y ~ 1.5)".
+  - R2: append "(Referee: F(0.88), y = 1.504 at m_R, is admissible with y(1e16) = 3.27; F(0.75) and F(0.8) are
+    admissible at all ten E1 points.)"
+  R5 is unaffected (MIXED cannot give COUNT-FALLS; FLIPPED is excluded because F(0.1)-F(0.5) and every F' fit stay
+  negative), and so is (ii) (Delta_ii > 0 at every gap fit).
+S1 (SHOULD-FIX; R4). The scope of the THEOREM. The first-order statement is right, but the first-order truncation is
+  not a small-parameter expansion near mu*, where the generated couplings cancel the boundary term along D5. With f = 0
+  and F(0.5) at (0.5681, D, 0.622) the running alone generates column asymmetries of +-4-5e-6 at mu* (Delta_ii =
+  -1.5e-8); their source is Sigma's Yukawa (s = 0: 1e-13). At the E1 point with f_max = 0.5681 the premise P >= 0
+  fails at second order (eigenvalue -2.8e-7); the sign holds because the box (8e-3) dominates.
+  - R4's "So (ii) cannot flip at this order whatever y and s are; only second-order terms can break the premise." is
+    replaced by: "So (ii) cannot flip at this order whatever y and s are. Only second-order terms can break the
+    premise, and they do at the 1e-7 to 1e-5 level. They need s != 0: with f = 0 they give Delta_ii = -1.5e-8 at
+    (0.5681, D, 0.622, F(0.5)), and with s = f = 0 they vanish (referee). The E1 sign rests on the box exceeding them."
+S2 (SHOULD-FIX; report only). The finite one-loop (Coleman-Weinberg) parts at the GW vacuum, the referee's ESTIMATE
+  (all 248 scalars, vectors and Weyl fermions; Landau gauge, MS-bar): they lower the coloured state by 0.0115-0.0118
+  v^2 and the doublets by 0.013-0.018 v^2. Delta_iv: F(0.5) -0.0132 -> -0.0096; F(0.7) -0.0044 -> -0.0015 at
+  (0.5681, D, 0.622) and -0.0028 -> +0.0002 at (0.5681, S, 1.0); F'(0.5) -0.0165 -> -0.0103. Delta_ii stays positive.
+  With M1, the edge of (iv) lies at y ~ 0.95-1.04 depending on the treatment.
+S3 (SHOULD-FIX; R14, addition). "Under W1's frozen K3 (grid Lambda_b >= 1e16 GeV) K3 would fire once Sigma is in the
+  content: with Sigma inside the norm no point of W1's grid has M_WR in the band at natural lambda_N (the
+  strong-coupling asymptote at 1e16 GeV is >= 3.4e14 GeV, 4.5 times the band's upper edge, and M_WR grows with
+  Lambda_b); with Sigma outside the norm every Sigma component, the colour-singlet doublets included, is tachyonic at
+  D5 (referee's run at (0.5681, S, 1, F(0.5)): lam_up = -0.045, lam_dn = -0.047, coloured -0.073). So W1's GW pass at
+  Lambda_b = 1e16 GeV does not survive adding the (15,2,2), in either reading; the band reappears only below W1's grid
+  (X1, EXPLORATORY). GL-S scanned the five in-band patterns and three E3 patterns, not all 27; the rest is covered
+  only by W1's own trend that smaller f gives larger M_WR."
+S4 (SHOULD-FIX; D-lines and the results header). File times are local (UTC+1); the witness (14:26:00Z) and the
+  report header are correct UTC. True order (UTC): 14:25:16 gls_rg.py last modified; 14:26:00.7 freeze witness;
+  D0 and D1 not datable from files (PROGRESS puts them before the launch); 14:28:25.9 first launch; 14:31:45 last
+  write of any stopped process, stopped before 14:32:17 [D2]; 14:32:16.9 relaunch with 2 BLAS threads; 14:47:22 E1
+  complete; 14:48:07 flat parts b0-b4 launched [D3]; 14:48:22 first gls_analyze run (provisional; no printed log
+  kept); 14:55:31 E2 complete; 14:55:45 X1 launched; 14:57:04 gls_attrib launched; ~14:58 gls_charges [D4]; 15:30:18
+  flat-first complete; 15:52:31-15:53:06 E3 resume [D5]; 16:09:40 gls_analyze run 2; 16:12:03 PROGRESS last written.
+  No decisive output predates the freeze.
+  - D0: "D0 (clerical; 14:40 UTC, before any result was read)." becomes "D0 (clerical; written after the freeze at
+    14:26:00 UTC and, per PROGRESS, before the first launch at 14:28 UTC; before any result was read)."
+  - D1: "D1 (implementation; 14:40 UTC, before any result was read)." becomes "D1 (implementation; written after the
+    freeze at 14:26:00 UTC and, per PROGRESS, before the first launch at 14:28 UTC; before any result was read)."
+  - D2: "D2 (performance; 15:12 UTC)." becomes "D2 (performance; the first launch ran 14:28-14:31:45 UTC and was
+    relaunched at 14:32 UTC)."; and "about 85 s per E1 record against ~5 s expected from K4, and one or two flat-first
+    records per process in 20 minutes." becomes "3-45 s (mean 12 s) per E1 record against ~5 s expected from K4, and
+    83-97 s per flat-first record (one or two per process) in the 3.3 minutes the first launch ran."
+  - D3: "D3 (performance; 15:48 UTC). The flat-first checks ran at about 0.8 records per minute (23 of 100 after 30
+    min)." becomes "D3 (performance; 14:48 UTC). The flat-first checks ran at about 1.8 records per minute (27 of 100
+    when the three processes were stopped, about 15 minutes after the relaunch)."
+  - D4: "D4 (addition outside the protocol; 15:58 UTC, after E1, VNOY, VOUT, VLL and the first E2 pattern had been
+    read)." becomes "D4 (addition outside the protocol; about 14:58 UTC, after E1, VNOY, VOUT, VLL and E2 had
+    completed, and 1-3 minutes after the X1 run (14:55:45 UTC) and gls_attrib (14:57:04 UTC) had been launched)."
+  - The RESULTS header's "(6 Nov 2026, from 15:47 UTC;" becomes "(6 Nov 2026, from 14:47 UTC;".
+  - D5: "D5 (performance; 16:55 UTC)." becomes "D5 (performance; 15:53 UTC)."
+m1 (MINOR; s.2 and the report's s.2). y_t = 0.458480 is the record's m_t(m_R) = 79.8232 GeV / 174.104; y_b and y_tau
+  come from the Test Y data vector, whose own m_t(m_R) is 79.0345 GeV, 1.0 % lower: about 1 % on y in every fit,
+  which slightly moves where (iv) flips in M1.
+m2 (MINOR; the report's s.5). Not scanned: the two-angle family (theta_u != theta_d, theta_u != 0) and the
+  opposite-sign branch (m_b, m_tau of opposite relative sign at m_R; Sigma-dominated, s/y ~ 6 cot theta_d).
+m3 (MINOR). gls_fit_sigma_run1_output.txt prints "N parity-even: 2.0e+00" with the transposed matrix; the correct check
+  Pm^T cN = cN holds to 2e-13 (the run scripts use Pm^T correctly).
+m4 (MINOR; R8 V-out and the report). With Sigma outside the norm all Sigma components are tachyonic at D5 at 90/90,
+  the coloured ones lowest and the colour-singlet doublets too (about -0.045).
+m5 (MINOR; the ARGUED corollary). "so its top coupling vanishes unless the Phi and Sigma-singlet doublets are
+  degenerate" holds up to the mixing of Phi_u with Phi~_d from the PQ-violating quartics that Phi~/Sigma~ Yukawas
+  generate (not computed).
+m6 (MINOR; D4, addition). "gls_analyze.py's flat-file glob was changed to exclude the stopped files (no rule change).
+  gls_charges.py (post-freeze, ~14:58 UTC; group theory only) belongs to this addition. D4 was recorded after its two
+  additions had been launched; both are EXPLORATORY or DIAGNOSTIC, so this has no effect. The provisional gls_analyze
+  run of 14:48:22 UTC kept no printed log."
+m7 (MINOR; the report's s.5). Imposing PQ (no Phi~, no Sigma~) is a fair reading of the brief and W1's choice. It
+  leaves out the 108 PQ-violating invariants of the 191, every holomorphic mass at D5 and the box's mixed nu^c
+  direction with tilde Yukawas. Under B3 the declared (iii) cannot be a soft mass; it would need PQ-violating quartics
+  or Yukawas, which this basis omits.

@@ -1,0 +1,392 @@
+TEST GL-M PROTOCOL - With the (15,2,2) in the content, does the gauge-loop window meet the scale where scenario A's
+boost sector becomes strongly coupled?
+Written 6 Nov 2026 (UTC), before any decisive quantity was computed. Frozen by the SHA-256 of the bytes up to and
+including the marker line (working/GLM_FREEZE_WITNESS.txt). Results and deviations go below the marker.
+N = spectral_route_2026-09/notes/; W = N/gauge_loop_so77_2026-11-05/. Code and outputs: N/gl_mechanisms_2026-11-06/glm/.
+
+0. MANDATE AND RECORD
+- Mandate: the author's answer, 6 Nov, "Yes, run it", to "Run a frozen test of the scale window with the (15,2,2)
+  next?". NOTE.md s.5.2 names this comparison as one of the two consequences that such a test must settle. Brief:
+  working/BRIEF_GLM.txt (+ BRIEF_COMMON.txt). Test GL-W (glw/) runs beside this one; nothing is shared.
+- Record, not redone:
+  - W1 (W/working/W1_PROTOCOL.txt): GW machinery, band [0.6, 1.7] m_R, m_R = 4.518e13 GeV, W1's convention (a GW scale
+    needs a D5 zero above m_R).
+  - W3 (scenario A, involutive relation g4 = gL at the boost mass M_b, two-loop PS running; f = sqrt2 M_b/g; cutoff
+    4 pi f or 4 pi f/sqrt24): S1 = (M_b 8.6312e14, f 2.197e15), S2 the same M_b at the NDA cutoff.
+  - W4 N3 (relation imposed at the cutoff, one loop above M_b): S3 = (5.0417e14, 1.284e15), S4 = (6.4512e14,
+    1.643e15), both with the compact step (14, 21, 21). After W5's referee (M1) and W5C, with the class-N step
+    (-10, -15, -15): no root at 4 pi f; one degenerate root at the NDA cutoff, M_b = 4.69e13 GeV = 1.04 m_R (W4
+    "correction after Workstream 5's referee"; W5C R4 and its referee S3: the root exists only for c >= -2.5848).
+  - W5 (H-W5, P1-P5), its referee (M1: S3 rests on the compact step), W5C (class N: c = -5/2 per unit T_real, i.e.
+    Delta b = c T, T = (4, 6, 6); referee range c in [-3.1, -1.9]), W6 with its corrections (the boost sector's
+    tree-level strong-coupling scale 1.357 f, soft 1.919 f; Goldstone channels 2.507 f, soft 3.545 f; W5-EXCLUDED for
+    B2, where the class-N window edge is 6.5-7.9e15 GeV = 3.0-3.6 f at S1).
+  - GL-S (gls/GLS_REPORT.txt, refereed): Sigma inside the norm; M_WR ~ Lambda_b/27-29 at lambda_N = 30 and
+    Lambda_b = 1e16; band points at Lambda_b = 1-2e15 GeV for lambda_N = 0.3-3 (X1, EXPLORATORY); D5 flat first at W1's
+    points.
+  - GL-C (glc/GLC_REPORT.txt, refereed): the strong limit lambda_N = 1e4 converges at one loop; Lambda_b is the
+    one-loop pole, and its relation to a compositeness scale is uncertain by a factor of about 1.4-1.5 either way (BR).
+  - NOTE.md s.5.2 (ESTIMATE, not computed): the strong-limit window with Sigma near 0.7-2.2e15 GeV without thresholds.
+- Checked: the record has no computation of the window with Sigma against W6's scale (grep of N/**/*.md, *.txt).
+- What I computed or saw before freezing (none decisive):
+  - glm_controls.py runs 1-3 (controls C0 below; record values only). Run 1's one failure was a tolerance set below
+    the last printed digit of a record value (kept as glm_controls_run1_TOLERANCE_output.*).
+  - A speed test of integrators and a profile of the beta function (scratchpad; RK45 is kept).
+  - One strong-limit point with Sigma at Lambda_b = 1e16 GeV and no step (K5: M_WR = 3.432e14 GeV, outside every
+    window; GL-S E2's scale), for timing and the lambda_N convergence of the machinery.
+  - A hand estimate at one loop (not decisive): with Sigma in the running from m_R, b4 - bL = 8 (B2: 25/3), so g4 = gL
+    near 1.1e15 GeV with g_U ~ 0.57, f ~ 2.7e15 GeV; two-loop terms are large for SU(4) with Sigma but nearly cancel in
+    the difference. For W4 N3 with class N the 4 pi f mismatch at M_b = m_R is about +3 (no root expected) and the NDA
+    root lies near 1.2 m_R. From GL-S's numbers the no-step strong-limit window's upper edge is near 2.2-2.6e15 GeV.
+
+1. QUESTION
+With Sigma = (15,2,2) inside the norm, does the Lambda_b window in which the strong-limit GW vacuum puts M_WR in the band
+overlap the range of scales at which scenario A's boost sector becomes strongly coupled, [1.357 f, 2.507 f] (soft
+[1.919 f, 3.545 f]), at scenario A's points recomputed with Sigma in the running?
+
+2. PREMISES (fixed now)
+P1' Content and running: complex (10,1,3) + (10bar,3,1) + (1,2,2) + Sigma (15,2,2); Sigma inside the norm (B1 read
+    literally, as GL-S); GL-S's 83-element PQ-neutral quartic basis and fitted beta functional (gls_fit_sigma.npz);
+    exact parity; three families; W1's matching at m_R (g4 0.568090, gL = gR 0.540755); B3 (GW reading).
+    Yukawas: W1's 27 Majorana cases, f_max in {1e-5, 1e-3, 0.03, 0.1, 0.2, 0.3, 0.4, 0.5, 0.5681} x patterns S, H, D;
+    third-family (y, s) from GL-S's fits F(0.5) (central), F(0.7), F(0.8), F'(0.5) (gls_rg.fit_F, fit_Fp).
+    Window engine: GL-S's, through glm_rg.GLM (one-loop gauge and Yukawa running up from m_R, one-loop quartics down
+    from c0 = lambda_N c_N at Lambda_b; RK45 rtol 1e-9 as GL-S; the beta function vectorised with identical terms,
+    control K6).
+P2  The identification tested: the carrier forms, strongly coupled and shape-blind, at the scale where scenario A's
+    boost sector becomes strongly coupled. Primary form: the window overlaps the boost sector's strong range. W5's
+    frozen form (Lambda_b = the point's Lambda_*) is reported for continuity.
+P3  Minimal CCWZ: above M_b only the gauge beta functions change.
+P4  The boost threshold: a one-loop step Delta b = c T at M_b, T = (4, 6, 6), W1's convention (16 pi^2 dg/dt = -b g^3).
+    Class N, c = -5/2 (primary). Variants: c = -3.1 and -1.9 (W5C referee's range), c = +7/2 (compact parent), c = 0
+    (no boost contribution).
+P5  Strong limit: lambda_N = 1e4 (GL-C). Convergence check: |M_WR(1e4)/M_WR(1e3) - 1| at both window edges for the
+    five representative cases at each class-N point; accepted if <= 1 %; otherwise lambda_N = 1e5 is used there and
+    reported.
+P6  Scenario A's scales with Sigma in the running (M-1). Below M_b: W3's two-loop PS running (w3_scales.py's formula and
+    Yukawa term 4 y_t^2 with W3's y_t RGE, unchanged) with Sigma added to the scalar content.
+    S1s: g4(M_b) = gL(M_b) (W3's relation at M_b); g = g_U; f = sqrt2 M_b/g; Lambda_* = 4 pi f.
+    S2s: the same M_b and f; Lambda_* = 4 pi f/sqrt24.
+    S3s: W4 N3: 1/alpha_4 = 1/alpha_L at Lambda_A = 4 pi f, one loop between M_b and Lambda_A with
+         b_above = (44/3 + 4c - 4 - 6 - 16/3, 22/3 + 6c - 4 - 7 - 5) (W4's form plus Sigma); g = sqrt((g4^2 + gL^2)/2)
+         at M_b; f = sqrt2 M_b/g; self-consistent M_b searched in [m_R, 5e17] GeV (W4/W5C grid of 600 points + brentq).
+    S4s: the same at Lambda_A = 4 pi f/sqrt24.
+    A definition with no root is NO-POINT; with several roots, each root is a point.
+    For each threshold variant c, S3s and S4s are recomputed with that c (S1s, S2s do not depend on c).
+    Sensitivity of M_b (reported, not decisive): one-loop running; the Yukawa term set to zero; the Yukawa term replaced
+    by the F(0.5) fit's Y4 = 4 y^2 + 15 s^2 held at its m_R value.
+    The distinct comparison points are P_A = S1s = S2s (same M_b and f), P_B = S3s, P_C = S4s.
+    Variant points: the record's B2 points S1 (= S2), S3, S4 with their record (M_b, f).
+
+3. METHOD
+C0  Controls (run before freezing; all pass in runs 2 and 3; run 3, after the window finder's grid extension was added,
+    is glm_controls_run3_output.txt with glm_controls_output.json):
+    K0 one-loop b with Sigma (-2/3, -26/3, -26/3) and with the class-N step (-32/3, -71/3, -71/3); W3's two-loop B
+       matrix for B2 equal to W5's; Y4 per unit coupling^2 = 4 (y), 7.5 (f), 15 (s) for all three factors.
+    K1 three GL-S X1 records reproduced to 6e-10 (no step).
+    K2 the step code path: M_b above the run, or c = 0, equal to no step (<= 2e-10).
+    K3 B2 model: W5C's class-N crossing edges (6.8037e15, 7.1393e15) to 5e-6; W5's S3 compact (0.5681, D) M_WR at mu*
+       and 2 mu* to 2e-7; GL-C's windows for (1e-5, H) and (0.5681, D) at lambda_N = 1e4 to 3e-5 (window finder).
+    K4 W3's M_U = 8.6312e14 (2e-6) and g_U; W4 N3 roots 5.0417e14, 6.4512e14 (2e-6); class N: no 4 pi f root, NDA root
+       4.6885e13 (record 4.689e13); the NDA root's boundary c ~ -2.585 (W5C referee: -2.5848).
+    K5 timing; lambda_N 1e3 against 1e4 at one Sigma point: 1.75e-4. K6 vectorised beta = GL-S's to 1e-15.
+C1  (M-1) glm_scales.py: S1s-S4s for c = -5/2 and the variants; M_b, g, f, Lambda_*, the strong range
+    R = [1.357 f, 2.507 f] and soft Rs = [1.919 f, 3.545 f].
+C2  (M-2, decisive) glm_window.py: for each distinct class-N point (M_b, f), the step at its M_b, lambda_N = 1e4:
+    the window for all 27 Majorana cases with F(0.5), and for the five representative cases (1e-5, H), (0.3, H),
+    (0.5681, S), (0.5681, H), (0.5681, D) with F(0.7), F(0.8), F'(0.5).
+    Window (W1's convention, as GL-C C1): on a grid of 13 points, Lambda_b = 1e14-3e16 GeV (extended down to 1.5 m_R or
+    up if an edge lies outside), the crossing edge L_cross (lowest Lambda_b with a D5 zero above m_R) by brentq on the
+    D5 quartic's minimum over the run (xtol 1e-4 in ln Lambda_b); L_lo = L_cross, or the 0.6 m_R edge if M_WR just
+    above L_cross is below 0.6 m_R; L_hi where M_WR(mu*) = 1.7 m_R. B > 0 is recorded. The same up-run gives the
+    window at mu = 2 mu* (method 2) for C4.
+    Direction (D5 flat first, gls_rg.flat_first: W1's 11 special starts, 9 Sigma starts, 16 random): at each class-N
+    point, for the five representative cases with F(0.5), at the window point nearest R (L_hi if the window lies below
+    R; L_lo if above; the geometric centre of the overlap if they meet). A point at which a check that was run finds
+    another direction first: all its cases count as NO-WINDOW.
+C3  (M-3) The comparison per (point, case, fit), and W5's frozen form: M_WR at Lambda_b = Lambda_* of each existing
+    class-N point (S1s-S4s), all 27 cases, F(0.5).
+C4  (M-4) Robustness at the class-N points, all 27 cases, F(0.5): (i) V-2L: two-loop PS gauge terms of the content
+    with Sigma at all scales, Yukawa term sum over structures of Y4 x coupling^2 (C0's values), plus the one-loop step;
+    (ii) mu = 2 mu* (W1's method 2); (v) V-2L with 2 mu*. Also, five representative cases with F(0.5): the threshold
+    variants c = -3.1, -1.9, +3.5, 0 (points recomputed); the B2 variant points S1, S3, S4 with the class-N step.
+    The BR caveat (ARGUED): for each miss, the factor between the window and R compared with GL-C's 1.4-1.5.
+
+4. VERDICT WORDS AND DECISION RULES (fixed now)
+Per (point, threshold, case, fit), window W = [L_lo, L_hi] in GeV, R = [1.357 f, 2.507 f], Rs = [1.919 f, 3.545 f]:
+- MEETS: W and R overlap (L_lo <= 2.507 f and L_hi >= 1.357 f);
+- MISS-BELOW: L_hi < 1.357 f (the boost sector is still perturbative where the carrier would form: two sectors again);
+- MARGINAL: L_lo > 2.507 f and L_lo <= 3.545 f (W meets Rs only);
+- MISS-ABOVE: L_lo > 3.545 f (W6's exclusion, as for B2);
+- NO-WINDOW: no Lambda_b on the grid gives M_WR in the band under W1's convention, or the direction rule fails.
+Per point (class N, F(0.5)): the best per-case word in the order MEETS > MARGINAL > MISS-BELOW = MISS-ABOVE > NO-WINDOW,
+with the counts of each word over the 27 cases; NO-POINT if the point does not exist.
+Overall, at the class-N Sigma points (distinct points P_A = S1s = S2s, P_B = S3s, P_C = S4s):
+- COINCIDENCE-HOLDS: MEETS at every distinct point that exists (at least one exists), and ROBUST;
+- PARTIAL: MEETS at some but not all existing distinct points, or at all but not ROBUST;
+- COINCIDENCE-FAILS: MEETS at none. MARGINAL points are named, and do not change the word.
+ROBUST: the overall word is unchanged under C4 (i), (ii) and (v), each applied with the same rules.
+W5's frozen form (continuity): per case COVERS (M_WR at Lambda_* in the band at every existing S1s-S4s), OVERLAPS (at
+some), MISSES (at none); its overall word is the best per-case word, mapped as W5 did (COVERS and ROBUST ->
+COINCIDENCE-HOLDS; OVERLAPS -> PARTIAL; MISSES -> COINCIDENCE-FAILS); a point without a D5 crossing above m_R at
+Lambda_* is not in band (W5 D2).
+The verdict is stated under these rules first; the threshold variants, the other fits, the B2 points and the BR
+caveat are readings and cannot change it.
+
+R5 (as W5 fixed it). A coincidence is a consistency between two scales derived from the gauge couplings, conditional
+on P2-P4; it removes no declared input by itself, and the count does not fall from this test alone. Ledger reading,
+whichever way it goes:
+- COINCIDENCE-HOLDS or PARTIAL: W6 R4's closure of the route to input (i) through scenario A's completion (as W5 states
+  it) would not extend to the content with Sigma: there, at the points that meet, the carrier's start and the boost
+  sector's strong coupling coincide within W6's range (a consistency, conditional on P2-P4 and on the one-loop pole
+  reading of Lambda_b). Remark sign:neutral's Spin(7,7) sentence holds for B2 only and would need the Sigma result.
+- COINCIDENCE-FAILS: W6's closure extends to the content with Sigma; Remark sign:neutral's statement stands, with the
+  side remark that with Sigma the window moves below or past the boost sector's strong-coupling range.
+- Either way the mechanism is one-loop field theory in a left-right-symmetric Pati-Salam model with this content (W1
+  R11); only the identification of Lambda_b with the Spin(7,7) majorant's strong scale is specific to the framework.
+
+Priors (fixed now, after the hand estimate of s.0):
+- P_A (S1s = S2s), class N: MISS-BELOW 78 %, MEETS 15 %, MARGINAL 3 %, MISS-ABOVE 2 %, NO-WINDOW 2 %.
+- P_B (S3s): NO-POINT 85 %; MISS-ABOVE or MISS-BELOW 8 %; MARGINAL 2 %; MEETS 5 %.
+- P_C (S4s): NO-POINT 25 %; MISS-ABOVE 45 %; MARGINAL 13 %; MEETS 14 %; MISS-BELOW 3 %.
+- Overall: COINCIDENCE-FAILS 68 %, PARTIAL 28 %, COINCIDENCE-HOLDS 4 %. ROBUST (given the overall word) 75 %.
+- W5's frozen form: MISSES 90 %, OVERLAPS 9 %, COVERS 1 %.
+- Convergence at lambda_N = 1e4 within 1 %: 95 %.
+
+5. WHAT COULD GO WRONG (stated now)
+- Lambda_b is the one-loop pole of the norm coupling (GL-C BR: factor 1.4-1.5 either way); n = 248 makes the norm
+  coupling run 1.9 times as fast as for B2, so the boundary region is shorter but no better controlled.
+- The one-loop step at M_b; near the strong range the boost sector's dimension-6/8 terms dominate (W5C S1), so the
+  gauge running just below 1.357 f is not under control. The window's part between M_b and R is where this matters.
+- With Sigma the two-loop PS gauge terms are large for SU(4) (b4 = -2/3 at one loop): V-2L may move the window more
+  than for B2. The scenario-A scales use two loops, the window engine one loop (W5's practice); C4 (i) tests it.
+- Sigma's thresholds below m_R are not modelled (GL-S): the matching at m_R assumes the SM content below m_R.
+- P_C (and any point near m_R) is degenerate: the boost mass would sit at the Pati-Salam scale, where the step's
+  one-loop form and W1's matching both fail. Such a point is reported as formal.
+- The fits assume a light-Higgs composition that is not the computed light state (GL-S); the Majorana f stays on W1's
+  perturbative grid (W5's referee S2: a Bardeen-Hill-Lindner start would send f to its quasi-fixed point).
+- W6's scale is tree level, and the range spans the full sector (1.357 f) to the Goldstone channels (2.507 f, an upper
+  bound by interlacing).
+
+6. REPRODUCIBILITY (all in glm/; outputs <script>_run<N>_output.txt beside each script; decisive scripts assert this
+protocol's frozen hash against the witness)
+- glm_rg.py (library), glm_controls.py (C0, before the freeze);
+- glm_scales.py (C1); glm_window.py (C2, C3's continuity form, C4; job sets and workers); glm_flat.py (direction);
+- glm_verdict.py (the rules of s.4 applied to the outputs; tables).
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS (written below the marker; nothing above it changed)
+D1 (2026-11-06 18:48Z, before its result existed; information only, cannot change a verdict). An added estimate for
+   the BR reading of s.3 C4: glm_boundary.py redoes GL-C's boundary-region indicator (glc/c2_boundary.py: the O(n)
+   norm-coupling beta function through five loops, the RG time from the pole to lambda_N = 1 per truncation and for the
+   leading large-n flow, and the spread exp(spread)) for n = 248 (B2 + Sigma) beside GL-C's n = 128. Reason: the
+   frozen text compares each miss with GL-C's factor 1.4-1.5, which was derived for n = 128; with Sigma the norm
+   coupling runs about 1.9 times as fast, so that factor need not carry over. The frozen comparison with 1.4-1.5 is
+   reported first; the n = 248 number is a reading.
+
+RESULTS (6 Nov 2026; scripts and outputs in glm/; labels as BRIEF_COMMON)
+R1 (C0; COMPUTER-ASSISTED; before the freeze). Every control passes in runs 2 and 3 of glm_controls.py (run 3 is
+   glm_controls_run3_output.txt): K0 b with Sigma (-2/3, -26/3, -26/3), class-N b above M_b (-32/3, -71/3, -71/3), the
+   B2 two-loop matrix equal to W5's, Y4 per unit coupling^2 = 4 (y), 7.5 (f), 15 (s) on all three factors; K1 GL-S X1
+   records to 6e-10; K2 step code path to 2e-10; K3 W5C's class-N edges to 5e-6, W5's S3 to 2e-7, GL-C's windows to
+   3e-5; K4 W3's M_U to 2e-6, W4's N3 roots to 2e-6, W5C's NDA root to 1.1e-4, the root's boundary between c = -2.58
+   and -2.59 (W5C referee: -2.5848); K6 vectorised beta = GL-S's to 1.0e-15.
+R2 (C1, M-1; NUMERICAL; glm_scales.py run 1, glm_scales_output.json). Scenario A's scales with Sigma in the running:
+   - P_A = S1s = S2s (W3's relation at M_b; does not depend on c): M_b = 1.00333e15 GeV, g_U = 0.57686,
+     f = 2.45974e15 GeV; Lambda_* = 3.0910e16 (4 pi f, S1s) and 6.3095e15 (4 pi f/sqrt24, S2s);
+     R = [3.3379e15, 6.1666e15], Rs = [4.7202e15, 8.7198e15] GeV. Against B2's S1 (8.6312e14, f 2.197e15) M_b rises
+     by 16 % and f by 12 %. Sensitivity: one loop M_b = 1.07558e15 (f x1.084); the Yukawa term zero, or the F(0.5)
+     fit's Y4 = 4 y^2 + 15 s^2 held fixed, move f by less than 2e-4.
+   - P_B = S3s (W4 N3 at 4 pi f), class N: NO-POINT. The mismatch is +3.1375 at M_b = m_R and grows with M_b (as for
+     B2, where it is +3.3).
+   - P_C = S4s (W4 N3 at 4 pi f/sqrt24), class N: one root, M_b = 5.08277e13 GeV = 1.125 m_R (degenerate: the boost
+     mass at the Pati-Salam scale), g = 0.55536, f = 1.29432e14; Lambda_* = 3.3200e14; R = [1.7564e14, 3.2448e14],
+     Rs = [2.4838e14, 4.5884e14]. (B2: 4.6885e13 = 1.04 m_R.)
+   - Threshold variants (S3s, S4s recomputed): c = -3.1: both NO-POINT; c = -1.9: S3s NO-POINT, S4s 6.7277e13
+     (1.489 m_R, f 1.70749e14); c = +3.5 (compact): S3s 6.59644e14 (f 1.62641e15), S4s 8.01215e14 (f 1.97029e15);
+     c = 0: S3s NO-POINT, S4s 1.62409e14 (3.595 m_R, f 4.07774e14).
+   - B2 controls in the same script reproduce the record (8.63118e14; 5.04171e14 and 6.45119e14; class N none and
+     4.68850e13).
+R3 (C2/C3, decisive windows; NUMERICAL; glm_window.py set D, workers 0-2, glm_window_D_w*.jsonl and
+   glm_window_D_w*_run1_output.txt; class N, F(0.5), lambda_N = 1e4, mu*). 54 windows, all admissible, B > 0
+   (B_min 0.0078-0.0098), no non-monotone run, every edge inside the grid.
+   - P_A (M_b 1.00333e15, f 2.45974e15): L_lo = 1.52050-1.66808e15, L_hi = 2.18890-2.43062e15 GeV, i.e. the window
+     lies at 0.618-0.988 f; the smallest f cases give [1.52126e15, 2.18938e15], (0.5681, D) gives
+     [1.66808e15, 2.43062e15]. R starts at 1.357 f = 3.3379e15. Every one of the 27 cases is MISS-BELOW, by a factor
+     1.357 f/L_hi = 1.373 ((0.5681, D)) to 1.525 (f <= 0.1). Lambda_b/M_WR at L_hi = 28.5-31.6.
+   - P_C (M_b 5.08277e13 = 1.125 m_R, f 1.29432e14): L_lo = 1.16241-1.24326e15, L_hi = 1.57070-1.68977e15 GeV, i.e.
+     8.98-13.05 f. Every one of the 27 cases is MISS-ABOVE: L_lo/(2.507 f) >= 3.58, and L_lo/(3.545 f) >= 2.53, so not
+     MARGINAL either. Lambda_b/M_WR at L_hi = 20.45-22.00 (the class-N step from near m_R raises the gauge couplings).
+   - At the crossing edge M_WR = 1.114-1.162 m_R (W1's convention puts the band's effective lower end there, as GL-C).
+   - P5: |M_WR(1e4)/M_WR(1e3) - 1| = 1.76e-4 to 2.01e-4 at both edges of all ten checked windows (five cases x two
+     points): accepted.
+   - 2 mu* (method 2, same runs): P_A L_hi = 1.89719-2.10549e15 (MISS-BELOW, 27/27, factor 1.585-1.759); P_C L_hi =
+     1.37297-1.47718e15 (MISS-ABOVE, 27/27).
+   Per-point words (frozen rule, before the direction rule): P_A MISS-BELOW (27 of 27); P_B NO-POINT; P_C MISS-ABOVE
+   (27 of 27).
+D2 (2026-11-06 19:57Z, before any result of sets B, F or T existed; efficiency only, no frozen definition changes).
+   glm_window.py computes the 2 mu* upper edge only for sets D and V, which C4 (ii) and (v) use. The readings of sets
+   B, F and T are frozen at mu* (s.3 C4), so their 2 mu* edge is dropped; this saves about a fifth of each window's
+   cost while GL-W's processes share the machine. Sets D and V are unaffected (V runs the same code path).
+R4 (C2 direction; NUMERICAL; glm_flat.py workers 0-2, glm_flat_w*.jsonl and glm_flat_w*_run1_output.txt). GL-S's
+   multistart (11 W1 starts, 9 Sigma starts, 16 random; gtol 1e-10, ftol 1e-14) at the couplings at mu*, for the five
+   representative cases with F(0.5): at P_A at L_hi (the window lies below R), at P_C at L_lo + 1 % (above R).
+   10 of 10: D5 flat first, the minimiser strict D5 (stabiliser 12, Delta_L, Phi and Sigma components zero), min V_4 on
+   the unit sphere 0 to within 3.2e-17; smallest spherical-Hessian eigenvalue +0.0601 to +0.0631 (P_A) and +0.0646 to
+   +0.0675 (P_C). The direction rule removes no window.
+R5 (C4 robustness; NUMERICAL; set V = glm_window_V_w*.jsonl, and set D's 2 mu* edges). Same rules, all 27 cases:
+   - (i) V-2L (two-loop PS gauge terms with Sigma, Y4 term, one-loop step), mu*: P_A L_lo = 1.4554-1.5909e15,
+     L_hi = 2.0711-2.2887e15 GeV: MISS-BELOW 27/27, factor 1.458-1.612. P_C L_lo = 1.1136-1.1878e15, L_hi =
+     1.4891-1.5963e15: MISS-ABOVE 27/27 (L_lo/(2.507 f) >= 3.43; L_lo/(3.545 f) >= 2.43). The two-loop terms raise the
+     gauge couplings (for SU(4) the two-loop term exceeds the one-loop one with Sigma) and lower both windows by 4-6 %.
+   - (ii) one loop, 2 mu*: P_A L_hi = 1.8972-2.1055e15: MISS-BELOW 27/27 (factor 1.585-1.759); P_C MISS-ABOVE 27/27.
+   - (v) V-2L with 2 mu*: P_A L_hi = 1.7989-1.9872e15: MISS-BELOW 27/27 (factor 1.680-1.856); P_C MISS-ABOVE 27/27.
+   Every variant moves P_A's window further below R. The overall word is COINCIDENCE-FAILS under (i), (ii) and (v):
+   ROBUST.
+R6 (verdict under the frozen rules, s.4). P_A MISS-BELOW (27 of 27), P_B NO-POINT, P_C MISS-ABOVE (27 of 27); the
+   direction rule removes nothing (R4); MEETS at none of the existing distinct points; no MARGINAL point.
+   Overall: COINCIDENCE-FAILS, ROBUST. Against the priors: P_A MISS-BELOW (78 %), P_B NO-POINT (85 %), P_C MISS-ABOVE
+   (45 %), COINCIDENCE-FAILS (68 %) and ROBUST (75 %) happened.
+R7 (C3, W5's frozen form; NUMERICAL; set C = glm_window_C_w*.jsonl; lambda_N = 1e4, class N, F(0.5), 27 cases).
+   M_WR at Lambda_b = Lambda_* of each existing class-N point:
+   - S1s (Lambda_* = 4 pi f = 3.0910e16): M_WR = 39.15-41.70 m_R (V-2L 46.6-49.3; 2 mu* 47.2-50.1): above the band.
+   - S2s (4 pi f/sqrt24 = 6.3095e15): 5.21-5.74 m_R (V-2L 5.78-6.35; 2 mu* 6.15-6.76): above the band.
+   - S4s (3.3200e14): no D5 crossing above m_R in 27 of 27 cases (Lambda_* lies below the window): not in band.
+   Every case MISSES, in every variant: COINCIDENCE-FAILS in W5's form too (prior MISSES 90 %).
+D1a (written 21:21Z, after glm_boundary.py's only run at 21:19Z; the edit itself was made at about 19:45Z, before that
+   run). glm_boundary.py was extended to print, for each truncation, the ratio Lambda_c/Lambda_b = exp(T_k - T_1) of its
+   pole to the one-loop pole, and the relative k-loop terms at lambda_N = 1. Printed quantities only; no frozen rule
+   changes.
+R8 (readings; NUMERICAL; sets F, T, B; they cannot change the verdict).
+   - Fits (set F; five cases; class N). P_A: MISS-BELOW 15/15; the smallest factors are 1.359 (F(0.8)), 1.369 (F(0.7))
+     and 1.383 (F'(0.5)), all for (0.5681, D). P_C: MISS-ABOVE 15/15 (L_lo/(2.507 f) >= 3.569). The fits move the
+     windows by at most 2 %.
+   - Threshold variants (set T; S3s and S4s recomputed per c; five cases; F(0.5)):
+     c = -3.1: P_A MISS-BELOW 5/5 (factor >= 1.381); S3s and S4s NO-POINT.
+     c = -1.9: P_A MISS-BELOW 5/5 (>= 1.365); S4s (1.489 m_R, f 1.7075e14) MISS-ABOVE 5/5 (L_lo/(3.545 f) >= 2.111).
+     c = 0 (no boost contribution; the plain Sigma window, [1.5282-1.6801e15, 2.2287-2.4904e15]): P_A MISS-BELOW 5/5
+       (>= 1.340); S4s (3.595 m_R, f 4.0777e14) MISS-ABOVE 5/5 (L_lo/(3.545 f) >= 1.057).
+     c = +3.5 (compact parent): P_A MISS-BELOW 5/5 (>= 1.294); S3s (M_b 6.5964e14, f 1.6264e15,
+       R [2.2070e15, 4.0774e15]) MEETS 5/5 (window [1.5684-1.7379e15, 2.3648-2.6850e15]); S4s (8.0122e14,
+       f 1.9703e15, R [2.6737e15, 4.9395e15]) MISS-BELOW 5/5 (>= 1.016). Under the frozen rules this variant would read
+       PARTIAL (MEETS at S3s only): the same pattern as W5, whose in-band point S3 rested on the compact step (W5's
+       referee, M1).
+   - The record's B2 points with the Sigma window and the class-N step (set B; five cases): S1 (f 2.197e15) MISS-BELOW
+     5/5 (factor 1.237-1.372); S3 (f 1.284e15, R [1.7424e15, 3.2190e15]) MEETS 5/5 (window [1.4804-1.6157e15,
+     2.0975-2.3138e15]); S4 (f 1.643e15) MEETS 1/5 ((0.5681, D)) and MISS-BELOW 4/5 (factor <= 1.044). So NOTE.md
+     s.5.2's expectation holds at the record's B2 points, which were computed without Sigma in the running and (S3, S4)
+     with the compact step. It does not hold at the points recomputed with Sigma and the class-N step.
+R9 (the BR caveat; ARGUED, with D1's ESTIMATE; glm_boundary.py run 1, glm_boundary_output.json).
+   - Frozen comparison: P_A's miss factor at mu*, 1.373-1.525, has the size of GL-C's 1.4-1.5; P_C's (>= 3.58) does not.
+   - D1: GL-C's indicator is reproduced for n = 128 (spread 0.377 e-fold, factor 1.457). For n = 248 the RG time from
+     the pole to lambda_N = 1 is 0.308 e-fold at one loop, 0.173 (three loops), 0.090 (five loops) and 0.318 (leading
+     large n); the two- and four-loop truncations have UV fixed points (lambda_N = 8.89 and 2.17). Spread 0.228 e-fold,
+     factor 1.256.
+   - The direction (ARGUED). A flow that agrees with one loop below lambda_N = 1 has its own pole at
+     Lambda_c = Lambda_b exp(T_k - T_1). The estimates give Lambda_c/Lambda_b = 0.873 (three loops), 0.804 (five loops)
+     and 1.010 (large n) at n = 248, and 0.830, 0.712 and 1.037 at n = 128. A MEETS at P_A needs Lambda_c/Lambda_b
+     >= 1.373-1.525: the scale must move up, and the estimates move it down, or up by about 1 %. Read as a
+     compositeness scale, P_A's window moves further below R. P_C would need <= 0.28. So the one-loop pole's
+     uncertainty does not bridge either miss. GL-C's "either way" is asymmetric in the record's own numbers.
+R10 (R5 and the ledger; ARGUED).
+   - R5, as frozen: the count of declared inputs does not fall. A coincidence would only have been a consistency
+     between two scales derived from the gauge couplings, conditional on P2-P4. The window and its miss are one-loop
+     field theory in a left-right-symmetric Pati-Salam model with this content; only the comparison scale (W6's, of the
+     Spin(7,7) majorant's boosts) belongs to the framework.
+   - Ledger: COINCIDENCE-FAILS. W6 R4's closure of the route to input (i) through scenario A's completion, as W5 states
+     it, extends to the content with Sigma. At the class-N points recomputed with Sigma the window misses the boost
+     sector's strong range from below (P_A, by 1.37-1.52, robustly, and not bridged by the pole's uncertainty) or from
+     far above (the degenerate P_C); S3s does not exist.
+   - Remark sign:neutral: its Spin(7,7) sentence stays true with Sigma, but the reason reverses. For B2 the starting
+     scales that reach the band lie above the boost sector's strong-coupling scale; with the (15,2,2) inside the norm
+     they fall to 1.5-2.4e15 GeV, below that scale at the equal-coupling point (from 3.3e15 GeV) by a factor 1.4-1.5.
+     (A suggested side remark for the author; this test edits no paper.)
+   - NOTE.md s.5.2's open item, "W5's identification ... is not settled for the content with Sigma", is settled
+     negatively at the class-N points recomputed with Sigma. A coincidence appears only at the record's B2 points or
+     with the compact-parent step (R8).
+
+CORRECTIONS AFTER THE REFEREE READ (main session, 6 Nov 2026, about 22:15 UTC; working/referee_glm.txt: 1 MUST-FIX,
+4 SHOULD-FIX, 8 MINOR). Nothing above the marker is edited, so the prefix hash is unchanged (10f54d63...4755). The
+R-lines above stay as written; where this block replaces a sentence, the replacement governs.
+
+What the referee confirmed with its own code (it imported GL-S's engine for the model only, never GL-M's code):
+- the one- and two-loop coefficients with Sigma, as exact fractions (B_44 = 3551/6 = 591.83), and b_above for every c;
+- P_A (M_b 1.003331e15 GeV, g_U 0.576860, f 2.459737e15 GeV); S3s NO-POINT; S4s at 1.1250 m_R; every variant root;
+- four decisive windows to within 2e-5 (GL-M's xtol), the 2 mu* edges, the V-2L edges and the strong limit
+  (lambda_N 1e5 against 1e4: 2e-5);
+- every range quoted in the report, recomputed from the records; W5's frozen form (set C);
+- the freeze before every decisive output; the verdict words as the literal outputs of s.4.
+The frozen verdicts stand: COINCIDENCE-FAILS, ROBUST; W5's frozen form COINCIDENCE-FAILS.
+
+MUST-FIX 1 (scope: Majorana couplings above W1's grid). The verdict is on W1's 27 Majorana cases (f <= 0.5681), which
+s.2 P1' fixed. Above that grid the window rises steeply with f for pattern D. Referee, own code, outside the protocol
+(P_A, F(0.5), class N, lambda_N = 1e4, mu*; NUMERICAL):
+  f (pattern D)  window (GeV)                 word
+  0.65           [1.8107e15, 2.6439e15]       MISS-BELOW by 1.262
+  0.70           [1.9519e15, 2.8506e15]       MISS-BELOW by 1.171
+  0.75           [2.1621e15, 3.1541e15]       MISS-BELOW by 1.058
+  0.80           [2.4878e15, 3.6180e15]       MEETS (at 2 mu* the top is 3.169e15, just below R)
+  0.90           [4.0006e15, 5.7172e15]       MEETS (inside R; also at 2 mu*)
+  0.97           [7.5787e15, 1.04655e16]      MARGINAL (above R's top by 1.229, inside Rs)
+  0.97 pattern S [2.2371e15, 3.2077e15]       MISS-BELOW by 1.041
+The referee's multistart (44 starts) finds D5 flat first at f = 0.8 and 0.97.
+Main-session check with GL-M's own code (glm_rg.GLM.run_up_thr and window, unchanged; working/main_checks/
+check_glm_largef.py and check_glm_largef_output.txt, about 22:10 UTC):
+- (0.5681, D): [1.66808e15, 2.43062e15], MISS-BELOW (equal to set D);
+- (0.8, D): [2.48779e15, 3.61798e15], MEETS;
+- (0.97, D): [7.57870e15, 1.04653e16], MARGINAL;
+- (0.97, S): [2.23704e15, 3.20775e15], MISS-BELOW.
+These equal the referee's numbers to 2e-5.
+f ~ 0.97 (pattern D) is the one-loop quasi-fixed point that a Bardeen-Hill-Lindner start would give (W5's referee,
+S2; this protocol's s.5). So the window's position relative to R is set by the largest Majorana couplings as well as
+by scenario A's point. R5 is unchanged: on the grid nothing falls, and above it a MEETS bought by choosing f is a
+tuning of a declared input.
+Replacements:
+- R10, second bullet, its first two sentences: "Ledger: COINCIDENCE-FAILS. W6 R4's closure of the route to input (i)
+  through scenario A's completion, as W5 states it (with f on W1's perturbative grid, W5 s.0), extends to the content
+  with Sigma. For larger Majorana couplings it does not follow: at P_A the window meets R for f ~ 0.77-0.95 (pattern D;
+  referee), a tuning of a declared input."
+- R10, last bullet, its last two sentences: "... is settled negatively at the class-N points recomputed with Sigma,
+  for Majorana couplings on W1's grid. Above the grid the window meets R at P_A for f ~ 0.77-0.95 (pattern D) and lies
+  just above R at f ~ 0.97 (referee). A coincidence also appears at the record's B2 points and with the compact step
+  read against class N's range (R8)."
+
+SHOULD-FIX 1 (R9, R10: the boundary-region reading). R9's direction argument is an ESTIMATE, not a bound, and it came
+after the decisive result. D1a's quantity was written into glm_boundary.py at 19:42:30Z, after set D was done
+(19:19Z). The 2- and 4-loop truncations and several Pade forms define no pole at all. The referee's resummations move
+the scale up by at most about 4 % (large n matched at lambda_N = 0.25: 1.041; Pade [1/1]: 1.017).
+Replacements:
+- R9, third bullet, its last two sentences: "So no estimate of the one-loop pole's uncertainty bridges either miss
+  (ESTIMATE, not a bound; the boundary region is uncontrolled, GL-C BR). Among the estimates that define a pole the
+  shifts are mostly downward; the 2- and 4-loop truncations define none. This direction reading (D1a) was conceived
+  after set D's result was known."
+- R10, second bullet: "(P_A, by 1.37-1.52, robustly, and not bridged by the pole's uncertainty)" -> "(P_A, by
+  1.37-1.52, robustly under C4, and beyond every estimate of the pole's uncertainty; an estimate, not a bound)".
+
+SHOULD-FIX 2 (R8: the compact-parent reading). A compact parent has no transverse-channel growth (W6 D1;
+referee_w6.txt). Its tree-level scale is therefore the Goldstone one: 2.507 f = 4.0774e15 GeV (soft 3.545 f =
+5.7656e15) at S3s. The S3s window, whose top is at most 2.6850e15, misses that below by 1.52. Append to R8's
+compact-parent sentence: "That reading mixes two parents. A compact parent has no transverse-channel growth (W6 D1),
+so its scale is 2.507 f = 4.0774e15 GeV (soft 5.7656e15) at S3s; against it the S3s window (top <= 2.6850e15) misses
+below by 1.52. Read consistently, the compact parent gives no MEETS."
+
+SHOULD-FIX 3 (prominence of the readings that meet): applied in the report's s.1.
+
+SHOULD-FIX 4 (the frozen s.4 line "MISS-ABOVE: ... (W6's exclusion, as for B2)"). Note: "as for B2" holds against
+W6's full-sector scale. Against this protocol's Rs, B2 at S1 (W5C's class-N edges 6.5-7.9e15 GeV = 3.0-3.6 f, above R's
+top by 1.18-1.43) would read MARGINAL.
+
+MINOR items.
+- MINOR 1 (R10, third bullet): "by a factor 1.4-1.5" -> "by a factor 1.37-1.52".
+- MINOR 2: applied in the report.
+- MINOR 3: R5 (i) "L_lo/(3.545 f) >= 2.43" -> ">= 2.42" (minimum 2.4270); R8 fits "L_lo/(2.507 f) >= 3.569" -> ">= 3.568"
+  (minimum 3.5688).
+- MINOR 4 WITHDRAWN (main session). run_chain.sh was last modified at 18:59:06Z (local 19:59:06; checked with
+  date -u -r and python's getmtime). That is 20 minutes before the chains were launched from it (19:19:32Z). It was
+  not edited while they ran. The referee read the local time as UTC.
+- MINOR 5: noted. Print tolerances with two significant digits in future.
+- MINOR 6 (R2, variants), added: "With Sigma the NDA root exists for c >= -2.751 (referee; B2: -2.5848), so in the
+  referee range [-3.1, -1.9] the degenerate S4s exists on [-2.751, -1.9]."
+- MINOR 7: applied in the report (s.5).
+- MINOR 8: noted. The records carry no wall-clock time, so D1's position relative to the first set-D record cannot be
+  verified. D1 does not depend on any window. Future runs should write a UTC time into each record.

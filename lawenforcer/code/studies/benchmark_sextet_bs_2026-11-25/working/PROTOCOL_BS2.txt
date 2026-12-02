@@ -1,0 +1,81 @@
+PROTOCOL BS2 - Test BS stage 2: the light-Higgs re-fit of the benchmark K1 on content BS1 (one sextet). Written
+26 Nov 2026 before any stage-2 run. Folder N/benchmark_sextet_bs_2026-11-25/working; only this folder is written.
+Stage 1 (PROTOCOL_BS.txt, frozen; DISPOSITIONS_BS.txt takes precedence over BS_REPORT.txt) is not edited.
+The freeze is the sha256 of this file's prefix in FREEZE_BS2.txt.
+
+1. QUESTION
+Re-run GL-JN4's own engine chain for K1 on content BS1 exactly as the record ran it without the sextet: does the
+benchmark still accommodate a light Higgs, and with how many items?
+
+2. CONTENT AND PREMISES (BS1, as stage 1)
+D_R, D_L, Phi, Sigma, plus one complex sextet X (6,1,1) completing the 126; X inside the decuplets' norm,
+A = |D_R|^2 + |D_L|^2 + |X|^2 (weight lambda_N = 1, no new number); parity X -> X; sextet Yukawa zero.
+PREMISE (DISPOSITIONS_BS SHOULD 1): SEXTET NUMBER is exact. The 214-term basis (191 + 23 sextet terms) is complete
+only under it; with the 126's fermion-number charge there are gauge-, X- and PQ-neutral quartics linear in the
+sextet (e.g. X~ D_R Sigma~ Sigma) that an SO(10)-type term would supply. BS1 sets them to zero at Lambda_b and
+sextet number keeps them zero. Every stage-2 result is conditional on this premise.
+Everything else as K1: L1 numbers lambda_N 1, pF 0.3, q 3 (pS 0.9), sAF = sAS = sFS = 1; tied real completion
+(sign +1); exact parity; branch sig = +1; one loop.
+
+3. THE CHAIN (GL-JN4's code, imported read-only, with stage 1's in-process model swap; bs_s2h.py)
+3.1 The rule (gljn4_rule.rule, re-applied on the engine in use): GL-HE's setting (P134, R6's (y, s), sig +1,
+    zero charged couplings, eps 1e-3, Majorana 0.4 x (1,1,1), Lambda_b 1.5e15), J' from the four tied vectors u_84,
+    u_85, u_86, u_93, target E_R6 = r6_target on THIS model; b' = lstsq. A copy of rule() whose only change is the size
+    of the d c_m / d b array (K = 214 instead of 191); same numbers otherwise. The rule fails if rank < 4 or residual
+    > 1e-6 (then A's stored direction with S2c, as the record). The rule is derived ONCE per engine in GL-HE's
+    setting (Lambda_b 1.5e15) and used at both points, as the record used one direction for every point.
+3.2 S2 (gljn4_eng.core3, unchanged; record3 replaced on the extended engine by stage 1's record (record2 + parity
+    with the extended content's own map + mirror Hessian + second doublet + spectra), the GL-JN3 referee's 248-
+    coordinate parity map being inapplicable): base = the rule's direction, t84 = 1, sAF = 1, start (a, y, s) = A's
+    stored (0.9734003481, 0.5266185279, 0.0060717996) (the record's iteration-0 start); S2a strict, S2a solved
+    (solve3: Newton + the engine's fixed point, S3 flag), S2c (t84 on the b84 component, partner tied, |M_h(dK1) -
+    125| <= 1 GeV, budget 40 trials / 5400 s) only if N1 and the Hessian hold and N3 fails.
+    MAJORANA COUPLINGS: held at K1's f_in = (2.952e-10, 7.056e-5, 0.40318) at m_R (the record's last-iteration
+    input). The record's neutrino iteration (S3 -> f_need -> next S2) is STAGE 3 (s.6), not part of the stage-2
+    label. This is a deviation from "exactly as the record" forced by the order of work; stated in the report.
+3.3 margin3 (gljn4_eng.margin3, unchanged): V0 frozen convention; V1 other GW convention; V2 exact spectra; V3 both;
+    V4-V7 M_t +-0.30 GeV and alpha_s +-0.0009 with the fit re-solved; the two scale rows (x = 0.5..2).
+3.4 ORDER at the final boundary (stage 1's bs_order.py: the record's 103 starts + stage 1's 24 sextet starts; is_D5
+    with |X| < 1e-5). Point (a): all 127. Point (b): all 127 if time, else the reduced set (record's 44 + 15 kicks
+    + 24 sextet starts), stated.
+
+4. POINTS
+CTRL : the record engine (no sextet), Lambda_b 1.5e15, the same chain from the same start: must reproduce RULE_tied
+       (b' to 1e-6 relative) and K1 (M_h(dK1) 124.754 GeV to 0.01 GeV, M_WR/m_R 1.144479 to 1e-5, |E| 0.028261 to
+       1e-5, tan beta 0.564482 to 1e-5, a 0.966676 to 1e-5); margin3 against M_c1_it1.json (V0-V7 to 0.02 GeV).
+       If the control fails: BS2H-INCOMPLETE.
+H_a  : BS1, Lambda_b = 1.5e15 GeV (declared value unchanged; PRIMARY).
+H_b  : BS1, Lambda_b = 1.3750e15 GeV (stage 1's M_WR-restoring value, held fixed; M_WR is re-read after the re-fit).
+
+5. LABELS (per point)
+BS2H-PASS            fit closes (S3); the rule applies (rank 4, residual <= 1e-6); M_h(dK1) (V0) in 122.2-128.2 and
+                     long-lived; D5 + mirror the lowest pair found (no end below V(D5) - 1e-9; Lam_h min > 0; Hessian
+                     ok); iv_full CW > 0; M_WR in [0.6, 1.7] m_R; parity control ok; and no item beyond K1's: the
+                     re-tuned set is {a} only (t84 = 1, sAF = 1, L1 numbers, portals, real couplings, f_in unchanged).
+BS2H-PASS-WITH-ITEMS the same, but needing S2c (t84 != 1, i.e. the second PQ number moved) or any other changed
+                     item; the report names it.
+BS2H-FAIL-FIT        no solution of the third-family fit (or the engine's fixed point does not confirm it).
+BS2H-FAIL-HIGGS      the fit closes but no accepted point has M_h(dK1) in the window (S2c exhausted or failed).
+BS2H-FAIL-ORDER      another orbit lower.
+BS2H-INCOMPLETE      control failed, a decisive item not computed, or the parity control fails.
+Also reported (not part of the label): N3R (V0-V3 at least 1 GeV inside, V4-V7 inside the window); (iv) value;
+E_ud(m_R) against K1's tolerances (flags -12 % / +16 %; benchmark margins about +-3 %); the PQ amplitude, y, s;
+tan beta; the second doublet; the gap to the Phi-only point; whether lambda_N, pF, pS, portals, E_ud, real
+couplings or the neutrino-fit choice had to change beyond the record's stated tolerance (status_summary s.4.2).
+
+6. STAGE 3 (lower priority; only if time): the neutrino side as GL-JN4 did (gljn4_nu.py s3 logic: K1's stored fit in
+the new point's own frame; N5, N6 = f_used vs f_need), the lightest Delta_L level and the type-II read-out. If N6
+fails, one more S2 with f_need (iteration 2), reported as stage 3.
+
+7. PREDICTIONS
+- CTRL reproduces K1 (95 %).
+- Rule on BS1: rank 4, residual ~1e-15; b' within a few % of the record's (85 %).
+- H_a: fit closes with a within 3 % of 0.9667 (80 %); S2a solved suffices (no S2c) (75 %); M_h(dK1) 124-127 GeV
+  (75 %); E_ud within +-3 % of 0.02826 (60 %); ORDER pass (90 %); (iv) > 0 (90 %); M_WR about 1.255 m_R (stage 1).
+  Label BS2H-PASS (70 %), PASS-WITH-ITEMS (20 %).
+- H_b: the same pattern, M_WR about 1.144 m_R; BS2H-PASS (65 %).
+- N3R: V0-V3 spread similar to K1 (V4-V7 inside the window) (60 %).
+
+----- marker: everything above this line is frozen -----
+Post-freeze log (appended below; never edits the frozen part).
+2026-11-26: stage 3 ran H_a's iteration 2 (H_a2; bs_s2h.py branch added after the H_a/H_b runs) with ORDER on the reduced set; logged in BS_REPORT.txt STAGE 2.

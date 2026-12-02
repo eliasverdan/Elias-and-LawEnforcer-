@@ -1,0 +1,503 @@
+TEST GL-HS PROTOCOL - GL-H's self-consistent light Higgs at the strong limit (lambda_N = 1e4), at GL-W's window and its
+F(0.8) survivor (7 Nov 2026)
+Written before any decisive quantity was computed. Frozen by the sha256 of the bytes up to and including the marker
+line (witness: working/GLHS_FREEZE_WITNESS.txt). Deviations (D1, D2, ...) and results (R1, R2, ...) go below the marker.
+N = spectral_route_2026-09/notes/. Code and outputs: N/gl_mechanisms_2026-11-06/glhs/. Times are UTC.
+
+0. MANDATE, RECORD, WHAT WAS RUN BEFORE THE FREEZE
+0.1 Mandate. The author's instruction of 7 Nov, "commit the changes. then move onto working on what's left". NOTE.md
+  s.6.3 item 1 leaves this residual: GL-H's grid stops at lambda_N = 3, and the strong limit, where GL-W's window and
+  its F(0.8) survivor sit, was not run. Briefs: working/BRIEF_GLHS.txt and working/BRIEF_COMMON.txt.
+0.2 Record used, not redone (all [R]):
+  - GL-H (glh/GLH_REPORT.txt; working/GLH_PROTOCOL.txt with its referee-corrections block; working/referee_glh.txt):
+    on GL-S's nine X1 band points (lambda_N = 0.3-3) no light Higgs is self-consistent: Higgs window EMPTY, (iv)
+    NOT-SELF-CONSISTENT. Referee: the perturbative fixed points of the |s| ~ 0.003 window at the B1 point fail S1 (h is
+    the highest state of M4) and have lambda(m_R) ~ -0.15 (K^2/(4B) dominates Lam_h); the plain iteration misses fixed
+    points (C-M2); K and Lam_h omit E's first-order part (C-S1); tan b < 1 had no window fixed point; the opposite
+    m_b/m_tau branch was not run.
+  - GL-W (glw/GLW_REPORT.txt, refereed): at lambda_N = 1e4 with Sigma inside B1's norm the window is
+    Lambda_b = 1.52-2.52e15 GeV (glw/glw_windows.json, per Majorana case and fit); D5 flat first at 60/60; with a
+    doublet tuned light, D5 stays the global minimum only for F(0.8) (13 of 60 points) and at the three F(0.8)
+    Lambda_b^sc points (referee; glw/glw_thr_out/*.json, working/referee_glw_sigma/ref_wd_sc_output.txt). F(0.8)'s
+    stable doublet is pure phi_d (pure phi_u at f = 1e-5), not the fit's light Higgs.
+  - GL-S's engine (gls/gls_rg.py, gls/gls_model.py) and W1's modules, imported read-only.
+0.3 New here: GL-H's self-consistent light Higgs at lambda_N = 1e4, with a complete fixed-point search, E in K, both
+  m_b/m_tau branches, a wide tan b set, and the survivor test with the self-consistent state. Record grep (7 Nov:
+  N/**/*.md, N/**/working/*.txt): no light-Higgs self-consistency computation at lambda_N > 3 exists; GL-H is the only
+  one.
+0.4 Run before the freeze (machinery and controls only). Scripts glhs/glhs_controls.py (run 1 failed on a
+  double-counting bug in the polynomial Yukawa beta's cross-family term, kept as
+  glhs_controls_run1_output_failed_polybeta_double_count.txt; run 2) and glhs/glhs_controls2.py (run 1); outputs beside
+  them and in glhs_controls_output.json, glhs_controls2_output.json. The non-evaluation point is NE = (Lambda_b 3e15 GeV,
+  case (0.2, H)): outside every GL-W window (largest upper edge 2.518e15 GeV) and outside the case list. Results:
+  - K1, K1b: PolyYukawa (an exact polynomial form of W1's betacore.yukawa_beta_matrices with GL-S's structures) equals
+    the original to 4e-15 at random couplings. With exact parity (gL = gR) the original's projection residual is
+    1.3e-15: the structures f, y, s close (with gL != gR they do not; the model never has that).
+  - K2: the up-run with PolyYukawa equals GL-S's run_up to 1.4e-15 at three points, with the same blow-up scale;
+    0.01-0.03 s instead of 8-35 s.
+  - K3, K12: GL-W's FastBeta down-run (with this library's RUNAWAY event) equals GLS.run_down to 2e-11 at
+    lambda_N = 1e4 (B1 and (0.3, 0.5)).
+  - K4: GL-H's record reproduced with this code at the referee's X1 fixed point ((1.5e15, lambda_N 1, (0.4, D)), rho 1,
+    s_b 1, tan b 1.5, y 0.826854): lam_h 0.08593, the eigenvalues of M4, |E| 7.984e-4, h not the lowest, M_WR
+    5.68697e13 GeV, two-field -0.154116, dl_mf -1.606e-5, dl_1loop +0.0020139, lambda(m_R) -0.152118, Delta_iv tree
+    -0.009829, CW -0.006657: all to the printed digits.
+  - K5: under Phi -> -Phi and Sigma -> -Sigma the blocks' diagonal entries are even and the phi-sigma entry odd in y and
+    in s, to 1e-8 (the ODE tolerance); imaginary parts <= 8e-8; the up-down cross block is zero.
+  - K6, K6b, K11 (the boundary flow at the strong limit). The pure one-loop quartic flow preserves O(120) x O(128)
+    (A, P); restricted to it, the 83-element beta equals the bi-O(n) betas (16 pi^2 beta_u = 2(n+8)u^2 + 2m w^2,
+    beta_v = 2(m+8)v^2 + 2n w^2, beta_w = 2(n+2)uw + 2(m+2)vw + 8w^2; n = 120, m = 128) to 7e-15 (K6b). From the
+    four boundaries:
+    - B1 (1, 1) stays on the isotropic ray (u = v = w = 0.088 after 3.5 e-folds);
+    - (0.3, 0.5) and (1, 0.5) flow onto the decoupled ray (w/u -> 5e-5, v/u -> 0.94); with the full flow at NE their
+      c(m_R) differ by 2.1e-5 at lambda_N = 1e4 and 2.1e-4 at 1e3 (K6), while B1 differs from them by 46 %;
+    - (0.3, 1) runs away: a quartic diverges to -infinity within 0.07 e-folds below Lambda_b at lambda_N = 1e4 (0.67
+      at 1e3); the full flow agrees (K11: runaway at lambda_N = 1e4 and 1e3, not at 100 or 30). It has no vacuum and
+      no strong limit.
+    So GL-W's window, computed at B1, need not hold for (0.3, 0.5) and (1, 0.5) (s.2.11).
+  - K7 (glhs_controls.py K7 and glhs/prefreeze_diag/: diag_map_imag.py, diag_spline_errors.py,
+    diag_spline_vs_local.py, run in the session scratchpad and copied with their outputs). The interpolation at NE
+    (the 14 x 16 map of s.2.4 a; B1 and (0.3, 0.5); random exact off-grid points):
+    - a cubic tensor spline over the whole rectangle (inadmissible corner filled by extrapolation) is too inaccurate:
+      largest entry error 1.6e-3 (B1) and 1.3e-3 ((0.3, 0.5)); R_G error 2.4e-3 and 1.9e-2; S1-margin error 6e-4 and
+      7e-4;
+    - the local interpolant adopted here (s.2.4 b) is ten times better: largest entry error 1.5e-4 in both (at small y
+      and s ~ 1.3, the coarse corner of the grid), median 1.2e-6 (B1) and 4e-8 ((0.3, 0.5)); R_G error 3.6e-4 and
+      2.2e-3; S1-margin error 7e-5 and 1.1e-4; |E| error 1e-5 and 5e-6. No S1 classification flipped.
+    - The blocks' imaginary parts are 7e-11 (ODE noise). The larger "imaginary parts" (up to 4e-2) that GL-H's
+      blocks() reports come from its phase convention for the eigenvectors (fixed on the first component, which is
+      ill-conditioned for nearly pure sigma states); the chain therefore takes u0 from a real eigen-decomposition.
+    - At NE the admissible region lies inside the domain (rows y = 1.85, 2.0 and the columns s >= 1.6-1.85 are
+      inadmissible).
+  - K8: E in K, at the K4 point: K_plane = h^dag blockdiag(M_u, M_d) h / 2 = 0.042600 exactly; with E, lam_h/2 =
+    0.042966; r.(V'' + V''_E).r = lam_h; r massless after the tuning (8e-18). The two-field part moves from -0.154116 to
+    -0.158089 there, and dl_1loop from +0.002014 to +0.002253.
+  - K9: the closed-form S1, |E| and lam_h of glhs_lib.conditions equal GL-H's light_state to 3e-14 on random blocks,
+    with S1 agreeing every time (359/359).
+  - K10: one exact evaluation 0.3 s alone, about 2 s under the present load (four python processes); one 224-point
+    map with one boundary 430-490 s under load; the matching 16 s per variant; (iv) 14 s; GL-S's multistart about 30 s.
+  - Smoke test (glhs_smoke.py, run 1): glhs_run.py's code paths (map, search, refinement, the whole chain forced past
+    S1-S3, GL-H's iteration) on GL-H's X1 record configuration ((1.5e15, (0.4, D), B1) at lambda_N = 1) with a 6 x 7
+    grid. Every stage ran (map 19 s; search, refinement and chain 198 s for 5 refined records). Only the stages and
+    timings were printed or read; its records are kept unread in prefreeze_diag/SMOKE_w0.jsonl.
+  No point of the evaluation set (s.2.10, s.2.11) has been evaluated. No light-Higgs composition, self-consistent
+  solution, matched lambda, M_h or (iv) at lambda_N = 1e4 has been computed or read. (K4 and the smoke test use GL-H's
+  record point at lambda_N = 1.)
+
+1. QUESTION
+At the strong-limit window (lambda_N = 1e4) with Sigma inside B1's norm, is there a self-consistent light Higgs in
+GL-H's sense: S1-S4, ORDER, a GW vacuum, M_WR in band, and an electroweak vacuum stable or long-lived? If so, which
+M_h? Does (iv) come out right with it? Is GL-W's F(0.8) survivor self-consistent?
+
+2. METHOD (fixed)
+2.1 Model and running. GL-S's model unchanged (gls_rg.GLS('sigma')): Delta_R (10,1,3), Delta_L (10,3,1), Phi (1,2,2),
+  Sigma (15,2,2), all complex; three families; exact parity; PQ exact in the running; the 83-element PQ-neutral quartic
+  basis; Yukawas f (W1's patterns), y and s on family 3.
+  - Up-run: one-loop gauge and Yukawa from the matching scale with GL-S's settings (RK45, rtol 1e-9, atol 1e-12, stop
+    when any coupling reaches sqrt(4 pi)), using PolyYukawa (K1, K2).
+  - Down-run: one-loop quartics from Lambda_b with GL-H's boundary c0 = lambda_N A^2 + lambda_P P^2 +
+    2 s_b sqrt(lambda_N lambda_P) AP (A = |Delta_R|^2 + |Delta_L|^2, P = |Phi|^2 + |Sigma|^2), lambda_N = 1e4,
+    lambda_P = rho lambda_N, with GL-W's FastBeta and GL-S's settings (K3).
+  - Boundaries (rho, s_b): B1 = (1, 1) (exactly GL-W's run), (0.3, 0.5), (1, 0.5), (0.3, 1).
+  - RUNAWAY: a down-run in which |c| exceeds 1e8 |c0| (or the integration fails) has no vacuum. It is checked once per
+    (point, boundary) at the reference composition F(0.8) (y = 1.165188, |s| = 0.242310 at m_R), because the flow just
+    below Lambda_b is blind to (y, s) (K6, K11). A RUNAWAY (point, boundary) has no GW vacuum and is not mapped.
+2.2 The PQ-breaking input (iii) (GL-H 2.2, same form). A rank-one holomorphic up-down mixing E = u0 x^dag at the
+  matching scale, declared, not run.
+  - It is modelled as |Delta_R|^2 times the bilinear 2 Re(z_u^dag E conj(z_d)) per v^2. Its first-order effects are then
+    exactly: the mixing in M4 (S1, S2, (iv)'s lambda_light); the portal K along h (s.2.5); the tuned scalar mass matrix
+    of the tree exchange and of the one-loop thresholds. A b^4 part of (iii) (in Lam_h) and other contractions are not
+    fixed by E and are not modelled.
+  - Models: P (d = d0, the lowest down state; tan b fixed by the masses) and G (d free; tan b fixed).
+  - Model G's tan b set: T_G = {0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2, 3, 5, 10}. Why:
+    - GL-H's 1.5 and 3;
+    - above 1, the brief's 1.2, 2, 5, 10: the |s| ~ |XD|/sin b window, perturbative only while y ~ y_t/cos b stays
+      below the blow-up (about tan b <~ 3-4);
+    - below 1, because with the rank-one E, S1 at tan b < 1 needs only Delta_ii <= tan^2 b sin^2(alpha) (w_d1 - w_d0)
+      (alpha: the angle of d from d0; from interlacing, ARGUED; K9 checks the closed form). A small Delta_ii (GL-W's
+      f = 1e-5 near-degeneracy, |Delta_ii| ~ 1e-8 v^2) meets it at any tan b. GL-H's referee checked tan b < 1 only at
+      X1 (0.3, 0.5);
+    - down to 0.01-0.02, because GL-S's fits sit at tan b = 0.014-0.022, and model G's lower end is
+      tan b ~ YD_sig/y_t (0.016 for sig = +1, 0.005 for sig = -1).
+  - Branches: sig = +1 (GL-H's: y_b and y_tau of equal sign) and sig = -1 (y_tau -> -y_tau):
+    sin b s sin(theta_d) = XD_sig = (y_b - sig y_tau)/(kq - kl), sin b y cos(theta_d) = YD_sig = y_b - kq XD_sig.
+  - Signs: Phi -> -Phi and Sigma -> -Sigma map (y, s) to (-y, s) and (y, -s) with the same physics (K5), so y, s > 0
+    covers every case.
+2.3 Self-consistency (GL-H's S1-S4, with the referee's reading).
+  - S1: h = (cb u0, sb d) is the lowest eigenvector of M4 = [[M_u, E], [E^dag, M_d]] (GL-H's light_state:
+    lam_h <= every eigenvalue + 1e-12).
+  - S2: |E| <= 0.01 (per v^2).
+  - S3: the fit imposed on h reproduces y_t, y_b, y_tau at the matching scale, with u0 (and d0 in model P) computed from
+    the running with those (y, s). Solved as a root: |R_G| < 1e-8, and in model P |R_P| < 1e-8 rad, where
+    R_G = cb |y cu + kq s su| - y_t and R_P is the angle between d and d0. This is GL-H's fixed point (their iteration's
+    |dy| + |ds| < 1e-5).
+  - S4: the up-run with (y, s) is admissible to Lambda_b.
+  - A solution is SELF-CONSISTENT iff S1-S4 hold.
+2.4 The search (the brief's H-2: a direct fixed-point search, complete on the domain).
+  (a) Map. For every (point, boundary), the blocks M_u, M_d (2 x 2 real symmetric: phi-phi, sigma-sigma, phi-sigma) at
+    the matching scale are computed exactly, with the GW point, on the grid y in {0.05, 0.2, 0.35, ..., 2.0} (14
+    values) x s in {0.003, 0.006, 0.012, 0.025, 0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 0.9, 1.1, 1.35, 1.6, 1.85, 2.1}.
+  (b) Interpolation (glhs_lib.InterpLocal). In (y^2, s^2), the diagonal entries directly and the phi-sigma entry
+    divided by y s (K5's parities). In each grid cell, a bicubic Lagrange interpolant on a 4 x 4 stencil of admissible
+    nodes containing the cell (shifted away from inadmissible nodes where possible), else bilinear on the cell's four
+    corners if they are admissible, else undefined. Admissibility is masked by the bilinearly interpolated blow-up
+    scale. Inadmissible nodes never enter (K7).
+  (c) Model G. For each sig and each tan b in T_G the curve (y, s)(u) = (YD sqrt(1+u^2)/sb, |XD| sqrt(1+u^2)/(sb u)),
+    u = |tan theta_d|, is sampled at 6000 log-spaced u. Sign changes of R_G are found on the interpolant; every step
+    where the lowest up state rotates by more than 3 degrees is bisected (up to 40 levels), so that no root is lost at a
+    level crossing.
+  (d) Model P. On a 420 x 560 mesh (y linear in [0.05, 2], s log-spaced in [0.003, 2.1]), every cell where both R_G and
+    R_P change sign, with u0 and d0 continuous across it, gives a root of (R_G, R_P) on the interpolant from the cell
+    centre.
+  (e) Margins. Per (point, boundary), the interpolant is checked against exact evaluations at 12 random admissible
+    off-grid points (glhs_lib.validate_interp; a seed fixed by the point's name). The margins are three times the
+    largest errors seen there, with floors: m_S1 = max(3 err_S1, 1e-4), m_E = max(3 err_E, 5e-4),
+    m_RG = max(3 err_RG, 2e-3). Along each model-G curve, local minima of |R_G| below m_RG without a sign change are
+    also kept ("near" brackets: roots the interpolant may have missed).
+  (f) Exact refinement. Refined with exact evaluations and put through the chain (s.2.5-2.9):
+    - every model-G root or near bracket whose interpolant S1 margin (min(w_d0, w_u1) - lam_h) exceeds -m_S1 and whose
+      |E| < 0.01 + m_E;
+    - every model-P root;
+    - per (point, boundary, sig), the first two other model-G roots (a validation sample of the classification).
+    Model G: brentq in ln u (xtol 1e-13), the bracket widened by 2 % up to three times; a near bracket is scanned at
+    five exact points and refined at the first sign change. Model P: hybr in (ln y, ln s).
+  (g) Completeness. The domain holds every perturbative fit unless the admissible region reaches its edge (y = 2 or
+    s = 2.1); this is checked and reported per (point, boundary). The margins of (e) cover the measured interpolation
+    error three times over. GL-H's plain iteration (from F(0.5), 8 steps; models P, G(1.5), G(3); sig = +1) is run at
+    every B1 point as a control.
+  (h) Band pre-check. Before a (point, boundary) is mapped, M_WR is computed at 9 points (y in {0.3, 1.0, 1.7} x s in
+    {0.005, 0.1, 1.0}). If at least 5 are admissible, all have a GW point with B > 0, their spread max/min is below 1.5,
+    and all lie below 0.3 m_R or all above 3.4 m_R (a factor 2 beyond the band edges), the (point, boundary) is
+    BAND-EXCLUDED: no solution there can be in band, so it is not mapped (it enters no verdict either way).
+  (i) Reading. The whole model-G family (all tan b) is traced on the mesh: the R_G = 0 set, with tan b, S1 and |E|.
+2.5 Matching at the matching scale (GL-H 2.4 with C-S1):
+  lambda(m_R) = 4 [Lam_h - K^2/(4B)] + dl_mf + dl_1loop, where
+  - Lam_h is the plane fit's b^4 coefficient of V_4(c) on (n_D5, r) at the matching scale;
+  - K = K_plane + (lam_h - h^dag blockdiag(M_u, M_d) h)/2 = lam_h/2 (E included; K8);
+  - B is the GW coefficient;
+  - dl_mf is GL-H's tree exchange and dl_1loop GL-H's p^4 coefficient, both with E in the tuned scalar mass matrix.
+  GL-H's own K (without E) is reported alongside.
+  The full matching, (iv) (s.2.8) and the survivor test (s.2.9) are computed for the self-consistent solutions that
+  pass ORDER, the GW vacuum and the band; for the other self-consistent ones only GW, band, ORDER and the two-field part
+  4 [Lam_h - K^2/(4B)] are reported.
+2.6 SM side (GL-H 2.5). Two-loop SM from M_t = 172.57 GeV; M_h from lambda at the matching scale by GL-W's linear
+  conversion; an electroweak vacuum iff a solution with lambda(M_t) > 1e-4 exists; LONG-LIVED iff
+  lambda(mu) > -2 pi^2/(3 ln(tau_U mu)) on [M_t, matching scale].
+2.7 GW point, ORDER, band.
+  - GW point at the self-consistent (y, s): W1's convention (the first zero of lambda_D5 above the matching scale,
+    B > 0, v = mu* exp(-A/2B - 1/4)) where it exists, else GL-W's extended convention (method 2 at the matching scale).
+    mu_e = mu* or the matching scale.
+  - ORDER (GL-H 2.6): GL-S's multistart of V_4(mu_e) on the unit sphere (W1's 11 starts, 9 Sigma starts, 6 random,
+    seed 77) returns D5 with minimum >= -1e-9, run once per (point, boundary) at its first self-consistent solution
+    that has a GW vacuum; and Lam_h(mu) > 0 along r at 40 scales in [mu_e, Lambda_b], per solution.
+  - Band: M_WR in [0.6, 1.7] m_R.
+2.8 (iv) (GL-H 2.8). Delta_iv = lambda_col - lambda_light at mu_e, lambda_light the lowest eigenvalue of M4(mu_e) with
+  E held at its matching-scale value; tree and with the finite CW parts; the CW number decides.
+2.9 The survivor test (new; for the survivor word). GL-W's W-E two-field test at mu_e with the self-consistent light
+  state: h_e is the lowest eigenvector of M4(mu_e) (E held); K_e is the plane K at c(mu_e) along h_e plus E's part
+  (= lam_e/2); Lam_h,e and B as in GL-W. The test passes iff D5 is the global minimum of
+  V(a, b) = B a^4 (ln a^2 - 1/2) + K_e a^2 b^2 + Lam_h,e b^4 - K_e b^2 (glw_lib.GLW.two_field).
+2.10 Primary points (the brief's H-3). Lambda_b in GeV from glw/glw_windows.json, fit F(0.8), at GL-W's window points
+  LO = L_lo^M1 x 1.001, L_c, HI = L_hi:
+  - (1e-5, H): 1.540770e15, 1.859907e15, 2.247392e15;
+  - (0.4, D): 1.567737e15, 1.899132e15, 2.302880e15;
+  - (0.5681, D): 1.696950e15, 2.065920e15, 2.517633e15;
+  - (0.5681, S): 1.591415e15, 1.926769e15, 2.335123e15;
+  - L_c of (0.3, H) 1.862127e15, (0.5, D) 1.972386e15 and (0.5681, H) 1.926698e15 (GL-W's other three F(0.8) W-E
+    points);
+  - GL-W's three F(0.8) Lambda_b^sc points, with GL-W's rematch (glw/glw_thr_out): (1e-5, H) 1.297893e15,
+    (0.5681, D) 1.452684e15, (0.5681, S) 1.346456e15. They are matched at mu_m = m_R(own) = 4.442875e13, 4.431135e13
+    and 4.438260e13 GeV, with (g4, gL = gR, y_t) = (0.569595, 0.542055, 0.458607), (0.569939, 0.542347, 0.458627) and
+    (0.569715, 0.542144, 0.458615); y_b and y_tau stay at their m_R values (GL-W s.6.4).
+  - The matching scale is m_R = 4.518e13 GeV with W1's couplings for the first 15 points, and mu_m for the last 3.
+  - Each point is run with the four boundaries.
+  - The 18 points contain all 13 of GL-W's F(0.8) W-E points and its three Lambda_b^sc points: these 16 are the
+    survivor points.
+  - Why F(0.8)'s windows: the survivor is F(0.8); the windows move by at most 1.8 % with the fit (GL-W); the band is
+    required at the self-consistent (y, s) (s.2.7), so a solution whose M_WR leaves the band at an edge point fails
+    there.
+  - Cut, justified: GL-W's other eight Majorana cases, which it ran with F(0.5) only, lie between the R3 extremes and are
+    monotone in f (GL-C, GL-W).
+2.11 Secondary points (fixed now; a separate verdict, s.3.5). K6 shows that at lambda_N = 1e4 the boundaries (0.3, 0.5)
+  and (1, 0.5) flow onto one decoupled trajectory (kappa -> 0), unlike B1. Their own strong-limit windows are located
+  for the four cases (1e-5, H), (0.4, D), (0.5681, D), (0.5681, S) with GL-W's rule (glhs_windows_nb.py: F(0.8)'s
+  (y, |s|) at m_R; the Lambda_b grid 2e14 x 100^(k/24), k = 0..24; L_hi, L_cross, L_0.6, L_lo^M1, L_c, as
+  glw_lib.windows_at_limit). LO, L_c and HI of each window are secondary points, run with the same method.
+2.12 Convergence (as GL-C and GL-W). At (0.5681, D) L_c, for B1 and (0.3, 0.5): the blocks and M_WR at F(0.8)'s (y, s)
+  at lambda_N = 1e3 against 1e4, and every self-consistent solution found there re-solved at lambda_N = 1e3
+  (glhs_conv.py). Reported, not decisive.
+2.13 Order of work and one reduction.
+  - Order: pass B1 at every primary point (B1 and the survivor first, as the brief asks); then pass NB; then the
+    secondary windows and pass SEC; then the convergence check; then the analysis.
+  - Reduction (justified by K6: (1, 0.5) and (0.3, 0.5) share one trajectory at lambda_N = 1e4, 2e-5 apart). In pass NB
+    the boundary (0.3, 0.5) is run in full. (1, 0.5) is compared with it at every point at the reference composition
+    F(0.8) (the blocks and M_WR); if both agree to 1e-3 (relative), the (0.3, 0.5) results stand for (1, 0.5);
+    otherwise (1, 0.5) is run in full. The secondary windows and pass SEC use (0.3, 0.5), with the same comparison
+    recorded at each secondary point (a disagreement would be a deviation). (0.3, 1) is checked for RUNAWAY at every
+    point (s.2.1).
+
+3. VERDICT RULES (fixed now)
+3.1 Admissible solution (GL-H 3): self-consistent (S1-S4), ORDER ok, a GW vacuum (B > 0, M_WR defined), M_WR in band,
+  and an electroweak vacuum that is stable or LONG-LIVED.
+3.2 Higgs window, over the primary points (s.2.10) with all four boundaries; models P and G together, P also reported
+  separately. I = the M_h values of the admissible solutions.
+  - EMPTY: no admissible solution.
+  - WINDOW-PREDICTS: I overlaps [122.2, 128.2] GeV and max(I) - min(I) <= 10 GeV.
+  - WINDOW-ACCOMMODATES: I overlaps it and is wider than 10 GeV.
+  - WINDOW-EXCLUDES: I is non-empty and does not overlap it.
+3.3 (iv), over the self-consistent solutions of the primary points that pass ORDER, the GW vacuum and the band, with
+  Delta_iv (CW) at mu_e: RIGHT iff > 0 at all; WRONG iff < 0 at all; MIXED if both signs occur; NOT-SELF-CONSISTENT if
+  there is no such solution.
+3.4 The survivor word, over the 16 survivor points with B1:
+  - SURVIVOR-SELF-CONSISTENT iff at some survivor point a solution is admissible (3.1) and passes the survivor test
+    (2.9); otherwise SURVIVOR-NOT-SELF-CONSISTENT.
+  - Reported for every self-consistent solution at the survivor points: (y, s), tan b, the composition, m_t, m_b, m_tau
+    (from the fit on h at the matching scale), M_h, (iv), the survivor test, and whether it is NEAR F(0.8)
+    (|y - 1.165188| <= 0.3 and 0.1 <= |s| <= 0.5).
+  - Also reported, as a reading: at F(0.8)'s own (y, s), the computed lowest states (the reference record of each point)
+    and the masses that a pure lowest state would give (GL-W's referee S2).
+3.5 Secondary verdict, over the s.2.11 points: the words of 3.2 and 3.3, labelled SECONDARY. They do not enter the
+  primary verdict.
+3.6 R5 (as GL-H). Any outcome is generic to left-right-symmetric Pati-Salam with this content and boundary; nothing uses
+  the DeWitt metric. A WINDOW-PREDICTS would be a consistency prediction under B1 + B3 + the declared (i) and (iii); it
+  lowers no count. Under the other outcomes no count falls either. R5 is NOT MET whatever the outcome.
+
+4. PRIORS (stated now)
+- Higgs window (primary): EMPTY 60 %, WINDOW-PREDICTS 5 %, WINDOW-ACCOMMODATES 15 %, WINDOW-EXCLUDES 20 %.
+  Reason: GL-H's EMPTY at X1 had two causes, the composition mismatch and K^2/(4B) dominance under B1's portal; GL-W's
+  strong-limit data show both again (the fits' Higgs unstable at 60/60; F(0.8)'s stable doublet pure phi). The new
+  freedoms (tan b < 1 with a small Delta_ii, the opposite branch, E in K) open room mainly at f = 1e-5.
+- Model P alone self-consistent anywhere: 10 %.
+- (iv): NOT-SELF-CONSISTENT 45 %, WRONG 20 %, MIXED 25 %, RIGHT 10 %.
+- Survivor: SURVIVOR-NOT-SELF-CONSISTENT 85 %, SURVIVOR-SELF-CONSISTENT 15 %.
+- Secondary (if points exist): EMPTY 50 %, WINDOW-EXCLUDES 30 %, WINDOW-ACCOMMODATES 15 %, WINDOW-PREDICTS 5 %.
+  Reason: with kappa -> 0 the portal is radiative, so K^2/(4B) no longer dominates and lambda(m_R) is set by the
+  bidoublet's own quartic (GL-O: 128-191 GeV outside B1); D5 flat first is not guaranteed there.
+
+5. CONTROLS
+- Before the freeze: s.0.4 (K1-K12).
+- After the freeze: GL-H's plain-iteration control at the B1 points (2.4 g); the per-point interpolation check and the
+  validation sample (2.4 e, f); the convergence check (2.12); per (point, boundary), whether the admissible region
+  reaches the domain's edge.
+
+6. WHAT COULD GO WRONG
+- The rank-one, matching-scale-only, unrun E is a model of (iii); a general E with running could differ at second
+  order. Its b^4 part is not modelled.
+- Model G fixes tan b at 14 values; the family between them is only a reading (2.4 i).
+- The interpolation could misplace or miss a root, at a level crossing with tiny mixing (small s) or in the coarse
+  large-s corner of the grid; the subdivision (2.4 c), the per-point margins and near brackets (2.4 e) and the exact
+  refinement guard against it, but a root whose |R_G| on the interpolant never comes within m_RG of zero would be
+  missed. In model P two zero curves crossing twice inside one mesh cell would be missed; at 420 x 560 this is unlikely.
+- The domain cuts solutions with y > 2 or s > 2.1 if the admissible region reaches its edge (reported).
+- One-loop quartic running at lambda_N = 1e4 (the strong limit is a one-loop pole label; GL-C BR); one-loop thresholds
+  without heavy-light mixing; GL-W's linear lambda -> M_h; the two-loop SM keeps only y_t; the tunnelling criterion is
+  tree level (ESTIMATE).
+- The edge points (LO, HI) can leave the band or lose the crossing for a composition other than F(0.8)'s.
+- Load: GL-Z runs beside this test; at most two of these processes, two BLAS threads each.
+
+7. REPRODUCIBILITY (glhs/; every decisive script asserts this prefix's sha256 against the witness)
+- Library glhs_lib.py; controls glhs_controls.py and glhs_controls2.py, the interpolation diagnostics in
+  prefreeze_diag/, and the smoke test glhs_smoke.py (all before the freeze).
+- glhs_run.py <worker> <nworkers> B1 | NB | SEC -> maps/<setting>_<pass>.npz, out/<pass>_w<k>.jsonl; two workers, with
+  the fixed assignment written in the script.
+- glhs_windows_nb.py -> glhs_windows_nb.json (the secondary points).
+- glhs_conv.py (convergence); glhs_analyze.py (every verdict; glhs_analysis.json).
+- Printed output as <script>_run<N>_output.txt beside each script.
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS
+D1 (2026-11-07T08:38:53Z, before any decisive record existed; the B1 workers started 08:37:17Z). glhs_analyze.py's
+  loader keeps a record once if a restarted worker repeats it (same kind, setting, point, boundary, branch, model, tan b
+  and (y, s)). No rule or method changes.
+D2 (2026-11-07T09:16Z). Appending D1 with a python script rewrote this file with Windows (CRLF) line endings, which
+  changed the bytes, not the text, above the marker (prefix sha256 11ea27fe...). The original LF bytes were restored at
+  09:17Z and the prefix re-hashed: 099be15a0b3c36082946d850727b3ebab710bca619de6aea741a20ef705b6b6a, the frozen value.
+  The B1 workers had asserted the hash at their start (08:37Z). Further additions below the marker use byte-preserving
+  edits.
+D3 (2026-11-07T09:52Z; written after seeing the family readings (2.4 i) of (0.4, D) and (1e-5, H) LO, before any
+  computation in the pockets below). The model-G family passes S1 and S2 on the interpolant in narrow tan b pockets that
+  fall between the grid values T_G (e.g. (0.4, D): tan b ~ 0.013-0.015 for sig +1, 0.028-0.031 and 0.98 for sig -1).
+  The frozen verdicts use T_G only, as fixed. An EXPLORATORY reading is added (glhs_pockets.py, run after the frozen
+  passes if time allows): for every B1 (point, sig) with family points passing S1 and S2 at a tan b not in T_G, the
+  midpoint of each passing tan b interval is solved exactly as model G and put through the same chain. It cannot change
+  the frozen verdicts; it says whether the grid's spacing hides an admissible solution.
+D4 (2026-11-07T11:26Z; written after pass NB's reference records at the three (0.4, D) points and before any NB or SEC
+  solution record existed). NB worker 1 (started 11:19Z) was stopped at 11:24Z during its first map; its partial records
+  are kept as out/stopped_NB_w1_run1_for_D4.jsonl and glhs_run_NB_w1_run1_output_stopped_for_D4.txt.
+  - What was seen: at the reference composition F(0.8), the decoupled boundary (0.3, 0.5) has its GW point in the
+    extended convention with M_WR = 1.53, 1.69, 1.91e13 GeV (0.34-0.42 m_R, below the band), and colour-singlet
+    doublet blocks at D5 with negative entries (sigma-sigma -0.023 v^2 in both columns, phi_d -0.003 v^2, at m_R = mu_e):
+    D5 is a saddle of V_4 on the unit sphere there, so ORDER's multistart cannot return D5 (GL-S's V-out found the same
+    for Sigma outside the norm). (1, 0.5) agreed with (0.3, 0.5) to 1.6e-4; (0.3, 1) was RUNAWAY at all three.
+  - Why a change: a full map takes about 25 min per three-point setting under the present load (nine python processes on
+    the machine), so pass NB and pass SEC as frozen would take about four hours, and a (point, boundary) whose D5 is a
+    saddle can give no admissible solution and no (iv) entry.
+  - Reduction, for the decoupled boundary in passes NB and SEC only (pass B1 is not affected): before a (point,
+    boundary) is mapped, the reference composition and the nine band pre-check compositions are evaluated; at each, the
+    lowest eigenvalue of the colour-singlet-doublet blocks at mu_e, minus 4 lambda_D5(mu_e) (GL-S's spherical Hessian
+    at D5 restricted to these directions), is computed. If it is below -1e-3 v^2 at every admissible one of these ten
+    compositions (at least six), the (point, boundary) is ORDER-EXCLUDED: D5 is a saddle at all of them, and by
+    continuity across the domain (ARGUED, not a theorem); it is not mapped and enters no verdict. Otherwise it is mapped
+    and run in full as frozen. (The "at least six admissible" clause was added at 11:28Z, before the reduction was
+    first applied, because the corner (y, s) = (1.7, 1.0) is inadmissible at these Lambda_b.)
+  - The verdict words for NB and SEC are then reported with this qualifier.
+
+RESULTS (glhs_run.py: pass B1 with two workers, 08:37-11:52Z; pass NB run 2, one worker, 11:28-11:40Z, with D4; pass
+SEC, 11:50-11:53Z, with D4. glhs_windows_nb.py run 1; glhs_conv.py run 1; glhs_analyze.py run 2 (run 1 stopped on a
+duplicate dictionary key in its iteration-control summary; kept as glhs_analyze_run1_output_failed_duplicate_key.txt).)
+R1 (NUMERICAL) Coverage and search quality, pass B1 (18 points).
+  - At every point the admissible region lies inside the (y, s) domain: no admissible node on y = 2 or s = 2.1.
+  - Per-point interpolation checks (216 exact off-grid points in all): largest errors 1.5e-4 (entries), 3.1e-4 (R_G),
+    1.9e-4 (S1 margin), 3e-5 (|E|). The margins were the floors except at four points (m_S1 up to 5.8e-4).
+  - Validation sample: 72 refined roots; the interpolant's S1 classification agreed with the exact one at 72/72
+    (largest |E| difference 1e-4). In all, 144 roots were refined.
+R2 (NUMERICAL) Self-consistency at B1.
+  - 21 self-consistent solutions (18 model G, 3 model P; 6 on branch +, 15 on branch -). All are at f = 1e-5:
+    (1e-5, H) LO 7, L_c 2, HI 3, Lambda_b^sc 9. None at any f >= 0.3 point ((0.4, D), (0.5, D), (0.5681, D/S/H),
+    (0.3, H)): there all 96 refined roots fail S1.
+  - Ranges: y 0.487-0.657, s 0.0048-0.713, tan b 0.02-0.8, |E| <= 4.2e-3.
+  - f >= 0.3: Delta_ii = +0.006 to +0.021 v^2 (the Majorana-Dirac box). For tan b < 1, S1 needs
+    Delta_ii <= tan^2 b sin^2(alpha) (w_d1 - w_d0); for tan b > 1 the fit forces d ~ sigma_d while d0 = phi_d. S1 fails.
+  - f = 1e-5: |Delta_ii| ~ 1e-9 to 1e-6 v^2 and S1 is nearly free. At 15 of the 21 the S1 margin is 3e-8 to 4e-6: these
+    sit where phi and sigma cross (y ~ 0.49-0.66, rising with Lambda_b), with the four neutral levels degenerate to
+    1e-6-1e-8. At the other 6 it is 1.5e-4 to 3.3e-3 (tan b 0.5-0.8 with h ~ cos b phi_u + sin b sigma_d, and model P).
+    27 roots fail S3 on the crossing itself (R_G steep or jumping; |R_G| 4e-8 to 1.5e-5 after refinement).
+  - Model P is self-consistent on the opposite branch at (1e-5, H) LO, L_c, HI: y 0.558/0.594/0.629,
+    s 0.707/0.692/0.680, tan b 0.0201-0.0208, a Sigma-dominated up state (sigma share 0.74-0.80), d0 sigma-dominated.
+R3 (NUMERICAL) Admissibility.
+  - 19 of the 21 pass ORDER (D5 flat first; Lam_h(mu) >= 0.0196 along r), the GW vacuum and the band. The other 2
+    ((1e-5, H) HI) have M_WR = 7.77-7.78e13 GeV > 1.7 m_R.
+  - At all 19: Lam_h = 0.0171-0.0213; K = 0.0403-0.0489 (E included); B = 0.0084-0.0088; so K^2/(4B) = 0.048-0.068
+    > Lam_h. Two-field part -0.194 to -0.123; dl_mf < 1e-17; dl_1loop -0.0072 to +0.0122; lambda(m_R) = -0.199 to
+    -0.111. E's part of K (C-S1) lowers K by up to 4.2 % at the six solutions with |E| = 3e-4 to 4.2e-3 (tan b 0.5,
+    0.8) and raises the two-field part by up to 0.022; with GL-H's K every lambda(m_R) would be lower still.
+  - 18 have no electroweak vacuum. One (model P, branch -, (1e-5, H) HI) has lambda(m_R) = -0.111, lambda(M_t) =
+    0.0197, M_h = 73.5 GeV, but lambda falls to -0.119 at 7.9e9 GeV, 0.065 below the tunnelling bound: not
+    long-lived. Admissible: 0.
+VERDICT (frozen rules s.3): Higgs window EMPTY (model P alone: EMPTY). (iv) WRONG: Delta_iv (CW) = -0.0133 to -0.0074
+  at all 19 (tree -0.0166 to -0.0107). Survivor: SURVIVOR-NOT-SELF-CONSISTENT. Secondary: EMPTY, (iv)
+  NOT-SELF-CONSISTENT (qualified by D4). R5 NOT MET.
+R4 (NUMERICAL) The survivor.
+  - The 16 survivor points hold all 21 self-consistent solutions. None is admissible; none passes the survivor
+    two-field test (Lam_h,e - K_e^2/(4B) = -0.048 to -0.039); none is NEAR F(0.8) (their y <= 0.66, against 1.165).
+  - At F(0.8)'s own (y, s) the computed lowest state is pure phi (sigma share <= 1.3e-6): phi_u at f = 1e-5 (lighter
+    by 1.5-5.4e-9 v^2), giving m_t = 202.9 GeV and m_b = m_tau = 0 at m_R; phi_d at f >= 0.3 (Delta_ii 0.006-0.021),
+    giving m_t = 0 and m_b = m_tau = 202.8-202.9 GeV. The data are 79.8, 1.10 and 1.70 GeV (GL-W's referee S2).
+  - The self-consistent solutions at the survivor points reproduce the data by construction (m_t = 79.82 GeV at m_R,
+    79.85 at mu_m; m_b 1.0999; m_tau 1.7002). Their M_h is undefined (no electroweak vacuum), except the one 73.5 GeV
+    with a short-lived vacuum; Delta_iv (CW) = -0.013 to -0.007.
+R5 (NUMERICAL) Pass NB (with D4). At all 18 primary points:
+  - (0.3, 1) is RUNAWAY;
+  - (1, 0.5) equals (0.3, 0.5) at the reference (blocks within 1.6e-4, M_WR within 2e-6);
+  - (0.3, 0.5) is ORDER-EXCLUDED: the doublet spherical Hessian at D5 is -0.156 to -0.111 at every admissible
+    composition (9 per point); its GW point is in the extended convention, with M_WR = 0.34-0.42 m_R at the reference.
+  No (point, boundary) was mapped. This adds no admissible solution and no (iv) entry, so the verdicts above hold over
+  all four boundaries.
+R6 (NUMERICAL) Secondary (with D4). The decoupled trajectory's own windows (F(0.8) reference, W1's convention):
+  (1e-5, H) 6.39-9.88e15, (0.4, D) 6.63e15-1.03e16, (0.5681, D) 7.44e15-1.16e16, (0.5681, S) 6.76e15-1.05e16 GeV
+  (Lambda_b/M_WR ~ 130-150, as on B2). At all 12 secondary points the (point, boundary) is ORDER-EXCLUDED: the doublet
+  spherical Hessian at D5 (mu*, W1's convention, where lambda_D5 = 0) is -0.046 to -0.035 v^2, i.e. the colour-singlet
+  doublets are tachyonic at D5.
+R7 (NUMERICAL) GL-H's plain-iteration control (pass B1; 18 points x {P, G(1.5), G(3)} = 54 runs).
+  - 40 leave the perturbative region (S4) and 1 does not converge in 8 steps.
+  - 13 converge, at 7 points, all to the window fixed points of GL-H's referee (tan b 1.5: y = 0.8265, s = -0.00359;
+    tan b 3: y = 1.4498, s = -0.00315). At all of them h is not the lowest state (S1 fails).
+  - The plain iteration finds none of R2's 21 solutions.
+R8 (NUMERICAL) Convergence (s.2.12), at (0.5681, D) L_c, lambda_N = 1e3 against 1e4: B1 blocks 8.3e-5, M_WR 1.8e-4
+  (6.2120e13 against 6.2131e13 GeV); (0.3, 0.5) blocks 2.2e-3, M_WR 2.4e-4. There is no self-consistent solution at this
+  point to re-solve.
+R9 (NUMERICAL; reading 2.4 i) The model-G family. At every f >= 0.3 point it passes S1 and S2 on the interpolant only
+  in narrow pockets between the grid values (tan b ~ 0.013-0.015 on branch +, 0.026-0.031 on branch -, and 0.98 at
+  (0.4, D) LO): 0-4 of 543-740 family points. At f = 1e-5 it passes over tan b ~ 0.012-0.96 (up to 89 of 405 points).
+  The EXPLORATORY pocket check D3 is R10.
+R10 (EXPLORATORY, D3; glhs_pockets.py run 2 with two workers, 11:58-12:19Z; run 1 stopped after one job and kept as
+  glhs_pockets_run1_output_stopped_restarted_as_two_workers.txt, out/stopped_POCKET_w0_run1.jsonl). It cannot change
+  the frozen verdicts.
+  - 36 pockets (tan b intervals between the grid values where the family passes S1 and S2 on the interpolant); 46
+    roots refined exactly at their midpoints; 25 self-consistent, 16 of them at f >= 0.3 (15 (point, branch) pairs):
+    tan b ~ 0.0137-0.0154 (branch +) and 0.0265-0.0307 (branch -) with a Sigma-dominated up state (sigma share
+    0.52-0.70; y 0.50-0.63, s 0.46-0.53), and (0.4, D) LO branch - at tan b 0.977 (y 0.678, s 0.020).
+  - So the grid's spacing hid self-consistent solutions at f >= 0.3. None is admissible: 6 have M_WR above the band;
+    the other 19 have lambda(m_R) = -0.186 to -0.139 (Lam_h 0.019-0.021, K 0.042-0.048): no electroweak vacuum.
+    Delta_iv (CW) = -0.0125 to -0.0069; GL-W's two-field test fails at all.
+  - Reading: the frozen EMPTY and WRONG hold between the grid values too; the claim "self-consistent only at f = 1e-5"
+    holds only on the frozen tan b grid.
+
+REFEREE CORRECTIONS (7 Nov 2026; working/referee_glhs.txt: 2 MUST-FIX, 5 SHOULD-FIX, 7 MINOR, all accepted; applied
+in the main session). Nothing above the marker is edited, so the prefix hash is unchanged (099be15a...6b6a). D1-D4 and
+R1-R10 are kept as written; read them with these corrections. Where a correction replaces a sentence, the replacement
+governs. Every verdict stands: Higgs window EMPTY (model P alone EMPTY); (iv) WRONG; SURVIVOR-NOT-SELF-CONSISTENT;
+secondary EMPTY and (iv) NOT-SELF-CONSISTENT, qualified by D4; R5 NOT MET.
+
+Confirmed by the referee (GL-S's model imported read-only; everything specific to GL-HS re-implemented):
+- The robust solution ((1e-5, H) LO, branch +, model G, tan b 0.8) to 5-6 digits: lambda(m_R) -0.16172, Delta_iv
+  (CW) -0.009247. The 73.5 GeV model-P solution: lambda(m_R) -0.11115, M_h 73.50 GeV, not long-lived.
+- K = lam_h/2 is an identity (THEOREM). For any quartic, d^2V/db^2 at (a, b) = (1, 0) is 2K, and it equals
+  h^dag M4 h = lam_h. The tuning is a mass term and leaves K untouched.
+- glhs_lib.conditions' S1 test is exact for the rank-one E (THEOREM, by interlacing).
+- D4's saddle at one secondary point on a 7 x 7 composition grid (doublet spherical Hessian -0.037 to -0.031), and
+  the referee's own multistart there: ORDER fails. D4 is a sound reduction; its step to the whole domain is ARGUED,
+  supported numerically at that point.
+- The boundary flows (K6, K6b, K11); the S1 margins at the near-degenerate solutions; PolyYukawa (1.3e-14);
+  InterpLocal (errors within K7's margins); the freeze and the hash (no CR bytes in the prefix).
+
+C-M1 (MUST-FIX, referee M1; confirmed in the main session with GL-HS's own pipeline,
+working/main_checks/check_glhs_corners.py). Near tan b -> 1 the self-consistent light state's portal falls with the
+declared mixing: K = (d.M_d.d - |E|/tan b)/2. Off the frozen tan b grid there are self-consistent solutions (S1-S4)
+at f >= 0.3 with short-lived electroweak vacua, which pass ORDER and the band: (0.4, D) L_c, branch -, tan b 0.985 and
+0.990 (|E| 0.0054 and 0.0081), lambda(m_R) -0.117 and -0.103, M_h 68.6 and 79.7 GeV, Delta_iv (CW) -0.0063 and
+-0.0034. Outside S2, at tan b 0.9965 (|E| 0.0235; a reading): lambda(m_R) -0.037, M_h 115.2 GeV, long-lived (margin
++0.014), Delta_iv (CW) +0.012. K = lam_h/2 held to 6 digits at all three. A long-lived vacuum needs |E| ~ 0.020-0.025,
+and M_h = 125 GeV needs |E| ~ 0.033-0.037; Delta_iv (CW) turns positive at |E| ~ 0.011. The referee traced this at
+(0.4, D) L_c and (1e-5, H) LO only. So near tan b = 1 EMPTY and (iv) WRONG rest on S2's cap |E| <= 0.01, not on the
+norm portal. The frozen verdicts stand: S2 is frozen.
+C-M2 (MUST-FIX, referee M2; confirmed in the main session, same script). R1's coverage statement holds for the map's
+nodes only. The interpolant is defined on cells of admissible nodes, so the strip between the last admissible node
+(s = 1.35 for y <= 1.25) and the admissibility edge (s ~ 1.57-1.60 at small y) was not searched, and the model-G
+family enters it (tan b ~ 0.010-0.012). There no solution is self-consistent (the referee, exact, at (1e-5, H) SC and
+LO only): S1 fails throughout (Delta_ii = +6e-4 to +3.6e-3: the up state is heavier, also at f = 1e-5), although
+Lam_h rises to 0.044-0.090 and the two-field part is positive from s ~ 1.35-1.37, up to +0.29. M_WR leaves the band
+from s ~ 1.52 (SC) and 1.56 (LO). So in the strip EMPTY rests on S1, not on the electroweak vacuum.
+Main-session addition (a reading, with S1 set aside; same script) at (1e-5, H) LO, s = 1.41, 1.47 and 1.53:
+lambda(m_R) = +0.030, +0.083 and +0.135 (M_h 136, 146 and 154 GeV, stable vacua), M_WR 0.79-0.63 m_R in band, ORDER
+passed; but Delta_ii = +1.7e-3 to +3.1e-3 (h is not the lowest doublet) and Delta_iv (CW) = -0.0105 to -0.0106. So the
+strip fails S1 and (iv), not the electroweak vacuum. By continuity M_h passes 125 GeV between s = 1.35 and 1.41 there
+(ARGUED).
+Reading after C-M1 and C-M2 (ARGUED). The frozen EMPTY rests on three conditions in three regions of the model-G
+family: the electroweak vacuum (the norm portal) in the bulk, S1 at the large-s edge, and S2 near tan b = 1. With S2
+relaxed to |E| ~ 0.04, a window would accommodate M_h by tuning (iii), with tan b within 0.3-3 % of 1; R5 would still
+not be met. Addition to R10's reading: EMPTY and WRONG hold between the grid values within S2. The pocket check saw
+only the pockets visible on the interpolant's mesh, so it did not see C-M1's solutions near tan b = 1.
+
+C-S1 (referee S1; report s.1). B1 is the isotropic ray of the pure quartic flow, and that ray is unstable (exponent
+0.95; at lambda_N = 1e4, s_b = 0.99 already decouples and s_b = 1.01 runs away). A D5 vacuum at the strong limit
+needs B1 literal, to about 1e-6 in s_b (ESTIMATE).
+C-S2 (referee S2). The runaway of (0.3, 1) (K6b, R5) is COMPUTER-ASSISTED, not THEOREM-level. The restriction to the
+O(120) x O(128) potentials is exact (7e-15). On w^2 = uv, dD/dt = -8 u v (sqrt u - sqrt v)^2 for D = w^2 - uv, so
+(0.3, 1) leaves the boundary into w^2 > uv at once (THEOREM, the referee). The blow-up within 0.07 e-folds is
+numerical.
+C-S3 (referee S3). Replacement, R2's f = 1e-5 bullet from "At 15 of the 21": "At 15 of the 21 the S1 margin is 3e-8
+to 4e-6. Ten of them sit where phi and sigma cross (y ~ 0.49-0.66, rising with Lambda_b), with the four neutral levels
+within 2e-7 to 2e-5. At the other five (the three model-P solutions, and model G at tan b 0.02 on branch -, s ~ 0.7)
+the levels spread over ~2e-4, and the margin is set by the up-down near-degeneracy: for model P the S1 margin equals
+-Delta_ii (up lighter by 1.5-1.9e-6). At the remaining 6 (model G, tan b 0.5 and 0.8, h ~ cos b phi_u +
+sin b sigma_d) it is 1.5e-4 to 3.3e-3." The verdicts rest on those 6 alone (lambda(m_R) -0.195 to -0.162; Delta_iv
+(CW) -0.0125 to -0.0074).
+C-S4 (referee S4). Replacement, R2's first sentence of the f >= 0.3 bullet: "f >= 0.3: the Majorana-Dirac box makes
+the up states heavier: Delta_ii = +0.006 to +0.021 v^2 at F(0.8)'s phi states, and +2.1e-5 to +1.3e-2 at the 69
+refined roots (sigma-mixed states, all tan b < 1), where the S1 margin is about -Delta_ii. S1 passes only where
+Delta_ii crosses zero (the pockets, R10) or near tan b = 1 (C-M1)."
+C-S5 (referee S5). Addition to D4: "glhs_run.py was edited at 11:26:20Z to add this test (and the POCKET hook used by
+glhs_pockets.py), while B1 worker 0 was still running the earlier version (to 11:52Z). Pass B1's records come from
+that earlier file, which was not kept; passes NB and SEC and the pocket check used the edited one. The referee
+reproduced a B1 record with independent code (working/referee_glhs/r_item1.py)."
+
+MINOR items.
+- C-m1 (referee m1). D1: "before any decisive record existed" -> "before any map or solution record existed (the
+  workers' first reference records may have)".
+- C-m2 (referee m2). R10: "run 1 stopped after one job" -> "run 1 stopped after two jobs (both reproduced in run 2;
+  the job order and worker split were changed before run 2)".
+- C-m3 (referee m3). D4: "was added at 11:28Z" -> "is in the script dated 11:26:20Z".
+- C-m4 to C-m7 (referee m4-m7) concern the report and are applied there: the up state is heavier at the family's
+  large-s end also at f = 1e-5; on the phi/sigma crossing R_G's reproducibility is below S3's 1e-8, with no chain
+  number changed; the one-loop threshold keeps near-degenerate second doublets in the heavy set; the decoupled
+  boundary's GW vacuum is also below the band at every D4 composition (M_WR = 0.32-0.43 m_R).

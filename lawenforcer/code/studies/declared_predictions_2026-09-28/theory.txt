@@ -1,0 +1,594 @@
+THEORY: CANDIDATE PREDICTIONS OF THE DECLARED-INPUT CONSTRUCTION (derivation level)
+Agent "theory", 28 September 2026. Scoping note for the frozen test of declared-input predictions (working name DIP,
+data_sheet_orchestrator.txt). NOT a protocol, NOT frozen, no verdict. Companion of loopholes.txt (adversarial pass,
+same folder); where the two overlap this note gives the derivation and loopholes.txt the circularity audit.
+
+Conventions
+- "repo" = read from a named repository file, or printed by a script in this folder (theory_*.py; outputs
+  theory_*_runN_output.txt; the run number quoted is the one used). "data sheet" = data_sheet_orchestrator.txt (its own
+  "(from memory)" flags are kept). Everything else is marked (from memory; to be checked).
+- Classes: CONSTRUCTION-SPECIFIC (follows from something the fibre/NCG construction fixes beyond generic Pati-Salam:
+  exact menu, KO-6, the Lorentzian datum, D5, Pin parity, the NCG form of the action); PS-GENERIC; LR-GENERIC;
+  SEESAW-GENERIC; NOT-A-PREDICTION (a fit or a re-expression of an input). "NCG-specific" below means specific to the
+  noncommutative-geometry (spectral) form, which the construction shares with the spectral Pati-Salam model of
+  Chamseddine-Connes-van Suijlekom (CCvS 2013, arXiv:1304.8050; 2015, arXiv:1507.08161); it is not specific to the fibre.
+- Declared inputs (restatement_paper/restatement.tex, conclusion): (i) D5 Majorana vacuum; (ii) doublet splitting;
+  (iii) explicit PQ breaking or another source of m_b; (iv) sign making (15,2,2) heavier than (1,2,2);
+  (v) two tunings of f2 Lambda^2; (vi) family number and Yukawa matrices; (vii) the reading (separate gauge bundle,
+  elementary gauge fields). "The brief" = the user's declared-input version: vacuum bit and couplings are inputs.
+
+Scripts written for this note (all run < 2 min each, total CPU ~ 4 min; pt_engine.py imported read-only, its startup()
+hash check not called; nothing written outside this folder):
+  theory_gauge.py   (run1)  heavy vector masses for three carriers, m_R from SM data at 1/2/3 loops, thresholds, defects
+  theory_scalars.py (run2)  Delta_R spectrum, quartic count, sum rules, spectral U(8) form, D5-hard count, eps-eps Delta^4
+                            (run1 kept: a numpy-bool labelling bug merged sextet and triplet labels; masses identical)
+  theory_symmetry.py(run1)  U(1)_F x U(1)_PQ of the finite geometry, 4B, parity/Hermitian Yukawas/theta-bar, extra Z_2
+  theory_seesaw.py  (run2)  conditional texture Y_nu = Y_u: heavy spectrum, lightest-mass bound, DESI window
+  theory_fpert.py   (run2)  perturbativity ceiling on the Majorana coupling f(m_R) up to Lambda
+                            (run1 kept: failed import of scipy, no numbers)
+  theory_lambda.py  (run1)  one-loop spectral unification scale Lambda for five declared LR contents
+
+
+====================================================================================================================
+0. BOTTOM LINE
+====================================================================================================================
+- With D5 and the couplings declared, the construction is a (optionally left-right-symmetric) Pati-Salam type-I(+II)
+  seesaw model whose scalar menu is (1,2,2)+(15,2,2)+(6,1,1)x2+(10,1,3)+(10,3,1) and whose action has the NCG
+  (spectral + fermionic) form. Almost every low-energy consequence is a fit or is shared with generic PS/LR/seesaw
+  models (agreeing with loopholes.txt).
+- Two consequences are NOT generic, not fits, and are consistent with current data:
+  (A) EXACT BARYON NUMBER. The NCG action is invariant under the U(1) that unimodularity removes from U(A_F) (fermion
+      number F; repo check theory_symmetry.py (1)). The D5 vacuum has F = -2, B-L = +2, so F + (B-L) = 4B is unbroken
+      (theory_symmetry.py (2)). Hence no proton decay and no n-nbar from any scalar, at all orders in perturbation
+      theory, although the menu contains diquark and leptoquark scalars ((6,1,1), sextets and triplets of (10,1,3)).
+      Generic PS with the same fields allows the F-violating gauge invariants eps-eps Delta^4 (Mohapatra-Marshak) and
+      S_L S_R, which mediate n-nbar and proton decay. NCG-specific (shared with CCvS; consistent with Karimi Khozani
+      2019, arXiv:1905.04533, who found the spectral PS potential proton-decay free at tree level up to dimension 9).
+  (B) STRONG CP BY PARITY, WITH NO AXION, conditional on adopting the fibre Pin parity P (Test LR) and on input (iii)
+      being a soft bidoublet mass term: P forces Hermitian Yukawas (repo check), P maps the PQ-breaking term to its
+      conjugate, so its coefficient is real, and the spectral potential has no other PQ-breaking (complex alpha_2-type)
+      term. Then theta-bar = 0 at tree level (or pi, a discrete sign choice). Mechanism LR-generic (Babu-Mohapatra 1990);
+      the P and the PQ structure are supplied by the construction.
+  Both are "null" predictions (no p decay, no n-nbar, no nEDM beyond CKM level, no QCD axion). They are falsifiable
+  by the next generation of experiments, but they cannot be confirmed positively.
+- The requested "relations among heavy Majorana-sector masses" exist only in restricted senses:
+  (a) group theory: M_X/M_WR = g3/g2 = 1.0505 at m_R, and M_Zp/M_WR = sqrt(2 + 3 g3^2/g2^2) = 2.3045 for the (10,1,3)
+      carrier (1.6296 for (4,1,2)) (repo);
+  (b) two quartic-independent tree-level sum rules for the Delta_R(10,1,3) scalars (derived here, section C2);
+  (c) type-II dominance with P: M_N ~ proportional to m_nu, in the same basis;
+  (d) the spectral relations M_s = 2 M_N and Sum_i M_Ni^2 = 16 M_WR^2 at Lambda, which the brief drops.
+  All live at 1e13-1e14 GeV and none is testable.
+- The most useful quantitative conditional result: if the declared Dirac block is the construction's "most natural" one
+  (pure colour-universal (1,2,2) in the up column, i.e. M_nuD = M_u), with type I only and a perturbative Majorana
+  coupling, then the ordering is normal, m_1 >= 2.0-3.7 meV, and Sum m_nu >= 0.061-0.063 eV. That sits just inside the
+  DESI DR2 LCDM bound of 0.0642 eV; IO is excluded (repo theory_seesaw.py). M_N1 ~ 1e4-1e7 GeV, so N1 thermal
+  leptogenesis is impossible. The texture is NOT forced (loopholes.txt 1.2 C6, 2.3(f)).
+
+
+====================================================================================================================
+1. SETTING AND NUMBERS USED
+====================================================================================================================
+- Gauge group SU(4) x SU(2)_L x SU(2)_R, three 16s. Fibre parity P (restatement Prop. prop:parity; Test LR:
+  RESULTS_2026-09-24_adjoint_parity_tests.md LR.1) optional; the numbers below take P, hence gL = gR at m_R.
+- Carrier of the declared vacuum:
+  - Delta_R in (10,1,3), the renormalisable covariant carrier (restatement sec:testM), with vev <Delta_nunu> = w/sqrt2
+    on e_nu e_nu^T; or
+  - X_R in (4,1,2), the linear precursor/composite reading of Tests A/M, with <X_nu> = w/sqrt2.
+  Parity partners Delta_L(10,3,1) / X_L(4,2,1) have no vev (one-sided vacuum, Test LR.2).
+- Parity scale from SM data alone (theory_gauge.py run1): tree matching 1/g1^2 = 0.6/gR^2 + 0.4/g4^2, gR = gL = g2,
+  g4 = g3, SM running from M_t with the Buttazzo et al. inputs of pt_engine:
+
+  | SM loops | m_R (GeV) | g2(m_R) | g3(m_R) | y_t(m_R) | lambda(m_R) | lambda < 0 above |
+  |---|---|---|---|---|---|---|
+  | 1 | 5.171e13 | 0.53885 | 0.56986 | 0.47936 | -0.0259 | 2.3e8 GeV |
+  | 2 | 4.518e13 | 0.540761 | 0.568100 | 0.45848 | -0.0086 | 3.2e10 GeV |
+  | 3 | 4.528e13 | 0.54082 | 0.56810 | 0.45774 | -0.0079 | 4.5e10 GeV |
+
+  - The two-loop value reproduces Test LR's m_R = 4.518e13 GeV and gL = gR = 0.540744 (repo results/jl_fits.json,
+    'LR|central').
+  - loopholes.txt quotes a one-loop 5.09e13 GeV, a different one-loop set-up. Loop-order spread: 13 %.
+- Vacuum value (w defined by M_WR = m_R): w = sqrt2 m_R/gR = 1.1816e14 GeV for (10,1,3); w = 2 m_R/gR = 1.671e14 GeV
+  for (4,1,2) (repo).
+
+
+====================================================================================================================
+2. CANDIDATES
+====================================================================================================================
+
+--------------------------------------------------------------------------------------------------------------------
+C1. Heavy gauge-boson masses and their ratios
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement. PS -> SM through the nu_R-line vacuum gives exactly 9 heavy vectors:
+    - W_R^+- (2 real);
+    - X, three complex vector leptoquarks (3,1,2/3) (6 real);
+    - one Z'.
+    With w defined by the carrier normalisation:
+      (4,1,2):  M_WR = gR w/2,       M_X = g4 w/2,       M_Zp = w sqrt(gR^2/4 + 3 g4^2/8)
+      (10,1,3): M_WR = gR w/sqrt2,   M_X = g4 w/sqrt2,   M_Zp = w sqrt(gR^2 + 3 g4^2/2)
+    Ratios, carrier-independent for X: M_X/M_WR = g4/gR. For Z':
+      M_Zp^2/M_WR^2 = 1 + (3/2)(g4/gR)^2 for (4,1,2), and 2 + 3(g4/gR)^2 for (10,1,3).
+    At m_R with parity, g4 = g3(m_R) and gR = g2(m_R), so the ratios are fixed by low-energy data:
+      M_X/M_WR = 1.0505;  M_Zp/M_WR = 1.6296 (4,1,2), 2.3045 (10,1,3);  M_Zp/M_X = 1.551, 2.194.
+    Absolute values: M_WR = 4.52e13 GeV (definition of m_R), M_X = 4.75e13 GeV, M_Zp = 7.36e13 GeV (4,1,2) or
+    1.04e14 GeV (10,1,3).
+(b) Derivation. L_kin = |D phi|^2 gives M^2_ab = 2 g_a g_b Re<T_a v, T_b v>. theory_gauge.py builds the 21
+    generators on C^4 (x) C^2 and on the (10,3) subspace of Sym^2(C^8) (H -> T H + H T^T) and diagonalises. The output is
+    12 massless (SU(3) x SU(2)_L x U(1)_Y) and 9 massive, reproducing pt_engine.heavy_spectrum for both carriers to
+    1e-6.
+    - The ratio difference is the standard doublet-versus-triplet result. The Z' mass is set by the B-L and T3R
+      charges of the vev: (1/2, 1/2) for (4,1,2), (1, 1) for (10,1,3), with g_BL^2 = (3/2) g4^2.
+    - The massless U(1) has 1/gY^2 = 1/gR^2 + (2/3)/g4^2, so sin^2 theta_W(m_R) = 1/(2 + (2/3) g2^2/g3^2) = 0.3840
+      (0.375 at g4 = gL).
+    - The partner Delta_L(10,3,1) without vev changes nothing. A type-II v_L ~ beta v^2/w ~ 1e-9 GeV is irrelevant.
+      W_L-W_R mixing zeta ~ 2 k_u k_d/v_R^2 ~ 1e-25.
+(c) Needs parity (else gR(m_R), hence m_R, is free: loopholes 1.1) and the carrier choice (reading (vii) / D5
+    realisation). Independent of every Yukawa, quartic and of D5's family matrix.
+(d) PS-GENERIC for fixed carrier; LR-GENERIC for the numbers (parity scale). The carrier (10,1,3) versus (4,1,2) is the
+    one construction-dependent bit: the finite menu contains (10,1,3), not (4,1,2) (notes/step2_result.md sec. 3).
+(e) Observable: none directly (masses ~5e13 GeV). Indirect: K_L -> mu e bounds M_X only above ~1e6 GeV (repo
+    RESULTS_2026-09-18_neutrinos_VI.md N4: w > 1.28e6 GeV for one flavour choice). Testable: never.
+(f) Done with explicit generators (seconds). pt_engine.heavy_spectrum has both formulas.
+
+--------------------------------------------------------------------------------------------------------------------
+C2. Heavy scalar spectrum of the Majorana carrier; sum rules; light states; n-nbar
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement.
+    (i) Delta_R(10,1,3) = 30 complex = 60 real. At the D5 vacuum 9 are eaten: X (Y = 2/3 colour triplet), W_R
+        (delta^-), Z' (phase). 51 physical states remain, in seven SM multiplets:
+        - the radial singlet s (1 real);
+        - delta^{--} (1,1,-2) (complex);
+        - sextets S_{4/3}, S_{1/3}, S_{-2/3} (6,1,Y) (complex; they couple u^c u^c, u^c d^c, d^c d^c);
+        - triplets T_{-1/3}, T_{-4/3} (3,1,Y) (complex; leptoquark-type couplings).
+    (ii) With the general renormalisable U(1)_F-invariant potential there are exactly 5 independent quartics (repo),
+        so the 7 physical masses obey 2 quartic-independent tree-level sum rules (repo, exact rationals):
+          SR1:  m^2(T_{-4/3}) - m^2(T_{-1/3}) = (1/2) m^2(delta^{--})
+          SR2:  m^2(S_{1/3})  - m^2(T_{-1/3}) = (1/2) m^2(S_{4/3})
+        The radial mass is m_s^2 = 2 w^2 Sum_k lambda_k I_k(e_nu e_nu^T) (independent).
+    (iii) Adding the (6,1,1) partner (the CCvS field H in Sym^2(C^8), 13 quartics) mixes T_{-1/3} with the (6,1,1)
+        triplet. Only the T_{-1/3}-free combination SR2 - SR1 survives:
+          m^2(S_{1/3}) - m^2(T_{-4/3}) = (1/2)[m^2(S_{4/3}) - m^2(delta^{--})].
+    (iv) The spectral-form potential a Tr(H^dag H)^2 + gamma (Tr H^dag H)^2 has an accidental U(8). At the D5 vacuum
+        U(8) -> U(7), giving 15 Goldstones: the 9 eaten ones plus a complex (3,1,-1/3) pseudo-Goldstone (the nu_R d_R
+        direction). The 56 "shape" states (Sym^2 of the other 7 slots) are exactly degenerate, m^2 = -a w^2, and the
+        radial mass is m_s^2 = 2(a+gamma) w^2 (repo, four (a, gamma) points).
+        - For a > 0 (the spectral sign: the lock theorem, restatement Thm. thm:lock) all 56 are tachyonic: the D5
+          vacuum is a saddle.
+        - For a < 0 (Li regime) the vacuum is a minimum with a degenerate 56-plet.
+        So the construction's own quartic form cannot carry D5 unless its sign is flipped; the quartics must be
+        declared.
+    (v) D5 as a hard constraint (field space = squares of product vectors, the Segre cone): the real tangent dimension
+        at the vacuum is 10 and the gauge orbit 9 (repo). The ONLY physical Majorana-sector scalar is s: no delta^{--},
+        no sextets, no triplets.
+    (vi) No light colour sextets arise in any of these cases (the Chacko-Mohapatra light sextets are a SUSY-superpotential
+        accidental symmetry; Chacko & Mohapatra 1998-99, hep-ph/9802388 and/or hep-ph/9808458, from memory; to be
+        checked).
+        - The U(8) pseudo-Goldstone (3,1,-1/3) is lifted by gauge loops to ~ (g/4 pi) m_R ~ 1e12 GeV (estimate).
+        - The Mohapatra-Marshak n-nbar vertex needs I_MM = eps_ijkl eps_mnpq tr2(D_im D_jn D_kp D_lq) with
+          D = Delta eps. It is gauge invariant (repo, 7e-16), nonzero, and contains the <nu nu>(uu)(dd)(dd) vertex (repo
+          multilinear coefficient 5.66). But it carries F-charge 4 x charge(Delta) (repo), so it is FORBIDDEN in the NCG
+          form (C6).
+(b) Derivation.
+    - theory_scalars.py enumerates all 576 delta-contractions of H H Hbar Hbar and extracts a basis by rank.
+    - The vacuum is stationary for every invariant potential by symmetric criticality (the nu_R nu_R line is the unique
+      SM-singlet direction).
+    - It computes exact Hessians (Richardson-extrapolated second differences of a quartic), groups eigenvalues by
+      (colour class, Y), fits each block mass^2 linearly in the quartics (residual < 5e-9), and takes the left null
+      space.
+    - Goldstone count 9 in every case (control).
+    - Mass formulas in the basis printed in the output (coefficients of lambda_1..5 in units of w^2):
+        s: (2,2,2,2,2); delta^{--}: (0,-1,0,0,-1); S_{4/3}: (0,0,0,-1,-1); S_{1/3}: (0,-1/2,-1,-1,-1);
+        S_{-2/3}: (0,-1,-1,-1,-1); T_{-1/3}: (0,-1/2,-1,-1/2,-1/2); T_{-4/3}: (0,-1,-1,-1/2,-1).
+(c) Needs the carrier, D5, and the choice between a linear field with a declared renormalisable potential (sum rules)
+    and D5-hard (only s). Independent of the values of the quartics (sum rules) and of all Yukawas. Portals to the
+    bidoublet shift masses by O(v^2), negligible. Portals to (15,2,2) and Delta_L (no vev) do not enter.
+(d) PS-GENERIC: any PS model whose only vev carrier is a (10,1,3). Novelty of SR1/SR2 against the literature not
+    checked; the SU(2)_L x SU(2)_R x U(1) analogues in the LRSM (Deshpande-Gunion-Kayser-Olness 1991, from memory) have
+    fewer multiplets.
+    - The "no light sextet / only s" statements are construction-dependent (D5-hard, U(8) form), but not observable.
+    - The n-nbar absence is NCG-specific (C6).
+(e) Observable: none (masses ~ w). n-nbar: see C6. Testable: never (spectrum).
+(f) Done (theory_scalars.py, ~1.5 min CPU). A threshold-corrected two-loop m_R with this spectrum would need a
+    pt_engine extension (new code ~100 lines, seconds of CPU per point).
+
+--------------------------------------------------------------------------------------------------------------------
+C3. Right-handed neutrino masses M_N = f w: what is fixed
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement.
+    - D5 fixes the gauge direction of the Majorana condensate: all families on one product line,
+      H = (c x r)(c x r)^T (x) F (restatement Remark rem:families). It does NOT fix the family matrix F (complex
+      symmetric, 12 real). So M_Ni = f_i w with f_i the singular values of F: three free masses. There are no relations
+      among the M_Ni in the brief.
+    - Ceiling: perturbativity of f up to Lambda gives f(m_R) <= 1.58 for the covariant (10,1,3) Yukawa (self-coefficient
+      17/2) and <= 2.12 for the engine's singlet stand-in (coefficient 4) (repo theory_fpert.py). Then
+      M_N3 <= (1.6-2.1) w = 1.9e14 - 2.5e14 GeV (10,1,3). With f <= sqrt(4 pi) at m_R only: M_N3 <= 4.19e14 GeV.
+    - Relation to m_R: M_N3/M_WR = sqrt2 f3/gR <= 4.1-5.5 (10,1,3).
+    - Three conditional relations:
+      (1) Type-II dominance with parity. P-invariance of D_F puts the same family matrix on the L and R Majorana blocks
+          (repo: P swaps M_R <-> M_L). Then m_nu = F v_L and M_N = F w give M_N1 : M_N2 : M_N3 = m_1 : m_2 : m_3, with
+          PMNS = the rotation of the heavy states (LR-generic; Tello, Nemevsek, Nesti, Senjanovic, Vissani 2011,
+          arXiv:1011.3522, from memory).
+      (2) Mixed type I + II with P: m_nu = F v_L - M_D (F w)^-1 M_D^T is invertible for F up to 2^3 discrete solutions
+          given M_D, m_nu and v_L/w (Akhmedov-Frigerio 2006, hep-ph/0509299, from memory).
+      (3) Spectral boundary relations (dropped by the brief; loopholes C7). At Lambda, f = 2g and lambda_s = 8g^2 for
+          one family. The three-family generalisation, derived here from the trace structure of the a4 term (to be
+          checked), is Sum_i f_i^2 = 4g^2 and lambda_s = 8g^2 Sum f^4/(Sum f^2)^2. Hence at Lambda:
+            Sum_i M_Ni^2 = 16 M_WR^2 (composite normalisation),  M_s^2 = 4 Sum M_Ni^4 / Sum M_Ni^2  (M_s = 2 M_N, one family).
+          Run to m_R (repo, LR central yps_m: f = 1.0522, lambda_s = 1.3161): M_N/M_WR = 3.89, M_s/M_WR = 6.00.
+(b) Derivation.
+    - Perturbativity: 16pi^2 df/dt = f(c_f f^2 + 2 y_nu^2 - 45/4 g4^2 - 9/2 gR^2) from m_R to Lambda = 1.345e15 GeV with
+      one-loop PS gauge running (theory_fpert.py). The gauge term follows from -3{C2(F), Y} with C2(F^c) = 15/8 g4^2 +
+      3/4 gR^2, as in the engine.
+    - Type II: Test LR D7.
+(c) Needs D5 (direction), the carrier and the perturbativity criterion (declared: the bound moves by ~30 % between
+    criteria). Independent of Dirac Yukawas, except weakly through y_nu in beta_f.
+(d) Masses: NOT-A-PREDICTION (F free). Ceiling: LR-GENERIC. (1)-(2): LR-GENERIC, conditional on a declared type-II
+    size. (3): NCG-specific but outside the brief.
+(e) Observable: none directly. Indirectly through m_nu (C4) and leptogenesis (C7).
+(f) Done (pt_engine betas plus theory_fpert.py, seconds).
+
+--------------------------------------------------------------------------------------------------------------------
+C4. Light neutrinos: Majorana nature, 0nu-beta-beta, PS Dirac relations, textures, cosmology
+--------------------------------------------------------------------------------------------------------------------
+(a) Statements, from strongest to weakest.
+    (i) Majorana light neutrinos. 0nu-beta-beta must occur, with the amplitude given by light-neutrino exchange alone.
+        Heavy W_R-N and delta^{--} contributions are ~ (M_W/M_WR)^4 p^2/(M_N m_bb) ~ 1e-50 relative (estimate).
+        Hence m_bb = |Sum U_ei^2 m_i| with free Majorana phases:
+          NO, m_1 in [1e-5, 0.03] eV:  3.6e-5 - 0.031 eV (cancellation region reaches 0)
+          IO at m_3 = 0:               0.0187 - 0.0487 eV
+        (repo, loopholes_checks_output.txt E, with NuFIT 6.0 IC24.)
+    (ii) No observable charged LFV or EDMs from the heavy sector: rates ~ (v/M_N)^4 or (m_W/M_WR)^4.
+    (iii) Seesaw scale. m_R from parity plus an O(1) Majorana coupling gives the atmospheric scale for a top-like Dirac
+        Yukawa. Aligned third family with y_nu3 = y_t(m_R) = 0.4585 (pure (1,2,2)):
+          m_nu3 = 0.0502 / 0.0550 / 0.0590 eV  needs  f = 0.78 / 0.71 / 0.67, i.e. M_N3 = 9.2e13 / 8.4e13 / 7.9e13 GeV.
+        For any f <= sqrt(4 pi), m_nu3 >= 0.011 eV (aligned texture only) (repo theory_seesaw.py (a)).
+        This is a consistency/naturalness statement, not a prediction (loopholes C2): the aligned "bound" fails for
+        general textures (loopholes_checks D(ii)).
+    (iv) PS Dirac relations. With one complex bidoublet (Y1, Y1~) and one complex (15,2,2) (Y15, Y15~), at m_R:
+          M_u = Y1 k1u + Y1~ k1d* + Y15 k15u + Y15~ k15d*
+          M_nu = Y1 k1u + Y1~ k1d* - 3(Y15 k15u + Y15~ k15d*)
+          M_d = Y1 k1d + Y1~ k1u* + Y15 k15d + Y15~ k15u*
+          M_e = Y1 k1d + Y1~ k1u* - 3(Y15 k15d + Y15~ k15u*)
+        so M_nu = M_u - 4 M15u and M_e = M_d - 4 M15d, with M15u and M15d independent.
+        - Colour-universal limit (Y15 = Y15~ = 0): M_nuD = M_u and M_e = M_d. Excluded by data:
+          y_tau/y_b = 1.535 at m_R = 4.43e13 GeV (repo results/dt3a_run_run2_output.txt, SM 3-loop QCD), and
+          m_mu/m_s, m_e/m_d are off by the Georgi-Jarlskog factor ~3 (from memory; to be checked). So (15,2,2) entries
+          are REQUIRED at least in the down column (inputs iv, vi).
+        - The Babu-Mohapatra-type relation M_nu - M_u = r (M_e - M_d) (SO(10) with 10 + 126; Babu-Mohapatra 1993,
+          hep-ph/9209215, from memory) needs Y1~ = Y15~ = 0 and one (15,2,2) Yukawa shared by both columns. Full
+          SO(10)-type neutrino predictivity also needs the tie F = Y15 (one Y_126 for (15,2,2) and (10,1,3)).
+        - The construction supplies none of these ties: the three-family D_F has independent Y_u, Y_d on the two
+          columns (RESULTS_2026-09-18_cl_three_families.md, construction line); F is an independent coefficient
+          (loopholes 2.3(c)); and the 120-type channels return with antisymmetric family matrices for n >= 2 (repo
+          inv_family_menu_check_run1_output.txt K2-K4: two-family menu dimension 1056 = 272 x 3 + 240).
+        So neutrino masses and mixing are NOT predicted from quark and charged-lepton data. Babu-Mohapatra-type
+        predictivity would take three extra declarations (SO(10) model building on a PS gauge group).
+    (v) Conditional texture (declared, not forced): M_nuD = M_u in the up column (the colour-universal (1,2,2) up
+        block; the down column carries the required (15,2,2)); P (Hermitian: M_D = V_L^dag diag V_L with V_L = 1 or
+        V_CKM); type I only; charged leptons diagonal. Then M_R = -M_D^T m_nu^-1 M_D is fixed by light data (repo
+        theory_seesaw.py (b), (b')):
+          - M_N1 ~ 9e3 - 1e7 GeV, M_N2 ~ 1e7 - 1e11 GeV, M_N3 up to the ceiling (the textbook SO(10) hierarchy).
+          - Requiring M_N3 <= f_max w gives a LOWER bound on the lightest mass:
+
+            | f_max | m_1 >= (NO) | Sum m_nu >= (NO) |
+            |---|---|---|
+            | 1.0 | 3.7 meV | 0.0634 eV |
+            | 1.5 | 3.2 meV | 0.0627 eV |
+            | 2.0 | 2.8 meV | 0.0620 eV |
+            | sqrt(4 pi) | 2.0 meV | 0.0611 eV |
+
+            For IO, m_3 >= 5.2-5.8 meV, so Sum m_nu ~ 0.10 eV.
+          - With DESI DR2 LCDM (Sum < 0.0642 eV, data sheet): IO is excluded; NO survives in m_1 = 2.0-4.3 meV with
+            m_bb <= 0.006 eV (below LEGEND-1000/nEXO reach, ~0.009-0.02 eV, data sheet from memory).
+          - The Feldman-Cousins DESI bound (0.053 eV) is below the oscillation minimum and excludes every model equally.
+(b) Derivations as quoted. Up-quark masses at m_R: m_t(m_R) = y_t(m_R) v/sqrt2 = 79.8 GeV (engine). m_u, m_c are scaled
+    from M_Z ratios 1.27e-3/171.7 and 0.619/171.7 (from memory; to be checked) with the one-loop suppression
+    exp(-3/2 Int y_t^2 dt/16pi^2) = 0.9045. So m_D = (5.34e-4, 0.260, 79.8) GeV. eta_W = 0.728 (Test A record).
+(c) (i)-(ii) need D5 (rank-3 F) and the seesaw; independent of textures. (iii) needs parity, the carrier and y_nu3.
+    (v) needs the full texture declaration. Everything is independent of the quartics.
+(d) (i) SEESAW-GENERIC and a re-expression of D5 (loopholes C3). (ii) SEESAW-GENERIC (high scale). (iii) LR-GENERIC.
+    (iv) NOT-A-PREDICTION. (v) PS-GENERIC (SO(10)-inspired), conditional.
+(e) Data (data sheet):
+    - KamLAND-Zen m_bb < 0.028-0.122 eV;
+    - DESI DR2 + CMB Sum m_nu < 0.0642 eV (LCDM) or < 0.163 eV (w0waCDM);
+    - NuFIT 6.0 prefers NO by Delta chi^2 = 6.1.
+    Testable now: (v) survives only marginally and IO kills it. Next decade: 0nu-beta-beta in the IO band; cosmology
+    sigma(Sum m_nu) ~ 0.015-0.02 eV (from memory) cannot resolve the 2 meV in (v).
+    NOTE for the data sheet: "m_lightest < 0.023 eV (95%) with the oscillation prior" is inconsistent with applying
+    Sum < 0.0642 eV to NO, which gives m_1 < 4.3 meV. It presumably refers to a different model or analysis; please
+    check before freezing.
+(f) Done (theory_seesaw.py, ~1 min). pt_engine has the Weinberg-operator factor. A full three-family PS-phase Yukawa
+    running between m_R and M_N3 is new code (~150 lines, seconds).
+
+--------------------------------------------------------------------------------------------------------------------
+C5. Gauge-coupling predictions
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement.
+    - With parity, m_R is fixed by alpha_1,2,3 alone: 4.518e13 GeV (two loops), 5.17e13 (one), 4.53e13 (three). It is
+      independent of the PS content, since gL = gR along the whole PS trajectory for LR-symmetric content. Hence m_R is
+      the same for the (4,1,2) and (10,1,3) carriers.
+    - g4(m_R) = g3(m_R) = 0.5681, g(m_R) = g2(m_R) = 0.5408, sin^2 theta_W(m_R) = 0.384.
+    - With the spectral unified kinetic term (g4 = gL at Lambda), Lambda depends on the declared content (one loop,
+      theory_lambda.py):
+
+      | content | b = (b4, bL = bR) | Lambda (GeV) | g(Lambda) |
+      |---|---|---|---|
+      | Test LR content (4,1,2)+(4,2,1)+T+A | (-28/3, -2) | 1.435e15 | 0.534 (control: Test LR V1 1.434e15) |
+      | Phi + Delta_R + Delta_L | (-14/3, +11/3) | 9.48e14 | 0.552 |
+      | + (6,1,1) x 2 | (-4, +11/3) | 1.235e15 | 0.553 |
+      | + (15,2,2) | (+2/3, +26/3) | 1.076e15 | 0.571 |
+      | full one-family menu, LR | (+4/3, +26/3) | 1.435e15 | 0.574 |
+
+      Without parity, m_R is free.
+(b) Derivation. G(mu) = 1/alpha1 - 0.6/alpha2 - 0.4/alpha3 = 0 at m_R. Its one-loop slope is -(b1 - 0.6 b2 - 0.4 b3)/2pi
+    with b1 - 0.6 b2 - 0.4 b3 = 8.8 (SM). Then ln(Lambda/m_R) = 2pi(1/alpha4 - 1/alphaL)(m_R)/(b4 - bL).
+    Threshold sensitivity (theory_gauge.py (3)): a complex multiplet of mass M < m_R shifts
+    ln m_R -> [2pi G0 + dB ln(M/M_Z)]/(8.8 + dB), with dB = db1 - 0.6 db2 - 0.4 db3.
+    - dB = 0 exactly for a second doublet (1,2,1/2) and for the (3,1,-1/3) triplet. So a light h_d or the U(8)
+      pseudo-Goldstone leaves m_R unchanged at one loop.
+    - dB = +1.8 for all three sextets: m_R x 0.52 at M = 1e12 GeV, x 0.11 at 1e8, x 0.023 at 1e4 GeV.
+    - dB = +0.8 for delta^{--}: x 0.73 at 1e12.
+    - dB = -0.8 for a (8,2,1/2) from (15,2,2): x 1.46 at 1e12.
+    - Finite vector thresholds (BDM form, pt_engine.v7_shifts): |Delta ln m_R| ~ 2 %.
+(c) Needs parity and the SM content below m_R (inputs ii, iv place the declared-heavy states at m_R). Lambda needs the
+    spectral kinetic term and the content. Independent of Yukawas (up to two-loop Yukawa terms) and of the quartics.
+(d) m_R: LR-GENERIC (classic D-parity PS scale). Lambda and g: NOT-A-PREDICTION (surplus 0, loopholes 1.1). The
+    unified coupling at Lambda without GUT gauge bosons is NCG-specific (CCvS) but unobservable.
+(e) Observable: none directly. m_R feeds C3/C4. As a kill: any W_R, Z', X or other PS state found below ~1e13 GeV.
+    Testable: only negatively (colliders).
+(f) Done (pt_engine SM running; seconds). A two-loop PS fit per content with jl_fits is minutes of CPU.
+
+--------------------------------------------------------------------------------------------------------------------
+C6. Baryon number: exact B from the NCG form (the main construction-level result of this note)
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement. In the declared-input construction with the NCG form of the action (spectral action Tr f(D_A^2/Lambda^2)
+    for any cutoff f, plus the fermionic action <J psi, D_A psi>), and with the declared inputs of the listed types
+    (bidoublet mass terms for ii-iv, Yukawas in D_F, gauge kinetic terms), baryon number is conserved to all orders in
+    perturbation theory:
+    - no proton decay (any channel);
+    - no n-nbar oscillation;
+    - no Delta B = 1 or 2 scalar-mediated process.
+    The only violations are:
+    - SU(2)_L (and, above m_R, SU(2)_R) instantons and sphalerons (Delta B = Delta L = 3 units, T = 0 rate ~ e^{-8pi^2/g^2});
+    - Planck-suppressed operators, if quantum gravity breaks global symmetries: tau_p ~ 1e44 yr for QQQL/Mbar_Pl^2
+      (estimate).
+(b) Derivation.
+    1. U = diag(e^{i aL}, e^{i aR}, e^{-i aL}, e^{-i aR}) on (particle-L, particle-R, antiparticle-L, antiparticle-R)
+       commutes with J, gamma_F and pi(A_F) (repo). Hence U D_A U^dag, with D_A = D_M (x) 1 + gamma5 (x) D_F + A + JAJ^-1,
+       differs from D_A only by rephasing the finite blocks:
+         Dirac pR<-pL: e^{i(aR-aL)};  Majorana-R aR<-pR: e^{-2i aR};  Majorana-L aL<-pL: e^{-2i aL}
+       (repo, to 1e-12; Tr D^2, Tr D^4, Tr D^6 invariant).
+       Every spectral functional and the fermionic action are therefore invariant under the combined rephasing of the
+       fermions and the scalar fields: a U(1)_aL x U(1)_aR global symmetry.
+    2. aL = aR = b is Ad(u) = u J u J^-1 for u = (e^{-ib} 1_4, 1, 1) in U(A_F) (repo). It is fermion number F, the U(1)
+       that the unimodularity condition removes from the gauge group, and it survives as a global symmetry.
+       aL = -aR is the Peccei-Quinn phase of restatement Prop. prop:doublet; it is not in U(A_F).
+    3. Input (iii) is a bidoublet mass term. It breaks PQ but not F, since the bidoublet is F-neutral. Every other
+       declared input is F-neutral.
+    4. The D5 vacuum block has F = -2 and B-L = +2 (repo). So F + (B-L) is unbroken, and on fermions it equals 4B
+       (quark +4/3, lepton 0; repo). B is therefore an exact symmetry of the broken phase.
+    5. Anomalies: F is anomaly-free under SU(4)^2 (the 4 and 4bar contributions cancel), gravity and U(1)_F^3 (the 16 has
+       eight F = +1 and eight F = -1 Weyl fields). It is anomalous under SU(2)_L^2 and SU(2)_R^2 only, as in the SM.
+    What this forbids (all gauge invariant in generic PS):
+    - eps-eps Delta_R^4 (Mohapatra-Marshak, F-charge 8; repo: I_MM has charge 4 x charge(Delta)), which gives n-nbar
+      via sextet exchange;
+    - the holomorphic mass mixing eps_ijkl S_L^ij S_R^kl of the two (6,1,1) (F-charge -4). It connects the QQ-coupled
+      diquark components to the u^c e^c / d^c nu^c leptoquark components, hence proton decay.
+    The F-invariant mixing S_L S_R^dag is allowed and harmless: it joins components of equal B. The would-be dangerous
+    vertices exist (diquark and leptoquark Yukawas of the (6,1,1) and of the sextets/triplets of Delta_R), but no B- or
+    4B-violating propagator connects them (proof: 4B conservation).
+    Cross-check: gauge-mediated proton decay is absent in every PS model, since the X_mu couple quark-lepton currents and
+    conserve F and B-L separately (textbook).
+(c) Needs the NCG form of every bosonic term, i.e. the declared quartics must be U(1)_F invariant. The brief's "couplings
+    as inputs" must be read as "coefficients of the NCG structures", as Test J already did by declaring the Majorana
+    number U(1)_X (RESULTS_2026-09-24_adjoint_parity_tests.md 1.1). Independent of D5's family matrix, of the carrier,
+    of parity, of all Yukawas, of the heavy masses and of the number of families.
+    It fails if an F-violating quartic is declared. That would be an EXTENSION: no trace functional of D_A generates it,
+    and loops do not either, since F is a classical symmetry with no colour anomaly.
+(d) CONSTRUCTION-SPECIFIC in the NCG sense (shared with CCvS; Karimi Khozani 2019 tree-level, dimension <= 9,
+    arXiv:1905.04533, repo notes/missing_ingredients_2026-09-22/working/a4_khozani.txt). Not fibre-specific.
+    The comparison with generic PS is quantitative. With (6,1,1) scalars at m_R and generic F-violating couplings, the
+    proton bound needs |y y'| <~ 1e-4 at M = 1.2e13 GeV (loopholes_checks F, rough). The construction's (6,1,1)
+    Yukawa in the fluctuation reading is the heavy-neutrino matrix F (loopholes 2.3(d)), O(1) in some flavour
+    direction, so without U(1)_F the construction would be in danger. U(1)_F is what saves it.
+(e) Data (data sheet): tau/B(p -> e+ pi0) > 2.4e34 yr (Super-K); tau_nnbar > 4.7e8 s (Super-K bound neutrons), 0.86e8 s
+    (ILL, from memory). Prediction: consistent now. Next decade: Hyper-K ~1e35 yr (e+ pi0), DUNE/JUNO (nu K+), ESS NNBAR
+    (~1e9-1e10 s) (all from memory; to be checked).
+    Any positive signal falsifies the NCG-form declared construction, unless an F-violating input is added.
+(f) Done (theory_symmetry.py, seconds). Rate estimates for the counterfactual generic-PS case are analytic
+    (loopholes_checks F). A pre-registrable version needs no new code.
+
+--------------------------------------------------------------------------------------------------------------------
+C7. Leptogenesis
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement.
+    - With F free (the brief), thermal N1 leptogenesis is possible whenever the declared F has M_N1 >~ 1e9 GeV
+      (Davidson-Ibarra, data sheet from memory). That is a fit.
+    - With the construction's natural texture (C4(v)), M_N1 ~ 9e3 - 1e7 GeV in every accepted point (repo: fraction
+      with M_N1 >= 1e9 GeV = 0.0000), so N1 thermal leptogenesis fails. M_N2 ~ 1e7 - 1e11 GeV: N2-dominated flavoured
+      leptogenesis is the only thermal option.
+    - The SO(10)-inspired literature finds this viable only in restricted regions (NO; m_1 of order 1-30 meV; octant and
+      phase constraints; Di Bari-Riotto 2009, arXiv:0809.2285; Di Bari et al. 2014-15 "strong thermal" variant with
+      m_1 ~ 20 meV; all from memory; to be checked). The strong-thermal region would give Sum ~ 0.09-0.1 eV, excluded by
+      DESI LCDM, and it is disjoint from C4(v)'s m_1 = 2-4 meV window. The plain N2 region may overlap.
+    - Exact B (C6) is compatible with leptogenesis: L is broken by <Delta_R>, and sphalerons convert B-L.
+    - The type-II term (with P) and resonant enhancements are further declared freedoms.
+(b) Derivation as in C4(v); the Davidson-Ibarra bound |eps_1| <= 3 M_1 m_atm/(8 pi v^2) (from memory).
+(c) Needs the texture, type I, and a thermal history with T_RH > M_N2 but T_RH < m_R (C8). Independent of quartics.
+(d) PS-GENERIC (SO(10)-inspired), conditional; NOT-A-PREDICTION in the brief.
+(e) Observable: eta_B = 6.1e-10 (data sheet). Combined with C4(v) and C8 this could become a sharp, falsifiable
+    conditional test: texture + type I + thermal N2 leptogenesis + T_RH window -> allowed (m_1, delta, theta23).
+(f) Needs new code: flavoured Boltzmann equations for N2-dominated leptogenesis (~300-500 lines, a day to write and
+    validate against Di Bari et al.; minutes to an hour of CPU for a scan). Not in the existing engines.
+
+--------------------------------------------------------------------------------------------------------------------
+C8. Topological defects and the required cosmology
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement.
+    (i) Monopoles. PS -> SM gives pi_2(G/H) = pi_1(H) = Z, with M_mon ~ 4 pi M_X/g4^2 ~ 1.9e15 GeV (repo). They
+        overclose unless PS breaking precedes the end of inflation, with T_RH < ~m_R (repo, Reading A sec8_status.tex:
+        "post-inflation breaking overcloses with monopoles").
+    (ii) Z_2 strings, carrier-dependent. The element z = (i 1_4, 1, diag(i,-i)) fixes the (10,1,3) vev (factor +1) and
+        moves the (4,1,2) vev (factor -1). No element of SU(3) x SU(2)_L x U(1)_Y reproduces its action on the 16
+        (min mismatch 2.000; control 1e-16) (repo theory_symmetry.py (4)). So the (10,1,3) vacuum leaves
+        H = G_SM x Z_2 with the Z_2 = (-1)^{3(B-L)} matter parity, and pi_1(G/H) = Z_2. The strings are topologically
+        stable, with G mu ~ pi w^2/M_Pl^2 = 2.9e-10 (repo estimate). The (4,1,2) vacuum has no strings.
+    (iii) Domain walls from spontaneous P breaking (one-sided vacuum). P is an outer automorphism (it swaps SU(2)_L and
+        SU(2)_R) and is not in the gauge group, so the walls are not bounded by strings. They must be inflated away or
+        removed by a tiny explicit P breaking (Kibble-Lazarides-Shafi 1982, PRD 26, 435, as cited in Test LR.4).
+    Consequence: monopoles, strings and walls form at the same transition, so a surviving string network would be
+    accompanied by monopoles. The construction therefore predicts NO observable cosmic-string background from m_R
+    (if strings had formed after inflation, G mu ~ 3e-10 would already be in tension with PTA bounds G mu <~ 1e-10,
+    data sheet from memory). It requires PS breaking before the end of inflation.
+(b) Derivation: homotopy with G simply connected; the explicit search in theory_symmetry.py; standard string and
+    monopole estimates (critical coupling, factors O(1)).
+(c) Needs the carrier ((10,1,3) for strings), one-step breaking (the menu has no adjoints: no intermediate stage;
+    Test J.3 EXTENSION), and parity for walls. Independent of Yukawas and quartics (up to O(1) in G mu).
+(d) PS-GENERIC (monopoles), PS-GENERIC for B-L = 2 breaking (Z_2 strings; Kibble-Lazarides-Shafi 1982 for SO(10) with
+    126, from memory), LR-GENERIC (walls). The one-step pattern is construction-flavoured (restricted menu), shared with
+    minimal PS.
+(e) Observables: relic monopoles (none seen), PTA/LVK string backgrounds (NANOGrav 15-yr evidence for a background is
+    usually attributed to SMBH binaries; stable-string fits disfavoured; data sheet), CMB (G mu < 1.5e-7).
+    Testable: as a consistency requirement now (satisfied if inflation is after m_R). H_inf < ~5e13 GeV
+    (r < 0.036, BICEP/Keck 2021, from memory) is of the same order as m_R = 4.5e13 GeV, so partial dilution scenarios
+    (Lazarides-Maji-Shafi 2021-23, from memory) are not excluded.
+(f) No engine needed. A quantitative dilution/PTA analysis is literature-level work, not a computation here.
+
+--------------------------------------------------------------------------------------------------------------------
+C9. Strong CP: theta-bar = 0 from the fibre parity, with no axion
+--------------------------------------------------------------------------------------------------------------------
+(a) Statement. Suppose (1) the fibre Pin parity P is adopted as an exact symmetry of D_F and of the declared inputs
+    (Test LR: CONSISTENT), and (2) input (iii) is realised as the soft bidoublet term m12^2 Tr(phi~^dag phi) + h.c.
+    Then:
+    - theta_QCD = 0 (P-odd; also absent from the Euclidean spectral action's a4, which has tr F^2 but no F F~,
+      standard, to be checked against CCM 2007);
+    - the Yukawas are Hermitian;
+    - m12^2 is real;
+    - no other PQ-breaking term exists in the spectral potential.
+    So the relative phase of k_u, k_d vanishes at tree level, and theta-bar = arg det(M_u M_d) is in {0, pi}. The sign
+    of det is a discrete declared choice; theta-bar = pi is CP-conserving but presumably excluded by chiral dynamics
+    (from memory; to be checked). There is no QCD axion: PQ is broken explicitly.
+    Loop-induced theta-bar needs P breaking (<Delta_R> != <Delta_L>) and a Jarlskog-type invariant of the Hermitian
+    Yukawas. It first appears beyond one loop: Im Tr(M^-1 dM) vanishes for one-loop dM ~ Y_u Y_d^dag Y_d because
+    Tr(Y_d^dag Y_d) is real. Estimated far below 1e-10 (not computed).
+    Low-energy predictions: d_n at CKM level (~1e-32 e cm, from memory), no axion signal, no electron EDM.
+(b) Derivation (theory_symmetry.py (3)):
+    - P commutes with J, anticommutes with gamma_F, swaps q_L <-> q_R, and maps the menu onto itself;
+    - the Dirac block after P equals K^dag, so P-invariance forces K = K^dag;
+    - P swaps M_R <-> M_L;
+    - for 2000 random Hermitian Y_u, Y_d and real vevs, theta-bar = 0 or pi to 1.4e-13 (50/50);
+    - a relative vev phase alpha shifts theta-bar by 3 alpha (three families), so any spontaneous phase must be
+      < ~3e-11;
+    - Tr(phi~^dag phi) maps under phi -> phi^dag to its complex conjugate, so P forces a real coefficient.
+    In generic LR models with P, the complex quartic alpha_2 [Tr(phi~^dag phi) Tr(Delta_R^dag Delta_R) + ...] is
+    P-allowed and induces a spontaneous phase alpha ~ Im(alpha_2) v_R^2/(...) (Maiezza-Nemevsek 2014, PRD 90 095002,
+    as cited in Test LR). Here it is PQ-breaking and absent from the spectral form. That is the construction-specific
+    extra.
+(c) Needs P (optional), input (iii) of the soft bidoublet type, the NCG form of the quartics (no alpha_2), and a
+    positive sign of det. Independent of D5's F, of the carrier and of the scale.
+    If (iii) is "another source of m_b" of unspecified type, the statement is not forced.
+(d) LR-GENERIC mechanism (Babu-Mohapatra 1990, PRD 41, 1286; Barr-Chang-Senjanovic 1991, PRL 67, 2765, from memory).
+    The P is CONSTRUCTION-SPECIFIC in origin (spacetime parity = LR parity through the Pin lift), and the absence of
+    alpha_2 is NCG-specific. Conditional.
+(e) Data: |d_n| < 1.8e-26 e cm, |theta-bar| <~ 1e-10 (data sheet, from memory). Axion haloscopes: null so far. Next
+    decade: n2EDM ~1e-27 e cm (from memory), ADMX/MADMAX/IAXO axion reach. A discovered QCD axion, or a nonzero d_n
+    above the CKM level without other CP sources, falsifies (P + soft PQ breaking).
+    Testable now: consistent. It is the natural resolution the construction offers; without P the construction has an
+    unsolved strong CP problem.
+(f) Tree level done (theory_symmetry.py). The radiative theta-bar needs new analytic work (two-loop quark-mass
+    corrections in the P-broken phase with Hermitian Yukawas; days of human work, negligible CPU).
+
+--------------------------------------------------------------------------------------------------------------------
+C10. Other items
+--------------------------------------------------------------------------------------------------------------------
+- Electroweak metastability (forced given the SM below m_R). lambda_SM < 0 from 3.2e10 GeV (two loops; 4.5e10 at
+  three), lambda(m_R) = -0.0086 (repo). The heavy thresholds sit above the instability window and cannot remove it.
+  In the PS phase, boundedness needs lambda_h(m_R+) = -0.0086 + lambda_hs^2/lambda_s > 0, which requires a nonzero
+  portal (mild declared condition). SM-GENERIC. Testable via precision M_t, alpha_s; consistent (lifetime >> age).
+  Not a falsifier of the construction. loopholes C10 agrees.
+- No particle dark-matter candidate. Matter parity (-1)^{3(B-L)} is exact for the (10,1,3) carrier (C8), but the
+  lightest odd state is a light neutrino. The N_i decay. The axion is absent (C9). Dark matter is an extra input.
+  Observable: any WIMP or axion DM discovery needs fields beyond the menu. Not a prediction; recorded.
+- Desert. Below m_R the theory is the SM (one doublet) plus the Weinberg operator. Only the heavy VECTORS are forced to
+  m_R (with parity); the rest is heavy by declaration (inputs ii, iv; loopholes C5). SM-like Higgs couplings up to
+  v^2/m_R^2 ~ 1e-23. h-s mixing ~ lambda_hs v/(lambda_s w) ~ 1e-12. LR-GENERIC.
+- (15,2,2) states forced by input (iv): (8,2,1/2) x 2, (3,2,7/6), (3,2,1/6) and conjugates, plus two extra doublets.
+  All at the declared (15,2,2) mass ~ m_R. A light colour-octet doublet would raise m_R (dB = -0.8, C5). The
+  "degenerate leptoquark" problem is exactly why (iv) is an input. NOT-A-PREDICTION.
+- Weinberg angle at m_R: sin^2 theta_W = 0.384. A re-expression of the gauge fit (loopholes C9).
+- Newton's constant: M_Pl^2 ~ f2 Lambda^2 (x O(10-100)), minus a Majorana correction ~ f0 Tr(M_R^2)/(24 pi^2)
+  (from memory; CCM 2007 structure). That correction is ~1e-9 relative, negligible. f2 ~ (Mbar_Pl/Lambda)^2 ~ 3e6 is
+  a tuning (input v; loopholes 1.1). NOT-A-PREDICTION.
+- Top-Higgs relation: gone once the quartics are declared (loopholes C6). Tests A/C/M/LD are not predictions of the
+  brief.
+
+
+====================================================================================================================
+3. SUMMARY TABLE
+====================================================================================================================
+Columns: class | needs (inputs) | testable | engine.
+
+| candidate | class | needs (inputs) | testable | engine |
+|---|---|---|---|---|
+| C1 M_X/M_WR = 1.0505, M_Zp/M_WR = 2.3045 (10,1,3) / 1.6296 (4,1,2) | PS/LR-GENERIC | P, carrier | never | done |
+| C2 Delta_R sum rules SR1, SR2 (SR2-SR1 with (6,1,1)) | PS-GENERIC | carrier, linear D5 | never | done |
+| C2 D5-hard: only s | construction-dependent | D5-hard reading | never | done |
+| C2 U(8) form: degenerate 56-plet, (3,1,-1/3) pseudo-Goldstone | NCG-form | spectral sign | never | done |
+| C3 M_N3 <= (1.6-2.1) w; type-II dominance M_N ~ m_nu | LR-GENERIC, conditional | f criterion, v_L | never | done |
+| C4(i) Majorana, m_bb light-only | SEESAW-GENERIC | D5 | now / next decade | done |
+| C4(v) Y_nu = Y_u: NO, m_1 >= 2-3.7 meV, Sum >= 0.061-0.063 | PS-GENERIC, conditional | texture, type I | now (DESI) | done |
+| C5 m_R = 4.52e13 GeV from SM data | LR-GENERIC | P, SM below m_R | only as a kill | done |
+| C6 exact B: no p decay, no n-nbar | NCG-SPECIFIC | NCG form, F-neutral inputs | now / next decade | done |
+| C7 N1 thermal leptogenesis impossible in C4(v) | PS-GENERIC, conditional | texture | via C4(v) | new code |
+| C8 monopoles + Z_2 strings (10,1,3) + walls: inflation after m_R | PS/LR-GENERIC | carrier, P | consistency | none |
+| C9 theta-bar = 0 at tree level, no axion | LR mechanism; P and no-alpha_2 construction/NCG | P, soft (iii) | now / next decade | loops new |
+| C10 EW metastability | SM-GENERIC | desert | consistency | done |
+
+
+====================================================================================================================
+4. RANKED SHORTLIST (forced once the inputs are declared; not fits; testable against existing data)
+====================================================================================================================
+1. EXACT BARYON NUMBER (C6).
+   - Forced by the NCG form (U(1)_F = the unimodularity-removed U(1), plus D5, gives exact 4B = F + (B-L)), for any
+     values of the declared couplings of NCG type.
+   - Not a fit.
+   - Against data: consistent with Super-K p -> e+ pi0 (> 2.4e34 yr) and n-nbar (> 4.7e8 s).
+   - Falsifiable by Hyper-K / DUNE / ESS NNBAR.
+   - Specific relative to generic PS with the same menu, which allows eps-eps Delta^4 and S_L S_R.
+   - Weakness: a null prediction, shared with CCvS spectral PS; it becomes non-forced if the brief allows arbitrary
+     PS-invariant quartics.
+2. STRONG CP BY PIN PARITY, NO AXION (C9).
+   - Forced once P is adopted and (iii) is a soft bidoublet term.
+   - Consistent with |d_n| < 1.8e-26 e cm and null axion searches.
+   - Falsifiable by an axion discovery or an nEDM above the CKM level.
+   - Weakness: P is optional (a declaration), and the loop-level theta-bar is not computed.
+3. NEUTRINOS UNDER THE NATURAL TEXTURE (C4(v) with C7). Not forced (texture declared), but it is the one sharp,
+   data-exposed statement:
+   - NO only;
+   - m_1 >= 2.0 meV (f_max = sqrt(4 pi)) to 3.7 meV (f_max = 1);
+   - Sum m_nu >= 0.061-0.063 eV against DESI DR2 LCDM 0.0642 eV: survives marginally;
+   - IO excluded;
+   - m_bb <= 6 meV (no 0nu-beta-beta signal in the next generation);
+   - N1 thermal leptogenesis impossible.
+   A frozen test should pre-register the texture (V_L = 1 and V_CKM), f_max and the cosmological bound before scoring.
+4. PARITY-SCALE CONSISTENCY (C5 + C4(iii) + C1). m_R = 4.52e13 GeV from SM data alone, and with it:
+   - the heavy-vector ratios;
+   - the requirement f ~ 0.7-0.8 for a top-like third-family Dirac Yukawa to give m_nu3 = 0.050-0.059 eV (and
+     m_nu3 >= 0.011 eV for any perturbative f, aligned texture).
+   Forced (given P) and data-consistent, but LR-generic and not a sharp test. Useful as a kill list: any PS state
+   observed well below 1e13 GeV.
+5. COSMOLOGICAL CONSISTENCY (C8). One-step (10,1,3) breaking with P produces monopoles, stable Z_2 strings
+   (G mu ~ 3e-10) and walls together. Hence PS breaking before the end of inflation, T_RH < m_R, and no string GW
+   signal. Consistent now; a positive stable-string signal at G mu ~ 3e-10 would contradict the monopole-dilution
+   requirement.
+Not shortlisted:
+- the Delta_R sum rules, D5-hard and U(8) spectra (never testable);
+- EW metastability (SM-generic);
+- all Yukawa and Majorana mass relations (fits or undeclared ties: loopholes 2.3).
+
+Suggested use for DIP (my view, for the orchestrator):
+- Items 1-2 are "null-signal" consistency checks scored against current bounds, with pre-registered kill conditions.
+- Item 3 is the only conditional quantitative test; it must be frozen as "conditional on texture T0".
+- Items 4-5 are kill lists.
+- None of them tests the fibre construction as opposed to the NCG/spectral-PS framework plus the fibre's parity. The
+  honest headline is loopholes.txt's "explanatory, not predictive, at low energy", with two NCG-level null
+  predictions (exact B, and theta-bar = 0 given P) as the most specific survivors.

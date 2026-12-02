@@ -1,0 +1,54 @@
+GL-NT PROGRESS (test GL-NT: non-thermal leptogenesis at the gauge-loop window)
+Brief: working/BRIEF_GLNT.txt (+ working/BRIEF_COMMON.txt). Protocol: working/GLNT_PROTOCOL.txt (being written).
+
+Status log (UTC):
+- 17:15 started: folder glnt/ created; read brief, NOTE.md s.7.6, GL-NR protocol/report/referee, BAU engine, BAU-S P_F.
+- 17:30 literature: Asaka-Hamaguchi-Kawasaki-Yanagida PLB 464 (1999) 12 (hep-ph/9906366) eq. (10)
+  n_L/s = (3/2) eps B_r T_R/m_phi, eq. (9) m_phi > 2 M_1 (read in the PDF); abstracts of hep-ph/9907559, hep-ph/9905242,
+  0801.3972 checked; Lazarides-Shafi 1991 not on arXiv (not checked); BICEP/Keck r < 0.036 (2110.00483); R^2 scalaron
+  mass 3e13 GeV derived from A_s.
+- 17:48 controls run 1: C3 FAIL (the control compared R_lo, which carries the Delta L = 2 factor; control fixed; kept as
+  glnt_controls_run1_output_FAIL_C3_...txt).
+- 17:55 controls run 2: ALL PASS (C1-C4, MT1-MT7). K0 machinery control run 1 (k = 1 record frame): PASS; NOTE: it found
+  type-I-like (class 8, small vt) points with M_3 down to 1.8e13 GeV; their heavy spectrum does not depend on w, so K0
+  is likely to find fits (declared in the protocol as "not blind").
+- 17:57 H3 pipeline machinery test run 1 (k = 1 record frame, class 11 only): PASS.
+
+Files (glnt/):
+- glnt_lib.py (loader via glnr/glnr_lib.py, frame set_frame/restore with X1 'lb' and X2 'x2', Lambda_b(k) reader, K0
+  margin k0_fast/k0_exact, normalisation Y1), glnt_engine.py (H3 exact engine), glnt_fast.py (H3 fast proxy, steering
+  only), glnt_search.py (K0 search and H3 search), glnt_k0.py / glnt_h3.py / glnt_thermal.py / glnt_analyze.py
+  (decisive drivers; assert the freeze hash), glnt_controls.py, glnt_k0_control.py, glnt_h3_control.py (pre-freeze).
+
+Remaining:
+- write working/GLNT_PROTOCOL.txt, re-run the three controls with the final code, pin hashes, freeze, witness
+- run glnt_k0.py (2 workers), then glnt_thermal.py and glnt_h3.py if fits, then glnt_analyze.py
+- results below the marker; glnt/GLNT_REPORT.txt; tasklist check
+- 18:04:49 FROZEN: working/GLNT_PROTOCOL.txt prefix sha256 ac36619f0c92452a78fc7e5fcf8e777121bc0196dae150f94e24c017493a6532
+  (witness working/GLNT_FREEZE_WITNESS.txt). Controls final: glnt_controls run 3, glnt_k0_control run 2,
+  glnt_h3_control run 2 (all PASS). Next: glnt_k0.py 0 2 1 and 1 2 1 (started ~18:05).
+- 18:07:00-18:07:09 K0 jobs 0 and 1 (k 1.1312, BF and FREE) done: 24 exact fits each, all class 8 (type-I-like),
+  best M_3 5.2e12 / 5.1e12 GeV (M_3/m3max 0.097 / 0.094), vt 3.6e-14 / 3.4e-14 GeV. So K0 is NOT NO-FIT.
+- 18:07:47 STOPPED at the caller's hand-back request (protocol D1, below the marker; hash re-checked unchanged).
+  Workers killed (taskkill), partial logs renamed *_STOPPED_at_handback.txt. No python running.
+
+TO RESUME (frozen code, no change needed):
+  cd glnt; set OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=2, PYTHONIOENCODING=utf-8
+  1. py -3.11 -B glnt_k0.py 0 2 1   and   py -3.11 -B glnt_k0.py 1 2 1   (two processes; skips k0_job_00/01_run1.json;
+     ~2 min per job, ~10 min wall for jobs 2-11)
+  2. py -3.11 -B glnt_thermal.py 0 2 1 1   and   ... 1 2 1 1   (H1/H2 cross-check; short)
+  3. py -3.11 -B glnt_h3.py 0 2 1 1   and   ... 1 2 1 1   (H3 search + exact BR; estimate 10-20 min per job, ~1.5-2 h wall)
+  4. py -3.11 -B glnt_analyze.py 1 1 1 1   (verdicts; GLNT_RESULTS_run1.json)
+  Then: results R2... below the marker of working/GLNT_PROTOCOL.txt (re-check the hash), glnt/GLNT_REPORT.txt, tasklist.
+- 18:10:16 RESUMED (protocol D2; hash and source pins re-checked unchanged). K0 jobs 2-11 run with NWORKERS = 6 in
+  chunks (workers 2,3 / 4,5 / 0,1), 18:10-18:21: every job has 24 exact fits, all class 8; K0 = FITS in both settings
+  at every k (k0_out/k0_job_00..11_run1.json; logs glnt_k0_w0..w5_run1_output.txt).
+- 18:21-18:25 glnt_thermal.py run 1 (workers 0, 1 of 2): 12 jobs, no strict pass in H1 or H2 (thermal_out/).
+- 18:25 glnt_h3.py run 1 started (workers 0, 1 of 2; K0 run 1). Then glnt_analyze.py 1 1 1 1.
+- 18:25:43-20:08:19 glnt_h3.py run 1 (workers 0, 1 of 2): 12 jobs, 144 candidates, no failure.
+- 20:08:35 glnt_analyze.py run 1: VERDICT overall READMITTED-BEST-FIT; best fit READMITTED-BEST-FIT (55 fits); angles
+  free READMITTED-ANGLES-FREE (61 fits); every admitted row needs BR > 0. Smallest BR_req per k (BF / FREE): 1.1312
+  2.55e-3/1.87e-3; 1.14 2.52e-3/1.63e-3; 1.25 2.34e-3/2.47e-3; 1.40 3.17e-3/1.44e-3; 1.55 2.54e-3/1.68e-3; 1.70
+  2.95e-3/1.55e-3 (producer N_2, z_p 15-20). R^2 benchmark (m_phi 3e13): BR 0.162. H1/H2 cross-check: no strict pass.
+- 20:08:48 glnt_summary.py run 1 (post-hoc read-out, D3). Results R2-R10 + note written below the protocol's marker
+  (hash re-checked unchanged). glnt/GLNT_REPORT.txt written. DONE (not refereed).

@@ -1,0 +1,38 @@
+--- dev/h3_checks_run1.py	2026-10-20 14:31:50.040081100 +0200
++++ h3_checks.py	2026-10-20 14:32:03.969232800 +0200
+@@ -238,21 +238,26 @@
+         p = sum(sp.Integer(random.randint(-3, 3)) * xs[i] * xs[j] for i in range(4) for j in range(i, 4))
+         p += sum(sp.Integer(random.randint(-3, 3)) * xs[i] for i in range(4))
+         hpoly[a, b] = hpoly[b, a] = p
+-g = ETA + e * hpoly
+-detg = sp.expand(g.det())
+-ginv = g.adjugate() / detg
+-sq = sp.sqrt(-detg)
+ point = {t: sp.Rational(1, 3), X: sp.Rational(-1, 2), Y: sp.Rational(2, 5), Z: sp.Rational(1, 7)}
++s_ = sp.Symbol('s')
++# box_g x^a = (1/sqrt(-g)) d_mu (sqrt(-g) g^{mu a}). Its first order in e at the point is sum_mu d_e d_mu f^{mu a} at
++# e = 0, with f^{mu a} = sqrt(-g) g^{mu a} (at e = 0, f is the constant eta^{mu a}, so the 1/sqrt(-g) factor adds
++# nothing at first order). Each d_mu is taken along the line x = point + s e_mu, which keeps the exact inverse small.
+ ok4 = True
+ vals = []
++hup = ETA * hpoly * ETA
++trh = (ETA * hpoly).trace()
+ for a in range(4):
+-    box_xa = sum(sp.diff(sq * ginv[mu, a], xs[mu]) for mu in range(4)) / sq
+-    first = sp.diff(box_xa, e).subs(e, 0)
++    first = 0
++    for mu in range(4):
++        line = {xs[i]: point[xs[i]] + (s_ if i == mu else 0) for i in range(4)}
++        g_line = ETA + e * hpoly.subs(line)
++        det_line = sp.expand(g_line.det())
++        f_mu_a = sp.sqrt(-det_line) * g_line.adjugate()[mu, a] / det_line
++        first += sp.diff(f_mu_a, e, s_).subs({e: 0, s_: 0})
+     # -V^a = -(d_mu h^{mu a} - (1/2) d^a tr h), indices raised with eta
+-    hup = ETA * hpoly * ETA
+-    trh = (ETA * hpoly).trace()
+     Va = sum(sp.diff(hup[mu, a], xs[mu]) for mu in range(4)) - sp.Rational(1, 2) * ETA[a, a] * sp.diff(trh, xs[a])
+-    diff_ = sp.simplify((first + Va).subs(point))
++    diff_ = sp.simplify(first + Va.subs(point))
+     vals.append(diff_)
+     ok4 &= diff_ == 0
+ report('L4 harmonic coordinates: d/de (box_g x^a) at e = 0 equals -V^a for g = eta + e h (random quadratic h, exact '

@@ -1,0 +1,84 @@
+BRIEF: TEST GL-S -- does the (15,2,2) that the fermion masses need flip W1's two wrong signs? (6 Nov 2026)
+
+Read working/BRIEF_COMMON.txt first: its rules apply.
+
+Your folder and files
+- Subfolder: N/gl_mechanisms_2026-11-06/gls/.
+- Protocol: working/GLS_PROTOCOL.txt; witness: working/GLS_FREEZE_WITNESS.txt.
+- Report: gls/GLS_REPORT.txt; progress: gls/PROGRESS.txt.
+
+The question
+W1 left two signs wrong, both declared inputs of the paper.
+- (ii) The doublet splitting (W1 R9). The up-type doublet must be the lighter. At the D5 vacuum the two Phi columns are
+  split only by the Majorana-Dirac box, proportional to f^2 y^2. The gauge boxes give no split, since tr(M_D^2 M_Phi^2)
+  treats both columns alike. Under a common Phi mass the up-type doublet is the heavier: the wrong sign.
+- (iv) The (15,2,2) ordering (W1 R10, a leading-log estimate; "the basis with Sigma was not built"). The coloured
+  components of Sigma (15,2,2) must lie above the light (1,2,2) doublet, or a colour-triplet leptoquark is degenerate
+  with the Higgs doublet.
+  - With Sigma outside the lambda_N norm, its coloured components are tachyonic at D5.
+  - Inside the norm they lie 0.06-0.13 v^2 below Phi.
+  - Casimir running of a common mass makes Sigma more tachyonic.
+  The script is w1/iv_leading_log.py.
+
+Two facts make a retest worthwhile.
+1. W1 has no (15,2,2) Yukawa couplings. Its Dirac Yukawa is one bidoublet coupling y, with the Phi~ coupling set to
+   zero for a Peccei-Quinn phase (w1/ps_model.py docstring). But the observed fermion masses need the (15,2,2) with its
+   own Yukawas: m_b != m_tau, and the Georgi-Jarlskog-type factor for s/mu. Those Yukawas add terms to both splittings
+   that do not follow the Casimir.
+2. The record's anti-correlation says every mechanism monotone in the Casimir gets exactly one of (iv) and the vacuum's
+   orientation right (crux_paper/crux.tex, the (iv) paragraph of Section 14.1; N/missing_ingredients_2026-09-22/working/
+   K_krein_graph.md, K3). It pits (iv) against the sextet (6,1,1). On W1's decuplet-only carrier there is no sextet, so
+   (iv) is not forced to lose.
+
+What to compute (the protocol fixes the details)
+- Minimum: extend the leading-log computation (w1/iv_leading_log.py, NUMERICAL-LL) to the full mass matrix of the
+  (1,2,2) + (15,2,2) fluctuations at the D5 vacuum.
+  - Include the Yukawa contributions (y_1 for Phi, y_15 for Sigma, any Phi~ or Sigma~ couplings your fit needs, and the
+    Majorana f) and the gauge loops.
+  - Start from W1's shape-neutral boundary with Sigma inside the norm (primary reading, premise B1: "the squared total
+    norm of the scalars"); Sigma outside the norm is a variant.
+  - Evaluate at W1's in-band points (W1 R5: Lambda_b = 1e16; (f_max, pattern) = (0.4, D), (0.5, D), (0.5681, S/H/D);
+    lambda_N at the band entry and at 1) and across a representative part of the grid.
+  - Identify:
+    - which doublet combination is lightest (up-type or down-type; the light Higgs must give the top its mass);
+    - the masses of Sigma's coloured components (under SU(3): 15 -> 1 + 3 + 3bar + 8) against the light doublet;
+    - any tachyon.
+- Upgrade, if the leading log shows a flip or is ambiguous: build the Sigma basis and run the full one-loop RG.
+  - The basis is the quartic invariants of the full content. fields.py already supports Content(with_sigma=True);
+    see w1/invariants.py and w1/count_characters.py.
+  - Write the basis file into gls/, never into w1/. Pass it as an absolute path:
+    ps_model.build(with_sigma=True, basis_file=<abs path>).
+  - Say in the protocol whether the upgrade is part of the decisive computation or a confirmation.
+- Yukawa inputs.
+  - Fix y_1, y_15 (and any others you need) from Standard Model data at m_R, chiefly the third family: m_t, m_b, m_tau,
+    and the Dirac neutrino mass, which in Pati-Salam is tied to the up-type quarks up to the Sigma contribution.
+  - Reuse the record's fits where possible:
+    - spectral_route_2026-09/RESULTS_2026-10-11_testY_declared_yukawa.md and N/test_y_2026-10-11/ (Test Y, PASS-BROAD:
+      declared Spin(10)-factorised Yukawas);
+    - spectral_route_2026-09/RESULTS_2026-09-28_declared_input_predictions.md and scripts/dip_*.py (DIP; the operators
+      O_1, O_2 and the reality rule for the Phi-Sigma portals).
+  - Which doublet is light is part of the output, so fix the fitting prescription before computing (for example, the
+    light Higgs h = cos(theta) phi_u + sin(theta) sigma_u, with Yukawas fitted for each theta).
+  - Say what Peccei-Quinn choice you make. Input (iii) concerns the Peccei-Quinn phase; read crux_paper/crux.tex
+    Section 14.1, (iii).
+
+Verdict words (suggested; fix them before computing)
+- (ii): FLIPPED if the lightest doublet combination is up-type at every in-band point (primary reading); MIXED if at
+  some; UNCHANGED if at none.
+- (iv): FLIPPED if every coloured Sigma component lies above the light doublet at every in-band point, with no tachyon;
+  MIXED; UNCHANGED.
+- Overall, under R5: COUNT-FALLS if (ii) or (iv) is FLIPPED with no new declared input. Yukawas fixed by Standard Model
+  masses are data, input (vi), and do not count as new inputs; a new free coupling or sign does. Otherwise NO-CHANGE.
+- Also report whether a flip, where it happens, is generic to left-right-symmetric Pati-Salam with this content (it
+  will be): R5's second clause.
+
+Files to read (targeted)
+- N/gauge_loop_so77_2026-11-05/working/W1_PROTOCOL.txt, all of it (R9, R10, m2, m3, m8 especially).
+- N/gauge_loop_so77_2026-11-05/REPORT.md, section 4.
+- W1 code in w1/: ps_model.py, fields.py, betacore.py, fastv2.py, invariants.py, count_characters.py, w1_fit.py,
+  w1_rg.py, iv_leading_log.py.
+- crux_paper/crux.tex:
+  - Section 14.1 (the ledger: inputs (ii), (iii), (iv) and the Casimir paragraph);
+  - Proposition prop:doublet (search "prop:doublet") for the spectral version of (ii);
+  - Remark sign:neutral.
+- The Test Y and DIP files above, only as far as you need the Yukawa fits.

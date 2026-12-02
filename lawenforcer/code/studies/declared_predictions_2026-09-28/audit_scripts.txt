@@ -1,0 +1,214 @@
+AUDIT OF THE TEST DIP SCRIPTS (independent adversarial auditor, 28 Sep 2026, before any official run)
+=====================================================================================================
+
+Scope. The frozen protocol SR/RESULTS_2026-09-28_declared_input_predictions.md was read in full (1264 lines; prefix sha256
+2ac9f5c7...0690, marker unique, recomputed by K0 in the dev logs), and all four scripts were read in full:
+  SR/scripts/dip_common.py     2358 lines  sha256 b14b37baaaad80f80e40e84634212b9e0b5f73d5b236625d4d46ba33240cdc43
+  SR/scripts/dip_controls.py    748 lines  sha256 3b4f312a0e8d5986c298a456090eb822c24f498f2133ce12e75f33b0fd5a22be
+  SR/scripts/dip_structure.py  2511 lines  sha256 f5be51fee43c3c5b720508d483902226f6201a3f59dd77621d460e8dfd8182c4
+  SR/scripts/dip_run.py        1441 lines  sha256 dda717d52877e239a843ae73c36e157ae8605561ec51ba8c825a7be951a2d660
+Reference code compared: pt_engine.py (inputs, sm_rhs, ps_rhs state layout, v7_shifts, heavy_spectrum, integrate),
+fst_check2.py (pi_CC, basis_AF, chi_+-, so6/suL/suR, the fst_state.npy write), theory_symmetry.py (abstract basis, J,
+gamma_F, U(aL,aR), P), restatement_checks3.py l.13-55 (commutant_dim: verbatim), edit_s3_toy.py (S3(d) toy),
+referee_k8_grid_check.py (K8 set-up), and the authors' dev-test outputs in NOTES/dev_tests/.
+
+Auditor's own tests (NOTES/dev_tests/, nothing written to SR/results/, which still holds no dip_* file):
+  - audit_isotypic_fst3.py (+ _output.txt): menu_isotypic for the fst_check2 basis at N_f = 3 (structural, no seed):
+    8 components, dims (1,2,2) 72, (6,1,1) 144, (10,1,1) 120, (6,3,1) 108, (6,1,3) 108, (15,2,2) 1080, (10,3,1) 360,
+    (10,1,3) 360, total 2352, 80 s.  The Casimir-spread guard does not trip, so dip_structure's fallback (S1 UNDECIDED
+    via "component check not made") is not triggered in the one geometry the authors had not tested.
+  - audit_rerun_run_pieces_output.txt: the dip_run author's test_run_pieces.py re-run against the CURRENT dip_run.py
+    (the file was modified 8 min after that test last ran).  FAKE inputs only (M_t = 174 GeV, coarse T0 grid, non-frozen
+    Haar seed).  It passes: both structure schemas load, main() writes both JSON files, the verdict line has the frozen
+    format; RV-100 flips A4p to FRAGILE through V-mu x3 as sec. 9 anticipates.  (It rewrote the scratch file
+    dev_tests/scratch/test_run_pieces_quiet.txt.)
+  - ast parse of all four scripts: OK.
+Neither test evaluates a frozen setting, so neither adds to the blindness record.
+
+
+VERDICT: READY-TO-RUN
+---------------------
+No defect can change any label computed under the frozen rules, and no frozen number, grid, seed, tolerance or label rule
+was found silently altered.  Every convention asked about checks out (w = sqrt2 m_R/gR for M2 and 2 m_R/gR for M3;
+M_N = f w, F = diag(M)/w; the sqrt(2 pi) variant ceiling is sqrt(4 pi) on f_Delta; eta = kappa(M_Z)/kappa(m_R) =
+exp(-int gamma) < 1 and m_nu(m_R) = m_nu(M_Z)/eta in T0, B6(a) and T2; K2 is m = y^2 v^2 eta/(2 M_N)).  The S1(i)
+method is as frozen: V1 and V2 in menu coordinates, the rank rule at 1e-10 with a gap of 1e4 and +500 samples, the
+principal-angle sine (not an arccos), and U applied to the orthonormal V2 basis.  pt_engine is the first import, and
+fst_check2 is imported with the cwd switched to results/dip_scratch and restored.
+The defects below are minor: checks that are computed but not enforced, warnings where a flag belongs, and literal-reading
+deviations in recorded-only items.  Items 1-3, 7, 8 and 12 are cheap to fix and recommended.  If any is applied, it must
+be applied BEFORE the dip_controls run of the series, because K13(b) records the sha256 of dip_structure.py.  It is then
+a pre-run implementation change, not a rule-10 deviation.
+Items 10 and 11 are procedural preconditions for the orchestrator.
+
+
+DEFECTS (file, line; what the protocol says; what the code does; exact fix)
+--------------------------------------------------------------------------
+1. [minor; check without teeth] dip_common.py l.2108-2126 (s1i_spaces), dip_structure.py l.863-876 (s1_i),
+   l.924-927 (s1i_controls), dip_controls.py l.623-637 (k13a).
+   Protocol sec. 12: "V1 and V2 of S1(i) lie in that space, which is checked (projection residual <= 1e-10)".
+   Code: the generator projection residual ('gen_residual'), and the out-of-menu residuals of U D U^dag - D and of
+   U V2 U^dag ('dD_out_of_menu', 'basis_out_of_menu'), are computed and printed but never compared with 1e-10.  If a
+   bug produced generators outside the menu, coords() would drop the outside part silently, and the U_F test of (i)
+   could pass spuriously.  In the dev logs the values are 3e-16, so there is no effect on the expected outcome.
+   Fix: in dip_structure.s1_i, after l.868, insert
+       if m['gen_residual'] > 1e-10:
+           decided = False
+           m['undecided_reasons'].append('generator projection residual %.1e > 1e-10 (sec. 12)' % m['gen_residual'])
+   and fold the two out-of-menu residuals into the U_F residual:
+       rF = max(max(c['residual'], c['dD_out_of_menu'], c['basis_out_of_menu']) for c in crF)
+   s1_label then flags (i) UNDECIDED through the existing 'decided' path.  Apply the same test to sp['gen_residual'] in
+   s1i_controls, and in k13a require r['gen_residual'] <= 1e-10.
+
+2. [minor; swallowed failure] dip_structure.py l.951-954 (s1i_controls) and l.1151-1152, 1206-1207 (S2 control
+   S_L S_R^dag); dip_run.py l.145-148 (load_structure).
+   Protocol: S1(i) has "controls inside (i)" (N_f = 1 with y_u != +-y_d must give PQ-CLOSED; N_f = 1 with y_u = y_d
+   must give PQ-OPEN; three families with Y_u = Y_d must give V1 Dirac part = Y (x) H).  S2 has "Control: the F-neutral
+   invariant S_L S_R^dag has F charge 0 (<= 1e-12)".
+   Code: a failure only prints WARNING.  The PQ record and the S2 labels are still used as if valid, and dip_run only
+   repeats the warning.  There is no label effect under the anticipated outcomes: the PQ record feeds only A10, which
+   cannot qualify, and K13(b) checks the same S2 routine.  But an invalid machinery result would stand unflagged.
+   Fix: in run_s1, after l.1012 insert
+       if not ctrl['all_passed']:
+           for kind in ('P', 'noP'): s1i[kind]['PQ_record'] = 'UNDECIDED'
+   and recompute pq_P / pq_noP.  In run_s2, after l.1206: if not ctrl_ok, set every labels[v]['A4p'], ['A4n'] to
+   'UNDECIDED' and print a rule-10 note.  dip_run needs no change: it already propagates UNDECIDED.
+
+3. [minor] dip_controls.py l.637 (k13a).
+   Protocol K13(a): S1(i) applied to U_fam "must return non-closed (residual > 1e-3)".  A verdict of S1(i) exists only
+   when the rank rule decides.
+   Code: passes on residual > 1e-3 and the S1(a) commutations; the rank rule is printed but not required.
+   Fix: oka = ok_comm and cr['residual'] > 1e-3 and bool(r['decided'])
+
+4. [minor; literal deviation in a flag] dip_run.py l.387-389 and l.1123.
+   Protocol B9: HISTORY-DEPENDENT "iff monopoles or Z2 strings formed after inflation would violate a D13 row".  D13 has
+   string rows only.
+   Code: monopoles_overclose = True (hard-coded), so the flag is raised on every card, including V-M3 which has no
+   strings.  In C0 the flag is raised anyway (G mu ~ 2.9e-10 exceeds LVK 4e-15).  Flags are not part of the sec. 7
+   tuple, so there is no FRAGILE effect.
+   Fix: hd = strings_violate (l.389) and hd = strings and any(b9['violations_if_post_inflation'].values()) (l.1123).
+   Keep the monopole overclosure as a printed D9 remark.
+
+5. [minor; D2'-ORDERING coverage] dip_run.py l.504-520 (B6(b)) and l.547-602 (T2); dip_common.py l.1102 (t2_bands,
+   ml_max = 0.023 for IO).
+   Protocol sec. 0.5: every label and flag that uses D2' is computed under both ordering readings.  Under the NO-only
+   reading, IO points are compared only with D3.
+   Code: the IO m_bb band (B6(b)) and the IO T2 ratio bands use m_3 in [0, 0.023] eV only.  T0 and B6(c) do evaluate
+   both readings.  There is no label effect: the B6(b) lower end comes from m_3 -> 0, and T2 is RECORDED.
+   Fix: for the NO-only reading, add the IO band over m_3 in [0, m_3(Sigma_IO = 0.163 eV)] (D3) in b6_all and t2_all,
+   print both, and record 'D2p_ordering': (label_both != label_NOonly).
+
+6. [runtime; not a correctness defect] dip_structure.py l.56-57 pin OPENBLAS/OMP threads to 4; dip_controls.py and
+   dip_run.py do not.
+   The authors measured the batched menu algebra 10-20x slower at the default 12 threads, which bears on K4, K11(c) and
+   K13 (N_f = 3 menus and the S1(i) spans).  A slower run is never cut (rule 5), but the three scripts would run in
+   different BLAS environments.
+   Fix: launch all three official runs with OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 in the environment (dip_structure
+   keeps a caller value) and record it in the results.  Equivalently, copy dip_structure l.56-57 to the top of
+   dip_controls.py and dip_run.py, before 'import pt_engine'.
+
+7. [minor; silent fallback] dip_structure.py l.596-603 (s1h_field_charges), used by S2 (l.1121) and S3(c) (l.1310).
+   Protocol S2 / S3(c): charges "from the U(1)_F action".
+   Code: a field charge that is not single-valued in the S1(h) menu table is replaced by the hard-coded D1 value.  S2's
+   and S3(c)'s F-charge checks then become circular for that field.  Only a note is printed.
+   Fix: in run_s1 after l.1008, if notes: print 'S1(h) charge table not single-valued (rule-10 bug check)' and mark S2
+   labels UNDECIDED and S3(c) NOT-CERTIFIED (pass a flag into run_s2 / s3c) instead of substituting.
+
+8. [minor; label ignores its own controls] dip_structure.py l.2261, 2273, 2288, 2292 (run_s7).
+   Protocol S7: NO-RELATION iff all commutants are 24; the 50 triples are realised; "its negative controls 13 and 23 are
+   what give it content".
+   Code: the label uses only the rank-1/2/3 commutants.  trip_ok and ctl_ok are printed, and a control failure is only
+   a WARNING.
+   Fix: lab = 'NO-RELATION' if (allok and trip_ok and ctl_ok) else ('CHECK-FAILED' if not (trip_ok and ctl_ok) else
+   'RELATION-FOUND').  dip_run's A8 then reads NOT-CERTIFIED on a failure.
+
+9. [readings to be confirmed by the orchestrator; no code change needed, no overall-label effect]
+   (a) dip_structure.py l.1176-1199: under V-M1, A4n is re-evaluated with I_MM restricted to the Segre cone, where it
+       vanishes identically.  That gives NO-CONTRAST, so A4n becomes PS-GENERIC with reference R-SS and is FRAGILE.
+       The sec. 7 table expects "none" for V-M1.  A4n is NON-DISCRIMINATING in C0 in any case.
+   (b) dip_run.py l.1104-1106: A7 is FORCED = yes under V-FL, so A7 is FRAGILE; the table expects "none".  A rule-1
+       reading (a declared card choice) would give NOT-A-PREDICTION, which also differs from C0.  A7 is STRUCTURAL
+       either way.
+   (c) dip_run.py l.1116-1119: A9's CLASS loses LR-GENERIC under V-noP (no walls), so A9 is FRAGILE; A9 is a
+       CONSISTENCY item.
+   (d) dip_run.py l.987-1001: a PS-GENERIC NULL item takes reference R-SS, which is NON-DISCRIMINATING because it has no
+       renormalisable mediator.  This is consistent with the sec. 1.4 last sentence.
+   Record the readings in the results.
+
+10. [procedural precondition] Rule 11: "The commit that freezes the RESULTS file contains every file whose hash is frozen
+    in rules 3-4 and the whole NOTES folder".  git status shows the RESULTS file, the NOTES folder and the four DIP
+    scripts all untracked: the freezing commit has not been made.  The prefix is intact (K0 prefix hash matches).  NOTES
+    now also contains dev_tests/, written after the freeze, whose outputs reveal outcomes.
+    Fix: make the freezing commit before run 1, and state in it whether dev_tests/ (and this audit) are included or
+    committed separately as post-freeze material.
+
+11. [procedural; blindness deviation to record in the results section] Seen before the run at the FROZEN seeds or
+    streams:
+    - S1(i) PQ-OPEN (U_PQ residuals 0.764/0.869, then 0.81/0.92);
+    - S3(d) V-PQ FAILS (median d 0.498);
+    - S2 A4p and A4n CONTRAST in C0;
+    - S3(a), S3(b) HOLDS; S3(c) STRUCTURE-CERTIFIED;
+    - S5 SR-PS-GENERIC; S6 RECORDED; S7 NO-RELATION; S8 Z2-STRINGS(M2) / NONE(M3); S9 NATIVE; S10 VERIFIED;
+      S4 RECORDED;
+    - S1(a)-(g) for N_f = 1 and 2;
+    - the qualitative glimpse of the delta = 364 deg T0 extreme from fake inputs.
+    Sec. 9 lists S1(i), S2, S3(c), S3(d), S5(ii)-(iv), S7, S9 and S10 as "genuinely new in the run": they no longer
+    are.
+
+12. [minor; recorded-only item] dip_structure.py l.1400 (s3d).
+    Protocol S3(d): recorded "the same computation with the (1,3), (2,4) entries real by hand and with Sigma decoupled".
+    Code: uses the fixed presets S3D_REAL_BY_HAND / S3D_SIGMA_DECOUPLED, whose (1,2) entry is 'real' whatever S3(c)
+    derived.  This is identical under the expected S3(c) outcome, and never decisive.
+    Fix: rh = dict(struct, e13=('real' if struct['e13'] != 'zero' else 'zero'), e24=('real' if struct['e24'] != 'zero'
+    else 'zero'), label='real by hand'); sd = dict(struct, e13='zero', e24='zero', label='Sigma decoupled').
+
+Not defects, noted for completeness:
+- K6, K10 and K12 cannot fail except by a bug.  K6 and K12 are arithmetic on frozen data rows; K10 is a known result
+  (phi -> e^{i alpha} phi is conjugation by U(-alpha, 0)).  This is by design of the protocol.
+- The S2 P-invariance check of the P-symmetrised forms holds identically, because psym(op) is P-invariant by
+  construction.  This is as specified.
+- The S1 label adds two UNDECIDED paths that are not in the literal rule: a non-generic S1(c) sample, and a failure of
+  the isotypic guard.  Both make S1 UNDECIDED rather than silently passing.  The auditor's test shows the isotypic guard
+  does not trip for any basis or N_f.
+
+
+TABLE: protocol item -> status
+------------------------------
+Rules
+ R1  prefix hash, marker unique, abort ............................ OK (common l.131-139, 382-386)
+ R2  logs, JSON + per-run copy, failed runs kept, scratch ......... OK (common l.289-301, 353-378)
+ R3  pt_engine first; fst_check2 cwd; content dict; hashes ........ OK (common l.40-49, 659-663, 1338-1361; K0)
+ R4  frozen records hashed ........................................ OK (common l.89-115)
+ R5  runtime/versions; seeds (K0=0 ... B10=33; named +3, +5, +7,
+     20260928); every seed printed ................................ OK (common l.202-223); runtime note #6
+ R6  only sec. 7 variants; readings never raise FRAGILE ........... OK (run l.935-945, 1163-1186)
+ R7  labels state their numbers; data rows named .................. OK
+ R8  ledger in the verdict line ................................... OK (run l.1272-1273)
+ R10 failed control -> BROKEN; B6(a) failure -> BROKEN ............ OK (gate + run l.1373); #2 for internal controls
+ R11 freezing commit .............................................. #10 (procedural)
+ R12 order controls -> structure -> run, abort on a failed control  OK (common l.304-327; run l.117-160)
+Controls
+ K0 OK | K1 OK | K2 OK (relative 1e-6, stricter) | K3 OK | K4 OK (both bases) | K5 OK | K6 OK | K7 OK (analytic and
+ ps_run) | K8 OK (M_D from the primary point, window checks) | K9 OK | K10 OK | K11 (a)-(e) OK (one stream +11) |
+ K12 OK | K13(a) #3 (and #1) | K13(b) OK (it controls S2's own routine; dip_structure sha256 recorded)
+Part A structural checks
+ S1(a) OK | S1(b) OK | S1(c) incl. Lorentzian gamma_F x menu OK | S1(d) OK | S1(e) OK | S1(f) OK | S1(g) OK |
+ S1(h) OK (#7) | S1(i) spans, rank rule, residual definition, U_F/U_PQ, (P)/(noP), draw order shared with K13(a) OK;
+ projection check #1; internal controls #2; PS decomposition OK (reported only) | S1 label OK
+ S2 OK (#2 control, #7 charges, #9a V-M1) | S3(a) OK | S3(b) OK | S3(c) OK | S3(d) OK (run condition OD5, 200-step
+ tuning, redraw rules, 2000 samples at seed +3, labels 1e-10/1e-6; #12) | S4 OK | S5 (i)-(iv) OK, label OK |
+ S6 OK | S7 #8 | S8 OK | S9 OK | S10 OK
+Part B and the cards
+ B1 OK (V7 root and inversion as sec. 1.6; D12 bounds; V-mu; V-noP N/E) | B2 OK (MENU-LR/MIN-LR/COMP-LR, two loops,
+ y_nu = y_t, has_s False, has_N True, quartics frozen) | B3 OK (c_f 17/2, sqrt(4 pi); c_f 4; sqrt(2 pi)) |
+ B4 OK (frozen formulas reproduce 3.62e30 / 1.45e31 yr and 4.7e51 s; factor 10 decides; RV-100 reported) |
+ B5 OK | B6(a) OK (grid 6 x 2 x 4 x 4, s rule, three checks, BROKEN on failure) | B6(b), (c) OK (#5) |
+ B7 = T0 OK (400-point grid, 90 x 90 + 5 Nelder-Mead polishes, brentq 1e-4 in log10 m, empty / < 1e-6 / NON-MONOTONE
+ paths, 23 U settings incl. the corner, IO re-run rule, 8 C variants + 50 Haar draws at seed +7 with 45 x 45 / 3,
+ labels and flags, both ordering readings) | B8 OK | B9 #4 | B10 = T2 OK (#5)
+Sec. 7 FRAGILE (tuple FORCED, CLASS + sub-flag, TYPE, DISC, label; N/E gives no FRAGILE) .. OK (#9 readings)
+Sec. 8.1 item labels ... OK | 8.2 ... OK | 8.3 order BROKEN > INCONSISTENT > EXCLUDED > INCONCLUSIVE (N, PQ only) >
+ PREDICTIVE > PREDICTIVE-NULL > ACCOMMODATING ... OK | verdict line format, READING-DEPENDENT, ACCOMMODATING reason ... OK
+Sec. 8.4 kill list ... OK
+Sec. 12 linear-algebra plan ... OK except the projection check (#1); CPU budget: the authors' unloaded estimates are
+ controls ~1.5 min, structure ~10-30 min, run ~12-14 min, total well inside the ~2 h budget (#6 for load and BLAS).
