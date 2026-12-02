@@ -1,0 +1,557 @@
+VERIFIER V2 REPORT -- adversarial check of auditor Ub's findings (spectral-action audit, 30 Oct 2026)
+=====================================================================================================
+ID: V2.  Date: 2026-10-30.  Status: FINAL (items 1-10 done; DISPOSITIONS at the end).
+Task: try to show each Ub finding wrong, mis-graded, or that its "conclusion survives" claim is false;
+own derivations and scripts with failing controls. Record read-only; nothing outside this folder edited;
+no git; no agents. Ua's findings (cluster Ua) folded in as items 7-10.
+
+READ: BRIEF.txt sec. 1-4; WAVE1_FINDINGS.txt; Ub\Ub_report.txt (all); Ua\Ua_report.txt (Ua1-Ua5, ranked list);
+  papers A2 (all), H (all), D (l.325-545, 598-625); scripts 419, 420, 421, 425 (normalisation parts); pt_engine.py
+  (l.254-420, 496-700), pt_A_run.py, results\pt_A_run_run2_output.txt; RESULTS Job 2 sec. 2, lock rerun (class,
+  conclusions), Test B results, DIP l.576-590, 682-689, Test S l.298-312; RS l.244-252, 1315-1334, 1680-1685,
+  1786-1822, 1845-1860, 2163-2171, 2729; RA sec7 l.676-700, sec8 l.450-460; LK vacuum.tex l.470-520; snapshots
+  SR\results\*_before\sec7_spectral.tex; vacuum-test NOTEs/scripts (RO, BT, e2e, GW); the ten Ua DRIFT lines.
+LITERATURE: CCM hep-th/0610241 (arXiv PDF, text extracted with pdftotext into the scratchpad): eqs. (1.3), (3.41),
+  (4.11), (4.12), (5.33), (5.35); arxiv.org/abs/2012.00712 and /abs/2004.00632 (abstract pages).
+RAN (this folder; each with a failing control, outputs *_output.txt beside the script):
+  V2_item1_gravity_tie.py (S^3 x R Dirac spectrum, EH vs tr D_F^2 coefficient; A2 recomputation);
+  V2_item2_paperH.py (H's normalisation, consistent n, quartic endpoints, gate-400 chain reimplemented);
+  V2_item4_lorentzian.py (one-sided class: integrability, Lemma W divergence, truncation argument);
+  V2_item6_spotcheck.py (30 file:line entries, +60-line controls);
+  V2_item7_mn_mwr.py (spectral sum (M_N/M_WR)^2 by explicit matrices; doublet-mix control);
+  V2_item7_testA_cW.py (record engine imported read-only, cW monkeypatched; console in
+  V2_item7_testA_cW_console.txt).
+
+ITEMS (status)
+--------------
+1. U3-a  A2 gravity tie 1/(16 pi G) = N_F f2 Lambda^2/(12 pi^2): factor 2? ............ DONE: CONFIRMED
+2. U3-d  Paper H lock y_t = g sqrt(2/3), real-field normalisation; n = 0.741 -> 0.52? ... DONE: ADJUSTED
+3. U3-b/U3-c  Paper D: F2 moment; verdicts at the truncation's cutoff; current citations . DONE: CONFIRMED
+4. GAP   RS rem:lockscope (iii) vs LK rem:lorentzian-lock (phi vanishing to 2nd order) ... DONE: CONFIRMED (adj.)
+5. U2-d / U1-f  RA "not extended" vs RS extensions (dates); RS c_2 used twice ............ DONE: CONFIRMED (adj.)
+6. Spot-check of Ub's trace lists (>= 12 entries) + Dang-Wrochna arXiv number ............ DONE: CONFIRMED
+7. Ua-1  sum (M_Ni/M_WR)^2 = 16 at Lambda (declared-input RESULTS) vs spectral 8; Test A's M_N DONE: CONFIRMED
+8. Ua1   one-loop vacuum tests use 2 c4 (b = 1/(8g^2), Z = 16 c4), not K: F-2 does not reach them DONE: CONFIRMED
+9. Ua-8  w = M_N reading inherits M_N/M_WR = 2f/g_R = 3.34 vs sqrt8; kappa bands affected? ... DONE: CONFIRMED
+10. Ua DRIFT lines spot-check (>= 8) + Ua-10 (test_s_nu SCOPING l.12) ........................ DONE: CONFIRMED
+
+
+=====================================================================================================
+ITEM 1. U3-a: A2's gravitational tie (ROOT\spectral_algebra_paper\y14_activation_f2_note.tex l.165-168)
+=====================================================================================================
+CLAIM (Ub): A2 eq. (tie) 1/(16 pi G) = N_F f2 Lambda^2/(12 pi^2), f2 = F2/2, N_F = 96, is CCM's
+  1/kappa_0^2, twice 1/(16 pi G); F2, F2/F0 double, m_A = 1.14e18 not 8.09e17; exclusion survives.
+WHERE: A2 l.165-168 (tie), l.175-177 (numbers), l.186 (m_A), l.189-199 (prop:scale), l.67-70 (abstract);
+  ROOT\scripts\425_activation_f2_gravity_lock.py l.127-135 (the displayed chain), l.146-148 (the code:
+  f2_L2 = inv16piG * 12 pi^2 / N_F; F2 = 2 f2).
+OWN DERIVATION: H = L^2(S) (x) H_F, D^2 = D_M^2 (x) 1 + 1 (x) D_F^2 (+ fluctuations), Laplace type with
+  E = -R/4 - D_F^2 (+ traceless Clifford-curvature term). Tr g(D^2/L^2) ~ F4 L^4 a0 + F2 L^2 a2 + F0 a4,
+  F4 = int u g, F2 = int g, F0 = g(0) (D^2 argument). a2 = (4pi)^-2 int tr(E + R/6) =
+  (16pi^2)^-1 int (-4 N_F R/12 - 4 tr D_F^2). So the action contains -(N_F F2 L^2/48pi^2) int R sqrt g
+  - (F2 L^2/4pi^2) int tr D_F^2: 1/(16 pi G) = N_F F2 L^2/(48 pi^2) = N_F f2^CCM L^2/(24 pi^2), since the
+  D-argument moment f2^CCM = int f(v) v dv = F2/2. The SAME F2 multiplies tr D_F^2, so A2's eq. (V)
+  (-(F2 L^2/4pi^2) tr Phi^2) is right and fixes F2 = int g; the convention-free ratio
+  [1/(16 pi G)] / [coefficient of -tr D_F^2] must be N_F/12. A2's (V)+(tie) give N_F/6.
+LITERATURE (CCM hep-th/0610241, text extracted from the arXiv PDF): (1.3) the action is Tr f(D/Lambda)
+  with f_k = int f(v) v^{k-1} dv (D argument); (3.41) coefficient of int R sqrt g d^4x is
+  (96 f2 Lambda^2 - f0 c)/(24 pi^2); (4.11) the action is written with (1/(2 kappa_0^2)) R; (4.12) and
+  (5.33) 1/kappa_0^2 = (96 f2 Lambda^2 - f0 c)/(12 pi^2); (5.35) S(g) = (1/16 pi G) int R, kappa_0 = sqrt(8 pi G).
+  So 1/(16 pi G) = 1/(2 kappa_0^2) = 96 f2 L^2/(24 pi^2). A2's 12 pi^2 is CCM's 1/kappa_0^2. Ub is right.
+CHECK: V2_item1_gravity_tie.py -> V2_item1_gravity_tie_output.txt. Exact Dirac spectrum of S^3 x R (not
+  Ub's S^4), finite part D_F^2 = m^2 on N_F = 2, three cutoffs (exp(-u), (1+u)^-4, a two-exponential mix)
+  via exact Laplace representation; Lambda^2 term fitted at 8 values of Lambda; R and m^2 parts separated
+  by varying m (linearity residual < 4e-12). Results: a0 ratio 1.000000; R coefficient / (N_F F2/48pi^2) =
+  1.000000; tr D_F^2 coefficient / (F2/4pi^2) = 1.000000; ratio = N_F/12 to 1e-6 for all three cutoffs.
+  CONTROLS: A2's N_F/6 rejected (factor 2); a scalar-Laplacian spectrum (E = 0) gives -2x and is rejected;
+  A2's printed numbers reproduced exactly from A2's own tie (F2 = 1.3203e7, F2/F0 = 1.1796e6,
+  6.538e35 GeV^2, m_A = 8.086e17) as a positive control.
+RECOMPUTED (corrected tie, same anchors g4 = 0.664, Lambda = 7.445e14, M_KK = 5.61e9, M_Pl = 1.221e19):
+  F2 = 2.6406e7; F2/F0 = 2.3592e6; (F2/F0) Lambda^2 = 1.3077e36 GeV^2; m_A = 1.1435e18 GeV.
+  Margins: m_A/M_KK 8.16 -> 8.31 orders; m_A/weld top (3.95 M_KK) 7.56 -> 7.71; m_A/Lambda 3.04 -> 3.19;
+  m^2 gap vs M_KK^2 16.32 -> 16.62; with a 10^3 slop in the tie 6.06 -> 6.21 (A2 prints ">= 5.6", a safe
+  lower bound either way). Ub's numbers (2.36e6, 1.14e18, 8.2 -> 8.3, 3.0 -> 3.2) are all right.
+DOES THE EXCLUSION HOLD: yes, and it strengthens. The error makes F2 too SMALL by 2, so the corrected
+  Scheme-A scale is sqrt2 HIGHER (further above M_KK and above Lambda). Nothing in prop:scale or the
+  corollary reverses. A2's other exclusion (vacuum orientation, cert. 412) does not use the tie.
+PROPAGATION (adversarial): grep of SR (RESULTS, notes, scripts), RS, START_HERE, PAPERS, context for
+  "16 pi G", "1/(16", f2-Planck ties, "12 pi^2" with G/kappa/M_Pl: no other use of the A2 tie. The one
+  later order-of-magnitude statement (SR\notes\declared_predictions_2026-09-28\theory.txt l.518-520,
+  "M_Pl^2 ~ f2 Lambda^2 (x O(10-100))", quoted in qg_bundle_scoping working\A_record_sweep.txt l.163)
+  carries an explicit O(10-100) factor and is unaffected. Script 425's check "F" verifies only the F0
+  normalisation, not the tie, so the certificate could not have caught it.
+VERDICT: CONFIRMED. ERROR-LOCAL (frozen note; conclusion survives and strengthens).
+CORRECTION LINES: A2 l.166 (12 pi^2 -> 24 pi^2), l.175-177 (2.64e7, 2.36e6, 1.3e36), l.186 (1.14e18),
+  l.191-193 (8.3, 7.7, 3.2 orders), l.197-198 (1.3e36; 16.6 orders), l.67-70 (abstract: 2.4e6, 1.1e18);
+  script 425 l.134 and l.147 (12 -> 24). A2 is frozen (3 Aug): a dated erratum, not an edit.
+
+=====================================================================================================
+ITEM 2. U3-d: paper H (ROOT\spectral_algebra_paper\y14_h15_threshold_note.tex) lock and mismatch n
+=====================================================================================================
+CLAIM (Ub): H's lock y_t(Lambda) = g4 sqrt(2/3) = 0.5422 (l.178-180) is a canonical-REAL-field value,
+  1/sqrt2 of CCM's 2g/sqrt3 = 0.767; H compares it with SM-convention anchors, so n = 0.741 (l.197-201,
+  abstract l.68) is about 0.52 in one convention; quartic band "affected the same way"; conclusion survives
+  and strengthens. Graded CONVENTION.
+WHERE: H l.135-147 (C = 1/16g^2, lock sums), l.167-195 (thm:norm, proof with v^dag(2G)v), l.197-205
+  (n = 0.741, "35%"), l.207-223 (quartic band), l.256-296 (threshold table, thm:verdict), l.300-309 (scheme
+  claim "convention 0%"); ROOT\scripts\419_h15_spectral_traces.py l.303-318 (metric4), l.375-378 (n2_of:
+  v @ (2G) @ v, comment "|phi_c|^2 = 2N convention"), l.215-246 (SM anchors from y_t(M_t) = 0.936),
+  l.253-280 (PS run-up); 420 l.131-133 (beta_lam), l.75 (checkpoint -0.030); 421 l.11-14, 93-136.
+CHECK: V2_item2_paperH.py -> V2_item2_paperH_output.txt.
+ (a) Positive controls: H's y_t(Lambda) = 0.4015 and n^2 = 0.5486 (n = 0.741) reproduced.
+ (b) Explicit-matrix spectral kinetic term (one family, top only, c4 = 1/16g^2, K = c4 * 4 tr dY^dag dY):
+     canonical COMPLEX h (K = |dh|^2, m = y v/sqrt2) needs y_S^2 = 4g^2/3 (CCM, RS 2g/sqrt3 = 0.767);
+     H's v^T(2G)v = 1 (K = (1/2)|dphi|^2, phi = sqrt2 h, m = y v) needs y_H = g sqrt(2/3) = 0.5422.
+     y_S/y_H = sqrt2 exactly; same top mass both ways. CONTROL: the canonical-complex normalisation does
+     not reproduce H's lock (rejected as required). So H's lock IS CCM's lock in a real-field normalisation.
+ (c) The anchors are SM-normalised (y_t(M_t) = 0.936 MS-bar with SM RGEs; script 419 feeds yu_K*RHO
+     straight into eq. (match), no 1/sqrt2). Consistent n = 0.4015/0.7667 = 0.5237 (n^2 0.2742), not 0.741;
+     "35% inconsistent" becomes 91%. CONTROL: mixed and consistent n differ (as required). Ub is right.
+     Side observation: the "y_t^eff = 0.66 fossil" H cites (l.202-205) equals 0.936/sqrt2 = 0.662, i.e. the
+     real-field value of y_t(M_t): it looks like the same sqrt2, not a mixing cosine (not traced further).
+ (d) Ub's "quartic band affected the same way" is WRONG IN DETAIL. The spectral quartic formula
+     lambda = b/(2g^2) (V = (lambda/2)X^4, b = sum of y^4) is form-invariant under (y, lambda) ->
+     (sqrt2 y, 4 lambda), while the unit-norm condition is not (a = 2g^2 vs 4g^2). So exactly one band
+     endpoint is in the wrong normalisation. Which one is fixed by the gate-400 chain it is fed into:
+     script 420's beta_lam = 12 lam^2 + 12 y^2 lam - 12 y^4 + gauge, with y run up from the SM 0.5639,
+     is the SM top structure for V = (lam/2)|h|^4 with SM-normalised y (in H's phi variables it would read
+     48 lam^2 + 24 y^2 lam - 12 y^4). The chain is SM-normalised. Hence:
+       - committed-anchor endpoint 0.0884 (SM anchors in the invariant formula) is RIGHT; its closure
+         (+0.040 vs +-0.052) stands;
+       - lock endpoint 0.2937 = 2g^2/3 is phi-normalised; in the chain's normalisation it is 8g^2/3 = 1.176.
+ (e) Gate-400 chain reimplemented (controls: 0 -> -0.1474, 0.0176 -> -0.1311, 0.0884 -> -0.0704,
+     0.2937 -> +0.0724, all = H's table). Lock at 1.1757 -> lambda_PS(M_KK) = +0.401, miss -0.431 (H: +0.072,
+     -0.102). The sc.410 seed 0.2203 = g^2/2 is likewise phi-normalised (2g^2 = 0.882 in the chain), so H
+     sec. 6 / script 421 B1 "convention part ZERO" of the 0.2203-vs-{0, 0.0176} discrepancy is wrong (x4).
+DOES THE CONCLUSION SURVIVE: (i) "anchors and lock inconsistent at Lambda" (thm:norm, n != 1): yes,
+  strengthened (n = 0.52). (ii) thm:verdict "fork-blocked": survives in form - the committed-anchor branch
+  still closes within the band, the lock branch fails, by -0.43 not -0.10; the bracket becomes
+  [-0.070, +0.401]; s* = 1.12 now lies in (1, 1.91), not (1, 1.35). (iii) Sec. 6 "convention 0%" is false.
+  Paper H is frozen and is cited by no current paper (item 3 grep), so nothing current moves.
+VERDICT: CONFIRMED in substance, ADJUSTED in grade and scope: ERROR-LOCAL (within frozen H), not
+  CONVENTION: n, "35%", the lock-branch quartic boundary and miss, the bracket's upper end and the
+  "convention 0%" claim are wrong numbers or statements; every conclusion survives. Ub's remark that the
+  quartic band moves "the same way" should read: the LOCK endpoint (and the sc.410 seed) is low by 4; the
+  committed-anchor endpoint is right.
+CORRECTION LINES (dated erratum to frozen H): l.68-70 and l.199-201 (n = 0.524; 91%), l.178-180 (state the
+  real-field normalisation, or y_t = 2g/sqrt3 = 0.767 in the SM one), l.216-218 (s = 1/n = 1.91; lock
+  quartic 8g^2/3 = 1.18 in the chain normalisation), l.220-222 (2g^2/3 and g^2/2 are phi-normalised),
+  l.74-76 and table l.269, 271 (lock +0.401, miss -0.431; perturbative-b lock row not recomputed),
+  l.277-279 (fork (1, 1.91)), l.301-306 ("convention 0%"); script 419 l.378, l.413; script 421 B1/B2.
+
+=====================================================================================================
+ITEM 7. Ua-1: DIP's spectral relation sum_i (M_Ni/M_WR)^2 = 16 at Lambda; and what Test A used
+=====================================================================================================
+CLAIM (Ua): SR\RESULTS_2026-09-28_declared_input_predictions.md l.582-586 and A8 l.685-687 (+ inventory,
+  design, protocol copies) state sum_i (M_Ni/M_WR)^2 = 16 at Lambda; the spectral value is 8; the 16 pairs
+  the doublet W_R convention with the triplet/H Majorana normalisation. ERROR-LOCAL (unscored).
+CHECK 1 (own derivation + V2_item7_mn_mwr.py -> _output.txt): Majorana carrier H (symmetric on
+  C^4 (x) C^2_R, H -> U H U^T), spectral kinetic b tr|DH|^2, b = 2c4 = 1/8g^2, canonical gauge fields,
+  tr T^aT^b = delta/2. At D5 (H = w e e^T, e = nu_R): vector m^2/w^2 = {1/8 x8, 5/8}; M_WR^2 = w^2/8, Majorana
+  mass (Takagi value) w, so (M_N/M_WR)^2 = 8. Three families (random symmetric Y_M with the canonical
+  2c4 Tr Y_M^dag Y_M = 1, i.e. Tr = 8g^2): sum M_Ni^2/M_WR^2 = 8 g^2/g_R^2 = 8.000000. CONTROL: a doublet
+  carrier (canonical |D Delta|^2) gives M_WR^2 = g_R^2 w_c^2/2, and pairing it with the H-normalised
+  Majorana masses gives exactly 16 (DIP's text M_WR = g_R w/2 with M_N = y_M w/sqrt2 -> 16; with
+  M_WR = g_R w/sqrt2 -> 8). The 16 is the mix; no single carrier gives it. Ua is right.
+  Agrees with Test S (RESULTS_2026-09-30_testS_superselected_D5.md l.303-309: "= 8 ... the pairing of DIP D6
+  mixes the doublet and triplet conventions and gives 16") and with DIP's own dev test
+  (notes\declared_predictions_2026-09-28\dev_tests\test_struct_main_output.txt l.318: "with the M2
+  conversion M_WR = g_R w/sqrt2 it would be 8"). DIP carries no pointer to Test S (grep: no "Test S" in DIP).
+COPIES (grep, addition to Ua's list): SR\notes\outside_dynamics_2026-09-30\S2_topological_vacuum.txt l.48-50
+  (A7: "the a4 relation gives ... = 16") and l.82-84 ("A7 becomes sum (M_Ni/M_WR)^2 >= 16"), written the same
+  day as Test S and not corrected; notes\test_s_2026-09-30\design_brief.txt l.41 (the brief, superseded by
+  pins_S0 l.10, l.92-96 and the protocol drafts, which have 8).
+CHECK 2, TEST A (V2_item7_testA_cW.py -> _output.txt; the record's pt_engine imported READ-ONLY, only
+  CONTENTS['composite']['cW'] monkeypatched; startup() and save_json() never called):
+  - What Test A used: default_cfg content 'composite' (pt_engine.py l.412), cW = 0.5, w = m_R/(cW g_R) =
+    2 m_R/g_R, M_N = f w with f(Lambda) = 2g (boundary_at_Lambda l.420): M_N/M_WR = 2f/g_R = 4 at Lambda,
+    3.885 at m_R after running (run2 output l.44). So the inventory's "Test A's M_N = 4 M_WR" is accurate.
+  - Where it enters: cW appears only in V3's thresholds (pt_engine l.508-519) and in diagnostics()
+    (l.648-691: the spectrum and m_nu3^min). The central down-run (v3 = False) and the gauge fit never use
+    it, so the A-T quantity M_t is cW-independent.
+  - Rerun with cW = 1/sqrt2 (spectral M_N/M_WR = sqrt8 at Lambda). CONTROL first: the unpatched engine
+    reproduces run2 exactly (M_t 181.740, M_N 1.4845e14, m_nu3^min 0.0707 eV, V3 M_t 181.520). Then:
+      central M_t 181.740203 -> 181.740203 (identical, as the code reading says);
+      M_N 1.4845e14 -> 1.0497e14 GeV; M_N/m_R 3.885 -> 2.747; m_nu3^min 0.0707 -> 0.1013 eV;
+      V3: n* 2.04782 -> 2.03283, M_t 181.520 -> 181.553 (dM_t -0.220 -> -0.187);
+      Delta_th(M_t) stays 0.557 (V5a/V5b); bound 1.137 GeV; |M_t - 172.57| = 9.170: A-T FAIL; A-N PASS
+      (0.101 < 0.20 eV). Test A's DEAD verdict SURVIVES, by the same margin.
+  - Test A's own secondary model (A.5, content 'general', cW = 1/sqrt2) already uses the sqrt8 ratio.
+    (P-1's separate read-out-scale issue, 181.74 -> 181.27, is V1's and is not included here.)
+VERDICT: CONFIRMED. Ua-1 ERROR-LOCAL as graded (recorded OUTSIDE-BRIEF, unscored; no label uses it).
+  Test A: the composite stand-in (P-6) makes its printed M_N, M_N/m_R and m_nu3^min convention-dependent
+  (CONVENTION); M_t and every verdict unchanged.
+CORRECTION LINES: DIP l.582-586 and l.685-687 (16 -> 8, or "16 in the mixed doublet/triplet pairing; the
+  single-carrier spectral value is 8, Test S l.303-309"); notes\declared_predictions_2026-09-28\inventory.txt
+  l.270-272, l.667; design.txt l.409, l.473; protocol_v2.txt l.565, l.667; protocol_v3.txt l.584, l.686;
+  notes\outside_dynamics_2026-09-30\S2_topological_vacuum.txt l.48-50, l.82-84 (dated notes, not edits of
+  frozen files). Optionally a dated note on RESULTS_2026-09-24_predictive_tests.md Test A that M_N,
+  M_N/m_R and m_nu3^min use the composite stand-in (sqrt8 reading: 1.05e14 GeV, 2.75, 0.101 eV).
+
+=====================================================================================================
+ITEM 3. U3-b and U3-c: paper D (ROOT\spectral_algebra_paper\y14_dynamical_spectral_action.tex)
+=====================================================================================================
+U3-b CLAIM (Ub): D eq. (V) l.337-341 "F_2 = 2 int_0^inf u f(u) du, F_0 = f(0)" for Tr f(D_A^2/Lambda^2)
+  (App. A l.610-613 also defines F_4 = int s f(s) ds "in the D^2 argument") is the wrong moment: in the D^2
+  argument the Lambda^2 moment is int f. As written F_2 = 2 F_4. No number moves.
+CHECK: own derivation (item 1): the tr D_F^2 coefficient of Tr g(D^2/L^2) is -(int g) L^2/(4 pi^2);
+  V2_item1_gravity_tie_output.txt confirms Q_coef/(F2/4pi^2) = 1.000000 with F2 = int g for exp(-u),
+  (1+u)^-4 and a two-exponential mix. D's 2 int u f(u) du gives 2 (not 1) for exp(-u): it fails, as Ub's
+  control also shows. (It coincides for (1+u)^-4, 1/3 = 1/3, so a check on that cutoff alone would not
+  catch it.) "2 int v f(v) dv" is the correct formula only for the D-argument function f(v) = g(v^2), i.e.
+  CCM's 2 f_2. D's script 411 takes F2 Lambda^2 as a free parameter (Ub; I did not re-read 411), and every
+  D verdict uses only F2 > 0, which both definitions give for f >= 0. A2's numbers move through U3-a, not
+  through U3-b (A2 anchors F2 by G and uses it only via F2/F0).
+VERDICT U3-b: CONFIRMED, ERROR-LOCAL (definition only; no number moves).
+
+U3-c CLAIM (Ub): cor:anti (l.383-397), thm:joint (l.501-516), thm:verdict Scheme A (l.531-534) and thm:loop
+  (l.467-476) minimise / evaluate the a2/a4 truncation at its stationary points Phi_F^2 ~ (F2/F0) Lambda^2,
+  i.e. at the cutoff; uncaveated; the no-go survives, the stated vacuum location does not.
+CHECK (by hand, adversarial): for any f >= 0 the exact flat density along a ray is F(mu) = int u f(u+mu) du
+  with F' = -int_mu^inf f <= 0 (monotone; RS prop:notree), while its a2/a4 truncation F(0) - F2 mu + F0 mu^2/2
+  has its minimum at mu = F2/F0 in units of Lambda^2 (example f = e^{-u}: exact e^{-mu}, truncation
+  1 - mu + mu^2/2, minimum at mu = 1 = the cutoff, where the exact slope is -e^{-1} != 0). The minimum sits at
+  the cutoff of f whatever its width (a narrower f has smaller F2/F0 and a correspondingly lower cutoff).
+  D's thm:joint is stated "for every F2 > 0" in "vacuum units" (|Phi| = 0.64), i.e. at this point, and
+  thm:loop compares V_tree + V_1 "in vacuum units at the stratum optima ... at the joint minima"
+  (l.470-473): both live at the truncation's stationary points. So the rank-two, colour- and charge-breaking
+  "global tree vacuum" is a truncation artefact: for f >= 0 the exact Scheme-A action has no finite vacuum
+  below the cutoff at all.
+  What survives exactly: at fixed r the composite Majorana spectrum is {s1^4, s1^2 s2^2 (x2), s2^4}, total r^2;
+  for f >= 0 the exact single trace is a sum of a convex function of the eigenvalues, so it is Schur-convex:
+  rank one (spectrum {r^2, 0, 0, 0}) is the fixed-r MAXIMUM and the equal-singular-value point the minimum.
+  cor:anti's ordering holds exactly; only its ratio 1/4 is the quartic's. The Scheme-B bullet of
+  thm:verdict (zero profile, positive declared quadratic) has its minimum at the origin and is unaffected.
+  The verdict "neither required breaking" survives (in Scheme A there is no acceptable vacuum below the cutoff
+  either way).
+VERDICT U3-c: CONFIRMED, ERROR-LOCAL as graded (GAP would also fit: the truncation's validity is never
+  checked where the minimum is used). The no-go stands; cor:anti's "global tree vacuum ... four times
+  deeper", thm:joint's vacuum and thm:loop's comparison points do not.
+CITATIONS (grep over ROOT for the three file names, the three titles and key phrases: "minimal dynamical
+  spectral action", "vacuum-selection no-go", "gravity-locked", "H15 completion", "matching-norm",
+  "Scheme A", "rank-two orbit", 8.09e17, 1.18e6, 0.741):
+  - RS, RSsub, RA, the lock/fg/record splits, START_HERE, context\*.md, SR\README.md: NO citation of D, A2 or H
+    (all "(d)" hits are list labels). Ub's "not cited by the current papers" is right.
+  - PAPERS.md l.41-43: index rows for D, H, A2 marked FROZEN (no result quoted).
+  - Notes: SR\notes\dynamics_options_2026-10-13\working\B_y14.txt l.15 (source list) and l.82 ("the minimal
+    dynamical spectral action is a vacuum-selection no-go, 2-3 Aug") - history, and the no-go survives;
+    SR\notes\old_ideas_audit_2026-10-25\working\sub_phase1_gates.txt l.293-297 (F11 history: "425: Scheme A
+    EXCLUDED by the committed gravity lock. 748: Scheme A gives colour-breaking rank two") - history; the
+    conclusion drawn there ("phase I already met the vacuum bit and found it undetermined") survives both
+    U3-a (the exclusion strengthens) and U3-c (no Scheme-A vacuum below the cutoff).
+  - Phase-II canon outside the brief's "current record": gates\400-499\ACTIVATION_F2_GATE_v94.md l.17,
+    l.56-58 (A2's 1.32e7, 1.18e6, 6.5e35, 8.09e17); canon\PREDICTIONS_LEDGER_v94.md l.507 (n = 0.741), l.555
+    (1.18e6, 8.1e17); gates\400-499\H15_PORTAL_CLOSURE_GATE_v94.md l.62 (0.5422 vs 0.4015, "35%"). These carry
+    U3-a/U3-d's numbers; dated errata would go there if that canon is maintained.
+  So nothing current depends on the challenged D/A2/H results.
+
+=====================================================================================================
+ITEM 4. U1-h / U2-h: the Lorentzian lock's hypothesis (RS (iii), RA, LK)
+=====================================================================================================
+CLAIM (Ub): RS rem:lockscope (iii) (ROOT\restatement_paper\restatement.tex l.1810-1817) and RA
+  rem:lorentzian-lock (SR\paper_reading_A\sec7_spectral.tex l.693-697: "phi smooth and exponentially
+  decaying") omit LK's condition (SR\paper_reading_A_split_2026-10-22\lock\vacuum.tex l.494-498: phi
+  "vanishing to second order at t = 0, so that the real cutoffs g_theta below satisfy the hypothesis of
+  Theorem thm:lock"); RS also does not say the one-sided class lies outside lem:formfactor's admissible class.
+  Graded GAP-minor.
+OWN DERIVATION: f(x) = int_0^inf phi(t) e^{-itx} dt; integrating by parts,
+  f(x) = -i phi(0)/x - phi'(0)/x^2 + i phi''(0)/x^3 + ..., so for real phi
+  g_theta = Re(i e^{i theta} f) = cos(theta) phi(0)/x + sin(theta) phi'(0)/x^2 + O(x^-3).
+  thm:lock's identity hypothesis int (1+u)|g| < inf holds for EVERY theta iff phi(0) = phi'(0) = 0. The same
+  condition makes Lemma W's proper-time density rho_L = (-i/16pi^2) int phi(t) t^-2 e^{-itx} dt converge at
+  t -> 0. LK's condition is exactly right (necessary and sufficient for both).
+CHECK: V2_item4_lorentzian.py -> _output.txt, phi = t^n e^{-t} (f = n!/(1+ix)^{n+1}):
+  (1) int_0^X u|g_theta| du: n = 0 diverges linearly, n = 1 logarithmically (theta != 0), n = 2 converges
+      (1.30, 1.13, 1.25 for theta = 0, pi/4, pi/2). CONTROLS n = 0, 1 fail as required.
+  (2) int_eps^1 phi t^-2 dt: n = 0 ~ 1/eps, n = 1 ~ log(1/eps), n = 2 converges (0.632).
+  (3) the rank-one-minus-spread difference int_0^M K(u) g(u) du is finite even for n = 0 and is unchanged
+      when g is altered beyond M (four cases, equal to 1e-12): K >= 0 vanishes beyond M, and pi_g on
+      (0, 4M] uses g only on [0, M].
+AGAINST THE RECORD: SR\RESULTS_2026-09-26_lorentzian_spectral_action.md sec. 2.1 (l.131-132) defines the
+  class with "enough vanishing at t -> 0+ that the moments below converge", and both scanned families
+  satisfy LK's condition: R has phi = sum w_k t^{n_k} e^{-a_k t} with n_k in {2, 3, 4} (l.136), S adds
+  e^{-b/t} (vanishes to all orders, l.137). So the evidence (A14, the 90 000-case scans, the rerun) covers
+  exactly LK's class. SR\RESULTS_2026-09-26_lorentzian_lock_rerun.md uses the same families (l.52-55:
+  R with n_k in {2,3,4}, S with e^{-b/t}), but its conclusions (l.138-139 "the one-sided cutoff class",
+  l.205-206 "the Dang-Wrochna class, f(x) = int phi(t) e^{-itx} dt") already drop the condition: the drift
+  enters at the rerun's summary and is copied into RS (iii) and RA.
+WHICH IS RIGHT: LK. RS (iii) and RA state the reduction for "the one-sided cutoff class of [DangWrochna]"
+  with no condition; the record's own class (RESULTS sec. 2.1) and scans carry it.
+FALSE OR LESS PRECISE: less precise, not false. Outside LK's class the Lorentzian constant-mass density is
+  divergent (check (2)), so there is no action to reduce; and the lock's conclusion cannot fail there anyway,
+  because the equal-norm comparison and the window form factor see g_theta only on [0, M]: replacing
+  g_theta beyond M by a fast tail gives a cutoff that meets thm:lock's hypothesis with the same difference
+  and the same pi on (0, 4M] (check (3)). So no counterexample can come from the omission.
+  Ub's second point stands: g_theta (tau = it) is not in RS's admissible class (|f| <= int e^{-Re tau u}
+  d|nu|, Re tau > 0), so pi_L = i pi_f rests on the record's Lemma W (proper time with imaginary tau), not
+  on lem:formfactor; RS (iii) does not say so (LK l.500-501 does: "the proper-time argument for e^{-tau u},
+  now with imaginary tau").
+VERDICT: CONFIRMED; grade ADJUSTED to DRIFT-minor (the citing lines RS (iii) and RA state the class more
+  broadly than their source, RESULTS sec. 2.1, supports; no result changes). GAP-minor is also defensible.
+CORRECTION LINES: RS l.1812-1813 (add "with phi vanishing to second order at t = 0", and "via the
+  proper-time Lemma W of [ReadingA/LK]"); RSsub same passage; RA sec7_spectral.tex l.695 (add the condition).
+
+=====================================================================================================
+ITEM 5. U2-d (RA "not extended" vs RS/LK extensions) and U1-f (RS c_2 for two coefficients)
+=====================================================================================================
+U2-d CLAIM (Ub): RA sec7_spectral.tex l.685-689 ("The theorem has not been extended to curvature and a6 terms
+  or to non-constant (Wilson-line) backgrounds") and sec8_status.tex l.455-457 (lists that extension as a test
+  still needed) understate against RS l.246-251 / rem:lockscope and LK vacuum.tex l.476-486. CONVENTION.
+CHECK (text and dates; file mtimes and the dated snapshots in SR\results\*_before\, no git):
+  - The extensions: RESULTS_2026-09-24_predictive_tests.md, Test B (results appended 24 Sep, l.268): verdict
+    "B CLOSED" (l.274), and l.331-339: "The lock theorem now holds: exactly, for every completely monotone
+    cutoff ..., on every Riemannian background with gravity and SU(2)_L fields; numerically, for every
+    scanned healthy admissible cutoff, on backgrounds larger than ten cutoff lengths. The last in-class place
+    for a dynamically selected Standard Model vacuum inside the spectral action is closed." Test B's own
+    target (l.21) was "the last in-class hole in the lock theorem: curved, compact and non-constant
+    backgrounds", i.e. exactly RA's open item. The flat-connection (class-weighted) extension is
+    RESULTS_2026-09-25_T1_topology_check.md (mtime 25 Sep 15:42).
+  - RA's sentence: absent from the 23 Sep snapshot (missing_ingredients_before), present in the 26 Sep 11:32
+    snapshot (lorentzian_repair_before l.671-673, then "... or to the Lorentzian or Krein setting"). The
+    26 Sep Lorentzian edit rewrote the same sentence (dropping the Lorentzian clause, adding the pointer to
+    rem:lorentzian-lock: paper_edits_2026-09-27_before l.674-677) but kept "curvature and a6 terms ...
+    Wilson-line"; the current sec7 (mtime 27 Sep 12:27) and sec8 (28 Sep 13:14) keep both lines. RA never
+    mentions Test B, T1 or the completely-monotone extension (grep: the only "completely monotone" in RA,
+    sec7 l.909, is the bag-boundary remark).
+  - So the sentence was edited on 26-28 Sep, after the 24-25 Sep results, without recording them. As a
+    statement about the either-sign thm:lock it is literally true (the non-CM half is a scan, and it fails
+    near the cutoff scale), but sec7 l.689-691 and sec8 l.455-457 still call non-constant/curved backgrounds
+    "the one place in this class where a spectral preference could still arise", which Test B closed (CM:
+    theorem; healthy admissible: no flip beyond ten cutoff lengths).
+WHICH IS CURRENT: RS rem:lockscope (i)-(ii) and LK l.476-486 (both qualified by "completely monotone").
+  RA's two lines are stale.
+VERDICT: CONFIRMED; grade ADJUSTED from CONVENTION to DRIFT-minor (stale and understating; no result moves).
+CORRECTION LINES: RA sec7_spectral.tex l.685-691 (record Test B and T1 as RS/LK do; drop "the one place ...
+  could still arise" or restrict it to sign-changing cutoffs at the cutoff scale); RA sec8_status.tex
+  l.455-457 (move the item from "needs tests" to done, with its CM/non-CM split). If RA is retired in
+  favour of the split, a dated erratum suffices.
+
+U1-f CLAIM (Ub): RS uses c_2 for Li's double-trace coefficient (prop:shapes l.1847-1848) and for the spectral
+  a2 coefficient (rem:local l.2165), "forty lines apart"; LK vacuum.tex keeps the clash. CONVENTION (minor).
+CHECK (grep of every c_1/c_2 in RS and RSsub):
+  RS uses c_2 for FOUR objects: (a) the Einstein-aether coupling (l.1332-1333, "a declared c_2 > c_1",
+  "c_2 ~ c_1", Jacobson-Mattingly's standard names); (b) a colour singular vector (l.1683,
+  "c_1 (x) r_1, c_2 (x) r_2, ..."); (c) Li's double-trace coefficient (l.1847-1860); (d) the spectral a2
+  coefficient (l.2165-2171, "c_4 Tr D^4 - c_2 Tr D^2", "-2c_2"). c_1 likewise has four meanings (aether
+  l.1317-1333; colour vector l.1683; Li l.1847-1858; first Chern class l.1512-1513). RSsub has the same uses
+  (l.1257-1258, 1610, 1774-1787, 2096-2102). The misleading pair is (c)/(d): both are coefficients of the
+  potential of the same field H in sec:dynamics, ~320 lines apart (l.1847 vs l.2165), not "forty".
+VERDICT: CONFIRMED, CONVENTION (minor); Ub undercounts (four uses, two of them harmless) and misstates the
+  distance. CORRECTION LINES: rename Li's pair (e.g. l_1, l_2) at RS l.1847-1860 / RSsub l.1774-1787 (and LK
+  vacuum.tex's copy).
+
+=====================================================================================================
+ITEM 8. Ua1: the one-loop vacuum tests use the spectral kinetic coefficient 2c4, not K (so F-2 does not reach them)
+=====================================================================================================
+CLAIM (Ua): every vacuum test uses b = 2c4 = 1/(8g^2) for H (mass-valued) and Z = 16c4 = 2f0/pi^2 for phi,
+  not the trace convention K = (1/2) Tr(D_mu D)^2; so F-2 does not propagate into them.
+SPOT CHECKS (script text read; the record's spectral kinetic term is c4 Tr_F (dD_F)^2 with
+  Tr_F (dD_F(0,dH))^2 = 2 tr|dH|^2, so b = 2c4; K-normalisation would mean b -> 1):
+  (1) rankone_orientation: SR\notes\rankone_orientation_2026-10\working\ro_q1_structure.py l.111-112,
+      ro_q2_fixed_order.py l.24, ro_q2b_flip.py l.14, ro_q3_rg.py l.25: bM = 1/(8 g^2), yM = sqrt8 g; the
+      vector masses are built two independent ways and compared (ro_q2_fixed_order.py l.33-50): the engine's
+      canonical theta-construction and "the a4 kinetic term b tr|D H|^2 with mass-valued H:
+      M^2_ab = 2 b g^2 Re tr[(d_a H)^dag d_b H]" (l.39-44) - the spectral coefficient. Q1c checks
+      "spectral Q equals b = 1/(8 g^2)" (ro_q1_structure.py l.197). NOTE.md l.135-137: "g = 0.53513 at
+      Lambda, so b = 0.4365".
+  (2) bidoublet_tilt: NOTE.md l.100 "phi's kinetic term is (f0/8pi^2) Tr_F(dD_F)^2. With Tr_F D_F(phi,0)^2 =
+      16|phi|^2 (Q1c), Z = 2f0/pi^2"; working\bt_tilt.py header l.6-8 (Q1a Hessian, Q1c 16|phi|^2) and
+      l.682 (b = 1/(8 g2)).
+  (3) vacuum_e2e: working\e2e_common.py l.1-8 (H_c canonical, V_tree in (1/b) units), l.20-23
+      (B = 1/(8*GSQ), "the spectral single-trace coefficient (mass-valued units)"; YM = sqrt8 g = 1/sqrt b);
+      it imports ro_common's Hbasis/vector_mass2 unchanged (l.13-16).
+  My item-7 matrix check uses the same b and reproduces RO's vector spectrum {1/8 x8, 5/8} w^2 at D5.
+TRY TO FIND ONE THAT USES K: grep over all nine vacuum-test folders plus the vacuum-bit loop for b = 1,
+  "-7*c2/4", "-2*c2" as masses, "0.5*np.trace(dD...)", K-normalisation names: no test uses K-normalised
+  masses. The only hits are (a) potentials in the window-theorem convention, V = -2c2 t + 2c4 q + ... for
+  mass-valued H (vacuum_bit_loop_2026-10\working\referee_iter04_checks\ref_o13_strict_verify.py l.154,
+  ref_o13_su8.py l.89, ref_o13_atlas.py l.414), which are potentials, not masses; (b) a portal matrix named K
+  (vacuum_gw_bidoublet_2026-10\working\referee_checks\r3_case_a.py l.70, r5_case_b.py l.92:
+  K = 0.5 lam_ijab q_a q_b), not a kinetic convention. 21 scripts in these folders set b = 1/(8 g^2).
+VERDICT: CONFIRMED (OK). F-2 does not reach the one-loop vacuum tests.
+
+=====================================================================================================
+ITEM 9. Ua-8: the vacuum tests' w = M_N reading (composite stand-in 2f/g_R = 3.34) vs their own sqrt8
+=====================================================================================================
+CLAIM (Ua): the tests read w = M_N (Test M's 1.479e14, from the composite convention M_WR = g_R w/2, M_N = f w)
+  or w = m_R; their own H-carrier model has M_WR = w/sqrt8, so the consistent point (M_WR = m_R) is
+  w = sqrt8 m_R = 1.25e14 GeV, w/Lambda = 0.128, where the total tilt is 0.095-0.104 b (reference
+  0.089-0.097 b). CONVENTION; no verdict changes.
+CHECK: the carrier relation M_WR^2 = w^2/8 is my item-7 result (V2_item7_mn_mwr_output.txt); sqrt8 x 4.431e13 =
+  1.2533e14 GeV, /9.766e14 = 0.1283. Then, against the tests' own tables:
+  e2e (SR\notes\vacuum_e2e_2026-10\NOTE.md). The configurations are indexed by t = ln(w/mu0) (l.235-240):
+  M1 -1.19, R -1.89 (w = M_N), M2 -2.58, W -3.09 (w = m_R). The consistent point has t = ln 0.1283 = -2.05,
+  24% of the way from R to M2 (Ua's "a quarter" is right).
+    - Frozen verdict FAIL (b) (l.29-30): fixed-order islands R [1.018, 1.032], M1 [1.013, 1.060],
+      A [1.018, 1.045], M2 and W none (l.41-46, 141-146). The consistent point lies between R and M2/W, whose
+      islands end at or below 1.032: kappa_ref = 1.07 stays outside. Verdict unaffected.
+    - Secondary NLL band at R, upper edge 1.062-1.065 (l.57-64, 219-224), 0.005-0.008 below kappa_ref, so this is
+      the edge that could matter. Its configuration trend (one-step windows in mu0-normalised fields, l.237-240):
+      upper edges M1 1.0942 > R 1.0652 > M2 1.0321 > W none, monotone in t. Interpolating at 24% from R to M2
+      gives about 1.057: the edge moves DOWN, away from kappa_ref. (In A4's renormalised truncation, flagged in
+      the note as outside its range, the R edge 1.0788 would go to about 1.074, still containing 1.07, as it
+      already does at R: no change of status.) Ua's estimate is confirmed by the note's own numbers.
+  GW tests (vacuum_gw_2026-10, _bidoublet, _fulldensity, su16 race): the scale is generated (the GW scale runs
+    from 3.3e12 to 9e14 GeV across the T2 band, NOTE l.87). M_N enters only as (i) T_R = ln(M_N/Lambda) in the
+    regression controls K3, K4, K6 (gw_common.py l.49, gw_run.py l.88-131: reproducing the e2e numbers) and
+    (ii) the REPORTED Q5 "kappa at which M_N = 1.479e14 GeV" (1.0375 T1, 1.0645 T2; NOTE l.229-232). With
+    M_N = 1.253e14 the Q5 kappa would drop by about 0.003 (log-interpolation over the band), still a report.
+    The bands [1.0331, 1.0963] (T1), [1.0075, 1.1019] (T2) and the bidoublet case (b) band [1.07, 1.1019]
+    (vacuum_gw_bidoublet_2026-10\NOTE.md l.76-77) do not use w = M_N (grep: no W_MN/M_N in the bidoublet
+    and race scripts; the fulldensity referee checks r4_tree_multistart.py l.21, r4b_em_check.py l.22 use
+    e2e's r_w = (M_N/Lambda) sqrt b for a tree check, not a band).
+VERDICT: CONFIRMED, CONVENTION as graded. No verdict and no band edge depends on the difference; the one
+  edge near kappa_ref (e2e NLL upper edge) moves away from it.
+
+=====================================================================================================
+ITEM 6. Spot-check of Ub's trace lists (P-1, F-1, L-6, L-7, L-9, K-2) and the Dang-Wrochna citation
+=====================================================================================================
+CHECK: V2_item6_spotcheck.py -> V2_item6_spotcheck_output.txt. 29 of Ub's file:line entries plus RS's DW
+  bibitem, each tested for a distinguishing phrase inside the stated line window (whitespace-normalised).
+  CONTROL: each phrase re-tested with the window shifted by +60 lines must fail.
+  Result: 30/30 PASS; 30/30 controls fail as required. Entries checked:
+  P-1: RS l.2552 (181.7 +- 0.6), l.2561 (176.9 +- 0.8; Ub's addition to P's list), l.2564 (186.2); RA appA
+    l.907-908 (181.7402), l.912-913 ("a miss of 13.6 GeV"); RA sec8 l.208 (186.2, A.37); SH l.1604; PP l.219-220.
+  F-1: RA sec3b l.178 (prop title), l.189-190 ("strictly decreasing whenever D_F != 0 and f > 0 near zero"),
+    l.198-199 ("No cutoff function supports a finite tree vacuum"); RA sec8 l.50-52; RA main.tex l.111-113.
+  L-6: RA sec7 l.613-620 ("a cutoff function of either sign"); RA main.tex l.127-130 ("for any cutoff");
+    RS l.1691-1692 ("a cutoff of either sign ... It cannot", before "admissible" is defined); SH l.1153-1161
+    ("for every cutoff function F").
+  L-7: RS l.134-136; LK conclusion.tex l.14-15; PP l.214-215; CTX spectral_route.md l.37; SH l.2152.
+  L-9: RA sec7 l.672-675; RA appA l.462-466; SH l.1162-1163 ("16 of 40 random sign-changing cutoffs").
+  K-2: RA sec4 l.505-511; RA sec6 l.77-82; FG sec4 l.514-519; FG sec6 l.81 ("removes the doubling").
+  Every line exists and carries the passage Ub quotes. No mis-cited line found.
+DANG-WROCHNA: RS l.2729 (and RSsub l.2675, RA main.tex l.197, LK main.tex l.118): "Complex powers of the wave
+  operator and the spectral action on Lorentzian scattering spaces", arXiv:2012.00712. arxiv.org/abs/2012.00712
+  confirms title and authors (N. V. Dang, M. Wrochna) and "accepted in J. Eur. Math. Soc." with DOI
+  10.4171/JEMS/1389 (volume 27 (2025) p. 971 is Ub's ems.press reading; not re-checked here). The BRIEF's
+  "2004.00632" is wrong: arxiv.org/abs/2004.00632 is Ge, Rachmat, Siddiqui, Van Waerbeke, Zhitnitsky, "X-ray
+  annual modulation observed by XMM-Newton and Axion Quark Nugget Dark Matter" (astro-ph.HE). Ub is right.
+VERDICT: CONFIRMED (Ub's trace lists are accurate where sampled; the record's DW citation is right; the
+  brief's pointer is wrong).
+
+=====================================================================================================
+ITEM 10. Spot-check of Ua's DRIFT lines (10 lines) and Ua-10
+=====================================================================================================
+Each line read in place (paths under SR\notes\ unless stated); each exists and carries the quoted passage.
+ (1) dynamics_options_2026-10-13\OPTIONS.md l.60-61: "the shape coefficient eta cannot cross zero through
+     U(8)-invariant dynamics at any order; only gauge loops break U(8)". (2) working\A_spectral_action.txt
+     l.87-88: same claim, citing missing_ingredients_2026-09-22\working\P2_qft.md l.321-326, whose l.323 is about
+     P2's single-trace eta/alpha. Adversarial test: read with the U(8)-breaking SEXTET eta the sentence would be
+     exactly true (homogeneous beta under U(8)-invariant flow), so the grade depends on which eta is meant. The
+     record's own obstruction audit (obstruction_audit_2026-10-28\NOTE.md l.292-293) says OPT l.60 and ASA l.87
+     "mean P2's single-trace eta", and lists them unapplied (l.443-444). For that eta the Majorana box is a
+     U(8)-invariant but inhomogeneous term in beta_a, so the invariant-hyperplane argument does not hold and "at
+     any order" is unsupported (one loop keeps a > 0). DRIFT confirmed (known since 28 Oct, still unapplied).
+ (3) OPTIONS.md l.85-86: Andrianov-Lizzi "a completely monotone f, where the lock is a theorem on every
+     background". rem:lockscope (i) covers Riemannian 4-manifolds with the background gauge field trivial on
+     the right-handed slots, constant finite fields, phi = 0. DRIFT-minor confirmed.
+ (4) OPTIONS.md l.147 (O8): "the Karamata step does not depend on dimension, so any positive trace on Y prefers
+     the spread vacuum". By hand: in flat R^d, F_d'' = (d/2-1)(d/2-2) int u^{d/2-3} f(u+mu) du >= 0 for d >= 6 and
+     F_4'' = f >= 0, so the step is dimension-free in flat space (Ua's (A) right); Y^14 is curved with an
+     indefinite vertical form, and Test B shows positivity is not enough off flat space. DRIFT confirmed;
+     no consequence (Y^14 closed by O1-O7).
+ (5) dynamics_diagnosis_2026-09-25\DIAGNOSIS.md l.100-104: "A positive single trace Tr F(D^dag D) is
+     Schur-convex ... Test B extended it to curved and compact backgrounds, the topology review to every flat
+     connection" - both extensions are completely-monotone-only (and class by class). DRIFT-minor confirmed
+     (also U3-g: prop:schur called "the lock theorem").
+ (6) brainstorm_dynamics_2026-09-28\BRAINSTORM.md l.27-28: "Every functional induced by the fermions prefers the
+     spread vacuum" - no phi = 0, positivity or flat/constant qualifier (L-2). DRIFT-minor confirmed.
+ (7) dynamics_blueprint_2026-10\NOTE.md l.1251-1252: "Fermion-induced functionals with a ghost-free cutoff
+     prefer the spread ... (thm:lock, prop:schur)" - a summary line; BP's hypothesis list (l.216-221) has phi = 0.
+     DRIFT-minor confirmed.
+ (8) SR\RESULTS_2026-09-27_sigma2_gauss_lead.md l.30-31: "every single-trace functional is a separable sum over
+     the spectrum of D_F, and Schur-convexity follows" - separability holds (flat, constant fields: D^2 =
+     D_M^2 + D_F^2), convexity needs f >= 0; for sign-changing f it is thm:lock. DRIFT-minor confirmed
+     (motivation paragraph).
+ (9) topology_cosmology_2026-09-29\SCOPING.md l.457: "Topology as a vacuum selector. Closed by the topology review
+     (class-weighted lock, Hosotani monotonicity)" - the class-weighted lock is CM-only and fails across classes
+     near the cutoff scale (RS rem:lockscope (ii)); the closure stands on prop:chargebit and the other legs.
+     DRIFT-minor confirmed.
+ (10) Ua-10: test_s_nu_2026-10-13\SCOPING.md l.11-12: "six colour-triplet shape tachyons at -2c2 = -2M_eff^2".
+     By hand: with V = c4 Tr D^4 - c2 Tr D^2 and M_eff^2 = c2/(2c4), the K-normalised value is -2c2 = -4c4 M_eff^2
+     and the physical one is -2c2/(2c4) = -2M_eff^2; they coincide only at c4 = 1/2, which is Test S's chat4 = 1/2
+     normalisation (RESULTS_2026-09-30_testS l.290-299). CONVENTION confirmed (not an error).
+VERDICT: CONFIRMED, all ten grades. No route closure in these lines rests on the overstated step alone.
+
+=====================================================================================================
+WHERE I DISAGREE WITH THE AUDITORS (summary)
+=====================================================================================================
+- U3-d (Ub): right about the sqrt2 and n = 0.52, wrong in detail about the quartic band. The spectral quartic
+  formula is form-invariant, so the committed-anchor endpoint (0.0884) is right in the gate-400 chain's (SM)
+  normalisation and the LOCK endpoint (0.2937 = 2g^2/3, and the sc.410 seed 0.2203) is 4x low; the lock branch
+  misses by -0.43, not -0.10. Grade ERROR-LOCAL (wrong numbers), not CONVENTION. Conclusions survive.
+- U1-f (Ub): c_2 has four meanings in RS (aether, colour vector, Li, spectral), not two; the Li/spectral pair is
+  ~320 lines apart, not forty.
+- U2-d (Ub): not a convention: RA's lines were edited on 26-28 Sep after Test B (24 Sep) and T1 (25 Sep) without
+  recording them; stale, DRIFT-minor.
+- U1-h/U2-h (Ub): LK's condition is exactly right, but RS (iii) is not false - outside the condition the density
+  diverges and the equal-norm comparison is insensitive to g beyond M. DRIFT-minor. The drift starts in the
+  rerun RESULTS' conclusion (l.138-139, 205-206).
+- Ua-1 (Ua): confirmed; one more uncorrected copy (outside_dynamics_2026-09-30\S2_topological_vacuum.txt
+  l.48-50, 82-84). Test A: verdict and M_t untouched; only its M_N, M_N/m_R, m_nu3^min and V3 shift move.
+- Everything else (U3-a, U3-b, U3-c, the trace lists, the DW citation, Ua1, Ua-8, the ten DRIFT lines): agree.
+
+=====================================================================================================
+FINDINGS RANKED (non-OK, most severe first; no ERROR-RESULT found)
+=====================================================================================================
+ 1. ERROR-LOCAL  U3-d, frozen paper H: mixed-normalisation comparison; n 0.741 -> 0.524 ("35%" -> 91%); lock
+    quartic 2g^2/3 is phi-normalised (8g^2/3 = 1.18 in the chain), lock miss -0.102 -> -0.431; "convention 0%"
+    false. Conclusions survive. Not cited by current papers.
+ 2. ERROR-LOCAL  U3-a, frozen note A2: tie uses 1/kappa_0^2 for 1/(16 pi G); F2, F2/F0 x2, m_A 8.09e17 -> 1.14e18.
+    Exclusion survives and strengthens.
+ 3. ERROR-LOCAL  Ua-1, DIP: sum (M_Ni/M_WR)^2 = 16 -> 8 (unscored). Test A DEAD unaffected.
+ 4. ERROR-LOCAL  U3-c, frozen paper D: Scheme-A vacuum statements are truncation minima at the cutoff; no-go
+    survives.
+ 5. ERROR-LOCAL  U3-b, frozen paper D: F2 = 2 int u f defined for the D^2 argument; no number moves.
+ 6. DRIFT-minor  U1-h/U2-h: Lorentzian lock class stated without phi(0) = phi'(0) = 0 (RS (iii), RA, rerun summary).
+ 7. DRIFT-minor  U2-d: RA sec7 l.685-691, sec8 l.455-457 stale against Test B / T1.
+ 8. DRIFT / DRIFT-minor  Ua's ten lines (item 10).
+ 9. CONVENTION  U1-f (c_2, four uses); Ua-8 (w = M_N reading); Ua-10 (-2c2 = -2M_eff^2); Test A's M_N and
+    m_nu3^min under the composite stand-in (P-6).
+
+=====================================================================================================
+NOT CHECKED
+=====================================================================================================
+- Paper H's perturbative-b rows (l.270-271), portal and sign theorems; the gate-400 SM checkpoint's own
+  convention (I inferred the chain's SM normalisation from its beta_lam structure, script 420 l.131-133).
+- Paper D's script 411 (I relied on Ub's reading that F2 Lambda^2 is a free parameter) and its Scheme-B numbers.
+- The e2e NLL band at the consistent w (interpolated from the note's own configuration table, not recomputed).
+- The JEMS volume and pages of Dang-Wrochna (arXiv page gives acceptance and DOI only).
+- P-1 and the other WAVE1 items (V1's task); archival snapshot copies.
+
+=====================================================================================================
+DISPOSITIONS
+=====================================================================================================
+1. U3-a  CONFIRMED, ERROR-LOCAL. Correct: A2 y14_activation_f2_note.tex l.166 (12pi^2 -> 24pi^2), l.175-177
+   (2.64e7, 2.36e6, 1.3e36), l.186 (1.14e18), l.191-193 (8.3/7.7/3.2 orders), l.197-198 (1.3e36, 16.6),
+   l.67-70; ROOT\scripts\425_activation_f2_gravity_lock.py l.134, l.147; gates\400-499\ACTIVATION_F2_GATE_v94.md
+   l.17, l.56-58; canon\PREDICTIONS_LEDGER_v94.md l.555 (dated errata; all frozen).
+2. U3-d  ADJUSTED, CONVENTION -> ERROR-LOCAL (frozen H). Correct: y14_h15_threshold_note.tex l.68-70, l.178-180,
+   l.199-201, l.216-222, l.74-76, l.269 and l.271 (lock rows), l.277-279, l.301-306; scripts 419 l.378, l.413 and
+   421 B1/B2; canon\PREDICTIONS_LEDGER_v94.md l.507; gates\400-499\H15_PORTAL_CLOSURE_GATE_v94.md l.62.
+3. U3-b  CONFIRMED, ERROR-LOCAL (definition): y14_dynamical_spectral_action.tex l.340, App. A l.612-613.
+   U3-c  CONFIRMED, ERROR-LOCAL: same file l.389-394 (cor:anti), l.467-476 (thm:loop), l.501-516 (thm:joint),
+   l.531-534 (thm:verdict Scheme A) - add the truncation caveat. Current citations: none to correct (PAPERS.md
+   l.41-43 are index rows; notes B_y14.txt l.82 and old_ideas_audit working\sub_phase1_gates.txt l.297 are
+   history whose conclusions survive).
+4. GAP   CONFIRMED (LK right), ADJUSTED GAP-minor -> DRIFT-minor (less precise, not false). Correct: RS
+   l.1812-1813 and the RSsub copy; RA sec7_spectral.tex l.695; dated note on RESULTS_2026-09-26_lorentzian_lock_rerun.md
+   l.138-139, l.205-206.
+5. U2-d  ADJUSTED, CONVENTION -> DRIFT-minor (stale). Correct: RA sec7_spectral.tex l.685-691, sec8_status.tex
+   l.455-457. U1-f  CONFIRMED, CONVENTION (minor; four uses). Correct: RS l.1847-1860, RSsub l.1774-1787, LK
+   vacuum.tex Li passage.
+6. Trace lists  CONFIRMED (30/30 lines carry the passages); DW arXiv:2012.00712 correct in RS l.2729, RSsub
+   l.2675, RA main.tex l.197, LK main.tex l.118; only BRIEF.txt l.54 ("2004.00632") is wrong.
+7. Ua-1  CONFIRMED, ERROR-LOCAL; Test A's DEAD verdict and M_t survive. Correct: DIP l.582-586, l.685-687;
+   notes\declared_predictions_2026-09-28\inventory.txt l.270-272, l.667; design.txt l.409, l.473;
+   protocol_v2.txt l.565, l.667; protocol_v3.txt l.584, l.686; notes\outside_dynamics_2026-09-30\
+   S2_topological_vacuum.txt l.48-50, l.82-84 (new); optional dated note on RESULTS_2026-09-24_predictive_tests.md
+   Test A (M_N 1.05e14, M_N/m_R 2.75, m_nu3^min 0.101 eV in the sqrt8 reading).
+8. Ua1   CONFIRMED, OK. No lines.
+9. Ua-8  CONFIRMED, CONVENTION. No verdict or band edge moves (e2e NLL edge moves down to ~1.057). Optional
+   pointer: vacuum_e2e_2026-10\NOTE.md l.108-110, rankone_orientation_2026-10\NOTE.md l.135-137.
+10. Ua DRIFT lines  CONFIRMED (all ten grades). Correct: dynamics_options_2026-10-13\OPTIONS.md l.60-61, l.85-86,
+   l.147; working\A_spectral_action.txt l.87-88; dynamics_diagnosis_2026-09-25\DIAGNOSIS.md l.100-104;
+   brainstorm_dynamics_2026-09-28\BRAINSTORM.md l.27-28; dynamics_blueprint_2026-10\NOTE.md l.1251-1252;
+   SR\RESULTS_2026-09-27_sigma2_gauss_lead.md l.30-31; topology_cosmology_2026-09-29\SCOPING.md l.457;
+   test_s_nu_2026-10-13\SCOPING.md l.12 (CONVENTION).

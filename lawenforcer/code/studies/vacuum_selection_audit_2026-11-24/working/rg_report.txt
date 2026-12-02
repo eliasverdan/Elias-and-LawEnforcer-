@@ -1,0 +1,385 @@
+RG AUDIT REPORT  (independent re-derivation)
+==========================================================================================================
+Directory: <home>\AppData\Local\Temp\claude\24a77c758abd122e\<session>\scratchpad\audit\rg\
+Nothing under <local>\ was read. No web. All code written from the brief.
+Labels: [C] computed by my code, [H] derived by hand, [E] estimated.
+
+STATUS: final. T1-T4 done; T5 only as an estimate plus a scale-variation proxy. See the end for what was not done.
+
+----------------------------------------------------------------------------------------------------------
+ENGINE AND VALIDATION
+----------------------------------------------------------------------------------------------------------
+Functional beta used (my derivation [H], from mu-independence of the Landau-gauge one-loop effective potential
+plus the Landau-gauge scalar anomalous dimension 16pi^2 gamma = Y_2(S) - 3 g^2 C_2(S)):
+   16pi^2 dV/dt = 1/2 tr (V'')^2 + 3/2 tr M_V^4 - tr (M_F M_F^dag)^2 + x.Gamma.grad V,
+   Gamma_ij = Re tr(Y_i^dag Y_j) - 3 sum_A g_A^2 C_2^A.
+This agrees in form with the formula quoted from the original.
+SM check (test_sm.py, [C]): with a Higgs doublet, top Yukawa, SU(3)xSU(2)xU(1), the four pieces reproduce
+   24 lam^2, 3/8[2g^4+(g^2+g'^2)^2], -6 y^4, lam(12y^2-9g^2-3g'^2)   to 1e-10 at three random coupling points,
+and the generic Yukawa beta reproduces y(9/2 y^2 - 8 g3^2 - 9/4 g^2 - 17/12 g'^2) to 1e-10.  PASS.
+
+----------------------------------------------------------------------------------------------------------
+T1. INVARIANT COUNT                                                          VERDICT: REPRODUCED (with a caveat on wording)
+----------------------------------------------------------------------------------------------------------
+Method 1 [C] (count_invariants.py): Weyl integration of the characters of Sym^n products, on an exact torus grid,
+resolved by multidegree (nR,nR*,nL,nL*,nPhi,nPhi*).
+Method 2 [C] (t1_construct.py): explicit enumeration of ALL delta/epsilon index contractions for every U(1)_X-neutral
+monomial type (1440 candidates for R R* R R*, etc.), numerical rank on random field points, gauge invariance of each
+selected invariant checked to 2e-15, and the action of P (R<->L, Phi->Phi^dag) and CP on the invariant space.
+The two methods agree type by type.
+
+Counts of independent REAL quartic invariants of (Delta_R, Delta_L, Phi):
+  (a) gauge group SU(4)xSU(2)_LxSU(2)_R alone ............................. 43   [C, characters]
+  (c) gauge + U(1)_X  (X = fermion number: X(Delta_R)=X(Delta_L)=+2, X(Phi)=0; psi_L:+1, psi^c:-1) ... 37   [C, both methods]
+      -> the 6 dropped ones are Re/Im of Delta_R^4, Delta_L^4 (det-like, one complex invariant each) and
+         Delta_R^2 Delta_L^2 (one complex invariant).
+  (b) gauge + parity: P-even among the 37 = 21 (P-odd 16) [C]; P-even among all 43 = 25 [H for the 6 X-charged:
+      R^4<->L^4 gives 2 even, R^2L^2 is P-symmetric gives 2 even; I did not construct these 6 explicitly].
+  Further: gauge + U(1)_X + U(1)_PQ (PQ: Delta_R -2, Delta_L +2, Phi +2; psi_L, psi^c: +1... i.e. the second phase
+      symmetry left by the Yukawa couplings when there is no Phi-tilde coupling) ..... 21  [C]
+      gauge + X + PQ + P ...... 13  [C]   (all 13 are automatically CP-even)
+      gauge + X + P + CP ...... 20  [C]
+  By type (complex-monomial classes; real count): R R* R R* 5, L L* L L* 5, Phi^2Phi*^2 2, R R* L L* 3, R R* Phi Phi* 2,
+      L L* Phi Phi* 2 [these 19 are neutral under all three phases]; R L* Phi Phi 2 [PQ-neutral]; R L* Phi Phi* 2,
+      R L* Phi* Phi* 2, R R L* L* 4, Phi^4 2, Phi^3 Phi* 2, R R* Phi Phi 2, L L* Phi Phi 2 [PQ-charged, X-neutral];
+      R^4 2, L^4 2, R R L L 2 [X-charged].
+
+So "37" is exactly: gauge-invariant AND U(1)_X-neutral, with NO parity imposed and NO PQ imposed.  "With parity
+relating L and R" then leaves 21 independent couplings, not 37.
+Closure [H + C]: U(1)_X is an exact symmetry of the stated Lagrangian (the Yukawa terms psi^c psi^c H_R,
+psi_L psi_L H_L^*, psi_L Phi^* psi^c are X-neutral), so the 6 X-charged invariants cannot be generated at any loop
+order in perturbation theory: the 37-dimensional space IS closed.  Numerical confirmation: see T2 (projection residual).
+But 37 is not minimal: with y on Phi only (no Phi-tilde coupling) the PQ phase is also exact, and with g_L=g_R, equal f
+for L and R and real couplings, P and CP are exact; the norm-only start is invariant under all of them, so the flow from
+the norm-only start lives in the 13-dimensional subspace (gauge + X + PQ + P).  See T2 for the numerical check.
+
+----------------------------------------------------------------------------------------------------------
+T2. OWN ONE-LOOP RUNNING OF THE FULL QUARTIC POTENTIAL                        VERDICT: DONE (engine built and cross-checked)
+----------------------------------------------------------------------------------------------------------
+Method [C] (model.py, precompute.py, rge.py): V4 = sum_k c_k I_k on the explicit 37-invariant basis (each I_k = Re/Im of one
+index-contraction monomial). The functional beta was evaluated at 110 random points of R^128 (exact Hessians of each
+invariant, 21 gauge generators as real 128x128 matrices, 48x48 Weyl mass matrix) and projected on the basis by least
+squares, piece by piece (scalar c*c, six gauge g_a^2 g_b^2 pieces, three Yukawa pieces f^4, f3^2 y^2, y^4, five
+anomalous-dimension pieces).
+ - Projection residuals: all pieces <= 1e-14 relative. So the 37-dim space is closed at one loop (T1 confirmed numerically).
+ - Fresh-point test: at 3 new random field points with random couplings and random c (all 37 nonzero), the projected
+   beta_V agrees with the direct functional evaluation to 12 digits.
+ - O(128) check: norm-only, gauge and Yukawa off: 16pi^2 d lamN/dt = 272 lamN^2 = 2(N+8) lamN^2, exact.
+ - Anomalous dimensions found [C], agree with hand values [H]: Gamma_Delta = 1/2 sum_i f_i^2 - 27/2 g4^2 - 6 g_{R/L}^2,
+   Gamma_Phi = 4 y^2 - 9/4 (gL^2+gR^2).
+ - Gauge: b = (14/3, -11/3, -11/3) recomputed from the generators [C] = original's values.
+ - Yukawa betas, from the general Machacek-Vaughn formula evaluated numerically and fitted (off-ansatz residual 1e-15,
+   i.e. no Phi-tilde coupling, no off-diagonal f, no f_L != f_R generated when g_L = g_R) [C]:
+      16pi^2 df_i/dt = f_i [ 15/4 f_i^2 + 1/2 sum_j f_j^2 + 2 y^2 delta_i3 - 45/4 g4^2 - 9/2 g2^2 ]
+      16pi^2 dy/dt   = y   [ 6 y^2 + 15/4 f_3^2 - 45/4 g4^2 - 9/2 g2^2 ]
+   (I could not compare these with the original's Yukawa betas: the brief does not quote them.)
+ - Flow from the norm-only start: stays P-even, CP-even and PQ-neutral to 1e-14; the space generated from the norm-only
+   vector by repeated application of beta (random couplings, g_L=g_R) has dimension 13, not 37 [C].
+ - D5 vector spectrum reproduced [C]: 6 x g4^2 v^2, 2 x gR^2 v^2, 1 x (3 g4^2 + 2 gR^2) v^2 with v^2 = Tr H^dag H; 12 massless.
+
+----------------------------------------------------------------------------------------------------------
+T3. SELECTION AT THE REQUESTED POINTS                                         VERDICT: REPRODUCED (11 of 11 points)
+----------------------------------------------------------------------------------------------------------
+Procedure [C] (gwlib.py, t3.py): gauge+Yukawa run up from m_R to Lambda_b, 37 quartics run down (DOP853, rtol 1e-9).
+mu* = first scale at which V4 reaches zero on a library of 17 structured directions; then at mu* a global search on
+the unit sphere S^127 (L-BFGS on V(x)/|x|^4 from 146 starts: the 17 library directions, 39 structured random starts
+[rank-1 R, rank-1 L, colour-rank-1 x invertible SU(2), generic colour x rank-1 SU(2), Takagi rank 2/3/4, R+L mixtures,
+pure Phi, Phi+Delta mixtures], 70 fully random, 20 random within blocks); if any start finds V<0 the direction is added and
+mu* recomputed (never happened). The search is repeated at t* - 0.05. Hessian = exact 128x128 Hessian projected on the
+tangent space of the sphere. B = (1/64pi^2)[tr M_S^4 + 3 tr M_V^4 - 2 tr (M_F M_F^dag)^2] at unit field norm.
+"D5" below means: all norm in one Delta, 8x8 matrix of Takagi rank one (this is a single gauge orbit; R and its parity
+image L are exactly degenerate).
+  Lambda_b   lamN  pattern      mu* [GeV]   first   D5-starts  Hess: min / #zero / smallest+    B         (B_S, B_V, B_F)                   best non-D5 V   M_WR [GeV]
+  1.000e+16  0.01  D 0.3      6.9751e+15  D5   98%      -1.3e-18 / 9 / 4.399e-03   3.5642e-03 (1.27e-05, 3.56e-03, -1.11e-05)   2.312e-03 (Phi)  4.5715e+15
+  1.000e+16  0.1   D 0.3      5.2518e+14  D5   93%      -2.1e-17 / 9 / 4.456e-02   4.9094e-03 (1.25e-03, 3.67e-03, -1.47e-05)   1.500e-02 (Phi)  4.5794e+14
+  1.000e+16  1     D 0.3      7.6161e+13  D5   80%      -4.2e-17 / 9 / 8.470e-02   8.2027e-03 (4.44e-03, 3.78e-03, -1.82e-05)   1.819e-02 (Phi)  7.8662e+13
+  1.000e+17  0.01  D 0.3      6.9247e+16  D5   98%      -1.7e-18 / 9 / 4.350e-03   3.4931e-03 (1.27e-05, 3.49e-03, -8.70e-06)   2.280e-03 (Phi)  4.6306e+16
+  1.000e+17  0.1   D 0.3      4.9908e+15  D5   93%      -1.4e-17 / 9 / 4.382e-02   4.8084e-03 (1.24e-03, 3.58e-03, -1.15e-05)   1.481e-02 (Phi)  4.4611e+15
+  1.000e+17  1     D 0.3      7.1769e+14  D5   79%      -2.8e-17 / 9 / 8.249e-02   7.9937e-03 (4.35e-03, 3.66e-03, -1.42e-05)   1.804e-02 (Phi)  7.5862e+14
+  2.435e+18  0.01  D 0.3      1.6750e+18  D5   97%      -8.7e-19 / 9 / 4.281e-03   3.4290e-03 (1.28e-05, 3.42e-03, -6.19e-06)   2.237e-03 (Phi)  1.1498e+18
+  2.435e+18  0.1   D 0.3      1.1564e+17  D5   93%      -2.8e-17 / 9 / 4.287e-02   4.7054e-03 (1.24e-03, 3.48e-03, -8.23e-06)   1.460e-02 (Phi)  1.0668e+17
+  2.435e+18  1     D 0.3      1.6459e+16  D5   80%      -4.2e-17 / 9 / 7.986e-02   7.7791e-03 (4.26e-03, 3.53e-03, -1.01e-05)   1.792e-02 (Phi)  1.7934e+16
+  1.000e+16  1     D 0.5681   6.5535e+13  D5   81%      -2.8e-17 / 9 / 8.149e-02   7.6351e-03 (4.09e-03, 3.79e-03, -2.40e-04)   1.751e-02 (Phi)  6.6211e+13
+  1.000e+16  1     S 1e-05    7.6937e+13  D5   78%      -1.1e-17 / 9 / 8.550e-02   8.3042e-03 (4.53e-03, 3.78e-03, -7.45e-24)   1.820e-02 (Phi)  7.9800e+13
+ - At every point the global minimum of V4 at mu* is the D5 orbit (value |V| < 1e-15), and the lowest direction just
+   below mu* is again D5. [C]
+ - Hessian at D5 at mu*: no negative eigenvalue (min ~ -1e-17 = rounding), exactly 9 zero modes (= the 9 broken
+   generators, i.e. Goldstone directions; no accidental flat direction), smallest non-zero eigenvalue positive. [C]
+ - B > 0 at every point; vector part dominates at small lamN, scalar part comparable at lamN = 1. [C]
+ - The only other local minimum found on the sphere at mu* is pure Phi with singular values (1,1)/2 (Phi proportional to
+   a unitary matrix), at V = +2.2e-3 ... +1.8e-2 (unit sphere), i.e. clearly above zero. [C]
+ - M_WR at the radiative minimum for (1e16, 1, D 0.5681): 6.621e13 GeV (original: 6.62e13). REPRODUCED. Formula used:
+   ln(<phi>^2/mu*^2) = -1/2 - A/B with A the one-loop constant (ln M^2 - 3/2 scalars and fermions, - 5/6 vectors) at
+   unit norm; M_WR = g_R(mu*) <phi>/sqrt2. mu* = 6.55e13 GeV.
+ CAVEAT (consistency of scales) [C]: only for lamN ~ 1 and Lambda_b = 1e16 does the breaking scale come out near
+   m_R = 4.5e13 GeV (M_WR = 6.6e13-8.0e13). Elsewhere on the grid M_WR is 4.5e14 ... 1.1e18 GeV, i.e. far above the scale
+   m_R at which the gauge and Yukawa inputs were fixed "at matching"; there the run "from m_R up" in the unbroken theory is
+   not self-consistent. The direction selected does not depend on this, the numbers mu*, M_WR do.
+
+ Claim (5) (all quartics zero at Lambda_b, minimiser of V4(m_R) on the sphere) [C] (t3b.py, 136 starts each):
+   Lambda_b = 1e16:  D 0.3: V_min = -0.0709, D5, 100% of starts;  D 0.5681: -0.0652, D5, 100%;  S 1e-5: -0.0720, D5, 100%.
+   Lambda_b = 1e17:  D 0.3: -0.1696, D5, 100%;  D 0.5681: -0.1508, D5, 100%;  S 1e-5: -0.1741, D5, 100%.
+   Tangent Hessian at the minimiser: 9 zero modes, rest positive (smallest 0.10-0.23).            REPRODUCED for 1e16, 1e17.
+   Lambda_b = 2.435e18: NOT REPRODUCIBLE AS POSED: with zero quartics at the Planck scale the one-loop quartic flow
+   reaches a pole (|c| > 1e3) at mu = m_R*e^1.27 = 1.6e14 GeV (D 0.3), m_R*e^1.10 (D 0.5681), before m_R; "V4(m_R)" does
+   not exist at one loop there. (My first pass evaluated an extrapolation beyond the pole; those numbers are discarded.)
+   Re-evaluated (t3b2.py) at the scale where the largest quartic has reached |c| = 0.3 (mu = 4.2e15-5.5e15 GeV):
+   minimiser = D5, V_min = -0.085, 100% of 80 starts, for D 0.3, D 0.5681 and S 1e-5. The pole sits at 1.4e14-1.7e14 GeV.
+   Verdict for (5): REPRODUCED for Lambda_b = 1e16, 1e17; for 2.435e18 the direction is D5 but "V4(m_R)" is not
+   defined at one loop (PARTLY).
+
+ Wider coverage of the claimed grid, quick mode (t3c.py; library + 48-start global search at mu*) [C]: D5 first, Hessian
+   non-negative with 9 zero modes, B > 0 at 14 of 14 further points: (3e16, 0.001, D .5681), (3e16, 0.3, H .5681),
+   (3e17, 0.03, S .5681), (3e17, 1, D .5681), (1e18, 0.003, H .5681), (1e18, 0.3, S .5681), (1e18, 1, D 0.1),
+   (2.435e18, 0.001, H 0.01), (2.435e18, 1, D .5681), (2.435e18, 0.03, S .5681), (1e17, 0.3, H 0.3),
+   (1e16, 0.001, S .5681), (1e17, 1, S 1e-5), (2.435e18, 1, S 1e-5). Together with T3 and T4c: 39 grid or near-grid
+   points examined, D5 first at all of them. I did not run the complete product grid of the original.
+
+----------------------------------------------------------------------------------------------------------
+T4(a). RAISING f_max                                                           VERDICT: claim survives; break point found
+----------------------------------------------------------------------------------------------------------
+Method [C] (t4a.py with full global searches for the first two cases; t4a2.py: first-flat detection on a library of
+~60 directions, D5 Hessian and B at its crossing, bisection in f_max(m_R), global-search verification at the last
+"good" value; the two methods agree on the first case: [0.9594,0.9625] vs [0.9609,0.9625]).
+Critical f_max(m_R) above which D5 is no longer the first flat direction:
+   Lambda_b   lamN   pattern D          pattern S          pattern H          competing direction just above
+   1e16       1      [0.9609, 0.9625]   [1.2281, 1.2297]   [1.2281, 1.2297]   Delta_R = Delta_L, both rank one, same vector
+   1e16       0.1    [0.9578, 0.9594]   [1.2141, 1.2156]   [1.2141, 1.2156]   Delta_R = Delta_L rank one, same vector
+   1e16       0.01   [0.9484, 0.9500]   [1.1797, 1.1812]   [1.1797, 1.1812]   Delta_R max rank (colour identity x SU(2) identity)
+   1e17       0.01   [0.9406, 0.9422]   [1.1469, 1.1484]   [1.1469, 1.1484]   Delta_R max rank
+   2.435e18   0.1    [0.9375, 0.9391]   [1.1328, 1.1344]   [1.1328, 1.1344]   Delta_R max rank
+   2.435e18   1      [0.9422, 0.9437]   not finished       not run            Delta_R max rank (colour identity x sigma_x)
+ - Up to the critical value: D5 first, Hessian non-negative (9 zero modes), B > 0 (B falls from 7.6e-3 to ~4e-3 at
+   lamN=1 because of the fermion term but stays positive).
+ - So the claimed range f_max <= 0.5681 has a margin of a factor 1.65 (pattern D) to 2.0-2.2 (S, H) in f, i.e. a
+   factor 7-8 (D) or 17-22 (S) in sum f^4, which is what enters.
+ - Hand check [H], small-lamN limit, direction-dependent part of beta at unit norm: D5 minus (Delta_R=Delta_L rank one)
+   = 9/8 g2^4 + 9/4 g4^2 g2^2 - (sum f^4)/8  ->  flips at sum f^4 = 2.56, i.e. f = 0.96 (D), 1.27 (S); D5 minus
+   (colour-rank-1 x invertible SU(2)) = 3/8 (12 g4^2 g2^2 - 2 g2^4) - (sum f^4)/8 -> 2.73. Consistent with the numbers.
+ - Caveat: near the critical f the flat scale mu* drops below m_R for Lambda_b=1e16, lamN=1 (3e12 GeV), where running
+   in the unbroken theory below m_R has no physical meaning; the critical values are properties of the one-loop flow.
+ - The mechanism is the one flagged in the brief: -tr(M_F M_F^dag)^2 penalises rank one four times more per unit norm
+   than the L=R split and 8 times more than maximal rank.
+
+----------------------------------------------------------------------------------------------------------
+T4(c). PHI-CONTAINING OR R+L DIRECTIONS FLAT BEFORE D5?                        VERDICT: NO (0 of 14 cases); claim survives
+----------------------------------------------------------------------------------------------------------
+Method [C] (t4c.py, scanlib.py): first-flat detection on a ~60-direction library (incl. pure Phi, D5+Phi, R+L, R+L+Phi),
+then a global search on S^127 at mu* (about 50 starts incl. pure-Phi and Phi+Delta starts); library enlarged and
+repeated if anything lower is found (never happened). "V" = V4 on the unit sphere at mu* (start value lamN/4);
+"mu_Phi" = scale at which the pure-Phi direction would reach zero if the flow is formally continued below mu*.
+  Lambda_b  lamN   pattern    y(m_R)  mu*        first  V(Phi~unitary)  V(Phi diag(1,0))  V(R=L rank-1)  mu*/mu_Phi
+  1e16      0.001  D 0.3      0.458   9.65e15    D5     2.31e-4         2.46e-4           7.1e-5         1.56
+  2.435e18  0.001  S 1e-5     0.458   2.35e18    D5     2.23e-4         2.37e-4           7.9e-5         1.36
+  2.435e18  1      D 0.5681   0.458   1.49e16    D5     1.75e-2         1.96e-2           1.44e-2        167
+  1e16      1      H 0.5681   0.458   7.31e13    D5     1.78e-2         2.00e-2           1.38e-2        163
+  1e16      3      D 0.3      0.458   6.39e13    D5     1.82e-2         2.03e-2           1.45e-2        203
+  1e16      10     D 0.3      0.458   5.98e13    D5     1.81e-2         2.03e-2           1.47e-2        195
+  2.435e18  3      D 0.3      0.458   1.38e16    D5     1.79e-2         2.00e-2           1.57e-2        156
+  2.435e18  10     S 1e-5     0.458   1.30e16    D5     1.79e-2         1.99e-2           1.60e-2        150
+  1e16      1      D 0.3      0.7     7.56e13    D5     2.04e-2         2.74e-2           1.40e-2        no Phi crossing
+  1e16      1      D 0.3      1.0     7.43e13    D5     3.50e-2         6.33e-2           1.41e-2        no Phi crossing
+  1e16      1      D 0.3      1.3     7.20e13    D5     7.13e-2         1.58e-1           1.42e-2        no Phi crossing
+  2.435e18  0.01   D 0.3      0.7     1.68e18    D5     2.52e-3         2.97e-3           8.2e-4         3e4
+  2.435e18  0.01   D 0.3      1.0     1.68e18    D5     6.65e-3         1.13e-2           8.2e-4         no Phi crossing
+  2.435e18  0.01   D 0.3      1.3     gauge/Yukawa run fails: y hits a Landau pole below the Planck scale (t = 10.1)
+  2.435e18  1      S 1e-5     1.0     1.60e16    D5     4.00e-2         7.56e-2           1.54e-2        no Phi crossing
+ - D5 is first in every case, also for lamN = 3 and 10 (outside the claimed grid) and for unphysically large y. [C]
+ - The bidoublet is never close: at small lamN the pure-Phi quartic has dropped by only 7-11% of its start value when
+   D5 reaches zero (2.3e-4 of 2.5e-4); at lamN >= 1 it sits at +0.018 (unit sphere) whatever lamN. Larger y pushes Phi
+   further away (the -y^4 fermion term and the anomalous dimension both raise the Phi quartic towards the infrared). [C]
+ - The nearest competitor is NOT Phi but the parity-symmetric direction Delta_R = Delta_L (both rank one, same vector):
+   at small lamN it has dropped 71% of the way when D5 reaches zero, i.e. D5 leads by ~29% of the gauge-driven drop
+   (hand value [H]: (9/8 g2^4 + 9/4 g4^2 g2^2)/(3/8 (15 g4^4 + 6 g2^4 + 12 g4^2 g2^2)) = 0.285). It is also the direction
+   that wins when f_max is raised (T4a).
+ - At lamN ~ 1 the global search converges to D5 from 77-83% of starts; the rest end in the pure-Phi local minimum
+   (V > 0), which is a genuine second local minimum of V4 on the sphere but far from flat.
+
+----------------------------------------------------------------------------------------------------------
+T4(d). UNPHYSICAL CONTROL: g_R = g_L VARIED AT FIXED g_4                        VERDICT: known flip REPRODUCED
+----------------------------------------------------------------------------------------------------------
+[C] (t4d.py with global-search verification; t4d2.py library-based bracket) Lambda_b = 1e16, lamN = 0.01, pattern D 0.3
+(short running, so the ratio at mu* is the relevant one; g_2 is not asymptotically free and the ratio grows upward):
+   g2^2/g4^2 at m_R :  0.906   3.0    3.4    3.6    3.75  | 3.9    4.05   4.2    4.5    5.5    6.0    6.5    7.5    9.0
+   g2^2/g4^2 at mu* :  1.07    4.35   5.15   5.58   5.91  | 6.26   6.62   6.99   7.78   10.9   12.8   15.1   21.0   36.5
+   first flat dir.  :  D5      D5     D5     D5     D5    | colour-rank-1 x SU(2)_R identity (Takagi singular values (1,1,0,..)/2)
+ - The selection flips between g_R^2/g_4^2 = 5.91 and 6.26 (evaluated at mu*), in agreement with the expected value 6
+   [H: tr M_V^4(D5) - tr M_V^4(colour-rank-1 x invertible) = (12 g4^2 g2^2 - 2 g2^4) v^4]. The new direction is the
+   expected one (colour rank one, invertible SU(2)_R part); 9 massive vectors. This is a good control that my engine
+   is not simply biased towards D5.
+ - Physical ratio is 0.91 at m_R and 1.08-1.28 between 1e16 and the Planck scale: far from the flip.
+
+----------------------------------------------------------------------------------------------------------
+EXTRA: Lambda_b / M_WR versus lamN at Lambda_b = 1e16 (pattern D, f_max = 0.3)   [C] (t6.py; D5 first in all)
+----------------------------------------------------------------------------------------------------------
+   lamN    mu* [GeV]    <phi> [GeV]   M_WR [GeV]   Lambda_b/M_WR   Lambda_b/mu*   B
+   0.01    6.975e15     1.154e16      4.572e15     2.19            1.43           3.56e-3
+   0.05    1.710e15     3.237e15      1.269e15     7.88            5.85           3.98e-3
+   0.1     5.252e14     1.178e15      4.579e14     21.8            19.0           4.91e-3
+   0.2     1.964e14     4.955e14      1.914e14     52.3            50.9           6.29e-3
+   0.5     9.764e13     2.597e14      9.983e13     100             102            7.66e-3
+   1       7.616e13     2.050e14      7.866e13     127             131            8.20e-3
+   3       6.39e13      (from T4c)                                 156
+   10      5.98e13      (from T4c)                                 167
+ OBSERVATION (weakness, [C]+[H]): the hierarchy Lambda_b/M_WR SATURATES at roughly 130-170 as lamN grows, because the
+ norm quartic itself runs fast (16pi^2 d lamN/dt = 272 lamN^2, so lamN(mu) -> 1/(1.72 ln(Lambda_b/mu)) whatever its
+ start value). With a norm-only start the breaking scale therefore cannot lie more than about two orders of magnitude
+ below Lambda_b: Lambda_b = 1e16 gives M_WR >= 6e13 GeV (just above m_R = 4.5e13, reached only for lamN >~ 1-10), and
+ Lambda_b = 1e17 ... 2.435e18 gives M_WR >= 7e14 ... 1.3e16 GeV (T3, T4c: mu* = 1.3e16-1.6e16 for the Planck start with
+ lamN = 1-10). The grid points with Lambda_b >= 1e17 cannot be made consistent with the stated matching scale m_R.
+
+----------------------------------------------------------------------------------------------------------
+T4(b). PERTURBED BOUNDARY CONDITION  V4(Lambda_b) = lamN*N^2 + eps*P            VERDICT: selection is fragile at lamN ~ 1
+----------------------------------------------------------------------------------------------------------
+N = Tr HR+HR + Tr HL+HL + Tr Phi+Phi. Method [C] (t4b.py): scan/bisect eps; first-flat detection on a 59-direction
+library plus Hessian of D5 at its crossing; "verified" = a global search on S^127 at mu* for the last eps at which
+D5 still wins found nothing lower (library enlarged and scan repeated otherwise). Pattern D, f_max = 0.3.
+Perturbations (each bounded by N^2 on the sphere unless stated):
+  P1 = Tr(HR+HR HR+HR) + (R->L)          (=N^2 on rank one; sign + disfavours rank one)
+  P2 = (Tr Phi+Phi)^2                    (sign - lowers the bidoublet quartic)
+  P3 = Tr Phi+Phi * (N_R+N_L)            (portal; norm-only start has 2 lamN of it; max N^2/4)
+  P4 = N_R * N_L                         (R-L portal; norm-only start has 2 lamN of it; max N^2/4)
+VERIFIED results, |eps_crit| / lamN (bracket) and the direction that takes over:
+                         Lambda_b=1e16, lamN=0.1                     Lambda_b=1e16, lamN=1
+  +P1 (triplet quartic)  [0.664, 0.671]  Delta_R=Delta_L rank one     [0.093, 0.096]  Delta_R=Delta_L rank one
+  -P2 (bidoublet quartic)[0.598, 0.604]  pure Phi ~ unitary           [0.083, 0.086]  pure Phi ~ unitary
+  -P3 (Delta-Phi portal) [1.876, 1.906]  D5 becomes a saddle (D5 + small rank-one Phi)   [1.876, 1.906] same
+  -P4 (R-L portal)       [0.925, 0.935]  Delta_R=Delta_L rank one     [0.192, 0.196]  Delta_R=Delta_L rank one
+ - In ABSOLUTE terms the critical perturbation is nearly independent of lamN: eps_crit ~ 0.06-0.10 for the triplet
+   and bidoublet self-quartics (0.066 and 0.060 at lamN = 0.1; 0.095 and 0.085 at lamN = 1). The reason [H]: the
+   splitting between D5 and its competitors is a fixed gauge-loop quantity (~ g^4 x log / 16pi^2), not proportional
+   to lamN. RELATIVE to lamN the norm-only form therefore has to hold to ~60% at lamN = 0.1 but to ~9% at lamN = 1.
+ - Combined with the saturation of Lambda_b/M_WR (above): the only part of the grid where the breaking scale comes out
+   near m_R is lamN >~ 1 at Lambda_b = 1e16, which is exactly where the start must be norm-only to better than ~9%
+   (a 9% excess of the Tr(H+H H+H) quartic selects the parity-symmetric vacuum Delta_R = Delta_L; a 9% deficit of the
+   bidoublet quartic selects a pure-Phi vacuum).
+ - The portal has to be almost cancelled (95% of its norm-only value) before D5 is destabilised: not dangerous.
+ Further perturbations (same method; "lib" = library-based only, which gives a rigorous UPPER bound on |eps_crit| since
+ at the quoted value a named direction demonstrably goes flat before D5; "ver" = verified by global search):
+  P5 = N_R^2 + N_L^2;  P6 = sum over R,L of tr(rho^2), rho = colour-traced 2x2 SU(2) density of H+H;  P7 = same with the
+  SU(2)-traced 4x4 colour density;  P8 = Tr(Phi+Phi Phi+Phi);
+  P9 = sum_{a,b} [tr_colour(R_a R_b^+)]^2 + (L), with R_a the three SU(2)-vector components: the "Delta.Delta" type
+       quartic (PS analogue of rho_2 Tr(Delta Delta)Tr(Delta+ Delta+)); it VANISHES on D5 and equals N^2 on colour-rank-1 x
+       SU(2)-identity;  P12 = Delta-Phi triplet-triplet quartic;  P13 = Re(Delta_R Delta_L^* Phi Phi) quartic.
+                                  |eps_crit|/lamN (upper end of bracket)            direction that takes over
+  Lambda_b=1e16:        lamN=0.1        lamN=1          lamN=3
+   -P9 (Delta.Delta)    0.215 lib       0.035 ver       -               colour-rank-1 x SU(2)_R identity   <-- most dangerous
+   +P1                  0.671 ver       0.096 ver       0.035 lib       Delta_R = Delta_L rank one
+   +P6                  0.630 ver       0.093 lib       -               lamN=0.1: Delta of singular values (.61,.20,.20,.20); else R=L
+   +P7                  0.678 lib       0.096 lib       -               Delta_R = Delta_L rank one
+   +P5                  0.637 lib       0.100 lib       -               Delta_R = Delta_L rank one
+   -P2                  0.604 ver       0.086 ver       0.031 lib       pure Phi ~ unitary
+   -P8                  0.650 lib       0.093 lib       -               pure Phi = diag(1,0)
+   -P4                  0.935 ver       0.196 ver       0.074 lib       Delta_R = Delta_L rank one
+   -P13                 3.77  lib       0.544 lib       -               Delta_R = Delta_L rank one + Phi diag(1,0), equal norms
+   -P3                  1.906 ver       1.906 ver       1.876 lib       D5 turns into a saddle
+   +P3                  1.32  lib       -               -               pure Phi ~ unitary
+   +P12 / -P12          2.67 / 3.77 lib -    / 3.86 lib -               pure Phi / D5 saddle
+   +P9, +P4             no change up to 10 lamN (lamN = 0.1)
+   -P5                  V4(Lambda_b) itself stops being positive at |eps| = lamN before the selection changes
+  Lambda_b=2.435e18 (lib):  lamN=0.1: +P1 0.611 (Delta_R max rank), -P2 0.573 (Phi), -P3 1.876, -P4 1.052 (R=L)
+                            lamN=1:   +P1 0.086 (Delta_R max rank), -P2 0.080 (Phi), -P3 1.876, -P4 0.218 (pure Phi)
+ - Dependence on Lambda_b is weak (Planck vs 1e16: 0.086 vs 0.096, 0.080 vs 0.086 at lamN = 1). Dependence on lamN is
+   strong and close to |eps_crit| ~ const: 0.06-0.10 for +P1 and -P2 from lamN = 0.1 to 3; 0.02-0.035 for -P9.
+ - Smallest value found: a NEGATIVE Delta.Delta quartic (P9) of 0.035 lamN at lamN = 1 (0.021 in absolute terms at
+   lamN = 0.1) replaces D5 by the colour-rank-one direction with invertible SU(2)_R part, the same direction the gauge
+   sector would prefer for g_R^2 > 6 g_4^2. I did not scan the full 13-dimensional space of P-even, PQ-neutral
+   perturbations for the worst direction, so even smaller critical values along combinations cannot be excluded.
+ - Not done: parity-odd, PQ-charged or CP-odd perturbations of the start (they need a different symmetry discussion).
+
+----------------------------------------------------------------------------------------------------------
+T5. HIGHER-ORDER EFFECTS                                                       VERDICT: NOT DONE as a calculation; estimates only
+----------------------------------------------------------------------------------------------------------
+ - Proxy [C] (t5.py): the gauge/Yukawa couplings inside the quartic beta evaluated at kappa*mu, kappa = 1/2, 2:
+     (1e16, 1, D 0.5681):  mu* = 6.65e13 / 6.55e13 / 6.47e13,  M_WR = 6.72e13 / 6.62e13 / 6.53e13,  D5 first in all three
+     (1e16, 0.1, D 0.3):   mu* = 5.35e14 / 5.25e14 / 5.17e14,  M_WR = 4.66e14 / 4.58e14 / 4.50e14,  D5 first in all three
+   i.e. +-1.5% on the scale; no effect on the direction. This probes only the scale ambiguity, not the direction
+   dependence of genuine two-loop terms.
+ - [H] Two-loop term of the norm quartic (O(128) model): 16pi^2 d lamN/dt = 272 lamN^2 - 12(3N+14) lamN^3/(16pi^2)
+   = 272 lamN^2 (1 - 0.111 lamN): an 11% correction to the leading running at lamN = 1 (33% at lamN = 3, and the
+   expansion fails near lamN = 10). It changes mu* and M_WR, not the direction (it is O(128)-symmetric).
+ - [E] Direction-dependent two-loop gauge terms are of relative size C g^2/(16pi^2) with C of order 20-80 in a model
+   with these representations, i.e. roughly 5-15% of the one-loop gauge term, to be compared with the 29% lead of D5 over
+   its nearest competitor: unlikely to flip the selection inside the claimed grid, but enough to move the critical
+   values of T4a/T4b by that fraction, and comparable to the 3.5-9% tolerance on the norm-only start at lamN = 1.
+
+==========================================================================================================
+SUMMARY OF VERDICTS
+==========================================================================================================
+ T1 invariant count ............ REPRODUCED: 37 = gauge + U(1)_X, no parity. (43 gauge only; 25 gauge+P; 21 with X and P;
+                                 13 with X, PQ and P = the space actually reached from the norm-only start.)
+ T2 own running ................ DONE; engine validated on the SM, on O(128), and against the direct functional beta.
+ T3 selection .................. REPRODUCED at 11/11 requested points (+14/14 extra quick points); Hessian >= 0 with 9
+                                 Goldstone zero modes; B > 0; M_WR(1e16, 1, D 0.5681) = 6.621e13 GeV vs 6.62e13 quoted.
+    claim (5) .................. REPRODUCED for Lambda_b = 1e16, 1e17; at 2.435e18 direction D5 but flow hits a pole above m_R.
+ T4a f_max ..................... claim survives; breaks at f_max(m_R) = 0.94-0.96 (D), 1.13-1.23 (S, H).
+ T4b boundary condition ........ selection changes for |eps| ~ 0.06-0.10 (self-quartics) or 0.02-0.035 (Delta.Delta term),
+                                 nearly independent of lamN: 60% (20%) of lamN at lamN = 0.1, 9% (3.5%) at lamN = 1.
+ T4c Phi or R+L first .......... never (14 cases incl. lamN = 3, 10 and y up to 1.3); nearest competitor is Delta_R=Delta_L.
+ T4d g_R/g_4 control ........... flip to colour-rank-1 x SU(2) identity between g_R^2/g_4^2 = 5.91 and 6.26 at mu*. REPRODUCED.
+ T5 two loops .................. NOT DONE (scale-variation proxy and estimates only).
+ EXTRA (depth of one-loop minima): for lamN <= 0.01 other directions are deeper than D5 at one loop (weakness 7).
+
+==========================================================================================================
+HIDDEN ASSUMPTIONS AND WEAKNESSES
+==========================================================================================================
+ 1. "37" is the count without parity. [C] With parity the independent couplings number 21, and the flow from the
+    norm-only start only ever populates 13 (it also conserves the PQ phase, because there is no Phi-tilde Yukawa).
+    Saying "37 with parity relating L and R" is loose; nothing in the selection depends on it.
+ 2. Closure rests on two global phases being exact: U(1)_X (fermion number) and, for the 13, the PQ phase. [H] A
+    Phi-tilde Yukawa coupling, or any X-violating term, would enlarge the space (to 37 / 43). Not needed at one loop here.
+ 3. The norm-only start is an O(128)-symmetric condition that the gauge and Yukawa interactions do not respect: it is
+    not preserved by the flow and holds at one scale only. [C] The selection needs it to hold to an ABSOLUTE accuracy of
+    about 0.02-0.1 in the quartics, i.e. to 3.5-9% at lamN = 1 (T4b). The most dangerous deviation I found is a negative
+    Delta.Delta-type quartic (3.5% of lamN at lamN = 1).
+ 4. Scale consistency. [C] With a norm-only start Lambda_b/M_WR cannot exceed ~130-170 (saturation in lamN). So M_WR
+    near m_R = 4.5e13 GeV requires Lambda_b ~ 1e16 AND lamN >~ 1; all grid points with Lambda_b >= 1e17, and all points
+    with lamN <= 0.2 at 1e16, give M_WR between 2e14 and 1.6e18 GeV, where running the unbroken theory "from m_R up" with
+    the m_R inputs is not self-consistent. The corner that is self-consistent is the corner where weakness 3 bites hardest
+    and where lamN ~ 1 with 128 scalars is at the edge of perturbation theory (two-loop/one-loop = 0.11 lamN).
+ 5. D5 versus its parity image is exactly degenerate (as it must be); "D5 first" means the orbit Delta_R rank one OR
+    Delta_L rank one. [C] The nearest genuinely different competitor is the parity-symmetric vacuum Delta_R = Delta_L,
+    behind by 29% of the gauge-driven drop at small lamN; pure Phi is far behind.
+ 6. The Majorana Yukawa term limits the claim: above f_max ~ 0.95 (three equal families) the selection is lost to
+    Delta_R = Delta_L or to maximal-rank Delta_R. [C] The quoted upper limit 0.5681 = g_4 is safely inside, by a
+    factor 1.65 in f (factor 7-8 in sum f^4).
+ 7. "First direction to go flat" is not the same as "one-loop vacuum" at the low end of the lamN grid. [C] (t7_depth.py)
+    Along a fixed direction n the one-loop potential is phi^4 [V4(n;mu) + A(n) + B(n) ln(phi^2/mu^2)], with radial
+    minimum of depth (B/2) mu^4 exp(-1 - 2 (V4+A)/B). The Gildener-Weinberg argument that the flat direction wins needs
+    V4(n) >> B for the other directions. Evaluated at mu* on my 60-direction library (pattern D 0.3):
+       Lambda_b   lamN    deepest direction (radial one-loop minimum)                          depth / depth(D5)
+       1e16       0.001   Delta_R = Delta_L, colour identity x SU(2) identity (max rank)        3.73
+       1e16       0.003   same                                                                  2.40
+       1e16       0.01    Delta_R colour-rank-1 x SU(2)_R identity                              1.13
+       1e16       0.03    D5                                                                    1 (D5 deepest)
+       1e16       0.1, 1  D5                                                                    1 (D5 deepest)
+       2.435e18   0.001   Delta_R = Delta_L max rank                                            3.67
+       2.435e18   0.01    Delta_R colour-rank-1 x SU(2)_R identity                              1.11
+    So for lamN <~ 0.01-0.02 (V4 = lamN/4 <= B ~ 3.5e-3 everywhere) directions that break more of the gauge group, with
+    smaller B but a lighter vector spectrum, have a DEEPER one-loop minimum than D5, although D5 is still the first
+    direction whose running quartic reaches zero. Claim (2) is reproduced literally there, but it does not establish D5
+    as the vacuum for lamN = 0.001 ... ~0.01. (Limits: fixed-order one-loop potential at mu = mu*, radial minima on a
+    finite library only, so the true deepest direction may be yet another one; the minima sit at phi = 1.6-2.9 mu*,
+    i.e. at or above Lambda_b in these cases, where the whole set-up is strained anyway.) From lamN = 0.03 upward D5 is
+    the deepest on the library, by a growing margin (exp(-2 V4/B) suppression of the others).
+ 8. One loop throughout; Landau-gauge functional form (the quartic betas are gauge independent). Two-loop effects on
+    the direction not computed (T5).
+ 9. Claim (5) is not well defined at the Planck start: the zero-quartic flow blows up at ~1.5e14 GeV, above m_R. [C]
+
+NOT DONE / LIMITS OF THIS AUDIT
+ - The full product grid of the original (6 Lambda_b x lamN list x f patterns): 39 points sampled, not all.
+ - T4a for (2.435e18, 1) patterns S and H (interrupted); (2.435e18, 1, D) is done.
+ - T4b: only named perturbations along 13 P-even, PQ-neutral directions, mostly at Lambda_b = 1e16; the worst-case
+   direction in coupling space was not searched for; library-based entries are upper bounds only; no parity-odd,
+   PQ-charged or CP-odd perturbations.
+ - T5: no two-loop calculation.
+ - Global searches use 50-150 starts on S^127; they found only two kinds of local minima (D5 orbit and pure Phi) inside
+   the grid, but a search is not a proof.
+ - I could not compare my Yukawa beta functions with the original's (not quoted in the brief); the 4-digit agreement
+   of M_WR suggests they agree.
+ - First pass of claim (5) at 2.435e18 used an extrapolated flow beyond the pole; discarded and redone (see T3).
+
+FILES (all in this directory): count_invariants.py, model.py, t1_construct.py, t1_xcharged.py, generic.py, test_sm.py,
+ precompute.py, rge.py, fastv.py, gwlib.py, scanlib.py, t2_checks.py, t3.py, t3b.py, t3b2.py, t3c.py, t4a.py, t4a2.py,
+ t4b.py, t4b_planck.py, t4b_l1.py, t4c.py, t4d.py, t4d2.py, t5.py, t6.py and the matching .log files
+ (t4b_part1.log, t4b_main.log, t4b.log are successive T4b runs).

@@ -1,0 +1,360 @@
+AUDITOR F REPORT -- spectral-action audit, cluster F (foundations)
+=================================================================
+ID: F
+Date: 2026-10-30
+Status: COMPLETE (all eight claims checked; see NOT CHECKED for limits)
+
+READ (before own derivations): BRIEF.txt; RA sec2_fibre.tex, sec3_triple.tex, sec3b_correlated.tex,
+  sec6_dirac.tex; RS l.960-1240 (thm:reconstruction, sec:finitegeom, prop:lorentzian), RS l.1600-1900
+  (lem:density, prop:notree, prop:schur, lem:formfactor, thm:lock, prop:shapes, prop:doublet).
+READ (after own derivations): CCM hep-th/0610241 (local text extraction in SR\notes\missing_ingredients_
+  2026-09-22\working\stage3\referee\lit\ccm_0610241.txt; Thm 3.13 eq. (3.41), Lemma 3.14 eq. (3.44),
+  sec 3.7.6, eqs (4.9)-(4.17), (5.6), (5.10), (5.26), (5.42), Remark 6.5); RA sec7_spectral.tex l.1-580;
+  RESULTS_2026-09-22_independent_audit.md; RESULTS_2026-09-22_cone_sigma_model.md; RA appA A.22, A.23;
+  CCvS 1507.08161 (arXiv PDF, text extracted in my scratchpad: eqs (27), (29), (37), p.5, Fig. 1);
+  RESULTS_2026-09-22_krein_sector.md; RESULTS_2026-09-22_a6_curvature_splitting.md (protocol and results);
+  SR\notes\step2_result.md, potential_result.md, fst_result.md; AUDIT_2026-09-22_independent.md; scripts
+  audit_exact_cutoff.py, audit_shape_running.py (C4 block), correlated_model.py, correlated_record.py,
+  potential.py (grep only); RESULTS_2026-09-27_physical_hierarchy_hessian.md l.36-47; RS l.2160-2171.
+  CCvS 1304.8050 was not reopened (its composite is cited through 1507.08161 eq. (27)).
+RAN (all in this folder, outputs in <script>_output.txt):
+  F1_triple.py          own construction of the triple, two ways (RS explicit model; RA Clifford model with
+                        J_+ solved from the intertwining equations), order zero, order-one equalizers,
+                        gauge traces, Tr D^2 / Tr D^4.  All checks PASS, all controls fail as they should.
+  F1b_image.py          correlated fluctuation image of the special seed (own semigroup parametrisation).
+  F1c_general_seed.py   general charge-preserving seed, N_f = 2.
+  F2_F3_boundary.py     a4 integrand with explicit gammas; boundary relations derived symbolically for N_f.
+  F3b_loop_normalisation.py  scalar/vector/fermion Str M^4 normalisations that use the boundary data.
+  F4_density.py         exact density by explicit 4D momentum quadrature; monotonicity; truncation.
+                        (run 1 flagged two quadrature mismatches caused by my own truncated/kinked integration;
+                        fixed by integrating to infinity and splitting at the kinks; formula unchanged; PASS.)
+  F5_shapes.py          cone shapes of single, double and partial traces; fixed-norm criterion; Li regime.
+  F7_krein.py           Krein sector: omega, potential, kinetic sign, mixed bilinears, (2,-8,8) shape.
+  F8_a6_CR.py           fibre curvature, spin lift by solving the intertwining equations, C_R.
+  Every script prints PASS/FAIL lines; every check has a control that fails as it should (listed in each output).
+
+-------------------------------------------------------------------------------------------------
+CLAIM F1: The finite triple (H_F = C^16+C^16, A_F = M4(C)+H_L+H_R, D_F = D_E(phi,H), J_F, gamma_F),
+  KO-dimension 6, order zero for the CC bimodule (fails for left/right), first-order equalizers
+  40/24/13/24, inner fluctuations D_P = D + A + JAJ^-1 + A^(2), correlated image 20 real coordinates
+  (special seed: phi quaternion, H_{Ia,Jb} = X_{Ja} X_{Ib}) and 40 (general seed).
+WHERE: RS thm:reconstruction l.997-1024, sec:finitegeom l.1140-1166; RA sec2_fibre.tex prop:J l.230-255,
+  sec3_triple.tex prop:orderzero l.35, prop:higgs l.79, prop:eq l.140; sec3b_correlated.tex
+  prop:correlated-image l.23-67, l.167-176 (general seed); appA A.22 l.312, A.23 l.341.
+DEPENDS ON: Cl(6,4) module S = C^8 x C^4, J_+, the support assignment pi_CC, the seed (D_dir, D_maj).
+CHECK: F1_triple.py builds both models from the definitions (no record code imported).
+  - KO-6: J^2 = +1, J gamma = -gamma J, JD = DJ (RS model; Clifford model with J_+ solved by SVD of the
+    intertwining equations: unique up to phase, U conj(U) = +1, anticommutes with chi_+, commutes with chi_-).
+    Controls: J gamma J^-1 = +gamma rejected; non-symmetric H breaks J-reality.
+  - Order zero holds for pi_CC in both models; a left/right support assignment fails (control) in both.
+  - First-order equalizer dimensions, both models: Dirac 40, Segre Majorana 24, Schmidt-rank-two
+    Majorana 13, full D_F 24, as stated (extra: generic symmetric H gives 5). Control: perturbed
+    Majorana line gives != 24.
+  - spec D_F^2 coincides between the RA Clifford model (D_dir = i sum y_b (1 x gamma_{6+b}) + D_maj) and
+    the RS model with a quaternionic phi, |phi|^2 = |y|^2: D_dir is the quaternion bidoublet.
+  - F1b_image.py: own parametrisation of normalized self-adjoint tensors
+    P = sum_k (x_k (x) y_k + y_k^* (x) x_k^*) + (c/2)(x)1 + 1(x)(c/2); D_P = sum a_i ahat_j D b_i bhat_j.
+    Every sampled image point is self-adjoint, lies in the (phi, H) embedding (residual 9e-16), has
+    quaternionic phi (defect 1e-15) and rank-<=1 reshuffled H (sv2/sv1 2e-16). Jacobian rank 20 for
+    K = 1, 2, 3 pairs (gap 7 -> 7e-9). Control: complexified quaternion blocks give rank 24.
+  - F1c_general_seed.py (N_f = 2, rank_C(Y_u, Y_d, Y_nu-Y_u, Y_e-Y_d) = 4): Jacobian rank 40.
+    Control: equal Yukawas give 20.
+VERDICT: OK (derivation + two independent numerical constructions). The record's own A.23 says the 40 was
+  "confirmed in structure rather than re-derived independently"; it is now independently re-derived (N_f = 2;
+  N_f = 3 not run).
+CONSEQUENCE IF WRONG: n/a.
+
+-------------------------------------------------------------------------------------------------
+CLAIM F2: Heat-kernel expansion of Tr f(D_A^2/Lambda^2) on M x F: a0, a2, a4 with traces over H_F
+  including the J doubling; moments f0 = f(0), f2 = int f, f4 = int v f; c2 = 4 f2 Lambda^2/16pi^2,
+  c4 = 2 f0/16pi^2; V = c4 Tr D^4 - c2 Tr D^2; Tr D_P^2 = 32u + 2z^2, Tr D_P^4 = 32u^2 + 8uz^2 + 2 p2^2;
+  gauge index C = 12 (three families).
+WHERE: RA sec3b_correlated.tex eq:correlated-trace2/4 l.88-91, eq:correlated-kinetic l.92-99,
+  prop:no-tree-vacuum l.178-196; RA sec7_spectral.tex l.24-37, eq:boundary-data l.380-386;
+  RS l.1622-1656, l.1689-1691; RESULTS_2026-09-22_independent_audit.md l.11-16, l.91-96, l.154.
+DEPENDS ON: F1; Gilkey/Vassilevich a4 = (4pi)^-2 (1/360) tr(180 E^2 + 30 Omega^2 + ...); D = D_M (x) 1 +
+  gamma5 (x) D_F.
+CHECK: (i) F2_F3_boundary.py: with explicit Euclidean gammas and random finite matrices,
+  tr[E^2/2 + Omega^2/12] = 2 Tr(D Phi)^2 + 2 Tr Phi^4 - (2/3) Tr(F F) to 1e-13 (E = -Phi^2 - i g^mu g5 D_mu Phi
+  + (1/2) g g F, itself checked by applying D twice to plane waves). So a4 = (f0/16pi^2)[2Tr(DPhi)^2 +
+  2TrPhi^4 + (2/3)Tr(F^dag F)]: scalar kinetic coefficient = quartic coefficient = c4 = f0/8pi^2, gauge
+  coefficient f0/24pi^2. Control gamma5 -> 1 changes the density.
+  (ii) Literature: this reproduces CCM Thm 3.13 eq. (3.41) term by term: (f0/2pi^2) a|D phi|^2 and
+  (f0/2pi^2) b|phi|^4 from c4 Tr over 96 (Tr(D Phi)^2 = 4a|D phi|^2), and the Yang-Mills coefficient
+  f0/24pi^2 (CCM sec 3.7.6). CCM's moments are moments of f(D/Lambda), not f(D^2/Lambda^2): their f2 is 1/2 of
+  the record's f2 and their f4 is 1/2 of the record's f4 (CCM Remark 6.5; CCM eq. (3.43) has f2/8pi^2 where
+  the record's convention gives f2/16pi^2). The record uses the D^2 convention consistently (grep over RS, RA:
+  every f2 is int f; no CCM-moment formula imported).
+  (iii) Gauge index: F1_triple.py computes -Tr_HF(rho(iT^a)^2), rho(X) = pi(X) + J pi(X) J^-1, for all 21 PS
+  generators: 4 per family for su(4), su(2)_L and su(2)_R alike; particle-only (no J doubling) gives 2
+  (control). Hence C = 12 for three families, g^2 = 6 pi^2/(C f0) = 3 pi^2/(2 N_f f0) = pi^2/(2 f0) at N_f = 3,
+  matching CCM eqs (4.10) (g^2 f0/2pi^2 = 1/4).
+  (iv) Finite traces: Tr D^2 = 32u + 2z^2 and Tr D^4 = 32u^2 + 8uz^2 + 2p2^2 on the cone (10 random points;
+  control with cross term 4uz^2 rejected); general Tr D^2 = 16 tr(phi^dag phi) + 2 tr(H^dag H); Takagi values
+  of H(X) are x^2, y^2, xy, xy.
+  (v) c2, c4: Taylor coefficients of the exact density (F4_density.py) give c2 = f2 Lambda^2/4pi^2,
+  c4 = f0/8pi^2, as stated.
+  (vi) Doubling: every trace in the record (Tr D^2, Tr D^4, the density, C) is over the full H_F with
+  particles and antiparticles, as in CCM (96 for three families). The Majorana-Weyl factor 1/2 of RA
+  eq:lagrangian enters only the fermionic action and the record does not apply it to the bosonic action
+  (grep). Since every boundary relation is a ratio of a4 coefficients, an overall factor would cancel anyway;
+  only g^2 <-> f0 would move.
+VERDICT: OK for the coefficients and traces.
+  One CONVENTION item (F2-C1, see FINDINGS): RA sec3b l.92-106 uses the "trace kinetic convention"
+  K = (1/2) Tr(D_mu D_P)^2 with potential V = c4 Tr D^4 - c2 Tr D^2, and calls the resulting masses
+  (-7c2/4, -2c2, 4c2; RA prop:correlated-vacuum l.124-128; A.22 l.323-324) "canonically normalized". The
+  spectral action's own kinetic term is c4 Tr(D_mu D_P)^2 = 2 c4 K (CCM (3.41); F2_F3_boundary.py), not K. The
+  true spectral masses are the stated ones divided by 2 c4 = f0/4pi^2, i.e. -7/4, -2, 4 times (f2/f0)
+  Lambda^2. The record says "an overall positive spectral prefactor can be restored", but the factor is not
+  overall (V already carries c4). Signs and ratios, hence every verdict that uses them, are unchanged.
+CONSEQUENCE IF WRONG: none of the sign verdicts; any place that reads "-2 c2" as a physical mass squared in
+  GeV^2 would be off by 1/(2c4). Not found in cluster F; cluster L (L8) should check
+  RESULTS_2026-09-27_physical_hierarchy_hessian.md, which uses the same convention.
+
+-------------------------------------------------------------------------------------------------
+CLAIM F3: Boundary relations at Lambda: g4^2 = gL^2 = gR^2 = pi^2/(2 f0) with C = 12; lambda = 8 g^2 rho;
+  y_M^2 = 8 g^2 (= CC-type real-singlet y_sigma^2 = 4 g^2); y^2 = g^2/2; lambda_H = g^2/2; tree cone
+  potential (g^2/8) w^2 + g^2 w z^2 + 8 g^2 (z^2 - 2d)^2; eta = -4 alpha at Lambda.
+WHERE: RESULTS_2026-09-22_independent_audit.md l.91-96, l.154-157; RA sec7_spectral.tex eq:boundary-data
+  l.380-386, eq:eta-boundary l.397, l.24-37 (CCM relations), l.72-75, l.107-111, l.133 (f(Lambda) = 2g);
+  RESULTS_2026-09-22_cone_sigma_model.md E2 l.39, l.81; SR\notes\missing_ingredients_2026-09-22\working\
+  BRIEF.md l.90; P2_qft.md l.290, l.357.
+DEPENDS ON: F2 (c4 = f0/8pi^2, kinetic coefficient = quartic coefficient, C = 4 N_f); family matrices.
+CHECK: F2_F3_boundary.py derives every relation symbolically for N_f families:
+  g^2 = 3pi^2/(2 N_f f0); c4 = 3/(16 N_f g^2); Majorana: kappa_c^2 = 4pi^2/(f0 a) (as the record),
+  lambda = (8 N_f/3) g^2 rho, y_M^2 = (8 N_f/3) g^2 (rank-one family), real singlet y_sigma^2 = y_M^2/2;
+  quaternionic bidoublet (one doublet coupling equally to u, d, nu, e): y^2 = N_f g^2/6, lambda_H = N_f g^2 rho/6
+  (V = lambda_H |h|^4); one complex doublet column (couples to u and nu): y^2 = N_f g^2/3; cone potential in
+  canonical fields with w = sum of the four real Higgs components squared = 2|h|^2.
+  At N_f = 3 and rank-one (one dominant family) matrices these give exactly the record's list:
+  pi^2/(2f0), 8 g^2 rho, 8 g^2, 4 g^2, g^2/2, g^2/2, and V4 - [(g^2/8) w^2 + g^2 w z^2 + 8 g^2 (z^2-2d)^2] = 0
+  symbolically (control with the wrong cross term 4uz^2 rejected). Shape: (z^2-2d)^2 has (1,-4,4), so
+  eta = -4 alpha. Literature: the same chain reproduces CCM eq. (5.26) Y2 = 4g^2 (top-dominant y_t^2 = 4g^2/3)
+  and CCM eqs (4.12), (5.6), (5.42) lambda = 4 g^2 b/a^2 for V = lambda (H^dag H)^2 (CCM's H has kinetic
+  (1/2)|DH|^2, eq. (4.9)-(4.11), hence lambda = 4 lambda_0), i.e. RA l.28-31. RA l.107-111 (lambda_h,
+  lambda_hs = 8g^2 n/(3+n), lambda_s = 8g^2, y_t = 2g/sqrt(3+n)) and l.74-75 re-derived (portal from the
+  4 Tr(A^2 M M^dag) cross term). F3b_loop_normalisation.py: with kinetic tr(dH_c^dag dH_c) (what kappa_c gives)
+  the scalar loop is lambda^2 (96, -336, 336), vector 3 tr M_V^4 = (99, -264, 192), fermion (-2, 8, -8),
+  b_tot = -21256, -5384, -2483 at rho = 1, 1/2, 1/3, and B_eta + 4 B_alpha = +3204 (linear field): all equal
+  the record (RESULTS_2026-09-22_independent_audit.md l.151-156, RA l.403-406, cone_sigma_model l.118-122).
+  Control: the other kinetic convention (1/2) tr dH^dag dH gives 4x the scalar loop (384, -1344, 1344).
+VERDICT: OK as relations for three families with one dominant family in each matrix.
+  CONVENTION (F3-C1): the relations are stated with "C = 12 for three families" next to one-family traces
+  (Tr D_P^2 = 32u + 2z^2 etc.) and one-family models (cone_sigma_model "one family of Yukawas", RA l.449).
+  Their numerical values hold only if the family matrices are rank one (one dominant family): for one family
+  normalised by its own gauge trace (C = 4) every relation is 1/3 as large (y_M^2 = 8g^2/3, lambda_H = g^2/6,
+  ...), and for democratic families lambda = 8g^2/3 (rho = 1/3, which the record does carry). The record says
+  "normalised for three families" (RS l.1690-1691, RA l.381) and "for one dominant family" in later notes
+  (e.g. E3F_FROZEN.txt l.32), but RESULTS_2026-09-22_independent_audit.md and cone_sigma_model.md give
+  y^2 = g^2/2, y_M^2 = 8 g^2 without the rank-one qualifier.
+  CONVENTION (F3-C2): "y^2 = g^2/2" is the quaternionic-bidoublet value (one doublet giving m_t = m_b = m_nu =
+  m_tau at Lambda). The physical up-type value with a complex bidoublet is y_t^2 = 4g^2/(3+n), which is g^2 at
+  n = 1, not g^2/2 (RA l.72-74, l.111 use this correctly). The two are different scenarios, not a
+  contradiction; a reader of the BRIEF list could mix them.
+CONSEQUENCE IF WRONG: the sign of b_tot and of eta(Lambda) are N_f- and rho-independent, so the vacuum verdict
+  does not depend on these conventions; the top/Higgs numbers of cluster P do (P2 should check which y^2 each
+  test feeds in).
+
+-------------------------------------------------------------------------------------------------
+CLAIM F4: Exact flat-space density for constant D_F: (Lambda^4/4pi^2) sum_{mu in spec D_F^2} F(mu/Lambda^2),
+  F(m) = int_m^inf (v-m) f(v) dv; for phi = 0 spec D_F^2 = {sigma_k^2 twice, 16 zeros}; prop:notree: for f >= 0
+  monotone along every ray, strictly while an eigenvalue lies below the support; a2/a4 truncation stationary
+  at D_F^2 = (f2/f0) Lambda^2.
+WHERE: RS lem:density l.1621-1645, prop:notree l.1647-1664; RA sec3b prop:no-tree-vacuum l.178-196;
+  RESULTS_2026-09-22_independent_audit.md Stage A l.9-42, l.131-139.
+DEPENDS ON: D = D_M (x) 1 + gamma5 (x) D_F (cross term vanishes), spinor trace 4, d^4p/(2pi)^4.
+CHECK: F4_density.py. spec D(p)^2 of the explicit 128x128 operator = p^2 + spec D_F^2 each 4 times (control:
+  1 (x) D_F instead of gamma5 (x) D_F deviates by 10.7). The density by direct 4D radial quadrature equals the
+  formula to 1e-10 for exponential, Gaussian, (1+v)^-3, sharp and smooth compact cutoffs at a random (phi, H)
+  (control 1/(8pi^2) rejected in all five). Monotone along rays for f >= 0 (6 random D_F, 3 cutoffs); control:
+  f = e^-v cos 3v is not monotone. Truncation: s* = f2/f0 = 1.000, 0.886, 0.500 with exact slopes -0.368,
+  -0.186, -0.222 (= RA). By hand: F' = -int_m^inf f, F'' = f; the radial derivative is sum 2c mu F'(c^2 mu) <= 0;
+  phi = 0 spectrum from D_F^2 = diag(MM^dag, M^dag M).
+VERDICT: OK for RS lem:density and prop:notree (dimension factor 1/16pi^2 and spin factor 4 correct).
+  ERROR-LOCAL (F4-E1, minor): RA prop:no-tree-vacuum (sec3b l.178, title and l.188-190) says the exact action
+  "has no nonzero stationary point" and is "strictly decreasing whenever D_F != 0 and f > 0 near zero". For a
+  compactly supported f (the record itself uses the sharp cutoff in A1) the density is constant once every
+  nonzero t^2 lambda_i exceeds sup supp f (F4_density.py check 5): there the action is stationary at nonzero
+  D_F. RS prop:notree states the correct hypothesis ("while some nonzero eigenvalue ... lies below the upper end
+  of the support", "below the cutoff"). The conclusion survives: those stationary points lie at or beyond the
+  cutoff, outside the regime the record discusses.
+CONSEQUENCE IF WRONG: none (the RS version is the one cited by later notes).
+
+-------------------------------------------------------------------------------------------------
+CLAIM F5: On the composite cone H(X)_{Ia,Jb} = X_{Ja} X_{Ib}, with x, y the singular values of X,
+  z = x^2 + y^2, d = x^2 y^2 in [0, z^2/4], every PS-invariant quartic restricts to alpha z^4 + eta z^2 d +
+  kappa d^2; single trace tr[(H^dag H)^2] = (z^2-2d)^2 -> (1,-4,4); double trace (tr H^dag H)^2 = z^4 -> (1,0,0);
+  colour or weak partial trace -> (1,-2,0); rank one is among the fixed-norm minima iff eta >= 0 and
+  eta + kappa/4 >= 0; Li's -c1 single + c2 double -> (c2-c1, 4c1, -4c1), strict rank-one minimum.
+WHERE: RS prop:shapes l.1835-1861, l.1863-1864 (partial traces, "(A5)"); RA sec7 l.388-399, l.499-511;
+  RESULTS_2026-09-22_independent_audit.md l.83-87; SR\notes\missing_ingredients_2026-09-22\SYNTHESIS.md sec 2.2
+  (not opened; same statements cited).
+DEPENDS ON: Takagi values x^2, y^2, xy, xy of H(X) (checked in F1_triple.py).
+CHECK: F5_shapes.py fits each invariant on 12 random complex X (not only the record's two-parameter family):
+  single (1,-4,4), double (1,0,0), weak partial tr_c[(tr_w H^dag H)^2] (1,-2,0), colour partial
+  tr_w[(tr_c H^dag H)^2] (1,-2,0), residuals <= 3e-15. Control: the non-invariant |tr HH|^2 does not fit (residual
+  0.37). Criterion checked on 2000 random quartics; Li regime gives a strict rank-one minimum; single trace has
+  rank one as the fixed-norm maximum; no nonnegative combination of single and double trace has a strict rank-one
+  minimum. Definitions: alpha, eta, kappa are the coefficients of the restricted quartic in (z, d); z = tr X^dag X
+  (so tr H^dag H = z^2), d = det X^dag X; w (F3) = sum of squares of the four real canonical Higgs components.
+VERDICT: OK (derivation + script).
+CONSEQUENCE IF WRONG: n/a.
+
+-------------------------------------------------------------------------------------------------
+CLAIM F6: The 16 Sep reproduction of CCvS: composite model, one-loop coefficients (b4, bL, bR) =
+  (-31/3, -3, -7/3), m_R = 4.2e13, Lambda = 2.4e15, g_U = 0.528 (CCvS: 2.5e15, 4.25e13); spectral boundary data
+  y_t(Lambda) = g_U, lambda(Lambda) = g_U^2 (pure 10-type, y_nu = y_t); exact spectral quartic: Tr(E_l^4) = 1/16,
+  portal 1/4 (up-type) and 0 (down-type), Tr(E_s^4) = 1/2, lambda = 0.279, lambda_eff = 0.139, up-type doublet
+  mass^2 2 g^2 w^2, singlet 16 g^2 w^2, sphere ratios 1/32 vs 1/16 (bidoublet) and 1/16 vs 1/2 (H).
+WHERE: SR\notes\step2_result.md sec 1-2; SR\notes\potential_result.md sec 1-3; SR\notes\fst_result.md;
+  scripts potential.py (l.17, l.141, l.149, l.227-234), psl_model.py (not opened); RA sec7 l.39-82.
+DEPENDS ON: F2/F3 normalisation; CCvS 1507.08161.
+CHECK: CCvS 1507.08161 (arXiv PDF, text extracted in my scratchpad): composite model sec II.A, eq. (27)
+  H_{aI,bJ} = k_nuR Delta_{aJ} Delta_{bI} (the same crossed composite as RA's H(X)); lepton-quark unification
+  k_nu = k_u, k_e = k_d (Sigma decoupled); eq. (29) (b_R, b_L, b) = (7/3, 3, 31/3) in their sign convention;
+  Lambda ~ 2.5e15 GeV for m_R = 4.25e13 GeV (text p.5, Fig. 1); eq. (37) F0 g^2/2pi^2 = 1/4 for each factor
+  (three generations). The record's model, coefficients and scales match. By hand (same chain as F3): with a
+  complex bidoublet and only the up-type column, a = 3 y_t^2 + y_nu^2 = 4 y_t^2 = 4 g^2 -> y_t = g_U, lambda = g^2
+  (V = lambda (H^dag H)^2); orthonormal-trace fields: Tr(E_l^4) = 16 c^4 with c = 1/4 -> 1/16; singlet s' = 1/sqrt2
+  -> 1/2; portal 8 c^2 s'^2 = 1/4; with the quartic coefficient c4 kappa^2 = 1/(4 c4) = 4 g^2 this gives
+  lambda_h = g^2, lambda_hs = 2 g^2, lambda_s = 8 g^2, lambda_eff = g^2 - lambda_hs^2/lambda_s = g^2/2: 0.279 and
+  0.139 at g_U = 0.528. Masses: 2 g^2 w^2 = 0.56 w^2 and 2 lambda_s w^2 = 16 g^2 w^2 = 4.5 w^2 (record prints
+  "8 lambda_s" in its own normalisation lambda_s = 2 g^2; same number). Ratios 1/32, 1/16, 1/16, 1/2 re-derived.
+  The m_t = 186 / m_H = 177 numbers are the record's own running, not CCvS numbers (CCvS 2015 publishes no top or
+  Higgs mass); the running is cluster P's.
+VERDICT: OK for the model match and the boundary data.
+  CONVENTION (F6-C1): potential_result.md sec 1 writes the mass term as -(4 g_U^2 f2 Lambda^2/pi^2) Tr(Phi^2) for
+  orthonormal-trace fields. With the record's later definition f2 = int f (moments of f(D^2/Lambda^2), RS l.1654,
+  RA sec3b l.179) the coefficient is c2/(2 c4) = f2 Lambda^2/f0 = 2 g^2 f2 Lambda^2/pi^2; the 16 Sep note's factor
+  4 corresponds to CCM's moment convention (f2_CCM = f2/2, CCM Remark 6.5; CCM (4.12) mu0^2 = 2 f2 Lambda^2/f0).
+  Harmless there (the note treats the mass term as free), but the two conventions coexist in the record.
+CONSEQUENCE IF WRONG: none for the 16 Sep verdicts (only quartics are used).
+
+-------------------------------------------------------------------------------------------------
+CLAIM F7: a4 of any Laplace-type D^dag D is a single trace over spin x finite space; in the Krein
+  (rho-adjoint) sector B = -A^dag of the full-grading twist: omega = 0, potential -c2 tr(A^dag A) + c4 tr[(A^dag A)^2],
+  kinetic +c4 tr(dA^dag dA), shape (2,-8,8) c4 (eta/alpha = -4); off-diagonal tr(A^dag A) = 2 z+ z-,
+  tr[(A^dag A)^2] = 2 p2+ p2-.
+WHERE: RESULTS_2026-09-22_krein_sector.md l.34-37 (method), l.90-114 (results); RA sec7_spectral.tex l.486-519;
+  scripts krein_sector.py.
+DEPENDS ON: F2 (a4 integrand); normalisation V = (c2/4) tr E + (c4/2)[tr E^2/2 + tr Omega^2/12].
+CHECK: By hand: D^dag D = -d^2 - i gamma^mu [Pi_+(A + B^dag) + Pi_-(B + A^dag)] d_mu + Pi_+ A^dag A + Pi_- B^dag B;
+  with B = -A^dag the first-order term vanishes and E = -(Pi_+ A^dag A + Pi_- A A^dag), giving
+  tr E = -4 tr(A^dag A), tr E^2/2 = 2 tr[(A^dag A)^2]; the derivative piece E_d = i gamma^mu(Pi_+ dA + Pi_- dB) gives
+  tr E_d^2 = -4 tr(dA dB) = +4 tr(dA dA^dag). F7_krein.py confirms each identity with explicit gammas (omega = 0;
+  V; untwisted normalisation c4 Tr D^4 - c2 Tr D^2; kinetic +c4 tr(dA^dag dA)); controls: the Hermitian S slice has a
+  nonzero first-order term and a negative kinetic sign. Mixed bilinear identities and the (2,-8,8) shape confirmed.
+  The single-trace statement is the standard form of a4 (Gilkey; Vassilevich hep-th/0306138 eq. (4.29) as
+  recalled: a4 = (4pi)^-2 (1/360) int tr_V(60 E;kk + 60 RE + 180 E^2 + 30 Omega^2 + curvature terms)). Its use on
+  the cone needs that the quartic is a trace of alternating H, H^dag with no inserted non-scalar operators, which
+  holds for the record's operators (A, B are the only finite data in E) and is forced by PS invariance, since C^8
+  is irreducible; the record does not spell this out, but nothing turns on it.
+VERDICT: OK (derivation + script).
+CONSEQUENCE IF WRONG: n/a.
+
+-------------------------------------------------------------------------------------------------
+CLAIM F8: The a6 fibre-curvature coupling: with the finite space identified with the spinor bundle of
+  F = GL(4)/O(1,3) (DeWitt metric, lambda = -1/2, inertia (6,4)), R_F = -9, |Riem|^2 = 27/2,
+  C_R = sum_ab eps_a eps_b Omega_ab Omega_ab = -(27/16) 1_32, tr C_R = -54 = -4|Riem|^2, so the (1/12) tr(E Omega^2)
+  term of a6 is the same on the decuplet and the sextet.
+WHERE: RESULTS_2026-09-22_a6_curvature_splitting.md l.8-40 (protocol), l.79-88 (results); RA sec7_spectral.tex
+  sec:a6 l.528-557, eq:CR l.548-550; scripts a6_curvature_splitting.py (not opened).
+DEPENDS ON: the identification premise (stated as a premise by the record); curvature of the space of metrics;
+  spin lift.
+CHECK: F8_a6_CR.py, own construction: V = Sym^2(R^4) at eta, G(h,k) = tr(HK) + lambda trH trK, H = eta^-1 h; the
+  lambda-term only rescales the flat volume factor (G = (4n + 4n^2 lambda) dphi^2 + tr(Hhat^2)), so
+  R(H,K)L = -(1/4)[[H,K],L]; G-orthonormal frame by diagonalising the Gram matrix (6 positive, 4 negative);
+  Cl(6,4) gammas of F1_triple.py; spin lift found by SOLVING [S, Gamma(v)] = Gamma(Av), tr S = 0 (residual 1e-14),
+  so no sign or 1/4 convention is imported. Results: R_F = -9.000000, |Riem|^2 = 13.500000, C_R = -1.687500 x 1
+  (relative deviation 1.5e-15), tr C_R = -54. Control: contracting over V_+ pairs only is not a multiple of 1
+  (deviation 0.395).
+VERDICT: OK (independent construction). The surrounding claims (that (1/12) tr(E Omega^2) is the only
+  representation-sensitive a6 term, and the reading "the fibre talks to the finite space only through Lorentz
+  holonomy") were not re-derived; the a6 term list was read against the standard Gilkey a6 and looks right.
+CONSEQUENCE IF WRONG: n/a.
+
+=================================================================================================
+COMPARISON WITH EARLIER AUDITS (read after forming my own view)
+- AUDIT_2026-09-22_independent.md item 1 (20-coordinate image CONFIRMED): agree; I re-derived it numerically with my
+  own semigroup parametrisation (Jacobian rank 20, quaternion and rank-one-reshuffle structure).
+- Item 2 (traces, kinetic metric, Hessian "CONFIRMED as algebra"): agree as algebra; that audit did not note that
+  the kinetic convention K = (1/2)Tr(D_mu D)^2 is not the spectral one (my F2-C1).
+- Item 4 (general seed 40 "CONFIRMED in structure (not re-run)"): now re-run independently (N_f = 2): 40, and 20 in
+  the equal-Yukawa control.
+- E1 / Stage A (exact density, monotone, truncation stationary at the cutoff): agree, with the caveat F4-E1 that the
+  Stage A wording ("strictly decreasing when D_F != 0 and f > 0 near zero"; "no nonzero stationary point for any
+  seed") is too strong for compactly supported cutoffs; it was checked only for f = e^-v (A3). RS prop:notree has
+  the correct statement.
+- Stage C numbers (C1-C5: 99/-264/192, -2/8/-8, 96/-336/336, C = 12, b_tot) and the cone_sigma_model E2 tree
+  potential: agree; reproduced independently (F3b_loop_normalisation.py, F2_F3_boundary.py).
+- RESULTS_2026-09-22_krein_sector.md (G0-G4): agree (F7_krein.py).
+- RESULTS_2026-09-22_a6_curvature_splitting.md (H1-H3, C_R): agree (F8_a6_CR.py).
+- SR\notes\obstruction_audit_2026-10-28\NOTE.md and the referee files under notes\*\working\: not read (budget);
+  nothing in cluster F depends on them.
+
+=================================================================================================
+FINDINGS RANKED (most severe first; no ERROR-RESULT found in cluster F)
+
+1. F4-E1  ERROR-LOCAL (minor). RA sec3b prop:no-tree-vacuum (title; l.188-190) and
+   RESULTS_2026-09-22_independent_audit.md l.24-25, l.36 state that the exact flat homogeneous action is "strictly
+   decreasing whenever D_F != 0 and f > 0 near zero" and "has no nonzero stationary point" (for any f >= 0). For a
+   compactly supported f, e.g. the sharp cutoff the record itself uses in A1, the density is constant (a degenerate
+   minimum) once every nonzero eigenvalue of t^2 D_F^2/Lambda^2 exceeds sup supp f (F4_density.py check 5); RA l.198
+   "No cutoff function supports a finite tree vacuum" is false as worded for such f. Survives: those configurations
+   lie at or beyond the cutoff, where the record already says the expansion is meaningless, and RS prop:notree
+   (l.1647-1664) states the hypothesis correctly ("while some nonzero eigenvalue ... lies below the upper end of the
+   support", "below the cutoff"). Fix: copy the RS wording into RA.
+2. F2-C1  CONVENTION (applied consistently, labelled misleadingly; mixed with other normalisations in one place).
+   The "trace kinetic convention" K = (1/2)Tr(D_mu D_P)^2 (RA sec3b l.92-106; RESULTS_2026-09-27_physical_hierarchy_
+   hessian.md l.42-43; RS rem:local l.2160-2171) is paired with V = c4 Tr D^4 - c2 Tr D^2, while the spectral action's
+   own kinetic term is c4 Tr(D_mu D)^2 = 2 c4 K (CCM (3.41); F2_F3_boundary.py). Masses called "canonically
+   normalized" (-7c2/4, -2c2, 4c2; the shape mass -2c2 + 4c4(m(e_R)^2 + m(u_R)^2)) are therefore 2c4 times the
+   spectral ones (true values -7/4, -2, 4 times (f2/f0) Lambda^2 at the truncated stationary point). Signs, ratios and
+   the marginality threshold are unchanged, so no verdict moves. Where it is mixed: RA sec3b l.228-249 and l.271-279
+   build vector masses from the same K-metric and add them to scalar (K-normalised) and fermion (physical) masses at
+   "c2 = 2, c4 = 1 and unit gauge couplings" (supertrace 209 + 99 - 2, tachyonic sum 145). With the spectral weight
+   2c4 = 2 the scalar part would be 1/4 and the vector part 4 times as large. Equivalently: the K-convention formulas
+   are exact for CANONICAL fields D' = sqrt(2 c4) D if one reads c4 -> c4' = 1/(4 c4) = 4 g^2 (N_f = 3) and
+   c2 -> c2' = c2/(2 c4) = (f2/f0) Lambda^2; but RA sec3b l.192-193 identifies c2, c4 with the spectral values
+   4 f2 Lambda^2/16pi^2 and 2 f0/16pi^2, and in either reading c4 = 1 with g = 1 violates the spectral relation
+   (canonical reading needs g^2 = 1/4). Survives: the record labels this a diagnostic of a truncation artefact and
+   draws no conclusion from the numbers; the structural statement (gauge loops generate x^6 y^2) is
+   normalisation-free.
+3. F3-C1  CONVENTION. The boundary values (lambda = 8 g^2 rho, y_M^2 = 8 g^2, y^2 = g^2/2, lambda_H = g^2/2, cone
+   potential) are three-family values with one dominant family in each family matrix (C = 12). They are stated next
+   to one-family traces and one-family models; the rank-one qualifier is explicit in later notes (E3F_FROZEN.txt l.32)
+   but absent in RESULTS_2026-09-22_independent_audit.md and RESULTS_2026-09-22_cone_sigma_model.md l.13. A genuinely
+   one-family normalisation (C = 4) would make every value 1/3 as large. All uses I checked are consistent with the
+   three-family reading.
+4. F3-C2  CONVENTION. "y^2 = g^2/2" (BRIEF list; cone_sigma_model l.13; missing_ingredients BRIEF.md l.90) is the
+   quaternionic-bidoublet value (one doublet with m_t = m_b = m_nu = m_tau at Lambda). The complex-bidoublet
+   up-type value is y_t^2 = 4 g^2/(3+n) (= g^2 at n = 1), which RA l.72-74, l.111 and step2_result.md use. Different
+   scenarios, not an error; cluster P should check that each test feeds the scenario it names.
+5. F6-C1  CONVENTION (applied inconsistently, harmless). SR\notes\potential_result.md sec 1 writes the mass term as
+   -(4 g^2 f2 Lambda^2/pi^2) Tr Phi^2, which uses CCM's moment f2 (moments of f(D/Lambda); CCM Remark 6.5). RS l.1654
+   and RA sec3b l.179 define f2 = int f for Tr f(D^2/Lambda^2), for which the coefficient is 2 g^2 f2 Lambda^2/pi^2.
+   No result uses the 16 Sep mass coefficient (it is treated as free).
+
+OK (verified, no finding): F1 (triple, KO-6, order zero, equalizers 40/24/13/24, images 20 and 40); F2 coefficients
+(a4 integrand, c2, c4, C = 12, J doubling, moments); F3 relations as three-family relations; F4 (RS lem:density
+and prop:notree, including dimension and spin factors); F5 (all four shapes and the criteria); F6 (model match with
+CCvS 1507.08161 eqs (27), (29), (37), p.5; boundary data and exact quartic numbers); F7 (Krein sector); F8 (C_R).
+Bonus: RS prop:doublet c_up - c_down = (Lambda^2/pi^2) int_0^{w^2/Lambda^2} f re-derived from the 4x4 lepton block
+(eigenvalues of the path matrix (m, w, m)), and the CC2012 singlet formula lambda_eff = 4g^2(b - 2e^2/d)/a^2 re-derived.
+
+=================================================================================================
+NOT CHECKED
+- The general seed at N_f = 3 (ran N_f = 2; the claim's linear-independence condition already holds there).
+- RA prop:higgs's complex spans (24 / 128 / 72 / 80) were not recomputed (fst_result.md reports them; my image checks
+  make them non-load-bearing).
+- RA prop:correlated-vacuum's spectrum (-7c2/4 etc.) was re-derived only for the six shape directions (-2c2) and the
+  stated path V = -2 - 8 eps^2 + 2 eps^8; the quaternion and radial eigenvalues were not recomputed.
+- The 16 Sep running (m_t 186, m_H 177; potential.py l.227-234 beta functions) and psl_model.py: cluster P.
+- Curvature terms of a2/a4 for M x F (Einstein-Hilbert, Weyl^2, xi = 1/12): RS and RA do not state them; later notes
+  quote CCM (3.41)/(4.12) with f0 only (no moment-convention issue seen); not audited (cluster U).
+- The a6 term list beyond the (1/12) tr(E Omega^2) entry; the identification premise of F8 (stated as a premise).
+- The record's own scripts were read only where needed (audit_exact_cutoff.py, the C4 block of
+  audit_shape_running.py, correlated_model.py's map, correlated_record.py (an authoring script, no computation));
+  krein_sector.py, a6_curvature_splitting.py, potential.py beyond the lines cited, and psl_model.py were not read
+  line by line.
+- SR\notes\obstruction_audit_2026-10-28\NOTE.md and the referee files: not read.

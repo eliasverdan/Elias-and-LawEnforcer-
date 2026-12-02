@@ -1,0 +1,193 @@
+GILDENER-WEINBERG VERSION OF THE END-TO-END VACUUM TEST: THE su(8)-ADJOINT EXCHANGE WITH NO TREE MASS TERM,
+RG-IMPROVED ON THE WHOLE LINEAR ARENA
+FROZEN PROTOCOL
+(Written 19 Oct 2026, before any computation of this test was run. Not edited after the run; any change is appended
+below a dated line, with its reason. Scripts are not edited after a cited run, or the exact diff is appended here.
+The frozen prefix is every byte up to and including the line "=== END OF FROZEN PREFIX ===" and its line break; its
+sha256 is pinned in gw_common.py, which refuses to run on a mismatch. The hash and the time were written to a witness
+file in the session scratchpad before the first run.)
+
+BRIEF (the author, 19 Oct 2026)
+  "Freeze and run the scale-invariant version of the end-to-end test: the su(8)-adjoint exchange with no tree mass
+  term, RG-improved on the whole arena. Does the rank-one orbit go flat first, is D5 the Gildener-Weinberg vacuum, and
+  how wide is the band?"
+
+ORIGIN AND STATED EXPECTATION (chat, 19 Oct 2026; memory option3-thinking-2026-10-19; not in the repo)
+  The proposal read the end-to-end test's fragility as a Gildener-Weinberg (GW) signature. At kappa_ref the D5 quartic
+  is near zero at the Majorana scale and grows toward the UV, and with the exchange (kappa > 1) the rank-one orbit has
+  the smallest tree quartic. Expectation, recorded so that the result can be compared with it: with no tree mass term
+  the band is roughly the whole tree range 1 < kappa < 8/7 at the matching scale, kappa_ref = 1.07 lies inside it, and
+  kappa sets the Pati-Salam scale.
+
+RECORD INPUTS
+  R1-R6  As in notes/vacuum_e2e_2026-10/working/E2E_FROZEN.txt: the declared sector (the su(8)-adjoint exchange at one
+         coupling, kappa = c/b), the a4 tree, the orientation test, the engine and PS model (ro_common.py), Test M's
+         scales (Lambda = 9.766e14 GeV, M_N = 1.479e14 GeV, g = 0.53513 at Lambda), the bidoublet (a4 portal).
+  R7     The end-to-end test (notes/vacuum_e2e_2026-10/NOTE.md; refereed; committed a9c3383): frozen FAIL (b) at
+         kappa_ref with a tuned mass term; an NLL band of about [1.01, 1.063] at R; the identity FO(mu0) = one RG step
+         + V_1(mu = w) on the D5 ray (referee r3d); 16 pi^2 dQ_D5/dt = +10.3 at kappa_ref. The one-step (referee r6) and
+         resummed (referee r7) NLL implementations, whose formulas this test reuses with no mass terms.
+  R8     Record neighbours (notes/vacuum_bit_loop_2026-10/working/B_closed_register.txt):
+         - X19: CW breaking of a massless apex 126, MARGINAL.
+         - X21: GW on the Majorana shape without the exchange, DEAD (a charge-breaking GW vacuum lies deeper).
+         - X22: Majorana-direction criticality, MARGINAL (classical scale invariance unprotected).
+         - X23: radiative breaking from a flat Planck potential, closed (the scale comes out 1.9e5 too high).
+
+DEFINITIONS (canonical units of the engine; the matching scale mu0 = Lambda = 1)
+  G1  Fields as E2E D1: q in R^72, H_c = sum_A q_A Hbasis_A, |q|^2 = 2 tr(H_c H_c^dag); the bidoublet has no vev
+      (phi = 0) and enters only through its loop. QD5 = e2e_common.QD5 (the unit-T D5 point, |QD5|^2 = 2). On the
+      D5 ray q = rho QD5, rho is the Takagi value, and the Majorana mass is yM rho. The quartic form on the unit sphere
+      is R(q) := V_4(q)/|q|^4, so R(QD5) = Q_D5/4 with Q_D5 = V_4(QD5) as in the end-to-end files.
+  G2  Tree at mu0, scale invariant: V_tree = (1/b)[(1 - kappa) S + (kappa/8) T^2] (E2E D2 with m0^2 = 0). It is
+      represented by the engine tensor lam0(kappa) = lam_spec + kappa lam_X on the 80 fields (e2e_q5_ll.py's
+      construction; the spectral portal and phi^4 terms come from lam_spec only). There is no mass term for H or phi
+      at mu0 (m0^2 = a = 0). In the mass-independent scheme the masses then stay zero at every scale, so the running
+      tree potential is the running quartic alone.
+  G3  Running, t = ln(mu/mu0) <= 0. Two treatments:
+      T1 (one step): lam(t) = lam0 + t beta_lam(lam0)/16pi^2. beta is quadratic in kappa: P + kappa Q + kappa^2 R from
+         three engine beta calls (as e2e_q5_ll.py). The vector, fermion and bidoublet loops use the matching-scale
+         couplings (g = 0.53513, yM = sqrt(8) g, the tree portal), as referee r6.
+      T2 (resummed): RK4 with the engine's one-loop beta for (lam, Y, g) in fixed steps h = -0.5 from t = 0, then
+         partial RK4 steps from the last node before the crossing (G5). The loops use the run couplings, as referee r7:
+         g4 = g[0], gR = g[2], yM(t) = sqrt(2) max|Y[:72, 8:, 8:]|, and the run portal lam[72:, 72:, :72, :72].
+  G4  One loop at mu = mu0 e^t, MS-bar, Landau gauge: E2E D3's functions f_s, f_v, f_F with mu0^2 -> mu^2, and
+        V_1(q; t) = tr f_v(M_V^2) + tr f_s(K(q)) + tr f_s(K_phi(q)) + tr f_F(yM^2 G_c), where
+      - K(q) = (1/2) lam_H(t).(q x q), the 72 x 72 H mass matrix (negative eigenvalues by their real part);
+      - K_phi(q) = (1/2) lam[phi phi H H](t).(q x q), 8 x 8 (T1: the tree portal, i.e. e2e_common.phi_part with a = 0);
+      - M_V^2 with weights g4 on the 15 SU(4) generators and gR on the 3 SU(2)_R generators acting on H (T1: 0.53513).
+      V_eff(q; t) = V_4(q; lam(t)) + V_1(q; t) + the E2E D4 wall (e2e_common.wall_part with mu0^2 = 1, unchanged).
+  G5  THE D5 CROSSING t_D5: the largest t <= 0 with R(QD5; t) = 0. T1: t_D5 = -R(QD5; 0)/R'(QD5), R' the t-slope.
+      T2: bracketed by the nodes, then a secant (Illinois) on partial RK4 steps from the last node with R > 0, to
+      |R(QD5; t)| < 1e-12. Two exceptions:
+      - UV: R(QD5; 0) <= 0, so D5's quartic is already negative at the matching scale and the breaking is not inside
+        the EFT;
+      - NOCROSS: no crossing for t >= -12.
+      mu* := e^{t_D5}.
+  G6  FIRST FLAT DIRECTION. At t_D5, the minimum of R over the arena (sphere multi-start, G9) is >= -1e-10
+      (absolute). T2 also requires min R >= -1e-10 at every RK4 node with t > t_D5 (a light multi-start, the first 16
+      of G9's starts), because a non-linear flow could make a direction cross and come back. If either fails, the label
+      is OTHER-FIRST, reported with the classification (E2E D6) of the most negative direction and, as a report only,
+      its own crossing.
+  G7  THE GW POINT ON D5. Minimise V_eff(rho QD5; t_D5) over rho: first a 200-point grid in ln rho on
+      [ln(1e-3 mu*), ln(0.98/yM)] (the wall: Majorana mass mu0), then a bounded scalar minimisation around the best
+      grid point. Record rho*, V_D5^GW and d^2V/drho^2 at rho* (central difference, step 1e-4 rho*).
+      - GW holds iff the minimum is interior (not at either end of the grid), V_D5^GW < 0 and d^2V/drho^2 > 0.
+      - Reported: the analytic GW radius, ln(rho*^2/mu*^2) = -(Q + D)/B - 1/2. Here Q = R(QD5; t_D5)*4 (the residual,
+        about 0), B = sum_i n_i k_i^2/64pi^2 and D = sum_i n_i k_i^2 (ln k_i - C_i)/64pi^2 over the nonzero masses
+        m_i^2 = k_i rho^2 along D5, with (n, C) = (1, 3/2) scalar, (3, 5/6) vector, (-2, 3/2) Weyl.
+      - Also reported: ln(rho*/mu*), and the Majorana mass M_N = yM rho* (canonical, and in GeV with
+        Lambda = 9.766e14 GeV).
+  G8  GLOBAL. The arena multi-start of V_eff(q; t_D5) (G9) finds no minimiser with V < V_D5^GW - 1e-9 |V_D5^GW| that
+      lies off D5's orbit (E2E D6), and no WALL point below V_D5^GW.
+  G9  STARTS.
+      - Arena: the end-to-end test's 34 starts (e2e_run.STARTS: 8 named points perturbed by 1e-3, 26 seeded random
+        directions at radii 0.6, 1.0, 1.6), plus referee r6's 20 Gaussian starts (default_rng(778), radii 0.5, 0.8,
+        1.0, 1.3, 2.0 in turn). All are scaled by rho* (54 starts).
+      - Sphere: the same 54 directions (radius ignored), minimising R.
+      - Minimiser: scipy L-BFGS-B with analytic gradients (maxiter 5000, ftol 1e-16, gtol 1e-14, maxls 50). The arena
+        objective is scaled by |V_D5^GW|, the sphere objective by R(QD5; 0).
+  G10 D7_GW(kappa), per treatment, holds iff the case is neither UV nor NOCROSS and G6, G7 and G8 all hold. Reason
+      codes, in order of test: UV, NOCROSS, OTHER-FIRST, NO-GW (no interior radial minimum, or V_D5^GW >= 0, or
+      d^2V <= 0), NOT-GLOBAL, D7.
+
+GRIDS (frozen)
+  T1: kappa in {0.990, 0.995, 1.000, 1.002, 1.005, 1.010, 1.015, 1.020, 1.025, 1.030, 1.040, 1.050, 1.070, 1.090,
+      1.110, 1.120, 1.130, 1.135, 1.140, 1.1425, 1.145}; every D7_GW transition bisected to |dkappa| <= 1e-3.
+  T2: kappa in {1.000, 1.010, 1.020, 1.030, 1.050, 1.070, 1.100, 1.130, 1.1425}; every D7_GW transition bisected to
+      |dkappa| <= 2.5e-3.
+
+QUESTIONS
+  K (validation; all must pass before any verdict is cited)
+    K1 The H block of lam0(kappa) reproduces e2e_common.V_tree with m0^2 = 0 at 5 random q, at kappa = 0.98, 1.07 and
+       1.14 (relative 1e-10).
+    K2 beta is quadratic in kappa: a direct beta at kappa = 0.5 equals P + 0.5 Q + 0.25 R (relative 1e-10).
+    K3 T1 reproduces the record: at kappa = 1.07 and t = ln(M_N/Lambda), 4 R(QD5; t) equals A4's Q_D5 at R,
+       0.021958906536294443 (e2e_ll_windows_run1.json; relative 1e-8).
+    K4 T2 reproduces referee r7: 4 RK4 steps to t = ln(M_N/Lambda) at kappa = 1.07 give Q_D5 = 0.03945475431209107
+       and Q_C4 = 0.17539651311198476, g = (0.5490903632409262, 0.5407112187553652, 0.5285376158756918) and
+       yM(t) = 1.3996589550296121 (r7_resummed_nll_run1.json; relative 1e-8; C4 = r0_indep's colour-rank-4
+       decuplet, unit T).
+    K5 At t = 0 the T1 and T2 loop pieces equal e2e_common's (vec_part, ferm_part, phi_part with a = 0, and hloop_part
+       with m0^2 = 0) at 5 random q (relative 1e-10).
+    K6 The analytic gradients of V_eff (T1 and T2) and of R equal central differences along 6 random directions at 4
+       random points, one of them beyond the wall (relative 1e-6).
+    K7 At kappa = 1.07 in T1, the numerical rho* of G7 equals the analytic GW radius (relative 1e-6).
+    K8 At t = 0 the sphere multi-start finds the tree minimum:
+       - at kappa = 1.07, min R = (1 - 7 kappa/8)/(4b), with the minimiser rank one and |R(E) - R(D5)| < 1e-12;
+       - at kappa = 0.98, min R = 1/(32 b), with the minimiser maximally spread (colour marginals 1/4, weak marginals
+         1/2, to 1e-6);
+       - relative 1e-8 on the minima.
+  Q1 FIRST: at each kappa and in each treatment, which direction goes flat first (G5, G6).
+  Q2 GW VACUUM: G7 and G8.
+  Q3 BAND: the D7_GW intervals in each treatment, with their edges and widths, and the reason code and competitor at
+     each edge. Compared with the tree range (1, 8/7) and the end-to-end NLL band [1.01, 1.063].
+  Q4 (reported) The fixed-order potential with no mass term, e2e_common.V_and_grad(q, 0, kappa, R) (a = 0), at mu0: the
+     radial minimum on the D5 ray (as G7 at t = 0) and the arena multi-start (G8), on the T1 grid, no bisection.
+  Q5 (reported) Diagnostics at kappa_ref:
+     - R along the rank-one delta-scan at t_D5 (the RG-improved orientation, E2E rank_one_q);
+     - V_1(E) - V_1(D5) at rho*;
+     - the T2 step check (h = -0.25 against -0.5; pass if |dt_D5| < 0.01);
+     - the scale variation (the GW point recomputed with mu = mu* e^{+1/2} and mu* e^{-1/2}, couplings run there);
+     - the kappa at which M_N = 1.479e14 GeV, interpolated in T1 and T2 (not a prediction: kappa is declared).
+
+DECISION RULE (frozen)
+  Label at kappa_ref = 1.07:
+    INSIDE: D7_GW holds at kappa_ref in both treatments, inside a D7_GW interval of width >= 0.005 in both.
+    TREATMENT-DEPENDENT: it holds in exactly one treatment.
+    OUTSIDE: it holds in neither, though a D7_GW interval exists in at least one treatment.
+    NO-BAND: D7_GW holds nowhere on either grid.
+  The answers to Q1-Q3 are reported per treatment, whatever the label. Q4 and Q5 are reported, not deciding.
+  If any K check fails, the verdict is VALIDATION-FAILED and the run is stopped and investigated before any verdict.
+
+SCOPE (stated before the run)
+  - Model building by construction: the exchange and classical scale invariance are both declared. A pass shows a
+    robust declared mechanism, not a derivation of D5 from the bundle.
+  - Classical scale invariance is imposed at mu0. Its protection against the mediators' thresholds (X22) is not
+    computed.
+  - Limits:
+    - one renormalisation scale for the whole arena at the GW point;
+    - one family;
+    - phi = 0 (at D5 one bidoublet doublet is massless at tree level, and the electroweak scale is outside this test);
+    - two loops only by the three-family test's yardstick;
+    - the mediators are integrated out at mu0, as in E2E D3.
+  - The end-to-end configurations M1, M2, W and A are not separate cases here. With no mass terms the problem is
+    scale free: the M1 and M2 results equal R's in units of mu0, W has no meaning (the scale is an output), and A has
+    a mass term. Only the absolute scale in GeV moves with mu0.
+
+NUMERICAL CONVENTIONS
+  - Python: the Codex 3.12 runtime with spectral_route_2026-09/scripts/_deps (numpy 2.5.3, scipy 1.18.1), imported first
+    through gw_deps.py, which refuses to run if numpy came from elsewhere.
+  - e2e_common.py, e2e_run.py (for STARTS) and ro_common.py are imported unchanged.
+  - BLAS threads are set per worker and printed.
+  - Large tensors live in the session scratchpad.
+  - Outputs in working/: gw_run<k>_output.txt and gw_run<k>.json. Failed runs are kept, renamed with a suffix that names
+    the failure.
+=== END OF FROZEN PREFIX ===
+
+--- 19 Oct 2026, AFTER RUN 1 PART 1 (gw_run1_part1_FAILED_q4_summary_keyerror_output.txt and .json kept) ---
+  N1 (driver bug, Q4 only). Run 1 completed K (K1-K6, K8 pass), the whole T1 phase (grid and bisection) and K7 (pass),
+     then stopped at the first Q4 result: task_Q4 returned no reason code and the driver's log summary required one
+     (KeyError). Fix: task_Q4 now sets reason (D7, NOT-GLOBAL or NO-GW, by G10's order) and the summary reads it with
+     .get. The exact diff is dev/q4_reason_fix_diff.txt; the pre-fix scripts are dev/gw_common_run1_part1.py and
+     dev/gw_run_run1_part1.py. No T1, T2, K or LABELS code path changed. The one stored Q4 entry (kappa 1.000, no
+     reason field) was removed from gw_run1.json, and run 1 resumed with phases Q4, T2, Q5 and LABELS (log
+     gw_run1_part2_output.txt); the T1 results in gw_run1.json are part 1's, unchanged.
+
+--- 20 Oct 2026, AFTER THE REFEREE (referee.txt; dispositions in NOTE.md sec. 8) ---
+  N2 (code deviation from G7, referee M1). radial_gw applied G7's "bounded scalar minimisation around the best grid point"
+     only when that point was interior; at the grid end it returned the end point as NOT interior. Where the true radial
+     minimum lies in the last grid interval this mislabelled the point NO-GW. In run 1 that happened exactly where the
+     radial potential was already rising at the grid end: T1 1.095625 and 1.09625, T2 1.101875 (every other NO-GW entry has
+     dV/drho < 0 at the end, so its minimum lies beyond the grid; every D7 entry had an interior grid minimum and is
+     unchanged by the fix). Fix: the refinement now brackets the best grid point with its neighbour(s) in every case, and
+     the minimum is interior iff dV/drho changes sign inside the bracket (dev/radial_refinement_fix_diff.txt; pre-fix code
+     dev/gw_common_run1_part2.py). Run 2 (gw_run2_edges.py, gw_run2_output.txt, gw_run2.json) reruns the three entries
+     and their first NO-GW neighbours (T1 1.0975, T2 1.10375) with the fixed code, merges them into run 1's stores,
+     continues the bisections to the frozen tolerances, and recomputes the intervals and the label.
+  N3 (protocol hygiene, referee S7). The frozen text was not committed before the first run (E2E R6 asks for that); the
+     freeze rests on the pinned hash and the scratchpad witness (whose first, mis-parsed hash is recorded there). The
+     development pass dev1 ran the same code as run 1 part 1 (no edit between them; that code is dev/gw_*_run1_part1.py),
+     but this rests on the record of this session, not on an archived copy taken at dev1.
+  N4 (correction to N2's header, referee second pass n1). The dispositions are in NOTE.md sec. 9, not sec. 8. The second
+     referee pass (dispositions check, appended to referee.txt) found all 21 items applied and 4 new MINOR items, which
+     were applied to NOTE.md.

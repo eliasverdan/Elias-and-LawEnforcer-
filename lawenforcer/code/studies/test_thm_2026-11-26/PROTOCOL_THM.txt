@@ -1,0 +1,77 @@
+TEST THM: the top-Higgs-inflation relation at two loops. PROTOCOL (26 Nov 2026), written before any test configuration
+was run. Design source: N/prediction_search_2026-11-26/NOTE.md (Test THM). Relation source: Check IH-R
+(N/inflation_ri_ihr_2026-11-24; DISPOSITIONS_IHR.txt takes precedence over its NOTE.md) and Check IH.
+
+0. SCOPE (stated up front, repeated in the verdict)
+ - This tests the record's light-Higgs benchmark plus a DECLARED history (K1, Test GL-JN4: plateau inflaton at threshold,
+   H_K1 = M_phi/2 = 6.747e9 GeV, curvature coupling xi = 1/6 at the conformal point, N_e = 60, B_crit = 180). It does not
+   test the geometry. A small-field inflaton (m_phi/H >= 4.3, Check IH) removes the relation entirely.
+
+1. QUESTION
+ At the measured M_h, what is M_t* (alpha_s) = the largest pole top mass for which K1's light Higgs survives the last 60
+ e-folds (H_max >= H_K1), and is its total uncertainty <= 0.5 GeV?
+
+2. METHOD
+ 2.1 Reuse, read-only: Check IH's ih_sm_lib (Profile way 'ii', V, B_of, H_scan) and glh_lib (beta_sm, sm_init). Way (ii):
+     lambda(M_t) from the measured M_h (Buttazzo et al. 1307.3536 NNLO fit as coded), SM couplings run at two loops
+     (gauge, y_t, lambda; GL-W/GL-H code) from M_t to mu_m = x_k m_R; xi_eff(k) from Check IH-R's frozen Part A
+     (out/ihr_xi.json: -0.059171, -0.049199, -0.058875 at k = 1/2, 1, 2) at mu_m, run down at one loop; curved-space
+     one-loop RG-improved potential at mu^2 = h^2 + R; B = 8 pi^2 dV / (3 H^4).
+ 2.2 Design refinement, decided here before running: at the measured M_h the benchmark's matched quartic does NOT enter
+     lambda at all (way (ii) fixes lambda from M_h; the inflationary dynamics, h <= ~1e12 GeV, lie wholly inside the SM
+     EFT, below mu_m ~ 2-8e13 GeV). The benchmark enters only through xi_eff(k) and mu_m. Hence the record's "omitted
+     two-loop running of V0's couplings" (+1.7/+0.4/-1.1 GeV in the MATCHED M_h) is not an error on M_t*; it bears on the
+     separate question of the benchmark's own M_h prediction (reported, not scored). The SM running is already two-loop.
+     The "two-loop upgrade" therefore consists of: (a) validating the two-loop SM betas; (b) sizing what is beyond the
+     NLO scheme (three-loop running and omitted y_b, y_tau via an external Buttazzo benchmark; the two-loop potential;
+     two-loop xi running); (c) the full error budget.
+ 2.3 M_t* solver: M_t* solves B(H_K1; M_t) = B_crit (equivalent to H_max = H_K1 when B is monotone in H, which Check IH
+     verified on its grids), brentq on M_t in [168, 178] GeV, xtol 1e-3 GeV. Cross-check at the central point: H_scan's
+     H_max at M_t* equals H_K1 to within 1 % (C3).
+ 2.4 Central value: k = 1, frozen xi_eff, alpha_s = 0.1180, M_h = 125.20, mu^2 = h^2 + R.
+
+3. ERROR BUDGET (each item: shift of M_t*; sigma's combined in quadrature)
+ E1 matching scale k: M_t* at k = 1/2, 2; sigma_k = half the full k-range (full range also reported).
+ E2 xi treatment: F2 + F3 corrected xi_eff (shifts +0.0159, +0.0098, +0.0098 at k = 1/2, 1, 2; DISPOSITIONS_IHR); sigma =
+    |shift| at k = 1.
+ E3 scale in the potential: mu^2 x1/4 and x4; sigma = half the range.
+ E4 two-loop potential: not computed; Check IH's sizing +14 % in H_max (DISPOSITIONS_IH F9), converted with the computed
+    d ln H_max / d M_t; sigma = that shift. [E]
+ E5 lambda(M_t) theory error +-0.0003 and y_t(M_t) theory error +-0.0005 (Buttazzo et al., as recalled) [E-lit]: computed
+    shifts, each a sigma.
+ E6 beyond-two-loop running and omitted y_b, y_tau: sigma = |M_t,stab(this code) - 171.53| with M_t,stab the top mass for
+    which min lambda(mu <= M_Pl) = 0 at M_h = 125.15, alpha_s = 0.1184 (Buttazzo's 171.53, which uses three-loop running
+    and the same NNLO boundary conditions), or the analogous lambda(M_Pl) difference converted, whichever is larger.
+ E7 two-loop xi running: [E] sized by (xi - 1/6) x two-loop/one-loop ratio of the mass anomalous dimension; expected
+    negligible.
+ E8 Z_hh (field renormalisation): DISPOSITIONS_IH F9 <= 3 % in H_max, converted. [R/E]
+ P1 alpha_s = 0.1180 +- 0.0009 (1 sigma; 2 sigma also run).  P2 M_h = 125.20 +- 0.11 (1 and 2 sigma).
+ sigma_th = quadrature of E1-E8; sigma_tot = quadrature of sigma_th, P1, P2 (1 sigma).
+ Also output M_t*(alpha_s) at alpha_s = 0.1162, 0.1171, 0.1180, 0.1189, 0.1198 (k = 1) and as a linear fit.
+ Readings, not errors (declared history parameters): N_e = 50, 70 (B_crit 150, 210).
+
+4. LABELS (frozen). M_t,wa = 172.57 +- 0.29 GeV (PDG 2024, as used by the record).
+ THM-PREDICTS if sigma_tot <= 0.5 GeV AND |M_t* - 172.57| <= 2 x 0.29 GeV.
+ THM-EXCLUDED if M_t* < 172.57 - 3 sqrt(0.29^2 + sigma_tot^2).
+ THM-UNDECIDED otherwise.
+ (PREDICTS here means: the history implies a sharp bound M_t <= M_t* near the measured value, decidable by top-mass
+ precision; it is a conditional relation of benchmark + history, not of the geometry.)
+
+5. CONTROLS
+ C1 reproduce Check IH-R with the reused code: H_max at k = 1/2, 1, 2 (benchmark quartic, way (i)) = 3.4310e9, 1.2195e10,
+    2.2019e10 GeV (rel 1e-4); with measured M_h, H_max/H_K1 = 0.42, 0.46, 0.42; M_t* at k = 1 = 172.37 +- 0.01 GeV.
+ C2 two-loop SM betas: glh_lib.beta_sm coefficients against the record's GL-C control (21 two-loop lambda coefficients
+    reproduced) and against the standard gauge/top two-loop coefficients (Buttazzo app. A / Machacek-Vaughn), by
+    numerical differentiation of beta_sm at random points (one-loop and two-loop parts separated by k1 scaling).
+ C3 solver cross-check (2.3).
+ C4 external: lambda(M_Pl) against Buttazzo's fit -0.0143 - 0.0066 (M_t - 173.34) + 0.0018 (alpha_s - 0.1184)/0.0007
+    + 0.0029 (M_h - 125.15), recalled [E-lit]; and M_t,stab against 171.53 GeV (used in E6).
+
+6. PREDICTION (pre-registered): THM-PREDICTS, about 60 %. Expected M_t* (k = 1) = 172.37 GeV, sigma_th ~ 0.15-0.25 GeV,
+ sigma_tot ~ 0.2-0.35 GeV; k-spread in M_t* below 0.1 GeV (xi enters weakly: d ln H / d xi ~ 9); E6 ~ 0.1-0.3 GeV.
+ Alternative: UNDECIDED (~35 %) if E6 or the two-loop-potential conversion is larger than expected. EXCLUDED ~5 %.
+
+7. LIMITS known in advance: one-loop curved-space potential; xi_eff from the record's one-loop Part A; the inflaton and
+ H_K1 declared; pole-vs-MC top mass ambiguity (not in the budget, stated); Buttazzo coefficients recalled from memory.
+----- marker: everything above this line is frozen -----
+Deviations and run log are appended below this line or in REPORT_THM.txt.

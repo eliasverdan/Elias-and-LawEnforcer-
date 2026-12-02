@@ -1,0 +1,543 @@
+TEST BAU-L -- BUILD REPORT (builder, 30 September 2026). Not frozen; nothing decisive computed.
+
+SR = spectral_route_2026-09/, NOTES = SR/notes/test_bau_l_2026-09-30/. Brief = NOTES/design_brief.txt.
+
+==================================================================================================================
+1. WHAT WAS BUILT
+==================================================================================================================
+
+- SR/scripts/baul_common.py   pins, start-up, dev guards, the doublet rules, the run-time overrides and their restore,
+                              the job runner, labels (Test BAU's, RV-YT1, EW-DOMINATED), verdict line, card F-L.
+- SR/scripts/baul_controls.py C0-C5 (protocol draft sec. 4).
+- SR/scripts/baul_run.py      the ten jobs (five cards x two histories) in a pool of 8, labels, card F-L, verdict line.
+  sha256 at the dry runs: see sec. 5 (the logs print and record them).
+- NOTES/derivations.txt       independent re-derivation of brief secs. 2 and 3 (agreement/disagreement, sec. 3 below).
+- NOTES/deriv_checks.py       the numerical checks behind it; logs deriv_checks_run1_output.txt, _run2_output.txt.
+- NOTES/protocol_draft_v1.txt the complete protocol draft in Test BAU-S's house style (ASCII; ends with the marker line).
+- NOTES/dry/                  the dry runs (run 1 on the first code, run 2 on the final code): baul_controls_runN_output.txt,
+                              baul_controls.json, baul_controls_runN.json; baul_run_runN_output.txt, baul_run.json,
+                              baul_run_runN.json, baul_run_runN_checkpoint.jsonl (N = 1, 2).
+- Nothing existing was edited. No git. No file in SR/results was written (the guards refuse it before the freeze).
+
+Pins verified (identical to Test BAU-S's pins): Test BAU prefix 08e76264...f13e; bau_common.py ae0bb13f...; bau_controls.py
+ea33a0ea...; bau_run.py ce055d4a...; bau_run_run1.json 57be7f55... (and dip_run.json 9b6c5940... through Test BAU's K0).
+
+==================================================================================================================
+2. HOW THE DESIGN IS IMPLEMENTED
+==================================================================================================================
+
+- No frozen file is edited. Inside each worker, for the duration of one job, baul_common.install() sets module names of
+  bau_common and baul_common.restore() puts them back (try/finally), as Test BAU-S did:
+    VT_HI      -> log10(vt_EW (1 - 1e-9)) = -9.591356089466498 (the chart ceiling; read by vt_chart and _vt_mp);
+    eps_total  -> eps_total_f1 = the frozen eps_total called with MDelta = None, i.e. its own f = 1 branch;
+    M_DELTA    -> (m_R,): one bracket configuration, the central key of exact_from_mhat;
+    S_SCAN     -> {A: 20260930400000, B: 20260930900000};
+    IN['cap']  -> 1.876547346944294e14 GeV, or 3.753094693888588e14 GeV for V-capG.
+  The card's class list is filtered by sign (L-II, V3-L, V4-L, V-capG: ids 0-7, s = -1; V-sgn: ids 8-15, s = +1).
+  fast_eval, exact_eval, run_card, polish, the scheme, R.summarise and label_of run unchanged.
+- Why f = 1 is implemented this way: the static audit (C2 (c)) shows M_Delta enters only through eps_total's argument
+  MDelta -> f_ak; exact_from_mhat reads eps_by[IN['mR']], so m_R must be a key of M_DELTA and the brief's fallback "one
+  very large M_Delta" is impossible without editing the frozen code. MDelta = None is the frozen f = 1 path.
+- Each exact record gets e['doublet'] = {w_L, sin2, y_t_PS, inside_edge, yt_le_1, yt_le_sqrt4pi, ew_dominated} from its
+  |vt| (yt_le_sqrt4pi is a reported flag added by the builder, issue I-13). A point of
+  the wrong sign or at |vt| >= vt_EW raises (INCOMPLETE); so does a job whose scan seeds differ from rule 4.
+- RV-YT1: the frozen label_of with the frozen passes wrapped by "sin^2 <= 0.7895447824474986" for the call (restored in
+  finally); a THEORY-LIMITED RV-YT1 label gets the reason "yt" first when a point passes the frozen rule only.
+- EW-DOMINATED: per card, on a PASS primary label, every strict pass of every PASS history has sin^2 > 1/2.
+- Card F-L: fl_points() = the recorded strict passes (frozen passes() on the record) of T0-P(real) with vt < 0 in run 1
+  (7 rows, all H2 class 2; no H1 row exists). Each is evaluated with the frozen exact_eval at the recorded u and class,
+  with Test BAU's chart (VT_HI restored, so vt is the recorded value) and the f = 1 vertex. The reproduction check
+  compares the MPMATH-route heavy masses of that evaluation with the record (Test BAU-S's card F compared a
+  double-precision Takagi with the mpmath record and produced "not reproduced" artefacts; C4 shows the mpmath route
+  reproduces run-1 records exactly, deviation 0).
+- Seeds: variant index 0-4 for L-II, V-sgn, V3-L, V4-L, V-capG; 160 scan seeds, checked in C0 against every seed Test BAU,
+  BAU-E, BAU-S and BAU-D can have used (supersets over all index combinations, calibration offsets +7 included).
+- Guards (tested, nothing written): real runs refused while EXPECTED_L_SHA = 'TO_BE_FROZEN' (exit 5); baul_run.py refuses
+  BAUL_DRY without BAUL_SYNTH and vice versa (exit 6); BAUL_SYNTH without BAUL_DRY refused (exit 5); a dry run writes only
+  to NOTES/dry/ and a real run only to SR/results; existing logs and checkpoints are never overwritten.
+- At the freeze: create SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md from the draft (after the referee rounds),
+  compute its prefix sha256 and set EXPECTED_L_SHA in baul_common.py (DRAFT_L is used only by the dry-run C0); run
+  baul_controls.py --run 1, then baul_run.py --run 1.
+
+==================================================================================================================
+3. DESIGN ISSUES FOUND, WITH PROPOSED RESOLUTIONS (severity: A = changes a frozen statement, B = unspecified item, C = note)
+==================================================================================================================
+
+I-1 (A, derivation sec. 3) The counting "(A, B) is generically a free pair (21 = 12 + 9)" is WRONG for the minimal
+    three-singlet completion. The light sector sees (y, M_S) only through y M_S^-1 y^T and y^* M_S^-1 y^T, invariant
+    under y -> y T, M_S -> T^T M_S T for every real invertible T (GL(3,R), not O(3)): 24 - 9 = 15 combinations (Jacobian
+    rank 15 at every random point); given M_R, B = Omega A with Omega = y^* y^-1 (Omega Omega^* = 1) spans three real
+    parameters; the eps^2 piece cancels identically (B A^-1 B^T = A^*). With 3, 4, 5, 6 singlets: 15, 18, 20, 21 -- B is
+    free only for n_S >= 6. Resolution: draft sec. 1.7 carries the corrected statement (S1's card is C-type; the P-type
+    completion adds eps plus >= 3 real parameters and a lepton-only Dirac shift eps Omega A that breaks T0; L-II excludes
+    it by declaration). The design (L-II = minimal content, c_M = 0) is unaffected. NOTES/derivations.txt sec. 3, 5.
+
+I-2 (A, derivation sec. 2) The barred block relation is m_L = (w_L/w_d)^2 M_R^*, not (w_L^*/w^*)^2 M_R^* (the brief's is
+    the holomorphic relation). No effect on L-II (real ratio). Resolution: corrected in draft sec. 1.2; C1 (b) tests both
+    forms (the corrected one reproduces the physical light masses to 3e-14; the brief's misses complex ratios by >= 0.6 %).
+
+I-3 (A, number) vt_EW = 174^2/w_BAU = 2.5623822129684784e-10 GeV, not 2.5654e-10 (which is v = 246.22 GeV). Resolution:
+    typed in draft sec. 0.4; C0 checks it. Recorded class-2 |vt| = 1.9e-10 GeV is sin^2 = 0.7415.
+
+I-4 (A, scope) The reality of vt is exact at the renormalisable level plus fermion loops (<~ 2e-25 rad), but P allows a
+    COMPLEX coefficient for dimension-five scalar operators linear in X_L, e.g. lam1 [(X_L^dag Phi X_R)(X_R^dag X_R) +
+    (X_R^dag Phi^dag X_L)(X_L^dag X_L)]/Lambda + h.c. (P maps the first to the second, not to its conjugate). It shifts
+    mu_Phi -> mu_Phi + lam1 w_d^2/(2 Lambda) and arg(vt) - pi = 2 arg(mu_eff): 0.07-1.5 rad for |lam1| = 1 if Lambda is the
+    Majorana operator's own scale (<= 1.9e15 GeV for c <= 4 pi at the cap), < 1e-3 rad at Mbar_Pl. The cone's Z2^L x Z2^R
+    forbids it up to the soft mu_Phi breaking; option 1's content does not. Resolution adopted in the draft: the absence is
+    part of the declared minimal doublet content (sec. 0.1, 1.3) and a complex vt is listed among what a FAIL does not
+    cover. Optional, author to decide: a reported variant V6-L with arg vt free (Test BAU's V6 chart, which the wrapper
+    already supports through VT_HI: card kind 'C' with the L-II overrides and |vt| <= vt_EW (1 - 1e-9)); not in the job
+    list.
+
+I-5 (B) Sizes of V-sgn and V-capG are not given by the brief (only L-II's). Adopted: primary sizes for V-sgn ("the same
+    card") and V-capG ("L-II with the cap doubled"), variant sizes for V3-L and V4-L ("Test BAU V3/V4"). Alternative: variant
+    sizes for all four (Test BAU-S's choice for S-sign), saving about a third of the run's CPU.
+
+I-6 (B) RV-YT1 semantics. Adopted: y_t^PS <= 1 is an extra condition of the PASS rule (as the brief says), the label then
+    follows Test BAU's rule, and a THEORY-LIMITED label carries the reason "yt" when a point passes only without the
+    condition. Alternative: treat y_t^PS > 1 points as not accepted (then a FAIL could be certified on the remaining
+    points although the search never targeted y_t^PS <= 1; I advise against it).
+
+I-7 (B) The brief's C5 ("synthetic end-to-end dry run of baul_run.py") cannot be a gate control literally (baul_run.py is
+    gated on the controls). Adopted: C5 runs the same job runner, labels, verdict line and card F-L in process (ten jobs at
+    sizes (8, 2, 2, 2, 1) on the synthetic texture); the literal synthetic run of baul_run.py is a pre-freeze development
+    run (NOTES/dry/baul_run_run1_output.txt).
+
+I-8 (C, blindness) In a synthetic development run, card F-L must not use the recorded u_vt: for vt < 0 Test BAU's chart
+    does not depend on the texture, so the synthetic run would reproduce the recorded |vt| and classify the recorded
+    points against the edge (an F-L output) before the freeze. Adopted: the synthetic F-L replaces u_vt by a draw from
+    default_rng(20260930960 + 60) (rule 7).
+
+I-9 (C, EFT) The dimension-five scale at the cap is Lambda = c x 1.49e14 GeV = c x 0.89 w_d (doubled cap: c x 0.45 w_d),
+    so the dimension-five description of the heaviest state needs c >~ 1.1 (cap) and c >~ 2.2 (V-capG); with c <= 4 pi,
+    Lambda <= 1.9e15 GeV (9.4e14 GeV). The declared ceiling is therefore an EFT-validity statement, and V-capG's upper
+    region sits at the edge of the EFT. Resolution: said in draft sec. 1.4 and in V-capG's meaning (sec. 6). The EFT
+    vertex f = 1 stays good for non-tail states (mediators >~ 1.5e14 GeV: |f - 1| <~ 1 %).
+
+I-10 (C, physics) For vt < 0 the doublet type II opposes the type-I term in every Takagi direction (Delta >= 1 at every
+    point); on synthetic points 66 % of branch-points have Delta > 10. TUNED will be common in L-II, so FINE-TUNED-ONLY is a
+    live outcome; the author may want to revisit the 10 % prior (the draft keeps the author's priors).
+
+I-11 (C) F-L "inside the edge" is |vt| < vt_EW (the physical edge); L-II's chart reaches vt_EW (1 - 1e-9)(1 - 1e-8). A
+    recorded point in between would be "inside" for F-L but unreachable for L-II (measure zero; noted in the code).
+
+I-12 (C) Test BAU's reported "EFT-LIMITED if M/w > 0.1" uses w_BAU; in the doublet content w_d = sqrt2 w_BAU. Kept as
+    inherited (report only).
+
+I-13 (A/B, the most consequential open design point) THE DECISIVE LABEL DOES NOT TEST PERTURBATIVITY. The L-II chart
+    reaches sin^2 theta = (1 - 1e-9)(1 - 1e-8), where the bidoublet vev is ~1e-4 v and y_t^PS(m_R) ~ 4e3. The polish
+    drives points to the |vt| ceiling (as Test BAU's did to its soft edge 5e-10 GeV): in the synthetic dry run every vt < 0
+    job has exact points at the ceiling, and the synthetic strict passes of V4-L include y_t^PS = 4344 (sin^2 =
+    0.99999999). So a T0 PASS of L-II may rest on points with a non-perturbative bidoublet top (and neutrino, by T0)
+    Yukawa. RV-YT1 (y_t^PS <= 1) reports this, but is not decisive. Proposals, author to choose:
+      (a) keep the design and read RV-YT1 alongside the primary label (current draft), with the new REPORTED count of
+          strict passes with y_t^PS <= sqrt(4 pi) (sin^2 <= 0.98325; added to the records and the report, no rule change);
+      (b) put a perturbative ceiling in the decisive card: the chart ceiling min(vt_EW (1 - 1e-9), (1 - (m_t/(174
+          sqrt(4 pi)))^2) vt_EW) = 0.98325 vt_EW = 2.5195e-10 GeV (|vt| changes by 1.7 %, so the search is barely
+          affected; implementation: one constant, VT_HI_L), keeping RV-YT1 as the y_t <= 1 variant;
+      (c) make RV-YT1 decisive (y_t^PS <= 1, sin^2 <= 0.7895).
+    I recommend (b): it removes an unphysical corner at no search cost and keeps the brief's structure.
+
+No error was found in: the sign (vt < 0, convention-free), the size map |vt| = w_L^2/(2 w_BAU), the RV-YT1 threshold
+0.7895, "what does not change" (h = m_D/v, Weinberg coefficient m_L/v^2, M_WR, T_g, histories), the EFT vertex, the
+P-type singlet algebra, c_M Hermitian under P, and the Z2^L x Z2^R argument.
+
+==================================================================================================================
+4. PRE-FREEZE INVENTORY (every computation made by the builder)
+==================================================================================================================
+
+| script | runs / logs | what it computed |
+|---|---|---|
+| NOTES/deriv_checks.py | deriv_checks_run1_output.txt (17:28), deriv_checks_run2_output.txt (17:33) | derivation checks D1-D8 on synthetic Dirac matrices and unitaries (no T0 mass, no V_CKM, no asymmetry) |
+| scratchpad probe_9x9.py | console | singlet completion: 9 x 9 vs 6 x 6 vs light formula (synthetic, O(1) units) |
+| scratchpad probe_prec.py | console | reconstruction residual floor (synthetic) |
+| scratchpad smoke_c12.py | console | C1, C2 development test (synthetic) |
+| scratchpad smoke_c345.py | smoke_c345_output.txt (scratchpad) | C3 (synthetic), C4 (recorded run-1 T0-P(real) points re-evaluated with the M_Delta band and Test BAU's chart restored: reproduces the records, deviation 0; no doublet quantity), C5 (synthetic texture, tiny sizes) |
+| guard tests of baul_run.py / baul_controls.py | console | the scripts refuse real runs and wrong switch combinations; nothing written |
+| SR/scripts/baul_controls.py, BAUL_DRY=1 | NOTES/dry/baul_controls_run1_output.txt (17:56), _run2_output.txt (final code), baul_controls.json, _run1.json, _run2.json | C0-C5 dry runs (C4 as above; all else synthetic) |
+| SR/scripts/baul_run.py, BAUL_DRY=1 BAUL_SYNTH=1 | NOTES/dry/baul_run_run1_output.txt (18:08), _run2_output.txt (final code), baul_run.json, _run1.json, _run2.json, _run1/_run2_checkpoint.jsonl | synthetic end-to-end runs: synthetic texture in all ten jobs, tiny sizes; F-L with synthetic texture and synthetic u_vt |
+
+Not computed by the builder at any T0 input under the doublet rules: no asymmetry, efficiency, R value or reconstruction
+of L-II or its variants; no card F-L quantity; the recorded vt < 0 strict passes were not classified against vt_EW.
+The only T0-input evaluations were C4's (Test BAU's frozen rules, reproducing recorded numbers).
+
+==================================================================================================================
+5. CONTROL AND DRY-RUN RESULTS (BAUL_DRY=1; logs in NOTES/dry/)
+==================================================================================================================
+
+Controls, dry run 2 (final code; baul_controls_run2_output.txt, 703 s; run 1 at 17:56 gave identical numbers): ALL PASS.
+  C0  PASS [DRY: the prefix is the draft's, marker unique; EXPECTED_L_SHA not pinned]. Test BAU prefix, the three scripts,
+      bau_run_run1.json: MATCH; Test BAU's K0: PASS; the five typed constants to <= 2e-16; 160 scan seeds, disjoint from
+      Test BAU, BAU-E, BAU-S and BAU-D (with +7 offsets); control seeds disjoint.
+  C1  (a) Schur complement vs mhat with vt = -w_L^2/(2 w_BAU), 50 draws: 7.4e-15; opposite sign misses by >= 0.42.
+      (b) operator route, draws (real, complex, P convention) = (25, 34, 32): corrected relation 2.6e-14; + sign misses by
+      >= 0.016; conjugated relation 2.6e-14 for real ratios, misses complex ones by >= 0.0058; vt real negative: True.
+      (c) rephasing 1.4e-13, conjugation 3.8e-16; tadpole |Im rho|/|rho| 3.4e-15, rho > 0 at 400/400; with a spontaneous
+      bidoublet phase rho complex at 400/400 (recorded).
+  C2  (a) wrapper vs frozen vertex at M_Delta = 1e12 max M: 0 (bitwise); vs dil (e^I + e^II): 0. (b) 6 synthetic points:
+      configurations 12 vs 36 (H1), 4 vs 12 (H2), R edges identical (0). (c) static audit: exactly the expected lines.
+      (d) Test BAU K3 with the overrides installed: PASS.
+  C3  (a) chart max |vt| = 2.5623821844e-10 GeV against vt_EW (1 - 1e-9) = 2.5623822104e-10 (reached to 1e-7), mpmath =
+      double to 2.0e-15. (b) all 8 branches at 2000/2000, mpmath 40/40. (c) V-sgn: 732 chart points, 0 failures, 0 above
+      the edge; 1997 points with w sigma_1^2/4 < vt_EW, 0 branches above it. (d) round trips 5.6e-13; y_t^PS = 1 at the
+      RV-YT1 threshold (2e-16). (e) worker plumbing: PASS.
+  C4  55 recorded run-1 points (the 31 strict passes, 12 + 12 random accepted, 0 + 0 non-accepted -- the T0-P(real) records
+      hold no non-accepted exact point): exact records deviation 0, fast objectives deviation 0, no field mismatch.
+  C5  ten tiny synthetic jobs (41-315 s each, 315 s wall), none failed, every per-job check true; F-L synthetic rows ok;
+      worker state restored; the synthetic verdict line assembles (it is not a T0 result).
+
+Synthetic end-to-end run of baul_run.py (BAUL_DRY=1 BAUL_SYNTH=1):
+  Run 2 (final code; baul_run_run2_output.txt, 658 s: tables 333 s, ten jobs 324 s wall, F-L ~1 s; run 1 at 18:08 gave
+  identical labels and records apart from the new reported count). The control gate read the dry controls JSON of the same
+  run number. No job failed; every job scanned its eight classes with the rule-4 seeds; every exact point of the vt < 0
+  jobs lies inside the edge, with max |vt| = 2.5623821844e-10 GeV exactly at the chart ceiling (the polish goes there);
+  V-sgn's existence edge keeps its |vt| far lower (6.6e-13 and 8.4e-11 GeV). Synthetic labels (NOT T0 results, printed only
+  to show the plumbing): L-II FINE-TUNED-ONLY [H1, H2], V-sgn THEORY-LIMITED, V3-L PASS [H2], V4-L PASS, V-capG
+  FINE-TUNED-ONLY; strict passes of V3-L H2 and V4-L H2 include sin^2 = 0.99999999 with y_t^PS = 4344 (issue I-13). Card F-L
+  (synthetic texture and u_vt): 7 rows, 1 evaluated (the others are not accepted under the synthetic texture), both code
+  paths exercised; the verdict line and the JSON (1.6 MB) are written.
+  Scripts at the final dry runs: baul_common.py c36b7acd8eec43c48083469fb882b4503116394deaac411b8b48571b9254aeb8,
+  baul_controls.py c2520fd4f6624aa9310def725e520a165ca86beca3ba26cca1d826a3f23ec95f,
+  baul_run.py 35db4535e07f34725f8c5f5fb769fa652341b07ef4dd470c102e787daefb470f
+  (the freeze changes baul_common.py's EXPECTED_L_SHA line, and therefore its hash, but nothing else).
+
+==================================================================================================================
+6. TIMINGS AND RUN-TIME ESTIMATE
+==================================================================================================================
+
+Measured (this machine, pool of 8, other sessions' jobs running at the same time):
+- kappa tables: 322-350 s (Test BAU: 303 s, BAU-S: 311 s).
+- controls: 679-703 s (C1 1 s, C2 4 s, tables ~335 s, C3 7-9 s, C4 19 s, C5 304-317 s).
+- synthetic run at tiny sizes (8, 2, 2, 2, 1): 629-658 s; a tiny job = 16 class-seed scans with 2 polishes and 3 exact
+  evaluations each: H1 ~290-315 s, H2 ~160-195 s, V-sgn 40-60 s (few existing points). Per class-seed 9-24 s in H1, i.e.
+  ~4 s per exact H1 evaluation and ~1.3 s per polish on the synthetic texture (f = 1: one M_Delta configuration).
+- C4 on T0 records (with the band, three configurations): 55 exact + fast evaluations in 19 s on 8 workers, ~2.8 s per
+  point; with f = 1 a T0 exact evaluation should take ~1-1.5 s.
+
+Estimate for the real run (not a rule): per job ~ seeds x classes x (npol x 1.3 s + (nex + ncal) x t_exact + 2 s):
+- L-II, V-sgn, V-capG (primary sizes, 8 classes): H1 ~1100-1600 s, H2 ~800-1100 s each;
+- V3-L (variant sizes, 2^16 samples): ~600-750 s; V4-L: ~550-700 s;
+- total ~3-4 h CPU; with 8 workers the three primary H1 jobs set the critical path: ~25-30 min of jobs + ~6 min tables +
+  <1 min card F-L, i.e. ~35-45 min wall, up to ~75 min under contention (Test BAU's T0-P(real) jobs took 1.3x its cost
+  model). For comparison Test BAU's T0-P(real) (16 classes, three M_Delta) took 4435 s (H1) and 3171 s (H2).
+- If I-5's alternative (variant sizes for V-sgn and V-capG) is chosen: ~2.5 h CPU, ~30 min wall.
+
+==================================================================================================================
+7. FREEZE CHECKLIST (for the author)
+==================================================================================================================
+
+1. Decide I-13 (perturbative ceiling), I-4 (V6-L or not), I-5 (variant sizes), I-6 (RV-YT1 semantics); adopt or amend
+   the corrected sec. 1.7 (I-1). Any change to the chart ceiling is one constant (VT_HI_L); C0/C3 tolerances follow.
+2. Referee rounds on NOTES/protocol_draft_v1.txt (derivations secs. 1.2-1.3 and 1.7; the controls; the blindness text).
+3. Create SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md from the final draft (ASCII; the marker once), compute
+   its prefix sha256, set EXPECTED_L_SHA in SR/scripts/baul_common.py.
+4. python baul_controls.py --run 1 (writes SR/results/baul_controls_run1_output.txt and the JSON), then
+   python baul_run.py --run 1 (the gate reads the same run's controls JSON).
+5. Append the results below the marker; card F-L's counts are the first T0 classification of the recorded class-2 points.
+
+==================================================================================================================
+8. CHANGES AFTER THE AUTHOR'S DECISIONS (30 September 2026, evening)
+==================================================================================================================
+
+Decisions received (through the coordinator) and implemented; same blindness rules (nothing at T0 inputs under the
+doublet rules; card F-L not run):
+- I-13 (b) adopted: the decisive chart ceiling is vt_ceil = min(vt_EW (1 - 1e-9), (1 - (m_t(m_R)/(174 sqrt(4 pi)))^2)
+  vt_EW) = 0.9832525059135196 vt_EW = 2.519468732009486e-10 GeV (y_t^PS(m_R) <= sqrt(4 pi)); VT_HI_L = log10 vt_ceil =
+  -9.598691027107778, one constant, for L-II, V3-L, V4-L, V-capG and V6-L; V-sgn keeps min(vt_ceil, w sigma_1^2/4).
+  RV-YT1 (y_t^PS <= 1) stays the rule variant, with the I-6 semantics.
+- I-4: the absence of complex dimension-five scalar operators linear in X_L stays declared (with c_M = 0), and the
+  reported variant V6-L is added: Test BAU's V6 chart (complex vt, arg vt in the existence window, 8 branch classes)
+  with the L-II overrides and |vt| <= vt_ceil, variant sizes, both histories, variant index 5, no label on the decisive
+  item; in the verdict line and the budget; sec. 0.1 says a complex vt is covered only by V6-L.
+- I-1, I-2, I-3 adopted (sec. 1.7 as written; the barred relation; vt_EW = 174^2/w_BAU). I-5: primary sizes kept for
+  V-sgn and V-capG. I-7, I-8, I-9, I-11, I-12 as adopted.
+- I-10: priors (sec. 5) set to L-II PASS 35 % (EW-DOMINATED given PASS 90 %, H2 only given PASS 80 %), FINE-TUNED-ONLY
+  20 %, THEORY-LIMITED or SEARCH-LIMITED 30 %, FAIL 15 %; RV-YT1 removes every strict pass 60 %; V-sgn PASS 85 %; V6-L
+  PASS 70 %; with the note that they were revised before the freeze because TUNED is common for vt < 0.
+- Not blind (sec. 0.3): the builder's synthetic observations (the polish drives vt < 0 points to the |vt| ceiling;
+  Delta > 10 at 66 % of synthetic branch points) are stated.
+
+Code changes (the three scripts only):
+- baul_common.py: SIN2_PERT, VT_CEIL, VT_HI_L as above (typed in TYPED and checked in C0); the per-point flag inside_L
+  (|vt| <= vt_ceil) next to inside_edge (|vt| < vt_EW); a job raises on an exact point above vt_ceil (was: at or above
+  vt_EW); job_specs carries the card kind and adds ('V6-L', 5, 'C', variant sizes, sign 0, Test BAU's cap); 192 scan
+  seeds (C0); the verdict line has "V6-L (complex vt) <label> [H1, H2]"; DRAFT_L -> protocol_draft_v2.txt (dry-run C0
+  only); the reported y_t <= sqrt(4 pi) count stays in the records (now true at every point by construction).
+- Card F-L: "inside" for its L-II pass now means inside the L-II domain (|vt| <= vt_ceil), and its counts report both
+  "inside the EW edge" and "inside the L-II domain". This follows from (b) (the L-II rules now include the ceiling); the
+  author should confirm this reading in the referee round.
+- baul_controls.py: C3 rewritten for the ceiling ((a) the ceiling is reached and never exceeded, y_t^PS = sqrt(4 pi) at
+  it, and it lies below vt_EW (1 - 1e-9); (b), (c) against the ceiling; (e) V6-L's classes; new (f) V6-L's chart); C5
+  runs twelve jobs.
+- baul_run.py: tasks carry the card kind; V6-L; the ceiling is printed.
+
+Dry runs on the final code (NOTES/dry/):
+- baul_controls_run3_output.txt (746 s): ALL PASS. C0 PASS [DRY: the v2 draft's marker unique], the eight typed constants
+  to <= 2.1e-16, 192 seeds disjoint; C1, C2, C4 as before (C4: 55 recorded points, deviation 0); C3 (a) max |vt| =
+  2.5194687065e-10 GeV against vt_ceil 2.5194687320e-10 (reached to 1e-7), y_t^PS at vt_ceil = 3.544907701811037 =
+  sqrt(4 pi), mpmath = double to 2.0e-15; (b) 2000/2000 and 40/40; (c) 732 points, 0 failures, 0 above
+  min(vt_ceil, w sigma_1^2/4); (d) 5.8e-13; (e) PASS; (f) V6-L: 2000/2000 points with all 8 branches, 0 above vt_ceil,
+  mpmath = double to 1.6e-13; C5: twelve tiny synthetic jobs (36-344 s, 350 s wall), none failed, every check true.
+- baul_run_run3_output.txt (631 s: tables 300 s, twelve jobs 330 s wall): no job failed; every job within vt_ceil (max
+  |vt| 2.5194687065e-10 GeV for the real-vt cards, where Test BAU's u_vt clip 1 - 1e-9 applies, and 2.5194687320e-10 GeV
+  for V6-L, whose chart has no such clip; both <= vt_ceil (1 + 1e-12)); the verdict line assembles with V6-L; card F-L
+  synthetic (7 rows, 1 evaluated). Synthetic labels are not T0 results.
+
+Final hashes (dry runs 3): baul_common.py 7529fbf531285e12138a3a4f54ce17b2032c7541f6a8a99f31c0cb960018440c;
+baul_controls.py afc19d54dfb1f24f89b15e0197c908e711764e256ea874f10366390ec630765a;
+baul_run.py 1a21c667a182fdd2b0dc4444ac5bcf9942b5b65c41622ef5c6b77949bdc153ce;
+protocol_draft_v2.txt 6ee9c634dc65acb65f4596f9bd9e045d213b34507f363d7e2c1ebbbb72883327 (line reflows after the dry run;
+the dry-run C0 checks only its marker). The freeze changes baul_common.py's EXPECTED_L_SHA line and nothing else.
+
+Updated run-time estimate (not a rule): V6-L adds two variant-size jobs of ~550-800 s each (Test BAU's V6 took 1496 s
+and 1118 s with the three-value M_Delta band). Total ~3.5-4.5 h CPU; twelve jobs on 8 workers with the three primary H1
+jobs (~1100-1600 s each) on the critical path: ~30-40 min of jobs + ~5-6 min tables + <1 min card F-L = ~40-50 min wall,
+up to ~90 min if other sessions load the CPU. Controls: ~12-13 min (measured 746 s).
+
+Freeze checklist, updated: step 1 of sec. 7 is done (I-13 (b), V6-L, I-5, I-6 decided); remaining: the referee rounds on
+protocol_draft_v2.txt (including the F-L "inside" reading above), then steps 3-5 of sec. 7.
+
+==================================================================================================================
+9. ROUND-1 FIXES (referee round 1, NOTES/referee_r1.txt: READY AFTER FIXES; 30 September 2026, late evening)
+==================================================================================================================
+
+The author's decisions on the referee's findings 1-18, the revised priors and the record-layout note (through the
+coordinator) are implemented in the three scripts and in NOTES/protocol_draft_v3.txt. Same blindness rules: nothing was
+computed at T0 inputs under the doublet rules, and card F-L was not run.
+
+Acknowledgement. Finding 1 corrects my derivation. derivations.txt (secs. 2.2-2.5 and 5) took c_L = c_R^* e^{2 i beta}
+(eta = +-i, P^2 = -1 on fermions) and the X-parity P (P^2 = +1 on X) as given, and wrongly called the sign forced "in
+every convention". The sign rests on the product of the two discrete properties; the construction fixes the first and
+not the second. An erratum is appended to derivations.txt (sec. 6); nothing above it was changed.
+
+Decisions implemented (finding -> where):
+- F1 (sign rule, co-decisive X-parities): sec. 1.1 states the two properties (fermions: the construction's Pin lift
+  P_total = g1 g2 g3 g10 g11 g12 squares to -1, a derived fact, checked by C1 (d) (ii); precursors: not fixed, the cone
+  being exactly Z2^L-symmetric). Sec. 1.2 has the sign rule vt = (P^2 on fermions)(P^2 on X) w_BAU |w_L/w_d|^2 and lists
+  the conventions (beta, rephasings, flavour rotations, conjugation, the X_L rephasing by i, the quarter turn of the
+  fermion-plus-X U(1)) and what is not one. Cards: L-II = X-parity P (vt < 0); L-II+ = X-parity P o Z2^L (vt > 0), the
+  former V-sgn renamed everywhere, primary sizes. The doublet-content label is the better of the two, with the parity
+  recorded; both labels are printed; secs. 0.1, 0.2, 3 and 6 rewritten (L-II FAIL with L-II+ PASS; both FAIL = a
+  structural conflict). Control C1 (d): (i) the four-component identities for eta = 1 and i; (ii) the p3 Pin lift
+  (P_total^2 = -1, [P_total, Gamma] = 0, J^2 = +1 with [J, Gamma] = [J, P_total] = 0, spacetime factor i g0, fibre-only
+  lift squared +1); (iii) the operator route for the four combinations (P^2 on fermions, P^2 on X).
+- F2: sec. 0.1 declares the minimal doublet content to be option 2's (no (1,1,3) or (1,3,1), or kappa_T = 0; the
+  referee's kappa renamed kappa_T to keep it apart from the bidoublet vev); sec. 1.3 gives the renormalisable
+  kappa_T term and its O(1) phase; V6-L is labelled, at primary sizes, printed as "option 1 (Test M content)", outside
+  the doublet-content label; the note that its phase window closes near the ceiling is in secs. 2 and 6.
+- F3: sub-scans L-II-U (variant 6, chart edge min(vt_ceil, 24.75 w sigma_1^2 (1 - 1e-9)) as a wrapper of vt_chart and
+  _vt_mp; a TUNED exact point raises) and L-II-Y (variant 7, ceiling at the RV-YT1 threshold 2.0231155068855378e-10
+  GeV), variant sizes, both histories; seeds checked disjoint (256). L-II's label over the union L-II + L-II-U (Test
+  BAU-S's union rule), with RV-HIER10/RV-TUNE100/RV-SEQ over the same union; RV-YT1's over L-II-Y plus the y_t^PS <= 1
+  points of L-II and L-II-U. Best R_lo among accepted untuned hierarchical points (L-II + L-II-U) and among y_t^PS <= 1
+  points (L-II + L-II-U + L-II-Y), per history, in the verdict line. Delta = sqrt(1 + 4|vt|/(w sigma_1^2)) stated
+  (secs. 0.2, 1.2).
+- F4: per point and in the strict ranges: tan theta and mu_Phi/(kappa_L w_d) = tan theta/sqrt2 (sec. 1.3's normalisation:
+  one bidoublet vev, m_chi^2 = kappa_L w_d^2/2; D7's gives tan theta/2); strict-pass counts in the y_t^PS bins <= 1,
+  (1, 2], > 2; sub-flag CEILING (every strict pass of every PASS history has y_t^PS > 2 or |vt| >= 0.9 vt_ceil; the
+  first implies the second, so the flag is |vt| >= 0.9 vt_ceil, sin^2 >= 0.8849, y_t^PS >= 1.352 at every strict pass);
+  sec. 6: the Landau pole, mu_Phi of a few kappa_L w_d, not supporting option 1, and the vacuum stability of the
+  one-sided vacuum with large mu_Phi among what a PASS does not establish.
+- F5 EW-DOMINATED reading (1/2 marks "mostly X_L"); F6 V6-L records |vt| and arg vt (strict ranges and best strict; no
+  signed vt for kind C); F7 passes added to sec. 0.4's overrides; F8 'near-miss' dropped when 'yt' is present (in the
+  per-card and the union RV-YT1 reasons); F9 (a) and (b) disclosed in sec. 0.3, and the synthetic card F-L no longer
+  writes any recorded value (vt_recorded, R_lo/R_hi/Delta recorded); F10 scratchpad scripts copied to
+  NOTES/scratchpad_copies/ (console output not retained except smoke_c345_output.txt; edit helpers in edit_helpers/);
+  F11 L-II+ reading reworded (secs. 2, 6); F12 f = 1 for tail states declared an idealisation covered by the tail rule
+  (sec. 1.6); F13 normalisations (sec. 1.1 <phi^0> = kappa/sqrt2; sec. 1.3 tadpole with the sqrt2; sec. 1.5 v = 246
+  GeV, i.e. m_L/(2 x 174^2)); F14 control C5 (b), 17 hand-made cases; F15 C1 (a)-(c) and C2 (d) described as what they
+  test (C2 (d) a sanity run); F16 rule 5 states the tolerance (1 + 1e-12) and the flags are printed on every labelled
+  card, as the verdict-line format now shows; F17 the closed form and "the strict passes found span"; F18 F-L "inside"
+  = |vt| <= vt_ceil and passing (unchanged), and the singlet-parity footnote in sec. 1.7. The referee's inventory line
+  is in sec. 0.3.
+- Priors (sec. 5) replaced as given, with the note that they were revised after referee round 1.
+
+Code changes (the three scripts only):
+- baul_common.py: PARITY; job_specs ('L-II' 0, 'L-II+' 1 primary sign +1, 'V3-L' 2, 'V4-L' 3, 'V-capG' 4, 'V6-L' 5 at
+  primary sizes, 'L-II-U' 6 chart U, 'L-II-Y' 7 chart Y); tasks carry the chart; constants VT_YT1, VT_HI_Y,
+  UNTUNED_K = 24.75, YT_FLAG = 2, CEIL_FRAC = 0.9, CEIL_TOL = 1e-12 (typed and checked in C0); vt_chart_U and _vt_mp_U
+  (installed for chart U only; vt_chart and _vt_mp are restored with the other names); doublet_of adds tan theta,
+  mu_Phi/(kappa_L w_d), the y_t^PS bin and the ceiling-point flag; annotate raises on the wrong sign, |vt| above the
+  chart ceiling (1 + 1e-12) or a TUNED L-II-U point; strict_ranges and job_extra with the new reports (F4, F6) and the
+  best R_lo values; the labels: card_verdict (+ CEILING), history_union, union_verdict, rv_yt1_union, doublet_content,
+  assemble; verdict_line in the new format; card_FL writes no recorded value in synthetic mode; DRAFT_L ->
+  protocol_draft_v3.txt.
+- baul_controls.py: C1 (d) (new); C1 and C2 (d) texts (F15); C2 (c) audits vt_chart( (601, 1525) and _vt_mp( (622,
+  656) too; C3 (c) is L-II+, (d) adds tan theta and mu_Phi/(kappa_L w_d), (e) checks each job's chart, new (g) L-II-U
+  and (h) L-II-Y; C5 (a) sixteen jobs with per-job chart checks and the F-L no-recorded-value check; C5 (b) (new).
+- baul_run.py: tasks with the chart; the printout (doublet-content label, per-card reports, bests, the RV-YT1 union);
+  the JSON with verdict, card_FL, constants (vt_yt1, untuned_k added) and job_keys.
+
+Dry runs on the final code (NOTES/dry/; same scripts as the final hashes below):
+- baul_controls_run4_output.txt (1192 s, with other sessions loading the CPU): ALL PASS.
+  C0 PASS [DRY: the marker of the SR RESULTS file, still draft v2 with the author's header, is unique]; the ten typed
+  constants to <= 4.1e-16; 256 scan seeds, disjoint (with the +7 offsets); control seeds disjoint.
+  C1 (a) 7.4e-15, the opposite sign misses by >= 0.42; (b) 2.6e-14, + sign >= 0.016, conjugated form 2.6e-14 (real) and
+  >= 0.006 (complex); (c) 1.4e-13, 3.8e-16, tadpole 3.4e-15 and rho > 0 at 400/400. C1 (d) (i) max dev 0; (ii) Clifford
+  relations 0, P_total^2 = -1 (residual 0), [P_total, Gamma] 0, spacetime factor (g1 g2 g3) Gb = i g0, fibre-only lift
+  squared +1, both real structures J^2 = +1 commuting with Gamma and P_total; (iii) the sign rule reproduces the light
+  masses to 6.4e-14, 4.0e-15, 2.9e-15, 2.3e-14 for (P^2 on fermions, P^2 on X) = (-1,+1), (-1,-1), (+1,+1), (+1,-1),
+  and the opposite sign misses by >= 0.070, 0.070, 0.079, 0.088.
+  C2 (a) 0; (b) 12 vs 36 (H1) and 4 vs 12 (H2) configurations, R edges identical; (c) the audit, vt_chart( and _vt_mp(
+  included, exactly the expected lines; (d) sanity run PASS.
+  C3 (a) max |vt| 2.5194687065e-10 GeV against vt_ceil 2.5194687320e-10, y_t^PS at vt_ceil = sqrt(4 pi) to 5e-15;
+  (b) 2000/2000 and 40/40; (c) 732 L-II+ chart points, 0 failures, 0 above the edge, 1997 points with
+  w sigma_1^2/4 < vt_ceil; (d) 5.8e-13; (e) PASS; (f) 2000/2000, 0 above vt_ceil, mpmath 1.6e-13; (g) L-II-U: 1107 of
+  2000 points with a chart value, all 8 branches at each, 0 above the edge, 0 TUNED, edge reached to 1.0e-8, mpmath
+  3.1e-15, mpmath reconstruction untuned at 40/40; (h) L-II-Y: max |vt| 2.0231154868e-10 against 2.0231155069e-10,
+  largest y_t^PS 0.99999998.
+  C4 55 recorded run-1 points, deviation 0, no field mismatch. C5 (a) sixteen tiny jobs (48-613 s each, 843 s wall),
+  none failed, every per-job check true, F-L synthetic rows without any recorded value, worker state restored; C5 (b)
+  17 of 17 cases.
+- baul_run_run4_output.txt (1229 s: tables 575 s under load, sixteen jobs 652 s wall, card F-L ~1 s): the control gate
+  read the dry controls JSON of run 4; no job failed; every job scanned its classes with the rule-4 seeds and stayed
+  within its chart ceiling; the labels, the unions, the doublet-content label, the bests and the verdict line assemble
+  (the verdict line is identical to C5 (a)'s, as the code is deterministic); JSON 2.8 MB with the sixteen job keys; card
+  F-L synthetic (7 rows, 1 evaluated, no recorded value written).
+  Synthetic labels (NOT T0 results; printed only to show the plumbing): the main L-II scan is FINE-TUNED-ONLY but
+  L-II-U is PASS, so the L-II union is PASS in both histories (strict passes at sin^2 0.16-0.19, y_t^PS ~0.50) and the
+  doublet-content label reads "PASS under X-parity P"; L-II+ THEORY-LIMITED (H1 near-miss, H2 configuration); V4-L PASS
+  (its H2 strict passes include the ceiling, sin^2 0.9832525 and y_t^PS 3.545; no CEILING flag, as its H1 passes are
+  interior); V3-L, V-capG, V6-L and L-II-Y FINE-TUNED-ONLY (PASS under RV-TUNE100).
+  Observation (disclosed in draft v3 sec. 0.3): L-II-U's accepted points reach its edge (max Delta 9.99999995; 8 and 14
+  accepted points above 9.99 in H1 and H2), and its strict passes have Delta up to it. The polish goes to the untuned
+  edge as it goes to vt_ceil; the TUNED boundary now plays the part the tail boundary played in Test BAU's run 1. The
+  Delta range of the strict passes is already in the report; the author may want a count of strict passes near the
+  edge (not added).
+
+Final job keys (baul_run_runN.json, "jobs" and "job_keys"; unchanged in form '<card>|<history>'):
+  'L-II|H1', 'L-II|H2', 'L-II+|H1', 'L-II+|H2', 'V3-L|H1', 'V3-L|H2', 'V4-L|H1', 'V4-L|H2', 'V-capG|H1', 'V-capG|H2',
+  'V6-L|H1', 'V6-L|H2', 'L-II-U|H1', 'L-II-U|H2', 'L-II-Y|H1', 'L-II-Y|H2'.
+  For Test S (its set (a)): the strict passes of 'L-II|H1' and 'L-II|H2' are where they were; card F-L's rows keep the
+  flag strict_L (JSON "card_FL" -> "rows"). New: L-II's label is now over the union with L-II-U, whose strict passes are
+  under 'L-II-U|H1' and 'L-II-U|H2' and, for the union, in verdict['L-II union']['strict_records'] (cls, u, R_lo, avt,
+  sgn, doublet). Test S may want to add them to its set (a); that is its decision.
+
+Final hashes: baul_common.py 667ed9307b17736463fa6424d994a089eaf37b0814d822ed4b108f8913d30749;
+  baul_controls.py 03b2e0d6fa7608bbeb585cd344dd31ac46efd512fed33fba3465b7a84a9d40eb;
+  baul_run.py ebeb42330ff9f7a4ad691e0d8fc51ca38d8076dd2832e666eff8fb65a65c5257
+  (the dry runs 4 ran exactly these; the freeze changes baul_common.py's EXPECTED_L_SHA line and nothing else);
+  protocol_draft_v3.txt 04a51b8c7ebc4ee798fe0606a3c225a4a6b33d9be05021ef9523d3711e72f977 (written after the dry runs;
+  the dry-run C0 reads the marker of the SR RESULTS file, not the draft). The SR RESULTS file is unchanged
+  (b916c9b4050f1b81dda49c7f774cc2965aa4dcfdad8d60435faddac1b1af592b).
+
+Budget (not a rule): sixteen jobs, eight at primary sizes (L-II, L-II+, V-capG, V6-L; V6-L was at variant sizes in
+draft v2) and eight at variant sizes (V3-L, V4-L, L-II-U, L-II-Y). baul_common.job_cost (used only to order the jobs)
+gives primary H1 ~1850 s, H2 ~1370 s, variant H1 ~920 s, H2 ~680 s, V3-L twice the variant. From the measurements of
+sec. 6 (primary H1 ~1100-1600 s, H2 ~800-1100 s; variant ~550-800 s) and Test BAU's 1.3x overrun of its cost model:
+~4-6 h CPU; on 8 workers the primary H1 jobs and V3-L H1 set the critical path: ~35-45 min of jobs + ~5 min tables +
+<1 min card F-L = ~45-60 min wall, up to ~100 min if other sessions load the CPU. Under such load in dry run 4 the
+sixteen tiny C5 jobs took 48-613 s each (843 s wall), against 36-344 s (350 s wall) for twelve in dry run 3.
+Controls: ~15-20 min (dry run 4: 1192 s).
+
+Freeze checklist, updated: the referee asked for a short second round on finding 1's text and C1 (d) (secs. 1.1-1.2 of
+draft v3; C1 (d) in baul_controls.py and dry controls run 4). Then: SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md
+must be replaced by the final draft's text (the file in SR still holds draft v2 with the author's header; the dry-run C0
+reads its marker only); compute its prefix sha256 and set EXPECTED_L_SHA; baul_controls.py --run 1, then
+baul_run.py --run 1.
+
+==================================================================================================================
+10. ROUND-2 FIXES (referee round 2, NOTES/referee_r2.txt: READY AFTER FIXES; 30 September 2026, night)
+==================================================================================================================
+
+The author's decisions on the referee's findings 1-8 (through the coordinator) are implemented in the three scripts and
+in NOTES/protocol_draft_v4.txt (an edited copy of SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md, which was
+byte-identical to draft v3; the SR file is untouched). Same blindness rules: nothing was computed at T0 inputs under the
+doublet rules, and card F-L was not run.
+
+Decisions implemented (finding -> where):
+- 1 (CRITICAL): L-II's union is L-II + L-II-U + L-II-Y, for the primary label, RV-HIER10/RV-TUNE100/RV-SEQ, the flags,
+  the strict ranges and records, and the bests; RV-YT1 is taken over the y_t^PS <= 1 points of that union (component
+  labels: the three RV-YT1 labels), so it is never better than L-II's label. Verdict-line item "L-II (X-parity P, with
+  L-II-U and L-II-Y)". Secs. 2, 3, 6; C5 (b) case "a strict pass only in L-II-Y makes the union and RV-YT1 PASS".
+- 2 (MAJOR): pooled labels, with the containment argument in sec. 2: V3-L over V3-L + the L-II union (the NuFIT-central
+  angles lie inside the 3 sigma box); V-capG over V-capG + the L-II union (M_3 <= cap inside M_3 <= 2 cap); V6-L
+  (option 1) over V6-L + the L-II union + L-II+ (arg vt = pi always inside the window, arg vt = 0 inside exactly where
+  |vt| <= w sigma_1^2/4, L-II+'s edge; same ceiling). V4-L keeps its own label, and sec. 6 says that a FINE-TUNED-ONLY
+  V4-L is not certified. Each pooled label is printed (verdict line: "V3-L (+ L-II union)", "V-capG (+ L-II union)",
+  "option 1 (Test M content) V6-L (+ L-II union + L-II+)"); every card's own label is recorded (verdict[<card>]) and
+  printed in the log; the pooled verdicts record their components' own labels. A pooled label is never worse than
+  the union's (for V6-L, than the doublet-content label).
+- 3 (MAJOR): sub-flag TUNE-EDGE: every strict pass of every PASS history has Delta > 9 (threshold stated in secs. 0.4
+  and 3; typed and checked in C0). I read the author's "every strict pass of a PASS history" with the same semantics
+  as EW-DOMINATED and CEILING (every PASS history), as the referee wrote it; the per-history Delta ranges and counts in
+  the verdict line show a history that sits at the edge in any case. The count of strict passes with Delta <= 5 and the
+  Delta range (9 significant digits, so 9.99999995 is not printed as 10) are in the verdict line for the L-II union and
+  L-II+, and in every card's report; the sentence "a TUNE-EDGE PASS rests on points at the tuning tolerance" is in
+  sec. 6. The flag is computed for every labelled card, like the other sub-flags (for vt > 0 cards Delta = 1, so it
+  never fires there).
+- 4: sec. 6's CEILING reading is conditional: a pole below Mbar_Pl for y_t^PS >~ 1.2-1.5, below Lambda for
+  y_t^PS >~ 1.9-2.35 (the y_t^PS bins).
+- 5: best R_pass = min(R_lo, 2 R_core_lo) over the accepted, non-DL2, HIERARCHICAL, untuned points of the L-II union
+  (L-II-Y included), and over those with y_t^PS <= 1; a point of that kind is a strict pass iff R_pass >= R_thr. Each
+  job records its own two values (best_R_pass, best_R_pass_yt_le_1).
+- 6: (a) sec. 1.1 now describes the flipped-base check as Cl(3,1) x Cl(6,4), p - q = 4 mod 8; (b) L-II's vt is
+  -|w_L|^2/(2 w_BAU) in secs. 0.2 and 1.2; (c) the frame clause (P^2 = -1 on fermions in the frame of the Pin lift,
+  where the D_F-built bosons transform by conjugation; P^2 on X the declared factor relative to it; Test LR's
+  X_L <-> X_R is P^2 = +1 there) in secs. 1.1 and 1.2.
+- 7: C1 (d) (ii) also checks that i P_total anticommutes with J (the J-compatible lift is unique up to sign, so
+  P^2 = -1 is forced); C0's control-seed set includes S_CTRL_L + 15 (disjoint, as before).
+- 8: (a) L-II+'s strict ranges are in the verdict line; (b) the doublet-content label carries the flags of the card that
+  gives it (under "both", the flags both carry); (c) C0 checks the CEILING thresholds (sin^2 0.9473861956118746 and
+  0.8849272553221676, y_t^PS 1.352364035274489) and the TUNE-EDGE and Delta-count thresholds (build report sec. 9's
+  statement that YT_FLAG and CEIL_FRAC were checked in C0 was wrong; it is true now); (d) the optional F-L analogue for
+  L-II+ is NOT implemented: it was not in the author's list; it would be a determination on the 24 recorded vt > 0
+  strict passes of Test BAU run 1, run with the run.
+
+For the author (not changed):
+- Priors: with pooling, V6-L's label is never worse than the doublet-content label, but sec. 5 gives V6-L PASS 75 %
+  against doublet content PASS 88 %. The author may want to raise V6-L's prior to at least the doublet content's.
+- On the synthetic texture (dry run 5, not T0) every pooled label equals the union's (PASS), while the cards' own
+  labels are FINE-TUNED-ONLY: the pooling removes the sub-scan asymmetry, as intended.
+
+Code changes (the three scripts only):
+- baul_common.py: TUNE_EDGE = 9, DELTA_GOOD = 5 and five new typed constants checked in C0 (the three CEILING
+  thresholds, TUNE_EDGE, DELTA_GOOD); the control-seed set with + 15; strict_ranges counts Delta <= 5 and Delta > 9;
+  r_pass and best_r_pass (replacing best_R_lo); card_flags returns TUNE-EDGE; card_verdict(name, ...) with strict
+  records; history_union over (card, point) pairs; pooled_verdict (replacing union_verdict and rv_yt1_union) for the
+  L-II union and the three pooled labels; doublet_content with flags; assemble builds 'L-II union' (UNION_CARDS =
+  L-II, L-II-U, L-II-Y), 'V3-L pooled', 'V-capG pooled', 'V6-L pooled'; verdict_line in the new format;
+  IMPLEMENTATION_CHOICES updated; DRAFT_L -> protocol_draft_v4.txt.
+- baul_controls.py: C1 (d) (ii) with the i P_total check; C5 (b) rewritten (24 cases).
+- baul_run.py: the printout (doublet content with flags; the labels as in the verdict line; every card's own label; the
+  R_pass bests; the RV-YT1 union); constants in the JSON (tune_edge, delta_good, yt_flag, ceil_frac).
+
+Dry runs on the final code (NOTES/dry/; the scripts of the final hashes below):
+- baul_controls_run5_output.txt (746 s): ALL PASS. C0 PASS [DRY: the SR RESULTS file's marker unique]: the fifteen typed
+  constants to <= 4.1e-16 (the five new ones exactly), 256 scan seeds disjoint, control seeds (with + 15) disjoint;
+  C1 (a)-(c) as in run 4; C1 (d) (i) 0; (ii) as in run 4, and i P_total anticommutes with both real structures
+  ([(1, True, True, True), (1, True, True, True)]); (iii) 6.4e-14, 4.0e-15, 2.9e-15, 2.3e-14, opposite sign >= 0.070;
+  C2, C3 (a)-(h) and C4 as in run 4 (C4: 55 recorded points, deviation 0); C5 (a) sixteen tiny jobs (413 s wall), none
+  failed, every per-job check true, F-L synthetic rows without recorded values, state restored; C5 (b) 24 of 24.
+- baul_run_run5_output.txt (709 s: tables 278 s, sixteen jobs 430 s wall): the gate read the dry controls JSON of run 5;
+  no job failed; the own, union and pooled labels, the doublet-content label with its flags, the R_pass bests and the
+  verdict line (new format) assemble; JSON 2.9 MB with the sixteen job keys; verdict keys 'L-II', 'L-II+', 'V3-L',
+  'V4-L', 'V-capG', 'V6-L', 'L-II-U', 'L-II-Y', 'L-II union', 'V3-L pooled', 'V-capG pooled', 'V6-L pooled', 'doublet
+  content', 'bests'; card F-L synthetic (7 rows, 1 evaluated), no recorded value written.
+  Synthetic labels (NOT T0 results): the union is PASS in both histories through L-II-U (strict records carry
+  card 'L-II-U'); L-II-Y's own label FINE-TUNED-ONLY; every pooled label PASS (their own labels FINE-TUNED-ONLY, as
+  in run 4); L-II+ THEORY-LIMITED; doublet content "PASS under X-parity P" with no flag; union strict Delta
+  [3.71369701, 9.99999995] (1 of 2 with Delta <= 5) in H1 and [9.99999995, 9.99999995] (0 of 3) in H2, so TUNE-EDGE
+  is not set (H1 has an interior pass) although H2 sits at the edge; best R_pass H1 13.6, H2 2.97.
+
+Job keys: unchanged, '<card>|<history>' for L-II, L-II+, V3-L, V4-L, V-capG, V6-L, L-II-U, L-II-Y (sixteen).
+Where Test S reads its set (a) in SR/results/baul_run_run<N>.json:
+- verdict['L-II union']['strict_records'][H1|H2]: the strict passes of the L-II union (L-II, L-II-U and L-II-Y), each
+  with "card", cls, u, seed_key, R_lo, R_hi, R_core_lo, avt, sgn (-1), thvt, Delta, ml, Sigma, mbb, M and "doublet";
+- verdict['L-II+']['strict_records'][H1|H2]: L-II+'s strict passes, same fields (sgn +1);
+- card_FL['rows'] with strict_L true (the recorded run-1 vt < 0 points that are strict passes inside the L-II domain
+  under the f = 1 vertex).
+The full exact records stay under jobs['<card>|<history>']['exact'].
+
+Final hashes: baul_common.py 2f23336930af20f467723f89c56a9949952b368e63617843019d86211bef4c38;
+  baul_controls.py ed9615441548b610cf60a7e095c6f8ad30ebd73d41d1b52ccccbad0c171f2748;
+  baul_run.py 506ed950ab17985bfbb6df55888493cb8c97bd2cc1803d9657cf9e94a9142e46
+  (the dry runs 5 ran exactly these; the freeze changes baul_common.py's EXPECTED_L_SHA line and nothing else);
+  protocol_draft_v4.txt 8c890eb5728ece8a96795b3a1c10a6011e2fb6622a3c30ab9f7fc543aa84385a (its last edit, the budget line,
+  came after the dry runs; the dry-run C0 reads the SR RESULTS file's marker). The SR RESULTS file is unchanged
+  (04a51b8c7ebc4ee798fe0606a3c225a4a6b33d9be05021ef9523d3711e72f977 = draft v3); at the freeze it must be replaced by
+  the final draft's text.
+
+Budget: unchanged (no new jobs; the pooling is label arithmetic in the main process): the run ~45-60 min wall, up to
+~100 min under load, ~4-6 h CPU; controls ~15-20 min.

@@ -1,0 +1,441 @@
+TEST S -- BUILD REPORT (builder agent, 30 September 2026). Not frozen; nothing was frozen and the decisive computation was not
+run. SR = spectral_route_2026-09/, NOTES = SR/notes/test_s_2026-09-30/. No existing file was edited; git was not used.
+
+======================================================================================================================
+1. WHAT WAS BUILT
+======================================================================================================================
+Scripts (SR/scripts/; final sha256 of the dry run 6):
+  tss_common.py    cced481ba019768f5d01742d9938dfdb1bd50bcb3919fa030285a79921d6c5fb
+     pins, start-up, dev guards (TSS_DRY, TSS_SYNTH), logging/records/control gate; COPIED code with provenance and the
+     source sha256 pinned (checked by C0): the Hessian model of phh_run.py, the three-family model of s2_explore part C, the
+     two-loop chain of quotient_running.py (offsets for the MS-bar matching added), Test BAU's pass predicate, the
+     Wilson-line scan of topo_projection_scan.py, the SO(4) GT + Hodge recursion of quotient_spectrum.py, the Cl(10) block
+     of qs_U_purity.py and s5_checks.py block B; NEW code: the level-1 twisted gauge forms, the Galerkin functional with an
+     analytic gradient and exact S^3 quadrature, the zeta machinery by two paths (Hurwitz closed form A, Mellin heat trace
+     B) for character-resolved spectra, the content table and t_K, the Bloch momentum-space computation, the carrier
+     (W_R mass) check, alpha~ and Casimir checks, links L1/L2, sigma and labels, the comparison-set loaders, S-lin (linear
+     arena), the P_U card, the recorded vev-shifted t_K.
+  tss_controls.py  7152123bf0bfcff9c7b67047fe2a6db8941d6703f02c811012f5e7ec017b0476
+     C0, P1-P3 (the S0 pins), K1-K4, T2, T5, T6, R1-R4 (controls) and T1, T3, T4 (S1 structural conditions).
+  tss_run.py       b15975ec342b166c3ce51b761294856680dbb33d6eda54fa713e63040a95fd1a
+     S2a chains and corners; S2b the sets; S2c sigma_p for both sets, primary and 8 variants; S2d corner, M_eff*(m_WR),
+     free-y_nu window, elementary-gauge branch; S2e vev-shifted towers (recorded); S-lin; the P_U card; labels; verdict line.
+Documents (NOTES/): pins_S0.txt (the S0 derivations and values, the direction question); protocol_draft_v1.txt (complete
+draft, ASCII, ending with the marker line; an author-decision box at the top to be resolved and deleted);
+build_report.txt (this file); build_wip_notes.txt (working notes kept for an interrupted session; not a deliverable);
+builder_scratch/ (the scratch prototypes, for the inventory); dry/ (every dry log and record).
+
+House conventions implemented: EXPECTED_SHA = 'TO_BE_FROZEN' refuses every real run BEFORE any file is written (tested);
+dry runs write only to NOTES/dry/ and refuse SR/results; a real run refuses any other output directory; tss_run.py
+refuses TSS_DRY without TSS_SYNTH and TSS_SYNTH without TSS_DRY (tested); logs tss_<name>_runN_output.txt never overwritten
+(an existing log aborts the run); records tss_<name>.json and _runN.json; ASCII output (a tee sanitises); every script prints
+its own sha256 and tss_common's; every input file read is pinned (sha256 in the record); tss_run.py aborts unless the
+controls JSON of the same run, prefix (real) or dry flag (dry) records every control passing (tested: run 2 refused).
+
+======================================================================================================================
+2. DESIGN ISSUES AND PROPOSED RESOLUTIONS (the draft adopts the builder's pins; the author decides; box D1-D7 of the draft)
+======================================================================================================================
+ISSUE 1 (critical; D1). The A7 equality is 8, not 16.
+  In the spectral cone the W_R mass comes from the same kinetic term c4 Tr (D_mu D_F)^2 as the scalar metric:
+  M_WR^2 = 2 c4 g_R^2 G(delta_1 q, delta_1 q) = 2 c4 g_R^2 a r^4 while sum M_Ni^2 = a r^4, so sum (M_Ni/M_WR)^2 = 1/(2 c4 g_R^2)
+  = 8 g_spec^2/g_R^2 (c4 = f0/(8 pi^2), g_spec^2 = pi^2/(2 f0), same trace). Two derivations (the vector mass matrix; the
+  canonical triplet formula M_WR = g_R h with M_N = y h and sum y^2 = 8 g^2) and a numerical check (P2(a): 8.000000000000).
+  The brief's 16 (from DIP D6, OUTSIDE-BRIEF, "to be checked"; its sympy S10 only checked the algebra of the given
+  conventions) pairs the doublet-carrier W mass M_WR = g_R w/2 with the triplet-carrier Majorana normalisation
+  M_N = (y/sqrt2) w. The brief's own parenthesis "sum y_M^2 = 8 g_R^2" is 8 in the cone pairing.
+  Effect: L1 m_WR larger by sqrt2 than the brief's; for an uncapped point sigma x ~0.53 at one loop (mu_* ~ m_WR^-0.913);
+  L2 likewise (cone: M_WR >= g_R M_3/sqrt(4 pi)). Proposal: freeze K_A7 = 8; keep 16 as the recorded variant (done).
+ISSUE 2 (significant; D2). The matching convention.
+  The zeta-regularised KK threshold is DR-bar-like; the running is MS-bar. Consistent one-loop matching adds +1/(4 pi) to
+  1/alpha~ at m_WR (heavy W_R+-, Z': (3/2) C(SU2)/(12 pi)) and requires D_MS = +1/(4 pi) at the zeta crossing
+  (C(SU3)/(12 pi)); the two constants add, so the consistent mu_* is ~1.091 x the brief's literal (tree) mu_* and sigma
+  ~1.19 x. Proposal: freeze the MS-bar-consistent convention (implemented as the primary); record the literal one (done).
+  Alternative if the author prefers the literal convention: swap PRIMARY_MATCHING and the variant name; nothing else changes.
+ISSUE 3 (verdict-relevant; D7). Most strict passes near the cap will be SINGLE-SCALE-CAPPED under L1.
+  m_WR(L1) = sqrt(sum M^2/8) exceeds the corner (~4.5e13 GeV tree, ~4.7e13 MS-bar) once sqrt(sum M^2) >~ 1.3e14 GeV; the
+  scoping's read-out puts most passes near the cap (1.88e14). So the capping rule of the brief decides most points. The
+  draft states its meaning (sec. 1.6): the corner is the largest m_WR the model admits (mu_* >= m_WR), it lies on the
+  admissible side of L1 (elementary gauge kinetic terms), and capping = m_WR = min(m_WR(L1), corner) is the least favourable
+  consistent point. The count of capped points is reported. The author should confirm that capped points count in the labels
+  (the brief implies so; implemented so).
+ISSUE 4 (systematic near the corner; D3). Vev masses of the twisted leptoquark towers.
+  Near the corner M_LQ,vev = (g4/g_R) M_WR (P2: |delta_LQ H|^2 = |delta_WR H|^2) is comparable to the gap
+  (x = M_LQ,vev^2/gap^2 = (g4/g_R)^2 (M_WR/mu_*)^2 t_K^2 ~ 0.44 at the corner). The brief's t_K uses free towers. In the zeta
+  scheme, shifting the twisted vector and co-exact towers by 3x lowers t_K: 0.6329 (x=0) -> 0.6181 (0.2) -> 0.5768 (0.4)
+  -> 0.5185 (0.6), i.e. sigma x 1.05, 1.20, 1.49 (paths A and B agree to 3e-16 for x <= 0.6; path A's series fails near
+  x = 1). The sign comes from the regularised zeta(1) < 0 of the twisted towers; the dropped power-law part is a local
+  SU(4)-breaking bulk operator |X|^2 F^2 with an uncalculable coefficient, so the correction is scheme- and UV-sensitive.
+  The precursors' vev-dependent tower masses (small Db) are not included. Implemented as a RECORDED variant (S2e) with its
+  own recorded label; proposal: keep it recorded (the margin m = 0.3 is meant to cover such effects), or drop it.
+ISSUE 5 (scope). X_L at the one-sided vacuum.
+  The cone metric G = 2|d composite(X)|^2 vanishes at X = 0, so X_L's fluctuations at X_L = 0 have no quadratic kinetic term in
+  the spectral cone reading; S1 cannot certify the X_L sector (its twisted modes included). The t_K computation treats both
+  precursors as free complex scalars (declared). Proposal: state in sec. 0.3 (done) that the X_L sector is outside S1 and that
+  its mass comes from outside the cone reading (D7 of Test LR: kappa_L w^2/2), i.e. the setting is a hybrid there.
+ISSUE 6 (D4). The cap-level spectrum of FULL is underspecified (M_eff = cap does not fix sum M^2). Declared (0, 0, cap):
+  M_eff = cap, sum M^2 = cap^2 (the most favourable spectrum with M_eff = cap; a degenerate (cap, cap, cap) would give
+  m_WR x sqrt3). Proposal: accept (0, 0, cap).
+ISSUE 7 (D5). The rule when an S1 structural condition fails is unspecified ("FULL and OVERLAP also need S1"). Declared:
+  the label becomes "MARGINAL (S1 STRUCTURAL FAIL)". S1 is computed before the freeze (allowed) and passes in every dry run,
+  so the rule is moot unless the code changes; state it anyway.
+ISSUE 8 (D6; order). Set (a) needs Test BAU-L's record and its frozen prefix.
+  The loader expects cards 'L-II|H1', 'L-II|H2' (under 'cards' or 'jobs') with Test BAU's exact-point fields (accepted, R_lo,
+  R_core_lo, DL2, hierarchical, Delta, M) and checks the record's frozen_prefix_sha256 against BAUL_PREFIX_SHA
+  ('TO_BE_PINNED'). So Test BAU-L must be frozen before Test S (to pin its prefix) and run before Test S runs. If BAU-L
+  names its cards differently or adds a rule (RV-YT1, EW-DOMINATED), the author edits BAUL_CARD_KEYS / the predicate before
+  the freeze. Missing record -> INCOMPLETE.
+ISSUE 9. The brief's L2 formula M_WR >= g_R M_3/(2 sqrt(2 pi)) belongs to the mixed pairing of issue 1; the cone gives
+  M_WR >= g_R M_3/sqrt(4 pi). Both are recorded (L2 cone, L2 brief); "at the matching scale" is read as g_R = g_2(m_WR)
+  (fixed point).
+ISSUE 10 (direction; resolved). L1 is the least favourable member of the admissible family (pins_S0.txt; draft sec. 1.6).
+  Proposal (recorded, D7): the branch label BRANCH-EXCLUDED / BRANCH-OPEN / BRANCH-MARGINAL from sigma(L2), which bounds
+  the elementary-gauge family from above and removes the Habit-B "window somewhere" (implemented in S2d).
+ISSUE 11. W_B bookkeeping "against dt1_run.py / jl_common finite objects": the finite-objects construction takes ~205 s and
+  imports the engine; the build uses the pinned dt1_run.json record (projector check [True x 4]) plus an independent copy of
+  the weight scan (488/62/0/0/4 and the W_B^(+-1) action on the 16 reproduced) and the coordinate split. Proposal: accept.
+ISSUE 12. S-lin uses a re-implementation of the pure-Majorana linear arena (spectral potential 2 c4 tr(HH^+)^2 - 2 c2 |H|^2,
+  flat metric 2|dH|^2, one family), not jl_common (the brief allows "or the phh model on the linear arena"). Its label is
+  expected analytically (the untwisted e_R e_R direction at -2 c2); disclosed.
+ISSUE 13. Recorded items not computed (not cheap): the bounce action W_B -> trivial; the one-loop running variant of L1
+  (the cone's Majorana operator is dimension five; the renormalisable y_M running belongs to the (10,1,3) carrier).
+ISSUE 14. Truncations stated as declared: the Galerkin check keeps zero modes + the lowest twisted multiplet (level l = 1,
+  character w; 28 real parameters) of ONE family (three families with one precursor reduce exactly to one family with
+  c4 -> c4 b/a); the potential is the a4 polynomial; the KK threshold is one loop; the internal gradient term shares the
+  4D metric (SO(1,6) covariance of the bulk c4 Tr (D_M D_F)^2), made explicit in sec. 0.3.
+ISSUE 15. Margin. The systematics found at S0 are each inside the factor-2 band but not small: matching x1.19, vev towers up
+  to x1.2 at the corner, K_A7 8 vs 16 x~0.53 (uncapped points), one-loop vs two-loop running (recorded). The author may
+  wish to say which of them m = 0.3 is meant to cover.
+ISSUE 16 (blindness; disclosed in the draft sec. 0.2). The builder formed two mental estimates while deriving the pins and
+  reviewing the code: sigma at the single-scale corner for M_eff = cap ~0.07 (so the cap-level condition of FULL fails), and
+  sigma of a few for a spectrum at the lower end of the scoping's superset M_3 range (~5e13 GeV). Neither used a strict pass
+  of either set; no script computed a decisive number. The pins D1/D2 were derived from first principles before these
+  estimates. If the author wants a clean check of D1/D2, an independent referee can re-derive them from pins_S0.txt without
+  these estimates.
+ISSUE 17. The chain's crossing search extends to 1e24 GeV; points with mu_* above Mbar_Pl are flagged ABOVE-PLANCK and
+  those without a crossing NO-CROSSING (sigma = inf); neither can occur for the comparison sets (m_WR(L1) > 1e12 GeV);
+  the M_eff* grid starts at 1e6 GeV (below that mu_* exceeds ~1e20 GeV).
+ISSUE 18. Minor: the brief's recorded "t_K for scalar towers only (0.6318) against the declared gauge content" -- the
+  declared content gives 0.632944 (0.19 % above); the content dependence of t_K is negligible, its scheme dependence is not.
+
+======================================================================================================================
+3. PRE-FREEZE INVENTORY (every computation before the freeze; none evaluates the decisive quantity)
+======================================================================================================================
+ a. Reads: the design brief; S2_topological_vacuum.txt; S2_scratch (s2_explore.py, output; s2_bau_M3_readout.py, output);
+    S5 sec. C1 and s5_checks.py (+ run2 output); the Hessian record, phh_common.py, phh_run.py; the KK-repair SYNTHESIS and
+    quotient_running/spectrum/threshold (+ outputs); the topology review scripts (tstar, hosotani, projection scan + output);
+    the audit record; DIP D6/B2/B3 and dip_structure.py S10; Test LR D7/LR.3/LR.4; Test LD sec. 0-1; pt_engine
+    heavy_spectrum; the BAU and BAU-S records' texts (pass rule, card definitions); the BAU-L design brief; the JSON records'
+    STRUCTURE (keys) only.
+ b. Counts: strict passes of the recorded sets by a one-line count (7, 24; S and profile 136) and by the loader
+    (builder_scratch/count_b.py: 167 entries, all frozen counts reproduced); no mass printed or used.
+ c. Scratch prototypes (builder_scratch/, run from the session scratchpad; outputs not kept):
+    proto_zeta.py (zeta data by two paths on L(3,1), S^5/Z3; t_K scalar towers), proto_chain.py (the chain at the control
+    points only: mu_c at one/two loops, the four LOW-mR rows), proto_bloch.py (Bloch coefficients, two cutoffs),
+    proto_model.py (twisted block at the aligned benchmark, eps = 1e-2, 1e-3), proto_galerkin.py (Galerkin at sigma = 0.5,
+    0.9, 1, 1.1, 2.0408), proto_carrier.py (chat4 physical/canonical; the W_R carrier ratio), proto_slin_pu.py (S-lin and the
+    Cl(10) block with the synthetic holonomy diag(-1,-1,1,1) only), test_common.py (content table, t_K, GT, level-1 forms,
+    synthetic card and S-lin), vev_tk.py and vev_tk2.py (t_K with shifted twisted towers, unit-free).
+ d. Dry controls (NOTES/dry/tss_controls_run1..6_output.txt, .json): all controls and S1 conditions PASS in every run.
+ e. Synthetic dry runs of tss_run.py (NOTES/dry/tss_run_run1..6_output.txt; synthetic spectra, couplings, pins, holonomy):
+    run 1 crashed in the M_eff* grid (NO-CROSSING at 1e3 GeV; fixed: grid from 1e6 GeV, mu_max 1e24, flags); run 2 refused by
+    the control gate (run number; the retry was refused because its log existed); runs 3-6 complete.
+ f. Guard tests: real invocations refused before writing (EXPECTED_SHA = TO_BE_FROZEN); bad switch combinations refused.
+ g. Mental estimates of the builder (disclosed, issue 16).
+ h. Nothing of: sigma_p for any strict pass, mu_* at any m_WR other than the named controls (mu_c; the four LOW-mR m_R),
+    m_WR from the link for any recorded spectrum, S-lin or the P_U card with W_B, any combination of chat4 with mu_* or heavy
+    spectra in a script.
+
+======================================================================================================================
+4. CONTROL AND DRY-RUN RESULTS (dry run 6 unless stated; logs in NOTES/dry/)
+======================================================================================================================
+ C0  all 16 pins MATCH; runtime 3.12.14 / numpy 2.5.3 / scipy 1.18.1 / mpmath 1.3.0 MATCH; prefix not enforced (dry).
+ P1  gamma-trace identity 3.3e-16; Bloch: A = -0.0126651480 / -0.0253302959 (-f2/(8 pi^2)), B = 0.0063325740 / 0.0063325739
+     (f0/(16 pi^2) = 0.0063325740), D = 0.0047494302 / 0.0047494327 (0.0047494305), kinetic/quartic 1.00000006 / 0.99999952;
+     physical units: six shape eigenvalues -2.000000000 M_eff^2, radial 4.000000000 M_eff^2 (3 draws); canonical route exact
+     to 1e-14.  -> chat4 = 1/2.
+ P2  sum M^2/M_WR^2 = 8.000000000000 at g_spec; x 2 c4 g^2 = 1 at g^2 = 0.29; W+- degenerate; LQ/WR = 1; alpha~ checks;
+     C_A = 2, 3; DELTA_MS = 0.079577471546.
+ P3  paths A = B to <= 1e-15 (L(3,1)), 7e-15 (S^5/Z3); full S^3 -1.205626799966187 both paths; nu^2 control -0.0608969141168;
+     S^1 t_K 0.82699334313269; recorded s2_explore values reproduced; zeta(3) direct = closed; (T3 - T~) = (3, -3/2, -3/2),
+     (-3/8, 3/8, 0); db0 = -11.5 = b3 - b~; t_K = 0.632944031531981, scalar 0.631760542950833, S^5/Z3 0.566280050503191.
+ K1  46368, 63195696. K2 both universal-seed spectra. K3 -4 x6, -6 x6. K4 dV 8.9e-16, gauge rank 12, residual 2.8e-15.
+ T2  three hierarchies: six negatives at -2 c2 exactly, 4 c4 M_eff^2 = 2 c2 to 1e-12, radial 4 c2, KK crossing (6, 0).
+ T5  GT + Hodge = Hopf formulas (l, k <= 29); dimensions; lowest eigenvalues (8,3,3), (4,4,4), (12,5,5), (1, 1/9, 1/9).
+ T6  scan 488 / 62 / 0 / 0 / 4; four classes = W_B^(+-1) on the 16 with 4 zero modes; split F (8,0), S (10,6), X (4,12);
+     6 twisted su(4) generators with the shape phases; dt1_run.json [True x 4].
+ R1  SM b, B (6.2e-15); G_3221 b = (-7, -17/6, -17/6, 9/2).  R2 mu_c = 4.51800e13 (2-loop), 5.17093e13 (1-loop); Test LR 6.6e-6.
+ R3  5.01508e17, 5.03825e17, 5.01718e17, 5.03803e17 (records 5.016e17, 5.038e17, 5.017e17, 5.038e17).  R4 g_2(mu_c) = 0.540755.
+ S1  T1 PASS (eps 1e-2, 1e-3: six twisted negatives at the predicted -2 c2 + 4 c4 m_u^2, zero crossing exactly at lambda_c,
+     positive at sigma = 1 and sigma_hi (min 4.1637 at sigma_hi); untwisted: no negative mode; pure Majorana (6, 6, 0, 0)).
+     T3 PASS (flat 1.4e-14, orthogonal 0, spectrum and xi-independence exact). T4 PASS (gradient 1.6e-10; quadratic energy
+     2.081632653 = 2.081632653; sigma_hi: min E - E_SM = -4.4e-16, twisted norm 2e-9, 0 of 40 starts below; sigma = 0.9:
+     E_min - E_SM = -8.3e-3, 20 of 20 below (search sensitive); sigma = 1: E_SM, twisted norm 1.7e-4 (flat)).
+ Synthetic run 6: every part completes; capped and uncapped points, all variants, S2d, S2e, S-lin and the (failing)
+     synthetic card are exercised; synthetic labels OVERLAP/CONE-NECESSARY/P_U INCONCLUSIVE (synthetic; no physics).
+
+======================================================================================================================
+5. TIMINGS AND RUN-TIME ESTIMATE
+======================================================================================================================
+ tss_controls.py: 106-187 s measured in the dry runs (Galerkin T4 ~70-130 s, Bloch P1 ~30 s, zeta P3 ~10 s, the rest < 10 s).
+ tss_run.py (synthetic, 90 spectra): 23-55 s (S2c ~0.3 s per spectrum for six chain evaluations; S2e 7-18 s).
+ Real run estimate: set (b) 167 spectra plus set (a) (unknown; Test BAU-L's strict passes, say 20-200): about 1-3 min for
+ S2c, 0.5 min for the rest; total with the controls about 5 min on this machine (single process).
+
+======================================================================================================================
+6. ROUND-1 FIXES (referee NOTES/referee_r1.txt, verdict NOT READY; the author's decisions F1-F16 as relayed; 30 Sep 2026)
+======================================================================================================================
+Scripts (sha256 of the final code, as printed by the dry runs 8; tss_common.py changes again when BAUL_PREFIX_SHA and
+EXPECTED_SHA are set at the freeze):
+  tss_common.py   3c621232e9c2e06c71fbeec0262e216e36c1836bc37b17692f60594f859ea4e2
+  tss_controls.py c63865be832ea2b9fe5267492c79bcce4461c8711da7948cc34b7579c133a426
+  tss_run.py      1b6ec002672387b40541e19bcdc9a834482a2a3775b148c5354bde76d23e105e
+Protocol: NOTES/protocol_draft_v3.txt is the author's SR/RESULTS_2026-09-30_testS_superselected_D5.md (file sha256
+c8fb2589...5eb4, prefix 515bf833...1285, unchanged) with F1-F16 applied in secs. 0.2-0.5, 1.1, 1.4-1.6, 2.1-2.5, 3, 4, 6, 7.
+Sec. 5 (priors) and the author's expectation paragraph of sec. 0.2 are untouched (the author rewrites them; the correction
+paragraph after it states the referee's finding). ASCII, LF, one marker. Its current prefix sha256 is
+a0dafa5dead69b136ee9e89599148fd26d14a83cfc196ba6ed05ddeac42a7459 (informational only: the author's rewrite and the Test
+BAU-L pin change it).
+
+Implementation (scripts / protocol):
+ F1  load_set_b(): set (b) = strict passes with vt = sgn*avt > 0 (160); (b-full) all 167; (b-neg) the 7 with vt < 0. load_set_a():
+     set (a) = strict passes of jobs 'L-II|H1', 'L-II|H2' plus card F-L rows with strict_L (evaluated and reproduced),
+     deduplicated by spectrum (sorted |M| to 9 significant digits); readings in sec. 2.1 and in the run record; sec. 0.2
+     correction paragraph (vt = -5.0e-10 GeV entry: P_F by sign, doublet content by size; found by the referee).
+ F2  Test BAU-L's L-II label (primary, H1, H2, MARGINAL, EW-DOMINATED flags) recorded and printed in the verdict line; when
+     set (b) decides the head reads "SCREEN <label> (triplet content, P_F)" for labels A and B, P_U is INCONCLUSIVE, and "card
+     L-II (minimal doublet content) has no strict pass (label X)" is appended (only then); set (a') = L-II non-strict passes.
+ F3  evaluate_entry() returns r = m_WR(L1)/m_R (M_R_GEN = 4.5179895474961920e13 GeV); select_B() takes r >= 1; S2d evaluates
+     that subset and the cap-level row at m_WR = m_R (one mu_*); verdict head prints label A and label B; pu_label();
+     sec. 6 candidate-spectra reading and note.
+ F4  sec. 0.3 declared bulk density (referee wording), SO(1,6) kept as a statement, the literal brane-family action gives no
+     internal gradient; "a bulk finite triple for the X sector" in the sec. 6 input accounting.
+ F5  every card and job: strict count = summary n_passing_strict, else INCOMPLETE (both loaders, _check_count); Test BAU-S
+     record must have dry_run False and synthetic False (Test BAU run 1's record has no such keys; it is pinned by sha256);
+     set (a) from SR/results/baul_run_run<N>.json, N = --baul-run (default 1, recorded): run field, pinned prefix, not dry or
+     synthetic, complete (no failed jobs, both L-II jobs, verdict, card F-L present, not failed or synthetic, strict_L count =
+     the card's count), N the first complete run under the prefix; control LA on synthetic records (write_synthetic_baul).
+ F6  control S2A (a)-(e) as the referee wrote, plus (f) label B on synthetic spectra.
+ F7  only SINGLE-SCALE-CAPPED is counted as capped; ABOVE-PLANCK and NO-CROSSING rows are excluded from every label and
+     counted (label_of_rows).
+ F8  sec. 1.6: the three facts about the cap.
+ F9  R8: g_R(m_WR) = SM g_2 at m_WR (at the corner for capped points); omitted X Goldstone towers and shape-tower shift
+     stated (sec. 2.5 and the log); a real run aborts (INCOMPLETE) if |T_K/t_K(x=0) - 1| > 1e-9.
+ F10 sec. 6 scope item (tree level, X_R + gauge sector, X_L's positive mass and K's stabilisation declared).
+ F11 sec. 1.4 statement (X_L content declared, outside the cone reading).
+ F12 P_U card item (i) requires the invariant rows == [3]; S-lin and the card described as consistency checks (secs. 2.3,
+     2.4, 3.2, 6).
+ F13 R6: the S1 numbers copied from the controls record into the run record; L-II label recorded; set-(a)-empty text only
+     when set (a) is empty.
+ F14 sec. 0.5 rule 1 (freeze steps; see below).
+ F15 sec. 0.2: the author's post-pin estimate called a breach of brief sec. 11; the referee inventory added; inventory
+     items 4 and 6 updated.
+ F16 control P2(d): Chain.to_lr on 10 synthetic coupling sets, both matchings.
+ Also: sec. 1.5 states the referee's remark that the R_K/6 conformal mass is absorbed in c2 and cancels in sigma.
+
+Builder additions (flagged for the author):
+ (x1) F3's two "iff" conditions for P_U can hold together (label A FAIL with label B FULL or OVERLAP: on the r >= 1 subset
+      sigma^B >= sigma^A, since m_R <= m_WR(L1) and mu_* does not increase with m_WR). Implemented and stated in sec. 3.3:
+      SUPERSELECTED is tested first; REFORMULATION = set (a) decisive, label A FAIL and not SUPERSELECTED. Control S2A (d)
+      tests the conflict case with and without the card. The author may reverse the precedence before the freeze.
+ (x2) The candidate-spectra note also fires for label A FULL with label B not FULL/OVERLAP (label A FULL implies label B
+      FULL or EMPTY); moot, since FULL is excluded before the run (sec. 1.6 (iii)).
+ (x3) Sec. 6 is organised by the pair (label A, label B): FULL (both FULL), OVERLAP (label B FULL or OVERLAP), candidate
+      spectra (label A OVERLAP/FULL, label B not), FAIL (label A FAIL, label B FAIL/MARGINAL/EMPTY), SCREEN, MARGINAL.
+
+Dry results (NOTES/dry/):
+ tss_controls runs 7 and 8 (run 8 on the final code, 86 s: T4 55 s, P1 17 s, P3 5 s): every control (C0, P1-P3, K1-K4, T2,
+   T5, T6, R1-R4, LA, S2A) and T1, T3, T4 PASS; the protocol file is hashed (the author's .md: marker occurrences 1,
+   prefix 515bf833deeaa713f3a4c95a4d276274f98c2340a612edcc5a75dd681de81285, as the referee found).
+   LA: the complete synthetic record gives L-II strict 3 (0 in H1, 3 in H2), F-L strict_L 2, one duplicate, set (a) 4,
+   set (a') 3, label PASS; records broken by count, dry_run, synthetic, prefix, a missing L-II job, the F-L count and an
+   incomplete run are refused; the first-complete-run rule both ways; a missing file and the unpinned prefix are refused.
+   S2A: (a) one-loop corner ratio MS-bar/tree 1.04650344 = exp(1/22) (synthetic couplings); at the R3 control point
+   m_R = 1.545e9 GeV the MS-bar/tree crossing ratio 1.09033 (target 1.09085, tol 1e-2); (b)-(f) pass. P2(d): max dev 3.0e-16.
+ tss_run synthetic runs 7 and 8 (run 8 on the final code, 15 s, 127 set entries): set (a) read through the loader from the
+   SYNTHETIC Test BAU-L-format record of control LA (4 = 3 + 2 - 1), (a') 3, (b) 55, (b-full) 60, (b-neg) 5; label A
+   OVERLAP, label B EMPTY (all four r < 1) -> the candidate-spectra note is printed; set (b) label B MARGINAL (7 of 55 with
+   r >= 1); P_U INCONCLUSIVE; S-lin CONE-NECESSARY; the synthetic card FAILS (synthetic holonomy, as intended). NOT PHYSICS.
+ Counts and signs only (NOTES/builder_scratch/count_b2.py): (b) 160, (b-full) 167 (167 distinct spectra), (b-neg) 7 (all
+   Test BAU run 1, T0-P(real)|H2, class 2); every card's strict count equals its n_passing_strict. No mass printed or used.
+
+Blindness in round 1: no sigma_p, mu_* or m_WR(L1) for any recorded spectrum; mu_* only at synthetic points and at the
+named control points (mu_c; the R3 point m_R = 1.545e9 GeV in both matchings, which the referee prescribed for S2A (a));
+label B's mu_*(m_R = 4.518e13 GeV) exists only in the real run (the synthetic run uses m_gen = 8e11 GeV on synthetic
+couplings). Test BAU-L's record was not read (it does not exist yet).
+
+Before the freeze (F14): (1) the author copies protocol_draft_v3.txt back and rewrites the expectation of sec. 0.2 and the
+priors of sec. 5; (2) Test BAU-L's frozen prefix goes into sec. 0.4 and into tss_common.py BAUL_PREFIX_SHA (now
+'TO_BE_PINNED': set (a) is refused until then); (3) one dry tss_controls run confirms the marker count 1 and prints the
+final prefix sha256, which is then set as EXPECTED_SHA in tss_common.py (its own sha256 changes and is printed by every run).
+Timing update: controls 86 s; the real run about 1-3 min for set (b) (167 spectra with variants) plus set (a).
+
+======================================================================================================================
+7. TEST BAU-L v3 UPDATE (30 Sep 2026, night): set (a) from the cone cards of both X-parity declarations
+======================================================================================================================
+Cause: Test BAU-L's referee round 1 made the sign of the doublet type II depend on the X-parity, which the construction does
+not fix (SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md v3; SR/notes/test_bau_l_2026-09-30/build_report.txt
+sec. 9). Two co-decisive cone cards: L-II (X-parity P, vt < 0; label over the union with the sub-scan L-II-U; sub-scan
+L-II-Y at the y_t^PS <= 1 edge) and L-II+ (X-parity P o Z2^L, vt > 0; formerly V-sgn). Read for this update: the v3
+protocol (secs. 0.1-0.2, headers), its build report secs. 8-9, baul_common.py and baul_run.py (record layout only).
+
+Scripts (sha256 of the final code, as printed by the dry runs 11 and 12):
+  tss_common.py   811ef884f3c92fa81133560206109d8ba91760824fa348ba71387e061de8360a
+  tss_controls.py 6e633ddb757741c24d7e5a85107b36920b24cfba3ed4de8cacecf66d55ca9843
+  tss_run.py      9db5051a1f7816e39d7ab7ddf17ca90d575dc52aed9d95381a8bd97edb2dddde
+Protocol: NOTES/protocol_draft_v4.txt is the author's current .md (file sha256 efffc9c6...af20d, prefix 48d47e13...06bd,
+unchanged) with: a preamble sentence; sec. 0.2 inventory items 4, 5 and 7 (the author's, the builder's and the referee's
+paragraphs unchanged); the sec. 0.4 Test BAU-L row; sec. 0.5 rules 4 and 6; secs. 2.1, 2.2, 2.5, 3.1, 3.3, 3.4; control
+LA in sec. 4; secs. 6 and 7. Sec. 5 is unchanged. ASCII, LF, one marker; current prefix sha256
+470769385a93b4d07539ff1e13852919098f8ae54f87126028327c1027a45638 (informational only).
+
+Implementation:
+- tss_common.py: BAUL_CONE_CARDS (L-II, L-II-U, L-II-Y under X-parity P; L-II+ under P o Z2^L), BAUL_EXCLUDED_CARDS (V3-L,
+  V4-L, V-capG, V6-L: never read), BAUL_CARD_KEYS (the eight cone jobs), BAUL_VERDICT_KEYS, PARITY_NAMES, PARITY_SIGN.
+  load_set_a(): per cone job the strict count = n_passing_strict and the vt sign of every strict pass = the card's X-parity
+  sign; per history, the strict passes of L-II + L-II-U = the number of Test BAU-L's union records (a count check only: those
+  records carry no heavy masses, the spectra come from the jobs); card F-L's strict_L rows (count check, vt < 0, X-parity P);
+  deduplication by spectrum with the X-parity tags merged (a spectrum found under both declarations belongs to both parity
+  subsets); set (a') = the cone cards' non-strict passes (deduplicated); recorded labels: the doublet content (label and
+  parity) and L-II (union) and L-II+ (primary, H1, H2, MARGINAL, EW-DOMINATED, CEILING). baul_complete() requires the eight
+  cone jobs, the verdict items 'L-II union', 'L-II+', 'doublet content' and card F-L. strict_pass()/passes_non_strict()
+  read record numbers through float(), because Test BAU-L's JSON (bau_common._jsonable) writes non-finite numbers as
+  strings; the recorded set-(b) counts are unchanged (160 / 167 / 7, below). write_synthetic_baul() rewritten in the v3
+  layout (sixteen job keys: cone jobs with zero-strict jobs and an L-II+ job, duplicates within and across parities, the
+  excluded cards with strict passes, the union records, the doublet content, card F-L), cases ok, empty, count, count_plus,
+  sign, union, dry, synthetic, prefix, missing_job, fl_count, incomplete. New development switch TSS_SYNTH_EMPTY_A (guarded:
+  synthetic tss_run.py runs only) reads the empty record, so that the set-(b) (SCREEN) branch runs before the freeze.
+- tss_controls.py: control LA for the v3 layout (below).
+- tss_run.py: sets (a), (a[P]), (a[PZ]), (a'), (b), (b-full), (b-neg); labels A and B on the whole set (a) decide; the same
+  labels on each parity subset are recorded and printed; the verdict line carries the per-card counts, the parity labels,
+  Test BAU-L's doublet-content label with its parity and the L-II (with L-II-U) and L-II+ labels; the set-(a)-empty text
+  names the cone cards and the doublet-content label.
+- Builder additions (flagged): (x4) the SCREEN branch had never run in a dry run; run 10 showed the candidate-spectra note
+  printed without SCREEN when set (b) decides. It is now printed as "SCREEN: label A <X> without label B FULL/OVERLAP:
+  candidate spectra of the triplet content (P_F) for Test S-nu (...)" (secs. 3.4, 6). (x5) tss_common.py's line ends were
+  normalised to LF (the round-1 file had CRLF from a patch helper; no other change).
+
+Dry results (NOTES/dry/):
+- tss_controls runs 9-12 (82-86 s each): every control (C0, P1-P3, K1-K4, T2, T5, T6, R1-R4, LA, S2A) and T1, T3, T4 PASS;
+  the protocol file hashed is the author's .md (marker occurrences 1, prefix
+  48d47e13173c043050cd79f6e94fca3b6561cfa292f50bc63bce6d73653306bd).
+  LA: record "ok": strict per cone card L-II 3 (0 + 3), L-II-U 1, L-II-Y 1, L-II+ 3; F-L strict_L 2; duplicates 3 (within
+  X-parity P, across the parities, and F-L); set (a) 7, X-parity P 5, P o Z2^L 3, both 1; set (a') 4; labels PASS under
+  both; tags and signs correct; the strict passes of V3-L, V4-L, V-capG, V6-L not read; the JSON strings inf read. Record
+  "empty": accepted, set (a) 0, set (a') 4. Refused (INCOMPLETE): count (L-II), count_plus (L-II+), sign, union, dry,
+  synthetic, prefix, missing_job, fl_count, incomplete; the first-complete-run rule both ways; a missing file; the unpinned
+  prefix; the count check.
+- tss_run synthetic runs 9 and 11 (the "ok" record): sizes (a) 7, (a[P]) 5, (a[PZ]) 3, (a') 4, (b) 55, (b-full) 60, (b-neg) 5;
+  label A OVERLAP, label B FAIL (one entry with r >= 1, in the P o Z2^L subset); parity labels P OVERLAP/EMPTY, P o Z2^L
+  OVERLAP/FAIL; the candidate note; P_U INCONCLUSIVE. Runs 10 and 12 (TSS_SYNTH_EMPTY_A=1): set (a) empty, set (b) decides:
+  SCREEN OVERLAP, label B SCREEN MARGINAL; parity labels EMPTY; the cone-cards text with the doublet-content label; the
+  SCREEN candidate note (run 12). Runs 9-10 ran the pre-final code (tss_run.py 0b60cb7b..., tss_common.py 1ca0a7e0... with
+  CRLF line ends), runs 11-12 the final code (15-17 s). Synthetic: NOT PHYSICS.
+- Counts and signs only: builder_scratch/count_b2.py rerun (log count_b2_round2_output.txt): set (b) 160, (b-full) 167,
+  (b-neg) 7, every card's strict count = its n_passing_strict. No mass printed or used.
+- Guard tests (no files written): TSS_SYNTH_EMPTY_A with tss_controls.py, with a real tss_run.py, and with TSS_DRY but without
+  TSS_SYNTH are refused.
+- Scratch test in the session scratchpad (synthetic records only): every case accepted or refused as intended.
+
+Blindness: unchanged. No recorded spectrum was evaluated; Test BAU-L's record does not exist.
+
+For the author (not edited, as instructed): sec. 0.2's expectation and sec. 5's prior "set (a) non-empty (a strict pass of
+card L-II, or an F-L row with strict_L) 45 %" describe the old set (a). Set (a) now also holds L-II+ (vt > 0; Test BAU-L v3
+sec. 5 puts the doublet content PASS, either parity, at 88 %), L-II-U and L-II-Y, so that prior and the expectation text
+are stale.
+Freeze steps (F14, unchanged): copy v4 back; write Test BAU-L v3's frozen prefix into sec. 0.4 and into tss_common.py
+BAUL_PREFIX_SHA; one dry tss_controls run prints the final prefix; set EXPECTED_SHA (tss_common.py's hash then changes).
+Budget: controls 82-86 s; the run about 16 ms per chain evaluation, six per spectrum of sets (a) and (b): 167 + N_a spectra,
+about 1-2 min for N_a up to a few hundred.
+
+======================================================================================================================
+8. TEST BAU-L v4 UPDATE (30 Sep 2026, night): set (a) read from Test BAU-L's strict records
+======================================================================================================================
+Cause: Test BAU-L's round-2 fixes (SR/notes/test_bau_l_2026-09-30/build_report.txt sec. 10): L-II's union is L-II + L-II-U
++ L-II-Y; the strict passes are recorded in verdict['L-II union']['strict_records'] and verdict['L-II+']['strict_records']
+(tagged by card, with 'M'); job keys unchanged; sub-flag TUNE-EDGE added; the doublet-content label carries flags.
+
+Scripts (sha256 of the final code, as printed by the dry runs 13 and 14):
+  tss_common.py   988cb5cb92b804e4513c2c83956dc63f1b81473691a1d9350340b8e01db63846
+  tss_controls.py da654256691f8c67c13eeeb7d45f807681035c2a10e958c508bb6bd9dfc47c85
+  tss_run.py      af386566e5a2327644d41132a928f142da7642488ccfaa70182869bb18eadead
+Protocol: NOTES/protocol_draft_v5.txt = the author's current .md (file sha256 f293fc82...65d5, prefix 6555e9cc...64fe5) with
+the preamble sentence, the builder's inventory items (sec. 0.2), rule 4 (sec. 0.5), sec. 2.1 (a), the verdict-line format
+(sec. 3.4), control LA (sec. 4) and the budget (sec. 7) updated; the author's paragraphs of sec. 0.2 and sec. 5 unchanged.
+ASCII, LF, one marker; current prefix 04ec2a50ea3d79c1decfe2aac1f7754c89818f9f2fa71a725bb15b41179a8c48 (informational).
+
+Implementation: load_set_a() takes the spectra of set (a) from the strict records of the L-II union (cards L-II, L-II-U,
+L-II-Y; X-parity P) and of L-II+ (X-parity P o Z2^L), plus card F-L's strict_L rows. Checks (else INCOMPLETE): per cone job,
+the strict count of its exact records = n_passing_strict; per history, the union's records number L-II + L-II-U + L-II-Y
+(L-II+'s number L-II+'s); no record of another card; per card and history, the records' spectra are exactly the job's strict
+passes; every record's vt sign is its card's; the F-L checks as before. Labels: the flags now include TUNE-EDGE; the
+doublet-content label is printed with its flags; L-II is printed "(with L-II-U and L-II-Y)". The synthetic record follows the
+v4 layout (union and L-II+ strict records in Test BAU-L's field set, pooled items present and ignored); new refusal cases
+'records' (a record spectrum that is not the job's) and 'card' (a record of V3-L); 'union' now drops the L-II-Y record.
+
+Dry results (NOTES/dry/; the CPU was loaded by other sessions, so the times are long):
+- tss_controls runs 13 (253 s) and 14 (167 s): every control and T1, T3, T4 PASS; protocol hashed = the author's .md (marker
+  occurrences 1, prefix 6555e9cc66783928bd1ab2841f1e7f7b5bc11447a23f83347455306b31a64fe5). LA: "ok" gives set (a) 7 (P 5,
+  P o Z2^L 3, both 1), (a') 4, records {union H1 1, H2 4, L-II+ H1 2, H2 1}; "empty" accepted with set (a) empty; 12 broken
+  records refused (count, count_plus, sign, union, records, card, dry, synthetic, prefix, missing_job, fl_count,
+  incomplete); first-run rules, missing file, unpinned prefix, count check.
+- tss_run synthetic run 13 (53 s; "ok" record): sizes (a) 7, (a[P]) 5, (a[PZ]) 3, (a') 4, (b) 55, (b-full) 60, (b-neg) 5;
+  label A OVERLAP, label B FAIL, candidate note; run 14 (56 s; TSS_SYNTH_EMPTY_A=1): set (b) decides, SCREEN OVERLAP /
+  SCREEN MARGINAL, the cone-cards text, the SCREEN candidate note. NOT PHYSICS.
+Blindness unchanged: no recorded spectrum evaluated; Test BAU-L's record does not exist (read: its build report sec. 10 and
+baul_common.py's record functions).
+Freeze steps unchanged (copy v5 back; pin BAUL_PREFIX_SHA in sec. 0.4 and tss_common.py; a dry controls run prints the final
+prefix; set EXPECTED_SHA).
+
+======================================================================================================================
+9. REFEREE ROUND 2 FIXES (NOTES/referee_r2.txt: READY AFTER FIXES; 30 Sep 2026, night)
+======================================================================================================================
+Scripts (sha256 of the final code, as printed by the dry runs 15 and 16):
+  tss_common.py   44a570633217ca664c35059eb7f9c768f0a6928b9e0b89f46638d705062e0191
+  tss_controls.py 042e092fae5f365c815276be232a4bc6169f3e13c53cb3651a24ace2a2b4267b
+  tss_run.py      5a11450e320421d0e6c9d0e80a8faf829dc8d27aa8d6772ad5c29ba6dbd154fd
+Protocol: NOTES/protocol_draft_v6.txt = the author's current .md (v5 plus the author's Test BAU-L pin; file sha256
+8a51cc4a...0c1, prefix 06f886ed...23a3) with the fixes below; the author paragraphs of sec. 0.2 and sec. 5 unchanged (the
+author rewrites the expectation and the priors: finding 1 asks label B FAIL or EMPTY ~100 %, P_U SUPERSELECTED 0 %; finding 4
+(a)-(c) asks three clarifications there). ASCII, LF, one marker; current prefix
+eae706ddd7df102b936d8b3bd6d29f9cb835f5f84e66e10ea658a5dda7a6a155 (informational).
+
+Implemented (finding -> where):
+- 1: sec. 1.6 fact (iv) with the referee's derivation (mu_*(m_R) = exp(1/11.5) m_R at one loop; Cauchy-Schwarz; sigma^B <=
+  0.557 < sigma_lo; <= 0.41 for hierarchical strict passes; ~0.2 for M_eff ~ M_3) and its consequences; label-B
+  FULL/OVERLAP (sec. 3.1), the conflict case and P_U SUPERSELECTED (sec. 3.3) and the OVERLAP and P_U SUPERSELECTED readings
+  (sec. 6) marked "excluded before the run", the rules kept; sec. 0.1 now says what the run can decide; sec. 6 opens with the
+  reachable outcomes.
+- 2: BAUL_PREFIX_SHA = 1ac71075bad30068f79052ccf57fb20816e229fb743f3dc32881ce1a071df50f in tss_common.py; C0 recomputes the
+  prefix of SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md (one marker) and compares (PASS in runs 15-16); rule 1
+  and the sec. 0.4 row say so.
+- 3: the (b-neg) wording in sec. 2.1 and in the run record's readings.
+- 5: LA adds run_field, missing_verdict, fl_failed, fl_synthetic, fl_vt (17 broken synthetic records refused in all), the
+  relabelled prefix cases (TO_BE_PINNED refused; the pinned BAUL_PREFIX_SHA refuses a record written under another prefix),
+  and the sub-check on the pinned record written by the frozen Test BAU-L code (notes/test_bau_l_2026-09-30/dry/
+  baul_run_run5.json, sha256 b0a7a322...a6e, pinned in C0 and sec. 0.4; baul_run.py 506ed950..., dry, synthetic), flags patched
+  in memory (tss_common.set_a_from_record): set (a) 5 (P 5), (a') 41, the strict records {union 2, 3; L-II+ 0, 0}, the doublet
+  content PASS under X-parity P, as the referee found; seven broken variants refused.
+- 6: an R8 table mismatch no longer aborts: the run completes without R8, writes its record, prints "Test S: INCOMPLETE (R8
+  table: ...) ; the labels computed are recorded, not a verdict: ..." and exits with code 4 (rule 4, sec. 3.4). New guarded
+  development switch TSS_SYNTH_R8_FAIL=1 forces the check in a synthetic run (run 16: record written, exit code 4).
+- 7: (a) sec. 7 says v4-format; (b) the synthetic writer sets sub-flags on PASS labels only; (c) LA's prefix cases relabelled
+  (above); (d) the verdict line prints "other set <label A> (label B <label B>)"; (e) the synthetic records are named
+  SYNTHETIC_tss_baul_format_run<N>.json (load_set_a and write_synthetic_baul take the file pattern).
+- 8: the referee's round-2 inventory is in sec. 0.2 after the builder paragraphs; the builder paragraph states that the
+  builder has not read Test BAU-L's dry-run logs (baul_run_run1-3_output.txt, with card F-L's recorded vt values), nor its
+  sec. 0.3; checked against the tool log of this builder session (every Test BAU-L file access: its design brief, build
+  report secs. 8-10, protocol secs. 0.1-0.2 and headers, baul_common.py and baul_run.py, and now the dry record run5 in LA).
+
+Dry results (NOTES/dry/; other sessions loaded the CPU): tss_controls runs 15 (226 s) and 16 (225 s): every control and T1,
+T3, T4 PASS; C0's Test BAU-L prefix check PASS; the protocol hashed is the author's .md (marker occurrences 1, prefix
+06f886ed6979e9e490241f6ca79316f8dbaf2a6d4948a5f6497f7beb09cc23a3). tss_run synthetic run 15 (45 s, the "ok" record): label A
+OVERLAP, label B FAIL, the candidate note, "other set OVERLAP (label B MARGINAL)". Run 16 (44 s; TSS_SYNTH_EMPTY_A=1 and
+TSS_SYNTH_R8_FAIL=1): set (b) decides (SCREEN), the R8 table check fails, the record is written and the line reads "Test S
+(SYNTHETIC DRY RUN, NOT PHYSICS): INCOMPLETE (R8 table: ...) ; the labels computed are recorded, not a verdict: ...", exit
+code 4. Guard tests: TSS_SYNTH_R8_FAIL with tss_controls.py and with a real tss_run.py refused before any file is written.
+Scratch test (session scratchpad): every synthetic case accepted or refused as intended; the frozen-code record as above.
+NOT PHYSICS.
+
+Freeze steps (rule 1): copy v6 back after the author's rewrite of secs. 0.2 (expectation) and 5 (priors); one dry
+tss_controls run prints the final prefix; set EXPECTED_SHA in tss_common.py (its hash then changes). BAUL_PREFIX_SHA is
+pinned. Keep SR/notes/test_bau_l_2026-09-30/dry/baul_run_run5.json in place: C0 pins it and LA reads it.

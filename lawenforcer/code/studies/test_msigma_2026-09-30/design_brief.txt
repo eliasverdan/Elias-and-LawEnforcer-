@@ -1,0 +1,81 @@
+TEST M-SIGMA -- DESIGN BRIEF (author, 30 September 2026). Not frozen. SR = spectral_route_2026-09/.
+
+Origin: the user's "lets do 1 2 and 3" after SR/notes/outside_dynamics_2026-09-30/SCOPING.md sec. 2 (item 1 = Test
+M-Sigma, the one-day closure test of option 1). Scoping source: S1_planck_criticality.txt secs. B2 and C1.
+
+1. QUESTION
+   Test M (SR/RESULTS_2026-09-25_mpp_parity_top_mass.md) and the (k_tr, n) map
+   (SR/RESULTS_2026-09-27_planck_boundary_map.md) fit M_h with the Dirac ratio n = y_nu^2/y_t^2 at m_R, and need
+   n = 1.13-1.49 (window W_exp = 10^16.12-10^17.77 GeV). A renormalisable n != 1 needs a (15,2,2) component in the
+   light Higgs, i.e. a Sigma(15,2,2) with mass M_Sigma below ~2-4e15 GeV (perturbative mixing). The engine omits Sigma.
+   Sigma shifts the PS one-loop coefficients by (+16/3, +5, +5) (complex). Does the multiple-point-plus-parity fit
+   survive once the content includes the Sigma that its own n requires? A closure test: it can only kill.
+
+2. MODEL (declared)
+   - Content LRT + ('15','2','2',1): complex Sigma. Expected b(LRT) = (-10, -2, -2), b(LRT+Sigma) = (-14/3, 3, 3)
+     [verify with pt_engine.ps_gauge_coeffs; the two-loop bab follow from the same function].
+   - Sigma's Yukawa couplings dropped (O(r^2) <= 0.3 %). Sigma's quartics and portals are not in the engine: declared
+     truncation (they would start at zero at k_tr under the multiple-point condition and are generated only by gauge
+     boxes; their feed into lambda_h is higher order). beta_lambda_h(k_tr) involves only Phi's couplings: the MPP
+     identity is unchanged. No threshold corrections at M_Sigma (step approximation).
+   - Everything else is Test M's engine unchanged: pt_engine.py, pl_common.py, jl_common.py, mp_common.py (hashes as
+     in the map, sec. 0.2 rule 3); pbm_common.py's validated fit rule (the map's run-2 pole guard) if it can be
+     imported without side effects, otherwise a verbatim copy with its provenance stated.
+
+3. THRESHOLD BAND (declared)
+   - Central: M_Sigma = m_R, meaning Sigma present throughout the PS region (from the matching scale up to k_tr):
+     a plain content swap via jl_common.swap_content(SC_LRT + [('15','2','2',1)]).
+   - Members: M_Sigma = 10 m_R (relative to each point's own fitted m_R) and M_Sigma = 1e15 GeV (absolute).
+     Below M_Sigma the content is LRT, above it LRT+Sigma, in both the upward run (Lambda -> k_tr) and the downward
+     run (k_tr -> matching). New code path, declared: a run-time rebinding (disclosed like pl_common's rebinding of
+     upper_start), no edits to the pinned modules.
+
+4. DECISIVE QUANTITIES (per band member)
+   - The map's C1 curve: grid log10(k_tr/GeV) in {15.00, 15.25, ..., 19.50} (19 values), the map's order and
+     continuation (start at Mbar_Pl, descend, then ascend), the validated fit rule (|M_h(n*) - 125.20| < 1e-3 after
+     the rule, else the n scan 0.25..4.0 step 0.05 with genuine brackets, same sign of lambda_s at removal, continuity
+     check), consistency (a)-(d) by mp_common.consistency.
+   - Windows W_exp (|M_t - 172.57| <= 0.58) and W_th (<= 0.961) as in the map's sec. 1.5; M_t,min along the curve.
+   - Point status: "fit" (consistent or inconsistent), "no fit" (the Q system was solved on the n scan but no genuine
+     root with M_h = 125.20 exists), "unsolved" (numerical failure of the Q solve at every scan point). Record the
+     largest consistent M_h of the scan for "no fit" points (as the map did).
+   - Labels per member: the map's sec. 3 (TARGET; TARGET (edge-limited); NO TARGET; INCONCLUSIVE), with INCONCLUSIVE
+     for more than 4 "unsolved" points (not "no fit" points).
+
+5. VERDICT
+   - CLOSED: NO TARGET at all three members.
+   - SURVIVES: TARGET or TARGET (edge-limited) at the central member.
+   - SURVIVES-HEAVY-SIGMA-ONLY: central NO TARGET, some other member TARGET or edge-limited.
+   - INCONCLUSIVE: a control fails, or the central member is INCONCLUSIVE.
+   Reported with each member's W_exp, W_th, M_t,min and n* range; and the calibration of question 5 (the SM's own
+   multiple point, M_t = 170.9, S1 sec. A8) as context.
+
+6. REPORTED VARIANTS (no label)
+   - Real Sigma ('15','2','2',0.5) at the central threshold (b shift halved).
+   - If cheap: the map's C4 spread (Test M's variant list) at the closest-approach point of the central curve.
+
+7. CONTROLS
+   - K1: prefix hash; pinned module hashes; own sha256 printed.
+   - K2-K5: the map's K2-K5 reproduced by the new scripts with Sigma removed, through the new code path (e.g. the
+     threshold wrapper with M_Sigma above k_tr, which must equal content LRT).
+   - K6: b and bab of LRT+Sigma (and of the real-Sigma variant) against hand values.
+   - K7: the wrapper with M_Sigma below the matching scale equals the plain content swap, and with M_Sigma above k_tr
+     equals LRT, at the level of the gauge running only (g4, gL, gR at several scales for a fixed x), to 1e-9.
+     No M_t, M_h or n* with Sigma present.
+   - Failure rule: a failed control makes the run BROKEN (every label INCONCLUSIVE).
+
+8. PRIORS (author, before any computation)
+   - Central member: NO TARGET 60 %, TARGET or edge-limited 30 %, INCONCLUSIVE 10 % (S1's drafting estimate: Sigma at
+     m_R lowers 1/alpha_w(Mbar_Pl) by 8.7 and lifts M_t by ~1-2 GeV after the M_h refit, against 0.49 GeV of headroom).
+   - Verdict: CLOSED 45 %, SURVIVES 30 %, SURVIVES-HEAVY-SIGMA-ONLY 15 %, INCONCLUSIVE 10 %.
+
+9. MEANINGS (sketch)
+   - CLOSED: the multiple-point-plus-parity route has no consistent content with the n it needs: "magnitudes = the
+     SM's own near-criticality +- 2 GeV"; the MPP line stops (S1 sec. E). Stage b (singlet-fermion completion of the
+     Majorana stand-in) is not tested and is not needed once CLOSED.
+   - SURVIVES: option 1 keeps its one success in a content that realises n; stage b and Test BAU-L decide the rest.
+   - SURVIVES-HEAVY-SIGMA-ONLY: the fit needs Sigma near the perturbative-mixing limit; record the needed M_Sigma.
+
+10. BLINDNESS
+   - Before the freeze nobody computes any M_t, M_h, n* or Q solve with Sigma in the content. Gauge-only checks (K6, K7)
+     are allowed. Every pre-freeze computation is listed in the protocol's inventory.

@@ -1,0 +1,82 @@
+
+==================================================================================================================
+10. ROUND-2 FIXES (referee round 2, NOTES/referee_r2.txt: READY AFTER FIXES; 30 September 2026, night)
+==================================================================================================================
+
+The author's decisions on the referee's findings 1-8 (through the coordinator) are implemented in the three scripts and
+in NOTES/protocol_draft_v4.txt (an edited copy of SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md, which was
+byte-identical to draft v3; the SR file is untouched). Same blindness rules: nothing was computed at T0 inputs under the
+doublet rules, and card F-L was not run.
+
+Decisions implemented (finding -> where):
+- 1 (CRITICAL): L-II's union is L-II + L-II-U + L-II-Y, for the primary label, RV-HIER10/RV-TUNE100/RV-SEQ, the flags,
+  the strict ranges and records, and the bests; RV-YT1 is taken over the y_t^PS <= 1 points of that union (component
+  labels: the three RV-YT1 labels), so it is never better than L-II's label. Verdict-line item "L-II (X-parity P, with
+  L-II-U and L-II-Y)". Secs. 2, 3, 6; C5 (b) case "a strict pass only in L-II-Y makes the union and RV-YT1 PASS".
+- 2 (MAJOR): pooled labels, with the containment argument in sec. 2: V3-L over V3-L + the L-II union (the NuFIT-central
+  angles lie inside the 3 sigma box); V-capG over V-capG + the L-II union (M_3 <= cap inside M_3 <= 2 cap); V6-L
+  (option 1) over V6-L + the L-II union + L-II+ (arg vt = pi always inside the window, arg vt = 0 inside exactly where
+  |vt| <= w sigma_1^2/4, L-II+'s edge; same ceiling). V4-L keeps its own label, and sec. 6 says that a FINE-TUNED-ONLY
+  V4-L is not certified. Each pooled label is printed (verdict line: "V3-L (+ L-II union)", "V-capG (+ L-II union)",
+  "option 1 (Test M content) V6-L (+ L-II union + L-II+)"); every card's own label is recorded (verdict[<card>]) and
+  printed in the log; the pooled verdicts record their components' own labels. A pooled label is never worse than
+  the union's (for V6-L, than the doublet-content label).
+- 3 (MAJOR): sub-flag TUNE-EDGE: every strict pass of every PASS history has Delta > 9 (threshold stated in secs. 0.4
+  and 3; typed and checked in C0). I read the author's "every strict pass of a PASS history" with the same semantics
+  as EW-DOMINATED and CEILING (every PASS history), as the referee wrote it; the per-history Delta ranges and counts in
+  the verdict line show a history that sits at the edge in any case. The count of strict passes with Delta <= 5 and the
+  Delta range (9 significant digits, so 9.99999995 is not printed as 10) are in the verdict line for the L-II union and
+  L-II+, and in every card's report; the sentence "a TUNE-EDGE PASS rests on points at the tuning tolerance" is in
+  sec. 6. The flag is computed for every labelled card, like the other sub-flags (for vt > 0 cards Delta = 1, so it
+  never fires there).
+- 4: sec. 6's CEILING reading is conditional: a pole below Mbar_Pl for y_t^PS >~ 1.2-1.5, below Lambda for
+  y_t^PS >~ 1.9-2.35 (the y_t^PS bins).
+- 5: best R_pass = min(R_lo, 2 R_core_lo) over the accepted, non-DL2, HIERARCHICAL, untuned points of the L-II union
+  (L-II-Y included), and over those with y_t^PS <= 1; a point of that kind is a strict pass iff R_pass >= R_thr. Each
+  job records its own two values (best_R_pass, best_R_pass_yt_le_1).
+- 6: (a) sec. 1.1 now describes the flipped-base check as Cl(3,1) x Cl(6,4), p - q = 4 mod 8; (b) L-II's vt is
+  -|w_L|^2/(2 w_BAU) in secs. 0.2 and 1.2; (c) the frame clause (P^2 = -1 on fermions in the frame of the Pin lift,
+  where the D_F-built bosons transform by conjugation; P^2 on X the declared factor relative to it; Test LR's
+  X_L <-> X_R is P^2 = +1 there) in secs. 1.1 and 1.2.
+- 7: C1 (d) (ii) also checks that i P_total anticommutes with J (the J-compatible lift is unique up to sign, so
+  P^2 = -1 is forced); C0's control-seed set includes S_CTRL_L + 15 (disjoint, as before).
+- 8: (a) L-II+'s strict ranges are in the verdict line; (b) the doublet-content label carries the flags of the card that
+  gives it (under "both", the flags both carry); (c) C0 checks the CEILING thresholds (sin^2 0.9473861956118746 and
+  0.8849272553221676, y_t^PS 1.352364035274489) and the TUNE-EDGE and Delta-count thresholds (build report sec. 9's
+  statement that YT_FLAG and CEIL_FRAC were checked in C0 was wrong; it is true now); (d) the optional F-L analogue for
+  L-II+ is NOT implemented: it was not in the author's list; it would be a determination on the 24 recorded vt > 0
+  strict passes of Test BAU run 1, run with the run.
+
+For the author (not changed):
+- Priors: with pooling, V6-L's label is never worse than the doublet-content label, but sec. 5 gives V6-L PASS 75 %
+  against doublet content PASS 88 %. The author may want to raise V6-L's prior to at least the doublet content's.
+- On the synthetic texture (dry run 5, not T0) every pooled label equals the union's: the pooling changes labels only
+  through the union, as intended.
+
+Code changes (the three scripts only):
+- baul_common.py: TUNE_EDGE = 9, DELTA_GOOD = 5 and five new typed constants checked in C0 (the three CEILING
+  thresholds, TUNE_EDGE, DELTA_GOOD); the control-seed set with + 15; strict_ranges counts Delta <= 5 and Delta > 9;
+  r_pass and best_r_pass (replacing best_R_lo); card_flags returns TUNE-EDGE; card_verdict(name, ...) with strict
+  records; history_union over (card, point) pairs; pooled_verdict (replacing union_verdict and rv_yt1_union) for the
+  L-II union and the three pooled labels; doublet_content with flags; assemble builds 'L-II union' (UNION_CARDS =
+  L-II, L-II-U, L-II-Y), 'V3-L pooled', 'V-capG pooled', 'V6-L pooled'; verdict_line in the new format;
+  IMPLEMENTATION_CHOICES updated; DRAFT_L -> protocol_draft_v4.txt.
+- baul_controls.py: C1 (d) (ii) with the i P_total check; C5 (b) rewritten (24 cases).
+- baul_run.py: the printout (doublet content with flags; the labels as in the verdict line; every card's own label; the
+  R_pass bests; the RV-YT1 union); constants in the JSON (tune_edge, delta_good, yt_flag, ceil_frac).
+
+@@RUNS@@
+
+Job keys: unchanged, '<card>|<history>' for L-II, L-II+, V3-L, V4-L, V-capG, V6-L, L-II-U, L-II-Y (sixteen).
+Where Test S reads its set (a) in SR/results/baul_run_run<N>.json:
+- verdict['L-II union']['strict_records'][H1|H2]: the strict passes of the L-II union (L-II, L-II-U and L-II-Y), each
+  with "card", cls, u, seed_key, R_lo, R_hi, R_core_lo, avt, sgn (-1), thvt, Delta, ml, Sigma, mbb, M and "doublet";
+- verdict['L-II+']['strict_records'][H1|H2]: L-II+'s strict passes, same fields (sgn +1);
+- card_FL['rows'] with strict_L true (the recorded run-1 vt < 0 points that are strict passes inside the L-II domain
+  under the f = 1 vertex).
+The full exact records stay under jobs['<card>|<history>']['exact'].
+
+Final hashes: @@HASHES@@
+
+Budget: unchanged (no new jobs; the pooling is label arithmetic in the main process): the run ~45-60 min wall, up to
+~100 min under load, ~4-6 h CPU; controls ~15-20 min.

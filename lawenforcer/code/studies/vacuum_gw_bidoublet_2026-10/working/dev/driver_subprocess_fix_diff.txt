@@ -1,0 +1,68 @@
+--- dev/bd_run_run1_part1.py	2026-10-20 12:02:30.125705100 +0200
++++ bd_run.py	2026-10-20 12:03:18.740762800 +0200
+@@ -244,24 +244,42 @@
+ 
+ 
+ def run_pool(args, label):
+-    from concurrent.futures import ProcessPoolExecutor, as_completed
+-    os.environ['OPENBLAS_NUM_THREADS'] = str(THREADS)
+-    os.environ['OMP_NUM_THREADS'] = str(THREADS)
++    """N2: one subprocess (bd_task.py) per kappa, at most WORKERS at a time; results come back through files."""
++    import subprocess
+     todo = [a for a in args if key(a[0]) not in OUT['T2']]
+     if not todo:
+         return
+     log(f'{label}: {len(todo)} tasks on {WORKERS} workers x {THREADS} threads: {[a[0] for a in todo]}')
+-    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+-        futs = {ex.submit(BC.task_bd, *a): a for a in todo}
+-        for f in as_completed(futs):
+-            r = f.result()
++    env = dict(os.environ, OPENBLAS_NUM_THREADS=str(THREADS), OMP_NUM_THREADS=str(THREADS))
++    rdir = BC.SCR/'bd_task_results'
++    rdir.mkdir(parents=True, exist_ok=True)
++    pending, running = list(todo), {}
++    while pending or running:
++        while pending and len(running) < WORKERS:
++            a = pending.pop(0)
++            f = rdir/f'run{RUN}_{key(a[0])}.json'
++            if f.exists():
++                f.unlink()
++            p = subprocess.Popen([sys.executable, str(HERE/'bd_task.py'), repr(float(a[0])), '1' if a[1] else '0',
++                                  '1' if a[2] else '0', str(f)], env=env)
++            running[p] = (a, f)
++        time.sleep(10)
++        for p in list(running):
++            if p.poll() is None:
++                continue
++            a, f = running.pop(p)
++            if p.returncode != 0 or not f.exists():
++                log(f'{label}: task kappa {a[0]} FAILED (exit code {p.returncode}); not stored')
++                OUT.setdefault('failed_tasks', []).append(dict(kappa=a[0], label=label, exit=p.returncode))
++                dump()
++                continue
++            r = json.loads(f.read_text(encoding='utf-8'))
+             OUT['T2'][key(r['kappa'])] = r
+             dump()
+             log(f'{label} ' + summary(r))
+             if abs(r['kappa'] - BC.KAP_REF) < 1e-12 and not kr_checks():
+-                for g_ in futs:
+-                    g_.cancel()
+-                ex.shutdown(wait=False, cancel_futures=True)
++                for q in running:
++                    q.kill()
+                 stop_if_failed()
+ 
+ 
+@@ -419,6 +437,12 @@
+ 
+ def phase_LABELS():
+     log('=== LABELS ===')
++    missing = [k for k in BC.GRID if key(k) not in OUT['T2']]
++    if missing:
++        OUT['verdict'] = 'INCOMPLETE'
++        dump()
++        log(f'grid points missing {missing}: no verdict')
++        sys.exit(4)
+     res = {}
+     for flag, case, names in (('PHI0', 'a', ('PHI0-KEPT', 'PHI0-ELSEWHERE', 'PHI0-NOWHERE')),
+                               ('D7b', 'b', ('RESCUED', 'RESCUED-ELSEWHERE', 'NOT-RESCUED'))):

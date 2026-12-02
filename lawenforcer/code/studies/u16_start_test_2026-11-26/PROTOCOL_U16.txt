@@ -1,0 +1,76 @@
+PROTOCOL U16 - the U(16)-invariant two-parameter start on Sym^2(16)   (26 Nov 2026)
+N = spectral_route_2026-09/notes. Folder N/u16_start_test_2026-11-26/ (code in working/).
+Written before any test configuration was run. Only file copies were made before the freeze.
+
+1. QUESTION
+On the full one-family content Sym^2(16) = Delta_R (10,1,3) + Delta_L (10,3,1) + Phi (1,2,2) + Sigma (15,2,2)
++ two colour sextets X_R (in Sym^2(4bar,1,2)) and X_L (in Sym^2(4,2,1)), 136 complex, the start
+    V4(Lambda_b) = lambda [ (tr S S^dag)^2 + r tr (S S^dag S S^dag) ]
+(S the symmetric 16x16 matrix in the fermion basis, canonical PS components) is run down at one loop (gauge, scalar,
+Yukawa). For which r is D5 (or its parity image) the first flat direction, untachyonic, with B > 0 and
+M_WR in [0.6, 1.7] m_R (m_R = 4.518e13 GeV)?
+
+2. ENGINE (copied, read-only sources: N/fibre_group_start_2026-11-25/working/fibre/, W1, GL-S)
+- fg_fields.py copy extended: fields R, L, P, S (W1 bases), X = X_R and Y = X_L (antisymmetric 4x4, X -> U X U^T).
+  Charges: the commutant of PS in U(16) is U(1)_A x U(1)_rel; in engine fields PQ = (A + rel)/2:
+  R 0, L 2, P 1, S 1, X 0, Y 2; XCH = rel/2: R 1, L 1, P 0, S 0, X 1, Y 1. No separate sextet number
+  (the U(16) start breaks it: tr(SS^dag)^2 contains X_L X_R^* Phi^* Phi^*-type terms). Basis = PS x U(1)^2-invariant
+  quartics; validated by the Racah-Speiser count (same code, new charges), gauge invariance, fit residuals and a
+  direct beta-functional check.
+- Map fields -> S (to be derived from the engine's Yukawa structures, Yukawa = psi^T S^* psi):
+  S_LL = H_L + kron(Y, eps)/sqrt2, S_RR = conj(H_R + kron(X, eps)/sqrt2),
+  S_LR = kron(I4, P)/sqrt8 + Sigma.transpose(0,2,1,3).reshape(8,8)/sqrt2, S_RL = S_LR^T,
+  normalisations to be CHECKED numerically: tr SS^dag = sum |z|^2 (isometry), PS equivariance, U(16) invariance of
+  both invariants under random U(16), exact expansion of both invariants in the basis (residual < 1e-10), and
+  e = nu^c gives S = e e^T -> D5_R. The relative sign of the Phi and Sigma pieces (= sign of the Yukawa ratio s/y) is
+  a convention tied to GL-S's fit; a sensitivity run with Sigma -> -Sigma in the map is done at one point.
+- Yukawas as the record: f (Majorana, on Delta_R, Delta_L), y on Phi, s on Sigma (GL-S prescription F(0.5)), at m_R;
+  patterns D 0.5681, D 0.3, S 1e-5 (largest f, PATS of GL-S). Sextet Yukawas OFF. Couplings G0 of GL-S.
+- Running, GW (A, B, v = mu* exp(-A/2B - 1/4)), M_WR: fg_rg.py unchanged except the direction library.
+
+3. CONTROLS
+C1 W1 (content RLP, norm start, (1e16, 1, D 0.5681)): M_WR 6.62115e13 GeV.
+C2 fibre F3 (content RLPSX with one sextet, norm start, (1e16, 1, D 0.5681, F(0.5))): mu* 3.85241e14, M_WR 4.34602e14
+   (with the new charges the basis is larger, but the norm start and the running conserve sextet number, so F3 must
+   be reproduced if the new basis is complete).
+C3 r = 0 on the full content = B1 on Sym^2(16): expect D5 first, M_WR a few % above F3.
+
+4. BOUNDEDNESS (by hand, then numerically): with h_i >= 0 the eigenvalues of SS^dag (Takagi: any h in the orthant is
+   attained), V4/lambda = (sum h)^2 + r sum h^2; at sum h = 1, sum h^2 in [1/16, 1]. Prediction: bounded iff r > -1
+   (flat on rank one at r = -1); tree minimum on the unit sphere: rank one (value 1 + r) for r < 0, full rank /
+   S unitary (value 1 + r/16, e.g. pure Phi_diag) for r > 0. Numerical check: minimise on random S.
+
+5. SCAN
+Lambda_b in {1e16, 2e15} GeV (2e15 inside the Sigma window), lambda in {1, 0.1}, patterns (D 0.5681, D 0.3, S 1e-5),
+r in {-0.5, -0.3, -0.2, -0.1, -0.05, 0, +0.05, +0.1, +0.2, +0.5}, refined by bisection (to ~0.01 or better) near any
+boundary where the library first direction changes. Also r = -0.9 at one point.
+Per point: run down; first library direction to reach V4 = 0 (library: W1 special starts, D5_R, D5_L, D5_R+D5_L,
+Phi, Sigma directions, both sextets' directions, rank-one S = e e^T with e on: nu^c, nu_L, quark states,
+one-chirality Schmidt-rank-2 states (sextet content), L-R mixtures with aligned colour (Phi + Sigma content) at
+several angles, L-R leptoquark mixtures, 6 random e; full-rank S (identity, S unitary types)); tangent Hessian at
+D5 (min eigenvalue, zero modes); A, B, v, M_WR.
+Global multistart (sphere L-BFGS from the library + 16 random starts) at mu*_lib: done at every lambda = 1, D 0.5681
+point and at every point within one grid step of a boundary; if the global minimum is negative, the true first scale is
+bisected and the direction reported. (Other points: library only, flagged as such; a multistart is not a proof.)
+
+6. VERDICT RULE
+For each (Lambda_b, lambda, pattern): R_ok = set of r where D5 or its parity image is first (library and, where run,
+global), sph-Hessian min >= -1e-8 apart from Goldstones, B > 0. R_band = subset with M_WR in band.
+- U16-BROAD: R_ok contains an interval of width >= 0.1 including r = 0 at every point, and R_band is non-empty at
+  2e15 at lambda 1 (D 0.5681).
+- U16-NARROW: R_ok is an interval around 0 of width < 0.1 at some point (r = 0 special to within the record's
+  tolerance), but non-empty everywhere.
+- U16-FAILS: r = 0 is not in R_ok somewhere (control fails), or R_ok is empty.
+Comparison: the boundary |lambda r| against the record's tolerance 0.02-0.035 for the triplet's own terms.
+
+7. PREDICTIONS (pre-registered)
+- Boundedness: exactly r > -1.                                                              (95 %)
+- r < 0 side: D5 (or parity image) stays first for all -1 < r <= 0 at lambda 1 (rank-one orbits are degenerate at
+  tree level; the PS gauge loops favour D5 among them, as tr M_V^4 does on the triplet).               (65 %)
+  M_WR rises with -r (V4(D5) starts lower).
+- r > 0 side: a full-rank or rank-2 competitor (Phi_diag, Sinv/S8-type Delta, Sigma) takes over at
+  r_+ in [0.02, 0.1] at lambda 1 and r_+ in [0.1, 0.5] at lambda 0.1 (tolerance ~0.03 absolute in lambda r). (55 %)
+- Window 2e15, lambda 1: R_band an interval of width < 0.1 near r = 0 (r = 0 is at the band's upper edge in F3W). (60 %)
+- 1e16, lambda 1: M_WR never in band while D5 is first.                                         (60 %)
+- Verdict: U16-BROAD on the r < 0 side, NARROW in total (most likely U16-NARROW by the rule because of r_+).  (55 %)
+----- marker: everything above this line is frozen -----

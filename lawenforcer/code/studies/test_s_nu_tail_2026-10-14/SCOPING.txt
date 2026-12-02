@@ -1,0 +1,214 @@
+Test S-nu-T: does Test S-nu's OVERLAP survive when the heavy spectra are not pinned to Test BAU's tail boundary?
+Scoping (builder, 14 October 2026)
+=====================================================================================================================
+
+Written by the builder at the orchestrator's request, after Test S-nu run 1
+(SR/RESULTS_2026-10-13_testS-nu_link_consistent_W_B.md, frozen e49ee447..., OVERLAP, P_U SUPERSELECTED; its
+"Observations" item 2). It scopes the follow-up and recommends a design; the draft protocol is protocol_draft_v1.txt, the
+scripts SR/scripts/tst_*.py, the build report build_report.txt.
+Labels: [R] record, [C] computed by the builder (from published numbers only; no leptogenesis evaluated under a varied
+tail rule), [I] inference, [E] estimate. SR = spectral_route_2026-09/.
+
+
+0. Where Test S-nu stands [R]
+-----------------------------
+- Verdict: OVERLAP (L1-consistent set: cells and fixed points); P_U SUPERSELECTED; every variant OVERLAP; H2-FIXED OVERLAP.
+- The carriers (sigma >= sigma_hi = 2.0408): 17 cell-consistent entries (k3: 7, k4: 3, k5: 1, k6: 2, k7: 4; sigma 2.14-87.3)
+  and 25 converged strict fixed points (M* = 1.03e13-2.36e13 GeV; sigma 2.24-52.7). 7 chart points are both, so the 42
+  carriers are 35 chart points. All are card L-II-U (the untuned sub-scan of L-II, X-parity P) except one cell entry of
+  L-II+ (X-parity P o Z2^L, H1, k3, sigma 2.148); 38 of the 42 are history H1.
+- Observation 2: "The passes at or above sigma_hi have their producing state at z = 3, where Test BAU-L's search polishes
+  (Test BAU-L caveat 1); their margin at that edge is inherited, not tested here."
+
+
+1. What the tail rule does [R, I]
+---------------------------------
+- The rule (Test BAU sec. 1.7, frozen 08e76264...): stage i is a TAIL stage iff z_start = M_i/T_c > 3 or M_i > m_R/3
+  (Test S-nu rebinds the second part to M_WR/3 at each W_R mass). Tail stages count in R_hi but may supply at most half of
+  R_lo: a pass needs R_core,lo >= R_thr/2, where R_core sums the non-tail stages only (Test BAU sec. 3).
+- Why (Test BAU's text): "Their production is exponentially sensitive to T_start and to the idealisations of this
+  section, and near M_WR the state is never a clean Yukawa state." Physically [I]:
+  - H1 (gauge-thermalised): every N_i starts at T_start in {T_g/1.4, T_g, 1.4 T_g} (T_g = M_WR/13, instantaneous gauge
+    decoupling) with its thermal abundance. A state with z_start > 3 is already non-relativistic at the declared start:
+    its abundance and inverse-decay production carry the Boltzmann factor ~exp(-z_start), so its asymmetry depends
+    exponentially on a temperature that is an idealisation.
+  - H2 (zero initial abundance, instantaneous reheating at T_RH): production by inverse decays from z_start; above z ~ 3
+    it is again exponentially suppressed and exponentially sensitive to T_RH.
+  - M_i > M_WR/3: W_R-mediated decays and scatterings make the state not a clean Yukawa state.
+- Where it acts in the frozen code (bau_common.py; static audit of control T2): line 1564 (the fast objective
+  J_pass = min(R, 2 R_core), which the Nelder-Mead polish maximises) and line 1623 (the exact evaluator's tail set, which
+  gives R_core,lo and R_core,hi). TAIL_Z enters nowhere else: R_lo, R_hi, HIERARCHICAL, TUNED and the Delta L = 2 flag do
+  not depend on it.
+- The edge: the CP asymmetry grows with the producer's mass, so the polish drives the producer to the largest non-tail
+  mass, z_start -> 3 from below (Test BAU caveat 1; Test BAU-E: "with each tightening the search again puts the producer
+  at the new boundary").
+- Which part binds here [C]: at z_start = 3 the producer has M = 3 T_c = (3/13) M_WR = 0.23 M_WR in H1 and
+  3 T_RH = 0.066 M_WR in H2, both below M_WR/3. So the mass part (TAIL_M) never binds the producer; only the threshold
+  TAIL_Z does. Varying TAIL_M is not part of this question.
+
+
+2. Principled variations, from Test BAU's own text [R], and their range
+----------------------------------------------------------------------
+- z_tail = 2.9. Test BAU caveat 1: "Restricted to z_start < 2.9, H1 would be a MARGINAL PASS and H2 a PASS." Test BAU-E
+  counts "interior" passes the same way (z_start < z_tail - 0.1).
+- z_tail = 3/1.4 = 2.143. The classification at the cold edge of H1's declared band of starting temperatures (Test BAU
+  sec. 0.4: T_start in [T_g/1.4, 1.4 T_g], "a factor 2 in the rate moves T_g by < 10 %"): a stage that is non-tail at
+  every start of the band has M/(T_g/1.4) <= 3, i.e. M/T_c <= 2.143. (The builder's reading of the band; not a rule in
+  Test BAU's text. H2 has no band.)
+- z_tail = 2 (primary) and z_tail = 1 (variant). Test BAU-E (frozen 187586a1..., SR/RESULTS_2026-09-29_testBAU-E_edge_
+  followup.md), the programme's own test of this edge for Test BAU's pass: "a stricter tail boundary, so that no stage
+  with z_start > 2 (primary) or z_start > 1 (variant) can carry it"; EDGE-ROBUST iff the z_tail = 2 label is PASS. Result
+  for the triplet content at m_R: EDGE-ROBUST (z_tail 1 also PASS, H2 MARGINAL).
+- The starting temperature (Test BAU-E E2): the histories' starting temperatures moved by x/1.4 (primary) and x/2, with
+  the tail classification held; TEMPERATURE-ROBUST iff some point is a strict pass at every factor in {1/1.4, 1, 1.4}.
+  This does not change the rule; it measures directly the sensitivity that the rule exists to exclude.
+- Range: [1, 3). Not principled for this question: loosening (z_tail > 3 can only admit more stages into the core; it is
+  not a robustness test), TAIL_M (never binds the producer, sec. 1), and "tail stages supply nothing" (R_core,lo >= R_thr
+  instead of R_thr/2: not a declared uncertainty of Test BAU; it would be a new rule).
+
+
+3. What the published record already settles [C: arithmetic on Test S-nu run 1's published spectra]
+---------------------------------------------------------------------------------------------------
+- The deduction. TAIL_Z enters the exact evaluator only through the tail set {i : M_i/T_c > z_tail or M_i > M_WR/3}
+  (sec. 1; control T2). A carrier whose tail set does not change under a variation receives exactly the same evaluation
+  (same R_core, same strictness); its spectrum, its W_R mass, its L1 consistency and its sigma never depend on the tail
+  rule.
+- The producer's position at each carrier's own W_R mass (builder_scratch/carriers_z.py, from the record's spectra and
+  W_R masses; T_c = M_WR/13 in H1, 1e12 GeV x M_WR/m_R in H2):
+  - the 17 cell entries: z_start = 2.99998-3.00000 at their grid point: exactly at the edge, as Observation 2 says;
+  - the 25 fixed points: z_start = 2.063-2.975 at M*; 21 of the 25 have z_start < 2.9 ("interior" in Test BAU-E's
+    sense). At a fixed point M* > M_k the producing mass hardly moves (a type-I-like state) while T_c = M*/13 rises, so
+    z_start falls below 3. Observation 2 is exact for the cell entries, not for the fixed points.
+  - Control T3 (the carriers re-evaluated at the FROZEN rule, reproducing Test S-nu's published numbers exactly) gives
+    the same positions for the dominant state of each evaluation: cells 2.999977-3.000000, fixed points
+    2.063484-2.975240.
+  - The fixed points' chart points were found by the grid search at the edge (z_start = 3 at M_k; 7 of them are also
+    cell carriers); the continuation to the link mass moves them inside. They are interior where they count (the W_R
+    mass of their leptogenesis), not where they were found.
+- Consequences (no new evaluation needed; design A would confirm them):
+  - z_tail = 2.9: 21 fixed-point carriers keep their tail sets (sigma 2.24-52.7): they stay strict, and the OVERLAP
+    survives.
+  - z_tail = 3/1.4: 7 fixed-point carriers keep their tail sets (L-II-U, H1, started at k6 and k7; z_start = 2.063-2.104;
+    sigma 6.97-19.5; R_lo 4.29-5.56): the OVERLAP survives.
+  - z_tail = 2 and z_tail = 1: every carrier's producer becomes a tail stage (the nearest is at z_start = 2.063). Not
+    settled by the record.
+  - X-parity P o Z2^L: its only carrier (the L-II+ cell entry at z_start = 3.0000) changes at every z_tail < 3; its
+    parity OVERLAP already rested on the cells' tolerance (Observation 1).
+- So the literal question ("is the OVERLAP carried only by spectra pinned to the boundary?") is answered by the record:
+  no; at the frozen rule 21 of the 25 strict fixed points with sigma >= sigma_hi are interior at their own link mass,
+  and the OVERLAP survives the two mildest principled variations. What the record does not settle is Test BAU-E's
+  question: does the OVERLAP survive when no stage with z_start > 2 (or > 1) may carry the pass? A test at z_tail = 2.9
+  or 3/1.4 would be predetermined; z_tail = 2 is the mildest principled value it does not settle. (This deduction was
+  made before any design choice was fixed; it is disclosed so that the author chooses the threshold knowing it.)
+
+
+4. Two designs
+--------------
+(A) Re-evaluate the carriers' chart points with the rule varied (cheap)
+- What. The 42 carriers' chart points (card, history, class, u, sign of vt), each at the W_R mass where Test S-nu counted
+  it: a cell entry at its grid point with Test S-nu's typed grid inputs, a fixed point at M* with the inputs derived there
+  by DIP's running; Test BAU's frozen exact evaluator (mpmath reconstruction, full bracket), Test S-nu's M_WR rebinding,
+  Test BAU-L's chart and cap. Columns: z_tail 3 (the reproduction: it must equal Test S-nu's record bit for bit), 2.9,
+  3/1.4, 2, 1; and A2, the starting temperatures moved by x/2, x/1.4, x1.4, x2 with the classification held (Test
+  BAU-E E2: TAIL_Z = 3/x with the scaled T_c).
+- Why it is cheap. The spectrum and the W_R mass do not depend on the tail rule, so no fixed point moves and no sigma
+  changes: only R_core,lo (and so strictness) can change in A1, R_lo and the Delta L = 2 flag in A2.
+- Cost. 42 x 9 = 378 exact evaluations; Test S-nu run 1's search made 1024 such evaluations in 323 s on 8 workers
+  (about 2.5 s each), so about 1,000 CPU-s, 2-3 min wall.
+- What it decides. Question 2 directly (are the carriers themselves still strict passes?), the deduction of sec. 3
+  (checked: a carrier whose tail set is unchanged must reproduce the z = 3 numbers exactly), and the temperature
+  sensitivity of the carriers. Its ceiling: a carrier that stays strict at z_tail = 2 shows that the OVERLAP survives; a
+  carrier that does not shows only that this spectrum rests on its producer; no negative about the OVERLAP follows (a
+  search would move to the new edge, as in Test BAU-E E1).
+- Expectation [I]: at z_tail = 2 and 1 the producer (N2 in H1 at about 2-5e12 GeV) becomes tail and what remains (N1 at
+  1e4-1e9 GeV in H1) supplies little, so most or all carriers fail A1 there. A2 is open (Test BAU-E: H2 edge passes
+  temperature-robust; H1 edge passes lost to the Delta L = 2 flag at hotter starts, a flag that scales with M_i and so is
+  weaker at these lower masses [I]).
+
+(B) Re-search at the grid points where the OVERLAP is decided (k = 3..7) with the rule varied
+- What. Test S-nu's grid stage, unchanged except for TAIL_Z: Test BAU-L's four cone cards (L-II, L-II-U, L-II-Y under P;
+  L-II+ under P o Z2^L), both histories, Test BAU-L's sizes and seeds, the cap f_max w_k, at grid points 3-7 with
+  TAIL_Z = 2 inside every worker (so the polish moves to the new edge); then Test S-nu's decisive stage unchanged (strict
+  passes, cells, sigma at M_k, Test S's rule) and its fixed-point search with every evaluation at TAIL_Z = 2.
+- Why k3-k7 [R]: every cell carrier and every strict fixed point with sigma >= sigma_hi of run 1 started there (fixed
+  points: k3 3, k4 3, k5 6, k6 7, k7 6); every strict fixed point started at k0-k2 converged at M* >= 2.91e13 GeV, above
+  M_A = 2.41e13 GeV where a fixed point reaches sigma_hi (Test S-nu sec. 1.6); k0-k1 cells cannot reach sigma_hi (fact
+  (v)); k2's band reaches 2.82 but its best run-1 cell was 1.26. Adding k2 costs about 11,600 CPU-s (40 min wall).
+- Stage R0 first: grid point 3 at TAIL_Z = 3 through the new wrapper must reproduce Test S-nu run 1's eight k3 jobs
+  exactly (its checkpoint holds every exact point).
+- Cost [R: Test S-nu run 1's job seconds at k3-k7, eight busy workers]: 11,648 + 11,775 + 11,293 + 11,315 + 11,275
+  = 57,306 CPU-s per tail threshold, about 2.0-2.3 h wall on 8 workers (the five L-II H1 jobs, 2,670-2,900 s each, set the
+  packing); R0 about 48 min (its longest job 2,896 s); tables about 6 min; the search a few minutes (run 1: 238 chart
+  points in 323 s). z_tail = 2 alone: about 3.2-3.6 h wall (about 21 h CPU); with z_tail = 1 as well: about 5.5-6 h
+  (about 37 h CPU). Job times under a stricter rule are not measured (the dry runs use tiny sizes).
+- What it decides: EDGE-ROBUST or EDGE-DEPENDENT at the varied threshold, within the search's scope.
+
+(C) A cheaper middle, not built: re-polish run 1's 97 strict passes at k3-k7 under the varied rule from their own chart
+points with Test BAU's frozen polish (bau_common.polish), exact-evaluate, then search. About a tenth of B's cost; a
+positive is as good as B's, a negative weaker (a new search procedure, seeded by the frozen rule's optima).
+
+
+5. What counts as ROBUST, FRAGILE, INCONCLUSIVE, and the ceiling of each
+------------------------------------------------------------------------
+- EDGE-ROBUST (at z_tail = 2): Test S's rule (its sec. 3.1, thresholds inclusive) on the union of B's cell-consistent
+  strict passes (sigma at M_k), B's converged strict fixed points (sigma at M*) and A's carriers that stay strict at
+  z_tail = 2 (sigma at their recorded W_R mass) gives OVERLAP or FULL.
+- EDGE-DEPENDENT (the FRAGILE outcome): that rule gives MARGINAL, FAIL or EMPTY, every strict pass is resolved (Test
+  S-nu's grid-short rule) and no search evaluation failed.
+- INCONCLUSIVE: a failed control, a failed R0, a carrier not reproduced at z_tail = 3, a failed deduction check (sec. 3);
+  or an EDGE-DEPENDENT label with an unresolved pass (grid short) or a search error. INCOMPLETE: a job at z_tail = 2
+  fails or does not restore its state. INVALID: a crash (a crash of the search included; Test S-nu called that
+  INCOMPLETE; either way no label).
+- Recorded: Test S's label itself, the X-parity labels, cells alone, fixed points alone, the interior count (producer
+  z_start < z_tail - 0.1 at its W_R mass), z_tail = 1 (B and A), the carriers' table (A1) and TEMPERATURE label (A2).
+- Ceiling of EDGE-ROBUST. It retires the tail-edge part of Observation 2 at Test BAU-E's standard. Nothing else
+  changes: P_U SUPERSELECTED stands as it is, kinematics not dynamics, the input count does not fall, and Test S-nu's
+  other caveats stay (brane-localised X terms, the moduli of K and tunnelling, T0 imposed at the W_R mass, Test BAU-L's
+  scope, the two idealised histories). It says nothing about z_tail < 2 unless z_tail = 1 is decisive.
+- Ceiling of EDGE-DEPENDENT. Test S-nu's verdict stands under its frozen rules (no frozen label is changed); its OVERLAP
+  is to be cited as holding at the frozen tail threshold and not at Test BAU-E's z_tail = 2. Because the record already
+  shows survival at z_tail = 2.9 and 3/1.4 (sec. 3), the dependence would sit in a narrow window: the OVERLAP would need
+  a producer with 2 < z_start <= 2.14 at the link mass. Search-limited (the search maximises the asymmetry, not the
+  link), scoped to k3-k7 and to Test BAU-L's cards, seeds and sizes.
+- Expectation [I] (the priors are the author's): EDGE-ROBUST at z_tail = 2 is likely. The 7 fixed-point carriers at
+  z_start = 2.063-2.104 have R_lo 4.3-5.6 (R_thr = 0.98); a pass whose producer sits 3-5 % lower in mass loses about as
+  much asymmetry, and the re-search polishes to z_start = 2 directly. z_tail = 1 halves the producer mass and is open.
+
+
+6. Recommendation
+-----------------
+- Both designs, in one run: A (all columns, nearly free) and B at z_tail = 2, decisive on their union; z_tail = 1
+  recorded in A and, if the budget allows, in B (about 2.1 h more); A2 recorded. Stage R0 first and alone.
+- Why: A answers question 2 and checks the deduction at no cost; only B can give a scoped negative; z_tail = 2 is Test
+  BAU-E's own decisive value and the mildest principled one that the record does not already settle; z_tail = 1 is the
+  informative extreme. B keeps Test BAU-L's seeds so that R0 is an exact reproduction and the comparison with Test S-nu
+  is paired.
+- Alternatives the author may prefer: (i) A alone (minutes; can confirm but never deny); (ii) z_tail = 1 decisive (more
+  demanding; z_tail = 2 recorded); (iii) C instead of B (cheap, positive-only power); (iv) new scan seeds (Test BAU-E's
+  practice; an independent sample, R0 then only at the old seeds); (v) k2 added to B (+40 min).
+
+
+7. Scope notes
+--------------
+- Inherited unchanged: Test S-nu's grid, cells, inputs (D2-D4), sigma (D5), fixed-point search (D12), grid-short rule
+  (D11 refined), Test S's label rule and S1, Test BAU-L's cards and rules, Test BAU's histories and pass predicate.
+- Not covered: the variant H2-FIXED (a D2 question, not a tail question), grid points 0-2, the other dimensions of Test
+  BAU-L's scope (c_M = 0, real vt, the minimal doublet content).
+- Whatever the outcome, the vacuum is not derived: the test only says whether Test S-nu's kinematic OVERLAP leans on the
+  tail edge.
+
+
+8. Status (15 October 2026)
+---------------------------
+- The author chose the full run: A and B, decisive at z_tail = 2, z_tail = 1 recorded in both. Draft v2 took every
+  builder decision. The referee (referee_report.txt: FREEZE AFTER FIXES) corrected the qualifier texts (M1) and asked for
+  grid point 2 in the re-search (M2). Every finding was adopted (referee_disposition.txt), giving protocol_draft_v3.txt.
+  Sec. 7's "grid points 0-2" therefore now reads 0-1.
+- Frozen 14 October about 20:15 as SR/RESULTS_2026-10-14_testS-nu-T_tail_rule.md (prefix 077846e2...). Run 1 (real,
+  20:20-01:57) gave EDGE-ROBUST, qualifier "edge-robust at z_tail = 2 and 1". R0 and the reproduction of the 42 carriers
+  were exact; search errors 0; grid short no.
+- No carrier stays strict at z_tail 2 or 1; the OVERLAP survives through new passes and fixed points. At z_tail = 2,
+  6 of the 20 entries at or above sigma_hi have interior producers; at z_tail = 1, all four do. P o Z2^L is MARGINAL at
+  both thresholds, so P_U SUPERSELECTED is cited under X-parity P.
+- The results are below the frozen protocol's marker. A dated cross-reference sits below Test S-nu's results (prefix
+  e49ee447 intact), and START_HERE carries the result.

@@ -1,0 +1,365 @@
+Test S-nu -- build report (builder, 13 October 2026)
+====================================================
+
+Deliverables (all new files; no existing file edited; nothing committed):
+  NOTES/protocol_draft_v1.txt          the protocol draft (record style; the marker line once, at the end)
+  SR/scripts/tsn_common.py             pins, guards, start-up, grid and inputs, the M_WR rebinding, job wrappers, R0,
+                                       the decisive stage, the fixed-point iteration's step, labels, verdict line
+  SR/scripts/tsn_controls.py           C0, R1, R2, R3, S2N
+  SR/scripts/tsn_run.py                tables; stage R0; grid stage; decisive stage; fixed-point iteration; verdict
+  NOTES/builder_scratch/grid_inputs.py (+ _output.txt)   the inputs at the grid points (DIP's running)
+  NOTES/builder_scratch/grid_band.py   (+ _output.txt)   mu_*(M_k) and the spectrum-independent sigma band (fact (v))
+  NOTES/dry/                           dry logs and records (sec. 8)
+SR = spectral_route_2026-09/, NOTES = SR/notes/test_s_nu_2026-10-13/.  Interpreter: the Codex CPython 3.12.14 with
+SR/scripts/_deps (numpy 2.5.3, scipy 1.18.1, mpmath 1.3.0, sympy 1.14.0).  All files ASCII, LF.
+
+
+1. What I read
+--------------
+- NOTES/SCOPING.md (all); SR/RESULTS_2026-09-30_testS_superselected_D5.md (all, results included);
+  SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md (all, results included);
+  SR/RESULTS_2026-09-29_testBAU_baryogenesis.md secs. 0.4-1.9; SR/RESULTS_2026-10-12_testTT_time_reversal_twist.md.
+- Code: bau_common.py (all), bau_run.py (all), baul_common.py (all), baul_run.py (all), tss_common.py (secs. 1-2, 8-10:
+  constants, guards, start-up, the chain, links, labels, evaluate_entry, the loaders' predicates), tss_run.py (all),
+  tss_controls.py (structure, C0, R1-R4, S2A), bau_edge_common.py (the rebinding pattern), dip_common.py (secs. 0, 2-3:
+  SMTraj, parity_root, eta_factor, yt_suppression, carrier_w, f_max, t0_dirac), pt_engine.py (top, sm_rhs,
+  sm_weinberg_gamma, integrate), tt_check.py (guard).
+- Records (structure only unless stated): results/baul_run_run1.json (keys; the per-job n_passing_strict, which Test
+  BAU-L's results publish); results/baul_run_run1_output.txt (the 16 job header lines with their seconds, and the tables
+  line, for the budget); results/tss_run_run1.json and tss_controls_run1.json (keys, flags, corners);
+  notes/test_bau_l_2026-09-30/dry/baul_run_run5.json (synthetic; keys, counts, one synthetic spectrum printed).
+- git log of baul_common.py (one commit, 60de075).
+
+
+2. How the pieces fit
+---------------------
+- The run imports the frozen modules unchanged and, inside each worker process, for one job, rebinds the M_WR-dependent
+  module names of bau_common and baul_common to the grid point's values (tsn_common.install_mwr), calls Test BAU-L's own
+  job runner baul_common.run_l_job (which installs and restores Test BAU-L's own overrides inside that: VT_HI, charts,
+  M_DELTA = (IN['mR'],), the f = 1 vertex, S_SCAN, IN['cap'] = the job's cap), then restores every rebound name to its
+  import-time object (restore_mwr).  Every job reports whether both restorations hold; a failure makes the job unusable
+  (INCOMPLETE).  IN, HISTORIES and CHART_CEIL are replaced by copies, never mutated, so the import-time objects are
+  restored by identity.
+- The grid inputs are typed (TYPED_GRID) from DIP's running at M_k; every derived quantity uses the frozen modules' own
+  expressions, so grid point 0 reproduces the import-time state bit for bit (R1 (a)) and stage R0 can demand an exact
+  reproduction of Test BAU-L run 1's cone jobs.
+- The decisive stage imports Test S's evaluate_entry, Chain, label_of_rows/decisive_label, spec_key and pins from
+  tss_common (unchanged; tss_common runs nothing at import; its guards run only in its startup(), never called).
+- dip_common (with pt_engine and sympy) is imported lazily: by control R3 (main process) and by the fixed-point
+  iteration (in the workers, which derive the inputs of each iterate themselves).
+
+
+3. Facts verified while building (all logged)
+---------------------------------------------
+(a) DIP's derivation at m_R reproduces Test BAU's frozen inputs bit for bit: w, eta, m_D (3), cap = f_max w and
+    G_R = sqrt2 m_R/w, relative deviation 0, at DIP's root tR and at log(IN['mR']) alike (builder_scratch/
+    grid_inputs_output.txt).  The re-derivation at M_k is therefore the exact continuation of the frozen inputs.
+(b) Test BAU-L's dry record baul_run_run5.json was written by baul_common.py sha 2f233369...; replacing the frozen file's
+    EXPECTED_L_SHA value by 'TO_BE_FROZEN' reproduces exactly that sha (scratch check; the file has one commit).  The
+    synthetic R0 path therefore compares against the frozen code's own output.
+(c) At grid point 0 the rebinding is a bit-for-bit no-op (R1 (a)); it composes with Test BAU-L's install/restore for
+    the charts L, U, Y (R1 (c)); the kappa tables are unchanged under it (R1 (f)); it behaves the same in spawned
+    workers (R1 (g)).  End to end: in synthetic dry runs 2-5, 7 and 8 stage R0 reproduced all 303 exact points of Test BAU-L's
+    synthetic cone jobs with maximum relative deviation 0 (every recorded number, flag, list, doublet record, scan
+    statistic and summary label).
+(d) Test S's sigma is reproduced exactly through the import path: 49 set-(a) rows at L1 and 28 label-B rows at m_R,
+    maximum relative deviation 0 (R2).
+(e) The static audit (sec. 4) lists every line of bau_common.py, baul_common.py and bau_run.py that mentions a rebound
+    name (33 file-name pairs); R1 (e) re-reads them.
+
+
+4. The complete M_WR-dependence list (pinned files; line numbers of the frozen versions)
+-------------------------------------------------------------------------------------
+bau_common.py (sha ae0bb13f):
+  IN['mR']  l.350 def; l.377 (M_WR), l.380 (M_DELTA), l.386 (TAIL_M) at import; l.1561 (fast_eval: eps_total's
+            M_Delta argument, ignored by Test BAU-L's f = 1 vertex); l.1618 (exact_from_mhat: the central M_Delta key, which
+            must be a key of M_DELTA: baul_common.install sets M_DELTA = (IN['mR'],), its l.355); l.221 (K0 only).
+  IN['w']   l.351 def; l.378 (G_R) at import; l.1525 (Card.point: vt chart), l.1543 (fast reconstruction), l.1551 (fast
+            heavy basis), l.1600 (exact reconstruction), l.1605 (exact heavy basis), l.1607 (f_top record), l.1719
+            (dominant_M_over_w record); l.222 (K0 only).
+  IN['MD']  l.355 def; l.1487 (Card: the T0 Dirac masses); l.224-226 (K0 only).
+  IN['eta'] l.354 def; l.1522 (Card.point: mhat = m_nu/eta at the W_R mass); l.221 (K0 only).
+  IN['cap'] l.353 def; l.1552 (fast acceptance M_3 <= cap), l.1606 (exact acceptance); l.223 (K0 only); set per job by
+            baul_common.install (its l.359) from the job's cap argument.
+  IN['fmax'] l.352 def; l.222 (K0 only): not read in a job; cap_k = f_max w_k uses it.
+  M_WR      l.377 def; l.378, 379 (G_R, T_G) at import; l.773, 775 (gauge_dilution); l.770 docstring.
+  G_R       l.378 def; l.777 (gauge_dilution).
+  T_G       l.379 def; l.382 (HISTORIES at import).
+  HISTORIES l.382-384 def (H1 band and T_c from T_G; H2 T_RH = 1e12); l.1485 (Card), l.1599 (exact_from_mhat).
+  TAIL_M    l.386 def (m_R/3); l.1564 (fast_eval tail), l.1623 (exact_from_mhat tail).
+  M_DELTA   l.380 def; l.1616 (exact_from_mhat configurations); set per job by baul_common.install.
+  VT_HI     l.375 def; l.607, 615, 619, 631, 638 (charts); set per job by baul_common.install from VT_HI_L / VT_HI_Y.
+  bau_run.py (sha ce055d4a): no line mentions any of these names.
+baul_common.py (sha 096c531e): every name derived from IN at import (l.46-66, 86, 343):
+  W_BAU l.46 (read l.395 doublet_of: w_L); W_D l.47 (not read in a job); VT_EW l.50 (l.391, 396 doublet_of); MT_MR
+  l.51 (l.392 y_t^PS); SIN2_PERT l.53; VT_CEIL l.54 (l.394, 397 doublet_of; l.343 CHART_CEIL); VT_HI_L l.55 (l.350
+  install); SIN2_YT1 l.56 (l.397, 399, 424: RV-YT1); VT_YT1 l.57 (l.343); VT_HI_Y l.58 (l.350); CAP l.65 (l.86 _ORIG,
+  l.359 install default, l.462-469 job_specs, l.920 card F-L); CAP_G l.66 (l.466); CHART_CEIL l.343 (l.408 annotate:
+  the ceiling check that raises; l.594 log); B.IN[...] l.46, 51, 65 (import), 193 (C0 only), 355 (install M_DELTA),
+  359, 369 (install/restore cap), 376, 382 (state, is_restored); B.M_WR, B.G_R l.190 (C0 only); B.HISTORIES l.798
+  (assemble; not used by Test S-nu).  Lines 163-228 are Test BAU-L's C0 (not called).
+Not M_WR-dependent (by reading; the tables also by R1 (f)): build_tables / table_row / omega_table (K, z0, P0,
+  z_end_of(K) without M_i); REG_U, REG_2F; M_STAR; CONV; ETA_*; V_EW = 174; TUNE, HIER, HIER_HEAVY, OVERLAP_*, K_OVL;
+  TAIL_Z; ZMAX_STAGE; T_SPH; VT_LO; U_EPS; ML_MIN, ML_MAX; OSC; CKM; the light-mass construction except eta; the sizes and
+  seeds.  Test BAU-L's UNTUNED_K (24.75) is unit-free; its chart edge 24.75 w sigma_1^2 takes w from the call (IN['w']).
+
+
+5. The m_t and Dirac-mass choice (D4)
+-------------------------------------
+- Primary: Test BAU's single-scale convention moved to the W_R mass: T0 (M_nuD = M_u) imposed at M_k with DIP's own
+  running: y_t(M_k) and s(M_k) on DIP's two-loop SM trajectory, m_t(M_k) = y_t 246.22/sqrt2, m_D = (r_u s m_t, r_c s m_t,
+  m_t) (dip_common.t0_dirac), eta(M_k) to M_Z (one-loop SM Weinberg running), g_R = g_2^SM(M_k), w_k = sqrt2 M_k/g_R.
+  m_t rises from 79.823 GeV (m_R) to 81.935 GeV (k = 7), +2.6 %; eta from 0.76744 to 0.77031 (+0.37 %); the doublet
+  ceiling vt_ceil scales as 1/w (2.52e-10 to 1.21e-9 GeV), sin^2 of the ceiling 0.98325 -> 0.98235.  (The scoping's
+  "about 1-2 %" for the Dirac masses: they move by 0.4-2.6 %.)
+- Cross-checks (R3): g_2 from Test S's own chain agrees to 1.1e-5; the running m_t(M_k)/m_t(m_R) agrees with the chain's
+  one-loop y_t ratio to <= 1.6e-3 (the chain's absolute y_t differs by 5.6 %: one-loop against DIP's two-loop y_t; only
+  the ratio is compared).
+- Not included (caveat, sec. 9 item 4): in Test S's chain the Pati-Salam scale is mu_* > M_k, where T0 would hold.
+  Between M_k and mu_* the up-quark and neutrino Dirac Yukawas run apart in G_3221; one loop: -8 g_3^2/16pi^2
+  (QCD, -1.6 %/e-fold) partly offset by +2 g~^2/16pi^2 (B-L, about +0.3-0.4 %/e-fold) [E], about -1.2 % per e-fold of
+  mu_*/M_k.  With fact (v)'s x_k: m_D(M_k) lower by about 0.1 % (k = 0), 0.6 % (1), 1.1 % (2), 1.6 % (3), 2.1 % (4),
+  2.7 % (5), 3.2 % (6), 3.7 % (7); type-I heavy masses lower by about twice that, i.e. m_L1 lower by up to ~7 % at the
+  bottom, against cells of +-11.8 %.  Implementing it needs G_3221 Yukawa RGEs for the bidoublet's neutrino coupling (new
+  machinery and a control).
+
+
+6. Fact (v): what the run can decide (the most important finding for the author)
+--------------------------------------------------------------------------------
+At grid point k an L1-consistent entry has 6.4 M_k^2 <= sum M^2 < 10 M_k^2, hence (t_K^2 = 0.40062)
+  x_k^2/(20 t_K^2) < sigma <= x_k^2/(5.76 t_K^2) for strict passes (x_k^2/(4.2667 t_K^2) for any spectrum),
+with x_k = mu_*(M_k)/M_k from Test S's frozen primary chain (builder_scratch/grid_band_output.txt; R3 recomputes it):
+
+   k   M_k (GeV)   x_k      sigma >    sigma <= (strict)   reading
+   0   4.518e13    1.0902    0.148      0.515               every consistent strict pass <= sigma_lo
+   1   3.614e13    1.6677    0.347      1.205               straddles sigma_lo, never sigma_hi
+   2   2.892e13    2.5511    0.812      2.820               always > sigma_lo; >= sigma_hi possible
+   3   2.313e13    3.9025    1.901      6.600               almost always >= sigma_hi
+   4   1.851e13    5.9698    4.448     15.44                every consistent entry >= sigma_hi
+   5   1.480e13    9.1325   10.41      36.14                "
+   6   1.184e13   13.971    24.36      84.58                "
+   7   9.475e12   21.373    57.01     197.95                "
+
+So the decisive label is fixed by WHERE L1-consistent strict passes exist, not by the sigma arithmetic: FAIL needs them
+only at grid points 0-1 (and below sigma_lo at 1), EMPTY none; any at grid point 2 or below gives at least MARGINAL;
+any at grid point 4 or below gives OVERLAP.  The leptogenesis scans at the new W_R masses are the measurement.  This is
+the analogue of Test S's fact (iv) and is written into the draft (secs. 0.1, 1.6) so that the priors can reflect it.
+
+
+7. Design decisions for the author
+----------------------------------
+D1  Grid M_k = m_R 1.25^-k, k = 0..7 (9.47e12-4.52e13 GeV; 8 points, 64 jobs), anchored at m_R (the R0 point).  Cells:
+    geometric midpoints, half-open [lower, upper); ABOVE-GRID / BELOW-GRID.  Why: fact (v): grid points 1-3 straddle,
+    4-7 only need existence; above m_R nothing can change a reading (x = 0.837 at 1.25 m_R, sigma <= 0.41).
+    Alternatives: a finer grid (ratio 1.12: 15 points, about twice the cost) between 2e13 and 4.5e13 GeV; extending
+    below 9.5e12 GeV (each point +1/8 of the cost).
+D2  H2's reheating temperature scaled: T_RH,k = 1e12 M_k/m_R (T_RH/T_g = 0.2877 kept).  Why: H2's definition (reheating
+    below gauge decoupling) holds with Test BAU's margin; the neglected W_R 2->2 scatterings at T ~ M_2 grow only as
+    1/M_WR (about 0.04 H -> 0.18 H at k = 7 [E]) instead of M_WR^-4 with T_RH fixed (about 1.4 H at k = 4 [E]); the factor
+    is 1 at m_R.  Alternative: T_RH = 1e12 fixed, H2 run only where 1e12 <= T_g/1.4 (k <= 4); needs a code change (the
+    H2 jobs of k = 5-7 dropped) and a new dry run.  This choice can matter: all five of Test S's near-threshold entries
+    were H2, with the producing state at the tail boundary 3 T_RH.
+D3  Cap: cap_k = f_max w_k (Test BAU's definition re-derived; 4.12-4.15 M_k).  It never removes an L1-consistent
+    spectrum (cell top sqrt(10) M_k = 3.16 M_k).  BUT (synthetic dry runs 2-4): a quarter to a half of the strict passes
+    sit at the cap (M_3 = cap_k to 1e-6); with K_A7 = 8 such a pass has r >= cap_k/(sqrt8 M_k) = 1.46 at every grid
+    point, so no cell can ever hold it (it is "branch" at its own grid point, and at the grid point of its link mass the
+    cap, and with it the pinned passes, moves up again).  If T0's real passes are cap-pinned too, the cell criterion
+    cannot find them.  Alternatives, all coded in tsn_common.cap_of
+    (CAP_MODE; Test BAU-L's cap kept at m_R in each, for R0): 'fixed' (Test BAU-L's 1.877e14 GeV everywhere: worse, the
+    accepted region grows as M_k falls); 'link' = sqrt(8) M_k (a cap-pinned hierarchical pass then has r close to 1,
+    inside the cell; the cell's upper half r in (1, 1.118) is not searched at M_k, and is "lighter" at k - 1); 'cell' =
+    sqrt(10) M_k (whole cell searched; cap-pinned passes land just above the cell, by sqrt(1 + (M_2/M_3)^2)).  The
+    fixed-point iteration (D12) is my remedy that keeps the primary cap: it follows cap-pinned passes to their own link
+    mass.  If the author wants the cells themselves to see cap-pinned passes, 'link' is the choice (exercised in dry run
+    5: 9 cell-consistent synthetic entries on 3 grid points against 5 on 7 grid points with 'fmax_w').  Caveat found in
+    run 5: under 'link' the fixed-point iteration loses points whose first iterate exceeds sqrt(8) M (6 of 15, "lost" at
+    step 1); if 'link' is adopted, the iteration should accept iterates with the f_max w cap and test the link cap only
+    at M* (a few lines in tsn_common.tsn_fp_job; then a new dry run).  'fmax_w' is in dry runs 2-4 and 6-8, 'link' in run 5;
+    'fixed' and 'cell' are coded but not run.
+D4  T0 Dirac masses at M_k by DIP's running (sec. 5); T0 at mu_* not implemented (caveat).
+D5  sigma at the leptogenesis W_R mass M_k (m_fixed = m_gen = M_k), as the scoping designed; sigma at the entry's own
+    m_L1 (Test S's label-A convention) recorded as a variant (within a cell they differ by up to about +-20 %).
+D6  The FULL condition: the link-cap row (0, 0, sqrt(8 x 1.25) M_k) at M_k, the heaviest spectrum consistent in the cell,
+    at the grid points that carry entries (smallest sigma).  Test S's literal cap row (0, 0, cap) is L1-consistent nowhere
+    on the grid and would make FULL unreachable by construction.
+D7  S1 structural conditions and the P_U card read from Test S run 1's records (pinned; spectrum-independent).
+D8  Only the four cone cards; no card F-L (a determination on Test BAU's recorded points at m_R; at m_R it could add only
+    a FAIL-side entry), no V3-L, V4-L, V-capG, V6-L (as Test S's set (a)).
+D9  Test BAU-L's seeds at every grid point (R0 needs them); the grid points' searches share Sobol designs (correlated).
+D10 Stage R0 first and alone: exact reproduction (1e-12, expected 0) of every exact point, the scan statistics, strict
+    counts and labels of Test BAU-L run 1's eight cone jobs; failure -> INCONCLUSIVE and nothing else runs.  Cost: about
+    one long job of half-idle workers (about 2800 s wall for 11,200 CPU-s).  Alternative: queue all 64 jobs and gate only
+    the decisive stage on R0 (saves about 25 min, but scans at new W_R masses would exist before R0 has passed).
+D11 Grid short: a strict pass with m_L1 below 8.47e12 GeV anywhere turns FAIL/EMPTY/MARGINAL into INCONCLUSIVE (grid
+    short), labels recorded; OVERLAP/FULL stand.
+D12 The fixed-point iteration (recorded in the draft): every strict pass with m_L1 in [1e10 GeV, the grid's top edge)
+    iterated M <- m_L1(p(M)) (same chart point, exact evaluation with the inputs at M, derived in the worker), <= 8
+    steps, converged at |m_L1/M - 1| <= 2e-3; recorded: per-entry iterates and status, the fixed-point label (Test S's
+    rule on the converged strict fixed points, sigma at M*), the label of cells and fixed points together, the flags
+    FIXED-POINT-FRAGILE and FIXED-POINT-CANDIDATES.  My recommendation: make "cells and fixed points together" the decisive
+    label (both are L1-consistent strict passes with sigma at their own leptogenesis W_R mass; the union cannot hide a
+    pass, and it removes the cap-pinning blind spot of D3).  As drafted (cells decisive), a FAIL with
+    FIXED-POINT-CANDIDATES would be an awkward verdict.
+D13 Typed grid inputs checked against DIP's running by R3 (record practice of typed constants).
+D14 P_U mapping: SUPERSELECTED iff the head is FULL/OVERLAP (card held), REFORMULATION iff FAIL/EMPTY, else INCONCLUSIVE
+    (Test S sec. 3.3 with the consistent set in the role of label B).  The scoping names only FAIL -> REFORMULATION;
+    SUPERSELECTED for OVERLAP is my reading of Test S sec. 6.
+D15 Deduplication within a grid point (spectrum to 10 digits), X-parity tags merged; X-parity subset labels recorded.
+D16 Recorded variants: sigma at own L1; tree matching; one-loop; t_K scalar towers.  Not carried: K_A7 = 16 (it would
+    re-classify consistency), L2, S^1, S^5/Z3, R8.
+D17 One decisive label over the union of the grid points' consistent entries; per-grid-point labels recorded.
+D18 The run record holds summaries, extras, statistics, entries, rows and the fixed-point iterates; the exact points stay
+    in the per-job checkpoint (its sha256 recorded).  Sizes in synthetic run 3 (tiny jobs): record 6 MB (with the
+    synthetic coverage pass), checkpoint 7 MB; the real run's checkpoint will be several times larger (Test BAU-L's 16
+    real jobs: 7 MB).
+D19 Readings (draft sec. 6), with the scope sentence: FAIL/EMPTY = "no L1-consistent strict pass found by Test BAU-L's
+    unchanged search", not "none exists".
+
+
+8. Dry runs, timings, budget
+----------------------------
+(see sec. 8 bis at the end: the list of dry runs and their results)
+
+Budget of the real run (estimates, not rules): Test BAU-L run 1's cone jobs took 11,188 CPU-s at m_R on eight busy
+workers (L-II 2788 + 2091 s, L-II+ 1657 + 1273 s, L-II-U 969 + 513 s, L-II-Y 1252 + 645 s; tables 345 s).  Stage R0 is
+bounded by its longest job (about 2800 s); the grid stage 7 x 11,188 = 78,300 CPU-s / 8 = about 9,800-10,500 s; the
+decisive stage a few minutes; the fixed-point iteration about 10-20 min (perhaps 300-400 strict passes in range at 2.5-5 s
+per exact evaluation and step).  Total about 4 h wall (about 26 h CPU); up to 5-6 h if other sessions load the CPU (12
+logical cores on this machine; another session is active).  Job times at lower W_R masses are not measured (the dry runs
+use tiny sizes; in the synthetic runs the low-M_WR jobs took about as long as m_R's).
+
+
+9. Known limitations and problems that could invalidate the test
+----------------------------------------------------------------
+1. The cells and the cap (D3, D12).  With the primary cap a pass pushed to the cap is never in its cell; in the
+   synthetic texture that is a quarter to a half of the strict passes.  If the same happens with T0, the cell label can
+   come out FAIL or EMPTY while consistent passes exist at their own link masses.  The fixed-point iteration records
+   them (FIXED-POINT-CANDIDATES); making the union decisive (D12) or the link cap (D3) removes the problem from the
+   decisive label.  This is the main problem I found.
+2. The search is not aimed at the link.  Test BAU-L's search maximises the asymmetry and polishes towards the chart
+   ceiling, the tail boundary and the cap; L1-consistency is a post-filter.  An OVERLAP is robust; a FAIL or EMPTY is a
+   search outcome (and the fixed-point iteration only follows passes that the scans found).
+3. The fixed point is resolved only to the cell width (+-11.8 % in m_L1) in the decisive label; by fact (v) this matters
+   at grid points 1-3.
+4. The H2 declaration (D2) and the cap (D3) are declared inputs that can change which passes exist; Test S's
+   near-threshold entries were all H2 at the tail boundary.
+5. T0 imposed at the W_R mass rather than at mu_* (sec. 5): up to about -4 % in m_D and -7 % in m_L1 at the lowest grid
+   point.
+6. A failed job anywhere makes the whole run INCOMPLETE (record practice); a new W_R mass could expose a stage-ODE failure
+   that m_R never met.
+7. The neglected W_R-mediated scatterings (Test BAU sec. 1.7) grow as 1/M_WR along the grid (about x4.8 at the bottom);
+   within Test BAU's factor-3 margin by the estimate of D2, but an estimate.
+8. The protocol file name (tsn_common.PROTOCOL = SR/RESULTS_2026-10-13_testS-nu_link_consistent_W_B.md) is a proposal;
+   PROTOCOL must be set to the final path before the freeze (dry runs read the draft while that file does not exist).
+9. Fact (v) makes the outcome at grid points 0-1 and 4-7 known before the run up to the existence of consistent passes;
+   the priors (draft sec. 5) must be written knowing it.
+No problem found that invalidates the machinery: the rebinding is complete by the static audit, a bit-for-bit no-op at
+m_R in-process, in workers and end to end (stage R0 on the synthetic cone jobs), and stage R0 will prove the same on the
+real cone jobs before anything new is computed.
+
+
+10. Disclosures (blindness)
+---------------------------
+- Before any script existed I knew Test S's published results (the five near-threshold spectra and their sigma, r and
+  m_WR(L1); the X-parity split; 21 entries with r < 1) and Test BAU-L's published strict counts and ranges.
+- I computed mu_*(M_k) at the eight grid points with Test S's frozen chain and the spectrum-independent band (fact (v)).
+  This is not a sigma of any spectrum that a scan would produce, but it fixes, before the run, what the existence of
+  consistent passes at each grid point would mean (sec. 6).
+- While reading the band I noted that a spectrum like Test S's near-threshold entries (M_3 about 8.0e13 GeV) would be
+  L1-consistent at grid point 2 with sigma about 1.06, IF it were a strict pass there; this restates Test S's recorded
+  sigma, and no leptogenesis was computed at that W_R mass.
+- My inference, not computed: the ceiling family's heavy masses may scale roughly with w (type II ~ (vt/w) M with
+  vt <= vt_ceil ~ 1/w), keeping r near 0.63 at every grid point (the fixed-point iteration would then run them out of
+  the range); type-I-dominated spectra (M_3 about 1e14 GeV) are consistent near the top of the grid.  So my own
+  expectation leans to FAIL or MARGINAL, with OVERLAP only if spectra of intermediate type-II share pass strictly at grid
+  points 2-4 or converge to fixed points there.  Stated so that it can be discounted.
+- The synthetic runs (Test BAU-L's synthetic texture, not T0) showed the cap-pinning of sec. 9 item 1; it led to D12's
+  iteration and D3's 'link' option.
+- I read Test BAU-L run 1's job header lines (seconds) and its record's keys and published strict counts; no spectrum
+  from it was printed by me.  R2 recomputed Test S's 77 recorded sigma values (identical); no new sigma was computed for
+  any entry of Test BAU-L run 1 (in particular none for its r < 1 entries at m_R, which belong to grid point 0's decisive
+  stage).
+- Dry tsn_run runs use Test BAU-L's synthetic texture and Test S's synthetic pins (with Test S's chain, whose mu_*(M_k)
+  is fact (v)): no T0 leptogenesis at a new W_R mass and no physical sigma exist.
+
+Inventory of pre-freeze computations (logs kept unless stated):
+  1. builder_scratch/grid_inputs.py (grid_inputs_output.txt): inputs only.
+  2. builder_scratch/grid_band.py (grid_band_output.txt): mu_*(M_k), x_k and the band; run twice (the second added the
+     repr lines; same numbers).
+  3. Session scratchpad (not kept): keys_probe.py and keys_probe2.py (record keys and flags; Test BAU-L run 1's per-job
+     n_passing_strict), prefreeze_sha.py (the dry record's writer), audit_lines.py (the static audit's line lists),
+     smoke1.py (import, audit, rebinding, cells: no physics), one-line checks (the bound above m_R, x = 0.837; CPU count).
+  4. Guard tests: a real tsn_controls.py and tsn_run.py refused (EXPECTED_SHA = TO_BE_FROZEN), TSN_SYNTH with
+     tsn_controls refused, TSN_DRY without TSN_SYNTH and TSN_SYNTH without TSN_DRY refused for tsn_run, TSN_SYNTH_EMPTY
+     and TSN_SYNTH_GRID outside a synthetic tsn_run refused; no file written by any of them.
+  5. Dry runs: sec. 8 bis.
+
+
+11. Freeze checklist (orchestrator)
+-----------------------------------
+1. The author's decisions (sec. 7) written into the draft; priors (draft sec. 5) filled; referee.
+2. If D2, D3 (CAP_MODE), D12 (decisive label) or the grid change: edit tsn_common.py / tsn_run.py accordingly (T_RH
+   scaling in inputs_from; CAP_MODE; the head in tsn_run.decisive_stage / the union label; TYPED_GRID, TYPED_X with
+   builder_scratch/grid_inputs.py and grid_band.py for new grid points), then repeat a dry tsn_controls run and a
+   synthetic tsn_run.
+3. Rename the draft to its final path and set tsn_common.PROTOCOL to it.
+4. One dry tsn_controls run (TSN_DRY=1) prints the prefix sha256 (one marker); set EXPECTED_SHA; a real tsn_controls run
+   then starts (it writes into SR/results).
+5. Real: tsn_controls.py --run 1, then tsn_run.py --run 1 (about 4 h wall).
+
+
+8 bis. Dry runs (NOTES/dry/)
+---------------------------
+Final scripts (sha256): tsn_common.py 6c302e2439a2c2cb..., tsn_controls.py 328e17ba661134aa..., tsn_run.py
+1b75942cb7df9b7b...  (EXPECTED_SHA = 'TO_BE_FROZEN'; setting it at the freeze changes tsn_common's sha.)  Controls runs
+5-8 and synthetic runs 5-8 used exactly these files; earlier runs used earlier versions (their shas are in their logs).
+
+tsn_controls (TSN_DRY=1):
+  run 1   C0 FAIL (the draft did not exist yet: no marker), R1 R2 R3 S2N PASS; 12 s.
+  run 2   ALL PASS (draft v1 present); 11 s.
+  run 3   ALL PASS (after: synthetic decisive pins on Test S's chain; S2N (c) capped case; R3 cap check per mode); 17 s.
+  run 4   ALL PASS (after: the fixed-point iteration; S2N (i) six cases with the two flags, (k)); 16 s.
+  runs 5-8 ALL PASS (final code; chart-point key in S2N (k); 19 label cases); 17 s alone, 49-231 s while synthetic runs
+          loaded the CPU.
+  Every PASS run shows: C0 pins MATCH (11 scripts and 5 records), the three prefixes MATCH, Test BAU's K0 PASS, the
+  provenance flags; R1 (a)-(g) PASS at all eight grid points, the static audit 33/33, the table row identical; R2 77
+  rows, max rel dev 0; R3 typed = derived (max rel dev 0) at all eight points, g_2 to 1.1e-5, m_t ratio to <= 1.6e-3,
+  fact (v) to 1e-9; S2N (a)-(k) PASS.
+
+tsn_run (TSN_DRY=1 TSN_SYNTH=1; Test BAU-L's synthetic texture at tiny sizes; Test S's synthetic pins):
+  run 2   grid points 0, 7; Test S's synthetic SM couplings (corner 1.73e12 GeV: every grid point capped, hence the change
+          to Test S's chain).  R0 PASS (303 exact points, max dev 0).  Verdict EMPTY (synthetic).  Tables 286 s, R0 208 s,
+          k7 224 s; 12.3 min.
+  run 3   all eight grid points (64 jobs), one-step fixed-point check.  R0 PASS (303, dev 0).  Synthetic OVERLAP (5
+          consistent entries at k1-k3); the coverage pass exercised every category (consistent, branch, lighter, below and
+          above the grid; grid short; per-grid labels FAIL to FULL).  Tables 261 s, R0 196 s, grid 1241 s, decisive 39 s;
+          29 min.  (Showed the cap-pinning of sec. 9 item 1.)
+  run 4   all eight grid points, the fixed-point iteration (without the union label and the chart-point key).  R0 PASS.
+          Synthetic: cells OVERLAP (sigma max 2.70), fixed points MARGINAL (13 converged strict, sigma max 1.83; 16 of 16
+          iterated converged in 1-2 steps) -> FIXED-POINT-FRAGILE flagged; one chart point found at k1 and k2 converged to
+          the same fixed point twice (hence the chart-point key).  Tables 285 s, R0 207 s, grid 1290 s, decisive 46 s,
+          fixed points 137 s; 33 min.
+  run 5   grid points 0, 2, 3, 4; TSN_SYNTH_CAP_MODE=link.  R0 PASS.  Synthetic cells OVERLAP (9 entries), fixed points
+          OVERLAP (8 converged strict; 6 of 15 lost at the first iterate under the link cap, see D3); union OVERLAP;
+          1 repeated chart point merged.  50 min under load (three other runs).
+  run 6   grid point 0; TSN_SYNTH_R0_FAIL=1.  R0 FAIL (3 mismatches at 1e-9) -> "INCONCLUSIVE (controls: R0 ...)", record
+          written, exit code 4, nothing else run.
+  run 7   grid point 0; TSN_SYNTH_EMPTY=1.  EMPTY end to end: P_U REFORMULATION and the EMPTY reading in the verdict line;
+          the coverage pass's fixed-point iteration ran its 8 rounds (9 left the range, 7 not converged).
+  run 8   grid points 0, 7; TSN_SYNTH_JOB_FAIL=9 (k7 L-II H2).  "INCOMPLETE (1 job(s) not usable: L-II H2 at k7 (job
+          failed))", record written, exit code 4.
+  Not exercised end to end: a crash of the script (INVALID; the handler is three lines), the 'fixed' and 'cell' caps,
+  the real reference record in R0 (its comparison code is the synthetic one; C0 checks its provenance), the real pins in
+  the decisive stage (by design; R2 runs evaluate_entry with the real pins).
+  The dry directory holds 45 MB (records and checkpoints of the synthetic runs).
+
+Measured scaling: a tiny-size job takes 20-220 s; the low-M_WR grid points took as long as m_R's.  Real-size times come
+from Test BAU-L run 1 (sec. 8).
+
+12. After the build (orchestrator, 13 October 2026)
+--------------------------------------------------
+Decisions applied, refereed (referee_report.txt; dispositions referee_disposition.txt), protocol draft v3 frozen as
+SR/RESULTS_2026-10-13_testS-nu_link_consistent_W_B.md (prefix e49ee447...).  The final scripts differ from those of
+sec. 8 bis (union decisive; the extended fixed-point search; grid short refined; the recorded variant H2-FIXED; search
+errors); their sha256 and the dry runs of the final code (controls 11-16, synthetic runs 14 and 15) are in the freeze
+record below the protocol's marker.  Sec. 8 bis's script list is superseded.

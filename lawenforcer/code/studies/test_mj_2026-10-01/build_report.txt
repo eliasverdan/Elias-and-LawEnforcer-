@@ -1,0 +1,1219 @@
+TEST M-J -- BUILD REPORT (builder, 1 October 2026; pre-freeze). SR = spectral_route_2026-09/, NOTES = SR/notes/test_mj_2026-10-01/.
+
+==========================================================================================================================
+1. WHAT WAS BUILT
+==========================================================================================================================
+Files (none of the existing files was edited):
+- SR/scripts/msj_common.py   the shared module: pins, the beta tables and the 22-coupling running (run22, beta22), the
+                             two-doublet matching (light_quartic), the M-J context (mj_ctx) and the new rebindings R8-R11,
+                             the curve procedure (run_curve), the theta homotopy, the census plan, the bisection rules,
+                             the labels, the output guard / records / checkpoints / control gate (copied from msig_common
+                             with M-J's names and switches).
+- SR/scripts/msj_controls.py controls K1-K12 (protocol draft sec. 2).
+- SR/scripts/msj_run.py      jobs: curve G0..G7 (decisive grid), curve VfL|VkHm|VkHp|Vmix (proposed recorded variants),
+                             census p1|p2|all (at s_min), bisect (s_max), collect.
+- NOTES/derivations.txt      the two-doublet matching derived, with every convention, and the numerical checks.
+- NOTES/deriv_checks.py      the builder's derivation checks (runs 1, 2: NOTES/deriv_checks_run{1,2}_output.txt).
+- NOTES/k12_diag.py          the diagnostic of K12's dry result (no solve; NOTES/k12_diag_run1_output.txt).
+- NOTES/protocol_draft_v1.txt the complete protocol draft (house style of M-Sigma's), ending with the marker line.
+- NOTES/scratchpad_copies/proto_timing.py  the builder's timing prototype (console only).
+- NOTES/dry/                 every dry run's log and record (secs. 5-6).
+Declared constants in msj_common.py that carry the author's decisions: FL_MODE ('f'), KAPPA_H (1.0), MATCH ('full'),
+S2_GRID (the brief's, top 0.51), S_MIN (the record's exact value), N_BISECT (4), VARIANTS (VfL, VkHm, VkHp, Vmix: proposed,
+recorded only). Each is a one-line change; K1 pins the module, so a change before the freeze needs a new dry controls run.
+
+Reuse (by import, unchanged and pinned):
+- msig_common.py (da47631b...): its import has no file access, no output and no hash check (checked by reading every
+  top-level statement); it imports pbm_common -> mp_common -> jl_common -> pt_engine, pl_common and installs M-Sigma's
+  disclosed rebindings R1-R7 and its content registration R4. Those ARE M-Sigma's fit machinery, which M-J reuses
+  unchanged. M-J never calls its startup(), save(), out_path(), load_out(), checkpoint or control-gate functions (they
+  refer to M-Sigma's protocol and files). M-Sigma's env switches (MSIG_*) would change it at import: every M-J script
+  refuses them.
+- dt2_quartics.py (fcc2e27f...): T2's library module, no side effects beyond importing pt_engine/pl_common (R1, already
+  in force).
+- dt4_match.py was NOT imported: it captures E.down_run at import and its machinery() would build and WRITE the table
+  cache into SR/results if it were missing. Its run_quartics (10 lines) and the cache-loading logic are copied (marked)
+  and the module is pinned for provenance; the table cache itself is pinned as an input record. ld_run.py is pinned for
+  provenance of R7 (the copy inside msig_common).
+- dt_common.py is not imported (it would check T1-T4's protocols).
+
+New code paths (all disclosed in msj_common's docstring):
+- R8 down_run_mj: a pure pass-through unless an M-J context is set AND the down-run is a Q down-run (planck quartics);
+  then the engine's non-v3 branch line for line, with the SM boundary (cos(theta) y_t^PS, lambda_light). The engine's gauge
+  fit for the starting guess (spectral quartics) is never changed, so M-Sigma's starting guess is reproduced exactly.
+- R9 diagnostics_mj: m_nu3 x cos^2(theta) (Q's target unchanged at 0.050 eV) and the full-running PS-region diagnostics.
+- R10 consistency_mj: (b), (c), (d) and the pole guard on the quantities the matching uses (the full running; the
+  engine's truncated lambda_h and lambda_s with MATCH = 'mixed') (issue I-8).
+- MATCH = 'mixed' (added after K12's dry result, I-15; off by default): the brief's alternative matching, theta = 0 equal
+  to M-Sigma's model exactly (K6 (i)).
+- R11 point_record_mj (record only): the matching record in every point record of the fit rule and the census.
+- beta22: a vectorised copy of dt2_quartics.Beta.beta (3.4e-16 relative; 18 us against 35 us per call).
+- The theta homotopy: a fourth anchor attempt (only if M-Sigma's three give no fit), from M-Sigma's run-1 central anchor.
+- A global context (mj_ctx) rather than an `extra` keyword: msig_common's census_scan and anchor_fit build their kw from
+  k alone, so the matching parameters cannot travel through kw; the context reaches every Q down-run in its block and is
+  restored on exit (K6 (g)).
+
+==========================================================================================================================
+2. THE DERIVATION IN ONE PARAGRAPH (details: NOTES/derivations.txt)
+==========================================================================================================================
+With phi_u = Phi[:,0] (Test M's h_u) and chi = X_L[3,:]^dag (the lepton row of X_L, the doublet with phi_u's quantum
+numbers), h = c phi_u + s chi: y_t^SM = c y_t^PS (X_L has no renormalisable Yukawa); m_nu3 = c^2 x the engine's formula
+(the physical Dirac mass); lambda_tree = c^4 c_Phi1 + s^4 (c_tL + c_qL) + c^2 s^2 (c_pi1L + c_pi2L) from T2's 22
+invariants; the exchange of X_R's radial mode gives lambda_light = lambda_tree - (lambda_hs^eff)^2/lambda_s with
+lambda_hs^eff = [c^2 (c_pi1R + c_pi2R) + s^2 (c_rho + c_rhop)]/2 - k c^2 s^2 M_H^2/w^2 and lambda_s = c_tR + c_qR. The last
+term is the sigma vertex of the mixing term itself (b = mu_Phi r/sqrt2 is linear in the radial field), not in the brief.
+Direct minimisation of the full tree potential on the 16 real fields that can carry tadpoles confirms the formula to
+2.5e-7 for k = 1 and k = 3; dropping the new term changes lambda by O(1) (deriv_checks B, K5).
+
+==========================================================================================================================
+3. DESIGN ISSUES AND PROPOSED RESOLUTIONS (nothing was changed silently; the defaults follow the brief)
+==========================================================================================================================
+I-1 (MAJOR) The f_L declaration decides the sign of the chi pieces.
+    - The brief says the quartics run "as T4 used it" (dt4_match.run_quartics: f_L = f, T2's primary), and its prior says
+      "the chi_L quartics from zero (gauge boxes) lower the light quartic", which is true only for f_L = 0 (Test M's
+      literal truncation). The two readings differ in sign: at Test M's point c_tL + c_qL = +0.149 and c_pi1L + c_pi2L =
+      +0.112 with f_L = f (Majorana boxes -4 f_L^4 and -8 f_L^2 y_nu^2), against -0.038 and -0.015 with f_L = 0 (gauge
+      boxes; c_pi2L = 0 exactly). At theta = 0 the f_L choice alone moves the full-running Schur complement from -0.01623
+      to -0.01509.
+    - Neither choice is derived; the stand-in f s N N/2 has no consistent parity image in a content with w_L ~ 90 GeV:
+      (1) its literal image f_L X_L nu nu (Test LR's reduced reading R2) gives M_L = f w_L ~ 50-80 GeV at s_min, which
+          Test LR found needs w_L/w ~ 1e-13 -- excluded at BAU-L's w_L;
+      (2) the singlet-fermion completion keeps a parity-symmetric box (the Yukawa y on X_R and its image on X_L, so
+          f_L ~ f), but BAU-L (its sec. 1.7) and S1 B1(ii) showed that its type-II piece cancels identically -- so it is
+          not the content of BAU-L's passes, which rest on the type-II term;
+      (3) the heavy-mediator dimension-five operators that BAU-L's passes use (reading R1, m_L = M_R (w_L/w_d)^2) have no
+          renormalisable X_L-lepton coupling below the mediator scale: the X_L Majorana box is absent there (f_L = 0;
+          the effective coupling d m_L/d w_L ~ 2 f w_L/w ~ 1e-12), while the R side keeps Test M's stand-in by
+          declaration (M-Sigma's untested Stage b).
+    - So f_L = 0 is the truncation closest to BAU-L's content (and is Test M's literal truncation, which M-Sigma's base
+      engine implicitly had: it tracks no X_L quartic), at the price of a parity-asymmetric running and X_L directions
+      unbounded below at m_R (T2's recorded run: alpha_L + beta_L = -0.038, a C-q-like caveat). f_L = f is T2's primary,
+      T4's usage and the brief's text ("as T4 used it"), parity-symmetric, but tied to readings (1) or (2).
+    - Implemented: FL_MODE = 'f' (the brief's text); FL_MODE = 'zero' is a one-line change. Options for the author:
+      (a) primary f_L = f with VfL (f_L = 0) recorded [the brief as written];
+      (b) primary f_L = 0 with VfL (f_L = f) recorded [the builder's lean, for the reason in (3)];
+      (c) both co-decisive, as BAU-L's two X-parity cards: two full runs (twice the cost), both labels printed.
+      The protocol draft carries the decision as [AUTHOR DECISION].
+I-2 (MAJOR) The mixing term's own sigma vertex, and its dependence on the mechanism and on M_H.
+    - The brief's "generalisation of Test M's Schur complement" omits that the trilinear mu_Phi, which produces the
+      mixing, also couples the radial mode sigma to h^dag h: lambda_hs^eff gets -k c^2 s^2 M_H^2/w^2 (k = 1 for mu_Phi).
+      At s_min with T2's couplings it is -0.0084 against the portal part +0.0463, and it moves lambda_light by +0.005
+      (about 2 GeV in M_h at fixed n).
+    - The coefficient depends on how b(r) scales with the radial field (k) and on the declared heavy-doublet mass M_H:
+      only the product kappa_H = k M_H^2/m_R^2 enters. With mu_Phi and M_H = m_R (the brief's declared single threshold),
+      kappa_H = 1 (implemented). Option 1's kappa_T-type mixing with an induced triplet vev v_T ~ r^2 would give k up to 3
+      and add a triplet exchange -- both outside the declared model (inert triplets, brief (c)); but note that Test BAU-L's
+      option-1 card V6-L relies on kappa_T for the complex phase of vt, so in option 1 proper the mixing is partly
+      kappa_T-induced (caveat C-k).
+    - Proposed: declare kappa_H = 1 with caveat C-k, and record VkHm/VkHp (kappa_H = 1/3, 3) at s_min. At fixed couplings
+      kappa_H 1/3 -> 3 moves lambda_light at s_min from +0.0062 to +0.0159 (f_L = f) or -0.0106 to -0.0010 (f_L = 0).
+I-3 (minor) The theta = 0 reference. The brief quotes T4's "+0.04 GeV in M_t at Mbar_Pl" for the full-running matching;
+    that is T4.B (full running plus one-loop thresholds). The M-J matching is tree level, i.e. T4.A: +0.18 GeV
+    (n* 1.5448 against 1.5583). K8 reproduces T4.A through the new code path (n* 1.5448009 vs 1.5448040; M_t 173.70972
+    vs 173.70968). Decision implemented: the full running throughout (one truncation); the theta = 0 curve is recorded
+    against M-Sigma's (G0's comparison, sec. 1.6 of the draft). In the dry LRT runs the full running moved M_t by
+    +0.18 GeV at Mbar_Pl and +0.018 GeV at 10^16.50 relative to the engine's matching.
+I-4 (MAJOR) The reading of the multiple-point condition. The brief keeps Q unchanged: beta_lambda_h(k_tr) = 0 on Phi's
+    quartic. A natural alternative (the second minimum along the light direction) is the beta of the light-direction
+    quartic at k_tr. At Test M's k_tr couplings it would require y_t(k_tr) larger by 3.45 % at s_min with f_L = 0 (half
+    the 6.8 % cos(theta) cost; 12 % at sin^2 = 0.3, 34 % at 0.51) and has no solution at all from s_min on with f_L = f
+    (the X_L Majorana box makes the right-hand side negative) (deriv_checks F; K4 records the betas). Proposed: keep the
+    brief's reading, state it as declared (C-MPP, done in the draft), and record the betas.
+I-5 (moderate) The type-II piece in the one-family seesaw target. With w_L != 0 the light masses get m_II = M_R
+    (w_L/w_d)^2 (BAU-L sec. 1.2); at the least-admixed pass vt G_3 ~ 0.054 eV in the heavy direction, comparable with the
+    0.050 eV target, and the pass's own type-I heavy-direction mass is m_t(m_R)^2/M_3 ~ 0.034 eV. Test M's target is type
+    I only (the brief's choice, implemented). Effect: through f(m_R) only; T4.P's W8 (+16 % target) moved M_t by
+    -0.044 GeV, so a factor 1.5 is of order 0.1-0.2 GeV. Proposed: caveat C-II (in the draft); no variant.
+I-6 (moderate, inherent) T0 against n*. BAU-L's passes assume T0 (n = 1 at m_R); the fit's n* is not 1 (M-Sigma's window
+    1.26-1.73). The joint statement concerns sin^2(theta) only. Caveat C-T0 (in the draft). The target uses the engine's
+    y_nu with cos(theta), not T0's Dirac mass (derivations 2.3): T0's number would contradict the engine's own n.
+I-7 (minor) The grid's top value. "0.51 = the largest H1 strict pass" -- the record's value is 0.5135206948707665, so the
+    H1 pass at 0.5135 lies above the grid (K9's counts: with s_max = 0.51, H1 8 of 9). Proposed: use 0.5135206948707665,
+    or keep 0.51 with the note (draft: [AUTHOR DECISION]).
+I-8 (moderate) Consistency under the new matching. M-Sigma's (c) and (d) and the scan's pole guard refer to the engine's
+    truncated lambda_h and lambda_s; the M-J matching uses the full-running lambda_s (its pole) and the light-direction
+    quartic. Implemented (R10): (c) on the light-direction tree quartic of the full running on [m_R, k_tr), (d) and the
+    pole guard on the full lambda_s at the matching scale, (b) with |c_k| < 4 pi; the engine's flags recorded. Without
+    this, a point with lambda_s^full <= 0 < lambda_s^trunc would pass (d) while its matching is singular. At Test M's
+    point the two lambda_s differ by 6 % (0.149 vs 0.159). The author may prefer to keep the engine's definitions
+    (a small change in consistency_mj).
+I-9 (practical) The bisection's cost. Four sequential full curves are the longest stage (about 12-16 h). Two rounds of
+    three parallel curves at the quartiles give the same resolution (1/16 of the grid interval) in about half the wall
+    time. Implemented: the brief's sequential bisection (one process, checkpointed per step).
+I-10 (informational, for the priors) What the dry runs and the derivation show before the freeze (disclosed in the
+    draft's sec. 0.5): at fixed couplings lambda_light rises with theta for either f_L (+0.026 / +0.008 at s_min); in the
+    Sigma-free dry runs at s_min the LRT fit gives M_t = 170.29 GeV at Mbar_Pl (-3.42 GeV from theta = 0) with f(k_tr)
+    0.61 and lambda_s(m_R) 0.028 (from 0.86, 0.148): the c^2 in the seesaw target lowers M_N and f, which lowers lambda_s
+    through the Majorana box. Since M-Sigma's central curve spans M_t = 172.3-180 GeV over k_tr = 10^15.25-10^19.5, a
+    downward shift of the curve tends to move W_exp up in k_tr rather than to close it; the brief's prior reasoning does
+    not consider this. (The LRT dry curve at s_min is flatter: 170.29 at Mbar_Pl, 170.30 at 10^18.25, an inconsistent
+    root with 170.15 at 10^16.50.)
+I-11 (minor) s_max is curve-based (W_exp on the curve), while JOINT-PASS can also come from the census (TARGET (census))
+    at s_min; then s_max may be below s_min. Recorded as such (the brief's definitions; no change proposed).
+I-12 (minor) The census covers 15.25-18.25 plus the anchor (M-Sigma's plan). If the shift moves the window above
+    10^18.25, a PASS is still found by the curve, but the root set at 18.50-19.50 is curve plus item 2 only (as in
+    M-Sigma). Proposal (optional): extend the s_min census to 18.50-19.50 (a third part, five points, about 2-4 h in
+    parallel).
+I-13 (minor) The anchor's fourth attempt (the theta homotopy, from M-Sigma's anchor at its n*) is new; it runs only if
+    M-Sigma's three attempts give no fit, and is recorded. M-Sigma's Sigma-multiplicity homotopy (attempt 3) is kept.
+I-14 (minor) The PS-segment Weinberg running above m_R keeps the engine's prescription with the truncated lambda_h
+    (a relative effect below 1e-4 on m_nu3); declared.
+I-15 (MAJOR; found by the one-time Sigma control) The theta = 0 baseline under the full running with f_L = f.
+    - K12 (dry controls run 2, MSJ_THETA0_SIGMA=1; the brief's allowance (d), used once): fixed-n solves with Sigma at
+      theta = 0 from M-Sigma's recorded solutions: at M-Sigma's anchor dM_h = -6.183 GeV, dM_t = -0.129 GeV, and the
+      point turns INCONSISTENT; at 10^16.00 dM_h = -0.057 GeV, consistent. K12's draft sanity bounds (|dM_h| < 2.5 GeV)
+      failed: they tested the model, not the code.
+    - Diagnosis with no solve (NOTES/k12_diag.py; derivations sec. 8b): along M-Sigma's recorded anchor trajectory
+      (f(k_tr) = 1.89) the X_L Majorana box with f_L = f drives c_qL to +0.886 and c_pi2L to +0.336, whose scalar loops
+      push c_Phi1(m_R) to -0.0119: condition (c) fails, and the Schur complement moves from -0.0350 (engine) to -0.0504.
+      With f_L = 0: c_Phi1 = +0.0018, Schur -0.0364 (consistent; a 0.5 GeV-scale shift, as T4.A in LRT). At 10^16.00
+      (f = 0.84) all three agree within 0.0002.
+    - Consequence: with the brief's defaults (full running, f_L = f) the theta = 0 curve is not M-Sigma's at high k_tr
+      (where f is large): points near and above Mbar_Pl can turn inconsistent at theta = 0 already. In M-Sigma's window
+      (10^15.25-10^16.53, f ~ 0.6-0.9) the change is small. Because the X_L share moves the curve down in M_t, the joint
+      window could move up in k_tr (I-10) -- exactly where this artefact acts. It would bias the test towards JOINT-FAIL
+      through the f_L = f declaration (whose literal reading gives the left-handed neutrinos a Majorana mass f w_L).
+    - Resolutions (the author decides; all implemented): (i) f_L = 0 with the full running (FL_MODE = 'zero'; the builder's
+      lean, I-1); (ii) the mixed matching (MATCH = 'mixed'; the brief's alternative: theta = 0 is M-Sigma's model exactly,
+      K6 (i); at the price of mixed truncations); (iii) keep (full, f) and record the theta = 0 curve against M-Sigma's.
+      The proposed recorded variants VfL and Vmix give the other choices at s_min.
+    - Control changes made after dry run 2 (disclosed): K7b's tolerance 1e-6 -> 1e-5 GeV (its reproduction of
+      M-Sigma's anchor was 1.09e-6 GeV; M-Sigma's own limit for such pairs is 1e-5); K12 now records the theta = 0 shifts
+      with their consistency and failing conditions, fails only on a code failure, and, with MATCH = 'mixed', requires
+      agreement with M-Sigma to 1e-5 GeV (the model is then identical at theta = 0). K12 and K7b solve through a helper
+      whose record carries R11's matching record (dry run 2's K12 record lacked it).
+
+==========================================================================================================================
+4. THE PRE-FREEZE INVENTORY (every computation of this test before the freeze; for the protocol's sec. 0.5)
+==========================================================================================================================
+No fit, Q solve, M_t or M_h with Sigma in the content at theta > 0 was computed. Sigma appears only in (5) below
+(theta = 0: one reproduction with the engine's matching, two solves with the full-running matching -- the brief's
+allowances (b) and (d)), and in gauge fits (spectral quartics) that reproduce M-Sigma's recorded starting guess.
+ 1. Scratchpad timing prototype (NOTES/scratchpad_copies/proto_timing.py; console only): Test M's recorded LRT point (one
+    Q solve, theta = 0, engine matching, T2's testM_point), the 22-coupling running along it with dt2_quartics.Beta.beta
+    and with the vectorised beta (T2's record reproduced bit for bit and to 3e-15), the cost of run_point and down_run.
+ 2. NOTES/deriv_checks.py run 1 (deriv_checks_run1_output.txt) and run 2 (deriv_checks_run2_output.txt; run 1 plus a
+    corrected print-out in part A and the new part F): synthetic matching checks (A-C), the reproductions at Test M's
+    recorded point (D; one Q solve, LRT, theta = 0, engine matching), lambda_light at fixed recorded couplings (E), and
+    the betas at Test M's recorded k_tr couplings for the two readings of the multiple-point condition (F).
+ 3. SR/scripts/msj_controls.py, dry run 1 (NOTES/dry/msj_controls_run1_output.txt): K1-K12 with K7b and K12 skipped (no
+    Sigma). Q solves: Test M's point (K4), K6's run_points at Test M's fixed unknowns (one of them at sin^2 = 0.3 in LRT:
+    M_h 100.13, M_t 157.01 GeV at fixed PS couplings, printed), K7a (Test M's fit, engine matching), K8 (T4.A's fit,
+    full running, theta = 0).
+ 4. SR/scripts/msj_run.py dry runs, MSJ_NO_SIGMA=1 (content LRT; NOTES/dry/):
+    - run 1 (code msj_common 972e8838, msj_run fe390e1d), MSJ_GRID=16.50,18.25: curves G0 (sin^2 = 0), G3 (s_min) and
+      G7 (0.51), each with its anchor; the census of G3 (p1: the anchor and 18.25; p2: 16.50); the bisection on the dry
+      subset (started before G7 finished: its record lacks G7, which cannot change its bracket).
+    - run 3 (the final code), MSJ_GRID=16.50: curves G0, G3 and the variant Vmix, each with its anchor; the census of G3
+      (p1: the anchor; p2: 16.50); the bisection; collect. [Numbers in sec. 5.]
+ 5. SR/scripts/msj_controls.py, dry run 2 with MSJ_THETA0_SIGMA=1 (msj_controls_run2_output.txt; code 972e8838 /
+    1b09278f): K1-K12 including K7b (one fixed-n solve with Sigma at M-Sigma's anchor, the engine's matching: a
+    reproduction; dM_h = -1.09e-6, dM_t = -3.1e-7 GeV) and K12 (two fixed-n solves with Sigma at theta = 0, the full
+    running with f_L = f: M-Sigma's anchor dM_h -6.183, dM_t -0.129 GeV, inconsistent; 10^16.00 dM_h -0.057, dM_t
+    -0.0002 GeV, consistent). Run once; 337 Q down-runs with Sigma in the process (all at theta = 0). K7 and K12 failed
+    there at their draft tolerances (I-15); the controls were revised afterwards.
+ 6. NOTES/k12_diag.py (k12_diag_run1_output.txt): the PS running from M-Sigma's recorded k_tr couplings at its anchor
+    and at 10^16.00 (Sigma in the gauge running), and the 22 quartics along it for f_L = f and 0. No Q solve, no fit, no
+    M_h or M_t.
+ 7. SR/scripts/msj_controls.py, dry run 3 (the final code; msj_controls_run3_output.txt): K1-K12 all pass, K7b and K12
+    skipped (no Sigma), with the new mixed-matching checks of K6.
+
+==========================================================================================================================
+5. DRY-RUN RESULTS (all in NOTES/dry/; a dry run cannot write into SR/results)
+==========================================================================================================================
+5.1 The controls, dry run 1 (msj_controls_run1_output.txt; 120 s): ALL PASS (K7b and K12 skipped: no Sigma).
+    - K2: s_min = 0.13169759452656368 recomputed exactly (H1's L-II+ pass, w_L = 89.30 GeV); H1 9 passes 0.1317-0.5135,
+      H2 49 passes 0.1802-0.9833.
+    - K3: the cached tables reproduce T2's coefficient checks (2.1e-14) and agree with dt2_quartics' full one-loop tensor
+      (closure 4e-15, tables 2e-14); beta22 = Beta.beta to 3.4e-16.
+    - K4: Test M's point reproduced (2e-8 relative); T2's 22 couplings at m_R reproduced to 3.0e-15 (f_L = f) and
+      1.5e-15 (f_L = 0); the full-running Schur complement -0.016228758235 (K-T4-1 -0.0162287582); beta(c_Phi1)(k_tr) =
+      1.7e-16.
+    - K5: the generalised Schur complement against direct minimisation, worst 2.5e-7 (k = 1 and 3); invariants 5.8e-16.
+    - K6: every code-path difference exactly 0 (pass-through, PS segment, SM boundary, cos(theta) factor, m_nu3 ratio).
+    - K7a: Test M's fit n* 1.5583386228, M_t 173.527656 GeV. K8: T4.A's fit n* 1.5448009255 (T4.A 1.5448039817), M_t
+      173.709723 (173.709682) GeV.
+    - K9: 11 label cases, 5 bracket cases, the bisection and its stop, 6 strict-pass counts, 6 verdict cases: all as
+      expected. K10: M-Sigma's central collect record reproduced field by field (no difference). K11: the guard's truth
+      table and an actual refusal before any integration.
+5.2 msj_run.py, run 1: content LRT (Sigma removed), grid {16.50, 18.25} plus the anchor, f_L = f, kappa_H = 1.
+    These are Sigma-free proxies; they are disclosed in the protocol's sec. 0.5 because they inform the priors.
+
+    curve G0 (sin^2 = 0; 109 s)       n*        M_t (GeV)  consistent  lambda_light  [the engine's matching, M-Sigma dry
+                                                                                     run 7 (LRT): n*, M_t]
+      anchor (Mbar_Pl)               1.544801  173.7097   yes         -0.01599      [1.558339, 173.5277]  dM_t +0.182
+      18.25                          1.531981  173.5958   yes         -0.01524      [1.543688, 173.4389]  dM_t +0.157
+      16.50                          1.263010  172.6818   yes         -0.00927      [1.264424, 172.6642]  dM_t +0.018
+      W_exp non-empty (16.50).
+    curve G3 (s_min; 1001 s)
+      anchor (Mbar_Pl)               1.368542  170.2851   yes         +0.00584      f(k_tr) 0.609, lambda_s(m_R) 0.0278,
+                                                                                    y_t^SM/y_t^PS 0.4461/0.4787
+      18.25                          1.342994  170.2951   yes         +0.00578      lambda_s(m_R) 0.0225
+      16.50                          0.962118  170.1471   NO (d)      +0.00669      lambda_s(m_R) = -0.0124 (full and
+                                                                                    engine); item 2: 116/116 scan points
+                                                                                    solved, one genuine root (this one)
+      W_exp empty. The engine-formula m_nu3 is 0.0576 eV = 0.050/cos^2(theta) (R9), and the mixing-vertex term is
+      0.00835 (kappa_H g_R^2 c^2 s^2/4).
+    census of G3 (p1: 2354 s; p2: 804 s): the anchor (116/116 solved; one root, n 1.36854, M_t 170.285, consistent;
+      1153 s), 18.25 (116/116; one root, n 1.34299, M_t 170.295, consistent; one damped solve (R7); 1201 s), 16.50
+      (116/116; one root, inconsistent; 804 s). Every point explored; no other root.
+    curve G7 (sin^2 = 0.51): the anchor has no fit in M-Sigma's attempts 1-2 (no consistent scan point), attempt 3 is
+      void without a multiplet, and attempt 4 (the theta homotopy at n = 1.5583 from the map's LRT anchor) reached
+      sin^2 = 0.51 with M_h 124.74 -> 120.61 -> 112.77 -> 102.41 -> 90.31 GeV and M_t 173.52 -> 167.96 -> 161.18 ->
+      152.85 -> 142.41 GeV at fixed n. [Its fit and the two grid points: sec. 5.3.]
+    What the proxies say (for the author's priors, issue I-10): in LRT the X_L share at s_min moves the fit down by about
+    3.3-3.4 GeV in M_t (after the refit) and makes the 10^16.50 point inconsistent: the cos^2(theta) in the seesaw
+    target lowers M_N, f and the Majorana box that feeds lambda_s. K6's fixed-unknowns point (sin^2 = 0.3) shows about
+    1 GeV in M_t per 1 % of y_t^SM(m_R) at fixed PS couplings, i.e. about 7 GeV at s_min before the refit (the brief
+    estimated 12 GeV).
+5.3 The rest of run 1 (LRT, grid {16.50, 18.25}; the old code, stopped by the builder once run 3 superseded it):
+    - G7 (sin^2 = 0.51): the anchor has NO FIT in all four attempts (attempts 1, 2 and 4 scanned [0.25, 6.0] with no
+      consistent scan point at all, about 25-30 min each); both sweeps then started from the theta homotopy's state;
+      10^18.25: NO FIT (no consistent scan point; 1649 s); 10^16.50: stopped. So at sin^2 = 0.51 the LRT fit has no
+      consistent root at these points; a curve of this kind costs about 25-30 min per point.
+    - The bisection on the dry subset, bracket [0, s_min] (G0 has a target, G3 none): step 1, sin^2 = 0.06585: the anchor
+      M_t 171.729, 18.25: 171.689 (both consistent, outside W_exp), 16.50: NO FIT (max consistent M_h 122.92 GeV; 1551 s)
+      -> no target; step 2, sin^2 = 0.03292: the anchor 172.659, 18.25: 172.584, 16.50: 172.135 (lambda_s(m_R) 0.008),
+      all consistent -> target (98 s); step 3, sin^2 = 0.04939: the anchor 172.178, 18.25: 172.121 (in W_exp) -> a target
+      whatever 16.50 gives (stopped during its scan). So on this subset s_max(LRT) lies in [0.049, 0.066].
+    - What the proxies add (LRT, Sigma removed, three k points only; for the author's priors): on these points the LRT
+      window closes between sin^2 = 0.05 and 0.07, well below s_min; the brief's rough guess for the Sigma content was
+      s_max ~ 0.05-0.15. (M-Sigma's Sigma curve spans a wider M_t range over k_tr than LRT's, issue I-10.)
+5.4 The controls with Sigma at theta = 0, dry run 2 (MSJ_THETA0_SIGMA=1; run once): K1-K6 and K8-K11 pass; K7b reproduced
+    M-Sigma's anchor to 1.09e-6 GeV (draft tolerance 1e-6: a mis-set tolerance); K12 failed its draft sanity bound at the
+    anchor (dM_h = -6.183 GeV, inconsistent; 10^16.00: -0.057 GeV). Diagnosis and the revised controls: issue I-15.
+5.5 The final code, dry controls run 3: ALL PASS (110 s; K7b and K12 skipped without Sigma; K6's new mixed-matching
+    checks: at theta = 0 the boundary, M_h, M_t and the consistency equal the engine's exactly).
+5.6 The final dry pass, run 3 (the final code; LRT; grid {16.50} plus the anchor; f_L = f, kappa_H = 1, MATCH = 'full'):
+    - curves: G0 (107 s): the anchor n* 1.544801, M_t 173.7097; 16.50: n* 1.263010, M_t 172.6818 (both consistent; the
+      same numbers as run 1, so the refactor of light_quartic changed nothing visible). G3 (1024 s): the anchor 1.368542,
+      170.2851 (consistent); 16.50: the rule's root inconsistent (d), item 2 recorded it again. Vmix (the mixed matching
+      at s_min; 1032 s): the anchor 1.372615, 170.2321 GeV (-0.053 GeV against the full matching), 16.50 inconsistent.
+    - census of G3: the anchor (116/116 solved, one consistent root, 1277 s) and 16.50 (116/116, one inconsistent root,
+      848 s): both explored.
+    - bisection (bracket [0, s_min] from G0 and G3): step 1, sin^2 0.06585: no target (the anchor 171.729 outside W_exp;
+      16.50 no fit, max consistent M_h 122.92 GeV; 1432 s); step 2, 0.03292: target (172.659, 172.135); step 3,
+      0.04939: target (the anchor 172.178; 16.50 no fit, 1679 s); step 4, 0.05762: no target (the anchor 171.949, just
+      outside; 16.50 no fit). s_max in [0.04939, 0.05762] -- the same steps as run 1 where they overlap.
+    - collect (msj_collect_run3_output.txt): the control gate passed; G0 TARGET (edge-limited) on the curve alone; G3 with
+      its census NO TARGET (robust) -> "VERDICT: JOINT-FAIL" (a dry LRT proxy on two k points: no meaning for the
+      decisive question); s_max 0.04939 refined, the bisection record checked against the rule; option 1's strict passes
+      with sin^2 <= s_max: H1 0 of 9, H2 0 of 49; Vmix recorded (NO TARGET (robust)); the missing grid curves listed as
+      incomplete (dry); one recorded DEVIATION, expected: the curve, census and bisection records were made by
+      msj_run.py 932f3915, collect by 7cce805e (the dry-only bracket change of sec. 8).
+    So every job of the final code ran end to end in dry mode: controls, curve (grid key and variant), census (both
+    parts, checkpoints), bisection (four steps, checkpoints), collect (labels, s_max, counts, variants, source checks).
+
+==========================================================================================================================
+6. TIMINGS AND THE RUN-TIME ESTIMATE
+==========================================================================================================================
+6.1 Measured (this machine, 12 logical cores; dry runs with 3-4 of this test's processes in parallel):
+    - The matching: the 22-coupling running costs about 5 ms per down-run (137 right-hand sides; beta22 18 us per call)
+      against about 11 ms for the engine's down-run and 19 ms for a run_point; R9's sampling adds about 1-2 ms. Expected
+      overhead about +30-40 % per Q solve. At the curve level it is within load variance: the dry G0 points took 31, 37
+      and 41 s (secant) against 36-90 s for M-Sigma's dry LRT points (engine matching, a loaded machine).
+    - The controls: 120 s (dry, without K7b and K12; these add one and two fixed-n solves with Sigma, about 1-3 min).
+    - A secant fit: 27-44 s. A scan or census point with every solve converging: 800-1200 s (116 Q solves, 7-10 s each).
+    - A point whose solves fail (G7's anchor, sin^2 = 0.51): about 20-30 min per scan, because a failing Q solve runs
+      Test M's 30 iterations, R7's up to 80 damped steps and q_at's fallback start; G7's anchor spent about 50 min in
+      M-Sigma's attempts 1-2 before the theta homotopy (sec. 5.2).
+6.2 The real run (estimates; M-Sigma's real run took 2.5 h for its central curve, 4.3 h and 3.6 h for its census parts,
+    with 5-8 processes):
+    - controls: about 3-5 min;
+    - a grid curve: 2-4 h where the secant fits (as M-Sigma's central curve with the overhead; its 19.50 point alone took
+      2 h, an item-2 scan); up to 10-12 h for a curve whose points all need scans with failing solves (the high
+      sin^2 values: G6, G7, and any curve far above s_max);
+    - the census at s_min: about 5-8 h per part, after G3;
+    - the bisection: four sequential curves near s_max, about 3-8 h each, i.e. 12-32 h, starting only after the slowest
+      grid curve.
+    - Wall time with the protocol as drafted: about 25-45 h (the slowest grid curve, then the sequential bisection).
+6.3 Proposals to cut the wall time (issue I-9; the author decides):
+    (a) parallel bisection: two rounds of three curves at the quartiles of the bracket (the same 1/16 resolution) --
+        about 2 x (3-8 h) instead of 4 x;
+    (b) start the bisection as soon as its bracket is known on the monotone reading ("the first grid value without a
+        target and the one below it"), recording any target above it as a non-monotone finding: the bracket at s_min-0.20
+        would then need only G0-G4;
+    (c) keep the brief's design and accept about 1.5-2 days of machine time (avoid other CPU-heavy sessions).
+    With (a) and (b) the wall time is about 12-20 h.
+
+==========================================================================================================================
+7. WHAT THE AUTHOR MUST DECIDE BEFORE THE FREEZE (each a declared constant or a protocol line; the builder's lean first)
+==========================================================================================================================
+ 1. f_L (I-1, I-15): (b) f_L = 0 primary with VfL recorded [lean]; (a) the brief's f_L = f with VfL (f_L = 0) recorded;
+    (c) both co-decisive (twice the cost). With f_L = f the full running alters M-Sigma's own theta = 0 curve at high
+    k_tr (the anchor turns inconsistent), which is where the X_L share may move the window.
+ 2. The matching mode (I-15): MATCH = 'full' (the brief's lean; one truncation) or 'mixed' (theta = 0 = M-Sigma exactly;
+    mixed truncations). With f_L = 0 the difference at theta = 0 is about 0.5 GeV in M_h at M-Sigma's anchor (0.0002 in
+    lambda at 10^16.00); with f_L = f it is the -6.2 GeV of K12. Vmix records the other mode at s_min.
+ 3. kappa_H (I-2): keep 1 (mu_Phi, M_H = m_R) with caveat C-k; adopt VkHm/VkHp as recorded variants or not.
+ 4. The multiple-point condition (I-4): keep the brief's (Phi's quartic), stated as declared (C-MPP) -- done in the
+    draft.
+ 5. The grid's top value (I-7): 0.5135206948707665 or 0.51 with the note.
+ 6. Consistency under the new matching (I-8): the implemented definitions (on the quantities the matching uses), or the
+    engine's.
+ 7. The bisection (I-9): sequential (the brief) or the parallel rounds and/or the monotone bracket (proposals (a), (b));
+    the wall-time estimate is 25-45 h as drafted, 12-20 h with both.
+ 8. The recorded variants (VfL, VkHm, VkHp, Vmix): adopt (they run in parallel with the grid curves) or drop.
+ 9. Optional (I-12): a third census part at 18.50-19.50 for s_min.
+10. The priors (I-10): the author may revise them in the light of sec. 0.5's not-blind items.
+After any change to msj_common.py or msj_controls.py: a new dry controls run (MSJ_DRY=1, without MSJ_THETA0_SIGMA: the
+Sigma allowance is used), and ideally a short dry pass (MSJ_NO_SIGMA=1, MSJ_GRID=16.50) of the curve, census, bisect and
+collect jobs, as in run 3.
+
+==========================================================================================================================
+8. FINAL HASHES (the code of dry runs 3; to be pinned by the protocol at the freeze, after any decision of sec. 7)
+==========================================================================================================================
+  scripts/msj_common.py    92df0729c71c61c23767a260aae6d5b54c7067dbcb918f629e8ef9fa577d31d5
+  scripts/msj_controls.py  400e3af891227d33d774a1d1c7bc990b6d2a6e91d91a0ab842c33c3d55372ad2
+  scripts/msj_run.py       7cce805eef2f070bfdb098bebe27b728acb2556bc469055972c5f9442f4c43ed (the run-3 curves, census and
+                           bisection were made by 932f3915..., which differs only in collect's dry-run bracket: a real
+                           run needs all eight grid curves; a dry run now uses the grid curves it has, as the bisect job
+                           does, so that the dry collect exercises the s_max path)
+  notes/test_mj_2026-10-01/deriv_checks.py  6678e72fdce3e61264007bf4040a4d8d72cfb587adbd02f671219263d76952fd (run 2)
+  notes/test_mj_2026-10-01/k12_diag.py      fbe3e92e441e77b3d3644398526a630dbde2d8c4350e7840096fd3a03d46da2c (run 1)
+  At the freeze: set EXPECTED_SHA in msj_common.py to the prefix sha256 of the protocol file (the author creates
+  SR/RESULTS_2026-10-01_testMJ_joint_option1.md from protocol_draft_v1.txt); msj_common.py's own hash then changes, and
+  the real controls run records it.
+
+==========================================================================================================================
+9. PHASE 2 (1 October 2026, afternoon): THE AUTHOR'S DECISIONS IMPLEMENTED; A NEW ISSUE (I-16); DRY RUNS 4-5; FINAL
+   HASHES AND THE BUDGET
+==========================================================================================================================
+9.1 The decisions (the coordinator's message) and where they live (protocol: NOTES/protocol_draft_v2.txt)
+    - I-1 f_L = 0 primary (reason (3) of I-1): FL_MODE = 'zero'; VfL (f_L = f) recorded at s_min; caveat C-qL.
+    - I-2 kappa_H = 1 with caveat C-k (option 1's V6-L phase uses kappa_T; k up to 3); VkHm, VkHp recorded at s_min.
+    - I-3 the full running throughout (MATCH = 'full'), T4.A the reference (K8, with T4's f_L = f); G0 recorded against
+      M-Sigma's central curve; Vmix (the mixed matching) recorded at s_min.
+    - I-4 Q stays on Phi's quartic (C-MPP); the light-direction betas at k_tr are now in every point record
+      (light_betas_ktr in mj_record: 16 pi^2 beta of c_Phi1 and of the light-direction tree quartic at k_tr, and the
+      y_t(k_tr) ratio the alternative reading would need).
+    - I-5, I-6: caveats C-II and C-T0; C-T0 states that the n mismatch (T0's n = 1 against n* ~ 1.3-1.7) is a separate
+      open question of joint consistency that this test does not address (protocol sec. 0.3; printed by collect).
+    - I-7: G7 = S2_TOP = 0.5135206948707665 (K2 checks that it equals the largest H1 strict pass exactly).
+    - I-8: R10 accepted (unchanged) -- but see I-16.
+    - I-9: the adaptive parallel schedule (msj_common.schedule; msj_run gates every job on it; protocol secs. 1.3, 6).
+    - I-10 to I-14 accepted: I-12's third census part p3 = 18.50-19.50 is in the schedule; I-13 recorded.
+    - I-15: resolved by I-1 and I-3; K12 unchanged (records the theta = 0 shifts; fails only on a code failure).
+    - Labels as in the brief, with the census over the three parts; priors replaced (JOINT-PASS 40 %, JOINT-FAIL 45 %
+      (robust 35, marginal 10), INCONCLUSIVE 15 %) with the author's arithmetic; the not-blind section discloses the dry
+      proxies, the K12 solves and the arithmetic (protocol secs. 0.5, 4).
+9.2 Code changes
+    - msj_common.py: FL_MODE 'zero'; S2_TOP and G7 = 0.5135206948707665; STAGE1 (G0, G3), STAGE2_UP (G4-G7), STAGE2_DOWN
+      (G1, G2), ROUND_KEYS (B1a-B1c, B2a-B2c), QUARTILES; CENSUS_PARTS_MJ (p1 15.25-16.75; p2 17.00-18.25 and the anchor;
+      p3 18.50-19.50), CENSUS_GRID; R12 (S.CAP_HI 18.25 -> 19.50; msigma_cap() restores 18.25 for K10); curve_spec for the
+      round keys (sin^2 from the schedule) and the variants; light_betas_ktr; census_plan (three parts),
+      census_points_needed, curve_outcome, smin_has_target, bracket_of, quartiles_of, schedule. Removed: N_BISECT,
+      bisection_bracket, bisection_steps.
+    - msj_run.py, rewritten around the schedule: jobs curve (G0-G7, B1a-B2c, VfL/VkHm/VkHp/Vmix), census p1|p2|p3 (|all),
+      plan (numbered plan1, plan2, ... within a run, so that the driver can call it after each stage), collect (once per
+      run number). The bisect job is gone. A stage-2 job (curve or variant) refuses to start before the G3 curve and its
+      three census parts are complete; a stage-2 curve outside the branch and a round curve whose round is not due are
+      refused (both shown in dry run 5); a round curve takes its sin^2(theta) from the schedule computed from the records;
+      every record read is checked for the prefix, the mode, the k grid (MSJ_GRID) and the declared constants (f_L,
+      kappa_H, matching, sin^2). collect computes s_max from the schedule's final bracket, checks the round curves against
+      the schedule, lists missing records (INCOMPLETE in a real run), and prints the variants, the theta = 0 comparison
+      and the caveats (C-r, C-q, C-2L, C-qL, C-k, C-II, C-T0 with the n mismatch, C-MPP).
+    - msj_controls.py: K2 (the top grid value), K9 (the census over the three parts: five new label cases around R12; 15
+      schedule cases with exact quartiles; the branch from synthetic and member summaries; curve outcomes; the census
+      points needed; the strict-pass count at 0.5135206948707665: H1 9, H2 23), K10 (inside msigma_cap(); under R12 the
+      label is unchanged and M-Sigma's census leaves 5 points of 18.50-19.50 unexplored, recorded).
+9.3 The builder's readings, flagged [BUILDER'S READING] in protocol_draft_v2.txt for the author to confirm
+    (a) "the census over the three parts": the root set over all three parts AND the coverage rule (the cap of 4
+        unexplored points, the neighbour rule) over 15.25-19.50 (R12). The cap stays 4 while its range grows from 13 to
+        18 points. The alternative (the cap over 15.25-18.25, p3 adding roots only) is COVERAGE_HI = 18.25.
+    (b) stage 2 starts when G3 and its three census parts are complete; it does not wait for G0 (the bracket does).
+    (c) a code failure in a curve other than G3 gives that curve no outcome: left out of the bracket, printed with s_max.
+    (d) in a non-monotone pattern the general bracket rule decides (e.g. 0.05 without and 0.10 with a target gives a
+        bracket above 0.10, not [0, 0.05]); the pattern is recorded.
+    (e) the code gates the variants to stage 2 (the author's text: they run in stage 2); collect in a real run treats a
+        missing variant as INCOMPLETE (declared outputs), although no label depends on them.
+9.4 I-16 (MAJOR; new; found by dry run 5): consistency (c) fails at every theta > 0 with f_L = 0
+    - R10 evaluates (c) on the light-direction tree quartic lambda_tree = c^4 c_Phi1 + s^4 (c_tL + c_qL) +
+      c^2 s^2 (c_pi1L + c_pi2L) on [m_R, k_tr). At k_tr all 22 couplings vanish and Q makes beta(c_Phi1)(k_tr) = 0, but with
+      f_L = 0 the chi pieces' betas at k_tr are the X_L gauge boxes, which are positive. So lambda_tree =
+      beta_light(k_tr) ln(mu/k_tr) + O(ln^2) < 0 immediately below k_tr for every sin^2(theta) > 0: (c) (tolerance -1e-12)
+      fails at every theta > 0 point, whatever its M_t. This is I-4 (the multiple-point condition on Phi's quartic does not
+      flatten the light direction) seen through (c). With f_L = f (the default when R10 was written) the Majorana box makes
+      beta_light(k_tr) negative and (c) can pass -- which is why the f_L = f dry runs 1 and 3 had consistent points.
+    - Dry run 5 shows it at every theta > 0 point (sec. 9.5): every root of G1 (0.05), G2 (0.10), G3 (s_min), Vmix, VkHm
+      and VkHp fails (c), with the minimum of the light-direction tree quartic -2.2e-5 (0.05), -1.1e-4 (0.10), -2.1e-4
+      (s_min) and 16 pi^2 beta_light(k_tr) = +0.009, +0.018, +0.024; the dip scales as sin^4(theta) (a linear negative
+      term from the chi boxes against the quadratic c_Phi1 term), so (c) fails for every sin^2(theta) above about 1e-5.
+      The engine's (c) on lambda_h holds at every one of these points. VfL (f_L = f) passes (c) (beta_light(k_tr) =
+      -0.057). The dry fits at sin^2 = 0.05 (the anchor 172.768, 10^18.50 172.841 GeV, inside W_exp) and 0.10 (10^18.50
+      172.054) were rejected by (c) alone.
+    - Consequence if unchanged: no consistent root at any theta > 0, so the label at s_min is JOINT-FAIL (robust) by
+      construction and s_max -> 0: the decisive run would decide nothing about M_t.
+    - Options (the author decides; not implemented): (A) (c) on Phi's quartic c_Phi1 of the full running (Test M's (c);
+      at theta = 0 identical to the light-direction form), the light-direction minimum recorded, the dip stated as a
+      consequence of C-qL -- the builder's lean: it keeps I-1, I-3 and I-4, and C-qL already accepts unbounded X_L
+      directions in the truncated model; code: diagnostics_mj records min c_Phi1 on the PS region (the engine's lambda_h
+      with MATCH = 'mixed'), consistency_mj tests it in place of PS_min_lam_light_tree, K6's (e) check follows (about ten
+      lines); (B) the light-direction reading of the multiple-point condition (I-4's alternative: changes Q, about +3.4 %
+      in y_t(k_tr) at s_min; the records show yt_ratio_light_reading = 1.0345); (C) f_L = f (reverses I-1, brings back
+      I-15 at theta = 0); (D) keep (c): a JOINT-FAIL by definition. After (A), (B) or (C): a new dry controls run and a
+      short dry pass.
+9.5 The dry runs of phase 2 (NOTES/dry/; content LRT, Sigma removed; MSJ_GRID=16.50,18.50 plus the anchor; f_L = 0,
+    MATCH = 'full', kappa_H = 1)
+    - Controls run 4 (msj_common c0cb4d98, msj_controls afed59c9): ALL PASS (120 s; K7b and K12 skipped, no Sigma), with
+      every new K9 case and K10 as expected. Run 4 also made the curve G0 (105 s) and started G3; the builder stopped G3
+      during its anchor's item-2 scan after changing msj_run.py (the numbered plan jobs; the k-grid check of the records
+      read). Its one number (the anchor's rule root n = 1.27462, M_t = 171.494 GeV, inconsistent) is in the protocol's
+      inventory.
+    - Controls run 5 (the same msj_common.py and msj_controls.py): ALL PASS (106 s).
+    - Stage 1, run 5 (msj_run.py 113bc7f3):
+      curve G0 (theta = 0; 101 s; every point by the secant, consistent):
+        the anchor n* 1.555480, M_t 173.5661; 10^16.50 1.263882, 172.6710; 10^18.50 1.566722, 173.6460 GeV;
+        lambda_light at the anchor -0.015043 (the engine's truncated -0.014744). Against the engine's matching (M-Sigma's
+        dry LRT run 7: the anchor 1.558339, 173.5277; 16.50 1.264424, 172.6642): dM_t +0.038 and +0.007 GeV (with
+        f_L = f, run 3: +0.182 and +0.018). W_exp non-empty (16.50).
+      curve G3 (s_min; 4111 s): every root inconsistent through (c) alone at the anchor and 18.50 (I-16):
+        the anchor n 1.274620, M_t 171.4944 (c fails: min light-tree quartic -2.09e-4; the engine's flags all true;
+        16 pi^2 beta_light(k_tr) +0.0243); 10^16.50 n 0.937044, M_t 170.4212 (c and d fail: lambda_s(m_R) -0.0130);
+        10^18.50 n 1.289933, M_t 171.5626 (c fails, -2.10e-4). Item 2 ran at every point (1045-1543 s each). W_exp empty.
+      census of G3 (three parts in parallel): p1 at 16.50 (897 s), p2 at the anchor (1321 s), p3 at 18.50 (1354 s): 116 of
+        116 scan points solved at each, one genuine root each (the curve's), all inconsistent; every point explored.
+      plan1: stage 1 complete; s_min target False -> stage 2 = G1, G2 (the downward branch), with the four variants.
+      The schedule refused curve G4 ("not in the schedule: stage 2 runs ['G1', 'G2']") and curve B1a ("round 1 is not
+      due") -- the gating, shown on real records.
+    - Stage 2, run 5 (six processes in parallel; M_t in GeV; "c" = fails (c) only, "cd" = fails (c) and (d)):
+                                 the anchor            10^16.50                 10^18.50              wall
+        G1   sin^2 0.05          172.768 (c)           NO FIT (2269 s scan)     172.841 (c)           6400 s
+        G2   sin^2 0.10          171.985 (c)           170.866 (cd)             172.054 (c)           5697 s
+        VfL  s_min, f_L = f      170.285 consistent    170.147 (d)              170.275 consistent    1750 s
+        Vmix s_min, mixed        171.476 (c)           170.414 (cd)             171.543 (c)           5626 s
+        VkHm s_min, kappa_H 1/3  172.439 (c)           171.032 (cd)             172.424 (c)           5840 s
+        VkHp s_min, kappa_H 3    170.987 (c)           150.121 (cd; n 2.53)     170.827 (c)           5936 s
+      Every inconsistent root needed an item-2 scan (1380-2269 s each under six processes). G1, G2 and every variant: no
+      target on the curve (VfL's points lie 2.3 GeV below the target).
+    - plan2: the bracket [0, 0.05] (G0 has a target, G1 none), round 1 at 0.0125, 0.025, 0.0375. The schedule refused
+      curve B2a ("round 2 is not due"). Round 1 was started (B1b and B1c began their curves with sin^2 = 0.025 and 0.0375
+      and the roles "bisection round 1, quartile 2/3") and stopped by the builder before any fit: its outcome is fixed by
+      I-16. B1a's run-5 log name had been used by its earlier refusal, so the house rule refused to reuse it -- a refused
+      job needs a new run number (protocol sec. 6 now says to launch only what plan lists). A small optional change for
+      the next code revision: a pre-check of the schedule before the log is opened.
+    - collect (run 5): the control gate passed; G0 TARGET (edge-limited) on the curve alone; G3 with its census NO TARGET
+      (robust) -> "VERDICT: JOINT-FAIL" (a dry LRT proxy, and fixed by I-16); stage 2's branch printed; s_max None (round 1
+      incomplete: listed, dry); the variants printed with their curve-only labels; the caveats printed with C-T0's n
+      mismatch; no source mix (every record of run 5 was made by the same code).
+9.6 Timings (dry, this machine) and the budget of the adaptive schedule (protocol sec. 6)
+    - Per point: a secant fit 30-60 s; an item-2 or no-fit scan 17-26 min with three processes and 23-38 min with six; a
+      census point 15-23 min with three processes. M-Sigma's real census took about 37 min per point (Sigma content, 5-8
+      processes).
+    - A curve of 20 points: 10-30 min if every point fits by the secant; 2-4 h for a mix like M-Sigma's central curve (2.5
+      h); 8-13 h if every point needs a scan (as every theta > 0 point does while I-16 stands).
+    - The real run, after I-16 is resolved (estimates):
+      controls 3-5 min;
+      stage 1: G3 2-4 h (up to 10-12 h if scan-heavy), then the census p1, p2 5-8 h each and p3 3-6 h in parallel:
+        about 8-14 h (G0, 2-4 h, inside it);
+      stage 2: downward branch 3-6 h, upward branch 6-12 h (G6, G7 the slowest); the four variants (3-6 h) inside it;
+      rounds: 2 x (3-8 h) = 6-16 h (none if s_max does not exist or s_max >= 0.5135);
+      wall time about 17-36 h (downward) or 20-42 h (upward with both rounds); 14-26 h if the upward branch ends at the
+      top value; at most eight processes at once (stage 2, upward branch).
+      With I-16 unresolved every theta > 0 point needs a scan: stage 1 about 15-20 h, stage 2 6-12 h, rounds 12-24 h --
+      about 35-55 h, for a label fixed in advance.
+9.7 Final hashes (the code of dry runs 5; to be pinned by the protocol at the freeze, after the author's decision on I-16
+    and any change of sec. 9.3)
+      scripts/msj_common.py    c0cb4d986979bb050687c0c5cb7c5be16ffd5a2faa08e1bf6fae84dda227f3d6
+      scripts/msj_controls.py  afed59c9fe259912e1a68e991c0340ebd47256b923662542408b5f31490026cf
+      scripts/msj_run.py       113bc7f357f03ab3d5526b7173febaa5d6ce162d71301cb7fb91392c10e823ac
+    At the freeze: set EXPECTED_SHA in msj_common.py to the prefix sha256 of SR/RESULTS_2026-10-01_testMJ_joint_option1.md
+    (made from protocol_draft_v2.txt); msj_common.py's own hash then changes, and the real controls run records it.
+
+==========================================================================================================================
+10. PHASE 3 (1 October 2026, evening): I-16 DECIDED (OPTION A), THE REVISED SCHEDULE, VMPP-LIGHT, RV-C-LIGHT; DRY RUNS 6-7;
+    FINAL HASHES AND THE BUDGET (protocol: NOTES/protocol_draft_v3.txt)
+==========================================================================================================================
+10.1 The decisions (the coordinator's message) and where they live
+    - I-16, option (A): consistency (c) on Phi's quartic on [m_R, k_tr) (c_Phi1 of the full running; the engine's lambda_h
+      with MATCH = 'mixed'; at theta = 0 identical to the v2 form). The reason is stated in protocol sec. 0.3 (the light
+      direction's dip with f_L = 0 is the X_L directions' own instability, a caveat of the truncated model as C-q is for
+      Sigma; the test isolates the cost of the X_L share in the (M_h, M_t) fit). Recorded per point: the light-direction
+      minimum on [m_R, k_tr), its log10 mu and ln(k_tr/mu), c_light and consistent_light. C-qL extended.
+    - RV-c-light (recorded rule variant): collect recomputes M-Sigma's member summary with consistent_light in place of
+      the consistency of every fit, item-2 root and census root (msj_common.rv_light_curve / rv_light_census); item 2's
+      root summaries are annotated with their light flags by run_curve (R11 logs every point record; root_summary itself
+      keeps no consistency dict). Stated in the protocol: JOINT-FAIL by construction at theta > 0 with f_L = 0.
+    - VMPP-light (option B, one curve at s_min, recorded): R13, pl_common.run_point -> run_point_mj, a pass-through unless
+      the M-J context asks for the light-direction reading; then Q's fourth residual is -beta_light(k_tr)/box_h (the
+      standard residual kept as betacond_phi). beta(c_Phi1) at zero quartics = box_h - 6 y_t^4 - 2 y_nu^4 exactly (K13: 8e-16
+      relative), so the standard residual is -beta(c_Phi1)/box_h and the two agree at theta = 0 to 0.
+    - The schedule: stage 1 = G0, G3 and the five variants (VfL, Vmix, VkHm, VkHp, VMPP-light) in parallel; stage 1b (the
+      census in three parts) ONLY if the s_min curve has no target (curve alone: W_exp, or a consistent item-2 root in
+      W_exp; msj_common.smin_decision); otherwise JOINT-PASS from the curve, the census skipped and a census job refused;
+      stage 2 as before; ONE bisection round (B1a-B1c). The six builder readings were accepted (marked [ACCEPTED READING]
+      in v3); the "stage 2 does not wait for G0" reading also covers the variants (stage 2 needs only the s_min decision).
+    - Priors: JOINT-PASS 45 %, JOINT-FAIL 40 % (robust 30, marginal 10), INCONCLUSIVE 15 %. The not-blind section
+      discloses the choice of (A) after dry run 5 and the dry fits at sin^2 = 0.05 (172.77, 172.84 GeV, inside W_exp,
+      rejected by (c) on the light direction alone), with dry run 5's other numbers.
+10.2 Code changes (phase 3)
+    - msj_common.py: R10 (c) on Phi's quartic, c_light/consistent_light and the light minimum with its location in the
+      consistency dict; R9 records PS_min_lam_phi, PS_min_lam_light_tree and its log10 mu / ln(k_tr/mu); R11 logs each
+      point's light flags (PR_LOG) and annotate_light() fills item 2's root summaries; R13 run_point_mj with mpp in the
+      M-J context (mj_ctx(..., mpp)), STATS_MJ['mpp_light_runs']; light_betas_at/light_betas_ktr (the y_t ratio now
+      correct also off Q's standard condition: ratio 1 at a VMPP-light point); VARIANTS + VMPP-light (mpp = 'light');
+      MPP = 'phi'; ROUND_KEYS one round; schedule(outcomes, s_min_target, census_required); smin_decision; rv_light_*;
+      MSJ_FORCE_1B (dry only; refused by real runs); CONTROL_KEYS + K13; rebinding status R13 (R5 checked under R13).
+    - msj_run.py: the variants run in stage 1 without gating; the census job computes the s_min decision and refuses when
+      the curve has a target (unless MSJ_FORCE_1B in a dry run); schedule_state builds the decision from the curve alone
+      and, when required, from the curve with its complete census; collect: the label from the curve alone when stage 1b
+      is skipped (recorded), the light-direction minima, RV-c-light (s_min label, per-curve outcomes, bracket; per
+      variant), one round, the extended caveats; record checks include mpp and the MSJ_FORCE_1B switch.
+    - msj_controls.py: K6 ((c) on Phi; c_light, consistent_light; the light minimum inside the PS region); K9 (the one-round
+      schedule with stage 1b: 15 cases; smin_decision: 6 cases; M-Sigma's curve alone skips the census; RV-c-light: 3
+      cases); K13 (new, R13). Every control passes in dry runs 6 and 7.
+    - Housekeeping in NOTES/dry: the latest copies msj_curve_G1.json and msj_curve_G2.json of dry run 5 (byte-identical to
+      their _run5.json records) were moved to NOTES/dry/superseded_latest_run5/, so that dry run 6's schedule would not
+      read run-5 records made with the v2 (c) and other switches (nothing was deleted).
+10.3 Dry runs 6 and 7 (NOTES/dry; content LRT, Sigma removed; MSJ_GRID=16.50,18.50 plus the anchor; MSJ_FORCE_1B=1; f_L = 0,
+     MATCH = 'full', kappa_H = 1, (c) on Phi's quartic)
+    - Controls run 6 (msj_common 259c0e8c, msj_controls 8340c190): ALL PASS (137 s), including the new K13 (the light
+      residual exact, the standard one kept, theta = 0 agreement 0, the VMPP-light Q solve at Test M's n*, sin^2 = 0.05:
+      |beta_light(k_tr)|/box_h = 3.5e-16, betacond_phi = +0.043; M_h 123.65, M_t 172.20 GeV, y_t(k_tr) +1.2 %). K6's
+      point (sin^2 = 0.3, f_L = 0, kappa_H = 2): Phi's minimum +1.2e-8 (passes (c)), the light direction's -0.0038 at
+      log10 mu = 13.65 (near m_R).
+    - Run 6 (msj_run df246c12; 1 h 43 min in all):
+      stage 1 (seven processes): G0 (227 s): the anchor 173.566, 16.50 172.671, 18.50 173.646 GeV (as runs 4-5);
+        G3 (1800 s): the anchor n 1.274620, M_t 171.494 and 18.50 n 1.289933, M_t 171.563, both CONSISTENT under (A) (Phi's
+        minimum +1.3e-8; the light direction's -2.09e-4 at log10 mu = 17.26 and -2.10e-4 at 17.36: c_light false); 16.50
+        n 0.937044, M_t 170.421, failing (d) only (item 2, 1600 s); no target on the curve;
+        the variants (anchor / 18.50; secant fits except at 16.50): VfL 170.285 / 170.275 (no target; light minimum
+        positive, beta_light(k_tr) -0.057), Vmix 171.476 / 171.543 (no target), VkHm 172.439 / 172.424 (TARGET
+        (edge-limited)), VkHp 170.987 / 170.827 (no target; 16.50: a root n 2.53, M_t 150.12 failing (d)), VMPP-light
+        171.820 / 171.894 (NO TARGET (marginal); light minimum +1.0e-8 just below k_tr, Phi's +3.7e-6, betacond_phi
+        +0.145; 16.50 no fit).
+      stage 1b (forced by MSJ_FORCE_1B, and required anyway: the s_min curve had no target): p1 16.50 (1140 s), p2 the
+        anchor (1558 s), p3 18.50 (1601 s): 116/116 solved each, one root each (the curve's), explored.
+      plan1: decision {curve target False, census required, s_min target False} -> stage 2 = G1, G2.
+      stage 2: G1 (0.05; 1640 s): 172.768 / 172.841, TARGET (edge-limited) (16.50 no fit, max consistent M_h 124.37);
+        G2 (0.10; 1066 s): 171.985 / 172.054, TARGET (edge-limited) (16.50 fails (d)).
+      plan2: bracket [0.10, s_min] -> the round at 0.107924, 0.115849, 0.123773.
+      the round (1009-1103 s): anchors 171.862, 171.739, 171.617 GeV: NO TARGET (marginal) each (two consistent roots in
+        the kill window) -> final bracket [0.100, 0.1079]: s_max = 0.10 (LRT proxy, two k points).
+      collect: "VERDICT: JOINT-FAIL" (the dry LRT proxy: s_min curve with its census NO TARGET (robust), miss +0.427 GeV,
+        M_t,min 171.494 at the anchor); s_max [0.1, 0.1079]; strict passes with sin^2 <= s_max: H1 0, H2 0; RV-c-light:
+        s_min JOINT-FAIL, every theta > 0 curve without a target, bracket [0, 0.05]; the variants with their curve-only and
+        RV-c-light labels; no incomplete item, no deviation, no source mix.
+      One record defect found here: RV-c-light reported one record without a light flag -- the item-2 root at 16.50. R11
+        logged n = tr.n, which is 0 for every Q down-run (pl_common.run_point passes n = 0 to down_run; the fitted n is
+        cfg['n_target']), so annotate_light matched nothing (the curve's item2_light_unmatched = 1). Fixed (R11 logs
+        cfg['n_target']); K13 now checks the annotation on a solved point (h_item2_annotation). No label changed: the root
+        was inconsistent under (A) and kept its consistency in RV-c-light.
+    - Controls run 7 (msj_common f28ea97a, msj_controls f9757a2a): ALL PASS (133 s; K13's annotation check: n logged
+      1.5583385836968, matched).
+    - Run 7 (the final code; msj_run df246c12; 1 h 44 min, 22:11-23:55): every label, miss, anchor M_t and variant
+      result identical to run 6 (compared field by field: no difference); RV-c-light now has no record without a light
+      flag (the 16.50 item-2 root annotated: consistent_light false, light minimum -1.98e-4; item2_light_unmatched 0);
+      collect: JOINT-FAIL (the dry LRT proxy), s_max in [0.100, 0.1079], no incomplete item, no deviation, no source mix
+      (every record of run 7 was made by msj_common f28ea97a and msj_run df246c12). The run-6 latest copies of G1, G2,
+      B1a-B1c were moved to NOTES/dry/superseded_latest_run6/ before run 7 (byte-identical to their _run6.json records).
+10.4 Timings and the budget of the revised schedule
+    - Measured (dry runs 6-7; three k points per curve): secant fits 24-104 s with seven processes; item-2 and no-fit
+      scans 16-40 min; census points 19-27 min with eight processes running; curves 4-42 min; the whole schedule with
+      collect 1 h 43 min.
+    - Under (A) most points fit by the secant (in dry run 5, with (c) on the light direction, every theta > 0 point needed
+      an item-2 scan: its stage 2 alone took 1.6-1.8 h on three points per curve).
+    - The real run (estimates; 20 points per curve; M-Sigma's central curve 2.5 h, its census parts 4.3 h and 3.6 h):
+      controls 3-5 min; stage 1 (seven processes): G3 2-4 h, the variants 2-6 h each, G0 inside; stage 1b (only without a
+      curve target): p1, p2 5-8 h each, p3 3-6 h; stage 2: downward 3-6 h, upward 6-12 h; the round 3-8 h (none at the
+      top or without a target). Wall time about 11-24 h with a curve target at s_min (no census; upward branch), about
+      13-26 h without (census; downward branch); up to about 35 h if most points need scans. At most about ten processes
+      at once (the census parts next to unfinished variants).
+10.5 Final hashes (the code of dry run 7; to be pinned at the freeze)
+      scripts/msj_common.py    f28ea97a1b7e85ed4cfbe626f1dcc7f8f2fcdbe2ef0c58b8420edd017b623d3f
+      scripts/msj_controls.py  f9757a2a7455f1db1c0a7e8468bea9c4a64812a4dc18cec93196877d2af7b9db
+      scripts/msj_run.py       df246c12db5bf83d5cb809b7868767caad2305ea809a25e974d698b8dce9b100
+    At the freeze: set EXPECTED_SHA in msj_common.py to the prefix sha256 of SR/RESULTS_2026-10-01_testMJ_joint_option1.md
+    (made from protocol_draft_v3.txt); msj_common.py's own hash then changes, and the real controls run records it.
+
+==========================================================================================================================
+11. PHASE 4 (5-6 October 2026): THE AUTHOR'S DECISIONS ON REFEREE ROUND 1; I-17 (THE ANCHOR START AT A LOW TARGET); THE
+    AUTHOR'S DECISIONS OF 6 OCTOBER (I-17, Q7, THE SCHEDULING HINT, THE TARGET T_33, THE PRIORS); DRY RUNS 8-19; FINAL
+    HASHES AND THE BUDGET (protocol: NOTES/protocol_draft_v4.txt)
+==========================================================================================================================
+11.1 The decisions on referee round 1 (the coordinator's message on NOTES/referee_r1.txt) and where they live
+    0  The existential map with frozen robustness qualifiers: protocol secs. 0.1, 1.3, 3 and 5; msj_common sec. 4
+       (cell_info, path_of, bstar_pass, bstar_fail, census_pair, census_label, joint_label, q1_map, q2_truncation,
+       q4_phid, q6_cells, stand_in_only, stand_in_limited, ladder_coverage, schedule); msj_run.job_collect.
+    1  The seesaw target (as decided then: the u3 projection; corrected on 6 October to T_33, sec. 11.4): R9's target
+       factor (m_nu3 x cos^2(theta) x 0.050/target, so that Q's unchanged residual imposes m_nu3^phys = target; K6 checks
+       the factor exactly); K14 recomputes the targets from the record with bau_common (pinned ae0bb13f..., imported by
+       msj_controls.py only); V050 at B*; C-II carries the referee's proxy numbers; the target's n-dependence recorded
+       under C-T0.
+    2  The map: KAPPA_GRID = (0.1280, 1/3, 1, 3, 7.9, 15.8) x FL_READINGS = ('zero', 'f') -> MAP_CELLS Z1-Z6, F1-F6 in list
+       order; mj_ctx refuses a context without an explicit f_L reading and kappa_H; K9 checks the conversion
+       kappa_H = 2 k kappa_L/(c^2 g_R^2) at g_R = 0.541 (1/(9c^2) = 0.12796; kappa_L = 1, 2 -> 7.8698, 15.7396). The f_L
+       readings restated per M1 (protocol sec. 0.3, with dry run 7's -1.2 GeV); C-k; C-thr with the builder's estimate
+       (an SM-like 16 pi^2 beta_lambda ~ -0.06: ~4e-4 per e-fold, 1.1-1.4 e-folds, of order 0.2 GeV in M_h at fixed n).
+    3  The labels: joint_label (robust / conditional with the cells / INCONCLUSIVE with a map code failure / the census
+       path); census_label; M2 (G0 without a curve target + any JOINT-FAIL -> INCONCLUSIVE (baseline); G0 missing ->
+       INCOMPLETE); M3 (stand_in_only uses M-Sigma's f_only_of; stand-in-limited needs at least one kill-window root and
+       all of them stand-in-only); the kill-window roots with their failing conditions printed per map cell and at the
+       census declarations.
+    4  B*: bstar_pass (the widest W_exp in log10 k; an item-2-only target has width 0 and is a candidate; ties by list
+       order); bstar_fail (the smallest miss; ties by list order).
+    5  Stage 2 (with Vu3 since 6 October): STAGE2_PASS = G0, V050, Vu3, Vmix, VMPP-light, L1, L2, L3 (eight processes);
+       STAGE2_FAIL = G0, V050, Vu3, Vmix, VMPP-light, G1, G2 (seven, next to the six census processes). The ladder's rungs
+       from the record (K2) with their own targets (K14); G1, G2 with target_interp. s_max, the bracket, the bisection,
+       S2_GRID, ROUND_KEYS and smin_decision removed; ladder_coverage and strict_pass_counts report the coverage.
+    6  Q1-Q6 in collect and the verdict line (Q7 added on 6 October). Q4: diagnostics_mj records phid_m2_over_mR2 =
+       s^2 kappa_H - 2 c_pi2R/g_R^2 and kappa_H_phid_positive at every point; K5 checks the formula against the tree
+       potential (1.9e-16) and reproduces the referee's ref_check1 C at T2's f_L = 0 couplings (worst 3.4e-5, its
+       4-decimal rounding); K6 checks the record; K9 checks q4_phid's point selection on synthetic records. Q6:
+       LOG_MPL_Q6 = 19.09. Sec. 5 rewritten.
+    7  RV-c-light only for F1-F6 and VMPP-light; the f_L = 0 cells record light_dip_over_XL_min against PS_min_XL.
+    8  m2 (compare_curves wrapped; K10: M-Sigma's run-1 curve against itself, 19 common fits, every difference 0); m3 (the
+       pre-check: a job not due exits 4 before its log is opened -- tested: 'census Z3 p1' and 'curve G0' during stage 1
+       refused, no log, the run number free); m4, m5, m8 (K9), m9 (inventory item 11), m11 (rule 0.2.1), m12 (sec. 6).
+    9  The disclosure (protocol sec. 0.5). 10 The priors (protocol sec. 4; revised twice on 6 October, sec. 11.3).
+11.2 I-17, the anchor start at a low target: found by dry run 8; the builder's proposal, accepted by the author
+    - What dry run 8 showed (content LRT, Sigma removed, MSJ_GRID=18.50, the PASS path forced, M-Sigma's anchor rule, at
+      the then target 0.0177 eV, now Vu3's; started 15:52 on 5 October, stopped at 18:08): the Q solve from M-Sigma's
+      starting guess (built for 0.050 eV) converged neither at n = 1.50 (the secant's start) nor at n = 1.30 (Test M's
+      bracket) in ANY of the twelve cells, so every anchor fell to Test M's grid 0.25, ..., 6.0 from the cold start.
+      Attempt 1 gave: Z1 a root after 4895 s (n* 0.925235, M_t 172.8117 GeV, f(k_tr) 3.45, failing (c)); Z6 a root after
+      about 2 h 11 min (n* 0.945552, M_t 172.3742, failing (c)); Z2-Z5 and F1-F4 NO FIT after 78-121 min, each going on to
+      attempt 2 (in a dry run the same start); F5, F6 nothing at 2 h 16 min. Item 2's scan from n0 = 1.50 stops after three
+      failures and cannot reach roots near n ~ 0.9-1.2 (Z1: 0 genuine roots recorded beside the rule's root).
+    - Why it matters: the inherited rule loses fits for want of a start, not for want of a root, so map cells would become
+      spurious "no target" cells, and it costs hours per cell. The real run inherits the same start.
+    - The rule (msj_common: ANCHOR_CONTINUATION = True, TC_RATIO = 1.15, KC_RATIO = 1.5, TC_HALVINGS = 3;
+      geometric_path, target_path, kappa_path, _secant_step, anchor_continuation; run_curve calls it as attempt 0). For a
+      curve whose target is not 0.050 eV: (1) the anchor fitted by M-Sigma's rule at kappa_H = 1 and 0.050 eV from the
+      starting guess (n0 = 1.50; the curve's sin^2(theta), f_L, matching and multiple-point reading -- for the map's
+      s_min cells v3's G3 anchor); (2) secant steps (the rule's secant alone: a marked copy of msig_common._fit_nstar_rule's
+      lines 981-1000 and 1012-1016; no fallback, scan or item 2) in the target at kappa_H = 1 (geometric, at most 1.15 per
+      step: four steps to T_33, eight to Vu3's 0.0177 eV), then in kappa_H at the curve's target (at most 1.5 per step:
+      6, 3, 3, 6, 7 steps to 0.128, 1/3, 3, 7.9, 15.8), each from the previous step's state with n0 extrapolated linearly
+      from the previous two steps of the leg, a failed step halved (in the logarithm) up to three times; (3) M-Sigma's
+      full rule (fit_point, with item 2) at the curve's declaration from the last step's state, n0 = its n*: the anchor's
+      record; the path is recorded (anchor['target_continuation'], curve['target_continuation_used']). If the first fit or
+      a step fails after the halvings, M-Sigma's attempts 1-4 follow at the curve's declaration. G0 and V050, the sweeps
+      and the census are unchanged.
+    - How it was arrived at (each form dry-run, the earlier ones stopped): a prototype of full-rule fits along a 1.25
+      target path at Z1 (scratchpad_copies/target_continuation_proto.py; it reproduced R3 at 0.050 eV, n* 1.158525
+      against the referee's 1.158516, and followed the root to 0.021 eV, consistent); dry run 12 (that form in the code;
+      stopped after 35 min); dry run 13 (plus a kappa_H path where the 0.050 eV fit fails; stopped after 84 min) showed
+      three costs, all removed by the declared form: the last step to 0.0177 eV failed the rule's secant from n0 = the
+      previous n* in every f_L = 0 cell (the root moves to n* ~ 0.93 as f(k_tr) nears sqrt(4 pi)) and the rule's fallback
+      then took an hour (Z1 found its run-8 root again; Z2-Z4 found none); item 2 scanned at every step where the step roots
+      turn inconsistent (F1-F4 from 0.0268 eV); at kappa_H = 7.9, 15.8 the first fit at 0.050 eV failed only after
+      18-80 min (as the referee's R5).
+    - Evidence for the declared form (dry run 14, at 0.0177 eV -- the Vu3 proxy): every step of every cell converged by the
+      secant at its first try (no halving): 8 target steps and 0-7 kappa_H steps, 30-600 s each; where M-Sigma's cold rule
+      had found a root (Z1, Z6 in run 8) the continuation ends on the same one (n* 0.925235, 0.945552); in the eight cells
+      where it found none, it ends on a root. At T_33 see sec. 11.5 (dry run 18).
+    - Also changed for the dry runs (msj_run.py, _sw_ok): a record made under one MSJ_FORCE_PATH may be read under another
+      (the switch acts on the schedule alone; no curve or census record depends on it), so that dry run 19 (the FAIL path)
+      reads dry run 18's map curves and its shared stage-2 curves.
+11.3 The author's decisions of 6 October 2026 (two messages) and where they live
+    1  I-17 ACCEPTED as written (every curve whose target is not 0.050 eV; M-Sigma's attempts 1-4 as the fallback):
+       protocol sec. 1.1 [ACCEPTED], with the author's limitation, stated precisely (the continuation follows the branch
+       connected to the kappa_H = 1, 0.050 eV root; item 2's scan starts at the fit's n0 -- 1.50 in M-Sigma's attempts, the
+       previous n* in the continuation's final fit and the sweeps -- and stops after three failures in each direction, so on
+       curves it can miss roots separated from that start by unsolvable n; only the census is free of this); sec. 0.5 (the
+       adoption after dry runs 8, 12 and 13). The code's PENDING marks removed.
+    2  The four builder's readings ACCEPTED, marked [ACCEPTED READING] (the INCONCLUSIVE path; the B* fallback cell;
+       MARGINAL + INCONCLUSIVE -> INCONCLUSIVE; Q4's point selection). Still marked: [BUILDER'S READING, for Vu3 only] the
+       u3 projection's convention; [BUILDER'S ESTIMATE] C-thr.
+    3  The scheduling hint for the real run ACCEPTED (our own processes only): scripts/qos_set.py (a copy of
+       scratchpad_copies/qos_set.py, sha256 979e4dcbc872896e4ff8676d1bc882907ad1ffc956d1393d2e9ee3dcd6c8671e; not imported;
+       recorded at the freeze) applied to each job at launch -- protocol sec. 6, step 0, and rule 0.2.3; the budget assumes
+       it. The final dry driver (scratchpad_copies/drv5.sh) applies it at launch through the MSYS pid's /proc/<pid>/winpid.
+    4  Q7, the stand-in strain (recorded; no label effect): msj_common.strain_roots (every genuine root of a curve, with a
+       census the census roots too: f(k_tr), f(k_tr)/sqrt(4 pi), min c_Phi1 from the consistency dict -- PS_min_lam_h, R10's
+       Phi minimum -- or, for item 2's root summaries, from R11's log, which now carries PS_min_lam_h and f_ktr and is copied
+       by annotate_light), q7_kill (the census declarations' kill-window roots), q7_window (B*'s consistent fits inside
+       W_exp, or its closest roots), q7_closest (each map cell's closest root, consistent or not); msj_run.collect prints and
+       records q['Q7']; K9 checks the rows on M-Sigma's records and the three selections; protocol secs. 1.6, 3.2, 3.3 and 5
+       (JOINT-FAIL: a FAIL through (c) at near-bound f is stand-in strain, which Q5 does not cover); sec. 0.5; C-T0.
+    5  THE TARGET CORRECTED (second message): the primary target is T_33 = 0.050 eV x |(m_I)_33|/m3 in the basis where
+       T0's m_D is diagonal (sec. 11.4): msj_common T_33, T_U3, LADDER (each rung's own T_33), target_interp (T_33),
+       curve_spec (the map at T_33; Vu3 at B* with T_U3), STAGE2_COMMON and BSTAR_KEYS with Vu3; msj_run (Q3 with Vu3; the
+       stage-2 lists; C-II, C-T0 texts); msj_controls K14 (T_33 in the rotated basis with its checks; T_u3 against T_U3)
+       and K9 (the interpolated target, the paths: four steps to T_33, eight to T_u3). Protocol secs. 0.1, 0.3 (the
+       definition and the reason, in the referee's words), 0.5 (adopted after dry run 14 at the u3 value showed f(k_tr) at
+       or beyond sqrt(4 pi) in every cell -- Vu3's Sigma-free evidence; the reason is definitional), 1.1, 1.3, 2 (K14), 3.2
+       (Q3), 4, 5, 6.
+    6  The priors: JOINT-PASS 55 % (robust 5, conditional 50), JOINT-FAIL 30 % (mostly stand-in-limited or strained),
+       INCONCLUSIVE 15 % (with T_33); replaced: 50/35/15 (6 October morning), 60/25/15 (v4), and the older ones.
+    7  Dry run 14 stopped; its logs and records kept and labelled as the Vu3 proxy (dry/dry_run14_Vu3_proxy_NOTE.txt; its
+       one latest record moved to dry/superseded_latest_run14_Vu3proxy/); the reduced dry runs 18-19 at T_33.
+11.4 The target T_33: the derivation, the values, and the variant Vu3
+    - Definition (the author's correction of 6 October): T_33 = 0.050 eV x |(m_I)_33|/m3, where m_I = m_D (wG)^-1 m_D^T is
+      the type-I part of the least-admixed pass's light matrix m_nu = m_I + m_II at m_R in Test BAU's P-type seesaw (T0's
+      Dirac matrix at n = 1, i.e. the physical Dirac masses; m_II = vt G^*), (m_I)_33 is taken in the basis where T0's m_D
+      is diagonal, and m3 is the largest light mass of m_nu. Test BAU builds m_D = V^dag diag(D) V (bau_common.dirac_mp),
+      so the basis change is m -> V m V^T for the light Majorana matrix (V m_D V^dag = diag(D)), and
+      (V m_I V^T)_33 = D_3^2 [V (wG)^-1 V^T]_33 -- the engine's one-family seesaw m_D3^2/M_N, D_3 being its Dirac mass.
+    - Why (the author's reason, in the referee's words): the engine's one-family target exists to fix M_N through the third
+      family's seesaw; referee r1's C2 asked for "the type-I (3,3) share of m_3(m_R)" in "the engine's one-family reading".
+      With T0's hierarchical m_D the type-I matrix is nearly rank one along the third direction, so the u3 projection
+      multiplies that seesaw mass by |(V u3)_3|^2 = 0.549 (0.646 x 0.549 = 0.355 against |a_I| = 0.354 m3) -- a factor that
+      says which light eigenstate carries the mass, not how large the third family's seesaw scale is; it undercounts M_N's
+      target and inflates f.
+    - Derivation: K14 rebuilds each pass from its record with Test BAU's own code (Card(card, kind, history), class, point
+      u, the recorded vt; reconstruct_mp with ('fixed', vt); dirac_mp; takagi_mp at 40 digits), reproduces the recorded
+      m_nu (1.1e-16) and heavy masses (7.1e-14), checks that V m_D V^dag is diagonal (2e-41) and the (3,3) formula (2e-41),
+      checks a_I + a_II = m3 (6e-41), and compares T_33 with the declared values and T_u3 with Vu3's (1e-12 relative).
+    - Values (s_min pass, H1 L-II+ class 11): m3(m_R) = 65.906 meV; |(m_I)_33|/m3 = 0.646175 -> T_33 =
+      0.03230876735219541 eV (flavour-basis |m_I33|/m3 = 0.645141, nearly the same: V is close to the identity in the
+      third row); T_33(n) = 0.037389, 0.039582, 0.041634, 0.043505 eV at n = 1.26, 1.40, 1.5559, 1.73 (record only, C-T0).
+      The ladder's own T_33: L1 (H2 L-II+ class 11, sin^2 0.18024) 0.0402665194433571 eV (0.8053 m3); L2 (H1 L-II-U class 1,
+      0.25231) 0.07739194590752838 eV (1.5478 m3: the type-I element exceeds m3, the type-II piece cancels part of it);
+      L3 (H1 L-II-Y class 2, 0.51352) 0.08539817408553094 eV (1.7080 m3). G1, G2: 0.043283388 and 0.036566776 eV.
+    - Vu3, the recorded variant at B*: T_u3 = 0.050 eV x |a_I|/m3 = 0.017714112462151623 eV (a_X = u3^dag m_X u3^*, Test
+      BAU's convention m = U Sigma U^T, in which a_I + a_II = m3; the decision's "u3^T m u3" in the conjugate convention;
+      [BUILDER'S READING, for Vu3 only]); |a_II|/m3 = 0.709 at a phase +0.735 rad relative to a_I. With V050 (0.050 eV)
+      it brackets the target reading.
+    - T_33 against the referee's estimates (0.026-0.034 eV): T_33 = 0.0323 eV lies inside that range (the referee's 0.034 is
+      the type-I magnitude of derivations sec. 2.4; 0.026 = 0.050 x 34/65.3 uses S1 B2's 34 meV at the cap, another pass);
+      T_u3 = 0.0177 eV lay below it by the overlap factor 0.55 -- the error the correction removes.
+11.5 Dry results (NOTES/dry; content LRT, Sigma removed)
+    - Controls: dry runs 8-19 of msj_controls.py all pass (K1-K14; K7b and K12 skipped, MSJ_THETA0_SIGMA never set
+      again); run 19 on the final code (115 s). New in phase 4: K14; K9's map, path, B*, census, label, Q1-Q7, ladder,
+      schedule, I-17 and target cases; K5's Q4 formula (1.9e-16) and the referee's ref_check1 C (3.4e-5); K6's Q4 record,
+      X_L minimum and target factor; K10's m2.
+    - Dry run 8 (5 Oct, M-Sigma's anchor rule, target 0.0177 eV, PASS forced, grid 18.50): stopped in stage 1 -- the
+      evidence of I-17 (sec. 11.2). Dry runs 12 and 13 (earlier forms of I-17): stopped after 35 and 84 min. Dry run 14
+      (5-6 Oct, I-17 as declared, target 0.0177 eV = the Vu3 proxy, PASS forced, grid 18.50; the machine slept 21:00-09:40):
+      one curve finished (Z1); terminated at the target correction. Its anchors (dry/dry_run14_Vu3_proxy_NOTE.txt):
+      f_L = 0 n* 0.925-0.969, M_t 171.87-172.81 GeV, f(k_tr) 3.45-3.76, every root failing (c) (Z4, Z5 also (a), (b));
+      F cells M_t 167.05-168.52, F3's f(k_tr) 4.65 failing (a), (b), (c).
+    - Dry run 18 (6 Oct, the final code, target T_33, PASS forced; grid 16.50, 18.50 plus the anchor; the hint at
+      launch): the map -- Z1-Z3 TARGET (edge-limited), every fit consistent (anchor / 10^18.50 M_t 172.32 / 172.39,
+      172.24 / 172.31, 171.97 / 172.05 GeV; 10^16.50 171.13-171.42; f(k_tr) ~ 1.0, lambda_s(m_R) 0.23-0.26); Z4, Z5 no
+      target (171.37 / 171.44, 171.10 / 171.05; no fit at 10^16.50); Z6 no fit (the continuation stopped at kappa_H 11.19
+      after its halvings -- n* 1.26 at 7.18, 1.18 at 10.65, 1.14 at 11.19, falling toward the Schur pole -- and M-Sigma's
+      attempts found none); F1-F5 no target (consistent, M_t 167.0-170.8); F6 a consistent fit at 10^18.50 only (n* 1.291,
+      M_t 170.81; its continuation stopped at kappa_H 15.04, n* 1.215, M_t 171.64). Plan: path pass, B* = Z1. Stage 2 at
+      Z1: G0 173.566 / 172.671 / 173.646 TARGET; V050 172.95 / 172.82 TARGET (10^16.50 fails (d)); Vu3 NO TARGET (robust)
+      (its anchor root n* 0.925235, M_t 172.81, f(k_tr) 3.45, fails (c) -- the run-14 Z1 root again; 10^18.50 172.92 fails
+      (a), (b), (c); 10^16.50 171.56 consistent); Vmix 172.29 / 171.41 / 172.35 TARGET; VMPP-light 172.69 / 171.61 /
+      172.78 TARGET; L1 171.91 / 171.95 NO TARGET (marginal; miss +0.042 GeV; 10^16.50 fails (d)); L2 170.95 failing (d),
+      NO TARGET; L3 no fit anywhere (at sin^2 0.51 the continuation's first fit already fails), NO TARGET. Collect: JOINT-PASS
+      (conditional), 3 of 12 cells; Q1 targets at kappa_H 0.128, 1/3, 1 (f_L = 0), none for f_L = f; Q2 only f_L = 0; Q3 V050,
+      Vmix, VMPP-light with a target, Vu3 without; Q4 negative at B*'s window (-0.84, -0.89 m_R^2; positive above kappa_H
+      6.5-6.9); Q5, Q6 none; Q7 at the targets f(k_tr) 1.0-1.04 (0.28-0.29 of sqrt(4 pi)), min c_Phi1 +1.3e-8; the ladder's
+      largest rung with a target s_min (strict passes at or below: H1 1, H2 0); no incomplete item, no deviation, no
+      source mix.
+    - Dry run 19 (FAIL forced; reads run 18's map curves and its G0, V050, Vu3, Vmix, VMPP-light; launches only G1, G2 and
+      the census): B* = Z1; G1 173.01 / 172.07 / 173.08 and G2 172.56 / 171.63 / 172.63, TARGET; the census at Z1 and F6
+      (the smallest miss per reading), each part explored (110-116 of 116 scan points): Z1's census roots are its curve
+      fits (TARGET (edge-limited)); F6's census at 10^18.50 found a second consistent root, n 1.1256, M_t 173.08 GeV, inside
+      W_exp -- TARGET (census) -- beside the curve's (1.2908, 170.81): the I-17 limitation (sec. 1.1) and why only the
+      census is free of it. Collect: JOINT-PASS (conditional) (the map has targets); no incomplete item, no deviation.
+    - Reading (Sigma-free proxy, not decisive): at T_33 the proxy fit is consistent, with f(k_tr) ~ 1, and lands in W_exp
+      for f_L = 0 at kappa_H <= 1; at the u3 value it sat at the stand-in's bound and failed (c). The f_L = f reading stays
+      about 2-5 GeV low; large kappa_H drives the root toward the Schur pole.
+11.6 Timings and the budget
+    - Measured with the hint (dry runs 18-19, three points per curve, 12-16 processes on twelve threads): controls 115-147 s;
+      at T_33 a secant fit 20-70 s, a continuation step 20-45 s, a curve whose points all fit by the secant 4-6 min; a
+      point without a fit (the rule's scan) 14-17 min; a kappa_H = 15.8 cell (continuation stops, M-Sigma's four attempts,
+      cold sweeps) 67-73 min; an item-2 scan 9-10 min (Vu3, V050, L1, L2), but 20 min to > 2 h per point near the f bound
+      (dry run 14); a census point (116 scan points) 20-26 min. Stage 2: G0 1.5 min; Vmix, VMPP-light, G1, G2 8-10 min;
+      V050 22 min; Vu3 47 min; L1-L3 35-57 min. Without the hint (dry runs 8, 13, 14 before 19:52) the twelve processes
+      ran on the four E-cores at about a quarter of a core each.
+    - The budget of the real run (protocol sec. 6; twenty points per curve, Sigma in the content, the hint at launch):
+      stage 1 about 6-10 h; stage 2 about 2-8 h, except Vu3, whose roots sit near the f bound and need an item-2 scan at
+      nearly every point (3-40 h; recorded only, but collect waits for it); the census parts about 2-3 h each for roots
+      like T_33's, several times longer near the f bound. Wall time about 8-18 h on either path, up to one or two days if
+      Vu3 behaves like dry run 14. M-Sigma's real run (2.5 h for its central curve, 5-8 processes without the hint) is the
+      check of scale; Sigma's Q solves may be slower than the proxy's.
+11.7 Final hashes (the code of dry runs 18-19; to be pinned at the freeze)
+      scripts/msj_common.py    7a7c29ae531088254b37515fef1747183baa5955743e5182676367052d228618
+      scripts/msj_controls.py  0fe11731854deaca728ba42473fa10cada31af799d101c6f08b81023915c678d
+      scripts/msj_run.py       09014d0fe7f4c049de6cefd16a7b445dda3c7423c7e327fbdec271a48f8038ad
+      scripts/qos_set.py       979e4dcbc872896e4ff8676d1bc882907ad1ffc956d1393d2e9ee3dcd6c8671e  (launcher; not imported)
+      (every record of dry runs 18-19 and controls runs 18-19 was made by these; NOTES/protocol_draft_v4.txt
+      cfec4949..., before this section was written)
+    At the freeze: set EXPECTED_SHA in msj_common.py to the prefix sha256 of SR/RESULTS_2026-10-01_testMJ_joint_option1.md
+    (made from protocol_draft_v4.txt); msj_common.py's own hash then changes, and the real controls run records it.
+11.8 Still open for the author (marked in protocol v4)
+    (1) The u3 projection's convention, for Vu3 only ([BUILDER'S READING]).
+    (2) C-thr's estimate ([BUILDER'S ESTIMATE]).
+    (3) Stand-in-limited needs at least one kill-window root at the census declarations (sec. 3.1, as built).
+    (4) The budget (sec. 11.6).
+
+==========================================================================================================================
+12. PHASE 5 (6 October 2026, afternoon): THE AUTHOR'S DECISIONS ON REFEREE ROUND 2 -- THE CENSUS OF EVERY MAP CELL, Q1/Q2/Q6
+    FROM CURVE-OR-CENSUS OUTCOMES, VM3 IN PLACE OF Vu3, THE READING-CONDITIONAL JOINT-FAIL, THE MINORS; DRY RUN 21; FINAL
+    HASHES AND THE BUDGET (protocol: NOTES/protocol_draft_v5.txt)
+==========================================================================================================================
+12.1 The decisions (the coordinator's message on NOTES/referee_r2.txt) and where they live
+    C1  - Q1, Q2, Q6 and the map counts from each cell's curve-or-census outcome: msj_common.cell_info(key, summ,
+          code_failure, census) with census and target_source; q1_map (target, target_by_census, none, code_failure,
+          lower_bound per reading), q2_truncation (with "(a lower bound: cells without a census)"), q6_cells;
+          msj_run.collect builds cells_final (the member summary with the census where one exists) for joint_label and
+          the qualifiers; the path, B* and the census order still use the curves alone. Protocol secs. 1.3, 3.1, 3.2, 5.
+        - The census of EVERY map cell on the FAIL path (the author's choice): msj_common.census_order (the cells by curve
+          miss ascending, cells without a consistent root last, ties by list order), census_queue (each cell's p1, p2,
+          p3), schedule() returns census_cells and census_queue and requires all twelve; msj_run.due() admits a census
+          part at any map cell on the FAIL path; schedule_state loads every cell's census; collect labels every cell and
+          joint_label applies the 12-cell rules (any census target -> JOINT-PASS (conditional; census: <cells>); every
+          census robust -> JOINT-FAIL; any INCONCLUSIVE without a target -> INCONCLUSIVE; else JOINT-FAIL (MARGINAL)).
+          census_label is unchanged (its rules already generalise). Protocol secs. 0.1, 1.3, 1.5, 3.1.
+        - The queue on twelve processes beside stage 2 (stage 2's curves first, then the census parts in queue order):
+          the protocol's driver order (sec. 6, step 4) and the builder's queue driver scratchpad_copies/drv6.sh (step 0's
+          hint at each launch; a new job whenever a process finishes; every part to completion).
+        - Q5 and Q7 over the kill-window roots of every censused cell (collect: census_kill over all cells; Q7's census
+          entry per cell).
+        - Q4 at a census-target cell (and C1 (a)'s marking): the census job annotates its roots from R11's log
+          (msj_common.annotate_roots: light flags, c_Phi1's minimum, phi_d and its kappa_H), q4_census reads them.
+        - The limitation text (sec. 1.1): a consistent root outside W_exp triggers no search at all (F6).
+    M1  - T_33 stays primary (sec. 0.3 states the two one-family readings and why). VM3 at B*: msj_common.T_M3 =
+          0.02576021926957981 eV, curve_spec('VM3'); K14 computes T_M3 = 0.050 x (D_3^2/M_3)/m3 for the pass and the
+          ladder and checks them (LADDER_TM3 = 0.0258657690466627, 0.02590983422264383, 0.03639386973072864, record only);
+          the referee's numbers (R1's unnormalised 0.034 eV = 0.0258 normalised; 0.026 = T_M3; S1 B2's 34 meV at the cap
+          is this pass's own D_3^2/M_3) replace v4's "agrees with the referee's scale" (sec. 0.3, C-II).
+    M2  - Vu3 dropped from stage 2 (STAGE2_COMMON, BSTAR_KEYS without it; K9 checks); T_U3 kept as K14's record; dry run
+          14 stays in the inventory as the u3 reading's Sigma-free proxy with its reason (definitional error, 1-2 day
+          cost).
+    M3  - joint_label(..., reading_variants): READING_VARIANTS = V050, VM3, Vmix, VMPP-light; a JOINT-FAIL (any) gets
+          "(reading-conditional: <variants with a curve target at B*>)" (collect computes the list from the stage-2
+          summaries); secs. 3.1 and 5.
+    m1  Q4 at every target cell (curve: q4_phid on its window; census: q4_census), plus B*'s.
+    m2  The ladder prints each rung's outcome and T_M3 beside the count; the protocol calls the count an extrapolation.
+    m3  The continuation's start uses M-Sigma's anchor attempts 1-4 (msj_common._start_fit: anchor_fit, then the theta
+        homotopy from M-Sigma's own anchor).
+    m4  Sec. 5: B* (PASS) is the widest-window cell; a variant with a target there says less than one without.
+    m5  "No grid declaration" in the FAIL wording (secs. 0.1, 5).
+    m6  The inventory: controls runs 8-15 and 18-21 (16 and 17 never used); item 12, the referee's round-2 scratch.
+    m7  bau_common's import side effects (power throttling off; BLAS pins after numpy) disclosed in rule 0.2.3.
+    m8  The stale process counts and the budget (sec. 6) revised.
+    m9  C-k: the tested passes come from kappa_T = 0 cards (k = 1 is their own mixing).
+    m10 Q6 and Q4 see census targets (C1).
+12.2 Referee r2's findings mapped to the fixes
+    C1 (a) code: cell_info/q1_map/q2_truncation/q6_cells/joint_label/collect, Q4 at census cells, K9 cases (a census
+           target at a non-B* cell; Q1/Q2 with a census target; a cell's outcome with its census);
+       (b) text: secs. 0.1, 1.1, 3.2, 5 ("at least", lower bounds, the limitation);
+       (c) the author's choice: census every map cell (36 parts, the queue);
+       (d) dry run 21: the FAIL path forced with the 12-cell census queue (sec. 12.3).
+    M1 VM3 (T_M3) recorded at B*; the ladder's T_M3 recorded; sec. 0.3's two readings; C-II's R1 entry corrected.
+    M2 option (a): Vu3 replaced by VM3.
+    M3 the reading-conditional qualifier (the author included V050 beside VM3, Vmix and VMPP-light).
+    m1-m10 as in 12.1.
+12.3 Dry run 21 (v5's final code; content LRT, Sigma removed; MSJ_GRID=16.50,18.50 plus the anchor; the FAIL path
+     forced; stage 1 recomputed; the hint at each launch; the latest records of runs 18-19 moved to
+     dry/superseded_latest_runs18_19/)
+    The controls on the final code (runs 20 and 21, written 14:45:55 and 14:49:20, 136 s and 133 s; run 21 is the dry
+    run's own): ALL CONTROLS PASS, K1-K14 (K9's twelve-cell census cases, the reading-conditional cases, Q1/Q2 with a
+    census target, q4_census; K14's T_M3 and the ladder's T_M3); K7b and K12 skipped (no MSJ_THETA0_SIGMA); Q down-runs
+    with Sigma in the process: 0.
+    Stage 1 (twelve processes from 14:49:32; the hint at each launch): every point of the twelve map curves equals dry
+    run 18's (v4's code) to the last digit (|dM_t| = 0 at all 27 fits; the same no-fit points), so v5's changes leave
+    stage 1 alone: Z1-Z3 TARGET (edge-limited), Z4, Z5 no target, Z6 no fit, F1-F5 no target, F6 one consistent fit
+    (170.81 GeV at 10^18.50). plan2 (16:06:57): path fail (forced), B* = Z1, the census order Z1, Z2, Z3, Z4, Z5, F6,
+    F1, F2, F3, F4, F5, Z6 (curve miss ascending; Z6, with no consistent root, last); the queue of 43 jobs (seven
+    stage-2 curves, then the 36 census parts).
+    Stage 2 at B* = Z1: G0, V050, Vmix, VMPP-light (run 18) and G1, G2 (run 19) reproduced to the last digit (18
+    points, V050's inconsistent 10^16.50 fit included); VM3 (new; target T_M3 = 0.025760 eV): the anchor by the
+    continuation (13 points, 443 s), n* 1.1052, M_t 172.483 GeV (f(k_tr) 1.42), 10^18.50 172.566, 10^16.50 171.448, all
+    consistent -- TARGET (edge-limited; W_exp 10^17.49-10^18.50).
+    The census of every map cell (36 parts; in this grid each part is one point: p1 = 10^16.50, p2 = the anchor,
+    p3 = 10^18.50; 110-116 of 116 scan points solved at every point; roots as n / M_t in GeV):
+      Z1   0.8339 / 171.419 ; 1.1644 / 172.323 ; 1.1766 / 172.394          (= the curve's fits)
+      Z2   0.8481 / 171.270 ; 1.1709 / 172.236 ; 1.1829 / 172.308          (= the curve's fits)
+      Z3   0.8615 / 171.129 ; 1.1903 / 171.974 ; 1.2018 / 172.049          (= the curve's fits)
+      Z4   none ; 0.5820 / 178.794 and 1.2345 / 171.370 ; 0.5731 / 179.133 and 1.2459 / 171.441
+      Z5   none ; 0.7420 / 177.355 and 1.2538 / 171.103 ; 0.7203 / 177.831 and 1.2737 / 171.053
+      F6   none ; none ; 1.1256 / 173.081 and 1.2908 / 170.814             (as in run 19; TARGET (census))
+      F1   0.8913 / 170.808 ; 1.3786 / 169.356 ; 1.3986 / 169.288          (= the curve's fits)
+      F2   0.9066 / 170.642 ; 1.3864 / 169.245 ; 1.4063 / 169.179          (= the curve's fits)
+      F3   0.9308 / 170.374 ; 1.4105 / 168.903 ; 1.4300 / 168.842          (= the curve's fits)
+      F4   none ; 1.4697 / 168.062 ; 0.5709 / 179.150 and 1.4888 / 168.000
+      F5   none ; 0.7216 / 177.556 and 1.5305 / 167.197 ; 0.7028 / 177.999 and 1.5557 / 167.043
+      Z6   none ; none ; none (110, 114, 116 of 116 solved; max consistent M_h 67.5, 118.1, 119.7 GeV)
+    The second roots at Z4, Z5, F4 and F5 (n 0.57-0.74, M_t 177.4-179.2 GeV) are consistent but lie 4.8-6.6 GeV above
+    172.57, far outside the kill window: the limitation of sec. 1.1 again (a consistent root outside W_exp triggers no
+    search), harmless here; they lower F5's census miss from +4.79 to +4.41 GeV and change no label. Z1's and F6's
+    parts equal run 19's (the same 116-point grids and roots). Every census root was annotated from R11's log (0
+    unannotated).
+    Collect (17:23:57, 0 s; msj_collect_run21.json): VERDICT JOINT-PASS (conditional) -- 4 of 12 map cells have a
+    target (1 by a census) [census: F6]; incomplete [], deviations [], source mix []. The census labels: Z1-Z3 TARGET
+    (edge-limited), F6 TARGET (census), the other eight NO TARGET (robust). Q1 from the curve-or-census outcomes: f_L = 0
+    kappa_H 0.128, 1/3, 1 (curve), none at 3, 7.9, 15.8; f_L = f kappa_H 15.8 (by the census), none at 0.128-7.9; no
+    lower bound (every cell censused). Q2: both readings (v4's collect of the same records said "only f_L = 0": C1 fixed).
+    Q3 at B* = Z1: V050, VM3, Vmix, VMPP-light all True. Q4 at every target cell: Z1, Z2, Z3 (curve) negative, the phi_d
+    mass^2 turning positive above kappa_H 6.54-6.92, 6.59-6.97, 7.11; F6 (census) positive (kappa_H 15.8 above its 6.50);
+    at B* -0.894 m_R^2 at 10^18.50. Q5: none (no FAIL); its input, the kill-window roots of the censused cells, has 13
+    rows (Z1-Z3's six roots, each as a curve and a census row, and F6's census root). The reading-conditional list
+    (V050, VM3, Vmix, VMPP-light) is printed and not attached (the qualifier belongs to a JOINT-FAIL). Q6 none. Q7:
+    every cell's closest root f(k_tr) 0.66-1.14; at the censused cells' kill-window roots f(k_tr) 0.99-1.04 (0.28-0.29
+    of sqrt(4 pi)), min c_Phi1 +1.2e-8 to +1.3e-8. G1 and G2 targets; G0 target (W_exp 10^16.50-10^17.51); RV-c-light:
+    F1-F6 NO TARGET (robust), VMPP-light TARGET, no record without the flag.
+    The incident (disclosed): the driver's first launch of the queue (16:03) refused every job: Python's print on
+    Windows ends its lines with CRLF, so the job names read by bash's mapfile ended in '\r' and matched no curve or cell
+    (each job was refused before its log was opened); drv6.sh now strips '\r' (tr -d '\r'). Before relaunching, a manual
+    check by the builder (msj_run.py curve G0 --run 21 piped into head) left a run-21 G0 log broken by the closed pipe,
+    and a run-99 census test aborted at its controls check; both logs were moved to dry/broken_manual_run21/ before the
+    idempotent driver was relaunched (16:06:55: stage 1 found done; G0 launched afresh, 103 s). No result was produced
+    by either; no record of run 21 comes from them.
+12.4 Timings and the budget
+    Measured in dry run 21 (twelve processes, the hint at every launch; content LRT; three points per curve):
+    - controls 133-136 s (runs 20, 21);
+    - stage 1: 4.1-25.7 min per cell (Z3 244 s ... F5 1540 s), Z6 73 min and F6 68 min (the continuation stops below
+      kappa_H = 15.8 and M-Sigma's attempts follow); wall 73.7 min (14:49:32-16:03:15), 4.5 CPU-hours;
+    - stage 2: G0 103 s, G1 306 s, G2 352 s, Vmix 411 s, VMPP-light 447 s, VM3 542 s, V050 1190 s;
+    - the census: a point (116 scan points over [0.25, 6.0]) takes 16-28 min with twelve processes busy -- at 10^16.50
+      954-1230 s (mean 1087), at the anchor 989-1621 s (mean 1426), at 10^18.50 961-1685 s (mean 1438); the last parts
+      (F4, F5, Z6), run as the machine emptied, took 954-1304 s; 47,409 CPU-seconds (13.2 CPU-hours) for the 36 points;
+    - the queue (seven curves and 36 census parts, 50,760 CPU-seconds; 70.5 min if perfectly packed on twelve
+      processes): 76.9 min of wall time (16:06:59-17:23:54), i.e. 92 % packing; collect under a second. The whole dry
+      run took 2 h 34 min (14:49:32-17:23:57), including the 3.7 min lost to the queue incident.
+    The budget (protocol sec. 6, revised; the real run has 19 points per curve and Sigma in the content):
+    - the census of every map cell on the FAIL path: 12 cells x 19 points = 228 census points. Dry run 21's means per
+      part (p1's seven points at about 18 min, p2's seven at about 24 min, p3's five at about 24 min) give about 6.9
+      CPU-hours per cell and 83 CPU-hours for the twelve cells without Sigma -- about 7 h of wall time on twelve
+      processes. Sigma's extra running (M-Sigma's real census parts took 31-37 min per point on the efficiency cores
+      without the hint) and the queue's granularity (36 parts of 2-3.5 h each, so the last round can add up to a part's
+      length) widen this to 7-20 h of wall time beside stage 2 (referee r2: +10-14 h with the hint), as sec. 6 states;
+    - stage 1 about 6-10 h (unchanged from sec. 11); stage 2 about 2-8 h (seven curves on the FAIL path, eight on the
+      PASS path; VM3 costs about as much as Vmix);
+    - wall time: PASS path about 8-18 h; FAIL path about 15-30 h; collect seconds. The controls a few minutes.
+12.5 Final hashes (the code of controls runs 20-21 and dry run 21; to be pinned at the freeze)
+    scripts/msj_common.py    118e5b5fa026268d17991b73dfbd8494aaa266be000aa0a3b547f41369e46009
+    scripts/msj_run.py       2a467fc30d424d4e4525c8de3d6fccdd81db0d8c9022bf60d51a2ca4310ab59a
+    scripts/msj_controls.py  ad6266c3b377f8a9c34222f0aa38ccd1a51b5a12018f8d857f427f214624b1bb
+    scripts/qos_set.py       979e4dcbc872896e4ff8676d1bc882907ad1ffc956d1393d2e9ee3dcd6c8671e (unchanged since sec. 11)
+    NOTES/scratchpad_copies/drv6.sh      eef962a5d8ff9c7ba30e0372b562a03ffabf02f01ddc1fe8dd97ebfb93706c0b (the queue
+                                         driver with the '\r' fix; a builder's utility, not pinned)
+    NOTES/scratchpad_copies/tm3_proto.py 01c659b7ac3f52a06d528dce54d740169f718cb9b20bbf972b8a71c64df9b11f (console only)
+    NOTES/protocol_draft_v5.txt          bf148cedee4b9b50ad534b7d12dec26fbf90e3c77a10df81c95074fbc5ed7108
+    The pinned modules and inputs are unchanged and pass in every run-21 record: pt_engine 726a5fa3, pl_common d3e794ce,
+    jl_common 125ebbf0, mp_common 9b357228, pbm_common 5fd41f32, msig_common da47631b, dt2_quartics fcc2e27f, ld_run
+    0c10bc35, dt4_match 3dcbb006, bau_common ae0bb13f; the eleven inputs (dt4 beta tables, baul_run_run1, M-Sigma's
+    curve, census p1/p2 and collect, dt2_run, dt4_job_T4A_central, mp_run, pbm_curve_LRT, pl_Q_run) as in sec. 11.
+    At the freeze: set EXPECTED_SHA in msj_common.py to the prefix sha256 of SR/RESULTS_2026-10-01_testMJ_joint_option1.md
+    (made from protocol_draft_v5.txt); msj_common.py's own hash then changes, and the real controls run records it.
+12.6 Protocol v5 is complete on the builder's side: its two placeholders (sec. 0.5's dry-run-21 numbers, sec. 6's
+     timings) are filled from this run, and it matches the final code above (no code changed after controls runs 20-21;
+     dry run 21's records carry the same source hashes). Still open for the author: T_u3's record convention ([BUILDER'S
+     READING]); C-thr's estimate ([BUILDER'S ESTIMATE]); the freeze (the RESULTS file from v5, EXPECTED_SHA).
+
+==========================================================================================================================
+13. PHASE 6 (6 October 2026, evening): THE AUTHOR'S DECISIONS ON REFEREE ROUND 3 (READY; m1-m6) -- A CENSUS CODE FAILURE
+    VOIDS ITS CELL, THE CENSUS ON THE INCONCLUSIVE PATH, THE REAL-RUN DRIVER msj_drive.py, THE I-17 TEXTS, RULE 0.2.6 ON
+    RUN NUMBERS, SEC. 5 ON A CENSUS PASS; THE DRIVER TESTS (DRY RUNS 22-26); FINAL HASHES (protocol: NOTES/protocol_draft_v6.txt)
+==========================================================================================================================
+13.1 The decisions (the coordinator's message on NOTES/referee_r3.txt) and where they live
+    1. r3 m1 -- a census code failure voids that cell's census outcome, whatever the census found at other points, as a
+       code failure does for a curve (rule 0.2.6).
+       - Code: msj_common.census_cell_info(key, cur, csumm) passes cell_info the curve's code failures plus the member
+         summary's code_failures. M-Sigma's member_summary lists every census point with an exception, and every
+         code-type exception in a census point's failed solves. msj_run.job_collect builds cells_final with it (the
+         one-line fix).
+       - Protocol: rule 0.2.6, secs. 1.5, 3.1 (a new bullet), 5 (INCONCLUSIVE).
+       - K9: a census code failure at 16.50 beside a census root in W_exp at 17.00 voids the cell (outcome None), and
+         the label is INCONCLUSIVE; without the failure the same census gives the cell its target (source census).
+    2. r3 m2 -- the INCONCLUSIVE path (no curve target, a map curve with a code failure) runs the same twelve-cell
+       census queue as the FAIL path. Any census target gives JOINT-PASS (conditional; census: <cells>); otherwise
+       INCONCLUSIVE stands.
+       - Code:
+         - msj_common.schedule sets census_required, census_cells and census_queue for path in ('fail',
+           'inconclusive');
+         - msj_run.schedule_state, due and job_collect test st['census_required'] in place of path == 'fail', which
+           covers the census loading, the census pre-check, the census labels and kill-window roots, and Q7's census
+           entry;
+         - joint_label needed no change: cells_final carries the census outcomes, so a census target is a target, and
+           without one the code failure gives INCONCLUSIVE before any census label is consulted.
+       - Protocol: secs. 1.3 (the path, stage 1b, stage 2, the enforcement), 1.5, 3.1 (the table row), 3.2 (Q7), 3.3,
+         5, 6.
+       - K9: the schedule on the INCONCLUSIVE path censuses all twelve cells, closest first, with B* the smallest miss
+         among cells that have an outcome. The label there is JOINT-PASS (conditional; census: F6) with a census
+         target and INCONCLUSIVE without one.
+    3. r3 m3 -- the real-run driver scripts/msj_drive.py (Python; new). It does each of the following:
+       - It launches stage 1 (the protocol's twelve map curves), then plan1. After stage 1 it launches only the jobs
+         a plan lists: plan JSON state['jobs'], built by msj_common.plan_jobs from msj_run.schedule_state (the map
+         curves, stage-2 curves and census parts that lack a usable record, in launch order).
+       - It runs stage 2 and the census queue as one queue, closest first, at most --maxp = 12 at a time, then plan2,
+         then collect.
+       - It applies qos_set.py to every job at launch.
+       - It logs every launch and exit to msj_drive_runN_log.txt and msj_drive_runN_events.jsonl, writes a summary to
+         msj_drive_runN.json, and keeps each job's console output in msj_drive_runN_<job>_console.txt.
+       - It judges each job by its exit code and its files: exit 0 with its record is finished; a non-zero exit
+         without a log is REFUSED before its log opened (dropped, never waited on); anything else is FAILED after
+         start-up (never retried).
+       - It launches a job at most once per driver run, and never relaunches a job whose record exists, whatever code
+         failures that record holds.
+       - It never reuses a run number: it refuses any existing log, record, checkpoint or driver file of run N other
+         than the controls record. A fresh run also refuses latest records left by an earlier run.
+       - It refuses to start while another driver of the same output directory is alive, since two drivers would
+         overwrite each other's latest records. A driver counts as alive when the pid of its start event is still
+         running and its events file has no end event. (This guard was added after dry run 24 had started; see 13.4.)
+       - --resume R, given with a new run number N, continues run R. The plans list only the jobs whose records are
+         missing; a census part with a run-R checkpoint takes it over through msj_run's --resume R; each launch is
+         recorded as a deviation; and the driver refuses to resume while a job launched by run R's driver is still
+         alive (checked through the pid recorded in run R's events file).
+       - It refuses the development switches unless --dry is given. With --dry it needs MSJ_DRY=1 and MSJ_NO_SIGMA=1
+         and refuses MSJ_THETA0_SIGMA. It refuses a real run while EXPECTED_SHA is TO_BE_FROZEN, and it refuses
+         M-Sigma's switches.
+       - --wait-controls waits for the controls record of run N. The order is documented in the driver's docstring
+         and in sec. 6: msj_controls.py --run N first, then msj_drive.py --run N.
+       - --selftest-refusal (dry only) runs two jobs that msj_run.py refuses before its log opens.
+       Supporting code:
+       - msj_common.plan_jobs (new; K9 checks it).
+       - msj_run.schedule_state now computes the usable census part records (made from the cell's current curve run)
+         and state['jobs']; say_state prints the job list.
+       - msj_run.job_collect records job records from more than one run number as a deviation. A --resume run
+         therefore shows up in the verdict record, not only in the driver's log.
+       Protocol: rule 0.2.1 (the four scripts and qos_set.py hashed at the freeze), 0.2.2 (the driver and its files),
+       0.2.3 (new code), 0.2.6, 0.2.8, sec. 6 (the order, steps 3-5, the driver's rules; drv6.sh retired). Dry tests:
+       sec. 13.4.
+    4. r3 m4 -- the I-17 texts: msj_common's module docstring (the NEW CODE PATH paragraph) and the comment above
+       ANCHOR_CONTINUATION now say that the start fit is _start_fit: M-Sigma's anchor attempts 1-3 (anchor_fit, n0 =
+       1.50), then attempt 4, the theta homotopy. The code was already right, as were secs. 1.1 and 0.2.3.
+    5. r3 m5 -- rule 0.2.6: in a real run no log, record, checkpoint or driver file is moved, renamed or deleted, and
+       above all not to reuse a run number; a broken job is rerun under a new run number after a controls run of that
+       number. The driver enforces the run-number half.
+    6. r3 m6 -- sec. 5 (JOINT-PASS (conditional)): a pass via the census carries the FAIL (or INCONCLUSIVE) path's stage
+       2 (G0, the variants at the smallest-miss B*, G1, G2) and no ladder.
+    7. T_u3's record convention -> [ACCEPTED READING]; C-thr -> [ACCEPTED ESTIMATE]. No [BUILDER'S ...] marker is
+       left; the header's explanation of the markers now covers [ACCEPTED READING] alone.
+    8. No RESULTS .md was created and EXPECTED_SHA was not set (the author does both). Controls were rerun on the final
+       code (dry runs 22-26). protocol_draft_v6.txt is the final text: ASCII, LF, the marker exactly once at its end.
+       The driver tests are in sec. 13.4 and the hashes in 13.6.
+13.2 The code changes in brief (msj_common.py, msj_run.py, msj_controls.py edited; msj_drive.py new; qos_set.py
+     unchanged)
+    - msj_common.py:
+      - the I-17 docstring paragraph and comment (m4);
+      - census_cell_info (m1);
+      - census_order's docstring;
+      - schedule() with the census on the INCONCLUSIVE path (m2);
+      - plan_jobs (m3);
+      - joint_label's docstring;
+      - the comment over CENSUS_PARTS_MJ, and q7_kill's docstring.
+      No declared number changed.
+    - msj_run.py:
+      - the usage text (the INCONCLUSIVE path's census, plan's job list, the driver);
+      - schedule_state (census_required, the usable part records, state['jobs']);
+      - due (the census on census_required);
+      - say_state (prints the jobs);
+      - job_collect (census_required for the census and Q7, census_cell_info, the mixed-run deviation).
+    - msj_controls.py:
+      - the K9 docstring;
+      - the INCONCLUSIVE schedule case, rewritten: the census of every cell, closest first, B* among cells with an
+        outcome;
+      - three new K9 cases (m1, m2, m3).
+    - msj_drive.py: new (sec. 13.1, item 3).
+13.3 The controls on the final code (dry)
+    Runs 22-28 used msj_common c86bee2d... and msj_controls e4de3efc..., written 17:54-20:07. Run 22 is the plain
+    controls of the final code (141 s); runs 23-28 serve the driver tests (129-169 s each).
+    - Every run: ALL CONTROLS PASS (K1-K14). K7b and K12 were skipped (no MSJ_THETA0_SIGMA). Q down-runs with Sigma: 0.
+    - K9 now has 78 rows, all passing:
+      - the m1 case: census code failure -> void cell, INCONCLUSIVE; without the failure -> census target;
+      - the m2 case: INCONCLUSIVE path with a census target -> JOINT-PASS (conditional; census: F6); without one ->
+        INCONCLUSIVE;
+      - the m3 case: plan_jobs on four schedules;
+      - the rewritten INCONCLUSIVE schedule case: twelve cells censused, closest first; B* the smallest miss among
+        cells with an outcome.
+    The driver change after run 24 touched msj_drive.py only. It is not among the controls' source hashes, so controls
+    runs 22-28 all belong to the final code.
+13.4 The driver tests (NOTES/dry/; MSJ_DRY=1 and MSJ_NO_SIGMA=1 in every job; console output, driver log, events and
+     summary per run)
+    (a) The refusals, msj_drive_negative_tests_output.txt (scratchpad_copies/drive_negative_tests.py). Every case exited
+        with code 2 before any job:
+        - dry switches without --dry;
+        - --dry without MSJ_NO_SIGMA;
+        - --dry with MSJ_THETA0_SIGMA;
+        - a real run while EXPECTED_SHA = TO_BE_FROZEN;
+        - MSIG_DRY;
+        - a used run number (21);
+        - --resume R with N = R;
+        - --resume with nothing to continue;
+        - --selftest-refusal without --dry;
+        - a second driver while run 9004 waited with --wait-controls (refused: "another driver ... still running");
+        - no controls record (run 9003): its log opens, then it stops. The stopped 9004 driver does not block it.
+        No file was written except in the last case (run numbers 9003 and 9004 are taken; 9002 was taken by the first
+        version of this test, msj_drive_negative_tests_v1_output.txt).
+    (b) Runs 23-24, the first driver version (4715b3d3...): run 23, the self-test, PASSED. Run 24, the FAIL test, was
+        stopped by the builder at 18:13 during stage 1 to add the one-driver-at-a-time guard. Its ten finished curves'
+        latest records were moved to dry/superseded_latest_run24/ (see dry/dry_runs23_24_driver_v1_NOTE.txt).
+    (c) Run 25, the self-test on the final driver: census Z1 p4 (a malformed part) exited 1, and census Z1 p1 (before
+        stage 1: NOT DUE) exited 4. Both were classified REFUSED, with no log opened and no wait. PASSED (2 s).
+    (d) Run 26, the FAIL path forced, fresh (18:19:02-20:04:09):
+        - Stage 1 ran the twelve map curves in 52 min.
+        - plan1 listed 43 jobs: G0, V050, VM3, Vmix, VMPP-light, G1, G2, then 36 census parts in census_queue's order
+          (Z1, Z2, Z3, Z4, Z5, F6, F1, ..., Z6), run as one queue of 12. The queue took 53 min.
+        - The builder stopped census Z1 p2 (pid 15720) 180 s after its launch with Stop-Process -Force, to simulate a
+          crash. The driver logged: exit code 4294967295, FAILED after start-up, log kept, not retried. The detail
+          quotes the log's last line, here a section rule, which is cosmetic only.
+        - plan2 listed census Z1 p2 again: "not relaunched (a job is launched at most once by a driver run)".
+        - Collect gave JOINT-PASS (conditional), 4 of 12 (Z1-Z3 curves; census: F6), and listed as incomplete "stage
+          1b: the census of Z1". The census of the other eleven cells was complete; Z1's curve target still counts.
+        - The driver stopped with exit code 1: INCOMPLETE, census_Z1_p2 failed, the last plan still listing it.
+        - 57 jobs finished and 1 failed.
+    (e) Run 27, --resume 26 with --wait-controls (20:04:48-20:14:29):
+        - The driver waited for msj_controls_run27.json, which the builder made at 20:05-20:07. It then checked the
+          controls (all_ok, same msj_common) and found none of run 26's 58 launched jobs without an exit record.
+        - It logged the resume DEVIATION. plan1 (run 27) listed one job, census Z1 p2, launched with --resume 26 as a
+          logged DEVIATION. The census job's RESUME record shows from_run 26, points taken 0, the source unchanged.
+          It finished in 400 s.
+        - plan2 listed no job. Collect gave JOINT-PASS (conditional), 4 of 12 (census: F6), with nothing incomplete,
+          and recorded two deviations:
+          - msj_census_Z1_p2.json (run 27): census points taken from the checkpoint of run 26;
+          - the job records come from the runs [26, 27].
+        - Exit code 0.
+    (f) Run 28, the PASS path forced, fresh: started at 20:15:23 with the final driver and still running when the builder
+        had to hand back (20:17; 0 of the twelve stage-1 curves finished). It runs detached: stage 1, plan1 (the eight
+        PASS stage-2 curves), plan2, collect. Its result goes to dry/msj_drive_run28.json and its log (exit code 0
+        expected). It has not been checked here.
+    (g) What the tests show: every requirement of the coordinator's item 3 was exercised.
+        - Jobs come only from a plan after stage 1, in queue order, at most 12 at a time.
+        - qos_set runs at every launch ("throttling off ; below-normal priority" in every launch line).
+        - Every launch and exit is logged.
+        - A refused job is never waited on (c), and a failed job is never retried (d).
+        - Run numbers are never reused, and a fresh run refuses latest records of an earlier run (a).
+        - --resume relaunches only the missing job, recorded as a deviation by the driver and by collect (e).
+        - Development switches are refused without --dry (a), and --wait-controls works (a, e).
+    (h) Timings (as in protocol sec. 6):
+    - run 26 (FAIL): stage 1 took 52 min of wall time (Z6 52 min, F6 47 min, the other cells 3.5-6 min); plan 10 s;
+      the queue of 43 jobs took 53 min (stage 2: G0 81 s, V050 101 s, G1 and G2 5-6 min, Vmix and VMPP-light 7 min,
+      VM3 8 min; census points at the anchor and at 10^18.50 20-28 min, mean 23 min; the empty p1 parts 10 s each);
+      collect 10 s; 1 h 45 min in all;
+    - run 27 (`--resume 26`, one census part): 2.5 min waiting for its controls record, then 7 min (the census point
+      400 s on an otherwise idle machine; plan 10 s twice; collect 10 s);
+    - run 28 (PASS): running at the builder's handback (see build report sec. 13.4 (f)).
+    The driver's own cost is a qos_set call at each launch and a poll every 10 s.
+13.5 Protocol v6 (NOTES/protocol_draft_v6.txt; made from v5 by scratchpad_copies/make_v6.py, 37 exact replacements,
+     each required to match once; ASCII, LF, the marker line exactly once and last; no [BUILDER'S ...] marker left)
+    Changed against v5:
+    - the header (round 3; the accepted reading and estimate);
+    - rule 0.2.1 (four scripts and qos_set.py hashed at the freeze);
+    - 0.2.2 (the driver and its files);
+    - 0.2.3 (census_cell_info, plan_jobs, the driver);
+    - 0.2.6 (m1; crashes rerun under a new run number with msj_drive.py --resume; mixed run numbers a deviation; m5);
+    - 0.2.8 (the driver's switch rule);
+    - sec. 0.3 ([ACCEPTED READING] for T_u3's record; [ACCEPTED ESTIMATE] for C-thr);
+    - sec. 0.5 (the round-3 disclosure; the inventory: controls runs 18-28, the driver tests, item 13 the referee's
+      round-3 scratch);
+    - sec. 1.1 (G1, G2 and the census on the INCONCLUSIVE path);
+    - 1.3 (the INCONCLUSIVE path censused; plan's job list; the enforcement);
+    - 1.5 (heading; a census code failure voids the cell);
+    - 2 (K9's round-3 cases);
+    - 3.1 (the INCONCLUSIVE row; the m1 bullet);
+    - 3.2 (Q7);
+    - 3.3 (the INCONCLUSIVE path; mixed runs);
+    - 5 (m6; INCONCLUSIVE);
+    - 6 (the order: controls first, then msj_drive.py; steps 0-5; the driver's rules; drv6.sh retired; the driver
+      tests' timings; the budget's INCONCLUSIVE path).
+    Prefix sha256 for EXPECTED_SHA: to be computed by the author from the RESULTS .md made from v6 (not done here, as
+    instructed).
+13.6 Final sha256 (the code of controls runs 22-28 and dry runs 25-28)
+    scripts/msj_common.py    c86bee2d2d2aa2a7c7ef28bd2a234a7317228b419a65e0cc273a723bc8502d8d
+    scripts/msj_run.py       997e398a535904469051e242e87da224c3db2b460b2e9b4427055c04afa5b7ad
+    scripts/msj_controls.py  e4de3efce4d4a79c394cbc371a012931a525243985ca04e2a1a766e0d494d9ab
+    scripts/msj_drive.py     9a60980312325955bc3f7f1bc80655c6f8d1e456f87c96928456b40f29462103 (new; recorded at the freeze)
+    scripts/qos_set.py       979e4dcbc872896e4ff8676d1bc882907ad1ffc956d1393d2e9ee3dcd6c8671e (unchanged since sec. 11)
+    NOTES/protocol_draft_v6.txt 51a437de9df31ccde3247ccdcba5832fedefcf8ce5508de3e5f57d938f5d91e5
+    The builder's utilities (not pinned): scratchpad_copies/make_v6.py 0d52c3d228acd38b6dd365cc3ecaccd8869681b8334df4b31539da0c4c7375fb, drive_negative_tests.py 7ac6e6b82de8c7ad8629b1c8cccb242e003746fd81ea2f09c37d64745d177440,
+    drive_summary.py 282cc80cb06bb7e957cd07b13dbee0b74ecfa927e93caaef95902a15c78e3518; drv6.sh 6eb5290a... (dry runs 18-21 only; retired).
+    The pinned modules and inputs are unchanged and pass in every record of runs 22-28: pt_engine 726a5fa3, pl_common
+    d3e794ce, jl_common 125ebbf0, mp_common 9b357228, pbm_common 5fd41f32, msig_common da47631b, dt2_quartics fcc2e27f,
+    ld_run 0c10bc35, dt4_match 3dcbb006, bau_common ae0bb13f; the eleven input records as in sec. 11.
+    At the freeze (the author): make SR/RESULTS_2026-10-01_testMJ_joint_option1.md from protocol_draft_v6.txt, set
+    EXPECTED_SHA in msj_common.py to its prefix sha256 (msj_common.py's own hash then changes), record the sha256 of the
+    four scripts and of qos_set.py, then `python msj_controls.py --run 1` and `python msj_drive.py --run 1` from SR/scripts
+    (or start the driver with --wait-controls first).
+13.7 Nothing is left open on the builder's side. No fit, Q solve, M_t or M_h with Sigma at theta > 0 was computed:
+     every dry job ran with MSJ_NO_SIGMA=1, and the controls report 0 Sigma Q down-runs.

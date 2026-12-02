@@ -1,0 +1,357 @@
+THE GILDENER-WEINBERG VACUUM TEST WITH THE BIDOUBLET IN THE ARENA: CLASSICAL SCALE INVARIANCE FOR H AND PHI (CASE A),
+AND A DECLARED BIDOUBLET MASS (CASE B)
+FROZEN PROTOCOL
+(Written 20 Oct 2026, before any verdict-deciding computation of this test was run; the code tests run before the
+freeze are listed under PRE-FREEZE CODE TESTS. Not edited after the run; any change is appended below a dated line,
+with its reason. Scripts are not edited after a cited run, or the exact diff is kept in dev/ and recorded here. The
+frozen prefix is every byte up to and including the end-of-prefix marker line below and its line break; its sha256 is
+pinned in bd_common.py, which refuses to run on a mismatch. The hash and the time are written to a witness file in the
+session scratchpad before the first run.)
+
+BRIEF (the parent session, 20 Oct 2026, relaying the author's follow-up named in notes/vacuum_gw_2026-10/NOTE.md sec. 7)
+  "Run a frozen follow-up to the Gildener-Weinberg vacuum test ... The new test puts the bidoublet phi (1,2,2) in the
+  arena alongside the 72-dim Majorana field H. Freeze two cases before any run. (a) Classical scale invariance for both
+  H and phi, with no tree mass at mu0 for either. Questions: where does the mixed D5+doublet direction take the vacuum,
+  and does any kappa keep phi = 0? (b) A declared positive bidoublet mass m_phi^2 at mu0, with H massless at mu0. Find
+  the minimum m_phi^2 that keeps phi = 0 stable at D5's GW point ... Run the H mass this induces through the portal
+  consistently ... Then ask whether D5 is still the vacuum, and over what kappa band. ... Use T2 (resummed) as the
+  primary treatment. T1 is fragile and optional. Extend the FIRST/GW/GLOBAL criteria to the H + phi space, with
+  multi-starts that include mixed directions."
+
+ORIGIN AND STATED EXPECTATION (recorded so that the result can be compared with it)
+  The parent test (notes/vacuum_gw_2026-10, committed e859c6e) found INSIDE on the phi = 0 arena. Its referee (M3)
+  found that with classical scale invariance for the whole declared sector the doublet that D5 leaves massless runs
+  tachyonic: the portal eigenvalue k along D5 is 0 at mu0 and negative below it (-0.340 per unit rho^2 at T2's crossing
+  for kappa_ref); in the (D5, doublet) plane V_4 = Q rho^4 + (k/2) rho^2 phi^2 + d phi^4 turns negative once
+  k^2 > 16 Q d, so a mixed direction goes flat strictly before D5 wherever k < 0; on the full 80-sphere at T2's crossing
+  min R = -1.91e-2 (phi share 0.45). Keeping phi = 0 needs a bidoublet mass of at least about |k| rho*^2 = 8e-3 mu0^2
+  (T2, kappa_ref), which induces m_H^2(mu*) of about -6e-4 mu0^2 (referee leading-log estimate), whose term at rho*
+  (-1.4e-5) exceeds the GW depth (-8.0e-6).
+  Expectation for (a): no kappa keeps phi = 0 (label PHI0-NOWHERE): a mixed direction (H part on D5's orbit, phi in
+  the light doublet) is first at every kappa, so electroweak symmetry would break at the PS scale. Open: whether that
+  direction has a GW point (B > 0 along it) and whether it is the global vacuum.
+  Expectation for (b): m_th about 8e-3 mu0^2 at kappa_ref; the induced m10^2(mu*) about -6e-4 mu0^2, its term about
+  1.7 times the GW depth. A rough leading-log estimate moves D5's vev from rho* = 0.154 to about 0.18 at m_th, so phi
+  is expected to be unstable at the shifted point (PHI-UNSTABLE at m_th), with a self-consistent threshold at about
+  1.5-2 m_th. Open: whether D5 is then the global vacuum, since along mixed directions the one-scale V_eff at mu* has a
+  negative tree quartic and is bounded only by the loop logarithm.
+
+RECORD INPUTS
+  R1  The parent test, notes/vacuum_gw_2026-10 (NOTE.md, working/GW_FROZEN.txt with N1-N4, gw_common.py, gw_run1.json,
+      gw_run2.json; refereed; committed e859c6e): its T2 treatment (G3), its D5 crossing (G5), its GW radial rule (G7
+      with the N2 fix), its 54 starts (G9), its kappa grid and its results (T2 band [1.0075, 1.1019]; kappa_ref
+      t_D5 = -2.6024, rho* = 0.15377, V* = -7.996e-6).
+  R2  The parent's referee (working/referee.txt, referee_checks r4b-r4d, r6, r6b): the portal eigenvalues along D5 at
+      T2's crossing (kappa_ref: -0.340049 x4, +1.015086 x4), the full 80-sphere minimum there (-1.9068e-2, phi share
+      0.449), the (D5, doublet) plane argument, the leading-log mass estimates.
+  R3  The record engine and PS model (rankone_orientation_2026-10/working/ro_common.py): Engine.beta, PSModel('complex')
+      (80 fields, the complex bidoublet at the record's normalisation yD = g), mass_beta_matrix (the block masses of
+      (10,1,3), (6,1,1) and (1,2,2)), vector_mass2; e2e_common.py (fields, loop functions, wall, classification);
+      gw_common.py (setup_engine, rk4_step, STARTS). All imported unchanged.
+  R4  The end-to-end referee's resummed flow with block masses (vacuum_e2e_2026-10/working/referee_checks/
+      r7_resummed_nll.py): u = (0.7570089283209309, 0.6876522628478402, -0.34195880601936407) at kappa 1.07,
+      t = ln(M_N/Lambda), from m(0) = (1, 1, 0) in 4 RK4 steps.
+  R5  The three-family test's treatment of a bidoublet tachyon as a reportable caveat (vacuum_e2e_3fam_2026-10 NOTE
+      sec. 10).
+
+DEFINITIONS (canonical units of the engine; mu0 = Lambda = 1)
+  D1  Fields. x in R^80: x[:72] = q (H, the parent's G1 coordinates) and x[72:] = phi, the complex bidoublet in the
+      record's basis (Phi = sum_A x[72+A] Cb_A, tr(Cb_A^dag Cb_B) = delta_AB, so |Phi|_F = |phi|). XD5 = (QD5, 0),
+      |XD5| = sqrt 2, so x = rho XD5 is the parent's D5 ray with rho the Takagi value; ND5 = XD5/sqrt 2. Along a unit
+      direction nhat, x = s nhat with s = |x| (for D5, s = sqrt2 rho). R80(x) = V_4(x)/|x|^4, which equals the parent's
+      R at phi = 0 (R80(XD5) = Q_D5/4).
+  D2  Running: treatment T2 only (the parent's G3 resummed flow: RK4 of (lam, Y, g) on all 80 fields with the engine's
+      one-loop beta, fixed steps h = -0.5 from t = 0, partial RK4 steps from the last node for every crossing). The
+      block masses m = (m10^2, m6^2, mphi^2) (V contains (1/2) x.M2.x, M2 = m10^2 P10 + m6^2 P6 + mphi^2 Pphi) run in
+      the same RK4 stages with 16 pi^2 dm/dt = B(lam, Y, g) m from mass_beta_matrix (as R4). In the mass-independent
+      scheme the masses do not feed back into (lam, Y, g), so one flow per kappa serves both cases.
+      - Case (a): m = 0 at every scale.
+      - Case (b): m(0) = (0, 0, mphi^2(mu0)); by linearity m(t) = mphi^2(mu0) u(t), with u(0) = (0, 0, 1) carried in
+        the flow. The block closure residual of mass_beta_matrix is recorded (< 1e-10 expected).
+      T1 (the one-step treatment) is not run: the brief makes it optional and the parent's referee S1 found it fragile.
+  D3  The effective potential at t = ln(mu/mu0) <= 0:
+        V_eff(x; t) = (1/2) x.M2(t).x + V_4(x; lam(t)) + V_1(x; t) + wall(x),
+        V_1 = sum f_s(eig S) + sum f_v(eig M_V^2) + sum f_F(eig M_F M_F^dag), with
+      - S = M2 + lam.(x x)/2, the 80 x 80 scalar mass matrix (negative eigenvalues by their real part, as the parent);
+      - M_V^2_XY = g_X g_Y (theta_X x).(theta_Y x) over all 21 generators, g_X = the run coupling of its group
+        (SU(4), SU(2)_L, SU(2)_R);
+      - M_F = sum_A x_A Y_A(t), the 16 x 16 Weyl mass matrix with the run Yukawas (one family, as the parent);
+      - f_s, f_v, f_F: E2E D3's MS-bar, Landau-gauge functions (e2e_common fs, fv, fF) at mu^2 = e^{2t};
+      - wall(x) = K_WALL sum (eig(M0 M0^dag) - mu0^2)_+^2 with M0 = sum_A x_A Y0_A (matching-scale Yukawas). At phi = 0
+        this is the parent's wall (E2E D4), and the parent's EFT domain becomes: every fermion mass at the matching-scale
+        Yukawas below mu0.
+      V0 := V_eff(0; t) = sum f_s(eig M2) (zero in case a); depths are V - V0.
+      At phi = 0 with M2 = 0, V_eff equals the parent's PotT2 (K1). Numerical convention: for every analysis product
+      the quartic tensor is used as a 6400 x 6400 sparse matrix with the entries at or below 1e-15 max|lam| dropped
+      (they are roundoff residues of symmetry zeros: a code test at t = -0.5 found all of them below 1.2e-19 max|lam|
+      and every other entry above 1e-12 max|lam|); if any kept entry lies below 1e-12 max|lam| the dense matrix is used.
+      The gap statistics are recorded per task. The flow always uses the dense tensor. The scalar-loop gradient uses
+      the (ab)<->(cd) symmetry of lam (K5 reports its residual).
+  D4  Starts (bd_common.sphere_starts, light_starts, arena_starts; seeds 20261021 and 20261022).
+      - The tree doublet kernel: the 4-dim kernel of K_phi0(QD5) = (1/2) lam_spec[phi phi H H].(QD5 QD5), the doublet
+        that D5 leaves massless; its phi lies wholly in the R direction of B_c(G_D5) with eigenvalue 0 (K8).
+      - Sphere set (174 directions): the parent's 54 G9 directions with phi = 0; the same 54 with a random phi part of
+        share 1/4; 16 directions cos(th) ND5 + sin(th) e (e a random unit vector in the kernel, th = (i + 1/2) pi/32,
+        i = 0..15); 20 random pure-phi directions; 30 random Gaussian 80-dim directions.
+      - Light set: the 16 D5-doublet directions, the first 8 phi-perturbed ones and the first 8 Gaussian ones, plus the
+        previous node's minimiser.
+      - Arena set (120 points around a reference point x_ref, s = |x_ref|, rho = s/sqrt2): the parent's 54 G9 starts
+        (radius factor times rho, phi = 0); every second one of them (27) with a phi part of share 1/4 at radius
+        factor times s; 15 D5-doublet points c s (cos a ND5 + sin a e), c in {0.7, 1, 1.4}, a = th pi/2,
+        th in {0.1, 0.25, 0.4, 0.55, 0.7}; 2 copies of x_ref perturbed by 1e-3 s; 8 pure-phi points at radii
+        {0.5, 0.7, 1, 1.4, 2, 0.6, 1.2, 1.7} s; 14 Gaussian 80-dim points at radii log-uniform in [0.3, 3] s.
+  D5  Optimisers.
+      - Sphere: a batched projected descent of V_4 on the unit sphere (the parent's referee r4c's descend; 400
+        iterations, 300 for the light set), then L-BFGS-B polish of the 12 lowest endpoints (3 for the light set) with
+        objective R80 scaled by |R80(XD5; 0)|. L-BFGS-B settings throughout: maxiter 5000, ftol 1e-15, gtol 1e-12,
+        maxls 50.
+      - Arena: a vectorised L-BFGS over all starts (bd_common.lbfgs_batch: memory 8, one batched evaluation per
+        iteration, per-column Armijo test with c1 = 1e-4, step x2 up to 1 on success and /4 on failure, initial step
+        1e-2 of the median start radius; a column stops at a relative decrease <= 1e-15, a gradient below 1e-10 or a
+        step below 1e-14; 400 iterations), objective (V - V0)/scale, then L-BFGS-B polish of every endpoint the batch
+        left unconverged, of every off-orbit endpoint below V_ref + 0.1 scale and of the 3 lowest off-orbit endpoints.
+  D6  Classification (bd_common.classify80): the H and phi shares of |x|^2; the H part by E2E D6 (rank one, delta,
+      D5 orbit, marginals, sextet fraction); Phi's singular values and its share in the light R direction (the
+      eigenvector of B_c(G_H) with the smaller eigenvalue); the wall flag (the largest fermion mass at Y0, squared,
+      above 0.98 mu0^2). D5_orbit80: the H part on D5's orbit and phi share < 1e-6. Orbit test (same_orbit80): the
+      sorted Takagi values of H over |x|, the singular values of Phi over |x| and Re tr(B_c(HH^dag) Phi^dag Phi)/|x|^4
+      agree within 1e-4, and |x| within 1e-4 relative.
+  D7  Hessians: central differences of the analytic gradient (step 1e-5 |x|, one batched evaluation), symmetrised.
+      At phi = 0 the H and phi blocks decouple (SU(2)_L). A block is PSD iff none of its eigenvalues lies below
+      -1e-8 times its largest |eigenvalue| (exact Goldstone zeros are allowed).
+
+CASE (A): CLASSICAL SCALE INVARIANCE FOR H AND PHI (m = 0)
+  A1  THE FULL-SPACE CROSSING t1: the largest t <= 0 with F(t) := min over the 80-sphere of R80(x; t) = 0.
+      - At t = 0 the sphere set; if its minimum is <= 0 the label is UV.
+      - At every node (h = -0.5) F by the light set. The first node with F < -1e-10 brackets the crossing with the
+        previous node. Then an Illinois secant on partial RK4 steps from the previous node (the parent's G5 scheme),
+        with F at each iterate = the lowest of L-BFGS-B polishes from the two bracketing nodes' minimisers and the last
+        iterate's, to |F| < 1e-12. NOCROSS if no crossing for t >= -12.
+      - nhat1 := the minimiser at t1, the first flat direction; mu1 := e^{t1}.
+  A2  FIRST on the full space: at t1 the sphere set plus nhat1 gives min R80 >= -1e-10. If not, one retry: if the new
+      direction has R80 >= -1e-10 at the previous node, the secant is redone with it as an extra warm start; otherwise,
+      or if the retry fails again, CROSSING-UNRESOLVED.
+  A3  THE GW POINT along nhat1 at mu1 (bd_common.radial80, the parent's G7 with its N2 fix in s): a 200-point grid in
+      ln s on [ln(sqrt2 1e-3 mu1), ln s_wall], s_wall = 0.98/sigma_max(nhat1.Y0), then the bracketed refinement.
+      GW iff the minimum is interior, V < 0 and d2V/ds2 > 0. Reported: the analytic radius from the mass spectrum along
+      nhat1 (ln(s^2/mu^2) = -(Q + D)/B - 1/2, the parent's G7 formula in s) and the number of negative scalar
+      eigenvalues along nhat1.
+  A4  THE VACUUM: L-BFGS-B of V_eff(.; t1) from the GW point (objective scaled by |V_GW|) gives x_vac and V_vac (the
+      radial minimum along a mixed direction need not be stationary transverse to it). If x_vac carries the wall flag,
+      the label is NO-GW.
+  A5  GLOBAL: the arena set around x_vac at mu1. A minimiser is bad if V < V_vac - 1e-9 |V_vac| and it is off the
+      reference orbit (D5_orbit80 if x_vac's label is PHI0, otherwise same_orbit80 with x_vac), or if it carries the
+      wall flag and V < V_vac. GLOBAL iff there is no bad minimiser.
+  A6  LABELS per kappa. Reason codes, in order of test: UV, NOCROSS, CROSSING-UNRESOLVED, NO-GW, NOT-GLOBAL, VACUUM.
+      The vacuum's label (from x_vac's classification): PHI0 (phi share < 1e-6, H part on D5's orbit), OTHER (phi share
+      < 1e-6, H part elsewhere), PURE-PHI (H share < 1e-6), MIXED (both shares >= 1e-6).
+      PHI0(kappa) holds iff the reason is VACUUM and the label is PHI0. For NOT-GLOBAL the deepest bad minimiser is
+      reported with its label (where the vacuum goes).
+  A7  REPORTED (not deciding): at every node the plane quantities (Q = V_4(XD5), the portal eigenvalues k and k_hi of
+      K_phi(QD5), d = R80 along k's eigenvector, k^2 - 16 Q d, the plane's minimum of R and its phi share), F and its
+      minimiser's phi share; at t1 the same, the flat direction's classification, and the gap t1 - t_D5; at the vacuum
+      its scales (|q|, |phi|, the largest fermion mass with the run Yukawas, the vector masses; GeV with
+      Lambda = 9.766e14 GeV); DIAG: the GW point along x_vac's direction at mu1 e^{+1/2} and mu1 e^{-1/2} (kappa_ref),
+      and the slope dk/dt at mu0 on the light doublet for kappa = 0.950, 0.955, ..., 1.150 (k(0) = 0 exactly, so
+      k(t) is about t dk/dt just below mu0).
+
+CASE (B): A DECLARED BIDOUBLET MASS, H MASSLESS AT mu0
+  B0  At D5's crossing t_D5 (the parent's G5: R80(XD5) = 0; the same secant), mu* = e^{t_D5}. The reference GW point
+      x* = rho* XD5 is radial80 along ND5 with M2 = 0: the parent's GW point (KR2). If it is not a GW point, the label is
+      NO-REF. Reported at t_D5: the plane quantities, the full 80-sphere minimum (KR4) and the H-arena minimum (the
+      sphere search from the parent's 54 phi = 0 directions, which stay at phi = 0).
+  B1  THE THRESHOLD AT D5'S GW POINT, m_th(kappa): the smallest mphi^2(mu0) >= 0 for which the phi block of the Hessian
+      of V_eff at x*, with M2 = mphi^2(mu0) u_phi(t_D5) Pphi (the induced H masses switched off), is PSD (one-loop part
+      included). Brent's method on its lowest eigenvalue, relative 1e-7, bracketed by doubling from 2 m_th,tree.
+      Reported: m_th,tree = -k(t_D5) rho*^2/u_phi(t_D5), the M3 estimate. If the block is PSD with no mass, m_th = 0.
+  B2  THE INDUCED H MASS at m_th: m10^2(mu*) = m_th u10(t_D5), m6^2(mu*) = m_th u6(t_D5), compared with the GW depth: the
+      induced term on the D5 ray at rho*, m10^2(mu*) rho*^2 (D5 lies in the (10,1,3), and (1/2) x.M2.x = m10^2 rho^2
+      on the ray), against V*; reported as the ratio. The referee's leading-log estimate t_D5 (2/b) m_th/16 pi^2 is
+      reported beside it. The record's 5.0e-4 mu0^2 bound concerns a positive H mass and is not compared (parent
+      referee n2).
+  B3  IS D5 STILL THE VACUUM AT m_th: with M2 = m_th M2_of(u(t_D5)) (every induced mass on), bd_common.d5_point:
+      - the D5 radial minimum (radial80 along ND5): GW iff interior, V - V0 < 0 and d2V > 0; otherwise NO-GW-b;
+      - the phi block of the Hessian there PSD; otherwise PHI-UNSTABLE;
+      - the H block PSD (Goldstone zeros allowed); otherwise H-UNSTABLE;
+      - GLOBAL: the arena set around the D5 point, reference orbit D5_orbit80, scale |V - V0|, bad as in A5; D7b if
+        GLOBAL, otherwise NOT-GLOBAL.
+  B4  THE SELF-CONSISTENT THRESHOLD m_sc(kappa): the smallest mphi^2(mu0) at which the phi block of the Hessian at the
+      D5 radial minimum of V_eff, with every induced mass on, is PSD. Scan mphi^2 = (m_th/16) 2^j, j = 0, 1, ..., until
+      the block is PSD; if the radial minimum stops being a GW point first, or the scan passes 1 (a bidoublet heavier
+      than the matching scale is outside the EFT), the result is NO-SC. Then Brent's method between the last two scan
+      points, relative 1e-6. The window's top: m_top = min(1, m_wall), with m_wall the largest mphi^2 (doubling from
+      2 m_sc, then geometric bisection to relative 1e-3) at which the D5 radial minimum is still a GW point inside the
+      EFT domain.
+  B5  THE LADDER: if B3 is not D7b, d5_point with GLOBAL at mphi^2 = c m_sc for c = 1.05, 2, 4 in turn, skipping any
+      rung above m_top (BEYOND-WINDOW), and stopping at the first D7b.
+  B6  LABELS per kappa: D7b(kappa) holds iff B3 is D7b or some rung is D7b. Reason codes: UV, NOCROSS, NO-REF, NO-TH,
+      NO-SC, then D7b@th, D7b@<c>m_sc, or NOT-RESCUED:<the rung labels>.
+  B7  REPORTED (not deciding): the induced masses and their term at m_sc against the depth there; the D5 point at m_th
+      and m_sc (rho, depth, phi eigenvalues); the scan; DIAG at kappa_ref: the reference point and the D5 point at m_sc
+      and 1.05 m_sc with the couplings and masses run to mu* e^{+1/2} and mu* e^{-1/2}.
+
+GRID (frozen)
+  The parent's T2 grid: kappa in {1.000, 1.010, 1.020, 1.030, 1.050, 1.070, 1.100, 1.130, 1.1425}. Every transition of
+  PHI0 or of D7b between neighbouring computed kappa is bisected to |dkappa| <= 2.5e-3 (each bisection point runs both
+  cases). Runs: 2 workers x 6 BLAS threads.
+
+VALIDATION (all must pass before any verdict is cited)
+  Phase K (cheap; may be run as a development pass after the freeze):
+  K1  V_eff at phi = 0 with M2 = 0 equals the parent's PotT2 (values and gradients, 5 random q) at t = 0 and at the K2
+      flow point (relative 1e-10).
+  K2  The RK4 step with masses: its first step to ln(M_N/Lambda)/4 at kappa 1.07 is identical to gw_common.rk4_step;
+      4 steps to t = ln(M_N/Lambda) reproduce the parent's K4 numbers (Q_D5, Q_C4, g, yM) and R4's u from
+      m(0) = (1, 1, 0) (relative 1e-8); the closure residual is below 1e-10.
+  K3  The analytic gradients of V_eff (with and without M2) and of R80 equal central differences at 4 points (phi != 0,
+      one beyond the wall) along 6 directions each (relative 1e-6).
+  K4  The batched evaluation equals the single-point evaluation (20 points, M2 != 0; relative 1e-11), and the sparse
+      quartic of D3 equals the dense one (relative 1e-13).
+  K5  The mass matrices: the scalar one equals the central-difference Hessian of V_4 (1e-7); the vector one equals
+      ro_common.vector_mass2 (1e-12); the fermion one at phi = 0 is yM(t) H in the R-R block and zero elsewhere (1e-13);
+      the wall at phi = 0 equals e2e_common.wall_part (1e-12); the odd-phi blocks of lam vanish (1e-14). Reported: the
+      (ab)<->(cd) asymmetry of the run quartic.
+  K6  At t = 0 (kappa 1.07) the sphere multi-start finds the tree minimum: R_D5 R_d/(R_D5 + R_d) (R_d = R80 along the
+      kernel; relative 1e-8), with phi share R_D5/(R_D5 + R_d) (1e-6), the H part on D5's orbit and phi in the light-R
+      doublet (share > 1 - 1e-8).
+  K7  The batched L-BFGS plus polish agrees with a direct L-BFGS-B from the same start for 10 arena starts on the t = 0
+      potential at kappa 1.07: the same orbit in at least 8, and the same value within 1e-9 of the depth where so.
+  K8  The tree doublet kernel: K_phi0(QD5) has eigenvalues 0 (x4) and 1/(2b) (x4) (1e-12), and the kernel is the
+      light-R doublet.
+  Inside the run (checked after the kappa_ref task, phase KR):
+  KR1 t_D5 equals the parent's T2 crossing at kappa_ref (|dt| < 1e-9).
+  KR2 The reference GW point equals the parent's rho*, V* at kappa_ref (relative 1e-6).
+  KR3 The portal eigenvalues along D5 at t_D5 equal R2's (-0.340049, +1.015086; absolute 1e-5).
+  KR4 The full 80-sphere minimum at t_D5 equals R2's (-1.9068e-2, relative 1e-3; phi share 0.449 +- 0.01).
+  If any check fails, the verdict is VALIDATION-FAILED and the run is stopped and investigated.
+
+DECISION RULES (frozen)
+  Case (a), from PHI0(kappa):
+    PHI0-KEPT: PHI0 holds at kappa_ref inside a PHI0 interval of width >= 0.005.
+    PHI0-ELSEWHERE: PHI0 holds on some interval, but not so at kappa_ref.
+    PHI0-NOWHERE: PHI0 holds at no computed kappa.
+    Reported whatever the label: per kappa the reason, the vacuum's label and classification (where the mixed
+    direction takes the vacuum), t1 - t_D5, and the intervals of the reasons.
+  Case (b), from D7b(kappa):
+    RESCUED: D7b holds at kappa_ref inside a D7b interval of width >= 0.005 (stating whether at m_th or at which rung).
+    RESCUED-ELSEWHERE: D7b holds on some interval, but not so at kappa_ref.
+    NOT-RESCUED: D7b holds at no computed kappa.
+    Reported whatever the label: per kappa m_th (and m_th,tree), the induced masses and the ratio of their term to the
+    GW depth, the label at m_th, m_sc and the window, the rung labels and competitors, and the D7b intervals.
+
+SCOPE (stated before the run)
+  - Model building by construction: the exchange and the scalar-sector boundary conditions (classical scale
+    invariance in (a); scale invariance for H plus a bidoublet mass in (b)) are declared. A pass shows a declared
+    mechanism, not a derivation of D5 from the bundle.
+  - One renormalisation scale per analysis (mu1 in (a), mu* in (b)), as the parent; T2 only; one family; one loop;
+    Landau gauge; the mediators are integrated out at mu0 and their mixed gauge-mediator loops are not included (E2E R7).
+  - The electroweak scale itself is outside the test: case (b) asks only whether phi = 0 can be kept at the PS scale.
+  - The EFT domain: every fermion mass at the matching-scale Yukawas below 0.98 mu0 (the parent's wall, extended to the
+    Dirac masses) and mphi^2(mu0) <= mu0^2.
+  - The Dirac Yukawa is the parent's (yD = g, the record's normalisation of the complex bidoublet).
+
+NUMERICAL CONVENTIONS
+  - Python: the Codex 3.12 runtime with spectral_route_2026-09/scripts/_deps (numpy 2.5.3, scipy 1.18.1), imported first
+    through the parent's gw_deps.py. gw_common.py (which checks the parent's frozen prefix on import), e2e_common.py and
+    ro_common.py are imported unchanged.
+  - BLAS threads are set per worker and printed.
+  - Large tensors live in the session scratchpad (the kappa_ref states at t1 and t_D5, as npz, for DIAG and the
+    referee).
+  - Outputs in working/: bd_run<k>_output.txt and bd_run<k>.json. Failed runs are kept, renamed with a suffix that names
+    the failure.
+
+PRE-FREEZE CODE TESTS (20 Oct 2026; no verdict-deciding quantity: tree tensors at t = 0, random points, one RK4 step of
+h = -0.01, one of h = -0.5 used only for the sparsity pattern, and a synthetic flow)
+  - dev/bd_unit.py (dev/bd_unit_run1_FAILED_test_script_nameerror_output.txt, dev/bd_unit_run2_output.txt), dev/bd_unit2.py,
+    dev/bd_profile.py, dev/bd_profile2.py, dev/bd_profile3.py, dev/bd_sparsity.py, dev/bd_smoke.py (the whole task on a
+    synthetic linear flow), dev/bd_smoke2.py (GLOBAL on the t = 0 potential); outputs beside them.
+  - Seen in passing: at t = 0 (mu = mu0, fixed order, kappa 1.07) the arena has a mixed minimum (phi share 0.36, H part
+    on D5's orbit, phi in the light-R doublet) at V = -4.92e-3, 12.7 times deeper than the D5 radial minimum (-3.88e-4,
+    the parent's Q4 point), and GLOBAL holds there. This is not a quantity of this test (case (a) is decided at mu1),
+    and it agrees with the stated expectation.
+=== END OF FROZEN PREFIX ===
+
+--- 20 Oct 2026, AT THE START OF RUN 1 (bd_run1_output.txt) ---
+  N1 (protocol hygiene). The frozen text was not committed before the first run, by the author's decision (relayed by
+     the parent session: "No: start run 1 with the hash and witness only, without committing."). The freeze rests on
+     the pinned hash (59bf253d...8a87) and the scratchpad witness vacuum_gw_bidoublet_FREEZE_WITNESS.txt (09:58:02),
+     written before any run of bd_run.py. The code at the freeze is archived in dev/bd_common_at_freeze.py and
+     dev/bd_run_at_freeze.py (sha256 in dev/freeze_file_hashes.txt); run 1 started at 11:15 with both files unchanged
+     (byte-compared). The development pass of phase K (bd_rundev1_output.txt, bd_rundev1.json; K1-K8 all PASS) ran on
+     the same code after the freeze, as the protocol allows.
+
+--- 20 Oct 2026, AFTER RUN 1 PART 1 (bd_run1_part1_FAILED_brokenprocesspool_output.txt and .json kept) ---
+  N2 (driver failure, no deciding path). Run 1 part 1 completed phase K (K1-K8 pass), then the kappa_ref task (both
+     cases), whose result was stored and passed KR1-KR4. The pool worker that had run it then died while fetching its
+     next job (OSError [WinError 6] "The handle is invalid" in the queue semaphore of concurrent.futures on Windows),
+     the pool broke (BrokenProcessPool), and the kappa = 1.000 task in flight was lost; the driver stopped. Its case-(a)
+     lines are in the part-1 log (t1 = -2.0630059, VACUUM, MIXED, phi share 0.5785); part 2 recomputes the whole task.
+     Fix: the driver starts one process per kappa (new bd_task.py, which calls bd_common.task_bd unchanged and writes
+     its result to a file in the scratchpad), at most 2 at a time with 6 BLAS threads each, as frozen; a failed task is
+     logged and not stored; and LABELS refuses a verdict while a frozen grid point is missing. The exact diff is
+     dev/driver_subprocess_fix_diff.txt; the pre-fix driver is dev/bd_run_run1_part1.py (identical to the freeze copy).
+     bd_common.py is unchanged (byte-compared with dev/bd_common_at_freeze.py), so no K, task or decision path changed.
+     The stored kappa_ref result and the K and KR checks in bd_run1.json are part 1's, unchanged. Run 1 resumes with
+     phases GRID, BISECT, KR, DIAG and LABELS (log bd_run1_part2_output.txt).
+
+--- 20 Oct 2026, DURING RUN 1 PART 2 (bd_run1_part2_output.txt) ---
+  N3 (a lost result, no deciding path). The kappa = 1.000 task of part 2 finished both cases (its log lines: (a)
+     VACUUM, MIXED; (b) NOT-RESCUED: H-UNSTABLE at all three rungs), but its result file could not be written: the
+     results directory in the session scratchpad (bd_tensors/bd_task_results, then still empty) had been deleted at
+     12:48 by something outside the run, while the non-empty bd_tensors folder beside it survived. The driver logged the
+     task as FAILED (exit code 1) and did not store it. Fix: the directory was recreated at 13:06 with a placeholder file
+     (keep.txt) so that it is never empty, which let the kappa = 1.010 task, launched before the fix, store its result;
+     bd_task.py now also creates the directory before writing (dev/bd_task_mkdir_fix_diff.txt). bd_common.py is
+     unchanged. kappa = 1.000 is recomputed in a later part of run 1 (LABELS refuses a verdict while a grid point is
+     missing, N2), and its recomputed log lines are compared with these.
+
+--- 20 Oct 2026, DURING RUN 1 PART 2: A POST-RUN DIAGNOSTIC, DEFINED BEFORE IT WAS RUN ---
+  P1 (reported; it does not change any frozen label). Seen in the stored results for kappa 1.010, 1.020 and 1.030:
+     every NOT-GLOBAL rung of case (b) loses to a MIXED point at |x| = 0.14-0.37, i.e. 54-77 mu*, close to case (a)'s
+     vacuum, 1e4-1e5 times deeper than the D5 point, while the number of arena starts that reach it falls from about 20
+     to 4 to 0-1 along the ladder although the declared mass changes its energy by far less than its depth. So a rung's
+     D7b may only mean that no frozen start (all scaled to the D5 point's radius) reached that valley. P1 tests this:
+     at each kappa with a case-(b) result, at m_th and at every ladder rung, extra L-BFGS-B minimisations (the frozen
+     settings) of the frozen V_eff at mu* with the same masses, from
+       (i) case (a)'s vacuum x_vac at the same kappa, rescaled by 0.5, 0.7, 1, 1.4 and 2;
+       (ii) the (D5, light doublet) plane directions cos(a) ND5 + sin(a) e (e the kernel direction of D4, phi shares
+            sin^2 a = 0.3, 0.4, 0.5, 0.6) at |x| = 10, 20, 40 and 80 mu*.
+     Reported per point: the deepest endpoint, its classification and dV relative to the D5 point; P1-NOT-GLOBAL if an
+     endpoint off D5's orbit lies below V_D5 - 1e-9 |V_D5 - V0| (or a wall point below V_D5), otherwise P1-GLOBAL.
+     The state at t_D5 is the saved npz at kappa_ref; at other kappa it is recomputed with the frozen flow (Flow80 and
+     crossing_D5 of bd_common), and t_D5 must reproduce the stored value to 1e-12. Script p1_valley.py; outputs
+     p1_valley_<kappa>_output.txt and p1_valley.json.
+
+--- 20 Oct 2026, DURING RUN 1 PART 2 (BISECT round 1) ---
+  N4 (state files, no deciding path). For P1 every task launched from now on saves its states at t1 and t_D5 (the
+     task's save flag is set in bd_task.py), compressed (np.savez_compressed; the quartic tensor is 99% exact zeros),
+     because the scratchpad disk (C:) has about 6 GB free. This writes files only; no computed number changes. The
+     tasks already running (kappa 1.015 and 1.025) save nothing; P1 recomputes their flows. Diff:
+     dev/bd_task_save_states_diff.txt.
+
+--- 20 Oct 2026, DURING RUN 1 PART 2: A SECOND POST-RUN DIAGNOSTIC, DEFINED BEFORE IT WAS RUN ---
+  P2 (reported; it does not change any frozen label). The frozen ladder (1.05, 2, 4 m_sc) cannot say where D5 becomes
+     the global vacuum if that needs more than 4 m_sc. P2 asks it directly: at each kappa with a case-(b) result, the
+     smallest mphi^2(mu0) at which the D5 point (B3's d5_point, same mu* and induced masses) is locally stable and
+     GLOBAL against the extended start set (the frozen arena set of D4 plus P1's 21 starts), m_glob(kappa). Scan
+     mphi^2 = m_sc 2^j, j = 0, 1, ..., while mphi^2 <= m_top (B4); then geometric bisection between the last failing
+     and the first passing scan point to a ratio of 1.05. Reported: m_glob, m_glob/m_sc, m_glob/m_th, the D5 point
+     there (rho, depth, the induced term against the depth, the largest Majorana mass), and NO-WINDOW if no scan point
+     up to m_top passes. Script p2_glob.py (it also runs P1 at the kappa it recomputes); outputs p2_glob_<kappa>_output.txt
+     and p2_glob.json.
+  P1 addendum (before any P1 run other than kappa_ref's): where case (a) has no vacuum (NO-GW), start set (i) is
+     empty and P1 uses (ii) alone. p1_valley.py was split into functions for p2_glob.py with its logic unchanged; the
+     version that produced the kappa_ref entry is dev/p1_valley_as_run_at_kappa_ref.py.
+
+--- 20 Oct 2026, AFTER THE REFEREE (working/referee.txt; dispositions in NOTE.md sec. 10) ---
+  N5 (protocol hygiene, referee S3). p1_valley.py and p2_glob.py were edited at 18:24:12, after cited runs, without a
+     recorded diff: each output file name became settable (P1_OUT, P2_OUT) so that a second stream could write its own
+     file. With the variable unset the default is the old file name, so the logic is unchanged. Runs that used the
+     earlier versions: P2 at kappa_ref (15:39), P1 and P2 at 1.100 (16:07) and stream A (1.050, 1.030, 1.025; from
+     16:46). The earlier versions are reconstructed in dev/p1_valley_before_1824_reconstructed.py and
+     dev/p2_glob_before_1824_reconstructed.py (this edit reverted, nothing else), with the diff in
+     dev/p1p2_outfile_switch_diff.txt. bd_task.py as created at N2 (12:03) and after N3 (13:06) is reconstructed in
+     dev/bd_task_N2_reconstructed.py and dev/bd_task_N3_reconstructed.py, with unified diffs in
+     dev/bd_task_N3_N4_unified_diff.txt (they replace the fragments of N3 and N4). The appended P1 and P2 definitions
+     carry a date but no time, hash or witness; the referee's reconstruction from file times (r1) is consistent with
+     "defined before it was run", with margins of minutes (P1) and seconds (P2). For the next test: write the hash and
+     time of any appended diagnostic to the witness before running it, and commit the frozen text before the first run.

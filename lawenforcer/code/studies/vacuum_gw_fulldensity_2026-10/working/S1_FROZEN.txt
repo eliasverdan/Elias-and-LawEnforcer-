@@ -1,0 +1,126 @@
+THE FULL-DENSITY EXCHANGE TEST, STEP 1: THE TREE-LEVEL DOUBLET RATIO AT MU0
+FROZEN PROTOCOL
+(Written 20 Oct 2026, before any verdict-deciding computation of step 1 was run; the code tests run before the
+freeze are listed under PRE-FREEZE CODE TESTS. Not edited after the run; any change is appended below a dated line,
+with its reason. Scripts are not edited after a cited run, or the exact diff is kept in dev/ and recorded here. The
+frozen prefix is every byte up to and including the end-of-prefix marker line below and its line break; its sha256 is
+pinned in fd_common.py, which refuses to run on a mismatch. The hash and the time are written to a witness file in the
+session scratchpad before the run. Steps 2 and 3 are frozen separately, in S23_FROZEN.txt, after step 1's report.)
+
+BRIEF (the parent session, 20 Oct 2026, relaying the author's approval: "Yes: send the full-density exchange test to
+the bidoublet session. Tree-level ratio check first, then case (a) and the tuned-up-doublet case, frozen before any
+run, in a new folder, uncommitted, no record files touched.")
+  The idea, as briefed: the exchange of the e2e, GW and bidoublet tests (ITER_04 l.409-419, W = -c(q - t^2/8))
+  couples only to the su(8)-adjoint part of the Majorana density G = HH^dag. The new variant couples the same
+  exchange to the full right-handed density J = (D_F^2)_RR = HH^dag + M_D M_D^dag. "Assume the spectral R-block
+  single trace is Tr J^2. Then V = (1/b)[(1-kappa) Tr J^2 + (kappa/8)(Tr J)^2], plus the L-block terms, which are
+  unchanged." At D5 the bidoublet's quadratic terms become (rho^2 y^2/b)[(2-kappa)|phi_u|^2 + kappa|phi_d|^2]: the
+  ratio (2-kappa):kappa, the top's doublet the lighter one for 1 < kappa < 8/7, zero up-down mixing at D5, the
+  phi = 0 slice unchanged, and the bidoublet's own quartic along one doublet about (4 - 2 kappa) > 0.
+  Step 1, verbatim: "Tree-level ratio check, in your Pot80 normalisation. Find the actual coefficient of the spectral
+  Dirac-Majorana cross term relative to the H quartic. If the spectral term is not exactly Tr J^2 for the same J, the
+  flip moves; report where it lands. Report the ratio at kappa_ref and across the window, confirm zero up-down mixing,
+  the unchanged phi = 0 slice, and a positive bidoublet quartic. Send me a short report of step 1 before going on."
+
+RECORD INPUTS (all unchanged; imported, never edited)
+  R1  ro_common.py (notes/rankone_orientation_2026-10/working): PSModel('complex') with Hbasis, the bidoublet basis Cb
+      and build_Y; the Engine's fermion_tensor and three_channels.
+  R2  e2e_common.py (notes/vacuum_e2e_2026-10/working): g = 0.53513, b = 1/(8 g^2), yM = sqrt8 g; the record's tree
+      V_tree = (1/b)[(1-kappa) S + (kappa/8) T^2], S = tr G^2, T = tr G, G = H H^dag (canonical units).
+  R3  gw_common.py (notes/vacuum_gw_2026-10/working): setup_engine (Y0 with yD = g and yM = sqrt8 g at mu0;
+      lam_spec = three_channels(fermion_tensor(Y0))/g^2; lam_X, the exchange per unit kappa on the H block).
+  R4  bd_common.py (notes/vacuum_gw_bidoublet_2026-10/working): the 80-field coordinates x = (q, phi) with
+      Phi = sum_A x[72+A] Cb_A; QD5 (unit T) and XD5; plane80, Lsparse, R80, sphere_starts and sphere_min80; BD_FROZEN's
+      K8 (the tree K_phi(QD5) = 0 (x4), 1/(2b) (x4)).
+
+DEFINITIONS
+  F1  The mass matrix. M(x) = sum_A x_A Y0[A] (16 x 16 complex symmetric, Weyl; R3's Y0). Rows and columns 0-7 are
+      the left-handed fields (colour I, weak index a) at 2I + a; rows and columns 8-15 the conjugates of the
+      right-handed fields (colour I, R index b) at 8 + 2I + b; R index 0 is up (u_R, nu_R), 1 is down (d_R, e_R). The
+      Majorana block is M[8:, 8:] = yM H; the Dirac block M[:8, 8:] = (yD/sqrt2)(1_4 x Phi), and M[8:, :8] is its
+      transpose. Phi's row index is the weak (L) index and its column index the R index.
+  F2  The blocks of M^dag M. J = (M^dag M)[8:, 8:] (8 x 8: the right-handed density, Majorana plus Dirac),
+      J_L = (M^dag M)[:8, :8] and O = (M^dag M)[:8, 8:]. Exactly, Tr (M^dag M)^2 = Tr J^2 + Tr J_L^2 + 2 Tr(O O^dag).
+  F3  The spectral quartic (record). V_spec(x) = lam_spec(x,x,x,x)/24. Check K1: V_spec = b Tr (M^dag M)^2, i.e.
+      lam_spec = 8 b three_channels(T_full) with T_full[A,B,C,D] = Re Tr(S_AB S_CD) and
+      S_AB = (Y0_A^dag Y0_B + Y0_B^dag Y0_A)/2. Its pieces lam_J (from b Tr J^2), lam_JL (from b Tr J_L^2) and lam_O
+      (from 2b Tr O O^dag) are built the same way from the corresponding blocks of S_AB (fd_common.step1_forms).
+  F4  The full-density exchange, per unit kappa: W_F(x) = -b [Tr J(x)^2 - (Tr J(x))^2/8], with the tensor
+      lam_XF = 8 b [-three_channels(T_J) + (1/8) three_channels(t (x) t)], t_AB = Re Tr K_AB, K_AB = S_AB[8:, 8:].
+      At phi = 0, J = yM^2 conj(G) and W_F = -(1/b)(S - T^2/8), the record's exchange (K3). The new tree quartic is
+      lam_FD(kappa) = lam_spec + kappa lam_XF; the record's model has lam_spec + kappa lam_X.
+  F5  The portal at D5. K_phi(lam) = lam[phi, phi, H, H].(QD5 QD5)/2 (8 x 8; QD5 of unit T, R4). The up-type doublet
+      phi_u is the column Phi[:, 0] (the four coordinates of Cb_A = E(2, a, 0) and i E(2, a, 0): x[72 + {0, 1, 4, 5}]),
+      the down-type phi_d the column Phi[:, 1] (x[72 + {2, 3, 6, 7}]). Reported: k_u(kappa) and k_d(kappa), the means
+      of the eigenvalues of K_phi(lam_FD(kappa)) restricted to the phi_u and phi_d subspaces, with the spreads of
+      those eigenvalues; the mixing, max |K_phi[phi_u, phi_d]| / max |K_phi|; the same for lam_spec, for each of its
+      pieces (lam_J, lam_JL, lam_O) and for lam_XF.
+  F6  The cross-term coefficient. c_cross = 8 b k_u(lam_spec): the spectral phi_u portal at unit T in units of
+      1/(8b). Under the brief's assumption (the spectral R-block single trace is Tr J^2 for the same J) c_cross = 2;
+      also reported, 8 b k_u and 8 b k_d of each piece and of lam_XF.
+  F7  The flip (the deciding rule of step 1). K_phi(lam_FD(kappa)) is affine in kappa (K4), so k_u and k_d are;
+      kappa_flip solves k_u(kappa) = k_d(kappa). Labels: FLIP-IN-WINDOW if 1 < kappa_flip < 8/7 (the top's doublet
+      the lighter one on (kappa_flip, 8/7)); FLIP-BELOW-WINDOW if kappa_flip <= 1 (the top's the lighter in the whole
+      window); FLIP-ABOVE-WINDOW if kappa_flip >= 8/7 (the bottom's the lighter in the whole window); NO-FLIP if
+      k_u - k_d has no zero. The window is the exchange window 1 < kappa < 8/7 (ITER_04). Reported: kappa_flip, the
+      label, and k_u, k_d and k_d/k_u at kappa = 1.00, 1.01, 1.02, 1.03, 1.05, 1.07 (kappa_ref), 1.10, 1.13, 1.1425
+      and 8/7.
+  F8  The bidoublet's own quartic. V_4(0, phi) under lam_FD(kappa) on the phi unit sphere: its minimum (2000 Gaussian
+      starts, batched projected descent, L-BFGS-B polish of the 20 lowest; fd_common.phi_quartic_min), and its values
+      along phi_u alone, phi_d alone and Phi proportional to the identity, at the kappa grid of F7. POSITIVE iff the
+      minimum is > 0 at every grid kappa, NOT-POSITIVE otherwise.
+  F9  The phi = 0 slice. max |lam_XF[H,H,H,H] - lam_X[H,H,H,H]| / max |lam_X[H,H,H,H]| <= 1e-12 (K3), and the same for
+      lam_FD(kappa_ref)[H,H,H,H] against lam_spec + kappa_ref lam_X.
+  F10 Information for step 2 (reported; no label): at kappa = 1.00, 1.05, 1.07, 1.10 and 1.13 at mu0, the (D5, light
+      doublet) plane of plane80 under lam_FD(kappa) (Q, k, d, k^2 - 16 Q d), R80(XD5), and the minimum of
+      R = V_4/|x|^4 on the full 80-sphere (sphere_min80 with the 174 sphere_starts), with its classification.
+
+CHECKS (each must pass, or the run stops and reports; tolerances relative to the largest entry)
+  K1  lam_spec = 8 b three_channels(T_full) to 1e-12.
+  K2  T_J + T_JL + 2 T_O = T_full to 1e-12 (forms); lam_J + lam_JL + lam_O = lam_spec to 1e-12 (tensors); and the
+      identity of F2 at 5 random x from the matrices to 1e-12.
+  K3  F9.
+  K4  K_phi(lam_spec + kappa_ref lam_XF) = K_phi(lam_spec) + kappa_ref K_phi(lam_XF) to 1e-12, and V_4 of lam_XF at 5
+      random x equal to W_F(x) computed from the matrices to 1e-12.
+  K5  K_phi(lam_spec) has the eigenvalues 0 (x4) and 1/(2b) (x4) to 1e-12 (in units of 1/(2b)): R4's K8.
+
+EXPECTATION (recorded before the run)
+  From the block structure of M^dag M, the Dirac-Majorana cross term of Tr (M^dag M)^2 is 4 Tr(B^dag B A^dag A), with
+  B the Majorana and A the Dirac block: 2 from Tr J^2 and 2 from 2 Tr(O O^dag), where O = A^* B is the block that
+  joins the left-handed fields to the conjugates of the right-handed ones. So the record's spectral cross term is
+  twice what Tr J^2 alone gives: c_cross = 4, with 2 from lam_J, 2 from lam_O and 0 from lam_JL. The exchange adds
+  -1/(8b) per unit kappa to the phi_u portal and +1/(8b) to the phi_d portal. Expected: k_u = (4 - kappa)/(8b),
+  k_d = kappa/(8b), kappa_flip = 2, label FLIP-ABOVE-WINDOW; k_d/k_u = kappa/(4 - kappa): 1/3 at kappa = 1, 0.365 at
+  kappa_ref, 0.4 at 8/7. Zero mixing; the phi = 0 slice unchanged. The bidoublet's own quartic
+  (g^2/16)[4(a^2 + c^2) - kappa (a - c)^2], with a and c the eigenvalues of Phi^dag Phi: minimum g^2/8 on the unit
+  sphere, at Phi proportional to a unitary, for every kappa < 2, and (g^2/16)(4 - kappa) along either doublet alone:
+  POSITIVE. Under the brief's assumption (c_cross = 2) the ratio would be (2 - kappa):kappa, with kappa_flip = 1.
+  For step 2 (F10): k_d(mu0) = kappa/(8b) = kappa g^2 > 0, so the light doublet is no longer massless at mu0, and D5
+  may now be the tree minimum on the 80-sphere at mu0. Whether the running (dk/dt = +0.17 at mu0 in the bidoublet
+  test) drives k_d negative before D5's crossing is step 2's question.
+
+PRE-FREEZE CODE TESTS (development only; random Yukawas, no quantity of the record's model computed)
+  dev/fd_unit.py, run 1 (dev/fd_unit_run1_output.txt), on a random complex symmetric Y (80 x 16 x 16), all pass:
+  U1 lam_of_form(T_full, b) = three_channels(Engine.fermion_tensor(Y))/g^2 (9.1e-16); U2 T_J + T_JL + 2 T_O = T_full
+  (5.3e-16); U3 the forms against the matrix traces at 5 points (<= 6.7e-15); U4 V_4(lam_XF) = W_F from the matrices
+  (<= 1.1e-15); U5 V_4(lam_of_form(T_full, b)) = b Tr(M^dag M)^2 (<= 5.4e-16); U6 K_phi = the finite-difference phi
+  Hessian of V_4 at (q, 0) (4.4e-8, step 1e-3); U7 the phi-sphere minimiser below the named directions and >= 0.
+
+SCOPE
+  Tree level at mu0 only; one family; no running, no loops. lam_XF is a declared variant of the record's exchange
+  (model building). Nothing here changes the record's model.
+
+CONVENTIONS
+  Canonical units, mu0 = 1. 120-character ASCII lines. Nothing is committed, this frozen protocol included, by the
+  author's instruction relayed by the parent session; no record files (START_HERE, PAPERS, LEDGER, SPEC, STATUS,
+  context/) and no other notes are touched. Script fd_step1.py; log fd_step1_run<k>_output.txt; results
+  fd_step1_run<k>.json.
+
+=== END OF FROZEN PREFIX ===
+--- 20 Oct 2026, AFTER RUN 1 (fd_step1_run1_output.txt, fd_step1_run1.json) ---
+  N1 (commit status). The frozen text was not committed before the run, and nothing in this folder is committed, by
+     the author's instruction relayed by the parent session ("Nothing committed, the frozen protocol included"). The
+     freeze rests on the pinned hash and the scratchpad witness (vacuum_gw_fulldensity_S1_FREEZE_WITNESS.txt, 23:47:31);
+     the code at the freeze is archived in dev/ (fd_common_at_freeze.py, fd_step1_at_freeze.py) with the hashes in
+     dev/freeze_file_hashes_S1.txt.
+  N2 (run 1). Run 1 completed in 154 s with every check K1-K5 passing; no script was edited after it; no deviation.

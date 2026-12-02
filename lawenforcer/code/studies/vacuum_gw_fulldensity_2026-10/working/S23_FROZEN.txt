@@ -1,0 +1,211 @@
+THE FULL-DENSITY EXCHANGE TEST, STEPS 2 AND 3: CASE (A) AND THE TUNED UP-TYPE DOUBLET
+FROZEN PROTOCOL
+(Written 21 Oct 2026, before any verdict-deciding computation of steps 2 and 3 was run; step 1 was frozen and run
+before it (S1_FROZEN.txt). The code tests run before the freeze are listed under PRE-FREEZE CODE TESTS. Not edited
+after the run; any change is appended below a dated line, with its reason. Scripts are not edited after a cited run,
+or the exact diff is kept in dev/ and recorded here. The frozen prefix is every byte up to and including the
+end-of-prefix marker line below and its line break; its sha256 is pinned in fd23_common.py, which refuses to run on a
+mismatch. The hash and the time are written to a witness file in the session scratchpad before the first run.)
+
+BRIEF (the parent session, 20 Oct 2026, relaying the author's approval; steps 2 and 3 verbatim)
+  "2. Case (a) with the full-density coupling (no tree mass for H or phi). Questions: does phi = 0 hold at D5's GW
+  point, is D5 the first flat direction of the 80-field space, and over what kappa band? T2 is primary. Use
+  BD_FROZEN's FIRST/GW/GLOBAL criteria on H + phi. Put P1-style far-valley starts in the frozen start set from the
+  outset."
+  "3. The tuned-up-doublet case: H massless at mu0, and a declared negative mass for the up-type (top's) doublet that
+  makes it massless at D5's GW point, set self-consistently at mu*. Does D5 stay the GW vacuum and global? Does the
+  bottom's doublet stay positive? Report the induced H mass, with its sign, and its term against the GW depth. Compare
+  it with the record's 5.0e-4 mu0^2 tolerance only if it is positive (the parent referee's n2)."
+  Protocol: "Import gw_common, e2e_common, ro_common and your bd_common unchanged. Put new code in new files. Freeze
+  each step's prefix with its sha256 and a scratchpad witness before it runs. Keep failed runs. Write post-run notes
+  and diffs for every change after a cited run. Then get a subagent referee (its output in .txt, not .md) and apply the
+  fixes. Nothing committed, the frozen protocol included, by the user's instruction. ... No record files touched
+  (START_HERE, PAPERS, LEDGER, SPEC, STATUS, context/), and no other notes."
+
+STEP 1'S RESULT (S1_FROZEN.txt, run 1; the input to this protocol)
+  The record's spectral quartic is b Tr(M^dag M)^2, and its Dirac-Majorana cross term is twice what Tr J^2 gives
+  (c_cross = 4: 2 from Tr J^2, 2 from the left/right-conjugate block O). With the exchange on J (S1 F4) the D5 portals
+  at unit T are k_u = (4 - kappa)/(8b) and k_d = kappa/(8b); kappa_flip = 2 (FLIP-ABOVE-WINDOW): the bottom's doublet
+  stays the lighter one in the whole window but is no longer massless. Zero up-down mixing; the phi = 0 slice
+  unchanged; the bidoublet quartic positive (minimum g^2/8 at Phi proportional to a unitary). At mu0 the 80-sphere tree
+  minimum is the pure bidoublet for kappa <= 1.07 and D5's rank-one direction from 1.10. Step 1's report went to the
+  parent session at about 23:55 on 20 Oct with this plan (step 3 tuning the top's doublet, now the heavier one); no
+  redirection had arrived when this text was frozen.
+
+RECORD INPUTS (all unchanged; imported, never edited)
+  R1-R4 as in S1_FROZEN.txt (ro_common, e2e_common, gw_common, bd_common).
+  R5  fd_common.py (step 1, frozen and run): lam_XF's construction and the helpers sym_blocks, trace_form, lam_of_form,
+      W_F_direct, K_phi, portal_summary, V4; PHI_U = x[72 + {0, 1, 4, 5}] (the column Phi[:, 0], R up) and
+      PHI_D = x[72 + {2, 3, 6, 7}] (R down).
+  R6  BD_FROZEN.txt's definitions, used through bd_common's functions: A1-A6 (FIRST, GW, vacuum, GLOBAL, labels), D3
+      (V_eff), D5 (optimisers), D6 (classification and orbit test), D7 (Hessians and their tolerance).
+  R7  notes/vacuum_gw_bidoublet_2026-10/working/bd_run1.json (the bidoublet test's run 1) for K3 and K4.
+
+DEFINITIONS
+  D1  The model. lam(mu0) = lam_FD(kappa) = lam_spec + kappa lam_XF (S1 F4); Y0 and g0 as the record (yD = g,
+      yM = sqrt8 g, g = 0.53513 for all three groups). Case (a): no masses. Step 3: M(mu0) = m_u^2 P_u, with P_u the
+      projector on the up-type doublet's four coordinates and m_u^2 < 0 declared; H and the down-type doublet massless
+      at mu0.
+  D2  The running (T2). bd_common's resummed RK4 flow of (lam, Y, g) (rk4m_step's arithmetic; h = -0.5; nodes every 0.5
+      down to t = -12), with the full 80 x 80 mass matrix carried in the same RK4 stages:
+      16 pi^2 dM/dt = lam.M + gam M + M gam (ro_common.mass_beta_matrix's K_s before its block projection; the
+      mass-independent scheme). The up-down split breaks SU(2)_R softly, so block masses do not close; the full matrix
+      does. The flow carries M(0) = P_u (unit); step 3's run masses are m_u^2 U(t), with U(t) that solution (the
+      equation is linear in M). Crossings by the Illinois secant on partial RK4 steps from the previous node
+      (bd_common's scheme): of F(t) = min R80 over the 80-sphere (A1, as BD) and of R(XD5) (B0, as BD).
+  D3  V_eff: bd_common.Pot80 (BD D3) at mu = e^t, with M2 = 0 (case a) or M2 = m_u^2 U(t_D5) (step 3); the wall on the
+      fermion masses at Y0.
+  D4  Starts.
+      - FIRST at t1 (A2): bd_common's 174 sphere directions, plus 16 D5 + up-type doublet directions (phi angle
+        (i + 1/2)/16 x pi/2), 8 C4 + down-type and 8 C4 + up-type directions (angle (i + 1/2)/8 x pi/2), C4 itself
+        (I4 x uu^T, unit T), Phi proportional to the identity, and 2 random pure up-type and 2 pure down-type
+        directions: 212 (seed 20261025).
+      - The node light check (A1): bd_common's 32 light starts plus the 38 added directions above: 70.
+      - GLOBAL (A5, B5): bd_common's 120 arena starts (scaled by the reference point's radius), plus far-valley starts
+        from the outset: case (a)'s vacuum, when there is one, rescaled by 0.5, 0.7, 1, 1.4 and 2; the (D5, down),
+        (D5, up), (C4, down) and (C4, up) planes at phi shares 0.3 and 0.5 and |x| = 3, 10, 20, 40 and 80 mu; and pure
+        up-type, pure down-type and Phi proportional to the identity at 0.3, 0.6, 1, 1.5, 2, 3 and 5 times the
+        reference radius: 181, or 186 with case (a)'s vacuum (seed 20261026). mu is the analysis scale (mu1 in case
+        (a), mu* in step 3).
+  D5  The optimisers, the classification, the orbit test and the Hessians are bd_common's (BD D5-D7), unchanged.
+  D6  Case (a) (step 2), at the first full-space crossing t1: bd_common.analyse_a's steps with D4's start sets: FIRST
+      (sphere_min80 at t1; CROSSING-MISSED with one retry, as BD), the GW point along the flat direction (radial80;
+      NO-GW if it is not interior or V - V0 >= 0, or if its local minimum lies at the wall), the vacuum (L-BFGS-B from
+      the GW point), its label (PHI0, OTHER, PURE-PHI or MIXED, BD A6), and GLOBAL (arena80 with D4's starts at mu1;
+      reason VACUUM or NOT-GLOBAL). Per kappa:
+      - FIRSTD5: the FIRST minimiser at t1 lies on D5's orbit with phi share < 1e-6 (classify80's D5_orbit80);
+      - PHI0: reason VACUUM and vacuum label PHI0;
+      - PHISTABLE: at D5's own crossing t_D5, the D5 GW point (radial80 along ND5, no masses) exists and its 8 x 8 phi
+        Hessian has no negative eigenvalue (BD D7's tolerance), reported with its up-type and down-type blocks and the
+        up-down mixing. This answers the brief's "does phi = 0 hold at D5's GW point".
+  D7  Step 3, at t_D5 (mu* = e^{t_D5}; U = U(t_D5)).
+      B0  The reference D5 GW point without masses (as for PHISTABLE); NO-REF if it does not exist.
+      B1  The tuning. f(m) is the lowest eigenvalue of the up-type block of the phi Hessian at the self-consistent D5
+          point (radial80 along ND5 with M2 = m U). The tree estimate is m_tree = -k_u(t_D5) rho*^2/U_uu, with k_u from
+          K_phi at QD5 and U_uu the mean of U's up-type diagonal. NO-TUNE if f(0) < 0 (the up-type doublet already
+          tachyonic) or m_tree >= 0. Scan m = (m_tree/8) 2^j, j = 0, 1, ..., until f(m) < 0, or the D5 minimum
+          disappears (no GW), or |m| > 1 (the EFT cap; NO-TUNE if reached with f > 0). If the D5 minimum disappears
+          first, bisect between the last GW point and the first point without one (to 1e-6 relative): if a GW point
+          with f < 0 turns up, the tuning continues from it; otherwise NO-GW-TUNED, with the last GW point reported (m,
+          f, rho, depth, the induced D5 mass and its term). Otherwise m_tune is the end with f >= 0 of a bisection of
+          the bracket to 1e-9 relative.
+      B2  At m_tune (M2 = m_tune U): the D5 point (rho, depth = V - V0), the up-type and down-type phi eigenvalues, the
+          H Hessian (BD D7), and the induced masses: m_D5^2 = ND5.M2.ND5 (the H mass along D5, with its sign), the mean
+          (10,1,3) and (6,1,1) masses, the doublets' masses at the origin, and the term m_D5^2 rho^2 against the depth
+          (and against the reference depth at rho*). The record's 5.0e-4 mu0^2 tolerance is compared only if
+          m_D5^2 > 0.
+      B3  BOTTOM_POSITIVE: the down-type block's lowest eigenvalue exceeds BD D7's tolerance.
+      B4  Estimates (reported): the up-type doublet's own vacuum at the origin, -m_u(mu*)^4/(16 d_u), with m_u(mu*)^2
+          the up-type mass at the origin and d_u = R80 along one up-type coordinate at t_D5, against the D5 depth; and
+          the dilaton-induced shift of the tuned doublet's quartic, -(k_u rho)^2/(2 V_rhorho).
+      B5  GLOBAL at mu* with D4's starts, run whenever the tuned point exists: bad = an off-orbit minimiser below
+          V_D5 - 1e-9 |depth|, or a wall point below V_D5 (BD A5). The worst bad endpoint is reported with its
+          classification and |x|/mu*, and as FAR if |x| > 5 mu*.
+      B6  The step-3 label: the first failure in the order NO-REF, NO-TUNE, NO-GW-TUNED, BOTTOM-TACHYONIC (B3 fails),
+          H-UNSTABLE (the H Hessian has a negative eigenvalue), NOT-GLOBAL (B5); TUNED-OK if there is none. TUNEDOK
+          holds iff the label is TUNED-OK. Every failure is reported.
+  D8  The grid and the bisection. kappa in {1.000, 1.010, 1.020, 1.030, 1.040, 1.050, 1.060, 1.070, 1.080, 1.090,
+      1.095, 1.100, 1.105, 1.110, 1.130, 1.1425} (the bidoublet test's T2 grid with seven points added, denser near the
+      top), kappa_ref = 1.07 first. Every transition of PHI0, FIRSTD5, PHISTABLE or TUNEDOK between adjacent computed
+      kappa is bisected until the gap is <= 2.5e-3.
+  D9  Reported diagnostics: at every node t, R_D5, F (the light check), the (D5, light doublet) plane (Q, k, d), the
+      portals k_u and k_d at QD5 (unit T) and U's blocks; the portals' slopes at mu0 (one beta evaluation); t1 - t_D5;
+      and, for a far mixed competitor in step 3 (|x| > 5 mu*, phi share > 1e-6) when case (a) crossed at
+      t1 > t_D5 + 0.5, the same point re-polished at t1 with the masses run to t1 (M2 = m_tune U(t1)): its depth
+      V - V0 there against the D5 depth at mu* (the bidoublet referee's two-scale reading). Reported, never deciding.
+  D10 Execution. One process per kappa (fd23_task.py), one at a time with 12 BLAS threads, since the machine's free
+      memory (about 7 GB, commit headroom about 5 GB) allows one 80-field T2 task; the grid tasks save their states,
+      compressed, at t1 and t_D5 in the scratchpad (fd_tensors); a failed task is logged and not stored; LABELS
+      refuses a verdict while a grid point is missing.
+
+DECISION RULES
+  Step 2: PHI0-KEPT if kappa_ref lies in a PHI0 interval of width >= 0.005 (BD's width rule); PHI0-ELSEWHERE if PHI0
+  holds somewhere but not so; PHI0-NOWHERE otherwise. The FIRSTD5 and PHISTABLE intervals are reported with it.
+  Step 3: TUNABLE if kappa_ref lies in a TUNEDOK interval of width >= 0.005; TUNABLE-ELSEWHERE if TUNEDOK holds
+  somewhere but not so; NOT-TUNABLE otherwise.
+
+CHECKS (phase K of fd23_run.py; each must pass, or the run stops)
+  K1  fd23_common.exchange_tensor(Y0) equals W_F from the matrices at 10 random points to 1e-12, and its K_phi portal
+      at QD5 equals step 1's stored exchange portal to 1e-12.
+  K2  One step (h = -0.5) of rk4M_step from the record model's kappa_ref state with M(0) = P_phi equals
+      bd_common.rk4m_step's with block masses (0, 0, 1): (lam, Y, g) bitwise, and the block projections of M to 1e-12.
+  K3  The record model's flow (FlowFD with M(0) = P_phi) and crossing_D5_fd at kappa_ref reproduce the bidoublet
+      test's run 1 (R7): t_D5 to 1e-12, and the block projections of M(t_D5) its stored u to 1e-10.
+  K4  There, d5_point_fd's reference D5 GW point equals the stored rho* and V* to 1e-10 relative.
+  K5  lam_FD(kappa_ref)'s odd-phi blocks (H H H phi, H phi phi phi) vanish to 1e-15 of max|lam|, so M stays block
+      diagonal in (H, phi).
+  K6  (per task, reported) The leaks of M (the up-down block, the H-phi block and the asymmetry) <= 1e-12 relative, and
+      the portal's up-down mixing <= 1e-12, at every node.
+
+EXPECTATION (recorded before the run)
+  Step 2. At mu0, k_d = kappa g^2 = 0.31 per unit T (kappa_ref) instead of 0. In the bidoublet test dk/dt = +0.17 at
+  mu0 on the light doublet; with a similar slope k_d crosses zero near t = -1.8, before D5's crossing (t_D5 about -2.6
+  at kappa_ref), so a mixed direction would still go flat first there, later than in the record's model (t1 = -1.38).
+  D5 first (FIRSTD5, PHISTABLE) is expected only where t_D5 > about -1.8, i.e. above kappa about 1.09; D5's own GW
+  point leaves the EFT near 1.102 (the bidoublet test's NO-REF from 1.10375). Expected: PHI0 at most in a narrow band
+  near the top of the window, with kappa_ref outside it: PHI0-ELSEWHERE or PHI0-NOWHERE. The pure-bidoublet direction
+  (the 80-sphere tree minimum at mu0 for kappa <= 1.07) is a second candidate for the first flat direction.
+  Step 3. The up-type tuning needs m_u^2(mu0) of about -k_u rho*^2 (about -0.02 mu0^2 at kappa_ref, if k_u(t_D5) is
+  near 0.84). Its induced H mass is positive (t < 0, m_u^2 < 0); a leading-log estimate (t_D5 (2/b) m_u^2 x 0.6/16pi^2,
+  about +9e-4 mu0^2) puts its term at 2-3 times the GW depth, so the D5 minimum may disappear before the tuning is
+  reached (NO-GW-TUNED). If it survives, the up-type doublet's own vacuum at the origin (-m_u^4/(16 d_u), of order 200
+  times the GW depth) and the dilaton-induced negative quartic (-(k_u rho)^2/(2 V_rhorho)) both point to NOT-GLOBAL;
+  the soft SU(2)_R breaking of the up-down split may also make D5's SU(2)_R would-be Goldstones tachyonic
+  (H-UNSTABLE). Expected: NOT-TUNABLE. The bottom's doublet is positive at mu0; at mu* it is expected positive where D5
+  is first (kappa above about 1.09) unless the induced masses change it.
+
+PRE-FREEZE CODE TESTS (the record's model and the bidoublet test's saved states only; nothing of this test's model
+beyond step 1's frozen tree-level numbers)
+  - dev/fd23_smoke.py rk4, run 1 (dev/fd23_smoke_rk4_run1_output.txt): the K2 comparison on the record model at
+    kappa_ref: (lam, Y, g) identical bitwise; the block projections of M equal bd_common's block masses to 3.5e-18;
+    M's reconstruction from them 1.8e-18 (bd_common's closure 1.8e-14).
+  - dev/fd23_smoke.py a, run 1 (dev/fd23_smoke_a_run1_output.txt): analyse_a_fd on the bidoublet test's saved
+    kappa_ref state at t1 (record model): its GW point and vacuum reproduced (s 0.7367735, V -1.170757e-3, MIXED,
+    phi share 0.3928); GLOBAL with the 181 extended starts: VACUUM, 0 bad; the portals there k_u +1.0388, k_d -0.1948.
+  - dev/fd23_smoke.py t, run 1 (dev/fd23_smoke_t_run1_output.txt): analyse_t on the saved kappa_ref state at t_D5
+    (record model) with a stand-in U = P_u (no running): the reference point reproduced (rho* 0.15377091,
+    V* -7.995958e-6; portals k_u +1.01509, k_d -0.34005, the bidoublet test's KR3); the tuning reached
+    m_tune = -2.72e-2 (1.13 m_tree; up-type eigenvalue +3.4e-11); reason BOTTOM-TACHYONIC (the record model's
+    down-type doublet), with H-UNSTABLE (2 negative modes) and NOT-GLOBAL (127 of 181 starts bad) also reported, and
+    the B4 estimates computed.
+  - dev/fd23_smoke.py tgw, run 1 (dev/fd23_smoke_tgw_run1_output.txt): the NO-GW-TUNED branch, exercised with the
+    stand-in U = P_u - 0.5 P10 (so that m_u^2 < 0 gives a positive H mass): the D5 minimum is lost at
+    m = -8.59e-4 with the up-type eigenvalue still +1.27e-2; the last GW point and its tolerance comparison are
+    reported. Before this run analyse_t's NO-GW-TUNED branch gained B2's term/depth ratio and tolerance comparison
+    (a pre-freeze edit).
+
+SCOPE
+  T2 only; one family; one loop; Landau gauge; MS-bar; one renormalisation scale per analysis (mu1 in case (a), mu* in
+  step 3), as BD; far competitors are judged at mu*, and D9 reports the two-scale reading (the bidoublet referee's S1).
+  Model building throughout: the exchange, its coupling to J and the up-type mass are declared.
+
+CONVENTIONS
+  As S1_FROZEN.txt. Scripts fd23_common.py, fd23_task.py and fd23_run.py; log fd23_run<k>_output.txt; results
+  fd23_run<k>.json.
+
+=== END OF FROZEN PREFIX ===
+--- 21 Oct 2026, RUN 1 STOPPED BY THE AUTHOR'S REDIRECT ---
+  N1 (commit status). The frozen text was not committed before the run, and nothing in this folder is committed, by
+     the author's instruction relayed by the parent session. The freeze rests on the pinned hash and the scratchpad
+     witness (vacuum_gw_fulldensity_S23_FREEZE_WITNESS.txt, 00:08:38); the code at the freeze is in dev/
+     (fd23_common_at_freeze.py, fd23_run_at_freeze.py, fd23_task_at_freeze.py; hashes in
+     dev/freeze_file_hashes_S23.txt).
+  N2 (run 1 stopped). Run 1 started at about 00:09 and passed K1, K5 and K2 (K2: (lam, Y, g) bitwise identical to
+     bd_common.rk4m_step, block projections 3.5e-18). At 00:12:42 it was stopped during K3's flow, before any grid task,
+     by the author's redirect relayed by the parent session: "Redirect the session: before steps 2-3, freeze and run a
+     short tree-level check of whether a tuned-light top doublet has a deeper vacuum than D5 (k^2 vs 16Qd), across the
+     window, in both the H-only and full-density models, with and without a tree H mass. Hold the long runs until it is
+     back." The redirect arrived after this text was frozen and run 1 had started. The log and the results file are
+     kept as fd23_run1_STOPPED_by_redirect_output.txt and fd23_run1_STOPPED_by_redirect.json. No step 2 or step 3
+     result exists. Steps 2 and 3 are held until the author decides; the tree-level check has its own frozen protocol
+     (TV_FROZEN.txt). Any change to steps 2 and 3 will be a dated note here or a new frozen protocol.
+--- 21 Oct 2026, AFTER THE TREE-LEVEL VACUUM CHECK (TV_FROZEN.txt) ---
+  N3 (steps 2 and 3 not run). Steps 2 and 3 were not run, by the author's decision after the tree-level vacuum check,
+     relayed by the parent session: "Stop here: don't run steps 2-3. Have the session referee the folder as it stands
+     (step 1 and the tree-level vacuum check) and write it up. Nothing committed, no record files." This frozen text and
+     the stopped run 1 (fd23_run1_STOPPED_by_redirect_output.txt and .json) are kept as they are. No step 2 or step 3
+     result exists; fd23_common.py's code was used by the tree-level check (TV_FROZEN.txt R6) and is unchanged.
+  N4 (after the referee, 21 Oct; referee m4, m5). The stopped run 1 log's last line "exit 127" is the shell's report of
+     the terminated driver process; the log was last written at 00:12:41, a second before the stop time in N2.
+     fd23_task.py's docstring cites "S23_FROZEN.txt D11"; the execution rule is D10. The file is frozen code and is
+     left unedited.

@@ -1,0 +1,124 @@
+
+====================================================================================================================
+2. STATEMENTS AND PROOFS
+====================================================================================================================
+
+Conventions.  G compact simple (or a product), V = V_lambda irreducible with highest weight lambda, Hermitian generators
+T_a orthonormal in the trace form and normalised so that  sum_a T_a T_a = C_2(V) = (lambda, lambda + 2 rho)  with long
+roots (alpha, alpha) = 2; then f_acd f_bcd = C_A delta_ab with C_A = (theta, theta + 2 rho) = 2 h^vee (h^vee the dual
+Coxeter number).  In this normalisation tr_fund T_a T_b = delta_ab for SU(N) (generators sqrt2 times the usual ones, so
+F here = 4 x F in the tr = 1/2 convention of a3_other_groups.py), and tr_16 = 4, tr_126 = 70 for SO(10) as in the
+prototype.  All ratios F/F(hw) are normalisation-free.  Psi = H (x) H in Sym^2 V,  Omega = sum_a T_a (x) T_a,
+mu_a = <H, T_a H> (moment map),  w_R = (C_2(R) - 2 C_2(V))/2 the eigenvalue of Omega on a constituent R of Sym^2 V,
+p_R = |P_R Psi|^2.
+
+[T1] Identity.  For every unit H:
+        F(H) = <Psi| Omega^2 + (C_A/4) Omega |Psi> = sum_R k_R p_R,   k_R = w_R^2 + (C_A/4) w_R,   |mu|^2 = <Psi|Omega|Psi>.
+     Proof.  <T_a H, T_b H> = M_ab + (i/2) f_abc mu_c.  sum_ab |<T_a H, T_b H>|^2 = <Psi| sum_ab T_a T_b (x) T_b T_a |Psi>
+     and  sum_ab T_a T_b (x) T_b T_a = Omega^2 - (i/2) f_abc [T_a,T_b] (x) T_c = Omega^2 + (C_A/2) Omega.  The imaginary
+     parts contribute (1/4) f_abc f_abd mu_c mu_d = (C_A/4)|mu|^2 = (C_A/4) <Omega>.  Subtract.              (checked to 1e-13
+     in every case: column "F = k.p residual" of the logs.)
+
+[T2] Value on the highest-weight orbit.  w_top = (lambda, lambda), so
+        F(hw) = |lambda|^4 + (C_A/4)|lambda|^2 = |lambda|^4 + (1/2) sum_{alpha > 0} (lambda, alpha)^2 .
+     Mass spectrum at v_lambda: one vector of mass |lambda|^2 (the Cartan direction lambda) and, for each positive root
+     with (lambda, alpha) > 0, two vectors of mass (lambda, alpha)/2; unbroken generators: dim G - 1 - 2 N_+,
+     N_+ = #{alpha > 0 : (lambda, alpha) > 0}.  (The two forms agree because sum_{all roots} (lambda, alpha)^2 =
+     C_A |lambda|^2.)  Verified against the numerical F(hw) in all 134 entries (assert in cen_case.py), and against the
+     prototype: SO(10) 16: 105/16 = 6.5625, 126: 45; SU(N) tensors: 4 x the a3 values.
+
+[T3] Casimir criterion in closed form.  k_top - k_R = (w_top - w_R)(w_top + w_R + C_A/4) and w_R <= w_top, hence
+        if every constituent V_nu of Sym^2 V_lambda has   C_2(nu) >= 4 (lambda, rho) - h^vee          (*)
+     then F(H) <= F(hw) for all H.  If (*) is strict for all nu != 2 lambda, equality forces p_top = 1, i.e.
+     H (x) H in V_{2 lambda}, which holds only on the highest-weight orbit (Kostant's quadratic equations for the orbit
+     of the highest-weight vector; Lichtenstein 1982), so the maximiser is unique.
+
+[T4] Two-component dichotomy.  If Omega has only one eigenvalue w_nu on Sym^2 V besides w_top (in particular if
+     Sym^2 V = V_{2 lambda} + V_nu), then  F is an affine function of the squared moment map:
+        F(H) = F(hw) - b (|lambda|^2 - |mu(H)|^2),      b = w_top + w_nu + C_A/4 = (C_2(nu) - 4(lambda, rho) + h^vee)/2 .
+     So: b > 0  <=> the highest-weight orbit is the unique maximiser;  b = 0 <=> F is constant on the unit sphere;
+     b < 0 <=> the highest-weight orbit is the unique MINIMISER and the maximisers are the minimisers of |mu|^2 (the
+     closed complex orbit, mu = 0, when V has an invariant: Sp(N) in Lambda^2 SU(N) for even N, SO(N-1) in the vector,
+     F4 in the 27, G2 in the 7, Spin(7) in the 8_s, Spin(7) in the 16 of SO(9)...; otherwise the orbit of least |mu|).
+     Proof: p_top + p_nu = 1 and |mu|^2 = w_top p_top + w_nu p_nu; insert in [T1].  Here the Casimir criterion is
+     NECESSARY AND SUFFICIENT.
+
+[T5] Exact formula along a weight direction, and the Hessian.  Let u be a unit weight vector of weight != lambda,
+     orthogonal to v = v_lambda.  Then for all real eps
+        F((v + eps u)/|.|) = [ F(hw) + 2 eps^2 E(v,u) + eps^4 F(u) ] / (1 + eps^2)^2 ,   E(v,u) = <s|Omega^2 + (C_A/4)Omega|s>,
+        s = (v (x) u + u (x) v)/sqrt2
+     (the three pieces of Psi have different weights, hence are orthogonal and are not mixed by Omega).  For general u
+     orthogonal to v:  F = F(hw) + eps^2 Q(u) + O(eps^3),  Q(u) = 2 [E(v,u) - F(hw)] = sum_{R != top} (k_R - k_top)
+     |P_R (v (x) u + u (x) v)|^2.  Q is a Hermitian form on v-perp, zero on the tangent space of the orbit; the
+     highest-weight orbit is a local maximum only if Q <= 0, and a strict local maximum (modulo the orbit) if Q < 0 on
+     the normal space.  cen_hess.py computes the spectrum of Q (column "Hess(+,flat)" = number of positive eigenvalues,
+     number of zero eigenvalues in excess of the tangent space).
+
+[T6] Self-conjugate representations (w_0 lambda = -lambda; real or pseudoreal).  Let v_+-  be unit vectors of weights
+     +-lambda.
+     (a) If 2 lambda is neither a root nor a sum of two roots, then M(a v_+ + b v_-) = M(v_+) for all |a|^2 + |b|^2 = 1:
+         <v_-|T_a T_b|v_+> = 0, and M(v_-) = M(v_+).  So F is constant on this family, which is not contained in one
+         orbit (|mu|^2 = (|a|^2 - |b|^2)^2 |lambda|^2).  Consequences: for such V the highest-weight orbit is NEVER the
+         unique maximiser, F(Re hw) = F(hw) for a real field, the Hessian always has a flat non-orbit direction (u = v_-),
+         and the Casimir criterion can hold only with equality somewhere (E(v_+, v_-) = F(hw) is an average of the k_R
+         with strictly positive weights on EVERY constituent, because Sym^2 V is generated by v_+ (x) v_-).
+     (b) If 2 lambda = alpha + beta for roots alpha, beta (adjoint representations; vector of SO(N); 7 of G2; 26 of F4;
+         Lambda^2_0 of Sp(2n); spin 1 of SU(2)), then M((v_+ + e^{i phi} v_-)/sqrt2) = M(v_+) + N with tr(M(v_+) N) = 0
+         (N is traceless inside each root pair, where M(v_+) is a multiple of the identity), so
+         F = F(hw) + tr N^2 >= F(hw), with strict inequality whenever N != 0.  N != 0 in every such case of the census
+         (column "max/F(Re hw)" against "max/Fhw(cx)" of the real-field table: F(Re hw)/F(hw) = 11/9 for SU(5) 24,
+         9/5 for SO(10) 10, 7/6 for SO(10) 45, ...).  The highest-weight orbit then LOSES.
+     (c) If 2 lambda is a root (spin 1/2; fundamental of Sp(2n)) the unit sphere is a single orbit and F is constant.
+
+[T7] An abelian factor helps the highest weight.  For G x U(1) with V of charge q and t = g'^2 q^2 / g^2 (generators of
+     G normalised as above), Omega_total = Omega + t, so  F = <Omega^2> + (C_A/4 + 2t) <Omega> + t^2:  the U(1) only
+     raises the coefficient of |mu|^2.  The Casimir criterion becomes w_R >= -|lambda|^2 - C_A/4 - 2t, i.e. it holds for
+        t >= t* = max_R ( -w_R - |lambda|^2 - C_A/4 ) / 2 ,
+     and in the two-component case this is an equivalence.  Examples: section 4.
+
+[T8] Families (closed forms of (*), using C_2 of a Young diagram r: sum_i r_i (r_i + 1 - 2i) + n N - n^2/N).
+     SU(N), Sym^m:   Sym^2(Sym^m) = sum_{j even <= m} [2m-j, j]; (*) for the lowest constituent reads
+                     2 m^2 (1 - 2/N) - 2m + N + (4 if m odd) >= 0, true and strict for all m >= 1 when N >= 3.
+                     => the highest-weight orbit is the UNIQUE maximiser for every symmetric power of the fundamental of
+                     SU(N), N >= 3.  (N = 2: spin j = m/2; (*) holds only for j <= 3/2.)
+     SU(N), Lambda^m: Sym^2(Lambda^m) = sum_{j even} [2^{m-j}, 1^{2j}], j <= min(m, N-m); (*) reads
+                     N + 4 m (N - m)/N >= 2 j (j + 1)   for the largest admissible even j.
+                     Lambda^2: N^2 - 4N - 16 >= 0, i.e. N >= 7; two components, so by [T4] the highest weight WINS for
+                     N >= 7 and LOSES for N = 4, 5, 6 (maximiser: Sp(N) for N = 4, 6; rank-4 two-form with |mu|^2 minimal
+                     for N = 5).  The switch is exactly at N = 7.
+                     Lambda^3: N^2 >= 36: wins for N >= 7, F constant at N = 6 (the pseudoreal 20), loses at N = 5 (= 10bar).
+                     Lambda^4: needs N >= 27 for (*) (N = 8: Casimir fails; numerically the highest weight still ties).
+     SO(2n) spinor:  Sym^2(S) = Lambda^n_+ + Lambda^{n-4} + Lambda^{n-8} + ...; (*) for Lambda^r reads
+                     r (2n - r) >= (n-1)(n-2).  Two components for n = 4..7:  n = 4 (8_s) and n = 5 (16): LOSES;
+                     n = 6 (32 of SO(12)): F CONSTANT;  n = 7 (64 of SO(14)): WINS (33 > 30).  n >= 8: (*) fails.
+     SO(N) vector:   Sym^2 = top + singlet, b = -(N-2)/2 < 0: LOSES for all N >= 3; maximiser the real vector, SO(N-1),
+                     F/F(hw) = 2(N-1)/N.
+     E6 27:          Sym^2 = 351' + 27bar, C_2(27bar) = 52/3 < 4(lambda,rho) - h^vee = 20: LOSES; maximiser F4 (mu = 0),
+                     F/F(hw) = 13/11.     E7 56: Sym^2 = 1463 + 133, b = 0: F CONSTANT.     G2 7: loses (3/2, SU(3)).
+     Freudenthal-type pseudoreal representations (Sym^2 V = V_{2 lambda} + adjoint): spin 3/2 of SU(2), 14' of Sp(6),
+                     20 of SU(6), 32 of SO(12), 56 of E7: b = 0 in all five (forced by [T6a]): F is constant.
+
+[T9] Real adjoint field.  Every real adjoint vector is conjugate to h in a Cartan subalgebra and F(h) = sum_{roots}
+     alpha(h)^4 (W-invariant quartic).  If the algebra has no independent quartic Casimir (A1, A2, G2, F4, E6, E7, E8)
+     F is CONSTANT on the real unit sphere.  SU(N): F = 2N tr h^4 + 6 (tr h^2)^2, maximal at h ~ diag(1,...,1,-(N-1)):
+     SU(N-1) x U(1) for all N >= 4.  SO(2n): F = (4n - 16) sum h_i^4 + 12 (sum h_i^2)^2: SO(2n-2) x U(1) for n >= 5,
+     CONSTANT for SO(8), U(n) for n = 3 (= SU(4): SU(3) x U(1)).
+
+[T10] Orbit-dimension bound and the multiples of the SO(N) vector.  tr M = C_2(V), so by Cauchy-Schwarz
+        F(H) >= C_2(V)^2 / n_b(H),   n_b = number of broken generators,
+      with equality iff all broken vectors have equal mass (e.g. when the stabiliser acts irreducibly on the broken
+      generators).  For V = Sym^k_0 of the vector of SO(N) (lambda = k omega_1) the SO(N-1)-invariant real vector gives
+        F = k^2 (k + N - 2)^2/(N - 1)   against   F(hw) = k^4 + (N - 2) k^2/2 ,
+      so the highest weight LOSES whenever  k < 1 + sqrt((N-1)/2)  and ties when equality holds (N = 3, k = 2: spin 2;
+      N = 9, k = 3).  Hence a threshold "k >= k_0" cannot be uniform in the group: k_0(SO(N), omega_1) >= 1 + sqrt((N-1)/2).
+      Checked: SO(3) k=1: 4/3; SO(5) k=1,2: 8/5, 25/22; SO(6) k=2: 6/5; SO(7) k=1,2: 12/7, 49/39; SO(10) k=1,2,3: 9/5,
+      25/18, 121/117 -- all reproduced by the multistart (and SO(5), SO(6) k = 3 give 1.000000, as the formula says).
+
+[T11] Dual formulation.  tr M^2 = max over real symmetric Q with tr Q^2 = 1 of (tr Q M)^2 and tr Q M(H) =
+      <H| sum_ab Q_ab T_a T_b |H>, hence
+        max_H F = max_{|Q| = 1} || sum_ab Q_ab T_a T_b ||_op^2 ,
+      and the map H -> top eigenvector of A(H) = sum_ab M_ab(H) T_a T_b never decreases F.  (Used as an independent
+      optimiser in cen_extra.py / cen_deep.py and, for SU(2), as a two-parameter global search over asymmetric-top
+      Hamiltonians q1 Jx^2 + q2 Jy^2 + q3 Jz^2.)  A global maximiser must be a top eigenvector of A(H); the
+      highest-weight vector passes this test in every case of the census (column A-gap of cen_log_hess.txt), including
+      those where it loses, so the test has no discriminating power.

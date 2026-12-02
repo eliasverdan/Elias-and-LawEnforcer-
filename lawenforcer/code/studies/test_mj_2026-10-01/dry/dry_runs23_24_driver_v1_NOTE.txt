@@ -1,0 +1,18 @@
+Dry runs 23 and 24: the first version of scripts/msj_drive.py (sha256 4715b3d3ab6f3d2219a2c597abe57d71908c192147e1f8f6ef779620621c151c).
+The final driver is 9a609803..., and the other scripts are unchanged.
+
+- Run 23: the refusal self-test (--selftest-refusal). Result: PASSED. Both jobs were refused before their logs opened:
+  census Z1 p4 (exit 1) and census Z1 p1 (exit 4).
+- Run 24: the end-to-end FAIL test (MSJ_GRID=18.50, MSJ_FORCE_PATH=fail). The builder stopped it at 18:13, during
+  stage 1. Ten map curves had finished (Z1-Z5 and F1-F5, 180-330 s each); Z6 and F6 were still running. Their
+  processes and the driver were stopped with Stop-Process. Their logs remain without records, and the run-24 driver
+  log and events end without an end event.
+- Why it was stopped: to add the driver's one-driver-at-a-time guard. The driver now refuses to start while another
+  driver of the same output directory is alive (a live pid in that driver's start event and no end event), and it
+  records its own pid in the start event. The tests were rerun on the final driver: the refusal tests (v2), run 25
+  (self-test), run 26 (FAIL), run 27 (--resume 26) and run 28 (PASS).
+- Before run 25, the latest records written by run 24's ten finished curves were moved to
+  dry/superseded_latest_run24/ (dry runs only; the driver refuses a fresh run while latest records of an earlier run
+  exist).
+- Run numbers 23 and 24 stay taken. The driver's refusal of reused run numbers is shown in
+  msj_drive_negative_tests_output.txt.

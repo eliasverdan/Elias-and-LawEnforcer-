@@ -1,0 +1,183 @@
+PROTOCOL SP - Test SP: are the light-Higgs benchmark's outputs stable across its robust strip? (28 Nov 2026)
+Brief: BRIEF_SP.txt (author, 28 Nov: "both"). Folder N/strip_predictions_sp_2026-11-28/; only this folder is written;
+other folders' code is imported read-only (or copied verbatim into working/, as listed). Frozen by the sha256 of
+everything above the marker line (FREEZE_SP.txt, sp_freeze.py). After the freeze every change goes in DEVIATIONS_SP.txt.
+Labels: [R] file:line in the record; [C] computed here (script, output file); [E] estimate.
+N = spectral_route_2026-09/notes. Nothing is committed.
+
+1. QUESTION
+Across Test WR's R-STANDING strip (pF about 0.18-0.33 for pS about 0.95-1.45, narrowing to 0.27-0.33 at pS 0.9; H_b =
+(0.3, 0.9) at its low-pS tip) [R: N/weight_region_wr_2026-11-27/DISPOSITIONS_WR.txt l.18-20], which of the
+benchmark's outputs stay put (spread across the strip <= their own theory uncertainty: STRIP-STABLE, a property of
+the model class) and which move (STRIP-DEPENDENT, a property of the point)?
+
+2. POINTS (Test WR's stored solves; nothing is re-solved) [R: WR working/out/WR_<name>.json; DISPOSITIONS_WR l.24-32]
+ The strip set S (classification):
+   Hb          (0.30, 0.90)  H_b, WORKS-STANDING +0.17 (low-pS tip). Its rider numbers are the stored ones
+                             [R: N/benchmark_sextet_riders_2026-11-26/working/TWOLOOP_REPORT.txt, INFLATION_REPORT.txt as
+                             corrected by DISPOSITIONS_RIDERS.txt]; this test re-runs only the control subset (s.4).
+   f0300_s1000 (0.30, 1.00)  the tie, WORKS-STANDING +0.75
+   f0200_s1000 (0.20, 1.00)  WORKS-STANDING +0.000 (lower pF edge)
+   f0200_s1400 (0.20, 1.40)  WORKS-STANDING +0.04 (corner, thin)
+   f0330_s1250 (0.33, 1.25)  WORKS-STANDING +0.14 (upper pF edge)
+   f0250_s1250 (0.25, 1.25)  WORKS-STANDING +1.17 (interior)
+   f0270_s0900 (0.27, 0.90)  WORKS-STANDING +0.03 (low-pS tip)
+   f0250_s1000 (0.25, 1.00)  WORKS-STANDING +0.39 (HB's point)
+   f0330_s1000 (0.33, 1.00)  the brief's point; Test WR's label is WORKS-FLAGS by -0.044 GeV (the upper edge's knife
+                             edge, DISPOSITIONS_AAR F5: no physical weight). Kept in S as an edge point; every
+                             classification is also reported without it.
+ Contrast set (reported beside, not in the classification): f0230_s0850 (Casimir point, WORKS-FLAGS -0.39),
+ f0400_s1000 (WORKS-FLAGS, M_h(dK1) 122.82), f0575_s0575 (the referee's diagonal point, WORKS-FLAGS, M_h 123.19,
+ M_WR/m_R 0.877) [R: WR working/referee/REF_f0575_s0575.json].
+ Boundary of each point: wr_lib.boundary((1, pF, pS), (a, y, s, t84)) with WR's stored (a, y, s, t84) [R: wr_lib.py
+ l.146-149]; lambda_N = 1, portals of a square, mixing E_ud held (Rule S), Lambda_b = H_b's 1.3750292912761855e15 GeV,
+ f_in = K1's Majorana couplings (as Test WR held them) [R: wr_lib.py l.27-36].
+
+3. OUTPUTS AND METHODS (every engine piece is the record's code; the only new code is plumbing: point selection,
+   output paths, the starts named in O3, collection)
+ O1 Scales and spectrum (working/sp_record.py -> out/SP_<P>_O1.json, out/rec_<P>.json):
+    Test BS's record3_bs at the point (wr_lib.record_flags; wr_lib.py l.79-107, l.207-212, read-only): M_WR (GeV), m_R
+    (the engine's fixed matching scale BE.MR), M_WR/m_R, v, mu_e; the heavy spectrum at mu_e (BE.spectrum: groups R, L,
+    P, S, X, the scalon) as M/M_WR; the second doublet M/M_WR; M_Z'/M_WR = sqrt((3 g4^2 + 2 gR^2)/gR^2) (triplet vev)
+    with the run's couplings at mu_e [R: N/prediction_search_2026-11-26/working/cheap_numbers.py l.13]; monopole mass
+    4 pi v_R / g4 with v_R = M_WR / gR [R: cheap_numbers.py l.15-18]; the vacuum's next-orbit gap from Test WR's stored
+    ORDER (depth 47) [R: WR out/WR_<P>.json 'order'.'lowest_nonD5'; H_b: PROTOCOL_WR s.10]. Control per point: the
+    record's M_h(dK1) and M_WR/m_R equal WR's stored values (1e-6 GeV, 1e-9).
+ O2 Light Higgs at two loops: the riders' drivers copied VERBATIM into working/twoloop/ (tl_bv_run.py, tl_bv_btreat.py,
+    tl_ri_run.py, tl_ri_dir.py, tl_ld_dir.py, tl_ld_bv.py, tl_ld_btreat.py, tl_ld_ri.py, tl_score.py; sha256 equal to
+    the riders' files [C]) under this test's shim working/twoloop/tl_target.py (the riders' tl_target.py with the point
+    set replaced by s.2's and outputs to working/out/tl/; same patches: make_HR -> the bsx R, gljn4_common.load of
+    S2_c1_it1.json / M_c1_it1.json -> the point's boundary + f_in / WR's stored margin3, LB re-set after
+    restore_setting) [R: riders' twoloop/tl_target.py l.41-75]. Procedures and labels exactly as the riders'
+    PROTOCOL_TL s.3 (BV: x = 1 one and two loops (a), (b) at x = 0.5, 2 with the extraction at x_ext = 2; LD: r1 at
+    BV's vacua, Part B one loop, two loops (a), (b) along r1; Part R along r1 at RI's vacua; RI: as run k = 1/2, 1, 2
+    (label), aligned beside) and their frozen label rules [R: riders' twoloop/tl_score.py l.30-88; window 122.2-128.2].
+ O3 Inflation and the top-mass bound:
+    - VC-H's m^2/H^2 (convention F, x = 1, H = 0.005 m_R) and Part A (X's K/2B, xi_dir, delta_thr at x = 0.5, 1, 2):
+      the riders' inf_xi.py copied into working/inflation/ with ONE change: the starts are the point's own vacua (VC-H:
+      this test's BV one-loop x = 1 vacuum; Part A: this test's Check LD joint vacuum at x) instead of K1's, falling
+      back to K1's if absent (K1's starts sit at s0 2.98 m_R, the far strip points at up to about 4.3). The alignment
+      converges to the point's own vacuum from either start; control C3 (s.4) checks this at H_b. Stand-in
+      working/inflation/inf_rc.py = the riders' inf_rc.py with the point set of s.2 [R: riders' inflation/inf_rc.py].
+    - xi_eff at the matching scale (IH-R block F: x_k and K/2B along r1 from Check LD Part R at RI's two-loop vacua,
+      delta_thr interpolated quadratically in ln x through Part A) and the IH / IH-R cases and labels: the riders'
+      make_inputs.py (copied; two lines changed: its two-loop folder is working/out/tl/, and its last-resort engine
+      shift uses WR's stored M_h(dK1)) and inf_score.py (verbatim) [R: riders' inflation/make_inputs.py l.83-143,
+      inf_score.py l.224-282]. Two passes: tag E (before the point's Check LD Part R: IH-R block F by the riders' [E]
+      rule, K1's F + Delta X + the point's RI as-run shift) and tag F (Part R computed: [TL] inputs). F supersedes E.
+    - M_t*: Test THM2's NNLO code (thm2_budget.Profile2, lnB, brentq on 168-178 GeV; read-only) with the referee's
+      four-loop QCD term dyt = -0.0010312 in the central value [R: test_thm_nnlo_2026-11-26/working/thm2_budget.py
+      l.19-71; referee/ref_4loop.py l.11-24; REFEREE_THM2.txt]; history H_K1 = 6.747e9 GeV, N_e 60, B_crit 180, M_h
+      125.20, alpha_s 0.1180; the point enters only through (x_k, xi_eff(x_k)) at k = 1/2, 1, 2 (working/sp_thm.py).
+      Central = k = 1; also alpha_s 0.1171 / 0.1189 at k = 1.
+ O4 Neutrinos: Test BS's bs_nu.py method (GL-JN2's s3_eval, read-only) on the point's engine record (working/sp_nu.py
+    = bs_nu.py reading out/rec_<P>.json) [R: benchmark_sextet_bs_2026-11-25/working/bs_nu.py l.20-24; gl_joint_nt2/
+    gljn2/gljn2_nu.py l.258-352]: candidate K1's stored fit in the point's frame: M_fit (the heavy Majorana masses the
+    fit needs), f_need = sqrt2 M_fit / v against the engine's f (f_in held) -> N6 (2 % for f > 0.01, else 0.002
+    absolute) [R: gljn2_common.py l.130-134]; N5 (the declared non-thermal leptogenesis admitted: H3 history row
+    admitted, BR, T_RH, m_phi) - the record's criteria; m_bb, Sum m_nu, the lightest mass and the ordering are inputs of
+    the stored fit (GL-JN2 S1 K0 row: m_bb 3.14 meV, Sum 75.9 meV, m_lightest 10.8 meV, normal ordering) and are the
+    same wherever the fit exists in the frame (reported, by construction).
+
+4. CONTROL AT H_b (before any non-control run; point 'Hb' = H_b through the WR path, which is exactly the path every
+   strip point takes)
+ C1 sp_record Hb: M_h(dK1) 124.94552479 GeV and M_WR/m_R 1.1442055450 (S2H_H_b / WR CTRL_C1) to 1e-6 GeV, 1e-9.
+ C2 sp_nu Hb: M_fit, f_need, N5, N6, BR, T_RH, m_phi as nu_H_b.txt (relative 1e-6).
+ C3 two-loop and inflation through the shim (riders' stored values, to 1e-3 GeV in M_h and 1e-5 in K/2B): BV x = 1 one
+    loop 124.7745 and two loops (a) 125.0864 [riders' out/bv_run_H_b_x1.json]; RI as run k = 1 two loops 125.7766
+    [ri_run_H_b_k1.json] and aligned 125.9691 [ri_dir_H_b_k1.json]; LD r1 at x = 1 and Part B x = 1 125.0358 /
+    125.3466 [ld_bv_H_b_x1.json]; inf_xi x = 1 (with the new start): VC-H K/2B 1.205074, m^2/H^2 -0.4103, Part A
+    K/2B 1.204925, delta_thr -0.008644 [inf_xi_H_b.json].
+ C4 THM2: sp_thm control (K1's x, xi) reproduces the referee's M_t* = 172.6268 GeV (2e-3); and with the riders' final
+    H_b inputs (inputs_H_b_FINAL.json) M_t*(H_b) is computed (reported, not a control).
+ Results: s.10 (filled in from the control runs, before the freeze).
+
+5. RUNS, ORDER, BUDGET
+ Job runner working/sp_sched.py (jobs.json written by `gen`; one JSON or more per point and output; locks; one retry;
+ dependents of a failed job skipped; non-control jobs wait for the freeze; every child opted out of Windows' power
+ throttling as Test WR's no_throttle.py). At most 4 workers (start_workers.ps1), OPENBLAS/OMP/MKL_NUM_THREADS = 1;
+ at most 3 of Check RI's processes at once (tl_ri_run / tl_ri_dir / tl_ld_ri: about 6.5 GB each, measured; 34 GB RAM).
+ Priority: tier 0 the control; tier 1 at every point in the order tie, (0.2, 1.4), (0.27, 0.9), (0.33, 1.25),
+ (0.2, 1.0), (0.25, 1.25), (0.25, 1.0), (0.33, 1.0), then the contrast points: O1, O4, BV, RI as run, LD Part B, Part A,
+ IH / IH-R (tag E), M_t* (E); tier 2 in the same point order: RI aligned, Check LD's r1 at RI's vacua and Part R,
+ IH / IH-R and M_t* with [TL] inputs (tag F). Budget about 10-12 h wall from the freeze; whatever is not reached is
+ NOT RUN and the report says so (tier 2 at the contrast points is the first to go).
+
+6. THEORY UNCERTAINTIES (sigma_th; compared against the spread over S)
+ O1  M_WR/m_R, M_WR, v: 5 % relative [E: the two-loop vev shift at H_b is +2.1 % (BV (a), x = 1) and -2.8 / -9.2 %
+     under (b) at x = 0.5 / 2; riders' TWOLOOP_REPORT, Check BV details]. m_R: a fixed engine scale (no spread by
+     construction). Heavy scalar masses / M_WR (scalon, groups R, L, P, S, sextet X, second doublet): 10 % [E: half of
+     B_eff's scale dependence max/min 1.25-1.34, DISPOSITIONS_BV F1 l.12; a mass is the square root of a quartic-type
+     curvature]. M_Z'/M_WR: 2 % [E: couplings at mu_e moved over x = 0.5-2]. Monopole mass: 6 % [E: 5 % from M_WR and 3 %
+     from the couplings, in quadrature]. Next-orbit gap: 25 % relative [E: B_eff's scale ratio 1.25-1.34 on potential
+     differences].
+ O2  every matched M_h: 0.6 GeV [R: Check BV's extraction spread 0.6-0.7 GeV, DISPOSITIONS_BV l.14-15]; also reported
+     against the residual two-loop scale dependence 1.8 GeV (l.14). Labels: stable iff the same at every point of S.
+ O3  xi_eff: 0.01 [R: DISPOSITIONS_IHR F2 (d_tau terms, about +0.01)]; m^2/H^2 (VC-H): 0.12 [E: m^2 = xi R = 12 xi H^2,
+     so 12 x 0.01]; K/2B: 0.06 [E: 6 x 0.01]; delta_thr: 0.01 (as xi); matched M_h in IH / IH-R: 0.6 GeV (as O2);
+     M_t*: 0.15 GeV (sigma_th of REFEREE_THM2); IH, IH-R labels: stable iff the same at every point of S.
+ O4  M_fit, f_need, T_RH, m_phi: 2 % (the record's N6 tolerance, gljn2_common.py l.30); BR: 2 %; N5, N6: labels;
+     m_bb, Sum, ordering: inputs of the fit (no spread by construction; reported).
+ Rule: an output is STRIP-STABLE iff spread(S) = max - min over the points of S where it was computed <= sigma_th
+ (relative outputs: (max - min) / value at H_b <= sigma_th), else STRIP-DEPENDENT. Reported with the ratio
+ spread / sigma_th, the classification without f0330_s1000, and the contrast points' values. An output computed at
+ fewer than 5 points of S is classified "INCOMPLETE (n of 9)" with the provisional reading beside it.
+
+7. PREDICTIONS (made before any non-control run; scored as written)
+ Basis: Test WR's stored values on S [R: REPORT_WR appendix]: M_h(dK1) 124.23-127.16 GeV, M_WR/m_R 1.142-1.633,
+ standing margins 0.00-1.17, ORDER gaps 2.33e-3 to 5.09e-3, sextet 0.77-0.82 M_WR over R-FLAGS; the riders' H_b
+ numbers; Test BS's neutrino frames (H_a: v +9.5 %, M_fit unchanged to 3e-4, N6 off by 9.2 %).
+ SP1 (99 %) M_WR/m_R, M_WR, v, the monopole mass: STRIP-DEPENDENT (spread about 36 % against 5-6 %).
+ SP2 (75 %) M_Z'/M_WR: STRIP-STABLE (spread < 2 %). SP3 (60 %) the scalon and the sextet / M_WR: STRIP-STABLE
+     (< 10 %); (55 %) the second doublet / M_WR: STRIP-DEPENDENT. SP4 (90 %) next-orbit gap: STRIP-DEPENDENT, with the
+     next orbit above D5 at every point of S (as WR).
+ SP5 (90 %) every matched two-loop M_h (BV, LD, RI): STRIP-DEPENDENT (they follow M_h(dK1), spread about 3 GeV).
+ SP6 labels: BV-HOLDS at every point of S (70 %); LD-HOLDS at every point (70 %); RI-HOLDS at every point (55 %; risk:
+     RI k = 1 two loops near 128 GeV at (0.2, 1.4)); LD-RI-HOLDS fails at (0.2, 1.4) (55 %, its k = 2 value about
+     128.5 GeV), so the LD-RI label is STRIP-DEPENDENT.
+ SP7 (95 %) VC-H: the light Higgs tachyonic in inflation at every point; (60 %) m^2/H^2 and xi_eff STRIP-STABLE.
+ SP8 (90 %) IH-MARGINAL at every point of S (structural). (75 %) IH-R's label STRIP-DEPENDENT: IHR-HOLDS at the
+     high-M_h points (pF <= 0.25), IHR-FAILS or IHR-MARGINAL at pF 0.33.
+ SP9 (90 %) M_t* STRIP-STABLE: spread over S < 0.05 GeV (against sigma_th 0.15), every value within 0.1 GeV of H_b's
+     (172.63 with the riders' inputs); the bound relation M_t <= M_t* = 172.63 + 0.37 (alpha_s - 0.1180)/0.001 GeV is a
+     property of the class on the declared history (not of the point).
+ SP10 (90 %) O4: M_fit, BR, T_RH, m_phi STRIP-STABLE (< 0.1 %); N5 holds at every point of S; N6 (f_in held) fails at
+     every point of S whose v differs from H_b's by more than 2 % (all but (0.27, 0.9)), so f_need (f_3 0.40 x v_Hb/v)
+     and the engine's Majorana masses are STRIP-DEPENDENT; m_bb, Sum, ordering unchanged by construction.
+ SP11 (90 %) the contrast points: (0.4, 1.0) and (0.575, 0.575) lose at least one O2 label (low M_h); the Casimir point
+     keeps BV/RI/LD labels.
+
+8. WHAT THE REPORT SAYS (REPORT_SP.txt, written early, updated)
+ Verdict first in plain language (<= 12 lines); a table output x point; the classification with the comparison numbers;
+ what this means for the benchmark's claims (in particular the top-mass bound as a property of the class); not run.
+
+9. LIMITS (stated now)
+ - Everything Test WR and the riders assume (sextet number exact; one loop + dK1 in the engine; the riders' two-loop
+   methods; ORDER at depth 47; K1's f_in held; the declared inflation history H_K1 fixed at 6.747e9 GeV).
+ - O4 at f_in held: a point where N6 fails is not a joint point; the iteration to a joint point (as H_a -> H_a2) is not
+   run here.
+ - The strip is sampled at 9 points; edges are knife edges (WR).
+
+10. MEASURED BEFORE THE FREEZE (control results; filled in after the control runs, before any non-control run)
+ Control PASS on every item (working/sp_control.py -> out/SP_control.json; jobs 20:56-21:14Z):
+ C1 M_h(dK1) 124.94552479087167 and M_WR/m_R 1.1442055449879422: difference 0. O1 at H_b: M_WR 5.1695e13 GeV,
+    M_Z'/M_WR 2.3043, monopole 2.114e15 GeV, scalon 0.6626, sextet 0.8201, second doublet 0.3063 M_WR.
+ C2 M_fit, f_need, BR, m_phi: relative difference 0; N5, N6 True as stored.
+ C3 BV x = 1 124.774502 / 125.086396, RI k = 1 two loops 125.776648, aligned 125.969072, LD Part B x = 1 125.035759 /
+    125.346624: difference 0 against the riders' files. inf_xi x = 1 with the point's own starts: VC-H K/2B 1.2050741
+    (stored 1.2050741, diff 1.1e-9), m^2/H^2 -0.410284 (stored -0.410294, diff 1.0e-5: the start changed, the
+    converged vacuum not), Part A K/2B diff 6e-12, delta_thr diff 9.5e-8.
+ C4 THM2 central with K1's inputs 172.62685 GeV (referee 172.62685): difference 0. With the riders' final H_b inputs:
+    M_t*(H_b) = 172.6102 / 172.6326 / 172.6053 GeV at k = 1/2, 1, 2 (out/SP_Hb_thm_stored.json).
+ Cost (one process, unthrottled): engine load 80 s; record 146 s; neutrinos 52 s; BV x = 1 348 s; LD r1 at x = 1
+    285 s; LD Part B x = 1 337 s; RI k = 1 639 s (6.5 GB resident); RI aligned k = 1 347 s; inf_xi x = 1 387 s.
+    Projected [E] per point: tier 1 about 1.9 h, tier 2 about 1.8 h of one process; 11 points about 41 process-hours,
+    so tier 2 at the last points may not be reached in the budget.
+ Code at the freeze (sha256, first 16 hex): sp_common c406bf2979a171bc, sp_record 4973c0b9b6735f63, sp_nu
+    3d4b06e39fb4b11a, sp_thm 733c6959e634fe36, sp_inf 42728f58036ae03c, sp_sched 58a1e852099e6dc0, sp_summary
+    90a09e9b7c8b0df7, twoloop/tl_target d7468ed063f8772f, inflation/inf_rc 763d2ac6b5c5d985, inf_xi 36e25e23363c5b68,
+    make_inputs f620c67fa0ea6efa, inf_score 29ddcb568f5eb1fe (verbatim), jobs.json f2b78aecf824ca8a; the nine
+    twoloop/tl_*.py drivers byte-identical to the riders'.
+----- marker: everything above this line is frozen -----
+Post-freeze log (appended below; never edits the frozen part).
+2026-11-29 05:47Z: all 261 jobs complete (tiers 0-3, 0 failed); deviations D1-D5 (DEVIATIONS_SP.txt); results REPORT_SP.txt.

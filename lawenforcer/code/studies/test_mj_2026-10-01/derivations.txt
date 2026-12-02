@@ -1,0 +1,301 @@
+TEST M-J -- THE TWO-DOUBLET MATCHING AT THE LIGHT-HIGGS THRESHOLD: DERIVATIONS AND CHECKS
+(builder, 1 October 2026; pre-freeze; SR = spectral_route_2026-09/; NOTES = SR/notes/test_mj_2026-10-01/)
+
+Numerical checks quoted here: NOTES/deriv_checks.py (runs 1 and 2: NOTES/deriv_checks_run1_output.txt, _run2_output.txt;
+run 2 = run 1 plus a corrected print-out in part A and the new part F) and the dry controls of SR/scripts/msj_controls.py
+(NOTES/dry/msj_controls_run*_output.txt, controls K3-K6, K8). Everything below is synthetic or a reproduction at a
+recorded point; nothing is a fit or a Q solve with Sigma at theta > 0.
+
+==========================================================================================================================
+0. SUMMARY OF THE RESULT (one line each)
+==========================================================================================================================
+- Yukawas:      y_t^SM(m_R) = cos(theta) y_t^PS(m_R) (tree matching; X_L has no renormalisable Yukawa).
+- Seesaw:       m_nu3 = cos^2(theta) y_nu^PS(M_N)^2 v^2 eta_W/(2 M_N), i.e. the engine's m_nu3 times cos^2(theta); the target
+                0.050 eV is unchanged (the physical Dirac mass y_nu^PS v cos(theta)/sqrt2).
+- Tree quartic: lambda_tree(theta) = c^4 c_Phi1 + s^4 (c_tL + c_qL) + c^2 s^2 (c_pi1L + c_pi2L).
+- Sigma vertex: lambda_hs^eff = [c^2 (c_pi1R + c_pi2R) + s^2 (c_rho + c_rhop)]/2 - k c^2 s^2 M_H^2/w^2, with
+                k = d ln b/d ln r (k = 1 for the trilinear mu_Phi) and M_H^2/w^2 = g_R(m_R)^2/4 for M_H = m_R.
+- Light quartic: lambda_light = lambda_tree - (lambda_hs^eff)^2/lambda_s, lambda_s = c_tR + c_qR (the generalised Schur
+                complement); at theta = 0 it is lambda_h - lambda_hs^2/lambda_s of the full running (T4.A's tree matching).
+  (c = cos(theta), s = sin(theta); the c_k are T2's 22 quartics run at one loop from zero at k_tr to the matching scale.)
+
+The new term -k c^2 s^2 M_H^2/w^2 is NOT in the brief: the trilinear that mixes phi_u with chi is linear in the radial
+mode of X_R, so it also couples sigma to h^dag h. It is O(1) relative to the portal part (at s_min with T2's couplings:
+-0.0084 against +0.0462), it is confirmed by direct minimisation of the full tree potential (sec. 6), and it depends on the
+mixing mechanism (k) and on the declared heavy-doublet mass (M_H). See issue I-2 in the build report.
+
+==========================================================================================================================
+1. FIELDS, NORMALISATIONS, CONVENTIONS
+==========================================================================================================================
+1.1 Real coordinates. Every complex scalar entry is z = (x + i y)/sqrt2 with canonical real x, y (dt2_quartics, pl_common,
+    pt_engine.real_form). Potentials V = sum_k c_k I_k with T2's 22 invariants I_k (dt2_quartics.NAMES order).
+1.2 Phi in (1,2,2): a 2x2 matrix, Phi -> U_L Phi U_R^dag, stored as complex index 2i + alpha (i the SU(2)_L row, alpha the
+    SU(2)_R column). Column alpha = 0 is the column paired with the nu_R direction of X_R: phi_u = Phi[:,0], Test M's h_u
+    (T2 sec. 1.1, T4's Matcher "col_up = 0"). With U_R acting from the right as U_R^dag, column 0 carries T3R = -1/2, so
+    phi_u has hypercharge Y = -1/2; its neutral component is the row-0 entry Phi[0,0] (T3L = +1/2, Q = 0), which T4 identified
+    numerically (nine massless vectors at h != 0). The other column phi_d = Phi[:,1] is heavy (declared ordering, brief (b)).
+1.3 X_R in (4,1,2): 4x2, X_R -> U_4 X_R U_R^dag, index 2I + alpha; the nu_R line is X_R[3,0] (jl's Xprod(3,0)), neutral,
+    so the SU(4) index 3 carries (B-L)/2 = +1/2 in this convention (Y = T3R + (B-L)/2 = -1/2 + 1/2 = 0).
+    X_R[3,0] = (w + sigma)/sqrt2 with sigma the canonical radial mode; w = 2 m_R/g_R(m_R) (the composite normalisation of
+    the engine: M_WR = g_R w/2 = m_R; pt_engine.heavy_spectrum, cW = 1/2; T4's point_couplings).
+1.4 X_L in (4,2,1): 4x2, X_L -> U_4 X_L U_L^dag, index 2I + i (the same SU(4) weights as X_R: D6). Its lepton row X_L[3,:]
+    has Y = +1/2 and transforms as a row under U_L^dag. Define chi = X_L[3,:]^dag (the column of conjugates): chi -> U_L chi
+    (times the B-L phase), Y(chi) = -1/2: chi has phi_u's quantum numbers, and its neutral component is conj(X_L[3,0]).
+    (Test BAU-L's x_L^0 has the opposite sign conventions for the charges; only the pairing matters.)
+1.5 The light Higgs. phi_u = c h - s H, chi = s h + c H (c = cos(theta), s = sin(theta), theta in [0, pi/2)): h is the
+    light doublet, H the heavy one. <h^0> = v/sqrt2, v = 246.22 GeV (pt_engine.V_EW), so <phi_u^0> = c v/sqrt2 and
+    <chi^0> = s v/sqrt2 = w_L/sqrt2: sin^2(theta) = |w_L|^2/v^2, Test BAU-L's sin^2 (its sec. 1.4; kappa' = 0), and
+    tan(theta) = |w_L|/kappa. The SM quartic is V = lambda (h^dag h)^2 (the engine's lam_h h^4/4 with |h|^2 = h^2/2), so
+    at theta = 0 lambda = c_Phi1 (T2: lambda_h = c_Phi1).
+1.6 The mixing term. The only gauge-invariant renormalisable term that mixes phi_u with chi is the trilinear
+       mu_Phi tr(Phi^dag X_L^dag X_R) + h.c.   (Test LR's D7 mu_Phi X_L^dag Phi X_R; PS x U(1)_X invariant, PQ-odd),
+    and at X_R = (r/sqrt2) e_3 e_0^T it is (r/sqrt2) mu_Phi phi_u^dag chi + h.c. (checked: tr(Phi^dag X_L^dag X_R) =
+    X_R[3,0] conj(chi^dag phi_u); deriv_checks A: |tr| = c s |h|^2 at X_R[3,0] = 1 to 1e-16). The opposite orientation of
+    the lepton row (X_L[3,:] ~ (eps h)^T) gives tr = 0 identically and I_pi2L = 0 (deriv_checks A): gauge invariance fixes
+    the orientation used below.
+1.7 Mass matrix. In the (phi_u, chi) basis at X_R[3,0] = r/sqrt2 (doublet-wise; the same for the neutral and the charged
+    components):
+       M^2(r) = [[ m_Phi^2 + (c_pi1R + c_pi2R) r^2/2 ,  b(r) ],
+                 [ b(r)^*                           ,  m_XL^2 + (c_rho + c_rhop) r^2/2 ]],   b(r) = mu_Phi r/sqrt2,
+    (the portals pi1R tr(Phi^dag Phi) t_R + pi2R tr(Phi^dag Phi X_R^dag X_R) give (pi1R + pi2R) r^2/2 on phi_u and pi1R r^2/2
+    on phi_d; rho t_L t_R + rhop tr(X_L X_L^dag X_R X_R^dag) give (rho + rhop) r^2/2 on chi). With the light eigenvalue
+    O(v^2) ~ 0 and the heavy one M_H^2, rephasing chi so that the light state is (c, s):
+       M^2(w) = M_H^2 n_H n_H^dag,   n_H = (-s, c):   m_phi_u^2 = s^2 M_H^2,  m_chi^2 = c^2 M_H^2,  b = -c s M_H^2.
+    So tan(theta) = |b|/m_chi^2 = |mu_Phi| w/(sqrt2 m_chi^2): Test BAU-L's normalisation tan(theta) = sqrt2 |mu_Phi|/(kappa_L w_d)
+    with m_chi^2 = kappa_L w_d^2/2 (its sec. 1.3). The declared inputs: phi_u's diagonal mass s^2 M_H^2 > 0, chi's
+    c^2 M_H^2 > 0 (the D-parity soft splitting of brief (a): with exact P, m_XL^2 = m_XR^2 = -lambda_s w^2 < 0, so the
+    splitting must lift m_XL^2 by about (lambda_s + c^2 g_R^2/4 - (rho+rhop)/2) w^2 ~ 0.24 w^2), phi_d heavy (brief (b)).
+    deriv_checks C: on the 16-field potential the (phi_u^0, chi^0) block has eigenvalues (0, M_H^2) and the light
+    eigenvector (c, s) to 4e-16.
+
+==========================================================================================================================
+2. THE YUKAWAS AND THE SEESAW TARGET
+==========================================================================================================================
+2.1 X_L in (4,2,1) has no renormalisable Yukawa coupling: the fermion bilinears are (6+10, 1+3, 1), (1+15, 2, 2) and
+    (6bar+10bar, 1, 1+3); none contains (4,2,1). So the light Higgs couples to quarks and leptons only through phi_u = c h:
+       -y_t Q_L phi_u~ t_R = -c y_t Q_L h~ t_R + (H terms)   =>   y_t^SM(m_R) = cos(theta) y_t^PS(m_R),
+    and likewise the Dirac neutrino coupling of the light Higgs is cos(theta) y_nu^PS.
+2.2 Where the engine uses y_nu and v (pt_engine.diagnostics, lines 669-694): m_nu3^min = y_nu(M_N)^2 V_EW^2/(2 M_N) eta_W,
+    with eta_W = exp(-(I_SM + I_PS)): I_SM the SM Weinberg running from M_Z to the matching scale on the SM trajectory, I_PS
+    the PS prescription between the matching scale and M_N (ps_weinberg_gamma with g_L, y_t^PS and the engine's lam_h).
+    In the two-doublet case N exchange at M_N generates (L phi_u)(L phi_u) y_nu^2/M_N; it runs with the engine's PS
+    prescription down to m_R, where phi_u = c h - s H maps it onto c^2 (L h)(L h); below m_R the SM running uses the SM
+    trajectory, which now starts from (cos(theta) y_t^PS, lambda_light). Hence
+       m_nu3^min(phys) = cos^2(theta) x [the engine's formula on the M-J trajectory],
+    i.e. the physical Dirac mass y_nu^PS(M_N) v cos(theta)/sqrt2, as the brief proposes. Implementation: R9 multiplies
+    m_nu3_min_eV by cos^2(theta) (the engine's value kept as m_nu3_engine_eV); Q's condition m_nu3 = 0.050 eV is unchanged
+    (K6 (d): ratio 0.7 at sin^2 = 0.3 to 0, and the value Q uses is the scaled one).
+2.3 Why not "the T0 Dirac mass". T0 (Test BAU) sets M_nuD = M_u at m_R, i.e. n = y_nu^2/y_t^2 = 1 in the third family, and
+    its Dirac masses are fixed numbers (m_t(m_R) = 79.82 GeV); Test M's engine fits n (n* = 1.26-1.73 in M-Sigma's window).
+    Within the engine the Dirac mass is y_nu^PS v cos(theta)/sqrt2 = sqrt(n(m_R)) x m_t^SM(m_R) at m_R -- the same
+    statement as T0's "m_D = Y_nu 174 cos(theta)" (BAU-L sec. 1.5) with n != 1. Using T0's number would contradict the
+    engine's own n. So: the engine's y_nu with the cos(theta) factor. The T0/n* mismatch is a caveat of the joint check
+    itself (build report I-6), not of the target.
+2.4 Not in the target (declared; build report I-5): the type-II piece. With w_L != 0 the dimension-five operator
+    (F X_L^*)^2/Lambda adds m_II = M_R (w_L/w_d)^2 to the light mass (BAU-L sec. 1.2); for the least-admixed pass
+    vt G_3 ~ 3.37e-11 GeV x 1.588 ~ 0.054 eV in the heavy direction, comparable with m_nu3. Test M's one-family target
+    is type-I only; the f(m_R) it fixes is a stand-in in any case. Sensitivity (from T4.P's W8, a 16 % change of the
+    target: -0.044 GeV): a factor 1.5 in the effective type-I target moves M_t by roughly 0.1-0.2 GeV.
+
+==========================================================================================================================
+3. THE QUARTIC ALONG THE LIGHT DIRECTION, FROM T2'S 22 INVARIANTS
+==========================================================================================================================
+3.1 Field configuration of the light direction: Phi = [c h, 0], X_L[3,i] = s conj(h_i) (chi = s h), X_R = 0 (its vev
+    enters through sigma, sec. 4), triplets 0. The invariants (h a complex doublet, |h|^2 = h^dag h):
+       I_Phi1 = (tr Phi^dag Phi)^2 = c^4 |h|^4          I_Phi2 = |det Phi|^2 = 0 (rank one)
+       I_tL   = (tr X_L^dag X_L)^2 = s^4 |h|^4          I_qL   = tr((X_L^dag X_L)^2) = s^4 |h|^4 (X_L^dag X_L = s^2 h h^dag)
+       I_pi1L = tr(Phi^dag Phi) t_L = c^2 s^2 |h|^4     I_pi2L = tr(Phi Phi^dag X_L^dag X_L) = tr(c^2 hh^dag s^2 hh^dag)
+                                                                = c^2 s^2 |h|^4
+       every other invariant contains X_R or a triplet: 0.
+    So   lambda_tree(theta) = c^4 c_Phi1 + s^4 (c_tL + c_qL) + c^2 s^2 (c_pi1L + c_pi2L).
+    No invariant depends on the relative phase of phi_u and chi (they are invariant under the separate phases of Phi (PQ)
+    and of X (U(1)_X)), so the phase convention of mu_Phi does not enter. For a single doublet (h^dag h)^2 is the only
+    quartic invariant, so evaluating V4 at one configuration gives lambda. Check: deriv_checks A (6 random (h, theta);
+    dt2_quartics.invariants_direct): 8.8e-16; K5: 5.8e-16.
+3.2 The couplings c_k at the matching scale. T2's machinery (dt2_quartics, the general one-loop formula on explicit
+    generators of the 46 real fields of the LRT content, T2's declared Yukawa rule) run from c_k = 0 at k_tr down the PS
+    segment of each down-run, with the PS couplings g4, gL, gR, y_t, y_nu, f of that segment (M-Sigma's central trajectory:
+    the gauge couplings carry Sigma's running) -- exactly T4's dt4_match.run_quartics (DOP853, rtol 1e-10, atol 1e-13).
+    The tables are T4's cache of T2's one-loop tables (results/dt4_beta_tables_fcc2e27f7d6a.npz, pinned); the vectorised
+    beta22 equals dt2_quartics.Beta.beta to 3.4e-16 relative (K3) and reproduces T2's recorded couplings at Test M's point
+    to 3e-15 (K4; with Beta.beta itself, bit for bit: deriv_checks D).
+    - Sigma is not in the quartic running (its portals are generated by gauge boxes below k_tr and feed back into the
+      Phi and X quartics only at second order in the portals): declared, the same truncation as M-Sigma's ("Sigma enters
+      the PS gauge running only"; caveats C-q, C-r).
+    - The left-handed Majorana coupling f_L enters the X_L quartics (Yukawa legs f_L^2 on X_L; boxes -4 f_L^4 on q_L and
+      -8 f_L^2 y_nu^2 on pi2L). T2's primary and T4's usage is f_L = f; Test M's literal truncation is f_L = 0. This choice
+      decides the sign of the chi pieces of lambda_tree (sec. 7; build report I-1). The code takes FL_MODE ('f' as the
+      brief's "as T4 used it"; 'zero' as the proposed alternative). Neither is derived: the literal parity image of the
+      stand-in f s N N/2 gives the left-handed neutrinos M_L = f w_L (Test LR D7's reading R2, excluded at w_L ~ 90 GeV);
+      the singlet-fermion completion keeps a parity-symmetric box (f_L ~ f) but cancels the type-II term (BAU-L sec.
+      1.7, S1 B1(ii)); the heavy-mediator dimension-five operators that BAU-L's passes use have no renormalisable
+      X_L-lepton coupling below the mediator scale (f_L = 0).
+3.3 The multiple-point boundary is unchanged: all 22 quartics vanish at k_tr, and Q's condition beta_lambda_h(k_tr) = 0 is
+    the condition on Phi's quartic c_Phi1 (Test M's (6 + 2 n_k^2) y_t^4 = box_h; K4: beta(c_Phi1)(k_tr) = 1.7e-16 in the
+    explicit running). The light direction is defined at m_R by the mass matrix; the alternative reading (the beta of the
+    light-direction quartic vanishing at k_tr) is not adopted by the brief (build report I-4, with numbers in sec. 8).
+
+==========================================================================================================================
+4. THE EXCHANGE OF THE HEAVY RADIAL MODE: THE GENERALISED SCHUR COMPLEMENT
+==========================================================================================================================
+4.1 Tree-level integration at O(h^4). Write X_R[3,0] = (w + sigma)/sqrt2. The h-dependent part of V linear in sigma is
+    A sigma (h^dag h) with
+       A = d/dr [n_h^dag M^2(r) n_h] at r = w,   n_h = (c, s),
+         = c^2 (c_pi1R + c_pi2R) w + s^2 (c_rho + c_rhop) w + 2 c s Re(db/dr)
+    (the diagonal entries of M^2(r) carry the portals; the off-diagonal one the mixing term). The sigma mass is
+    M_sigma^2 = 2 lambda_s w^2 with lambda_s = c_tR + c_qR (the nu_R-line quartic: V = m_X^2 r^2/2 + lambda_s r^4/4, minimum
+    at r = w, curvature 2 lambda_s w^2). Eliminating sigma at tree level: delta V = -A^2 (h^dag h)^2/(2 M_sigma^2), so
+       lambda_light = lambda_tree - A^2/(4 lambda_s w^2) = lambda_tree - (lambda_hs^eff)^2/lambda_s,   lambda_hs^eff = A/(2w).
+4.2 The mixing term's own vertex. b(r) is linear in r for the trilinear mu_Phi (b = mu_Phi r/sqrt2), so db/dr = b/w.
+    In general db/dr = k b/w with k = d ln b/d ln r (k = 1: mu_Phi; k = 3: a kappa_T-type mixing kappa_T tr(X_L^dag X_R T_R
+    Phi^dag) with an induced triplet vev v_T ~ r^2, if the triplet sector were kept). With b = -c s M_H^2 (the light state
+    (c, s), sec. 1.7) the vertex term is 2 c s k b/w = -2 k c^2 s^2 M_H^2/w, rephasing-invariant (c s b < 0 always) and
+    always negative (it reduces A). Hence
+       lambda_hs^eff = [c^2 (c_pi1R + c_pi2R) + s^2 (c_rho + c_rhop)]/2 - k c^2 s^2 M_H^2/w^2.
+    With the declared single threshold M_H = m_R and w = 2 m_R/g_R(m_R): M_H^2/w^2 = g_R(m_R)^2/4. The code's declared
+    constant is kappa_H = k M_H^2/m_R^2 (primary 1: mu_Phi and M_H = m_R), so the term is -kappa_H c^2 s^2 g_R(m_R)^2/4.
+    In BAU-L's normalisation (m_chi^2 = kappa_L w_d^2/2 = c^2 M_H^2) the same term is -k s^2 kappa_L/2.
+4.3 What else could contribute at O(h^4) (none, in the declared model):
+    - the heavy doublet H: its couplings linear in H are cubic in h (quartic vertices), so H exchange gives (h^dag h)^3/M_H^2,
+      O(v^2/M_H^2) (the brief's declared neglect); the sigma-h-H vertex combined with H's tadpole is O(h^6);
+    - phi_d: PQ forbids phi_u-phi_d mixing terms, and X_R^dag X_R ~ e_0 e_0^T gives no phi_u-phi_d portal entry: no
+      trilinear phi_d h h;
+    - the other X_R and X_L components (coloured, charged) and the Goldstones: no gauge-invariant h^dag h trilinear; the
+      would-be Goldstones are eaten, and heavy-vector exchange between h^dag D h currents is dimension six;
+    - the triplets: declared inert (brief (c); Test M's declared zeros: no X-T cubic, no tr(T Phi^dag Phi) cubic), so they
+      have no trilinear coupling to h^dag h and no tadpole.
+    deriv_checks B minimises over all 16 real fields that could carry a tadpole (Phi, X_R's and X_L's lepton rows): no
+    extra contribution appears (sec. 6).
+4.4 Limits. theta = 0: lambda_light = c_Phi1 - ((c_pi1R + c_pi2R)/2)^2/(c_tR + c_qR) = lambda_h - lambda_hs^2/lambda_s of
+    the full running, which is T4.A's tree matching (T4's K-T4-1: -0.0162287582 at Test M's point; reproduced, K4) -- and
+    with the truncated engine running instead it is Test M's own matching (R8's pass-through reproduces the engine bit for
+    bit, K6 (a)). y_t^SM = y_t^PS. So at theta = 0 the M-J model is "M-Sigma with T4.A's matching": K8 reproduces T4.A's
+    fit (LRT, Mbar_Pl: n* 1.5448009 against 1.5448040, M_t 173.70972 against 173.70968 GeV) through R8.
+    The brief cites T4's "+0.04 GeV" for this change; that is T4.B (full running plus the one-loop thresholds). The tree
+    matching used here is T4.A's: +0.18 GeV in M_t at Mbar_Pl (build report I-3).
+
+==========================================================================================================================
+5. CONSISTENCY CONDITIONS UNDER THE NEW MATCHING (implementation R10; build report I-8)
+==========================================================================================================================
+- (a) unchanged (f in (0, sqrt(4 pi)) at k_tr and m_R, solved).
+- (b) the engine's perturbativity plus |c_k| < 4 pi for the 22 quartics on the PS region.
+- (c) "lambda_h >= 0 on [m_R, k_tr)": evaluated on the light-direction tree quartic of the full running,
+  c^4 c_Phi1 + s^4 (c_tL + c_qL) + c^2 s^2 (c_pi1L + c_pi2L), on [m_R, k_tr) sampled as the engine samples (600 points,
+  mu < k_tr), tolerance -1e-12 (the engine's). At theta = 0 this is c_Phi1 of the full running.
+- (d) "lambda_s > 0 at the removal scale": the full-running lambda_s = c_tR + c_qR at the matching scale -- the lambda_s of
+  the matching. The same number is lam_s_removal, the scan's pole guard (a genuine bracket must not straddle lambda_s = 0,
+  the pole of the generalised Schur complement).
+- The engine's own (b), (c), (d) (on its truncated quartics) are recorded in cons['engine'].
+
+==========================================================================================================================
+6. CHECKS OF THE MATCHING ALGEBRA (deriv_checks run 2; K5)
+==========================================================================================================================
+Direct minimisation. The full tree potential on the 16 real fields (Phi: 8; X_R[3,:]: 4; X_L[3,:]: 4): all 22 invariants
+(exact 4-tensors of dt2_quartics restricted to these fields), the mass terms of sec. 1.7 (m_phi_u^2, m_phi_d^2, m_XL^2,
+m_XR^2 = -lambda_s w^2), the mixing term with b(r) ~ r^k (k = 1: 2 mu Re tr(Phi^dag X_L^dag X_R); k = 3: the same times
+t_R, a synthetic quintic used only to test the general-k formula), units w = 1, random g_R, M_H, theta. The light amplitude
+h is fixed along n_h = c e(Re Phi[0,0]) + s e(Re X_L[3,0]); the other 15 real fields are minimised by Newton with exact
+derivatives (pseudo-inverse on the flat gauge directions); lambda_eff = 4 x the h^4 coefficient of a degree-5 polynomial
+fit in h^2 of V(h) - V(0) over h/w = 0.02-0.16.
+
+   case (deriv_checks run 2)              sin^2   k  M_H/m_R  lambda (direct)   lambda (formula)   rel      without the
+                                                                                                           mixing vertex
+   random 0                               0.2473  1  1.585    +0.0178506142     +0.0178506142      6e-11    +0.002981
+   random 1                               0.1959  3  0.702    -0.0034727527     -0.0034727527      6e-09    -0.010181
+   random 2                               0.3739  1  0.822    -0.0078443762     -0.0078443762      2e-09    -0.013014
+   random 3                               0.3968  3  1.249    -0.0610122320     -0.0610122319      9e-10    -0.013451
+   random 4                               0.0864  1  0.911    -0.0646958043     -0.0646958044      4e-10    -0.067038
+   random 5                               0.0816  3  1.530    +0.0100825047     +0.0100825046      2e-08    -0.018797
+   random 6                               0.1079  1  0.725    -0.0559561246     -0.0559561240      1e-08    -0.057950
+   random 7                               0.4615  3  1.596    -0.2113695371     -0.2113695369      7e-10    -0.004746
+   T2 central couplings (f_L = f), s_min  0.1317  1  1        +0.0092886238     +0.0092886261      3e-07    +0.004565
+   T2 couplings f_L = 0, s_min            0.1317  1  1        -0.0075294650     -0.0075294651      2e-09    -0.012213
+   T2 central couplings, sin^2 0.51       0.5100  3  1        +0.0590411849     +0.0590411920      1e-07    +0.065491
+   T2 central couplings, theta = 0        0       -  1        -0.0162287582     -0.0162287582      8e-10    -0.016229
+
+   - The formula is exact at tree level to the fit's precision (worst 2.5e-7; the h^2 coefficient, the light mass, is
+     <= 3e-12). The last column (the formula without the mixing term's sigma vertex) differs by O(1): the term is needed.
+   - K5 repeats six of these cases in the controls (worst 2.5e-7), plus the invariants (5.8e-16), the eps orientation
+     (2e-17) and the mass matrix (3.4e-16).
+   - The code path (K6, at Test M's solved point, LRT): the pass-through equals the engine bit for bit; at sin^2 = 0 the PS
+     segment is bit-identical and the SM boundary is (g, y_t^PS, the full-running Schur complement) exactly; at sin^2 = 0.3
+     (f_L 0, kappa_H 2) the SM boundary is (cos(theta) y_t^PS, lambda_light) exactly; m_nu3 x 0.7 exactly.
+
+==========================================================================================================================
+7. SIZE AND SIGN AT FIXED COUPLINGS (Test M's recorded LRT point; T2's recorded couplings; g_R(m_R) = 0.54086)
+==========================================================================================================================
+lambda_light(theta) on the brief's grid sin^2 = 0, 0.05, 0.10, 0.1317, 0.20, 0.30, 0.40, 0.51 (deriv_checks E). This is a
+matching ingredient at fixed couplings, not a fit: in the real computation the refit of n and the running change every
+coupling (in the dry LRT runs, f and lambda_s fall strongly at theta > 0; build report sec. 5).
+
+   f_L = f, kappa_H = 1 : -0.01623 -0.00601 +0.00354 +0.00929 +0.02100 +0.03687 +0.05181 +0.06782
+   f_L = f, kappa_H = 1/3: -0.01623 -0.00756 +0.00094 +0.00624 +0.01749 +0.03361 +0.04946 +0.06677
+   f_L = f, kappa_H = 3 : -0.01623 -0.00178 +0.00980 +0.01592 +0.02661 +0.03822 +0.04784 +0.05904
+   f_L = 0, kappa_H = 1 : -0.01509 -0.01143 -0.00876 -0.00753 -0.00598 -0.00601 -0.00820 -0.01242
+   f_L = 0, kappa_H = 1/3: -0.01509 -0.01297 -0.01134 -0.01055 -0.00943 -0.00919 -0.01043 -0.01332
+   f_L = 0, kappa_H = 3 : -0.01509 -0.00723 -0.00256 -0.00098 -0.00051 -0.00492 -0.01253 -0.02167
+
+   Pieces (kappa_H = 1) at s_min: f_L = f: lambda_tree +0.01893, lambda_hs^eff +0.03791 (portal part +0.04627, mixing
+   vertex -0.00836); f_L = 0: lambda_tree +0.00193, lambda_hs^eff +0.03754. At theta = 0: lambda_tree = c_Phi1 = +0.00473
+   (f_L = f) or +0.00575 (f_L = 0), lambda_hs = 0.0559.
+   - With f_L = f the chi pieces are large and positive (c_tL + c_qL = +0.149, c_pi1L + c_pi2L = +0.112: the Majorana boxes
+     -4 f_L^4 and -8 f_L^2 y_nu^2 drive them up from zero), and lambda_light rises by +0.026 at s_min.
+   - With f_L = 0 they are gauge boxes only (c_tL + c_qL = -0.038, c_pi1L + c_pi2L = -0.015, c_pi2L = 0 exactly), so
+     lambda_tree falls -- the brief's prior -- but the Schur penalty falls more (c^2 on the portal and the mixing vertex), and
+     lambda_light still rises by +0.008 at s_min.
+   So the brief's "the chi_L quartics from zero (gauge boxes) lower the light quartic" holds for lambda_tree with f_L = 0
+   only; the light quartic as a whole rises at fixed couplings for either f_L.
+
+==========================================================================================================================
+8. THE MULTIPLE-POINT CONDITION: TWO READINGS (deriv_checks F; K4 records the betas; build report I-4)
+==========================================================================================================================
+- Brief (adopted): Q's condition stays beta(c_Phi1)(k_tr) = 0, i.e. (6 + 2 n_k^2) y_t^4 = box_h.
+- Alternative: the beta of the light-direction quartic vanishes at k_tr:
+     c^4 beta_Phi1 + s^4 beta_(tL+qL) + c^2 s^2 beta_(pi1L+pi2L) = 0  (all c_k = 0 there)
+  => (6 + 2 n_k^2) y_t^4 = box_h + [s^4 beta_(tL+qL) + c^2 s^2 beta_(pi1L+pi2L)]/c^4.
+  At Test M's k_tr couplings (16 pi^2 beta at zero quartics): f_L = f: beta_(tL+qL) = -1.937, beta_(pi1L+pi2L) = -1.222;
+  f_L = 0: +0.305, +0.166. The y_t(k_tr) the alternative needs, relative to the brief's, at fixed n_k, on the grid:
+     f_L = f: 1, 0.910, 0.727, none (no solution from s_min on: the Majorana box makes the right-hand side negative)
+     f_L = 0: 1, 1.0106, 1.0242, 1.0345, 1.0623, 1.1201, 1.2054, 1.3448
+  against the cos(theta) cost of y_t^SM: 0, 2.5, 5.1, 6.8, 10.6, 16.3, 22.5, 30.0 %.
+  So the reading is consequential: with f_L = 0 the alternative would offset half of the cos(theta) cost at s_min; with
+  f_L = f it would have no solution at all. The brief's reading keeps Q unchanged; the protocol must state it as declared.
+
+==========================================================================================================================
+8b. THE THETA = 0 BASELINE WITH SIGMA, AND THE 'MIXED' MATCHING (build report I-15)
+==========================================================================================================================
+- The one-time dry controls run with Sigma at theta = 0 (NOTES/dry/msj_controls_run2_output.txt; K12, fixed-n solves at
+  M-Sigma's recorded n* and solutions, f_L = f, the full running): at M-Sigma's anchor (Mbar_Pl, n* = 1.99871) the full
+  running moves M_h by -6.183 GeV and M_t by -0.129 GeV at fixed n, and the point becomes INCONSISTENT; at 10^16.00
+  (n* = 1.56757) the shifts are -0.057 and -0.0002 GeV, consistent.
+- Diagnosis without any solve (NOTES/k12_diag.py, k12_diag_run1_output.txt): the PS running integrated from M-Sigma's
+  recorded k_tr couplings reproduces its y_t^PS(m_R) to 1e-10; along it, at the anchor (f(k_tr) = 1.89):
+     engine (truncated):  lambda_h +0.0132, lambda_hs 0.2073, lambda_s 0.8905  -> Schur -0.0350 (M-Sigma's matching)
+     full, f_L = f:       c_Phi1 -0.0119,   lambda_hs 0.1571, lambda_s 0.6405  -> Schur -0.0504; condition (c) FAILS
+                          (c_Phi1 < 0 at m_R): c_qL = +0.886 and c_pi2L = +0.336 from the X_L Majorana box with f ~ 1.9
+                          feed beta(c_Phi1) through the scalar loops
+     full, f_L = 0:       c_Phi1 +0.0018,   lambda_hs 0.1564, lambda_s 0.6405  -> Schur -0.0364; consistent
+  and at 10^16.00 (f(k_tr) = 0.84) the three agree within 0.0002 (Schur -0.0088, -0.0090, -0.0089).
+  So the full running with f_L = f is a large model change at high k_tr, where M-Sigma's f is large; with f_L = 0 it is
+  a 0.5 GeV-scale change (as T4.A in LRT). This bears on I-1 (f_L) and on the brief's theta = 0 decision.
+- The 'mixed' matching (the brief's alternative; MATCH = 'mixed', implemented, off by default): the Phi-X_R pieces from
+  the engine's truncated running, the chi pieces from the full running:
+     lambda_tree   = c^4 lambda_h^eng + s^4 (c_tL + c_qL) + c^2 s^2 (c_pi1L + c_pi2L),
+     lambda_hs^eff = c^2 lambda_hs^eng + s^2 (c_rho + c_rhop)/2 - kappa_H c^2 s^2 g_R(m_R)^2/4,   lambda_s = lambda_s^eng;
+  (c) on the same light-direction quartic, (d) and the pole guard on lambda_s^eng. At theta = 0 it is M-Sigma's model
+  and consistency exactly (K6 (i): the SM boundary, M_h, M_t and the consistency equal the engine's bit for bit). It
+  mixes two truncations (the brief's objection): the Phi-X_R quartics without, the chi quartics with the loops of X_L, the
+  triplets and the second column.
+
+==========================================================================================================================
+9. WHAT THE CODE DOES (R8; msj_common.down_run_mj)
+==========================================================================================================================
+Inside mj_ctx(sin^2, f_L, kappa_H, match), for every Q down-run (planck quartics): the engine's non-v3 branch line for
+line, then
+  sol22 = run22(PS segment, k_tr -> m_R, f_L);  c = sol22 at m_R;  g_R(m_R) from the segment;
+  (lambda_tree, lambda_hs^eff, lambda_s, lambda_light) = light_quartic(c, sin^2, g_R(m_R), kappa_H[, the engine's
+  truncated (lambda_h, lambda_hs, lambda_s) of the same segment if match = 'mixed']);
+  SM boundary at m_R: (g1, g2, g3 tree-matched, cos(theta) y_t^PS(m_R), lambda_light); the SM run as the engine.
+R9 scales m_nu3 by cos^2(theta); R10 applies sec. 5; R11 records the matching. Outside the context, or for the engine's
+gauge fit (spectral quartics), R8 is a pure pass-through. Cost: the 22-coupling running adds about 5 ms (137 right-hand
+sides) to a down-run of about 11 ms (a run_point of about 19 ms): about +26-30 % per Q solve.

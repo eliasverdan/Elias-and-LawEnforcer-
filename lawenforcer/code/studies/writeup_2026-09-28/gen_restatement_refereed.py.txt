@@ -1,0 +1,183 @@
+import json, sys, os, shutil
+sys.stdout.reconfigure(encoding='utf-8')
+ROOT = r"<repo>"
+WD = ROOT + "/spectral_route_2026-09/notes/writeup_2026-09-28"
+E = json.load(open(WD + "/restatement_edits.txt", encoding='utf-8'))
+src0 = open(ROOT + "/restatement_paper/restatement.tex", encoding='utf-8').read()
+
+log = []
+def rep(i, old, new, why):
+    s = E[i]['new']
+    c = s.count(old)
+    assert c == 1, (i, c, old[:80])
+    E[i]['new'] = s.replace(old, new)
+    log.append((i, why))
+
+# ---- E1: main theorem C
+rep(1, "couplings outside\nultraviolet control and no stable vacuum, and composite vectors of the\nobserver's majorant are excluded.",
+    "couplings outside\nultraviolet control, and none of the flux vacua tested is stable; composite\nvectors of the observer's majorant are excluded.",
+    "C: 'no stable vacuum' restricted to the flux vacua tested")
+rep(1, "Remark~\\ref{rem:elementary}; partly\nnumerical and pre-registered.)",
+    "Remark~\\ref{rem:elementary}; analytic, or\nnumerical and pre-registered, except the exploratory\nProposition~\\ref{prop:control}.)",
+    "C: flag the exploratory control identity")
+
+# ---- E2: main theorem G (drafter's pending fix (a), plus 'unreduced')
+rep(2, "Dropping the spectral relations for Planck-scale criticality\nwith left--right parity passes a pre-registered top-mass test at the reduced\nPlanck mass, but fails at the Planck mass, and with the renormalisable\nPati--Salam-covariant Majorana carrier the Higgs-mass fit disappears\n(Propositions~\\ref{prop:testM}--\\ref{prop:testLD}; the last verdict rests on\ndeclared numerical deviations).",
+    "A completion that replaces the spectral relations by Planck-scale criticality\nwith left--right parity passes a pre-registered top-mass test at the reduced\nPlanck mass but fails at the unreduced Planck mass, and with the renormalisable\nPati--Salam-covariant Majorana carrier its Higgs-mass fit disappears\n(Propositions~\\ref{prop:testM}--\\ref{prop:testLD}; the last verdict rests on\ndeclared numerical deviations).",
+    "G: drafter's pending wording fix (a); 'unreduced'")
+
+# ---- E3: scope sentence
+E[3]['new'] = ("Section~\\ref{sec:tests} are numerical and pre-registered, as are those of\n"
+               "Section~\\ref{sec:gaugeorigin}, apart from Proposition~\\ref{prop:control} and the\n"
+               "repair search cited in Remark~\\ref{rem:elementary}, which are exploratory.")
+log.append((3, "scope: both exploratory items named"))
+
+# ---- E5: Section 5.1
+rep(5, "Three origins were tested\nagainst protocols frozen before the computations \\cite{KKLine,HLS}: Kaluza--Klein\nreduction on a space built from the fibre, composite vectors of the observer's\nmajorant, and, by elimination, elementary fields.",
+    "Two origins were tested\nagainst protocols frozen before the computations \\cite{KKLine,HLS}: Kaluza--Klein\nreduction on a space built from the fibre, and composite vectors of the\nobserver's majorant. Elementary fields are what remains; they were not tested.",
+    "5.1 intro: elementary fields were not a tested origin")
+rep(5, "Equal radii, the unit\nnull section, predict \\(3/2\\) and are excluded; the Einstein product\n\\(a=\\sqrt2\\,b\\) predicts \\(3/4\\), \\(14\\%\\) off, which the protocol scores as\ninconclusive.",
+    "Equal radii, the unit\nnull section, predict \\(3/2\\), \\(43\\%\\) off, which the protocol scores as FAIL;\nthe Einstein product \\(a=\\sqrt2\\,b\\) predicts \\(3/4\\), \\(14\\%\\) off, which it\nscores as inconclusive. These are tree-level comparisons, with the uncertainty\nof Corollary~\\ref{cor:subplanck}.",
+    "rem:kkcouplings: protocol labels, tree-level caveat")
+rep(5, "That is an\norder-one fitted ratio, set in the only ratio-free flux vacuum by the ratio of\ntwo flux densities (Proposition~\\ref{prop:fvs}(ii)).",
+    "That is an\norder-one fitted ratio; in the two-flux vacuum of Proposition~\\ref{prop:fvs}(ii)\nit is set by the ratio of two flux densities, and that vacuum is unstable.",
+    "rem:kkcouplings: 'only ratio-free flux vacuum' overclaim removed")
+rep(5, "whose calculable one-loop tower moves \\(\\ln(a/b)\\) by at most\n\\(0.16\\%\\), and the choice of matching scale by \\(1.2\\%\\), both upward.",
+    "whose calculable one-loop tower moves \\(\\ln(a/b)\\) by at most\n\\(0.16\\%\\), and the choice of matching scale by up to \\(1.2\\%\\), upward; neither\nreaches the doublet side.",
+    "cor:subplanck method: the 0.16% shift is not upward in every variant (g=2: -0.16%)")
+rep(5, "At the\nradii of the hybrid test the \\((\\mathbf{10},\\mathbf1,\\mathbf3)\\) weighs",
+    "At the\nradii of the hybrid test, before the flux doubling, the\n\\((\\mathbf{10},\\mathbf1,\\mathbf3)\\) weighs",
+    "nohiggs proof: 1.4e18 GeV is at the pre-doubling radii")
+rep(5, "The\nspectral coupling \\(g_S=S^{-1/2}\\) then exceeds every \\(g_i\\), and the sum rule\n\\(3y_t^2+y_\\nu^2=4g_S^2\\) is tighter than in Test~A.",
+    "Then\n\\(g_S=S^{-1/2}\\ge\\max_ig_i\\), the cutoff rises to\n\\(5\\times10^{17}\\)--\\(2.4\\times10^{18}\\)~GeV, and the longer Pati--Salam running\nraises \\(y_t\\) under the sum rule \\(3y_t^2+y_\\nu^2=4g_S^2\\).",
+    "rem:finitehiggs: 'tighter' was not a recorded result; state the recorded mechanism")
+rep(5, "against \\(172.57\\pm0.29\\)~GeV and an allowance of\n\\(1.09\\)~GeV: DEAD (A17).",
+    "against \\(172.57\\pm0.29\\)~GeV and an allowance of\n\\(1.09\\)~GeV: DEAD (A17). The first run also returned DEAD, but because a script\nerror discarded every root; the second run corrects that one call.",
+    "rem:finitehiggs: disclose the run-1 bug")
+rep(5, "\\begin{proposition}[No stable flux vacuum]\\label{prop:fvs}",
+    "\\begin{proposition}[The tested flux vacua are unstable]\\label{prop:fvs}",
+    "prop:fvs title limited to what was tested")
+rep(5, "disclosed before freezing (A19).\n\\end{proof}",
+    "disclosed before freezing (A19). No other stabiliser was tested under a frozen\nprotocol.\n\\end{proof}",
+    "prop:fvs: scope of the instability claim")
+rep(5, "(Corollary~\\ref{cor:subplanck}) and no stable vacuum\n(Proposition~\\ref{prop:fvs}), and composites of the majorant are excluded",
+    "(Corollary~\\ref{cor:subplanck}) and no stable vacuum among the flux vacua\ntested (Proposition~\\ref{prop:fvs}), and composites of the majorant are excluded",
+    "rem:elementary: vacuum claim limited to the tested vacua")
+rep(5, "An exploratory search of twenty-three repairs\n\\cite{KKRepair} found one partial repair, the lens quotient \\(N_3\\).",
+    "An exploratory search of twenty-three repairs\n\\cite{KKRepair}, not pre-registered, found no stabiliser among curvature-squared\nterms, Casimir energy and the spectral action, and one partial repair, the lens\nquotient \\(N_3\\).",
+    "rem:elementary: exploratory status and the other stabilisers")
+rep(5, "\\(\\SO(6,4)/S(\\mathrm O(6)\\times\\mathrm O(4))\\)",
+    "\\(\\SO(6,4)/\\mathrm S(\\mathrm O(6)\\times\\mathrm O(4))\\)",
+    "typography")
+
+# ---- E8: Section 9.3
+rep(8, "\\item the Majorana coupling of Test~A's engine, \\(-\\tfrac12f\\,sNN\\) with \\(s\\) a\nreal singlet",
+    "\\item the Majorana coupling of Test~A's engine, a singlet stand-in\n\\(-\\tfrac12f\\,sNN\\) with \\(s\\) a real singlet",
+    "testM model: name the singlet stand-in")
+rep(8, "twice the experimental error plus a theory uncertainty of\n\\(0.72\\)~GeV set by moving \\(k_{\\rm tr}\\) by a factor of ten either way.",
+    "twice the experimental error plus a theory uncertainty of\n\\(0.72\\)~GeV, the largest shift over the pre-registered variation set, which\ncomes from raising \\(k_{\\rm tr}\\) tenfold.",
+    "testM (i): Delta_th is the largest variant shift (W1b), not a symmetric k_tr band")
+rep(8, "and the variant that removes the heavy states\nat their own masses;",
+    "and the variant that removes the singlet and the heavy\nneutrinos at their own masses, whose light quartic is negative inside the\nPati--Salam range;",
+    "testM (ii): W4 described as recorded")
+rep(8, "\\item Along the curve \\(M_h=125.20\\)~GeV in the \\((k_{\\rm tr},n)\\) plane,\n\\(|M_t-172.57\\,{\\rm GeV}|\\le0.58\\)~GeV only for\n\\(k_{\\rm tr}\\in[10^{16.12},10^{17.77}]\\)~GeV.",
+    "\\item Along the curve \\(M_h=125.20\\)~GeV in the \\((k_{\\rm tr},n)\\) plane, on the\nscored grid, \\(|M_t-172.57\\,{\\rm GeV}|\\le0.58\\)~GeV only for\n\\(k_{\\rm tr}\\in[10^{16.25},10^{17.77}]\\)~GeV, whose lower edge is set by a grid point\nwithout a fit; a recorded finer resolution moves it to \\(10^{16.12}\\)~GeV, where the\n\\(M_t\\) condition sets it.",
+    "testT4 (ii): the scored window is [16.25,17.77]; 16.12 is a recorded extra")
+rep(8, "On\nthe curve \\(M_t\\ge172.66\\)~GeV, and a principle that fixes both \\(k_{\\rm tr}\\) and\n\\(n\\) must reproduce \\(n\\) on it to \\(\\pm0.009\\) at fixed \\(k_{\\rm tr}\\). The label\nis TARGET (edge-limited).",
+    "On\nthe curve \\(M_t\\ge172.66\\)~GeV with this engine, and a principle that fixes both\n\\(k_{\\rm tr}\\) and \\(n\\) must reproduce \\(n\\) on it to \\(\\pm0.009\\) at fixed \\(k_{\\rm tr}\\)\n(a recorded tolerance, outside the scored map). The label is TARGET\n(edge-limited).",
+    "testT4 (ii): T-kn is a recorded extra; engine qualifier")
+rep(8, "in (i) four fixes\nthat leave the frozen rules unchanged, and in (ii) a fit rule",
+    "in (i) four fixes\nthat leave the frozen rules unchanged, without which the run would have scored\nINCONCLUSIVE, and in (ii) a fit rule",
+    "testT4 method: run-1 outcome of T4 disclosed")
+rep(8, "now rejected by requiring \\(|M_h(n)-125.20\\,{\\rm GeV}|<10^{-3}\\)~GeV at the\nfit (A21).",
+    "now rejected by requiring \\(|M_h(n)-125.20\\,{\\rm GeV}|<10^{-3}\\)~GeV at the\nfit; taken literally, the first run would have scored TARGET on a spurious edge\n(A21).",
+    "testT4 method: run-1 outcome of the map disclosed")
+rep(8, "it\nis also the only carrier available when the gauge fields come from \\(N\\)\n(Proposition~\\ref{prop:nohiggs}(iii)).",
+    "in the\nKaluza--Klein hybrid of Section~\\ref{sec:gaugeorigin} the carrier has to be this\nfield, since \\(X_R\\) lies neither in \\(\\End(\\Hf)\\) nor among the Kaluza--Klein\nmodes, and the geometry supplies no light Majorana carrier\n(Proposition~\\ref{prop:nohiggs}(iii)) \\cite{TestLD}.",
+    "carrier paragraph: drafter's pending fix (b), without the unchecked claim about X_R")
+rep(8, "\\(M_h\\le113.4\\)~GeV. The scan solved all \\(76\\) points. R FAILS.",
+    "\\(M_h\\le113.4\\)~GeV at every grid point. The scan solved all \\(76\\) points. R FAILS.",
+    "testLD (i): grid qualifier")
+rep(8, "\\(M_t=178.84\\)~GeV, with \\(f(k_{\\rm tr})=8.8\\),\nnon-perturbative.",
+    "\\(M_t=178.84\\)~GeV in a fit that is inconsistent, with\n\\(f(k_{\\rm tr})=8.8\\), non-perturbative.",
+    "testLD (iii): the legs-off fit is inconsistent")
+rep(8, "The verdict above was reached after declared numerical deviations only: a damped\niteration of the top-mass self-consistency and a homotopy from Test~M's solution,\na sub-stepped scan, and, in LD-P, a pseudo-arclength continuation in \\(n\\) and the\nleg strength with a guard at the Schur pole and an interpolated landing at full\nstrength. They change the numerical path, not the model, the conditions or the\ndecision rules. Before LD-P, P was undecided (34 of 76 points solved), and LD-P's\nown frozen run was inconclusive from landing failures.",
+    "The verdict above was reached after declared numerical deviations only. In Test~LD\nthey are a damped iteration of the top-mass self-consistency, a homotopy from\nTest~M's solution and a sub-stepped scan; after them R failed and P was undecided\n(34 of 76 points solved). Test~LD-P, a separately frozen addendum, decides P by\npseudo-arclength continuation in \\(n\\) and the leg strength with a guard at the\nSchur pole; its frozen run was inconclusive from landing failures, and its\nverdict follows one declared deviation, a landing at full strength from an\ninterpolated point. None of the deviations changes the model, the conditions or\nthe decision rules.",
+    "testLD method: the continuation is LD-P's frozen method, not a deviation")
+rep(8, "Test~M's pass therefore holds only for its own declared content, with a\nnon-renormalisable \\((\\mathbf4,\\mathbf1,\\mathbf2)\\) Majorana term, and only at the\nreduced Planck mass. With the renormalisable covariant carrier, which the\nKaluza--Klein reading requires, the Higgs-mass fit disappears, and no top-mass\nprediction of the construction survives.",
+    "Test~M's pass therefore holds only for its own declared content, the\n\\((\\mathbf4,\\mathbf1,\\mathbf2)\\) carrier with a singlet stand-in for its\nnon-renormalisable Majorana term, and only at the reduced Planck mass. With the\nrenormalisable covariant carrier, which the Kaluza--Klein reading requires, the\nHiggs-mass fit disappears on every grid point decided, so that reading has no\ntop-mass prediction.",
+    "closing paragraph: 'no top-mass prediction survives' overclaimed")
+
+# ---- E9: conclusion 'does not supply'
+rep(9, "couplings outside\nultraviolet control and no stable vacuum, and composite vectors of the majorant\nare excluded;",
+    "couplings outside\nultraviolet control, and none of the flux vacua tested is stable; composite\nvectors of the majorant are excluded;",
+    "conclusion: vacuum claim limited to tested vacua")
+
+# ---- E12: closed routes
+rep(12, "for the gauge fields,\nKaluza--Klein reduction on the null-direction space and composite vectors of the\nmajorant (A17--A20).",
+    "for the dynamical\norigin of the gauge fields, Kaluza--Klein reduction on the null-direction space\nand composite vectors of the majorant (A17--A20).",
+    "closed routes: KK kinematics stand; only the dynamical origin is closed")
+
+# ---- E13: open problem (c)
+rep(13, "Test~M drops the spectral relations, but its surplus does\nnot survive the covariant Majorana carrier (Proposition~\\ref{prop:testLD}).",
+    "Test~M breaks the rule by dropping the spectral\nrelations, but its pass is not robust to the transition scale and does not\nsurvive the covariant Majorana carrier (Propositions~\\ref{prop:testT4}\nand~\\ref{prop:testLD}).",
+    "open problem (c): include T4")
+
+
+# ---- E15: split the appendix table so it can break across pages
+rep(15, r"""Scripts \texttt{cmk\_run.py}\\
+A17 &""",
+    r"""Scripts \texttt{cmk\_run.py}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+& Check and location (continued)\\
+\midrule
+A17 &""",
+    "appendix: the table with A17-A22 overflows a page by 278pt; split it after A16")
+
+# ---- new edits
+new_edits = [
+ {"file": "restatement_paper/restatement.tex",
+  "old": "fibre and must be introduced separately.",
+  "new": "fibre and must be introduced separately; Kaluza--Klein reduction on the fibre's\nspace of null directions supplies their kinematics, but no chiral matter, no\nlight Higgs fields and, among the flux vacua tested, no stable vacuum, so we take\nthem to be elementary.",
+  "why": "Abstract: one sentence on the gauge-field origin tests (Sec. 5.1)."},
+ {"file": "restatement_paper/restatement.tex",
+  "old": "it. Finally, the most predictive completion, the spectral model with the",
+  "new": "it. The most predictive completion, the spectral model with the",
+  "why": "Abstract: 'Finally' no longer ends the abstract."},
+ {"file": "restatement_paper/restatement.tex",
+  "old": "predicts a top-quark mass of about 182 GeV, against 172.6 GeV measured.\n\\end{abstract}",
+  "new": "predicts a top-quark mass of about 182 GeV, against 172.6 GeV measured.\nFinally, a completion by Planck-scale criticality with left--right parity passes a\npre-registered top-mass test only at the reduced Planck mass, and it loses its\nHiggs-mass fit with the renormalisable covariant Majorana carrier.\n\\end{abstract}",
+  "why": "Abstract: one sentence on Test M, T4 and Test LD (Sec. 9.3)."},
+ {"file": "restatement_paper/restatement.tex",
+  "old": "\\(c_1=6f^2/M_{\\rm Pl}^2\\) and\n\\(c_3=0\\), where \\(M_{\\rm Pl}=2.4\\times10^{18}\\) GeV is the reduced Planck mass.",
+  "new": "\\(c_1=6f^2/\\bar M_{\\rm Pl}^2\\) and\n\\(c_3=0\\), where \\(\\bar M_{\\rm Pl}=2.4\\times10^{18}\\) GeV is the reduced Planck mass.",
+  "why": "Notation: the new text (and Sec. 9.2) use M_Pl for the unreduced mass; rem:observers now uses \\bar M_Pl for the reduced one."},
+]
+E.extend(new_edits)
+
+# ---- sequential application with uniqueness checks
+s = src0
+for i, e in enumerate(E):
+    c0 = src0.count(e['old'])
+    c = s.count(e['old'])
+    assert c0 == 1 and c == 1, (i, c0, c, e['old'][:60])
+    s = s.replace(e['old'], e['new'])
+print("all", len(E), "anchors unique in original and sequentially")
+json.dump(E, open(WD + "/restatement_edits_refereed.txt", "w", encoding='utf-8'), ensure_ascii=False, indent=1)
+# also the requested alternative name
+json.dump(E, open(WD + "/restatement_refereed_edits.txt", "w", encoding='utf-8'), ensure_ascii=False, indent=1)
+for l in log: print(l)
+
+# ---- scratch build
+B = WD + "/build_restatement_ref"
+if os.path.isdir(B): shutil.rmtree(B)
+shutil.copytree(ROOT + "/restatement_paper", B, ignore=shutil.ignore_patterns('before_*', 'checks'))
+open(B + "/restatement.tex", "w", encoding='utf-8', newline='').write(s)
+print("scratch written")

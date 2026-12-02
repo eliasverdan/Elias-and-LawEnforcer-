@@ -1,0 +1,27 @@
+Reconstructed unified diffs of bd_task.py (BD_FROZEN.txt N3, N4, N5): dev/bd_task_N2_reconstructed.py is the file as created at
+N2 (12:03), dev/bd_task_N3_reconstructed.py the file after N3 (13:06); bd_task.py is the file after N4 (15:16).
+
+--- dev/bd_task_N2_reconstructed.py	2026-10-20 21:23:17.749332700 +0200
++++ dev/bd_task_N3_reconstructed.py	2026-10-20 21:23:17.749332700 +0200
+@@ -13,6 +13,7 @@
+ kap, diag, save = float(sys.argv[1]), sys.argv[2] == '1', sys.argv[3] == '1'
+ out = pathlib.Path(sys.argv[4])
+ r = BC.task_bd(kap, diag, save)
++out.parent.mkdir(parents=True, exist_ok=True)     # N3: the directory can vanish while the task runs
+ tmp = out.with_suffix('.tmp')
+ tmp.write_text(json.dumps(r), encoding='utf-8')
+ os.replace(tmp, out)
+--- dev/bd_task_N3_reconstructed.py	2026-10-20 21:23:17.749332700 +0200
++++ bd_task.py	2026-10-20 15:16:06.754208400 +0200
+@@ -9,8 +9,11 @@
+ HERE = pathlib.Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ import bd_common as BC  # noqa: E402
++import numpy as np  # noqa: E402
+ 
++np.savez = np.savez_compressed    # N4: compressed state files (the quartic tensor is 99% exact zeros)
+ kap, diag, save = float(sys.argv[1]), sys.argv[2] == '1', sys.argv[3] == '1'
++save = True                       # N4: every task saves its states at t1 and t_D5 (for P1 and the referee)
+ out = pathlib.Path(sys.argv[4])
+ r = BC.task_bd(kap, diag, save)
+ out.parent.mkdir(parents=True, exist_ok=True)     # N3: the directory can vanish while the task runs

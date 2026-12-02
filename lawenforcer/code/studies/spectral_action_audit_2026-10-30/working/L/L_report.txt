@@ -1,0 +1,449 @@
+AUDITOR L REPORT: cluster L (vacuum-selection theorems: the "wall" and the lock family)
+=======================================================================================
+ID: L
+Date: 2026-10-30
+Status: COMPLETE (all nine claims checked at least at their load-bearing step; see NOT CHECKED)
+
+Read: BRIEF.txt; RS restatement.tex l.76-101, 200-265, 1137-1195, 1605-2193; P4_referee.md (all);
+  orch_lock_check.py; LOCK vacuum.tex l.340-500; RA sec7_spectral.tex l.570-777; SYNTHESIS.md (all);
+  RESULTS_2026-09-24_predictive_tests.md l.160-335; scripts/pt_B_lock_backgrounds.py (all);
+  TOPOLOGY_AND_BEYOND.md l.104-142; RESULTS_2026-09-25_T1_topology_check.md l.67-128, 283-328;
+  RESULTS_2026-09-26_lorentzian_spectral_action.md l.126-205; RESULTS_2026-09-26_lorentzian_lock_
+  rerun.md (grep); scripts/lsa_job2_lorentzian_lock.py l.30-190; indefinite_trace_lemma NOTE.md (all);
+  nonadditive_spectral NOTE.md l.14-103; partner_slope_lemma NOTE.md l.1-80;
+  RESULTS_2026-09-27_physical_hierarchy_hessian.md l.11-90 (+ result lines by grep);
+  obstruction_audit_2026-10-28 NOTE.md l.36-115.
+  NOTE ON INDEPENDENCE: the RS proof of thm:lock sits next to its statement and was seen while
+  reading the statement. The kernel identity (int f K) and the form factor were derived by me before
+  that; the Abel step was then checked line by line and re-implemented from my own antiderivative.
+  P4_referee.md, orch_lock_check.py, LOCK vacuum.tex and the earlier audits were NOT read before the
+  L1/L2 verdicts below were formed.
+Ran (all in this folder, each output saved as <script>_output.txt next to it):
+  L_formfactor_check.py, L_lock_check.py, L_u8_check.py, L_hessian_check.py, L_misc_check.py
+  (numpy/scipy only; no record script imported or re-run).
+
+-------------------------------------------------------------------------------------------------
+INDEPENDENT DERIVATION (summary; Lambda = 1)
+-------------------------------------------------------------------------------------------------
+(1) Flat Euclidean R^4, D = D_M(x)1 + gamma_5(x)D_F, D_M = i gamma^mu(d_mu + A_mu), D_F constant and
+    Hermitian on H_F (Majorana block included). D^2 = D_M^2 (x) 1 + 1 (x) D_F^2 - i gamma_5 gamma^mu (x) [A_mu, D_F].
+    For A = 0: density = int d^4p/(2pi)^4 4 sum_mu f(p^2+mu) = (1/4pi^2) sum_mu F(mu),
+    F(m) = int_m^inf (v-m) f(v) dv, F'' = f, F'(0) = -f2.  (Agrees with RS lem:density l.1622-1625.)
+(2) Quadratic gauge term, one Dirac fermion of mass m with [A, D_F] = 0: from the Barvinsky-Vilkovisky
+    second-order heat trace with U = m^2 - (1/2) gamma gamma F and Omega = F, the combination
+    -f_BV(x) + 4 f_Omega(x) = 4 f_BV'(x) = -4 int_0^1 xi(1-xi) e^{-xi(1-xi)x} dxi; superposing over the
+    Laplace measure of f gives
+       S_2 = (1/16 pi^2) int tr(F_h(-p) F_h(p)) * 4 int_0^1 xi(1-xi) f(m^2 + xi(1-xi) p^2) dxi
+    (F_h Hermitian).  At m = 0 this is pi_f(p^2) of RS l.1696, with pi_f(0) = (2/3) f(0) = the CCM
+    f0/(24 pi^2) Yang-Mills coefficient.
+(3) Energy comparison: with equal trace and equal count, V(a) - V(b) = int_0^inf f(t) [sum (a_i - t)_+ -
+    sum (b_i - t)_+] dt.  For a = (M,0,..,0) this is RS's K(u) (l.1753-1754), K >= 0.
+(4) Useful identity: pi_f(q) = int_0^1 (1-t^2) f(q(1-t^2)/4) dt (substitution v = q(1-t^2)/4).
+
+-------------------------------------------------------------------------------------------------
+CLAIM L1: RS prop:schur (l.1672): if f >= 0, V is Schur-convex; at fixed norm the rank-one spectrum
+          (M,0,...,0) is its maximum; on the composite cone rank-one spectrum iff rank X = 1.
+WHERE: RS l.1672-1687 (statement and proof); V from lem:density l.1621-1645; setting l.1610, 1666-1668;
+       scope l.259-262 ("one family, the bidoublet switched off in Lemma density to Theorem lock").
+DEPENDS ON: lem:density (phi = 0, one family); F'' = f; Karamata; cone Takagi values (x^2,y^2,xy,xy).
+CHECK: derivation (1),(3) above. L_lock_check.py S1 (phi=0 spectrum = Takagi^2 twice + 16 zeros, dev
+  1.8e-15; control phi != 0 deviates 4.5e-2), S2 (cone Takagi values, dev 8e-16; rank-one X on the
+  nu_R line gives one nonzero value), S3 (1200 comparisons, positive cutoffs never prefer rank one).
+  (a) Variable: for one family and phi = 0 the SM (nu_R) vacuum H = w e_nu e_nu^T is exactly rank one in
+      the Takagi variable; on the cone it is X = sqrt(w) e_4 e_up^T. Cone competitors (y > 0) are a
+      subset of the theorem's m', so the maximum statement covers the fluctuation image.
+  (b) Is fixed norm the right comparison? Yes, and the unconstrained problem is stronger: on the phi = 0
+      arena V = sum_k F(m_k) is separable, so the global minimum over ALL configurations (any norm) is
+      (argmin F)^8 on the linear field; a rank-one point can be a global minimiser only if
+      F(M) = F(0) = min F, and then it ties with the symmetric point D_F = 0. On the cone the same holds
+      (compare with (a,a): if F(a^2)+7F(0) < 8F(0) then 4F(a^2)+4F(0) is lower still). So for EVERY
+      cutoff, of either sign, rank one is never the unique minimiser at unconstrained norm.
+      S7: 200 random cutoffs of five classes, 0 cases; a concentration-rewarding control functional is
+      detected. For f >= 0 the unconstrained problem runs away (prop:notree) towards maximal rank.
+      With the bidoublet on, V is a sum of 32 terms F(mu_i) >= 32 min F, attained at H = 0,
+      phi = c * unitary (checked): the global minimum is never the SM vacuum either.
+  (c)/(e) Sign: the Euclidean action is minimised; F'' = f >= 0 makes F convex, so the rank-one
+      (majorising) spectrum is the MAXIMUM; convexity points the way the record says.
+  BIDOUBLET ON (load-bearing hypothesis): with phi != 0 the spectrum of D_E(phi,H)^2 is not the Takagi
+      spectrum and the rank-one spectrum no longer majorises the cone spread at equal phi and equal
+      ||H|| (equal Tr D_E^2, checked). S5: the kernel w(t) is negative on a window at the Dirac scale for
+      every phi != 0, with -min w / max w = c (|phi|/m_R)^2 exactly (fitted power 2.00, quaternionic and
+      random phi). Explicit counterexample: |phi| = 0.3 m_R, m_R = Lambda, cone spread y = x,
+      f = 1e-2 e^{-u} + C^2 bump on the window (f > 0 everywhere, so pi_f > 0, no ghost):
+      V(rank one) - V(spread) = -1.30e-2 < 0; the same cutoff with phi = 0 gives +3.5e-2 (lock obeyed).
+      With f(0) = 0.1 there is no reversal at that phi. Smooth random positive cutoffs at
+      |phi|/m_R = 0.01: 0 reversals in 200.
+VERDICT: OK as stated (phi = 0, one family), by derivation + script.
+         GAP-minor (scope): the physical SM vacuum has phi != 0, and prop:schur is false for some positive
+         cutoffs once phi != 0 (counterexample above). The record states the phi = 0 scope explicitly
+         (mt:lock l.219-220, l.259-262, rem:local l.2162-2164) and covers phi != 0 only locally (truncated
+         Hessian L8, partner-slope lemma L5). The conclusion survives: the violation is O((m_D/m_R)^2)
+         ~ 1e-24 in the physical hierarchy, so reversal needs a positive cutoff peaked at
+         u ~ m_D^2/Lambda^2 by ~24 orders over its values on [0, M]; and the unconstrained argument (b)
+         gives "never uniquely rank one" for every cutoff without any norm convention.
+         Note on (a): on the LINEAR arena "rank one" is not "SM": the rank-one U(8) orbit contains
+         colour-breaking entangled lines with the same Takagi spectrum. prop:schur/thm:lock decide only
+         rank one vs spread (the Li sign); the orientation (eta_eff) is NAS Fact 1's business. On the cone
+         rank-one X gives the product line automatically. RS mt:lock words this correctly ("every rank-one
+         Majorana configuration, the Standard Model one included"). Agrees with the 28 Oct obstruction
+         audit's N4 point.
+CONSEQUENCE IF WRONG: RS abstract l.94-98, mt:lock l.225-230, sec:dynamics l.1605-1668; every
+  "spectral action prefers the spread" statement.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L2: RS lem:formfactor (l.1709) and thm:lock (l.1730): for every cutoff f with
+          int(1+u)|f| < inf, V(M,0..0) - V(m') = int_0^M mu(s) pi_f(4s) ds, mu >= 0 independent of f;
+          rank-one preference at M = (m_R/Lambda)^2 needs pi_f < 0 at some p <= 2 m_R.
+WHERE: RS l.1694-1785 (admissible class, lemma, theorem, proofs); rem:lockscope l.1787-1830.
+DEPENDS ON: lem:density (phi = 0, one family), heat-kernel form factor, Abel inversion.
+CHECK: Form factor: derivation (2); L_formfactor_check.py computes the quadratic term of Tr f(D^2) for
+  a weak transverse plane-wave abelian field by second-order spectral perturbation theory in the
+  plane-wave basis (no heat kernel; spin traces checked with explicit gamma matrices) and compares with
+  p^2 pi_f(p^2)/(4 pi^2): heat kernel, e^{-u}cos 3u, (1+u)^{-3}, 2e^{-2u}-e^{-u}, p^2 = 0.3..8:
+  worst rel. dev 1.1e-13. Controls fail as they should (xi^2 kernel: 6.2; factor 3: 0.25; F in place of
+  f: 5.8). Gauge invariance J(0) = 0 holds analytically.
+  Identity: my kernel identity (3) equals RS's K; the Abel step re-done (antiderivative
+  s^{3/2} int u^{-2}(u-s)^{-1/2} du = sqrt(s(u-s))/u + arctan sqrt((u-s)/s)); R = 2K/u is continuous,
+  non-increasing (R' = -2A/u^2, A >= 0), R(M) = 0, so mu >= 0. L_lock_check.py S3: 1200 comparisons
+  (cone and linear-field spreads, M in [1e-3, 2]) for completely monotone, non-monotone positive,
+  sign-changing exponential sums, damped oscillating and sign-changing C^2-bump cutoffs: identity holds
+  to 1e-6 (quadrature-limited), min mu >= 0 in every case, 365 rank-one-preferred cases, ALL with
+  pi_f < 0 on (0, 4M]; 0 counterexamples. Controls: pi_f(2s) in place of pi_f(4s) breaks the identity
+  (0.155 vs 0.121); for a NON-rank-one top the Abel weight goes negative (-0.45, -0.12) and a ghost-free
+  sign-changing cutoff (pi_f >= +0.20 on [0, 4M]) prefers a majorising rank-THREE top over a spread
+  (V(a)-V(b) = -1.9e-2): the rank-one hypothesis is load-bearing and the check can fail.
+  Hypotheses examined:
+  - "one Dirac-type sector", Majorana sector and J: D^2 = D_M^2 (x) 1 + 1 (x) D_F^2 holds for any
+    constant Hermitian D_F, Majorana block included; the form factor is evaluated at D_F = 0, where the
+    J pairing is irrelevant; the particle/antiparticle doubling multiplies the energy (each sigma_k^2
+    twice) and the generator trace by positive factors. Nothing there breaks the hypothesis. What does
+    break it is the bidoublet (L1 above): D_F^2 not block-diagonal between Dirac and Majorana blocks.
+  - The "ghost" is physical in the vacuum itself: at phi = 0 with rank-one H only nu_R is massive, so
+    the gluon and SU(2)_L form factors in the SM vacuum are exactly (positive constant) x pi_f. A
+    negative Euclidean form factor at real momentum is a negative static magnetic energy (and a
+    spacelike propagator pole): "state of negative energy" (RS l.97) is fair.
+  - Three families (RS restricts to one family): with H = h (x) Y on one product line the lock holds
+    family by family against family-factorised spreads (S6: identity per family, mu >= 0, 11 preferred
+    cases all with ghosts). But in the 8n-dim Takagi variable the n-family SM vacuum is rank n, the
+    theorem's weak sense of "prefers" (V lower than SOME m') does not transcribe: every positive cutoff
+    puts the 3-family SM vacuum below the one-family-concentrated configuration of the same norm.
+  - Window: supp mu in [0, M] gives q = 4s <= 4M, i.e. p <= 2 m_R. OK.
+  - Admissible class: compact-support C^2 extension argument checked (Fourier transform O(omega^-2)).
+  - Convention: "positive constant times tr(F(p)F(-p)) pi_f" is positive only for Hermitian F.
+  - The A6 heat-kernel check alone cannot distinguish pi_f from pi_F: for f = e^{-tau u},
+    F = f/tau^2. Not an error (the superposition proof and my multi-cutoff check cover it).
+VERDICT: OK (lemma and theorem, as stated: phi = 0, one family, flat, constant fields, quadratic order),
+         by two independent derivations of the form factor, an independent implementation of the
+         identity, and a 1200-case scan with failing controls.
+         GAP-minor (shared with L1, scope stated by RS): the bidoublet-off hypothesis; the theorem is
+         false for phi != 0 at |phi| ~ m_R, true up to O((m_D/m_R)^2) in the physical hierarchy.
+         GAP-minor (families): the rank-one TOP is load-bearing; per family it holds (see FINDINGS 3).
+         Conclusion survives.
+         CONVENTION (minor): sign of tr(F F) positivity needs Hermitian field strengths.
+CONSEQUENCE IF WRONG: RS abstract l.94-98, mt:lock l.218-230, rem:lockscope, sec:conclusion;
+  LOCK paper; every "needs a gauge ghost" line in the record.
+
+Record's own L2 material, read AFTER the verdicts above: P4_referee.md R1-12 (same kernel identity,
+  Abel step and BV form factor; scope "flat, constant fields, quadratic order, one Dirac-type sector,
+  rank one vs equal-norm spreads"; no mention of the bidoublet), orch_lock_check.py (cone spreads
+  M(p^2,pq,pq,q^2) are correct m-vectors; heat-kernel control), LOCK vacuum.tex l.355-490 and RA
+  sec7_spectral.tex l.570-692 (both say "Take a Majorana block H with phi = 0"). I AGREE with P4 R1-12
+  and with the orchestrator check. Two small points against them:
+  - Notation drift: P4 calls the CUTOFF F and the density G (pi(q) = 4 int xi(1-xi) F(...)); RS/RA/LOCK
+    call the cutoff f and the density F. The audit brief's L2 line inherited P4's notation, where it
+    reads as the wrong function in RS's notation. CONVENTION.
+  - RA thm:lock (sec7_spectral.tex l.612-620) asserts pi_f is the gauge form factor "for a cutoff of
+    either sign with convergent moments"; it is proved only for admissible cutoffs (RS l.1824-1825 says
+    so). DRIFT (RA), acknowledged in RS.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L3: RS rem:lockscope (l.1787) and extensions: (i) curved/compact backgrounds for completely
+          monotone (CM) cutoffs; (ii) flat connections, class-weighted lock; (iii) Lorentzian Feynman
+          spectral action of the one-sided Dang-Wrochna class.
+WHERE: RS l.1787-1830, l.246-251; (i) RESULTS_2026-09-24_predictive_tests.md l.162-217 (protocol),
+  l.285-335 (results), scripts/pt_B_lock_backgrounds.py; (ii) notes/topology_2026-09-25/
+  TOPOLOGY_AND_BEYOND.md l.104-142, RESULTS_2026-09-25_T1_topology_check.md l.67-128, 283-328;
+  (iii) RESULTS_2026-09-26_lorentzian_spectral_action.md l.126-200, RESULTS_2026-09-26_lorentzian_lock_
+  rerun.md, scripts/lsa_job2_lorentzian_lock.py.
+DEPENDS ON: L1/L2; heat-kernel positivity; Lemma W (rho_L = i rho_E, pi_L = i pi_f).
+CHECK: (i) Re-derived: if the background gauge field acts trivially on the right slots, [A, D_F] = 0 on
+  every slot (checked slot by slot: L slots have D_F = 0, R and R-bar have A = 0), so the heat operator
+  factorises on R + R-bar, K_M(s) = sum_j e^{-s lambda_j}|psi_j(x)|^2 >= 0, and for CM f the density
+  2 int dnu K_M sum_k e^{-tau m_k} is convex in each m_k: Schur-convex. Proof correct. The O(R)
+  heuristic F_M(m) ~ F(m + R/12) is right (spinor a_2 = -R/3 per 4 components). Script read: S^4 Dirac
+  spectrum (n+2)^2/a^2 with total multiplicity (4/3)(n+1)(n+2)(n+3) correct; flat-limit normalisation
+  3 eps^2/2 correct; circle G(M) = int sqrt(u) f(u+M) du closed forms correct (incl. pi/8 for
+  (1+u)^-3); cone spreads are correct m-vectors.
+  (ii) Read T1's correction (parallel, not constant, D_F; caught by a direct-operator control) and the
+  across-class result (CM cutoffs: rank-one nu_R cheaper than the spread in 73/120 periodic rows up to
+  L Lambda = 10). Estimate: across-class weight differences are O(exp(-L^2 Lambda^2/4)) against a
+  within-class gap O(f0 M^2), so the imprinting reaches L Lambda ~ sqrt(4 ln 1/M) ~ 8 at M ~ 1e-7:
+  "near the cutoff scale" is fair. The dismissal via prop:chargebit (no Higgs zero mode) was not
+  checked (topology, outside cluster L).
+  (iii) Re-derived Lemma W: every Lorentzian quantity is i x (Euclidean expression with s -> i t)
+  (Fresnel: int d^4p e^{-i t p_L^2} = -i pi^2/t^2). Density: rho_L = (-i/16pi^2) int phi t^-2 e^{-itx}
+  = i rho_E[f] since F_f = int phi e^{-itx}/(it)^2. Form factor: the 4D prefactor s^2 (4 pi s)^-2 is
+  s-independent, so pi_L = i pi_f with the SAME factor i as the density. This relative phase is the
+  load-bearing step (a relative minus sign would flip the ghost criterion for every theta); it is
+  right. Then Re(e^{i theta} S_L) is the Euclidean functional of the real cutoff
+  g_theta = Re(i e^{i theta} f) on both sides: same statement as thm:lock, exactly.
+  Script read (lsa_job2_lorentzian_lock.py l.124-176): K, dV, pi_min correct. BUT spreads() l.170-172
+  builds the "cone" points as v = (1, r^2, r, r)/sum: these are the cone's TAKAGI values (x^2,y^2,xy,xy),
+  used as the m-vector; the cone's m-vector is (x^4, y^4, x^2y^2, x^2y^2). The frozen protocol (§2.3,
+  l.174) has the same wording. At y/x = 1 the two coincide; at y/x = 0.5 the scanned point is not on the
+  cone. Harmless (thm:lock holds for every m'), but the label is wrong. The rerun copies the function.
+  Can the checks fail?  (i) The B.1 numerical check is automatic for any positive multiplicities (a
+  CM f gives a convex mode sum whatever the spectrum), so it cannot detect a spectrum error; the real
+  checks are K-B2 (densities approach flat: 0.99, 0.9999) and B.2 (non-CM cutoffs DO flip at small
+  a Lambda: the detector works). (ii) The direct-operator control N2' is a genuine check and it did fail
+  the review's original statement. (iii) N2 re-tests the Euclidean identity on g_theta and cannot fail
+  independently; N0 (Fresnel), N1 (F_f two ways) and N3 (reflected arena: 7715 escapes) are genuine
+  checks; pi_L = i pi_f is asserted ("the same proper-time argument"), not checked numerically.
+VERDICT: OK for (iii): same statement as thm:lock, exact reduction (my derivation).
+         OK for (i) and (ii) as stated in RS (CM cutoffs, class by class), but they prove a WEAKER
+         statement than thm:lock: Schur convexity for CM cutoffs, where the ghost alternative is vacuous.
+         The ghost-equivalence for sign-changing healthy cutoffs is not extended: on S^4/S^1 it fails for
+         a Lambda, L Lambda <~ 5 (scan), and across holonomy classes even CM cutoffs prefer rank one up to
+         L Lambda ~ 10. RS words this correctly (l.1793-1809); "it extends" (RS l.246-248) means the
+         f >= 0 face only. DRIFT-minor at most.
+         ERROR-LOCAL: lsa_job2 "cone" spreads are Takagi vectors, not m-vectors (protocol and script);
+         survives because the theorem is for all m'.
+         GAP-minor: pi_L = i pi_f not checked numerically in Job 2 or the rerun (verified here by hand).
+CONSEQUENCE IF WRONG: RS rem:lockscope (i)-(iii), mt:lock scope l.246-251; LOCK vacuum.tex l.477-503;
+  RA rem:lorentzian-lock.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L4: (a) the "f0 lock": sector-graded, Krein, family-graded and super traces cannot give the Li
+          (rank-one) sign without ghosts; (b) split or product regularisations escape thm:lock.
+WHERE: SR\notes\missing_ingredients_2026-09-22\SYNTHESIS.md l.19-33, 231-234 (table); P4_referee.md
+  R1-4; RA sec7_spectral.tex rem:lock-sectors l.741-777; RS rem:lockscope l.1790-1791 ("sector weights
+  multiply both sides alike"); SR\notes\indefinite_trace_lemma_2026-10-28\NOTE.md §2(a)-(e), §3.1-3.2.
+DEPENDS ON: commutant of PS on H_F (one family) = 4 sectors; L1/L2.
+CHECK: L_u8_check.py: commutant of the 21 PS generators on C^32 has complex dimension 4 (control:
+  drop su(2)_R -> 10, the record's control value); for EXACT weighted traces Tr(eps f(D^2)),
+  eps = sum_s w_s P_s, at phi = 0 the whole H-dependence equals (w_pR + w_aR) x (R-sector part), to
+  7.7e-13 for random weights and a sign-changing f (control: a non-PS-invariant weight breaks U(8)
+  invariance, 1.8e-3). So the a4 statement of P1/RA extends to all orders: the H-sector, the SU(2)_R
+  form factor and the Majorana kinetic term all carry (w_pR + w_aR).
+  Interpretation step (my own analysis): in the rank-one phi = 0 vacuum the unbroken gauge fields
+  couple only to massless fermions, so their vacuum form factors are exact massless sums:
+  gluons ~ (w_R-sectors + w_L-sectors) pi, U(1)_Y ~ (8/3) pi_{f_R} + (2/3) pi_{f_L} (nu_R has Y = 0),
+  SU(2)_L ~ pi_{f_L}. With SCALAR sector weights (one cutoff shape f for every sector) all of these are
+  multiples of pi_f, so a rank-one preference (pi_f < 0 somewhere, or w_pR + w_aR < 0) puts a ghost in an
+  UNBROKEN gauge field of the vacuum itself (or removes its kinetic term). OK.
+  With SECTOR-DEPENDENT effective cutoffs (indefinite-trace lemma (S4): k_s operator-valued on an extra
+  factor), thm:lock forces pi_{f_rho} < 0 only for the R + R-bar effective cutoff, i.e. the
+  symmetric-phase SU(2)_R form factor. SU(2)_R is broken in the D5 vacuum, and U(1)_Y and the gluons get
+  the L-sector cutoff as well; if pi_{f_L} >= 4|pi_{f_R}| on the window they stay healthy. That the
+  negative symmetric-phase SU(2)_R form factor is a ghost OF THE VACUUM is then not shown (the window
+  p <= 2 m_R is exactly where the broken-direction vacuum form factor differs from the symmetric one).
+  The note words its own statement correctly ("the weighted trace's own SU(2)_R form factor is
+  negative", §2(d)) but grades route B2 closed on it (§3.1 "completeness", §4 verdict).
+  Krein form chi_-: k_R + k_Rbar = -2: the Majorana field's own kinetic term is negative (route B1):
+  a ghost of the field that condenses, robust. Family-graded and super traces: not re-derived (a4-level
+  record results; the record itself says family grading gives the Li sign in a window and is declared).
+  (b) Split/product regularisations: re-derived the mechanism: for V = sum_k f(m_k) (product form) the
+  shape is set by f'' (not by F'' = f), so any positive f that is concave on [0, M] (a Gaussian for
+  M < 0.5) prefers rank one with pi_f > 0. Correct, and correctly placed outside thm:lock (RS lem:density
+  is for functions of the total D^2).
+VERDICT: (a) OK for real sector weights and the Krein forms, at all orders (derivation + script).
+         GAP: for sector-dependent effective cutoffs (indefinite-trace lemma §2(d), route B2) the
+         "ghost" is shown only in the symmetric-phase SU(2)_R form factor, broken in the vacuum; the
+         record treats it as closing the route. Conclusion probably survives for the natural (7,7)
+         weights (internal sign x one fibre factor = scalar weights), not shown in general.
+         (b) OK.
+CONSEQUENCE IF WRONG: indefinite_trace_lemma NOTE §3.1 (B2 "closed"), §4 horn-2 verdict; RS
+  rem:lockscope "sector weights" line; START_HERE/BP closure lines that cite the lemma.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L5: Partner-slope lemma: V = sum g(m_k); at a stationary rank-one point the six partner
+          directions have mass^2 = 2 g'(0) = -2 f2 Lambda^2 < 0 (spectral action).
+WHERE: SR\notes\partner_slope_lemma_2026-10-25\NOTE.md §0 items 1-3; RESULTS_2026-10-25_partner_slope_
+  lemma.md (frozen protocol; claim G).
+DEPENDS ON: cone Takagi values; metric 2||dH||^2; g = F for the spectral action, F'(0) = -f2.
+CHECK: Derivation: along X = r c1 r1^T + x c2 r2^T the Takagi values are (r^2, x^2, rx, rx), so
+  Tr g(D^2)(x) - Tr g(D^2)(0) = 2[2g(r^2x^2) + g(x^4) - 3g(0)] exactly; second derivative 8 g'(0) r^2,
+  metric 4 r^2: mass^2 = 2 g'(0) at any r (a mass only at a stationary radius). Linear arena: 56 = 2 x 28
+  transverse directions of the 7x7 block at 2 g'(0), 15 U(8) zero modes (CP^7 + phase), 1 radial: 72.
+  L_hessian_check.py (3): identity to 1.6e-13 for three g (one sign-changing, one with g'(0) > 0);
+  finite-difference mass^2 = 2 g'(0) to 6 digits.
+  Claim G (Dirac masses on) is recorded by the record itself as FAIL on solver convergence, standing
+  only as a branch-restricted observation; I agree with that grading.
+VERDICT: OK (derivation + script). The extension to added fermion sectors (y_B != 1) being false is the
+         record's own finding; not re-checked.
+CONSEQUENCE IF WRONG: H14 closure (BP §2.6); RS rem:local / cor:onebit lines citing partner tachyons.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L6: NAS Fact 1: any functional of spec D_F is U(8)-invariant on the linear arena, so no eta_eff.
+          Is spec D_F U(8)-invariant with the Dirac blocks present?
+WHERE: SR\notes\nonadditive_spectral_2026-10\NOTE.md l.55-78 (conditions l.57-63: "phi = 0, and the
+  (15,2,2) too"); indefinite_trace_lemma NOTE §2(b), §2(e).
+CHECK: L_u8_check.py (1): spec D_E(phi, W H W^T) = spec D_E(phi, H) for random W in U(8): phi = 0
+  (1.6e-15), phi quaternionic (3.0e-15; a rotation of L compensates since phi phi^dag ~ 1); BROKEN for a
+  general complex bidoublet (6.0e-2). Product (D5) vs entangled rank-one line: isospectral at phi = 0
+  and quaternionic phi (<1e-15), split by 0.137 at phi = diag(0.3, 0.1).
+VERDICT: OK as stated: Fact 1 lists phi = 0 among its conditions and names the complex bidoublet as a
+         U(8)-breaking carrier (l.67-72), as my check confirms. With the Dirac blocks of the linear arena
+         (general phi in M2(C), up != down) spec D_F is NOT U(8)-invariant; any citing line that drops
+         the phi = 0 condition would overstate (not found in the files I read).
+CONSEQUENCE IF WRONG: NAS §0, the "no candidate on the strict-K2 linear arena" verdicts.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L7: Indefinite-trace lemma: a Y^14 (7,7) trace gives no tree-level D5 on the linear arena within
+          the lemma's class (S4)-(S6).
+WHERE: indefinite_trace_lemma NOTE §2(a)-(c) (proof), §4 (dichotomy, verdict l.339-345).
+DEPENDS ON: L6; commutant = 4 sectors; phi = 0, constant fields, no gauge background.
+CHECK: (a) Schur's lemma step re-derived: L = (4,2,1), R = (4,1,2), L-bar, R-bar are irreducible,
+  pairwise inequivalent and multiplicity-free, so a PS-invariant K is sum_s K_s (x) P_s with arbitrary K_s
+  on H_X (commutant dimension 4 confirmed numerically). (b) At phi = 0 D(H)^2 = M^dag M on R and
+  M M^dag on R-bar, zero on L + L-bar, so Tr K f(A (x) 1 + 1 (x) D(H)^2) = c0 + sum_k Phi(sigma_k^2):
+  Takagi values only, U(8)-invariant, for non-Hermitian or operator-valued K_s too. Correct. The
+  horn-2 conclusion (no eta_eff at tree level on the linear arena) follows. Horn 1 rests on H7 (charged
+  graviton), outside cluster L.
+VERDICT: OK within the stated class (phi = 0, constant fields, no gauge background, regulator a function
+         of the total D^2). The cone/B2 part inherits the L4 GAP (sector-dependent effective cutoffs).
+CONSEQUENCE IF WRONG: the 28-29 Oct closure lines (BP §9.4, START_HERE) citing the lemma.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L8: Physical-hierarchy Hessian: at m_D/M_R ~ 1e-12 the SM vacuum is a saddle with six shape
+          tachyons at -2 c2 (1 - O(1e-23)); shape mass m^2 = -2c2 + 4c4(m(e_R)^2 + m(u_R)^2);
+          CCvS point exactly marginal; tachyonic Sigma direction.
+WHERE: RESULTS_2026-09-27_physical_hierarchy_hessian.md l.28-74 (model, pre-registered claims),
+  l.218-290 (results); scripts phh_run.py, phh_common.py (not re-run).
+DEPENDS ON: a2 + a4 truncation V = c4 Tr D^4 - c2 Tr D^2; trace identities; metric Tr(dD)^2.
+CHECK: Derivation: along the shape direction X = r e3 e0^T + eps e_j e1^T the Takagi block on (e_R, u_R^j)
+  is [[0, r eps],[r eps, 0]], so O(|eps|^2) terms are 8 c4 (m_e^2 + m_u^2) r^2|eps|^2 - 4 c2 r^2|eps|^2;
+  metric 4 r^2 per real direction: m^2 = -2c2 + 4c4(m(e_R)^2 + m(u_R)^2). Radial stationarity gives
+  2 c2 = 4 c4 (r^4 + 2 m_nu^2), so the portal is (m_D/M_R)^2 ~ 4e-24 relative at eps = 2e-12. CCvS point
+  (c2,c4) = (2,1), m(e_R) = 0, m(u_R) = 1: m^2 = 0. L_hessian_check.py (1) trace identities
+  Tr D^2 = 4 tr K + 2||H||^2, Tr D^4 = 4 tr K^2 + 8 tr(K HH^dag) + 2 tr((HH^dag)^2) to 3e-16 (control
+  H^dag H in the portal: 3e-2); (2) finite-difference shape mass^2 = formula to 7e-7 at five points with
+  up != down (control with m(d_R) in place of m(u_R) fails by up to 0.31).
+  The tachyonic Sigma direction at the CCvS point (s = 2 kills the lepton Dirac block; V ~ d^4/2 - 2d^2,
+  metric 2, m^2 = -2) checked only as arithmetic of the record's stated form, not recomputed.
+VERDICT: OK (derivation + independent script) for the shape-mass formula, the hierarchy estimate and the
+         CCvS marginality. Sigma tachyon: not independently recomputed.
+CONSEQUENCE IF WRONG: RS rem:local l.2157-; the "SM vacuum is a saddle at the physical hierarchy" line.
+
+-------------------------------------------------------------------------------------------------
+CLAIM L9: RS rem:boundaries (l.1944), thm:commutant (l.1977), prop:dressing (l.2083), cor:onebit
+          (l.2116), rem:local (l.2157): is the spectral-action input used right?
+WHERE: RS l.1874-1916 (prop:doublet, which these lean on), l.1944-1964, 1977-2015, 2083-2135, 2137-2175.
+CHECK: - prop:doublet (spectral input to the doublet wall): re-derived the lepton 4x4 block eigenvalues
+         +-(w +- sqrt(w^2+4m^2))/2 and c_up - c_dn = (Lambda^2/pi^2)[F'(w^2) - F'(0)] =
+         (Lambda^2/pi^2) int_0^{w^2/Lambda^2} f. L_misc_check.py (1): finite differences on my D_E agree
+         to 1e-5 for a SIGN-CHANGING f at three w (control with F in place of f fails). OK.
+       - rem:boundaries: 1 - e^{-t mu^2} is concave in mu^2, so the boundary term is Schur-concave and
+         favours rank one, as stated. The quantitative "bulk and boundary together still prefer the
+         spread" and the two-region FAIL were not checked.
+       - thm:commutant: pure algebra, no spectral-action input (not checked; outside the question).
+       - prop:dressing: no spectral-action input; Casimir arithmetic checked by hand:
+         c_10 = (1/2)(9/2 - 15/4) g4^2 + (1/2)(2 - 3/2) gR^2 = 3/8 g4^2 + 1/4 gR^2;
+         c_6 = -5/8 g4^2 - 3/4 gR^2; c_6 - c_10 = -(g4^2 + gR^2). OK.
+       - cor:onebit + the sentence after it ("By Theorem lock this is exactly the condition that the
+         spectral action answers the wrong way"): consistent with thm:lock (one family, phi = 0). The
+         sentence at l.2151-2153 "radially the exact action has none (Proposition notree)" holds for
+         f >= 0 only; for admissible sign-changing cutoffs radial stationary points exist. DRIFT-minor.
+       - rem:local: "outside Theorem lock, whose proof uses that with phi = 0 the action depends on H only
+         through its Takagi values" is exactly right (my S5 counterexample is in that regime); the
+         truncated-Hessian statements match L8. OK.
+VERDICT: OK, except DRIFT-minor at l.2151-2153 (prop:notree cited without its f >= 0 hypothesis).
+CONSEQUENCE IF WRONG: RS sec:datum narrative; no theorem changes.
+
+=================================================================================================
+DOES THE CONCLUSION "THE SM VACUUM MUST BE DECLARED" SURVIVE?
+=================================================================================================
+No real error was found in L1 or L2. The conclusion survives, and on more than one ground:
+ 1. thm:lock as stated (phi = 0, one family): verified two ways. For the unweighted action the ghost
+    is not only a symmetric-phase statement: in the rank-one phi = 0 vacuum the gluons and SU(2)_L
+    couple only to massless fermions, so their vacuum form factors are exactly (positive constant) x
+    pi_f. A rank-one preference therefore puts a negative-energy gauge mode in the vacuum's own
+    unbroken sector.
+ 2. Unconstrained minimisation (my own, L_lock_check.py S7 + L_misc_check.py (3)): on the phi = 0
+    arenas the action is separable in the Takagi variables; for EVERY cutoff of either sign rank one is
+    never the unique minimiser (at best tied with D_F = 0). With the bidoublet on, V >= 32 min F, attained
+    at H = 0, phi = c x unit quaternion (in the special-seed image); for f(0) > 0 an SM-like vacuum with
+    nonzero Dirac masses is strictly above the bound. So the tree-level constant-field spectral action
+    never selects the SM vacuum, whatever the cutoff.
+ 3. Partner-slope lemma (L5, exact for any g at phi = 0): partner mass^2 = 2g'(0) = -2 f2 < 0 whenever
+    gravity is attractive: the SM line is a saddle at any stationary radius.
+ 4. Physical-hierarchy Hessian (L8): six shape tachyons at -2c2 (1 - O(1e-23)), verified.
+ 5. NAS Fact 1 (L6): on the linear arena no functional of spec D_F at phi = 0 sees the orientation.
+
+EARLIER AUDITS (read after forming the view above)
+ - 28 Oct obstruction audit (notes/obstruction_audit_2026-10-28/NOTE.md l.38-63, 100-113): AGREE that
+   prop:schur, prop:notree, prop:doublet, thm:lock, the f0 lock, prop:shapes hold; AGREE with its N4
+   point (thm:lock concerns the Li sign, not eta_eff). It did not raise the phi != 0 scope or the
+   sector-dependent-cutoff gap; I add both (neither changes its verdicts).
+ - P4 R1-12 and orch_lock_check.py: AGREE (cone m-vectors correct there).
+ - Indefinite-trace lemma referee (its §8): AGREE with M1/M2 as accepted; my L4 GAP is additional.
+ - AUDIT_2026-09-22 / RESULTS_2026-09-22: no cluster-L item beyond the cone image (agree).
+
+=================================================================================================
+FINDINGS RANKED (non-OK items, most severe first)
+=================================================================================================
+1. GAP (L4, L7; indefinite_trace_lemma NOTE §2(d), §3.1 route B2, §4 cone verdict): with
+   sector-dependent effective cutoffs (operator weights k_s on an extra factor, allowed by (S3)-(S4)),
+   thm:lock forces only the R-sector effective cutoff's pi_{f_rho} < 0, i.e. the SYMMETRIC-PHASE SU(2)_R
+   form factor. SU(2)_R is broken in the D5 vacuum; the unbroken fields' vacuum form factors are
+   U(1)_Y ~ (8/3) pi_{f_R} + (2/3) pi_{f_L}, gluons ~ pi_{f_R} + pi_{f_L}, SU(2)_L ~ pi_{f_L}, which
+   stay positive if pi_{f_L} >= 4|pi_{f_R}| on the window. That a vacuum ghost results is not shown.
+   Consequence small: affects only the cone part (excluded under strict K2), and the natural (7,7)
+   weights (internal sector sign x one fibre factor) have a common shape and are covered.
+2. GAP-minor (L1, L2 scope): both are phi = 0 results (stated so in RS). With the bidoublet on the lock
+   genuinely fails for some positive cutoffs at |phi| ~ m_R (explicit example, f(0) = 0.01); the
+   violation scales exactly as (|phi|/m_R)^2, negligible at the physical hierarchy unless the cutoff is
+   peaked by ~24 orders. phi != 0 is covered by the record only locally (L5, L8). Conclusion survives.
+3. GAP-minor (L2, families): thm:lock needs a rank-one TOP spectrum (S4 control: for a rank-3 top the
+   Abel weight goes negative and a ghost-free cutoff reverses the order). For n families the SM vacuum
+   is rank n in the 8n Takagi variable: the lock holds family by family against family-factorised
+   spreads (S6), but its weak sense of "prefers" (lower than SOME m') does not transcribe: every
+   positive cutoff puts the 3-family SM vacuum below the one-family-concentrated configuration. RS is
+   one-family, so no error there; any line applying the weak form to three families would be wrong.
+4. ERROR-LOCAL (L3 iii): RESULTS_2026-09-26_lorentzian_spectral_action.md §2.3 (l.174) and
+   scripts/lsa_job2_lorentzian_lock.py spreads() l.170-172 (copied into llr_rerun.py) use the cone's
+   Takagi values (x^2,y^2,xy,xy) as the m-vector; the cone's m-vector is (x^4,y^4,x^2y^2,x^2y^2).
+   The scanned "cone y/x = 0.5" point is off the cone. Survives: thm:lock holds for every m'.
+5. GAP-minor (L3 iii): the form-factor half of Lemma W (pi_L = i pi_f) is asserted ("the same
+   proper-time argument") and not checked numerically in Job 2 or the rerun; the relative phase
+   between density and form factor is load-bearing (a relative sign would flip the ghost criterion).
+   Verified here by hand: both carry the same factor i. Conclusion survives.
+6. DRIFT (RA sec7_spectral.tex thm:lock l.612-620): asserts pi_f is the gauge form factor for any cutoff
+   "with convergent moments"; proved only for admissible cutoffs (RS l.1824-1825 says so).
+7. DRIFT-minor (RS l.246-251 "it extends ..."): the curved-background and flat-connection extensions
+   prove the f >= 0 (Schur, completely monotone) face only; for sign-changing healthy cutoffs the lock
+   fails at a Lambda, L Lambda <~ 5, and across holonomy classes CM cutoffs prefer rank one up to
+   L Lambda ~ 10. rem:lockscope (i)-(ii) words this correctly.
+8. DRIFT-minor (RS l.2151-2153): prop:notree cited for "radially the exact action has none" without its
+   f >= 0 hypothesis.
+9. DRIFT-minor (RA sec7_spectral.tex l.673-675; SYNTHESIS.md l.28): "sixteen of forty random
+   sign-changing cutoffs"; replaying orch_lock_check.py's RNG gives 34 of 40 sign-changing (RS and
+   LOCK say so correctly).
+10. CONVENTION (L2): P4_referee.md names the CUTOFF F and the density G; RS/RA/LOCK name the cutoff f
+   and the density F. The audit brief's L2 line ("F(xi(1-xi)q)") follows P4 and reads as the wrong
+   function in RS notation. Also lem:formfactor's "positive constant times tr(F F) pi_f" is positive
+   only with Hermitian field strengths.
+11. CONVENTION/minor (L2, A6 check): a heat-kernel-only check cannot distinguish pi_f from pi_F
+   (F = f/tau^2 for e^{-tau u}); the proof and the multi-cutoff checks cover it.
+
+=================================================================================================
+NOT CHECKED (and why)
+=================================================================================================
+- The correlated fluctuation image itself (20/40 real coordinates, RA sec3b): cluster F (F1).
+- Family-graded and supertrace parts of the f0 lock (a4-level P1 results): lower load; the record itself
+  grades family grading as a declared window.
+- prop:chargebit (the dismissal of across-class imprinting in L3 ii) and the two-region FAIL behind
+  rem:boundaries: topology/boundary physics, not spectral-action input to the lock.
+- The Sigma tachyon at the CCvS point (L8): checked only as arithmetic of the stated V(delta).
+- PSL claim G (Dirac masses on, exact g): the record grades it FAIL on convergence; not re-run.
+- Record scripts were read, not re-run (pt_B_lock_backgrounds.py, lsa_job2_lorentzian_lock.py,
+  phh_run.py, psl_*.py, itl_checks.py); their outputs were not re-verified.
+- Non-flat broken-direction gauge backgrounds beyond quadratic order (open in the record).
+- thm:commutant (no spectral-action input).
+
+FILES (all in this folder)
+  L_formfactor_check.py / _output.txt   form factor by 2nd-order spectral perturbation theory
+  L_lock_check.py / _output.txt         L1/L2 scan, controls, bidoublet on, families, minimisation
+  L_u8_check.py / _output.txt           U(8) with/without Dirac blocks; sector weights; commutant
+  L_hessian_check.py / _output.txt      trace identities, shape mass (L8), partner-slope identity (L5)
+  L_misc_check.py / _output.txt         prop:doublet, RNG replay of orch_lock_check, V >= 32 min F

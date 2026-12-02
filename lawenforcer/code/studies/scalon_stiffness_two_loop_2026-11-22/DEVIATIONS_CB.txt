@@ -1,0 +1,106 @@
+CB DEVIATIONS (each written before the run it affects; the frozen protocol is unchanged)
+
+D1 (22 Nov 2026, before cb_run.py's first run). The primary light quartic is formula (b), not the valley.
+ - Protocol s.1.5 names the valley fit (lambda^(2) = 4 a4 + dl_mf from V_val(h) = min_s V(s, h)) as primary, and formula
+   (b) (4 [Lam_eff - K_eff^2/(4 B_eff)] + dl_mf) as reported beside it.
+ - Why the switch: one evaluation of V2 at a point off the D5 axis costs about 20-30 s (rotating the 248^3 cubic tensor
+   into the mass basis, then the loop-function sums). A two-loop valley at six h values needs about 120 such
+   evaluations per point and scale, against about 30 for formula (b).
+ - Why it is equivalent here: audit HA's referee found formula (b) equal to the valley to < 1e-5 in lambda in the
+   heavy-modes-only one-loop setting (REFEREE_HA, M1 diagnostic). Formula (b) is the h^4 coefficient of the same V at the
+   vacuum, and the valley fit extracts that same coefficient from finite h.
+ - Control kept: at one point and mu_m, the two-loop valley is computed and compared with formula (b) (pass: 0.003,
+   the protocol's own method-control tolerance).
+ - Treatment (b) of protocol s.1.6 (two-loop running of V0's plane coefficients) is run after (a), as a separate stage.
+
+D2 (22 Nov 2026, before cb_beta2.py's first run). Treatment (b)'s RG relation is evaluated on the FULL V1 and V2, with
+m_t^2 = 0 and E = 0, at tachyon-free plane points.
+ - Protocol s.1.6 extracts beta2.dV0/dc from R = - mu d_mu V2|explicit - beta1.dV1/dc + gamma1 phi.dV1/dphi, "fitted on
+   the plane". It does not say which V1 and V2. An earlier draft of cb_beta2.py (never run) used the matching-truncated
+   potentials of s.1.3 (heavy-only V1, V2 minus all-light terms), with the tuned m_t^2 and E, near the vacuum.
+ - Why that draft is wrong:
+   - the RG relation holds only for the full V. The truncated potentials drop light-loop pieces of the same order;
+   - with the tuned m_t^2 the light doublet is tachyonic at tree level. cb_lib clips negative m^2 to 0, and the relation
+     does not survive the clipping.
+ - What replaces it:
+   - beta2 of dimensionless couplings is mass-independent in MS-bar, so m_t^2 = 0;
+   - E has no running in the record's beta functions, so E = 0;
+   - then R is a homogeneous quartic on the plane. It is fitted at s = 1 and t = h/s in {0, 0.1, ..., 0.5}, at points
+     checked to be tachyon-free.
+ - Bonus control: the quartic fit residual is a test of every single-logarithm term of V2. A wrong normalisation in any
+   V2 term leaves log terms that a quartic cannot fit.
+ - Unchanged: the gamma2 term stays absorbed, as s.1.6 states. It is the two-loop field rescaling of V0. The (a) running
+   at fixed field coordinates does not contain it, so absorbing it is an approximation of relative size gamma2/beta2
+   in the (b) correction (about 10 % in comparable O(N) cases). Listed as a limit.
+
+D3 (22 Nov 2026, after cb_run.py run 1 and before run 2). In the matching V2, light lines are massless, and heavy states
+diagonalise the projected heavy blocks.
+ - What run 1 did: V2 in the full tree mass eigenbasis at each field point. A state was light if its overlap with the
+   light subspace UL (D5 Goldstones, n, r, T_u r) exceeded 0.5. Light lines carried their tree masses.
+ - What went wrong (cb_run run-1 outputs; cb_hprofile_1_1_output.txt; cb_vprofile_0_1_output.txt):
+   - at the tuned vacuum, r is not a tree mass eigenstate. At point 1, mu_m, its weight splits 0.61 / 0.39 across two
+     near-degenerate doublet eigen-pairs at m^2/s0^2 = 0.0352 and 0.0385. With m_t^2 tuned at one loop, the doublet
+     sector's tree masses are all O(one loop);
+   - as h grows, the overlap flags flip: 14 -> 12 light states between h = 0.002 s0 and 0.005 s0. V2 jumps by 3e-5,
+     against smooth h^4 changes of ~1e-9;
+   - light tree masses (W, Z, top ~ h; the Goldstones' O(one-loop) masses) also enter the mixed terms non-analytically
+     (h^2 ln h^2, |h|^3 at pseudo-thresholds). These are soft-region pieces that the light theory reproduces, not
+     matching pieces;
+   - result: two-loop Lam_eff of -15, -0.5 and -126 at points 1, 3, 5, an unconverged tuning, and a failed vacuum fit at
+     point 0.
+ - What replaces it (matching mode only; full mode, used by controls V3 and treatment (b), is unchanged):
+   - heavy scalars are the eigenvectors of Qs^T Ms Qs and heavy vectors those of Qv^T Mv Qv, with their eigenvalues as
+     masses. These are the record's heavy-only V1 subspaces (ha_heavy.set_heavy; cb_lib.set_vacuum);
+   - light scalars span UL and light vectors span ULv, all with m^2 = 0 in V2. All fermions are light, so their masses
+     are 0 in V2;
+   - the light-heavy blocks of the mass matrices are dropped in V2's propagators.
+ - Why this is the consistent order:
+   - at the loop-determined vacuum and tuning, every light state's tree mass is O(one loop): the Goldstones' V0'/s, the
+     scalon's, and r's r^T Ms r = -d^2V1/dh^2. The light-heavy tree mixing is O(one loop) for the same reason. Keeping
+     them inside two-loop diagrams is three-loop order;
+   - light masses that grow with h (W, Z, fermions) belong to the soft region. The leading term of the hard-region
+     expansion sets them to 0, as two-loop matching computations usually do;
+   - V1 heavy-only already drops the light-heavy block. D3 carries that convention to two loops, which is what protocol
+     s.1.3 asks ("as the record's V1_heavy_E ... carried to two loops");
+   - the dropped hard-region O(m_light^2) terms are of order k^2 g^4 h^4 per coupling. Estimate: ~1e-3 in lambda,
+     against the 0.02 control threshold and the 0.019 window.
+ - Protocol s.1.2 says "couplings in mass eigenbases at each field point". In matching mode the bases are now the
+   block eigenbases. The all-light removal of s.1.3 is unchanged: light-light-light terms vanish anyway with massless
+   lines, and are dropped.
+ - Checks before run 2: V2g = V2 in the new mode (cb_v2g_check run 2); V2's h-dependence smooth (cb_hprofile run 2:
+   (V2(h) - V2(0))/h^2 tends to a constant, with no jump in the light count).
+ - Wording corrected after REFEREE_CB F4: the light-heavy tree mixing is O(one loop) at h = 0 only. Along h, the
+   2 s h Hx and h^2 Hr blocks are tree-level. They are numerically small: max element 6-7e-3, and the dropped one-loop
+   mixing piece is < 2e-4 in lambda (referee's R4). The light set is fixed by symmetry, not by mass:
+   - at mu_m the light Goldstones, r's partners and the scalon have tree m^2/s0^2 = 0.024, 0.029-0.036 and 0.072, while
+     the heavy partner doublets sit at 0.035-0.044;
+   - D3 therefore rests on loop counting (the resummed Goldstone masses vanish at the vacuum), not on a mass hierarchy.
+
+D4 (22 Nov 2026, written AFTER the results, at the referee's request: REFEREE_CB F1, F8). Changes made after seeing
+results, listed so that none is silent.
+ (i) Treatment (b), stage 2. cb_beta2's stage 2 (runs 1-4) linearised lambda at the (a) vacuum with the vacuum held fixed.
+   That adds the s^4 shift a L to B_eff one for one. In a Gildener-Weinberg potential a shift of the s^4 coefficient
+   moves the vacuum instead: for V = x^2 (A + B ln x), B_eff at the minimum does not depend on A. It is replaced by the
+   full recomputation (cb_btreat.py):
+   - V0's plane coefficients are shifted by (a, b, c) ln(mu/mu_m);
+   - the vacuum, the tuning and formula (b) are redone exactly as cb_run does;
+   - only V0 is shifted, since running inside V1 and V2 is three-loop order.
+   Stage 1 (the extraction of (a, b, c)) is unchanged.
+ (ii) cb_beta2's grid. D2 fixed t = 0, 0.1, ..., 0.5. Run 3 found t = 0.4 and 0.5 tachyonic at points 3 and 5, which D2
+   excludes, so run 4 used t = 0, 0.05, ..., 0.3.
+ (iii) The vacuum search in cb_run.
+   - Runs 1-2: local cubic fits from the one-loop vacuum. Run 2 silently returned a non-stationary point at 2 mu_m.
+   - Run 3: a coarse scan of s/s1 in [0.30, 1.40], then joint vacuum-tuning iteration.
+   - Run 4, point 0 only: a re-scan when the vacuum is lost during the tuning.
+   Points 1, 3, 5 come from run 3. They never reach the run-4 branch, and the referee reproduced their 2 mu_m lambda with
+   the current script.
+ (iv) The label rule for a scale with no two-loop vacuum. lambda^(2) does not exist there, so B-CONTROLLED's spread
+   condition cannot hold at that point (cb_labels.py). The label does not depend on this rule: on mu_m and 2 mu_m alone
+   the spread exceeds 0.02 at points 0 and 3, under (a) and under (b) in full (REFEREE_CB F2).
+ (v) V4 at point 0. Audit HA has no ha_heavy number there. It was first compared with HA's referee's script (1.7e-3
+   apart, since that script fits Lam differently). It is now redone with the audit's own code, imported read-only
+   (cb_v4_point0.py).
+ (vi) D1's valley control ran at point 1, mu_m. It is repeated at 2 mu_m, where the two-loop vacuum sits 22 % below the
+   one-loop one (cb_valley.py 1 2).
+ Timing. D1 and D2 were written before the runs they affect. The file has no per-deviation hash, and its last write
+ time is later than those runs. The run-1 outputs are consistent with D1 and D2 but do not prove the order (REFEREE_CB F8).

@@ -1,0 +1,30 @@
+test_twoloop_limits.py: scoring of each run against the expectation written before it (22 Nov 2026)
+
+RUN 1 (test_twoloop_limits_run1_output.txt)
+ - Limit formulas vs reference: FAILED by O(1). Cause: a test bug. The reference used I(eps,.,.) in place of the explicit
+   I(0,.,.) of the general formulas, with eps equal to the small mass. The 1/eps prefactor turns the O(eps ln eps)
+   difference into an O(ln eps) error. Not a library fault.
+ - Q-derivatives of the limit formulas vs App. B: PASS (5 of 5, <= 4e-11 relative).
+
+RUN 2 (test_twoloop_limits_run2_output.txt; reference with exact zero arguments, 80 digits; library with the
+cancellation-free A, B and the series Li2)
+ - Part A, limit formulas vs reference at 1e-20: PASS (<= 1.7e-16; f_FFV(x,y,0) = 0 against 2.2e-18).
+ - Part C, Q-derivatives: PASS (absolute deviations 1e-10 to 1.3e-9 from the finite difference; <= 1e-11 relative).
+ - Part B, one small argument, < 1e-12/r: PASS for f_SSV, f_VVS, f_gauge at r >= 1e-8. f_FFV(x,y,r) fails in relative
+   terms (1.8e-5 at r = 1e-6) because f_FFV(x,y,r) -> 0; its absolute error is ~1e-16/r.
+ - Part B, two small arguments, < 1e-12/r^2: FAIL (f_VVS(r,1.3r,z) 9e-6 at r = 1e-5; f_gauge(x,r,1.4r) 1.2e-6).
+   Led to the library revision: TOLF = 1e-8, and the additive form below TS2 = 3e-5.
+
+RUN 3 (test_twoloop_limits_run3_output.txt; revised library)
+ - One small argument, < 1e-12/r for r >= 1e-8 and < 2e-7 below: PASS for f_SSV, f_VVS, f_gauge (worst 2.5e-9 at
+   r = 1e-7; 2.1e-8 at 1e-8 on the limit formula). f_FFV(x,y,r): same relative failure as run 2 (vanishing function;
+   absolute error ~1e-16/r). The matching keeps fermion-vector terms only with a heavy vector, so f_FFV is never called
+   with a small vector mass in V2.
+ - Two small vector masses, < 3e-6 at every r: PASS (f_VVS worst 3.1e-7 at r = 1e-4; f_gauge worst 3.9e-9).
+ - f_SSV with two small arguments, < 1e-12/r: PASS (2.6e-9 at 1e-6, 3.0e-8 at 1e-7, 1.6e-7 at 1e-8).
+ - Fermion functions with small fermion masses and a heavy boson, < 1e-13: PASS (worst 3.5e-14).
+ - Parts A and C unchanged: PASS.
+
+What this means for V2: the light W and Z masses on the fit grids (h = 0.005-0.035 s0) sit at ratios ~1e-5-1e-3 of
+the heavy masses. There every loop function used by V2 is accurate to <= 3e-11 relative (one small argument) or
+<= 4e-9 (two small vector masses).

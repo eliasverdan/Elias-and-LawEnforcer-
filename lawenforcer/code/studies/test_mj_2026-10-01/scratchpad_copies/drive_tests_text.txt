@@ -1,0 +1,30 @@
+@@INVENTORY
+      - the driver's first version (sha256 4715b3d3...): run 23, the refusal self-test (PASSED), and run 24, the FAIL test,
+        which the builder stopped during stage 1 to add the one-driver-at-a-time guard
+        (`dry/dry_runs23_24_driver_v1_NOTE.txt`; run 24's latest records were moved to `dry/superseded_latest_run24/`);
+      - on the final driver (sha256 9a609803...), all with MSJ_NO_SIGMA=1, MSJ_GRID=18.50 plus the anchor, and the hint
+        at every launch:
+        - run 25, the refusal self-test (`--selftest-refusal`). `census Z1 p4` exited 1 and `census Z1 p1` (before
+          stage 1: NOT DUE) exited 4. Neither opened a log, and neither was waited on: PASSED;
+        - run 26, the FAIL path forced, fresh: stage 1, then plan1 (43 jobs), the queue of seven curves and 36 census
+          parts, plan2, collect. To simulate a crash, the builder stopped census Z1 p2 180 s after its launch. The
+          driver reported it FAILED after start-up and did not relaunch it, and plan2 listed it again. Collect gave
+          JOINT-PASS (conditional), 4 of 12 cells (Z1-Z3 by their curves, census: F6), with the census of Z1 listed as
+          incomplete. Exit code 1 (incomplete);
+        - run 27, `--resume 26`, started with `--wait-controls` before its controls record existed. It waited for the
+          record and found no job of run 26 still running. Plan1 listed only census Z1 p2, which was launched with
+          `--resume 26` (its checkpoint held the header only, so no point was taken over). Plan2 listed no job. Collect
+          gave the same label, now complete, with two deviations recorded: the census resume, and records from runs 26
+          and 27. Exit code 0;
+        - run 28, the PASS path forced, fresh: started at 20:15:23 and still running at the builder's handback (20:17; 0
+          stage-1 curves finished). Its result goes to `dry/msj_drive_run28.json` and `dry/msj_collect_run28_output.txt`.
+@@BUDGET
+    The driver's dry runs (k grid {18.50} plus the anchor, twelve processes):
+    - run 26 (FAIL): stage 1 took 52 min of wall time (Z6 52 min, F6 47 min, the other cells 3.5-6 min); plan 10 s;
+      the queue of 43 jobs took 53 min (stage 2: G0 81 s, V050 101 s, G1 and G2 5-6 min, Vmix and VMPP-light 7 min,
+      VM3 8 min; census points at the anchor and at 10^18.50 20-28 min, mean 23 min; the empty p1 parts 10 s each);
+      collect 10 s; 1 h 45 min in all;
+    - run 27 (`--resume 26`, one census part): 2.5 min waiting for its controls record, then 7 min (the census point
+      400 s on an otherwise idle machine; plan 10 s twice; collect 10 s);
+    - run 28 (PASS): running at the builder's handback (see build report sec. 13.4 (f)).
+    The driver's own cost is a qos_set call at each launch and a poll every 10 s.

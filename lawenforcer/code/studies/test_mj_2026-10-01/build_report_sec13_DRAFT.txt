@@ -1,0 +1,227 @@
+
+==========================================================================================================================
+13. PHASE 6 (6 October 2026, evening): THE AUTHOR'S DECISIONS ON REFEREE ROUND 3 (READY; m1-m6) -- A CENSUS CODE FAILURE
+    VOIDS ITS CELL, THE CENSUS ON THE INCONCLUSIVE PATH, THE REAL-RUN DRIVER msj_drive.py, THE I-17 TEXTS, RULE 0.2.6 ON
+    RUN NUMBERS, SEC. 5 ON A CENSUS PASS; THE DRIVER TESTS (DRY RUNS 22-26); FINAL HASHES (protocol: NOTES/protocol_draft_v6.txt)
+==========================================================================================================================
+13.1 The decisions (the coordinator's message on NOTES/referee_r3.txt) and where they live
+    1. r3 m1 -- a census code failure voids that cell's census outcome, whatever the census found at other points, as a
+       code failure does for a curve (rule 0.2.6).
+       - Code: msj_common.census_cell_info(key, cur, csumm) passes cell_info the curve's code failures plus the member
+         summary's code_failures. M-Sigma's member_summary lists every census point with an exception, and every
+         code-type exception in a census point's failed solves. msj_run.job_collect builds cells_final with it (the
+         one-line fix).
+       - Protocol: rule 0.2.6, secs. 1.5, 3.1 (a new bullet), 5 (INCONCLUSIVE).
+       - K9: a census code failure at 16.50 beside a census root in W_exp at 17.00 voids the cell (outcome None), and
+         the label is INCONCLUSIVE; without the failure the same census gives the cell its target (source census).
+    2. r3 m2 -- the INCONCLUSIVE path (no curve target, a map curve with a code failure) runs the same twelve-cell
+       census queue as the FAIL path. Any census target gives JOINT-PASS (conditional; census: <cells>); otherwise
+       INCONCLUSIVE stands.
+       - Code:
+         - msj_common.schedule sets census_required, census_cells and census_queue for path in ('fail',
+           'inconclusive');
+         - msj_run.schedule_state, due and job_collect test st['census_required'] in place of path == 'fail', which
+           covers the census loading, the census pre-check, the census labels and kill-window roots, and Q7's census
+           entry;
+         - joint_label needed no change: cells_final carries the census outcomes, so a census target is a target, and
+           without one the code failure gives INCONCLUSIVE before any census label is consulted.
+       - Protocol: secs. 1.3 (the path, stage 1b, stage 2, the enforcement), 1.5, 3.1 (the table row), 3.2 (Q7), 3.3,
+         5, 6.
+       - K9: the schedule on the INCONCLUSIVE path censuses all twelve cells, closest first, with B* the smallest miss
+         among cells that have an outcome. The label there is JOINT-PASS (conditional; census: F6) with a census
+         target and INCONCLUSIVE without one.
+    3. r3 m3 -- the real-run driver scripts/msj_drive.py (Python; new). It does each of the following:
+       - It launches stage 1 (the protocol's twelve map curves), then plan1. After stage 1 it launches only the jobs
+         a plan lists: plan JSON state['jobs'], built by msj_common.plan_jobs from msj_run.schedule_state (the map
+         curves, stage-2 curves and census parts that lack a usable record, in launch order).
+       - It runs stage 2 and the census queue as one queue, closest first, at most --maxp = 12 at a time, then plan2,
+         then collect.
+       - It applies qos_set.py to every job at launch.
+       - It logs every launch and exit to msj_drive_runN_log.txt and msj_drive_runN_events.jsonl, writes a summary to
+         msj_drive_runN.json, and keeps each job's console output in msj_drive_runN_<job>_console.txt.
+       - It judges each job by its exit code and its files: exit 0 with its record is finished; a non-zero exit
+         without a log is REFUSED before its log opened (dropped, never waited on); anything else is FAILED after
+         start-up (never retried).
+       - It launches a job at most once per driver run, and never relaunches a job whose record exists, whatever code
+         failures that record holds.
+       - It never reuses a run number: it refuses any existing log, record, checkpoint or driver file of run N other
+         than the controls record. A fresh run also refuses latest records left by an earlier run.
+       - It refuses to start while another driver of the same output directory is alive, since two drivers would
+         overwrite each other's latest records. A driver counts as alive when the pid of its start event is still
+         running and its events file has no end event. (This guard was added after dry run 24 had started; see 13.4.)
+       - --resume R, given with a new run number N, continues run R. The plans list only the jobs whose records are
+         missing; a census part with a run-R checkpoint takes it over through msj_run's --resume R; each launch is
+         recorded as a deviation; and the driver refuses to resume while a job launched by run R's driver is still
+         alive (checked through the pid recorded in run R's events file).
+       - It refuses the development switches unless --dry is given. With --dry it needs MSJ_DRY=1 and MSJ_NO_SIGMA=1
+         and refuses MSJ_THETA0_SIGMA. It refuses a real run while EXPECTED_SHA is TO_BE_FROZEN, and it refuses
+         M-Sigma's switches.
+       - --wait-controls waits for the controls record of run N. The order is documented in the driver's docstring
+         and in sec. 6: msj_controls.py --run N first, then msj_drive.py --run N.
+       - --selftest-refusal (dry only) runs two jobs that msj_run.py refuses before its log opens.
+       Supporting code:
+       - msj_common.plan_jobs (new; K9 checks it).
+       - msj_run.schedule_state now computes the usable census part records (made from the cell's current curve run)
+         and state['jobs']; say_state prints the job list.
+       - msj_run.job_collect records job records from more than one run number as a deviation. A --resume run
+         therefore shows up in the verdict record, not only in the driver's log.
+       Protocol: rule 0.2.1 (the four scripts and qos_set.py hashed at the freeze), 0.2.2 (the driver and its files),
+       0.2.3 (new code), 0.2.6, 0.2.8, sec. 6 (the order, steps 3-5, the driver's rules; drv6.sh retired). Dry tests:
+       sec. 13.4.
+    4. r3 m4 -- the I-17 texts: msj_common's module docstring (the NEW CODE PATH paragraph) and the comment above
+       ANCHOR_CONTINUATION now say that the start fit is _start_fit: M-Sigma's anchor attempts 1-3 (anchor_fit, n0 =
+       1.50), then attempt 4, the theta homotopy. The code was already right, as were secs. 1.1 and 0.2.3.
+    5. r3 m5 -- rule 0.2.6: in a real run no log, record, checkpoint or driver file is moved, renamed or deleted, and
+       above all not to reuse a run number; a broken job is rerun under a new run number after a controls run of that
+       number. The driver enforces the run-number half.
+    6. r3 m6 -- sec. 5 (JOINT-PASS (conditional)): a pass via the census carries the FAIL (or INCONCLUSIVE) path's stage
+       2 (G0, the variants at the smallest-miss B*, G1, G2) and no ladder.
+    7. T_u3's record convention -> [ACCEPTED READING]; C-thr -> [ACCEPTED ESTIMATE]. No [BUILDER'S ...] marker is
+       left; the header's explanation of the markers now covers [ACCEPTED READING] alone.
+    8. No RESULTS .md was created and EXPECTED_SHA was not set (the author does both). Controls were rerun on the final
+       code (dry runs 22-26). protocol_draft_v6.txt is the final text: ASCII, LF, the marker exactly once at its end.
+       The driver tests are in sec. 13.4 and the hashes in 13.6.
+13.2 The code changes in brief (msj_common.py, msj_run.py, msj_controls.py edited; msj_drive.py new; qos_set.py
+     unchanged)
+    - msj_common.py:
+      - the I-17 docstring paragraph and comment (m4);
+      - census_cell_info (m1);
+      - census_order's docstring;
+      - schedule() with the census on the INCONCLUSIVE path (m2);
+      - plan_jobs (m3);
+      - joint_label's docstring;
+      - the comment over CENSUS_PARTS_MJ, and q7_kill's docstring.
+      No declared number changed.
+    - msj_run.py:
+      - the usage text (the INCONCLUSIVE path's census, plan's job list, the driver);
+      - schedule_state (census_required, the usable part records, state['jobs']);
+      - due (the census on census_required);
+      - say_state (prints the jobs);
+      - job_collect (census_required for the census and Q7, census_cell_info, the mixed-run deviation).
+    - msj_controls.py:
+      - the K9 docstring;
+      - the INCONCLUSIVE schedule case, rewritten: the census of every cell, closest first, B* among cells with an
+        outcome;
+      - three new K9 cases (m1, m2, m3).
+    - msj_drive.py: new (sec. 13.1, item 3).
+13.3 The controls on the final code (dry)
+    Runs 22-28 used msj_common c86bee2d... and msj_controls e4de3efc..., written 17:54-20:07. Run 22 is the plain
+    controls of the final code (141 s); runs 23-28 serve the driver tests (129-169 s each).
+    - Every run: ALL CONTROLS PASS (K1-K14). K7b and K12 were skipped (no MSJ_THETA0_SIGMA). Q down-runs with Sigma: 0.
+    - K9 now has 78 rows, all passing:
+      - the m1 case: census code failure -> void cell, INCONCLUSIVE; without the failure -> census target;
+      - the m2 case: INCONCLUSIVE path with a census target -> JOINT-PASS (conditional; census: F6); without one ->
+        INCONCLUSIVE;
+      - the m3 case: plan_jobs on four schedules;
+      - the rewritten INCONCLUSIVE schedule case: twelve cells censused, closest first; B* the smallest miss among
+        cells with an outcome.
+    The driver change after run 24 touched msj_drive.py only. It is not among the controls' source hashes, so controls
+    runs 22-28 all belong to the final code.
+13.4 The driver tests (NOTES/dry/; MSJ_DRY=1 and MSJ_NO_SIGMA=1 in every job; console output, driver log, events and
+     summary per run)
+    (a) The refusals, msj_drive_negative_tests_output.txt (scratchpad_copies/drive_negative_tests.py). Every case exited
+        with code 2 before any job:
+        - dry switches without --dry;
+        - --dry without MSJ_NO_SIGMA;
+        - --dry with MSJ_THETA0_SIGMA;
+        - a real run while EXPECTED_SHA = TO_BE_FROZEN;
+        - MSIG_DRY;
+        - a used run number (21);
+        - --resume R with N = R;
+        - --resume with nothing to continue;
+        - --selftest-refusal without --dry;
+        - a second driver while run 9004 waited with --wait-controls (refused: "another driver ... still running");
+        - no controls record (run 9003): its log opens, then it stops. The stopped 9004 driver does not block it.
+        No file was written except in the last case (run numbers 9003 and 9004 are taken; 9002 was taken by the first
+        version of this test, msj_drive_negative_tests_v1_output.txt).
+    (b) Runs 23-24, the first driver version (4715b3d3...): run 23, the self-test, PASSED. Run 24, the FAIL test, was
+        stopped by the builder at 18:13 during stage 1 to add the one-driver-at-a-time guard. Its ten finished curves'
+        latest records were moved to dry/superseded_latest_run24/ (see dry/dry_runs23_24_driver_v1_NOTE.txt).
+    (c) Run 25, the self-test on the final driver: census Z1 p4 (a malformed part) exited 1, and census Z1 p1 (before
+        stage 1: NOT DUE) exited 4. Both were classified REFUSED, with no log opened and no wait. PASSED (2 s).
+    (d) Run 26, the FAIL path forced, fresh (18:19:02-20:04:09):
+        - Stage 1 ran the twelve map curves in 52 min.
+        - plan1 listed 43 jobs: G0, V050, VM3, Vmix, VMPP-light, G1, G2, then 36 census parts in census_queue's order
+          (Z1, Z2, Z3, Z4, Z5, F6, F1, ..., Z6), run as one queue of 12. The queue took 53 min.
+        - The builder stopped census Z1 p2 (pid 15720) 180 s after its launch with Stop-Process -Force, to simulate a
+          crash. The driver logged: exit code 4294967295, FAILED after start-up, log kept, not retried. The detail
+          quotes the log's last line, here a section rule, which is cosmetic only.
+        - plan2 listed census Z1 p2 again: "not relaunched (a job is launched at most once by a driver run)".
+        - Collect gave JOINT-PASS (conditional), 4 of 12 (Z1-Z3 curves; census: F6), and listed as incomplete "stage
+          1b: the census of Z1". The census of the other eleven cells was complete; Z1's curve target still counts.
+        - The driver stopped with exit code 1: INCOMPLETE, census_Z1_p2 failed, the last plan still listing it.
+        - 57 jobs finished and 1 failed.
+    (e) Run 27, --resume 26 with --wait-controls (20:04:48-20:14:29):
+        - The driver waited for msj_controls_run27.json, which the builder made at 20:05-20:07. It then checked the
+          controls (all_ok, same msj_common) and found none of run 26's 58 launched jobs without an exit record.
+        - It logged the resume DEVIATION. plan1 (run 27) listed one job, census Z1 p2, launched with --resume 26 as a
+          logged DEVIATION. The census job's RESUME record shows from_run 26, points taken 0, the source unchanged.
+          It finished in 400 s.
+        - plan2 listed no job. Collect gave JOINT-PASS (conditional), 4 of 12 (census: F6), with nothing incomplete,
+          and recorded two deviations:
+          - msj_census_Z1_p2.json (run 27): census points taken from the checkpoint of run 26;
+          - the job records come from the runs [26, 27].
+        - Exit code 0.
+    (f) Run 28, the PASS path forced, fresh: started at 20:15:23 with the final driver and still running when the builder
+        had to hand back (20:17; 0 of the twelve stage-1 curves finished). It runs detached: stage 1, plan1 (the eight
+        PASS stage-2 curves), plan2, collect. Its result goes to dry/msj_drive_run28.json and its log (exit code 0
+        expected). It has not been checked here.
+    (g) What the tests show: every requirement of the coordinator's item 3 was exercised.
+        - Jobs come only from a plan after stage 1, in queue order, at most 12 at a time.
+        - qos_set runs at every launch ("throttling off ; below-normal priority" in every launch line).
+        - Every launch and exit is logged.
+        - A refused job is never waited on (c), and a failed job is never retried (d).
+        - Run numbers are never reused, and a fresh run refuses latest records of an earlier run (a).
+        - --resume relaunches only the missing job, recorded as a deviation by the driver and by collect (e).
+        - Development switches are refused without --dry (a), and --wait-controls works (a, e).
+    (h) Timings (as in protocol sec. 6):
+    - run 26 (FAIL): stage 1 took 52 min of wall time (Z6 52 min, F6 47 min, the other cells 3.5-6 min); plan 10 s;
+      the queue of 43 jobs took 53 min (stage 2: G0 81 s, V050 101 s, G1 and G2 5-6 min, Vmix and VMPP-light 7 min,
+      VM3 8 min; census points at the anchor and at 10^18.50 20-28 min, mean 23 min; the empty p1 parts 10 s each);
+      collect 10 s; 1 h 45 min in all;
+    - run 27 (`--resume 26`, one census part): 2.5 min waiting for its controls record, then 7 min (the census point
+      400 s on an otherwise idle machine; plan 10 s twice; collect 10 s);
+    - run 28 (PASS): running at the builder's handback (see build report sec. 13.4 (f)).
+    The driver's own cost is a qos_set call at each launch and a poll every 10 s.
+13.5 Protocol v6 (NOTES/protocol_draft_v6.txt; made from v5 by scratchpad_copies/make_v6.py, 37 exact replacements,
+     each required to match once; ASCII, LF, the marker line exactly once and last; no [BUILDER'S ...] marker left)
+    Changed against v5:
+    - the header (round 3; the accepted reading and estimate);
+    - rule 0.2.1 (four scripts and qos_set.py hashed at the freeze);
+    - 0.2.2 (the driver and its files);
+    - 0.2.3 (census_cell_info, plan_jobs, the driver);
+    - 0.2.6 (m1; crashes rerun under a new run number with msj_drive.py --resume; mixed run numbers a deviation; m5);
+    - 0.2.8 (the driver's switch rule);
+    - sec. 0.3 ([ACCEPTED READING] for T_u3's record; [ACCEPTED ESTIMATE] for C-thr);
+    - sec. 0.5 (the round-3 disclosure; the inventory: controls runs 18-28, the driver tests, item 13 the referee's
+      round-3 scratch);
+    - sec. 1.1 (G1, G2 and the census on the INCONCLUSIVE path);
+    - 1.3 (the INCONCLUSIVE path censused; plan's job list; the enforcement);
+    - 1.5 (heading; a census code failure voids the cell);
+    - 2 (K9's round-3 cases);
+    - 3.1 (the INCONCLUSIVE row; the m1 bullet);
+    - 3.2 (Q7);
+    - 3.3 (the INCONCLUSIVE path; mixed runs);
+    - 5 (m6; INCONCLUSIVE);
+    - 6 (the order: controls first, then msj_drive.py; steps 0-5; the driver's rules; drv6.sh retired; the driver
+      tests' timings; the budget's INCONCLUSIVE path).
+    Prefix sha256 for EXPECTED_SHA: to be computed by the author from the RESULTS .md made from v6 (not done here, as
+    instructed).
+13.6 Final sha256 (the code of controls runs 22-28 and dry runs 25-28)
+    scripts/msj_common.py    c86bee2d2d2aa2a7c7ef28bd2a234a7317228b419a65e0cc273a723bc8502d8d
+    scripts/msj_run.py       997e398a535904469051e242e87da224c3db2b460b2e9b4427055c04afa5b7ad
+    scripts/msj_controls.py  e4de3efce4d4a79c394cbc371a012931a525243985ca04e2a1a766e0d494d9ab
+    scripts/msj_drive.py     9a60980312325955bc3f7f1bc80655c6f8d1e456f87c96928456b40f29462103 (new; recorded at the freeze)
+    scripts/qos_set.py       979e4dcbc872896e4ff8676d1bc882907ad1ffc956d1393d2e9ee3dcd6c8671e (unchanged since sec. 11)
+    NOTES/protocol_draft_v6.txt 51a437de9df31ccde3247ccdcba5832fedefcf8ce5508de3e5f57d938f5d91e5
+    The builder's utilities (not pinned): scratchpad_copies/make_v6.py 0d52c3d228acd38b6dd365cc3ecaccd8869681b8334df4b31539da0c4c7375fb, drive_negative_tests.py 7ac6e6b82de8c7ad8629b1c8cccb242e003746fd81ea2f09c37d64745d177440,
+    drive_summary.py 282cc80cb06bb7e957cd07b13dbee0b74ecfa927e93caaef95902a15c78e3518; drv6.sh 6eb5290a... (dry runs 18-21 only; retired).
+    The pinned modules and inputs are unchanged and pass in every record of runs 22-28: pt_engine 726a5fa3, pl_common
+    d3e794ce, jl_common 125ebbf0, mp_common 9b357228, pbm_common 5fd41f32, msig_common da47631b, dt2_quartics fcc2e27f,
+    ld_run 0c10bc35, dt4_match 3dcbb006, bau_common ae0bb13f; the eleven input records as in sec. 11.
+    At the freeze (the author): make SR/RESULTS_2026-10-01_testMJ_joint_option1.md from protocol_draft_v6.txt, set
+    EXPECTED_SHA in msj_common.py to its prefix sha256 (msj_common.py's own hash then changes), record the sha256 of the
+    four scripts and of qos_set.py, then `python msj_controls.py --run 1` and `python msj_drive.py --run 1` from SR/scripts
+    (or start the driver with --wait-controls first).
+13.7 Nothing is left open on the builder's side. No fit, Q solve, M_t or M_h with Sigma at theta > 0 was computed:
+     every dry job ran with MSJ_NO_SIGMA=1, and the controls report 0 Sigma Q down-runs.

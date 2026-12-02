@@ -1,0 +1,793 @@
+REFEREE REPORT, Test UE (uniqueness of the ultralocal extension), 18 Nov 2026
+Adversarial read by a separate instance. Nothing outside working/REFEREE_UE.txt and working/referee_ue/ was written.
+Scripts (py -3.11): referee_ue/ue_lib.py (own module constructions and own span computation),
+ue_ref_table.py -> ue_ref_table_output.txt, ue_ref_classify.py -> ue_ref_classify_output.txt,
+build_test.py -> build/S8_ue_test.{tex,pdf,log}.  All three outputs end in ALL PASS / a clean build.
+
+========================================================================================================================
+0. OVERALL VERDICT
+========================================================================================================================
+The computation is RIGHT. Every number of the results table reproduces with independent code and a different
+algorithm. The list of admissible families is COMPLETE (proved here by hand, section 3, and checked by machine on
+2300 planes). No admissible family on any rival has s = 100. The candidate theorem is TRUE, and it is now PROVED BY
+HAND in a sharper form (section 4): under (N0), (N2), (N3a), (N3b+) five conditions are equivalent, among them (UE),
+(UE) for invariant symmetric forms only, and the INDECOMPOSABILITY of (T, B, P_k).
+
+The reading of the result needs MAJOR REVISION in four places (MUST items M1 to M4, section 8):
+  - the structural reason, as the test words it and as the brief words it, is FALSE as a lemma (the space of metrics
+    itself is a counterexample); the correct hypothesis is that the gauge planes are Lagrangian in the summand;
+  - (UE) is, given the other premises, EQUIVALENT TO INDECOMPOSABILITY. It is an irreducibility premise in a weak
+    form. S8 removed irreducibility in Section 3.5 and says there that "requiring a unique admissible form instead
+    would only restate irreducibility". (UE) must not be advertised as excluding the rivals "without invoking
+    irreducibility". It replaces irreducibility of the gauge symmetry (Theorem B) by nullness plus indecomposability
+    of the field;
+  - "(N3b+) only fixes the sign c > 0" is WRONG: without (N3b+) a rival passes (N0), (N2), (N3a) and (UE) (new
+    counterexample, section 5);
+  - the results file calls the completeness of Class A a hand argument that was "not enumerated by machine"; that is
+    now done, and the status line should change.
+Recommendation for S8: add the theorem as a THIRD FORM in a short subsection, stated as an equivalence, with the
+indecomposable form as the premise and (UE) as its source-side meaning, and with the remark of block U1 that says
+what kind of premise it is. Do not promote it to a main theorem and do not claim it answers the journal referee's
+question as posed.
+
+========================================================================================================================
+1. PROTOCOL INTEGRITY (task 1)                                                     verdict: SOUND, within stated limits
+========================================================================================================================
+Checked.
+- sha256(PROTOCOL_UE.txt) recomputed = 7d841f9cb2c5a56f14af178c23a460747ba2498a0abb82b5a15f108980b7e5be = first line
+  of working/ue_test_output.txt = the value quoted in RESULTS_UE.md. ue_test.py computes the hash at run time (lines
+  30 to 32), so the protocol has not changed since the run.
+- File times (NTFS creation / modification): PROTOCOL_UE.txt 14:42:20 / 14:42:20 (written once); ue_test.py
+  14:49:34 / 14:50:34 (one later edit, consistent with the "cosmetic edit" in the run history); ue_test_output.txt
+  14:50:34 to 14:51:47 (73 s; the results file says 71 s); RESULTS_UE.md 14:54:05. The order is the claimed one.
+- The predictions are of the kind that can be made by hand: I rederived every s of section 5 of the protocol by hand
+  before running my code (K = P (x) T + T (x) P argument; for example A3a: 19 forms with a leg on u plus the Lambda^2
+  block, 100 - 20 = 80). The protocol also records one prior that turned out wrong (the principal investigator's
+  "M + M + 2.1 ... may pass") and marks it as not its own prediction.
+- Verdict words: applied as frozen. B2 has s = 100, so the word is UE-PARTIAL, not UE-SELECTS; the annotation
+  "restricted to the cases that satisfy (N2)" was declared in section 6 of the protocol before the run. B3 was
+  declared a rival in ambiguity e and is counted as one.
+- 30 of 30 numerical predictions met: confirmed against section 6 of the output (no MISS line, no FAIL line).
+NOT auditable.
+- The folder is untracked in git (git status: "?? ./"). There is no commit and no external time stamp. File times
+  can be set by the author of the files. The hash proves only that the protocol equals the file the script read.
+- Whether anything was computed before 14:42 (an interpreter session leaves no trace). The output of the
+  "--selftest" run named in the run history is not archived.
+- The 53 kB script appeared 7 minutes after the protocol. For a language model that is a plausible writing time; it
+  cannot be distinguished from a script drafted alongside the protocol. The method section of the protocol does
+  describe the script's design (stopping rule "20 further k"), so the script was at least planned when the
+  protocol was frozen. This is allowed by the protocol and is not a defect.
+- Class C is exploratory by the protocol's own words; its form searches are floating point and incomplete.
+Judgement: no sign of post hoc editing. The freeze is as good as an uncommitted local file can make it. SHOULD S1:
+commit protocol folders before the run in future, so that the freeze is auditable.
+
+========================================================================================================================
+2. INDEPENDENT REPRODUCTION (task 2)                                                          verdict: REPRODUCED
+========================================================================================================================
+Own code. Modules built from scratch in the frame k, l, e1, e2 (generators X_uv; Sym^2 and Lambda^2 as component
+matrices; M from real Gamma matrices with {Gamma_a, Gamma_b} = -2 eta_ab, not from sl(2,C) as in ue_test.py; the
+representation property checked against the structure constants). Span computed on the KERNEL side, which is not
+the method of ue_test.py: K = the largest subspace of P (x) T + T (x) P stable under the six generators, by the
+descending iteration K_{i+1} = {w in K_i : X w in K_i}, exact over QQ; s = 100 - dim K. Cross-checks: an orbit
+method in floating point with group elements exp(random element of so(1,3)) (70 elements, singular-value gap
+reported), and a floating-point version of the descent. All three agree in every case.
+
+case                                     s   s_sym  inv. forms in K   cap  test's table
+                                                    (all, symmetric)
+A1  beta = 1,-1,2,-2,1/3,-1/3            100  55    (0,0)             0    same
+A2  (a,b) = (1,1),(1,-1),(1,0),(0,1),
+    (2,1),(3,-5)                         99   54    (1,1)             0    same
+A3a, A3a' (second: Hodge form)           80   44    (8,5)             1    same
+A3b, A3b'                                92   53    (2,2)             0    same
+A3c, A3c'                                81   45    (7,4)             1    same
+A4a, A4a'                                91   53    (3,2)             0    same
+A4b, A4b'                                92   53    (2,2)             0    same
+A4c, A4c'                                36   21    (3,2)             4    same
+A5                                       49   28    (27,15)           3    same
+A6a                                      92   53    (8,2)             0    same
+A6b, A6b' (d = (1,0); (1+2i, 1/3-i))     36   21    (6,2)             4    same
+B1  = A2 (1,0)                           99   54    (1,1)             0    same
+B2  Maxwell + 6 scalars, P = R k         100  55    (0,0)             0    same
+B3  TDiff + Weyl                         81   45    (1,1)             1    same
+Every Class A plane: dimension 4, p-invariant (exact), null (exact), quotient (2,0), signature (6,4).
+Kernel forms, identified by exact membership tests (ue_ref_table_output.txt, section 3):
+- A2 (all six lines): K is one-dimensional and equals R pi''B^{-1}, the inverse of the Lambda^2 block of the form
+  for which the plane is null. B1: K = R (Hodge pairing on two-form sources); the metric pairing is not in K; the
+  plane is invariant under the reflection e1 -> -e1 and K is odd under it. A2 (1,1), (2,1): the plane is not
+  invariant under that reflection.
+- A3a: contains the inverse of the Lambda^2 block. A3b: T'' = Lambda^2 + im(phi) is nondegenerate of dimension 8,
+  contains P, and its inverse form lies in K. A3c: K = u2 (x) T + T (x) u2 exactly (19).
+- A4a, A4b, A4c: the inverse of the block on V_1 + V_1 lies in K. A5: that of the six scalars. A6a, A6b: that of
+  M + M. B3: K = g (x) T + T (x) g exactly (19); the invariant element is g (x) g.
+One discrepancy of wording only: RESULTS_UE.md describes the A3a kernel as "19 forms with a leg on the scalar ...
++ the metric pairing on (Lambda^2)*". For the second representative (Hodge form) the extra form is the Hodge
+pairing. In general it is the inverse of the Lambda^2 block of B.
+
+========================================================================================================================
+3. COMPLETENESS OF THE ADMISSIBLE FAMILIES (task 3)             verdict: COMPLETE. No rival family has s = 100.
+========================================================================================================================
+3.1 Result. For each of the six modules and each passing form, the p-invariant, B-null subspaces P with B positive
+definite on P^perp / P are exactly:
+ (a) Y + 1:        T_{>0} + P_0, P_0 one of the two null lines of the helicity-zero plane. These are
+                   E_{+-beta}(k (.) V_1). EXACTLY TWO for each form: the earlier referee's claim is confirmed.
+ (b) L^2 + V_1:    T_{>0} + P_0, P_0 one of the two null lines of Lambda^2_0. Exactly two for each form.
+ (c) L^2 + 4.1:    T_{>0} + P_0, P_0 any null plane of T_0 (signature (4,2)). Three strata:
+                   (c1) P_0 = R w + R u, w a null two-form, u a null scalar;          s = 80
+                   (c2) P_0 = R(w + u1) + R u2, w non-null, u2 a null scalar;         s = 81
+                   (c3) P_0 the graph of an injective phi: Lambda^2_0 -> scalars;     s = 92   (generic)
+ (d) V + V + 2.1:  T_{>0} + P_0, P_0 a J-invariant null plane of R^2 (x) span(e1,e2), i.e. a complex line n with
+                   S(n_r,n_r) + S(n_i,n_i) = 0:   n real  s = 91;   n not real  s = 92   (generic);
+                   and  n (x) V_1, n real, S(n,n) = 0 (k-independent, P_{-1} != 0):       s = 36
+ (e) V + 6.1:      R k + U, U a null three-plane of the scalars;                          s = 49
+ (f) M + M + 2.1:  T_{1/2};                                                                s = 92
+                   and the submodules M_d, d in CP^1 (k-independent, P_{-1/2} != 0):      s = 36
+The test's list is this list. Its two extra families (n (x) V_1 and M_d) are real and are the only ones with
+P_{<0} != 0.
+
+3.2 Proof (by hand; it is short, and it is given in LaTeX as Lemma wn:lem:families in block U1). By Lemma
+wn:lem:weights P is graded, P_a = Ann(P_{-a}) in T_a for a != 0, P_0 is J-invariant and null with
+dim P_0 = (dim T_0 - 2)/2, and N P_a lies in P_{a+1}. The J-invariant subspaces of T_{<0} are few, and each nonzero
+one is excluded or leads to one family:
+  Y + 1:      T_{-2} = R l(x)l, T_{-1} = l (.) E is J-irreducible. N maps l(x)l onto a basis of T_{-1}, and T_{-1}
+              onto three independent weight-zero vectors; dim P_0 = 1. Excluded.
+  L^2 + V_1:  T_{-1} = R l + l^E. N l spans E (2 > 1); N(l^E) spans Lambda^2_0 (2 > 1). Excluded.
+  L^2 + 4.1:  T_{-1} = l^E. Then P_0 contains Lambda^2_0, hence equals it, and Lambda^2_0 has Gram determinant
+              -(p^2+q^2) != 0. Excluded.
+  V + V + 2.1: T_{-1} = R^2 (x) l, J = 0. A line m (x) l generates m (x) V_1 (dimension 4), so P = m (x) V_1, with
+              Gram S(m,m) eta: admissible iff S(m,m) = 0. All of T_{-1}: weight-zero part 4 > 2. Excluded.
+  V + 6.1:    T_{-1} = R l. Then e1, e2 lie in P_0, with B(e_i,e_i) = -v != 0. Excluded.
+  M + M + 2.1: T_{-1/2} = f (x) C^2 with J^2 = -1/4, so P_{-1/2} = f (x) D, D a complex subspace. P_{1/2} =
+              Ann = e (x) D^perp (perp for the antisymmetric form on C^2) must contain N P_{-1/2} = e (x) D.
+              D = 0: T_{1/2}. D a line: D^perp = D, P = M_d. D = C^2: D^perp = 0. Excluded.
+With P_{<0} = 0, P = T_{>0} + P_0 and P_0 is any J-invariant null subspace of T_0 of the stated dimension; a
+J-invariant subspace is the sum of its helicity parts, and the strata are read off (definite sectors cannot meet a
+null subspace; a (1,1) plane has two null lines).
+3.3 Machine checks (ue_ref_classify_output.txt).
+ Part I, exact, symbolic in the parameters: the characteristic polynomial of J on every T_a, a < 0 (so the list
+ of J-invariant subspaces above is complete); the p-module generated by every type of S = P_{<0}, with its
+ weight-zero dimension; Gram of m (x) V_1 = S(m,m) eta with m and S symbolic; M_d is L-invariant and null for
+ every invariant form (d, zeta symbolic).
+ Part II, floating point, dense sampling: for 12 to 40 random passing forms per module (random integer
+ combinations of ALL invariant symmetric forms, so the scalar summands and the two forms on Lambda^2 mix), P_0
+ was drawn from the whole variety of maximal J-invariant null subspaces (every such subspace is the graph of an
+ isometry from the negative to the positive part of each sector; these were drawn with random orthogonal frames,
+ both components of O(3) included), and from each special stratum by direct construction. 2300 planes:
+   module   stratum                         planes   s (all planes)   dim A_sym   T'' found (dim, dim P cap T'')
+   Y + 1    both null lines                    24     100               0          none
+   L2 + V   both null lines                    60      99               1          (6,3)
+   L2 + 4   (c3) generic                      480      92               2          (8,4)
+   L2 + 4   (c1)                              480      80               5          (8,4)
+   L2 + 4   (c2)                              240      81               4          (2,1)
+   V+V+2    generic (n not real)              360      92               2          (8,4)
+   V+V+2    n real                             60      91               2          (8,4)
+   V+V+2    n (x) V_1                          60      36               2          (8,4)
+   V + 6    R k + U                           480      49              15          (6,3)
+   M+M+2    T_{1/2}                             8      92               2          (8,4)
+   M+M+2    M_d                                48      36               2          (8,4)
+ Every plane was verified admissible (dimension 4, p-invariant, null, quotient (2,0), signature (6,4)).
+ s is constant on each stratum. RIVAL FAMILIES WITH s = 100: NONE.
+3.4 Does B matter beyond admissibility? No. s and K are functions of (T, P_k) by definition (K is the largest
+invariant subspace of P (x) T + T (x) P), and the sampling shows s constant over all forms for which a given kind of
+plane is admissible. B enters twice only: it decides which planes are admissible, and it identifies the kernel form
+(the inverse of the block of B on T''). The test's statement "(UE) does not see B" is correct.
+3.5 What is NOT machine-complete. Part I trusts Lemma wn:lem:weights (proved in S8) and the list of J-invariant
+subspaces (elementary; the characteristic polynomials are printed). Part II samples. I did not run a search over
+the Grassmannian of all 4-planes that ignores the grading; the proof makes that unnecessary. Class C (planes that
+are not null) was not classified; only two of its numbers were recomputed (traceless plane s = 100; Lambda^2 + 4.1
+with P_0 = Lambda^2_0, s = 92).
+
+========================================================================================================================
+4. THE THEOREM AND THE STRUCTURAL REASON (task 4)                 verdict: TRUE; PROVED BY HAND; the reason corrected
+========================================================================================================================
+4.1 The lemma as offered is FALSE. Brief: "if T = T' + T'' is a B-orthogonal sum of invariant submodules and the
+physical modes Q lie in T', then B^{-1} restricted to T''* vanishes on C_k x C_k for every k". Test, finding 3: "an
+L-invariant B-orthogonal summand carries no physical mode, and then its block of B^{-1} vanishes on every C_k".
+Counterexample: T = Sym^2 V_1 = Y + R g with G_{-1/2} and P_k = k (.) V_1. The decomposition is B-orthogonal and
+invariant; the physical modes (e1e1 - e2e2, e1 (.) e2) are traceless, so they lie in T' = Y; and the block of
+B^{-1} on T'' = R g is tr(g tau) tr(g tau'), which does not vanish on C_k (s = 100). The test notices this ("the
+trace part carries no physical mode either, but P_k is not split"), but then the sentence before it is not a
+reason. Also false: "Sym^2 V_1 is the only one of the six on which the physical modes are not confined to a proper
+B-orthogonal invariant summand". They are confined to Y.
+4.2 The correct lemma (proved; LaTeX in block U1 as Lemma wn:lem:summand).
+  LEMMA S. Let T'' be a nonzero L-invariant subspace on which B is nondegenerate, with
+        (P_k cap T'')^perp cap T'' = P_k cap T''        (the gauge planes are Lagrangian in T'')
+  for one null k (then for all). Then (i) P_k = (P_k cap T') + (P_k cap T''), T' = T''^perp; (ii) the form
+  Q''(tau,tau') = (B|T'')^{-1}(tau|T'', tau'|T'') is a nonzero L-invariant symmetric form on T* that vanishes on
+  C_k x C_k for every null k.
+  Proof. Put P'' = P cap T''. P is null, so P in P^perp in P''^perp = T' + P''. So p in P is t' + p'' with p'' in
+  P'' in P, hence t' in P: (i). For tau in C_k, tau|T'' kills P'', so the vector w in T'' with B(w,.) = tau on T''
+  lies in P''^perp cap T'' = P''; Q''(tau,tau') = B(w,w') = 0 since P'' is null: (ii).
+  The hypothesis says: T'' with its own planes has NO physical modes AND half of it is gauge. "No physical modes in
+  T''" alone is not enough (4.1).
+4.3 It covers every rival, for every admissible family and every passing form:
+  L^2 + V_1, any (p,q), the Hodge form included: T'' = Lambda^2; P cap Lambda^2 = k^E + P_0 is null of dimension 3
+              in the nondegenerate six-dimensional Lambda^2.
+  L^2 + 4.1: (c1), (c2): P_0 contains a null scalar u; T'' = R u + R u', u' a null scalar with B(u,u') = 1.
+              (c3): T'' = Lambda^2 + phi(Lambda^2_0), nondegenerate of dimension 8, contains P. So the cases where
+              the scalars mix with the two-form are covered by a T'' that depends on P.
+  V + V + 2.1: T'' = V_1 + V_1 contains P (all three kinds).  V + 6.1: T'' = the scalars, P cap T'' = U.
+  M + M + 2.1: T'' = M + M contains P (both kinds).
+  Machine: for every table case and every one of the 2276 sampled rival planes, the algebra
+  A_sym = {A in End_L(T), B-symmetric, A(P^perp) in P} is nonzero and contains a non-nilpotent element, and the
+  image T'' of a high power of a random element is nondegenerate with dim(P cap T'') = dim T''/2. On Y + 1 the
+  algebra is zero (exact, six planes; floating point, 24 planes).
+  A pure-gauge direction for all k is a special case: if u lies in every P_k then T'' = (a hyperbolic invariant
+  completion of the invariant null space of such u) works.
+4.4 The space of metrics has no such T''. Its invariant subspaces are 0, Y, R g, T; dim Y = 9 is odd, R g is
+definite, and dim P = 4 is not 5.
+4.5 THEOREM (proved; LaTeX in block U1 as Theorem wn:thm:ue). Assume (N0), (N2), and an equivariant family with
+(N3a) and (N3b+). Equivalent:
+  (a) there is an equivariant isomorphism E: Sym^2 V_1 -> T with P_k = E(k (.) V_1) and B.E = c G_{-1/2}, c > 0;
+  (b) (UE): no nonzero bilinear form on T* vanishes on C_k x C_k for every null k (s = 100);
+  (c) no nonzero L-invariant symmetric form does; equivalently B^{-1} is the only invariant symmetric form on T*
+      with its restrictions to the C_k;
+  (d) T has no nonzero nondegenerate invariant T'' in which the gauge planes are Lagrangian;
+  (e) (T, B, P_k) is indecomposable: no B-orthogonal decomposition into two nonzero invariant subspaces along which
+      every P_k splits.
+  Proof. (a) => (b): fib:thm:exchange(b) (its proof shows that a form vanishing on all C_k x C_k is zero),
+  transported by E. (b) => (c): trivial. (c) => (d): Lemma S(ii). (d) => (a): Theorem wn:thm:six leaves six
+  modules; by 3.1 and 4.3 every admissible family on a rival has a T''; so T = Y + 1, and 3.1(a) with
+  Remark app:rem:two gives E and c G_{-1/2}. (a) => (e): the only invariant decomposition is Y + R g, and
+  E(k (.) l) in P_k has a traceless part of rank four, which is not in k (.) V_1. (e) => (d): Lemma S(i), and
+  T'' = T would need dim P = 5.
+  No step is by enumeration. The table of s is a computed illustration and is not used.
+4.6 What is NOT proved: the converse of Lemma S in general dimension ("an invariant form in K implies a T''"). I
+proved it when the algebra A = {A in End_L(T): A(P^perp) in P} (a *-subalgebra; AA'(P^perp) in A(P) in P) contains
+a non-nilpotent element: take the semisimple part A_s (a polynomial in A without constant term when A is singular;
+if A is invertible P is Lagrangian in T), T'' = im A_s, and P^perp cap T'' = A_s(P^perp cap T'') in P. When A is
+nilpotent I have neither a proof nor a counterexample. In dimension ten the classification settles it. Also in
+general (d) and (e) are not equivalent: (e) fails and (b) holds for Maxwell + six scalars. The five-fold
+equivalence is a statement under all four premises.
+
+========================================================================================================================
+5. WHAT THE RESULT REPLACES, AND ITS STANDING AS A PREMISE (task 5)
+========================================================================================================================
+5.1 The test's four statements, each checked (ue_ref_table_output.txt, section 2).
+ (i)  "Replaces (iii)-(iv) of Theorem A; keeps (i), (ii), (v)": CORRECT.
+ (ii) "Cannot replace nullness": CORRECT. T = Sym^2, P_k = k (.) V_1, B = G_lambda with lambda = -3/4, -1, -2, -5:
+      signature (6,4); P not null; B^{-1} on C_k has signature (3,0); s = 100. For lambda = -2/5, -3/10 (between
+      -1/2 and -1/4) B^{-1} on C_k has signature (2,1). So the counterexamples are exactly lambda < -1/2, as S8
+      Section 2.3 says.
+ (iii) "Cannot replace (N2)": CORRECT. V_1 + 6.1, P = R k, B = -eta + 1_6: signature (9,1), s = 100.
+ (iv) "Must not be restricted to parity-even forms": CORRECT. On Lambda^2 + V_1 with P = (k ^ V_1) + R k the
+      kernel is exactly one form, the Hodge pairing on two-form sources; the plane is reflection invariant and
+      the form is odd. With the metric form of the healthy theory: signature (6,4), plane not null, B^{-1} on C_k
+      of signature (3,0).
+ NEW, (v): "(N3b+) only fixes the sign c > 0" is WRONG. V_1 + 6.1 with P_k = R k and B = -eta + diag(1,1,1,-1,-1,-1):
+      signature (6,4), so (N2) allows it; P_k null, so (N3a) holds; s = 100, so (UE) holds; (N0) holds. The
+      quotient P^perp/P has signature (5,3). Likewise Lambda^2 + V_1 with P_k = R k and the metric form: (6,4),
+      null, s = 100, quotient (5,3). So (N0), (N2), (N3a), (UE) together do not select the space of metrics;
+      (N3b+) removes modules, not only a sign. (s does not see B, so this is B2 with another form.)
+5.2 Is (UE) natural, and is it gauge independent? C_k = Ann(P_k) and the restriction of B^{-1} to C_k depend only
+on (T, B, P_k). No gauge is chosen. The statement "the on-shell exchange determines the ultralocal form" is gauge
+independent in that sense, with one qualification that S8 Section 2.3 already makes: it is a statement about
+numerators that do not depend on k. As physics it says: no part of the internal form is invisible to on-shell
+exchange. By Lemma S and 4.3 the invisible part of each rival is a whole sector with gauge directions and no
+physical modes (a pure-gauge two-form, a pure-gauge pair of vectors, a pure-gauge pair of spinors, a hyperbolic
+pair of scalars). Those sectors are there because (N2) asks for ten dimensions, and on the rivals the sector that
+carries the two physical modes does not fill them. So (UE) is not a contrivance, but its work is modest: it
+removes padding.
+5.3 Does it name the answer? Not in the way the source-current premise did (DISPOSITIONS_SF F4: that premise names
+the module and the planes outright). (UE) names no module, no type of source, no helicity and no theory. But two
+things must be said in the paper. First, it was chosen after the answer was known: (b) is the property that
+fib:thm:exchange(b) proves for the space of metrics. Second, it is equivalent, under the other premises, to
+indecomposability (e). That is an irreducibility premise in a weak form: weaker than irreducibility of T as a
+Lorentz module (Y + 1 is reducible and its form is not unique up to a factor), but of the kind that Theorem
+why:thm:natural assumed and Section why:sub:positivity removed. Remark why:rem:N2 already warns: "Requiring a unique
+admissible form instead would only restate irreducibility". (c) is a uniqueness-of-form requirement of exactly that
+kind, on the source side. So: a genuine third premise that names neither the metric nor a dynamical theory, AND a
+partial return of the premise the paper dropped.
+5.4 Relation to Theorem B. Theorem B derives (N3a) from the irreducibility of the gauge symmetry (Lemma wn:lem:L);
+on the source side that irreducibility is the count dim T - 2 dim P_k, and the count is nullness
+(DISPOSITIONS_SF F6; the test repeats it correctly). (UE) is not a count. It uses the values of forms on the
+sources, it is independent of nullness (5.1(ii)), and it must be given nullness as a premise. So the two
+"irreducibilities" are different: Theorem B's is of the SYMMETRY (no gauge-for-gauge, no absent field) and yields
+nullness; this one is of the FIELD (no decoupled sector) and assumes nullness. The external referee's question,
+"does the uniqueness of the ultralocal extension exclude the rivals without invoking irreducibility", has the
+answer: it excludes them given nullness and positivity, and it is itself an irreducibility condition.
+5.5 Is it equivalent to something simpler? YES. Under (N0), (N2), (N3a), (N3b+):
+     (UE)  <=>  (UE) for invariant symmetric forms  <=>  no Lagrangian summand  <=>  (T, B, P_k) indecomposable.
+The simplest is the last: "the internal space with its gauge planes is not an orthogonal sum of two invariant
+parts, each with its own gauge planes". A paper should state that as the premise and give (UE) as its source-side
+meaning. The helicity-two premise of Remark wn:rem:source also selects the module at once; the present premise does
+the same without naming a helicity.
+5.6 As a paper statement. Worth a short subsection ("a third form"), because it is proved in full, it answers a
+referee, it gives the rivals a one-line description (physical sector plus a sector with no physical modes), and it
+supplies the classification of the families, which S8 lacks. Not worth the abstract's first rank or a "Theorem C":
+given Theorem wn:thm:six, the theorem is three short lemmas, and its premise is of the kind the paper set out to
+avoid. Do not write that it removes irreducibility, that the exchange "determines the internal space", or that it
+makes Theorem B independent of (N3a).
+
+========================================================================================================================
+6. THE SIDE FINDING AND S8 (task 6)                    verdict: S8 has NO false sentence; three should be sharpened
+========================================================================================================================
+Read against the finding that admissible families exist beyond T_{>0} + P_0:
+- Proposition wn:prop:criterion, "Then one such family is P_k = T_{>0} + P_0": CORRECT as written.
+- Lemma wn:lem:weights: CORRECT; (ii) is exactly what allows P_a != 0 for a < 0.
+- Theorem wn:thm:six and its proof: CORRECT (existence statements).
+- The paragraph after Theorem wn:thm:six, "its admissible families of gauge planes are the two families
+  E_{+-beta}(k (.) V_1)": TRUE, but nothing in S8 proves it (the proof needs P_{<0} = 0 on Y + 1). Block U10 adds
+  the reference to the new lemma. Without block U1, add the two-line argument of 3.2 instead.
+- Proof of Theorem wn:thm:diffeo: uses dim P_k = 4 (from Lemma why:lem:index, before the Proposition) and
+  Lemma wn:lem:reach only. It does not use the shape T_{>0} + P_0. UNAFFECTED.
+- The paragraph "Now let the gauge planes be those of the diffeomorphisms": S8 ALREADY contains a k-independent
+  admissible family, "On T*X + T*X + R^2, the section (a x_nu, a' x_nu, phi_1, phi_2) has a k-independent
+  four-dimensional image of that term, and the module V_1 + V_1 + 2.1 then passes (N3a) and (N3b+)". That image
+  is n (x) V_1 with n = (a, a'), the family A4c. The sentence is correct only for S(n,n) = 0; it says "passes"
+  without the condition. Minor; see S3 below.
+- The paragraph after Theorem wn:thm:feynman, "Four of the rivals need a null gauge direction of weight zero
+  (Lemma wn:lem:weights(ii))": TRUE for every family, the new ones included, since dim P_0 = (dim T_0 - 2)/2 > 0
+  on those four. The reference should be to (iii). Block U11.
+- Remark wn:rem:premise ("The five rivals ... are all realised, at the level of symbols, by local symmetries"):
+  the realisations listed are those of the families T_{>0} + P_0. Not wrong ("Several make whole fields pure
+  gauge" covers the others).
+- Appendix A, Section app:six: "one family P_k = T_{>0} + P_0 for it", "the plane P_k = T_{>0} + P_0 of
+  Proposition wn:prop:criterion was built": CORRECT as written. Nothing there claims the family is the only one.
+Replacements: blocks U9 (a sentence after the proof of the Proposition), U10, U11 below.
+
+========================================================================================================================
+7. PASTE-READY LATEX (task 7)
+========================================================================================================================
+All anchors are in standalone_papers/S8_why_metrics/tools/S8_src.tex. Each was checked by build_test.py to occur
+exactly once there and exactly once in S8.tex. "INSERT AFTER": the new text follows the anchor on a new line.
+"REPLACE": the new text replaces the anchor. The text between the marker lines is verbatim.
+New labels: wn:sub:ue, wn:lem:families, wn:lem:summand, wn:thm:ue, wn:rem:ue, app:ue.
+Only macros that S8 defines are used. "Proved" and "computed" are used as in Appendix A.
+
+--- (a) + (b): the subsection, with two lemmas, the theorem, the proofs and the remark ---------------------------------
+<<<BLOCK U1 | INSERT AFTER>>>
+<<<ANCHOR>>>
+Lemmas~\ref{wn:lem:R2} and~\ref{wn:lem:L}.
+\end{remark}
+<<<NEW TEXT>>>
+
+\subsection{A third form: one field}\label{wn:sub:ue}
+
+Theorems~\ref{wn:thm:diffeo} and~\ref{wn:thm:feynman} name the origin of the gauge planes. This subsection keeps
+\textup{(N3a)} and \textup{(N3b\(^+\))} and names no origin. Its premise is that the internal space, with its gauge
+planes, is not a sum of two parts. On the source side the same premise says that the exchange between conserved
+sources determines the internal form, as it does on the space of metrics by Theorem~\ref{fib:thm:exchange}(b).
+
+For an equivariant family \(k\mapsto P_k\) let \(C_k\subset T^*\) be the annihilator of \(P_k\), the conserved
+sources of Section~\ref{fib:sub:source}. A bilinear form on \(T^*\) is an element of \(T\otimes T\), and it vanishes
+on \(C_k\times C_k\) if and only if it lies in \(P_k\otimes T+T\otimes P_k\). So the forms that vanish on
+\(C_k\times C_k\) for every null \(k\) form the largest \(L\)-invariant subspace \(K\) of \(T\otimes T\) that is
+contained in \(P_k\otimes T+T\otimes P_k\) for one \(k\). The products \(\tau\otimes\tau'\), with
+\(\tau,\tau'\in C_k\) and \(k\) null, span a space of dimension \(s=(\dim T)^2-\dim K\). The space \(K\) and the
+number \(s\) depend on the module and on the planes. They do not depend on \(B\).
+
+\begin{lemma}[The admissible families]\label{wn:lem:families}
+Let \((T,B)\) be one of the six modules of Theorem~\ref{wn:thm:six}, with a form that meets the condition stated
+there, and let \(P\) be the plane at \(k\) of an equivariant family that satisfies \textup{(N3a)} and
+\textup{(N3b\(^+\))}. Use the frame of Section~\ref{app:conv}, and write \(E=\operatorname{span}(e_1,e_2)\) and
+\(\Lambda^2_0=\operatorname{span}(k\wedge l,\,e_1\wedge e_2)\).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item On \(Y\oplus\mathbf1\): \(P=T_{>0}\oplus P_0\), with \(P_0\) one of the two null lines of the helicity-zero
+plane of \(T_0\). These are the planes \(E_{\pm\beta}(k\odot V_1)\) of~\eqref{app:eq:plane}.
+\item On \(\Lambda^2\oplus V_1\): \(P=T_{>0}\oplus P_0\), with \(P_0\) one of the two null lines of \(\Lambda^2_0\).
+\item On \(\Lambda^2\oplus4\cdot\mathbf1\): \(P=T_{>0}\oplus P_0\), with \(P_0\) a null plane of
+\(T_0=\Lambda^2_0\oplus\R^4\). Either \(P_0\) contains a nonzero scalar, or it is the graph of an injective linear
+map \(\phi\) from \(\Lambda^2_0\) to the scalars with \(B(\phi w,\phi w')=-B(w,w')\).
+\item On \(V_1\oplus V_1\oplus2\cdot\mathbf1=(\R^2\otimes V_1)\oplus\R^2\), with
+\(B=S\otimes\langle\cdot,\cdot\rangle\) on the first summand: either \(P=T_{>0}\oplus P_0\) with \(P_0\) a
+\(J\)-invariant null plane of \(\R^2\otimes E\), or \(P=n\otimes V_1\) with \(n\in\R^2\) and \(S(n,n)=0\).
+\item On \(V_1\oplus6\cdot\mathbf1\): \(P=\R k\oplus U\), with \(U\) a null three-plane of the scalars.
+\item On \(M\oplus M\oplus2\cdot\mathbf1\): either \(P=T_{1/2}\), or \(P\) is one of the submodules
+\(M_d=\{(d_1\psi,d_2\psi):\psi\in M\}\), where \(d=(d_1,d_2)\ne0\) is a pair of elements of \(\End_L(M)\cong\C\).
+\end{enumerate}
+Conversely, every plane in this list is \(\mathfrak p\)-invariant and satisfies \textup{(N3a)} and
+\textup{(N3b\(^+\))}. The planes \(n\otimes V_1\) and \(M_d\) are \(L\)-invariant, so their families do not depend
+on \(k\), and they do not contain \(T_{>0}\).
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{wn:lem:weights}, \(P\) is graded, \(P_a\) is the annihilator of \(P_{-a}\) in \(T_a\) for \(a\ne0\),
+and \(P_0\) is a \(J\)-invariant null subspace of \(T_0\) of dimension \(\tfrac12(\dim T_0-2)\). The null rotations
+\(N_1,N_2\) raise the weight by one, so they map \(P_a\) into \(P_{a+1}\). With a suitable normalisation
+\(N_il=-e_i\), \(N_ie_j=-\delta_{ij}k\) and \(N_ik=0\). Suppose first that \(P_a=0\) for all \(a<0\). Then
+\(P=T_{>0}\oplus P_0\). Conversely, for every \(J\)-invariant null subspace \(P_0\) of \(T_0\) of that dimension the
+plane \(T_{>0}\oplus P_0\) is admissible, by the proof of Proposition~\ref{wn:prop:criterion}; the quotient is
+positive because \(T_0\) has signature \((q+2,q)\) with \(q=\dim P_0\). A \(J\)-invariant subspace is the sum of its
+parts in the helicity sectors. It remains to find the \(J\)-invariant subspaces of the spaces \(T_a\), \(a<0\), that
+can occur, and the null subspaces \(P_0\).
+
+(a) \(T_{-2}=\R\,l\otimes l\), and \(T_{-1}=l\odot E\), on which \(J\) has no real eigenvector. The null rotations
+map \(l\otimes l\) to \(-l\odot e_i\), and \(l\odot e_j\) to \(-e_i\odot e_j-\delta_{ij}\,k\odot l\). These are three
+independent vectors of weight zero. So a nonzero \(P_{-2}\) or \(P_{-1}\) would give \(\dim P_0\ge3\), but
+\(\dim P_0=1\). A \(J\)-invariant line of \(T_0\) lies in the kernel of \(J\), the helicity-zero plane, which has
+signature \((1,1)\) and two null lines. They are identified with the planes~\eqref{app:eq:plane} in
+Section~\ref{app:six}.
+
+(b) \(T_{-1}=\R\,l\oplus(l\wedge E)\), and its \(J\)-invariant subspaces are sums of the two summands. The null
+rotations map \(l\) to \(-e_1\) and \(-e_2\), and \(l\wedge e_1\) to \(k\wedge l\) and \(e_1\wedge e_2\). In both
+cases \(\dim P_0\ge2\), but \(\dim P_0=1\). So \(P_{-1}=0\), and \(P_0\) is a line in the kernel of \(J\) in \(T_0\),
+which is \(\Lambda^2_0\), of signature \((1,1)\).
+
+(c) \(T_{-1}=l\wedge E\) is \(J\)-irreducible. If it lay in \(P\), then \(P_0\) would contain \(\Lambda^2_0\) and
+equal it, and \(\Lambda^2_0\) is not null. So \(P_{-1}=0\). \(J\) vanishes on \(T_0\), which has signature
+\((4,2)\), and \(P_0\) is any null plane. Let \(w\ne0\) lie in \(P_0\cap\Lambda^2_0\). Then
+\(P_0=\R w\oplus\R(w'+u)\) with \(w'\in\Lambda^2_0\) and a scalar \(u\ne0\). Since \(0=B(w,w'+u)=B(w,w')\) and \(w\)
+is null in a plane of signature \((1,1)\), \(w'\) is a multiple of \(w\), and \(u\in P_0\). So if \(P_0\) contains
+no nonzero scalar, it meets \(\Lambda^2_0\) in zero and projects isomorphically onto \(\Lambda^2_0\): it is the
+graph of an injective \(\phi\), and nullness is the stated identity.
+
+(d) \(T_{-1}=\R^2\otimes l\), and \(J\) vanishes on it. If \(m\otimes l\in P\) with \(m\ne0\), the null rotations
+give \(m\otimes e_i\) and then \(m\otimes k\), so \(P=m\otimes V_1\) by dimension. The form on it is
+\(S(m,m)\langle\cdot,\cdot\rangle\), so it is null exactly when \(S(m,m)=0\). Its orthogonal complement is then
+\((m\otimes V_1)\oplus\R^2\), and the quotient is the space of the scalars, which is positive. If \(P_{-1}=0\), then
+\(P_0\) is a \(J\)-invariant plane. Either \(J\) vanishes on it, and it is the plane of the scalars, which is not
+null; or \(J\) has no real eigenvector on it, and it lies in the helicity-one sector \(\R^2\otimes E\).
+
+(e) \(T_{-1}=\R\,l\). If \(l\in P\), then \(e_1,e_2\in P_0\), but \(B(e_i,e_i)=-v\ne0\). So \(P_{-1}=0\) and
+\(P_1=\R k\). The helicity-one sector \(E\) is \(J\)-irreducible and definite, so \(P_0\) lies in the scalars.
+
+(f) \(T_0\) is the plane of the scalars, which is positive, so \(P_0=0\). With the complex structure of
+\(\End_L(M)\), \(M\oplus M=M\otimes_{\C}\C^2\), the weight spaces are \(T_{\pm1/2}=M_{\pm1/2}\otimes_{\C}\C^2\) with
+\(M_{\pm1/2}\) complex lines, and \(B\) is the real part of the product of a nonzero complex bilinear pairing of
+\(M_{1/2}\) with \(M_{-1/2}\) and the antisymmetric form \(\omega_0\) of \(\C^2\) (Section~\ref{app:six}). On
+\(T_{-1/2}\), \(J^2=-\tfrac14\), so \(P_{-1/2}=M_{-1/2}\otimes D\) for a complex subspace \(D\subset\C^2\). Its
+annihilator in \(T_{1/2}\) is \(M_{1/2}\otimes D^\perp\), with \(D^\perp\) the orthogonal of \(D\) for \(\omega_0\).
+The null rotations are complex linear and map \(M_{-1/2}\) onto \(M_{1/2}\), since they do not vanish on the
+irreducible module \(M\). So \(D\subset D^\perp\). For \(D=0\), \(P=T_{1/2}\). For a line \(D=\C d\),
+\(D^\perp=D\) and \(P=M\otimes d=M_d\), which is null, with \(M_d^\perp=M_d\oplus\R^2\). For \(D=\C^2\),
+\(D^\perp=0\), which is excluded.
+\end{proof}
+
+\begin{lemma}[A summand without physical modes]\label{wn:lem:summand}
+Let \(B\) be a nondegenerate \(L\)-invariant symmetric form on \(T\) and \(k\mapsto P_k\) an equivariant family of
+\(B\)-null subspaces. Let \(T''\subset T\) be a nonzero \(L\)-invariant subspace on which \(B\) is nondegenerate,
+and suppose that \(P_k\cap T''\) is its own orthogonal complement in \(T''\):
+\[
+(P_k\cap T'')^\perp\cap T''=P_k\cap T'' .
+\]
+We then call \(T''\) a \emph{summand without physical modes}. Let \(T'\) be the orthogonal complement of \(T''\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(P_k=(P_k\cap T')\oplus(P_k\cap T'')\) for every null \(k\).
+\item The form \(Q''(\tau,\tau')=(B|_{T''})^{-1}(\tau|_{T''},\tau'|_{T''})\) on \(T^*\), the block of \(B^{-1}\) on
+\(T''\), is nonzero, symmetric and \(L\)-invariant, and it vanishes on \(C_k\times C_k\) for every null \(k\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By equivariance the condition holds for all null \(k\) if it holds for one. Put \(P''=P_k\cap T''\). Since \(P_k\)
+is null, \(P_k\subset P_k^\perp\subset(P'')^\perp=T'\oplus P''\). So each \(p\in P_k\) is \(t'+p''\) with
+\(t'\in T'\) and \(p''\in P''\subset P_k\), and then \(t'\in P_k\). This is (i). For \(\tau\in C_k\), the
+restriction \(\tau|_{T''}\) vanishes on \(P''\), so the vector \(w\in T''\) with \(B(w,\cdot)=\tau\) on \(T''\) lies
+in \((P'')^\perp\cap T''=P''\). Hence \(Q''(\tau,\tau')=B(w,w')=0\), because \(P''\) is null. This is (ii).
+\end{proof}
+
+The hypothesis asks for more than a summand that carries no physical mode. On \(\Sym^2V_1\) with \(G_{-1/2}\) the
+gravitons are traceless, so the line \(\R g\) carries none, but \(k\odot V_1\) does not meet it, and the form
+\(\tr(g\tau)\tr(g\tau')\) does not vanish on the conserved sources.
+
+\begin{theorem}[One field singles out the space of metrics]\label{wn:thm:ue}
+Assume \textup{(i)} and \textup{(ii)} of Theorem~\ref{wn:thm:diffeo}, and let \(k\mapsto P_k\) be an equivariant
+family of subspaces of \(T\) that satisfies \textup{(N3a)} and \textup{(N3b\(^+\))}. Then the following are
+equivalent.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item There is a Lorentz-equivariant isomorphism \(E\) from \(\Sym^2V_1\) onto \(T\) with \(P_k=E(k\odot V_1)\) and
+\(B\circ E=c\,G_{-1/2}\), \(c>0\).
+\item No nonzero bilinear form on \(T^*\) vanishes on \(C_k\times C_k\) for every null \(k\); that is, \(s=100\).
+\item No nonzero \(L\)-invariant symmetric bilinear form on \(T^*\) vanishes on \(C_k\times C_k\) for every null
+\(k\). Equivalently, an \(L\)-invariant symmetric form on \(T^*\) that agrees with \(B^{-1}\) on every
+\(C_k\times C_k\) is \(B^{-1}\).
+\item \(T\) has no summand without physical modes.
+\item \((T,B,P_k)\) is indecomposable: there are no nonzero \(L\)-invariant subspaces \(T'\) and \(T''\) with
+\(T=T'\oplus T''\), \(B(T',T'')=0\) and \(P_k=(P_k\cap T')\oplus(P_k\cap T'')\) for every null \(k\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) implies (b). The dual of \(E\) maps \(C_k\) onto the conserved sources \(\Sym^2(\ker k)\) of
+Section~\ref{fib:sub:source}. The proof of Theorem~\ref{fib:thm:exchange}(b) shows that a bilinear form on those
+sources that vanishes on \(C_k\times C_k\) for all null \(k\) is zero. (b) implies (c): the first statement is a
+special case, and two invariant symmetric forms with the same restrictions differ by one that vanishes there.
+(c) implies (d) by Lemma~\ref{wn:lem:summand}(ii).
+
+(d) implies (a). By Theorem~\ref{wn:thm:six}, \(T\) is one of six modules, and Lemma~\ref{wn:lem:families} lists the
+planes. On each of the five rivals there is a summand without physical modes. On \(\Lambda^2\oplus V_1\) it is
+\(\Lambda^2\): the form is nondegenerate on it, and \(P_k\cap\Lambda^2\) is null of dimension three. On
+\(\Lambda^2\oplus4\cdot\mathbf1\): if \(P_0\) contains a scalar \(u\ne0\), take \(T''=\R u\oplus\R u'\) with \(u'\) a
+null scalar such that \(B(u,u')=1\); then \(P_k\cap T''=\R u\). Otherwise take \(T''=\Lambda^2\oplus\phi(\Lambda^2_0)\),
+which is nondegenerate of dimension eight and contains \(P_k\). On \(V_1\oplus V_1\oplus2\cdot\mathbf1\) and on
+\(M\oplus M\oplus2\cdot\mathbf1\) the sum of the two non-trivial summands has dimension eight and contains \(P_k\).
+On \(V_1\oplus6\cdot\mathbf1\) it is the space of the scalars, in which \(U\) is null of dimension three. So
+\(T\cong Y\oplus\mathbf1\). Choose an equivariant isomorphism \(E_0\colon\Sym^2V_1\to T\). By
+Theorem~\ref{wn:thm:six}, \(B\circ E_0=a\,G_\lambda\) with \(a>0\) and \(\lambda<-1/4\), and by
+Lemma~\ref{wn:lem:families}(a), \(P_k=E_0E_{\pm\beta}(k\odot V_1)\) with \(\beta^2=-1/(1+4\lambda)\). Put
+\(E=E_0E_{\pm\beta}\). Then \(B\circ E=a\,G_{-1/2}\) by Step~5 of the proof of Proposition~\ref{wn:prop:U}.
+
+(a) implies (e). \(Y\) and \(\mathbf1\) are irreducible and not isomorphic, so the only decomposition of \(T\) into
+two nonzero invariant subspaces is \(E(Y)\oplus\R\,E(g)\). The plane \(P_k\) contains \(E(k\odot l)\). Its component
+in \(E(Y)\) is \(E(k\odot l-\tfrac12g)\), and \(k\odot l-\tfrac12g\) has rank four, while every element of
+\(k\odot V_1\) has rank at most two. So \(P_k\) does not split. (e) implies (d): a summand \(T''\) without physical
+modes gives a decomposition by Lemma~\ref{wn:lem:summand}(i), and \(T''=T\) would require \(\dim P_k=5\).
+\end{proof}
+
+The proof uses no computation. The numbers \(s\), for every family of Lemma~\ref{wn:lem:families}, were also
+computed, and they are in Section~\ref{app:ue}: \(s=100\) on the space of metrics, and \(s\le99\) on every rival.
+
+\begin{remark}[What the third form does and does not do]\label{wn:rem:ue}
+Theorem~\ref{wn:thm:ue} keeps (i), (ii) and (v) of Theorem~\ref{wn:thm:diffeo} and replaces (iii) and (iv) by any
+one of (b) to (e). The gauge planes are not assumed to come from the diffeomorphisms or from a field theory. Unlike
+Theorem~\ref{wn:thm:feynman}, the theorem does not obtain \textup{(N3a)}. Nullness is assumed.
+
+\emph{What the premise says.} By Lemmas~\ref{wn:lem:families} and~\ref{wn:lem:summand}, each rival, with each of
+its admissible families, is an orthogonal sum of two parts. One part carries the two physical modes. In the other
+part half of the directions are gauge directions and no mode is physical: a two-form on \(\Lambda^2\oplus V_1\), a
+two-form with two scalars, or a pair of scalars, on \(\Lambda^2\oplus4\cdot\mathbf1\), the two vectors on
+\(V_1\oplus V_1\oplus2\cdot\mathbf1\), six scalars on \(V_1\oplus6\cdot\mathbf1\), the two spinors on
+\(M\oplus M\oplus2\cdot\mathbf1\). That part is present because \textup{(N2)} asks for ten dimensions. On the source
+side its block of \(B^{-1}\) is not seen by any exchange between conserved sources, so the exchange does not
+determine the form. The space of metrics is not such a sum. Its trace part and its traceless part are tied by the
+gauge planes, since \(k\odot\xi\) has trace \(2\langle k,\xi\rangle\). The spaces \(C_k\) and the restrictions of
+\(B^{-1}\) to them depend only on \((T,B,P_k)\), so no choice of gauge enters. As in
+Theorem~\ref{fib:thm:exchange}, the statement concerns forms that do not depend on \(k\).
+
+\emph{Its strength.} Condition (e) is an irreducibility premise in a weak form, and by the theorem the conditions
+on the sources are equivalent to it. It is weaker than irreducibility of \(T\) as a Lorentz module, which fails for
+\(Y\oplus\mathbf1\). It names neither the metric, nor a type of source, nor a helicity, nor a field theory. But it
+is of the kind that Theorem~\ref{why:thm:natural} assumed and Section~\ref{why:sub:positivity} removed, and
+Remark~\ref{why:rem:N2} applies to condition (c). The condition was also chosen with the answer in view: (b) is the
+property that Theorem~\ref{fib:thm:exchange}(b) proves for the space of metrics. We do not derive it.
+
+\emph{What it does not replace.} The following examples were computed (Section~\ref{app:ue}). Nullness: on
+\(\Sym^2V_1\) with the planes \(k\odot V_1\) and the form \(G_\lambda\), \(\lambda<-1/2\), the signature is
+\((6,4)\), the inverse form is positive semidefinite of rank three on every \(C_k\), and (b) holds, because (b)
+does not involve \(B\); but the planes are not null. \textup{(N2)}: a Maxwell field with six scalars, on
+\(V_1\oplus6\cdot\mathbf1\) with \(P_k=\R k\) and a positive form on the scalars, has \(s=100\) and signature
+\((9,1)\). It satisfies (b) and not (e), so the equivalence of the theorem needs its premises.
+\textup{(N3b\(^+\))}: the same module and planes with a form of signature \((3,3)\) on the scalars satisfy
+\textup{(N0)}, \textup{(N2)}, \textup{(N3a)} and (b), with signature \((6,4)\), and the quotient
+\(P_k^\perp/P_k\) has signature \((5,3)\). So positivity removes modules here, and not only a sign. Parity: for the
+Maxwell field with a two-form of Remark~\ref{wn:rem:feynman}, whose planes \((k\wedge V_1)\oplus\R k\) are not null
+for its form, \(s=99\), and the one form that vanishes on all conserved sources is the parity-odd pairing of the
+two-form sources of Section~\ref{fib:sub:source}. So conditions (b) and (c) must not be restricted to parity-even
+forms.
+
+\emph{Relation to the second form.} In Theorem~\ref{wn:thm:feynman} irreducibility is a property of the gauge
+symmetry. It is equivalent to nullness (Lemma~\ref{wn:lem:L}), and on the source side it is the count
+\(\dim T-2\dim P_k\) (Remark~\ref{wn:rem:feynman}). The premise here is a property of the field. It is not a count,
+it uses the values of forms on the sources, and by the first example it does not imply nullness.
+
+\emph{Scope.} The setting is that of this section: a flat point, four dimensions, a finite-dimensional bosonic
+internal space. The four modules without a nondegenerate form and \(W\) are removed by Theorem~\ref{wn:thm:six}
+before the premise is used. We have not asked whether an invariant form that vanishes on all conserved sources
+gives a summand without physical modes in other dimensions.
+\end{remark}
+<<<END BLOCK U1>>>
+
+--- (c): the table for Appendix A ---------------------------------------------------------------------------------------
+<<<BLOCK U2 | INSERT AFTER>>>
+<<<ANCHOR>>>
+the space vanishes at the null \(k\).
+<<<NEW TEXT>>>
+
+\subsection{The span of the conserved sources}\label{app:ue}
+
+For Theorem~\ref{wn:thm:ue} and Remark~\ref{wn:rem:ue}, the number \(s\) of Section~\ref{wn:sub:ue} was computed for
+every family of Lemma~\ref{wn:lem:families}, by the scripts of the record folder
+\file{ultralocal_extension_2026-11-18/}~\cite{Record}. Two exact methods were used and agree: the closure of
+\(C_k\otimes C_k\) under the six generators of \(\so(1,3)\), and the largest subspace \(K\) of
+\(P_k\otimes T+T\otimes P_k\) that is stable under them. In the table, \(s_{\rm sym}\) is the dimension of the span
+of the symmetrised products, of \(55\); ``forms'' is the number of independent \(L\)-invariant symmetric forms in
+\(K\); and \(T''\) is a summand without physical modes (Lemma~\ref{wn:lem:summand}), with \(u\) a scalar in \(P_0\)
+and \(u'\) a second null scalar.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lXcccl}
+\toprule
+module & family (Lemma~\ref{wn:lem:families}) & \(s\) & \(s_{\rm sym}\) & forms & \(T''\)\\
+\midrule
+\(Y\oplus\mathbf1\) & \(E_{\pm\beta}(k\odot V_1)\) & \(100\) & \(55\) & \(0\) & none\\
+\(\Lambda^2\oplus V_1\) & \(T_{>0}\oplus P_0\) & \(99\) & \(54\) & \(1\) & \(\Lambda^2\)\\
+\(\Lambda^2\oplus4\cdot\mathbf1\) & \(P_0\) contains a scalar and a two-form & \(80\) & \(44\) & \(5\) &
+\(\R u\oplus\R u'\)\\
+ & \(P_0\) contains a scalar and no two-form & \(81\) & \(45\) & \(4\) & \(\R u\oplus\R u'\)\\
+ & \(P_0\) the graph of \(\phi\) & \(92\) & \(53\) & \(2\) & \(\Lambda^2\oplus\phi(\Lambda^2_0)\)\\
+\(V_1\oplus V_1\oplus2\cdot\mathbf1\) & \(T_{>0}\oplus(n\otimes E)\), \(n\) real & \(91\) & \(53\) & \(2\) &
+\(V_1\oplus V_1\)\\
+ & \(T_{>0}\oplus P_0\), other \(P_0\) & \(92\) & \(53\) & \(2\) & \(V_1\oplus V_1\)\\
+ & \(n\otimes V_1\) & \(36\) & \(21\) & \(2\) & \(V_1\oplus V_1\)\\
+\(V_1\oplus6\cdot\mathbf1\) & \(\R k\oplus U\) & \(49\) & \(28\) & \(15\) & the scalars\\
+\(M\oplus M\oplus2\cdot\mathbf1\) & \(T_{1/2}\) & \(92\) & \(53\) & \(2\) & \(M\oplus M\)\\
+ & \(M_d\) & \(36\) & \(21\) & \(2\) & \(M\oplus M\)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Each line was computed in exact arithmetic, most of them for two or more forms and planes. The families that depend on
+continuous parameters were also sampled in floating point, for random forms that meet the criterion: \(2300\)
+planes in all, each checked to be admissible, and \(s\) takes the value of the table on every one. On each rival
+the block of \(B^{-1}\) on \(T''\) lies in \(K\) (computed), as Lemma~\ref{wn:lem:summand} states. For
+\(\Lambda^2\oplus V_1\) it spans \(K\). The examples of Remark~\ref{wn:rem:ue} were computed in the same way:
+\(s=100\) for \(k\odot V_1\) with every \(G_\lambda\), with the inverse form of signature \((3,0)\) on \(C_k\) for
+\(\lambda=-\tfrac34,-1,-2,-5\) and \((2,1)\) for \(\lambda=-\tfrac25,-\tfrac3{10}\); \(s=100\) for
+\(V_1\oplus6\cdot\mathbf1\) with \(P_k=\R k\); and \(s=99\) for \((k\wedge V_1)\oplus\R k\) on
+\(\Lambda^2\oplus V_1\), where \(K\) is spanned by the parity-odd pairing. For linearised gravity invariant under
+transverse diffeomorphisms and Weyl rescalings, with planes
+\(\{k\odot\xi:\langle k,\xi\rangle=0\}\oplus\R g\), \(s=81\), and \(K\) consists of the forms with one argument
+paired with \(g\).
+<<<END BLOCK U2>>>
+
+--- (d) abstract --------------------------------------------------------------------------------------------------------
+<<<BLOCK U3 | REPLACE>>>
+<<<ANCHOR>>>
+same; that premise is close to the conclusion. We derive neither premise, and we do not treat curved backgrounds or
+<<<NEW TEXT>>>
+same; that premise is close to the conclusion. A third form keeps null gauge directions and positive physical
+modes and asks that the internal space, with its gauge directions, be not a sum of two independent parts;
+equivalently, that the exchange between conserved sources determine the internal form. It selects the same space,
+and it is an irreducibility premise in a weak form. We derive none of these premises, and we do not treat curved
+backgrounds or
+<<<END BLOCK U3>>>
+
+--- (d) the list of premises in the introduction -----------------------------------------------------------------------
+<<<BLOCK U4 | INSERT AFTER>>>
+<<<ANCHOR>>>
+spaces, and it is excluded only because its gauge symmetry is reducible, or equivalently because its gauge planes are not
+null (Remark~\ref{wn:rem:feynman}).
+<<<NEW TEXT>>>
+
+A third form keeps (A3) and replaces (A5) by a premise on the internal space and its gauge planes alone.
+\begin{enumerate}[label=\textup{(A\arabic*\(''\))},leftmargin=3.2em,start=5]
+\item \emph{One field.} The internal space with its gauge planes is not a sum of two parts: there are no nonzero
+Lorentz-invariant subspaces \(T'\) and \(T''\) with \(T=T'\oplus T''\), \(B(T',T'')=0\) and
+\(P_k=(P_k\cap T')\oplus(P_k\cap T'')\) for every light-like \(k\).
+\end{enumerate}
+Under (A1)--(A4) and (A5\(''\)) the conclusion of Theorem~\ref{intro:main} holds (Theorem~\ref{wn:thm:ue}). Under
+(A1)--(A4), premise (A5\(''\)) is equivalent to a statement on the sources: no nonzero bilinear form vanishes on
+all pairs of sources that are conserved for the same light-like \(k\), so that the exchange between conserved
+sources determines the inverse of \(B\). Each rival is the sum of a part with the two physical modes and a part
+with gauge directions and no physical mode. The premise names neither the metric nor a theory. It is an
+irreducibility premise in a weak form, it does not give (A3), and we do not count the result among the main
+theorems (Remark~\ref{wn:rem:ue}).
+<<<END BLOCK U4>>>
+
+--- (d) status table ----------------------------------------------------------------------------------------------------
+<<<BLOCK U5 | REPLACE>>>
+<<<ANCHOR>>>
+\ref{wn:lem:L}; Proposition~\ref{wn:prop:U} (in Appendix~\ref{app:U}); Theorem~\ref{wn:thm:feynman};
+<<<NEW TEXT>>>
+\ref{wn:lem:L}; Proposition~\ref{wn:prop:U} (in Appendix~\ref{app:U}); Theorem~\ref{wn:thm:feynman};
+Lemmas~\ref{wn:lem:families} and~\ref{wn:lem:summand}; Theorem~\ref{wn:thm:ue} (the table of
+Section~\ref{app:ue} is computed and is not used in the proof);
+<<<END BLOCK U5>>>
+
+<<<BLOCK U6 | REPLACE>>>
+<<<ANCHOR>>>
+Premises & (A1)--(A5) and (A5\('\));
+<<<NEW TEXT>>>
+Premises & (A1)--(A5), (A5\('\)) and (A5\(''\));
+<<<END BLOCK U6>>>
+
+--- (d) conclusion ------------------------------------------------------------------------------------------------------
+<<<BLOCK U7 | INSERT AFTER>>>
+<<<ANCHOR>>>
+statement names the gauge directions in advance. It is not a corollary of the first.
+<<<NEW TEXT>>>
+A third statement keeps the null gauge directions and names no origin for them: the space of metric variations is
+the only one of the six that is not an orthogonal sum of a part with the physical modes and a part with gauge
+directions and no physical mode, and the only one on which the exchange between conserved sources determines the
+internal form (Theorem~\ref{wn:thm:ue}). Its premise is an irreducibility premise in a weak form.
+<<<END BLOCK U7>>>
+
+--- sources table (SHOULD) ----------------------------------------------------------------------------------------------
+<<<BLOCK U8 | INSERT AFTER>>>
+<<<ANCHOR>>>
+Section~\ref{wn:sub:feynman} & \file{rival_viability_2026-11-17/} (protocol, scripts, referee report with exact
+checks, dispositions)\\
+<<<NEW TEXT>>>
+Section~\ref{wn:sub:ue}, Section~\ref{app:ue} & \file{ultralocal_extension_2026-11-18/} (protocol, script, results,
+referee report with the classification of the families)\\
+<<<END BLOCK U8>>>
+
+--- task 6: three sharpenings (SHOULD) ----------------------------------------------------------------------------------
+<<<BLOCK U9 | INSERT AFTER>>>
+<<<ANCHOR>>>
+Lemma~\ref{why:lem:index} gives the signature.
+\end{proof}
+<<<NEW TEXT>>>
+
+The family of the proposition is not the only one. Lemma~\ref{wn:lem:weights}(ii) allows \(P_a\ne0\) for \(a<0\),
+and two of the modules below have admissible families of that kind, which do not depend on \(k\). All admissible
+families are listed in Lemma~\ref{wn:lem:families}.
+<<<END BLOCK U9>>>
+
+<<<BLOCK U10 | REPLACE>>>
+<<<ANCHOR>>>
+are the two families \(E_{\pm\beta}(k\odot V_1)\). So the value
+<<<NEW TEXT>>>
+are the two families \(E_{\pm\beta}(k\odot V_1)\) (Lemma~\ref{wn:lem:families}(a)). So the value
+<<<END BLOCK U10>>>
+
+<<<BLOCK U11 | REPLACE>>>
+<<<ANCHOR>>>
+weight zero (Lemma~\ref{wn:lem:weights}(ii)) and have no vector of weight \(-2\) for it to come from. The fifth,
+<<<NEW TEXT>>>
+weight zero (by Lemma~\ref{wn:lem:weights}(iii), \(\dim P_0=\tfrac12(\dim T_0-2)>0\) for every admissible family)
+and have no vector of weight \(-2\) for it to come from. The fifth,
+<<<END BLOCK U11>>>
+
+Notes on the blocks.
+- U1 does not touch Theorems A and B. If the author prefers (UE) as the named premise, swap the roles of (b) and
+  (e) in U4 only; the theorem is an equivalence, so nothing else changes.
+- U4 deliberately does not add a third "mainthm". If one is wanted: "Under (A1)--(A4) and (A5''), the conclusion of
+  Theorem A holds" is the correct statement, with the two cautions of U4.
+- U2 names the record folder. Before publication, copy referee_ue/*.py and the two outputs into the record with the
+  test's own script, since the table's "computed" refers to both.
+- Not provided (not asked): a row for the table "What is established and what is open" in Section 8, and a sentence
+  in "The premises" (question 2). If U1 is adopted, add "(A1)--(A4) and (A5'')" to the Uniqueness row and
+  "or why the internal field should not split" to its open column.
+- Test build (build_test.py, blocks U1 to U11 and B1 of REFEREE_BRST.txt applied to a copy of S8.tex, pdflatex
+  three times): see section 9.
+
+========================================================================================================================
+8. NUMBERED ITEMS
+========================================================================================================================
+MUST (in RESULTS_UE.md and in any text taken from it)
+M1  Finding 3 and the "reason in one sentence". WRONG AS A REASON: "an L-invariant B-orthogonal summand carries no
+    physical mode, and then its block of B^{-1} vanishes on every C_k". Counterexample: R g in Sym^2 V_1 (4.1).
+    Corrected: "On every rival, for every admissible family, there is a nonzero invariant subspace T'' on which B is
+    nondegenerate and in which the gauge planes are Lagrangian, (P_k cap T'')^perp cap T'' = P_k cap T''. Then P_k
+    splits along T''^perp + T'', and the block of B^{-1} on T'' vanishes on every C_k x C_k (Lemma S, proved). A
+    direction that is pure gauge for every k is a special case. The space of metrics has no such T''."
+M2  "What a theorem would say" and "How strong the premise is". INCOMPLETE in a way that would mislead the paper.
+    Add: "Under (N0), (N2), (N3a), (N3b+), (UE) is equivalent to the indecomposability of (T, B, P_k). It is an
+    irreducibility premise in a weak form (compare S8 Remark why:rem:N2). It does not exclude the rivals 'without
+    invoking irreducibility'; it replaces the irreducibility of the gauge symmetry in Theorem B by nullness plus the
+    indecomposability of the field." The candidate theorem itself is correct; its sharpest form is 4.5.
+M3  "It does not replace (N3b+), which fixes the sign c > 0." WRONG. Corrected: "It does not replace (N3b+). Without
+    it, V_1 + 6.1 with P_k = R k and a (3,3) form on the scalars satisfies (N0), (N2), (N3a) and (UE), with signature
+    (6,4) and quotient (5,3). (N3b+) removes modules and fixes the sign."
+M4  Status lines. "the classification of all admissible families ... here checked case by case but not enumerated
+    by machine" and "Hand arguments, not machine-checked: ... the completeness of the Class A list". Now: proved by
+    hand (3.2, Lemma wn:lem:families) and machine-checked (3.3). The header "computed once, unrefereed" becomes
+    "refereed 18 Nov, see DISPOSITIONS". The candidate becomes "proved (referee), as an equivalence".
+SHOULD
+S1  Commit protocol folders before the run, so that a freeze can be audited (section 1).
+S2  RESULTS_UE.md table, A3a: "the metric pairing on (Lambda^2)*" should read "the inverse of the Lambda^2 block
+    of B" (it is the Hodge pairing for the second representative).
+S3  S8, the sentence on T*X + T*X + R^2 in "Gauge planes of the diffeomorphisms": add the condition. Replace
+    "and the module V_1 + V_1 + 2.1 then passes" by "and, when the line of (a, a') is null for the form on the two
+    copies, the module V_1 + V_1 + 2.1 then passes". (Not given as a block: the anchor is inside a sentence with a
+    citation; the text is at tools/S8_src.tex, the paragraph beginning "Now let the gauge planes be those of the
+    diffeomorphisms".) This is the family n (x) V_1 of Lemma wn:lem:families(d).
+S4  Blocks U9, U10, U11 (section 6).
+S5  Record in the note that Class C remains exploratory: the planes that are not null were not classified, the
+    form searches are floating point, and "s = 100 only on Sym^2 among the listed planes" rests on the list.
+S6  Record the open point of 4.6 (converse of Lemma S for nilpotent A in general dimension). It is not needed.
+S7  If block U1 goes into S8, Remark wn:rem:source's sentence on helicity two ("selects the module at once") and
+    the new remark say parallel things; a cross-reference in one direction is enough.
+
+========================================================================================================================
+9. WHAT WAS VERIFIED, AND HOW
+========================================================================================================================
+By computation, exact (QQ): every s, s_sym, invariant count and cap of the table (30 planes); admissibility of
+  each (nullness and p-invariance exact; signatures floating point); the kernel-form memberships of section 2; the
+  algebra A and the decomposition algebra D for each table case (D = scalars only on Y + 1, dimension 2 to 16 on
+  the rivals); B1, B2, B3; the lambda examples; the two new examples of 5.1(v); Part I of the classification.
+By computation, floating point: the orbit-method cross-check of every s (gap: smallest kept singular value above
+  0.06, next below 1e-14 of the largest); the 2300 sampled planes (s by the descent with SVD tolerances; the
+  values are integers and equal the exact ones on every stratum); signatures.
+By proof (mine, in this report and in block U1): the classification of the families; Lemma S; the five-fold
+  equivalence; the partial converse of 4.6.
+By reading: S8.tex Sections 2.3, 3.5, 4 and Appendix A; PROTOCOL_UE.txt, RESULTS_UE.md, the summary and the
+  comparison section of ue_test_output.txt; DISPOSITIONS_SF.txt.
+NOT verified: ue_test.py line by line (I reproduced its numbers instead of auditing its code); Class C beyond two
+  numbers; the test's claim that dim P_k >= 4 is forced under a positive-semidefinite exchange; anything in other
+  dimensions n; the four modules without a nondegenerate form and W (excluded upstream by Theorem wn:thm:six);
+  the literature (whether Lemma S or the equivalence is known: not searched).
+Test build: build_test.py applies U1 to U11 and B1 to a copy of S8.tex (anchors: each exactly once in
+  tools/S8_src.tex and in S8.tex) and runs pdflatex three times. Result: see the last lines of this file.
+
+TEST BUILD RESULT (referee_ue/build_test.py, run after this file was written; the blocks are parsed from this file
+and from REFEREE_BRST.txt, so the text compiled is the text printed above)
+  blocks applied: U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11 B1; every anchor occurs once in tools/S8_src.tex and once in S8.tex
+  pdflatex, three runs: exit code 0 each
+  errors: 0;  undefined references: 0;  undefined citations: 0;  multiply defined labels: 0
+  overfull boxes: 0;  underfull boxes: 12 (the current S8.log has 13; none is in the new text's paragraphs except
+  table cells)
+  pages: 57 (S8.pdf today: 52). New numbering in the test build: Section 4.5; Lemmas 4.17, 4.18; Theorem 4.19;
+  Remark 4.20; Appendix A.6. The inserted pages (26 to 30, 51) were read in the PDF: the lists, the display and
+  the table of A.6 set correctly.
+  The copy and its PDF are in referee_ue/build/. S8.tex, S8_src.tex and assemble.py were not modified.

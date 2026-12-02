@@ -1,0 +1,419 @@
+V1 ADVERSARIAL VERIFICATION REPORT, 30 Oct 2026
+================================================
+Verifier: V1 (adversarial check of wave-1 findings P, F, L, K)
+Read: working\BRIEF.txt sec. 1-4; working\WAVE1_FINDINGS.txt; P_report.txt (all); SR\scripts\pt_engine.py l.60-110,
+  l.560-640; pl_common.py l.1-60, l.100-260; mp_common.py l.1-230; dt4_run.py (grep); frozen protocols and results of
+  RESULTS_2026-09-24_predictive_tests.md, RESULTS_2026-09-25_mpp_parity_top_mass.md, RESULTS_2026-09-25_T4_testM_
+  robustness.md, RESULTS_2026-09-27_finite_higgs_hybrid.md (rules), RESULTS_2026-09-24_adjoint_parity_tests.md (J.4,
+  LR.3); results\pt_A_run_run2_output.txt, pt_C_run_run2_output.txt, pt_AC_report.txt, hfh_run.json, mp_run.json;
+  RS l.2545-2585; RA appA_numerics.tex l.900-916, sec8_status.tex l.200-212.
+  Also F_report, L_report, K_report (finding sections only); notes\indefinite_trace_lemma_2026-10-28\NOTE.md;
+  RESULTS_2026-09-27_physical_hierarchy_hessian.md; RESULTS_2026-09-30_testS_superselected_D5.md sec. 1.1-1.2;
+  RA sec3b, sec4 l.405-515, sec6 l.40-92, sec7 l.40-155, l.565-680; LOCK abstract, intro, vacuum.tex l.350-431,
+  conclusion; RS l.88-104, l.214-292, l.1596-1830, l.2140-2175; orch_lock_check.py; lsa_job2_lorentzian_lock.py
+  l.166-176. Literature: Barrett hep-th/0608221 (pp.2-5, 11-13), CCM hep-th/0610241 (pp.1-3, 20-21, 40-41), Connes
+  hep-th/0608226 (abstract), LMMS hep-th/9704184 (abstract).
+Ran (this folder; each with a failing control; outputs <script>_output.txt):
+  V1_p1_pole.py      own 2-loop SM RGEs; self-consistent pole readout for A, C.1, hybrid, LR.3, J.4; Test M, T4.C
+  V1_f2_kinetic.py   a4 kinetic/quartic coefficients with explicit gammas; sector independence; K vs spectral masses
+  V1_l2_bidoublet.py own one-family D_E(phi, H); bidoublet-on counterexample; (|phi|/m_R)^2 law
+  V1_f3_families.py  explicit H_F for N_f families; C, g^2 and the canonical couplings; one-family factor 1/3
+  V1_misc.py         F-1 (sharp cutoff), L-4 (cone m-vectors), L-8 (radial stationary point), L-9 (RNG replay)
+  V1_k_p4_l1.py      K-1 (D_F^2 = -D_E^2), K-2 (Grassmann counting toy), P-4 (proxy bias), L-1 (hypercharge traces)
+No agents spawned; no git; nothing written outside working\V1\ (two downloaded PDFs were read from the session
+scratchpad / tool-results folder only).
+
+STATUS OF ITEMS (updated after each item)
+-----------------------------------------
+1. P-1   DONE (ADJUSTED)
+2. F-2   DONE (CONFIRMED as CONVENTION, adjusted)
+3. L-2   DONE (CONFIRMED GAP-minor; adds DRIFT-minor in RA/LOCK summaries)
+4. F-3   DONE (values CONFIRMED; qualifier claim REFUTED in substance; CONVENTION disclosed)
+5. F-1, L-1, L-4, L-6, L-7, L-8, L-9, P-3, P-4, K-1, K-2   DONE (see item 5 and DISPOSITIONS)
+
+======================================================================================================================
+ITEM 1. P-1 (fixed-scale y_t readout in the pole inversion)
+======================================================================================================================
+CLAIM (auditor P): pt_engine.evaluate reads y_t (and lambda) at the fixed scale mu = 172.57 GeV and inverts Buttazzo
+  (57), which defines y_t at mu = M_t; consistent values are Test A 181.27, C.1 176.62, hybrid 185.51, LR.3 181.70;
+  verdicts survive. ERROR-LOCAL.
+WHERE: SR\scripts\pt_engine.py l.608-619 (tMt = log(cfg['Mt_in']); ysm = tr.sm.sol(tMt); invert_pole(ysm[4], ysm[3]));
+  default_cfg l.411-416 (Mt_in = INPUTS['Mt'] = 172.57). Alternative already coded at l.620-631 ("non-verdict").
+CHECK:
+ (1) Code reading: CONFIRMED. evaluate() reads at mu = Mt_in = 172.57 and feeds the value into invert_pole (l.80-84),
+     whose formula is y_t(mu = M_t) as a function of the pole M_t. Users of this path (grep "E.evaluate"): pt_A_run
+     (Test A), pt_C_run (C.1), hfh_run (finite-Higgs hybrid), jl_common (J.4 and LR.3). Every other top-mass test
+     (P, Q, M, T2, T3B, T4, the map, LD, M-Sigma, hyb/kkt/ndk runs) goes through pl_common.solve_Q (l.243-260), which
+     iterates Mt_in := M_t^pred to 1e-6 GeV, so the readout scale AND the Buttazzo gauge targets (targets_alpha_inv,
+     pt_engine l.426) sit at M_t^pred: self-consistent by construction. mp_run.json central: Mt_iterations = 1 at the
+     final solve (converged).
+ (2) Own numbers (V1_p1_pole.py; own 2-loop SM RGEs, benchmark against Buttazzo (61): y_t .3831 vs .3825, lambda
+     -.0151 vs -.0143, g1 .6153 vs .6154 = PASS; CONTROL with flipped -8 g3^2 sign: y_t(MPl) 6.8 = FAIL as it must).
+     Reconstructing y_t, lambda at 172.57 from the quoted (M_t^fixed, M_h = 125.20) and solving y_t(mu=M) = (57)(M):
+                              M_t fixed | M_t sc (old n*)  M_h sc | record's own Mt_sc/Mh_sc | sc with n* refit
+       Test A                  181.740  |  181.268         124.579 | 181.268 / 124.579        | 181.335 (record X_sc 181.331)
+       C.1                     176.848  |  176.625         124.943 | (176.624 in JSON variant)| 176.704 (record X_sc 176.701)
+       hybrid best (1/a)       186.199  |  185.509         124.176 | 185.509 / 124.176        | ~185.62 (slope est.)
+       LR.3 (LR)               182.190  |  181.696         124.542 | -                        | ~181.77 (slope est.)
+       LR.3 (LR0)              181.861  |  181.383         124.569 | -                        | ~181.45
+       J.4 (NOT on P's list)   182.120  |  181.629         124.548 | -                        | ~181.70
+     CONTROL 1: freezing the coupling at 172.57 returns 181.7402 exactly (identity). CONTROL 2: flipped g3 sign gives
+     182.57, does not reproduce the record's own 181.268 (rejected as it must be). Ratio dM/(M_fixed - 172.57) =
+     0.051-0.052 in every case (auditor's "0.05 x (M_t - 172.57)": confirmed).
+ (3) ADJUSTMENT 1 (digits). The auditor's corrected values (181.27, 176.62, 185.51, 181.70) are the self-consistent
+     readout at the OLD n*, where M_h comes out 124.2-124.9 GeV, not the fitted 125.20. Every frozen protocol here fits
+     n* to M_h = 125.20 (A.2 step 3; C.1 "Fit and predictions"; hybrid; J.4/LR.3 "n* fitted to M_h = 125.20"). The
+     protocol-consistent corrected values are 181.33 (A), 176.70 (C.1), ~185.6 (hybrid), ~181.8 (LR.3), ~181.7 (J.4).
+     The record already computed the first two: results\pt_A_run_run2_output.txt l.48 and l.86-87 (X_sc 181.331,
+     dM_t = -0.410) and pt_C_run_run2_output.txt l.72 (X_sc 176.701).
+ (4) ADJUSTMENT 2 (disclosure). The auditor's P4 says item (a) is "not flagged anywhere I read". It IS flagged in the
+     record's subagent report results\pt_AC_report.txt l.102-103 ("lambda and y_t read at mu = 172.57 GeV (the most
+     literal reading of 'SM to M_t'). Non-verdict alternative: read them at mu = M_t^pole(n)") and l.211, l.257, l.294,
+     l.310 (181.331, -0.410; 176.701, -0.146). It is NOT carried into the RESULTS file, RS or RA, and the hybrid/J.4/
+     LR.3 records do not report it.
+ (5) ADJUSTMENT 3 (scope). J.4 (182.12, RESULTS_2026-09-24_adjoint_parity_tests.md l.719, l.726) uses the same
+     pipeline and was omitted. RS l.2561 (C.1: "176.9 +- 0.8") is affected as well as l.2552 and l.2564.
+ (6) Verdicts, rule by rule:
+     - Test A, A-T (predictive_tests.md l.131-135): PASS iff |M_t - 172.57| <= 0.58 + Delta_th = 1.137. Corrected
+       deviation 8.76 GeV: FAIL survives. A-N (0.0704 eV under X_sc <= 0.20): PASS survives. A DEAD survives.
+     - C.1 (l.233-235, A's rules): bound 1.337; corrected deviation 4.13 GeV: C1-T FAIL, C1 DEAD survive.
+     - Hybrid H-T (finite_higgs_hybrid.md l.102-105): bound 1.09; corrected miss ~13.0 (1/a: 185.51 at old n*, ~185.62 refit)
+       and ~14.9 (1/b: 188.08 -> 187.30 at old n*, ~187.43 refit; hfh_run.json HT b[7]): FAIL.
+       The sign-change refinement rule (l.54) cannot be triggered: for a decreasing h(M) = y_t(M) - (57)(M), M_sc -
+       172.57 has the sign of M_fixed - 172.57, so no new crossing appears. DEAD survives.
+     - LR.3 (adjoint_parity_tests.md l.427-433): label FIT depends only on the gauge fit; M_t is not in the label.
+       Nothing to survive. J.4: COMPATIBLE depends on the gauge fit and m_nu; its secondary A-T reading (9.55 vs 0.61)
+       stays FAIL at ~9.1 GeV.
+     - Test M (mpp_parity_top_mass.md sec. 1 "M_t self-consistency ... iterated"; sec. 5): NOT affected (solve_Q). The
+       window: |173.528 - 172.57| = 0.958 <= 2 x 0.29 + 0.721 = 1.301 GeV: PASS; Delta_th = 0.721 <= 1: SHARP; cap 3 of
+       14 met exactly. Margin 0.343 GeV. Size of the convention for reference: a fixed-172.57 reading of the same
+       trajectory would give 173.581 (+0.053), still PASS-SHARP (1.011 <= 1.301). The other difference between the two
+       conventions (Buttazzo gauge targets at M_t^pred instead of at 172.57) moves g_i(M_t) by ~1e-4; estimated effect
+       on M_t << 0.1 GeV (not computed end to end).
+     - T4.C (T4.md l.111, l.293-296: a diagnostic number, not a verdict; "FAIL, deviation 1.449 against 0.58 + 0.191"):
+       dt4_run.py calls mp_common.q_at -> solve_Q, so self-consistent; NOT affected (fixed reading would be 174.100,
+       +0.081). T4.P (the verdict, FAIL by 0.29 GeV) also goes through q_at: NOT affected.
+VERDICT: CONFIRMED as ERROR-LOCAL (real, small, every verdict survives), ADJUSTED in its digits (181.33, 176.70,
+  ~185.6, ~181.8 with n* refit, not the auditor's fixed-n* values), its scope (J.4 and RS l.2561 also), and its
+  disclosure claim (the record's pt_AC_report.txt flags the reading and gives the alternative). Test M and T4.C/T4.P are
+  outside the finding.
+RECORD LINES THAT WOULD CHANGE: RS l.2552 (181.7 -> 181.3), l.2561 (176.9 -> 176.7), l.2564 (186.2 -> 185.6); RA
+  appA_numerics.tex l.908 is a control reproduction (181.7402 is the right number for the control) and need not change;
+  RA appA l.912 (186.20, miss 13.6 -> ~185.6, ~13.0); RA sec8_status.tex l.208 (186.2); RESULTS_2026-09-24_predictive_
+  tests.md l.354, l.357 and RESULTS_2026-09-27_finite_higgs_hybrid.md results (append-only notes, frozen prefixes).
+
+======================================================================================================================
+ITEM 2. F-2 (scalar kinetic normalisation)
+======================================================================================================================
+CLAIM (auditor F): the record pairs K = (1/2) Tr (D_mu D)^2 with V = c4 Tr D^4 - c2 Tr D^2, but the spectral kinetic
+  term is 2 c4 K; masses called "canonically normalized" (-7c2/4, -2c2, 4c2; shape mass -2c2 + 4c4(...)) are off by
+  2 c4; signs and thresholds unchanged. CONVENTION, possibly propagating.
+WHERE: RA sec3b_correlated.tex l.92-106 (K, "An overall positive spectral prefactor can be restored"), l.120-128
+  (prop:correlated-vacuum, "canonically normalized ... (-7c2/4)^[4], (-2c2)^[6], 0^[9], (4c2)^[1]"), l.271-279
+  (supertrace 209, 99, -2); RESULTS_2026-09-27_physical_hierarchy_hessian.md l.42-46 (G = Tr(dD)^2, K = (1/2) G,
+  "Mass-squared values are the generalized eigenvalues of (Hess V, G)"); RS rem:local l.2157-2175 (l.2165-2167).
+CHECK (V1_f2_kinetic.py, own explicit-gamma derivation; output V1_f2_kinetic_output.txt):
+ (1) D = D_M (x) 1 + g5 (x) Phi, E = -Phi^2 - i g^mu g5 D_mu Phi: (1/2) tr E^2 = 2.000000000000 Tr Phi^4 +
+     2.000000000000 Tr (D_mu Phi)^2, no cross term. With a4 = (4pi)^-2 (1/360) 180 tr E^2 and the f0 a4 term:
+     kinetic = c4 Tr (D_mu Phi)^2 = 2 c4 K, quartic c4 Tr Phi^4, c4 = 2 f0/16pi^2. CONTROLS: g5 -> 1 and dropping the i
+     both give kinetic coefficient -2 (rejected). The finding's premise is CONFIRMED.
+ (2) Sector dependence: for a structured D_F with a Dirac block B (L<->R, J-doubled) and a Majorana block H (R<->R^c)
+     the kinetic/quartic coefficients are (2, 2) for the Dirac block alone, the Majorana block alone and both together;
+     a Sigma direction (S (x) F inside B) is a Dirac-block direction. So for SCALARS the factor between the record's
+     K-normalised mass^2 and the spectral one is a uniform 1/(2 c4) in every sector (Majorana, bidoublet, Sigma),
+     because every record Hessian uses the single metric G = Tr(dD)^2 (phh: G = 4|dB|^2 + 2|dH|^2 for all 40 coords).
+     It is NOT uniform across spins: vector masses built from the same metric (M_V^2 = g^2 G(k_a, k_b)) scale by 2 c4,
+     fermion masses (D_F eigenvalues, canonical from <J psi, D psi>) by 1. So F's remark "the factor is not overall"
+     is wrong for the scalar spectrum of prop:correlated-vacuum (RA's "an overall positive spectral prefactor can be
+     restored" is literally true there: masses^2 -> masses^2/(2 c4)), and right only for the mixed supertrace.
+ (3) Size: on RA's shape path (c2 = 2, c4 = 1) V'' = -16, G = 4: K-value -4 = -2 c2; spectral value -2 = -c2/c4. At the
+     truncated stationary point r^4 = c2/(2 c4) = M_R^2 the physical shape mass^2 is -2 M_R^2 for every (c2, c4); the
+     K-value -2 c2 = -4 c4 M_R^2 is -0.887 M_R^2 at the spectral c4 = 1/(16 g^2) = 0.222 (g = 0.531, N_f = 3), i.e. the
+     K-number understates the tachyon depth by the factor 2 c4 = 0.443.
+ (4) Every stated value it affects (grep "-2c_2|-2c2|7c_2/4|209, 99" over SR, RS): RA prop:correlated-vacuum and the
+     sec3b supertrace; RESULTS_2026-09-27_physical_hierarchy_hessian.md (all mass^2 tables); RS rem:local l.2165-2167
+     ("mass squared -2c2 + 4c4(...)", "tachyons at -2c2"); MANUSCRIPT_UPDATE_2026-09-27.md l.15-18;
+     CORRELATED_FLUCTUATIONS_2026-09-21.md l.135, l.165; AUDIT_2026-09-22_independent.md l.21; citing lines that repeat
+     "six tachyons at -2c2" (dynamics_options OPTIONS.md l.59, dynamics_blueprint NOTE.md l.322, door_h22 NOTE.md l.506,
+     joint_package_k2 NOTE.md l.307, test_s build notes). All of these use the value as a sign, a count or the
+     threshold m(e_R)^2 + m(u_R)^2 = c2/(2 c4) (normalisation-free: the factor multiplies the whole scalar Hessian).
+ (5) Magnitude-dependent uses: the one verdict that compares the tachyon depth with a physical scale is Test S
+     (sigma = M_tw^2/(2 c2_phys)). It converts correctly: RESULTS_2026-09-30_testS_superselected_D5.md l.271-279 and
+     sec. 1.2 l.288-300 ("chat4 is c4 when the spectral action's scalar kinetic term is written as K = (1/2) G ...
+     chat4 = 1/2"; physical-units Hessian = eigenvalues of (Hess V, 2 c4 G), six shape modes at -2 M_eff^2), derived two
+     ways and controlled (P1, l.890). The scoping that set it up flagged the issue in advance (notes\outside_dynamics_
+     2026-09-30\S2_topological_vacuum.txt l.7 "c4 in the physical normalisation of G", l.240). The later one-loop
+     vacuum tests use the spectral kinetic term directly (bidoublet_tilt NOTE.md l.100 "(f0/8pi^2) Tr_F(dD_F)^2, Z =
+     2 f0/pi^2"; rankone_orientation RO_FROZEN.txt l.21 "b tr|DH|^2, y_M^2 = 1/b = 8 g^2"; vacuum_e2e NOTE.md l.90-91
+     "canonical units ... b = 1/(8 g^2)"). The RA supertrace (209, 99, -2) mixes K-normalised scalars and vectors with
+     physical fermions at c2 = 2, c4 = 1, g = 1 (which also violates c4 = 1/(16 g^2)); with the spectral weight the
+     scalar part is 1/4 (52.25) and the vector part 4x; only "a tachyon makes the determinant complex" is drawn, which
+     is sign-only.
+ (6) Cross-check: the boundary relations that feed every RG test are in the SPECTRAL normalisation, not the K one:
+     V1_f3_families.py builds the kinetic term as c4 Tr(dD_F)^2 and reproduces lambda = 8 g^2, y_M^2 = 8 g^2, y^2 = g^2/2,
+     lambda_H = g^2/2 exactly (item 4); with the K-normalisation they would come out 2 c4 times different. So F-2 does
+     not reach the top/Higgs predictions.
+VERDICT: CONFIRMED as CONVENTION (the label "canonically normalized"/"mass squared" is misleading; no verdict depends on
+  the K-unit magnitude). ADJUSTED in two respects: the scalar factor IS uniform (1/(2 c4) for Majorana, bidoublet and
+  Sigma alike; only vectors and fermions scale differently), and the record already handles the one magnitude-dependent
+  comparison correctly (Test S, chat4 = 1/2). "Possibly propagating": refuted for every one-loop test checked.
+RECORD LINES THAT WOULD NEED A WORDING FIX: RA sec3b l.124 ("canonically normalized" -> "in the K-normalisation; divide
+  by 2 c4 for the spectral normalisation"); RS rem:local l.2165-2167 and l.2172 ("tachyons at -2c2" in K units = -2 M_R^2
+  physical); RESULTS_2026-09-27_physical_hierarchy_hessian.md l.45 (append-only note); RA sec3b l.271-279 (state the
+  mixed normalisation).
+
+======================================================================================================================
+ITEM 3. L-2 (prop:schur / thm:lock at phi != 0)
+======================================================================================================================
+CLAIM (auditor L): the theorems are phi = 0 results (RS says so); with the bidoublet on a positive cutoff prefers rank
+  one at |phi| = 0.3 m_R; the violation scales as (|phi|/m_R)^2. GAP-minor.
+CHECK (V1_l2_bidoublet.py, own one-family D_E(phi, H) on (L, R, L^c, R^c) with Y = 1_4 (x) phi and the composite
+  H(X)_{Ia,Jb} = X_{Ja} X_{Ib}; output V1_l2_bidoublet_output.txt):
+ (1) phi = 0 control: spec D^2 = Takagi^2 twice + 16 zeros (RS lem:density) for rank one and for the cone spread: PASS.
+ (2) V(a) - V(b) = int f W, W(v) = sum (v - mu_a)_+ - sum (v - mu_b)_+ (from F(m) = int (v - m)_+ f). At phi = 0,
+     W >= 0 everywhere (min W = 0): the lock. At |phi| = 0.3 m_R (m_R = Lambda, quaternionic phi = 0.3 * 1_2), W < 0 on
+     [0.0241, 0.1559], min -0.396 at v = 0.090 = |phi|^2/Lambda^2 (the Dirac scale); random complex phi: also negative.
+ (3) Counterexample REPRODUCED independently: f = 1e-2 e^-u + C^2 bump on that window (f > 0 everywhere, so pi_f > 0,
+     no ghost): V(rank one) - V(cone spread y = x) = -1.313e-2 (auditor -1.30e-2); CONTROL, same cutoff at phi = 0:
+     +3.759e-2 (auditor +3.5e-2; the lock holds); with 1e-1 e^-u: +2.47e-2 (no reversal, as the auditor says); the heat
+     kernel at |phi| = 0.3: +0.421 (no reversal). Quadrature control F(0.7) for e^-u = e^-0.7 to 1e-12.
+ (4) Scaling REPRODUCED: -min W / max W = 4.00 a^2 (quaternionic) and 2.62 a^2 (random) for a = |phi|/m_R <= 0.03;
+     fitted power 1.998 (both). The negative window sits at v ~ a^2.
+ (5) Size at the physical hierarchy (own estimate, not in L's report): for a <~ 1e-12 the negative part of int f W is
+     ~ -f(window) a^4 while the positive part is ~ int_{2a^2}^{0.25} 6 v f(v) dv; a reversal needs f to fall off on the
+     scale u ~ a^2 = m_D^2/Lambda^2, i.e. a cutoff that effectively sits at the Dirac scale, not at Lambda. Agrees with
+     L's "peaked by ~24 orders" in substance. The physical conclusion survives.
+ (6) Grep for lock statements without phi = 0 (RS, RA, LOCK, SR\notes):
+     - RS: mt:lock l.219-221 "with the bidoublet switched off (phi = 0)"; scope l.258-260; rem:local l.2162-2164. OK.
+       RS abstract l.95-96 "flat space with constant Majorana fields": implicit (Majorana-only), acceptable.
+     - RA and LOCK state the theorem itself at phi = 0 (RA sec7_spectral.tex l.575, LOCK vacuum.tex l.360 "Take a
+       Majorana block H with phi = 0"), but every SUMMARY of it omits phi = 0 and says only "flat space with constant
+       fields": LOCK ABSTRACT_arxiv.txt ("In flat space with constant fields the obstruction is one inequality ...");
+       LOCK intro.tex l.24-28 and the scope paragraph l.40-41 ("The results hold for one family, in flat space with
+       constant finite fields, unless a remark states otherwise"); LOCK conclusion.tex l.5-8 and l.12-13; RA main.tex
+       (abstract) l.124-130; RA sec1_intro.tex l.164-169; RA sec8_status.tex l.84-90 ("in flat space with constant
+       fields and one Dirac-type sector"), l.129-133; RA sec9_dynamics.tex l.167-169. These are the statements that
+       would be false as worded for phi != 0 (by the counterexample above). The hypothesis lists printed right after
+       the theorem also omit it: RA sec7_spectral.tex l.635-640 and LOCK vacuum.tex l.427-431 ("The setting is that
+       of the derivation: flat Euclidean space, constant finite fields, a single Dirac-type sector ..."), and, more
+       mildly, RS rem:lockscope l.1787-1789 (RS thm:lock itself takes V from lem:density, which is phi = 0).
+     - SR\notes: the citing notes keep phi = 0 (declared_predictions inventory.txt l.221 "For phi = 0, constant fields
+       and f >= 0"; lorentzian B_phase4_records.txt l.124 "phi = 0 (Majorana block only)"; indefinite_trace_lemma
+       NOTE.md l.84). No note found that applies prop:schur or thm:lock to a phi != 0 configuration.
+VERDICT: CONFIRMED (GAP-minor; counterexample and (|phi|/m_R)^2 law reproduced independently). ADJUSTED: "RS says so"
+  is true of RS and of the theorem statements, but the abstracts, introductions, scope paragraphs and conclusions of RA
+  and of the lock paper drop the phi = 0 hypothesis (DRIFT-minor, listed above). No conclusion changes.
+
+======================================================================================================================
+ITEM 4. F-3 (three-family boundary values)
+======================================================================================================================
+CLAIM (auditor F): lambda = 8 g^2 rho, y_M^2 = 8 g^2, y^2 = g^2/2, lambda_H = g^2/2 are three-family values with one
+  dominant family; one-family traces give 1/3 of each; two 22 Sep RESULTS files state them next to one-family traces
+  without the qualifier. CONVENTION, possibly propagating.
+CHECK (V1_f3_families.py, own explicit H_F of dim 32 N_f, rho(T) = pi(T) + J pi(T) J^-1; output _output.txt):
+ (1) Gauge trace C = 4 N_f for su(4), su(2)_L, su(2)_R alike (C = 12 at N_f = 3); a4 gauge term +(2/3)(f0/16pi^2) C F^2
+     from the Clifford identity tr[(1/2 g g W)^2] = -2 W.W (checked numerically), so g^2 = 6 pi^2/(f0 C) (= pi^2/(2 f0)
+     at N_f = 3). With c4 = f0/8pi^2 for kinetic and quartic (item 2), explicit traces of the structured D_F give:
+                                         lambda/g^2  sum y_M^2/g^2  sum y^2/g^2  lambda_H/g^2
+       N_f = 3, one dominant family        8.00000      8.00000       0.50000      0.50000   (= the record)
+       N_f = 3, democratic (rho = 1/3)     2.66667      8.00000       0.50000      0.16667   (lambda = 8 g^2 rho)
+       N_f = 1, own trace C = 4            2.66667      2.66667       0.16667      0.16667   (1/3 of each, exactly)
+       CONTROL N_f = 3 without J (C = 6)   4.00000      4.00000       0.25000      0.25000   (rejected, as it must be)
+     The values are CONFIRMED as N_f = 3 values (C = 12) with one dominant family (rho = 1), and a genuinely one-family
+     normalisation gives exactly 1/3. Precision: lambda = 8 g^2 rho is the three-family formula for ANY family texture
+     (rho = tr(R^dag R)^2/(tr R^dag R)^2 carries it); y_M^2 = 8 g^2 is the family SUM, equal to the dominant entry only
+     for rank one.
+ (2) The "missing qualifier": REFUTED in substance. RESULTS_2026-09-22_independent_audit.md l.92-96 says "three
+     families, family Majorana matrix R ... rho = b/a^2 in [1/3, 1] ... C ... expected 12 for three families" and l.154
+     "C = 12 ... with three families"; RESULTS_2026-09-22_coupled_running.md (Stage D) l.10-12 says "three families ...
+     Yukawa couplings carried by one family only (the seesaw-realistic hierarchical case rho = 1)";
+     RESULTS_2026-09-22_cone_sigma_model.md l.13 takes "lambda_0 as in Stage D" and l.65 declares "one family of
+     Yukawas". The qualifier is in the chain, though not on l.13 itself.
+ (3) Propagation (F's TRACE): the one-family tests treat their arena as the dominant family of three and say so:
+     vacuum_e2e_3fam_2026-10\working\E3F_FROZEN.txt l.29-37 (R3: "Tr(Y_M^dag Y_M) = 8 g^2 ... (y_M^2 = 8 g^2 for one
+     dominant family)", "Only the one-family form entered any frozen test"); vacuum_e2e_2026-10\NOTE.md l.66-75 and
+     l.277-280 (the earlier x3 illustration, Tr Y_M^dag Y_M = 24 g^2, withdrawn as "a non-record normalisation").
+     Combining C = 12 with the dominant family's traces is the correct reading when the other two families are present
+     and light (they enter C but not the H-dependent potential for a rank-one family matrix). No inconsistent use found.
+VERDICT: CONFIRMED as to the values and the factor 1/3; ADJUSTED to CONVENTION (disclosed, harmless): the qualifier is
+  stated in the 22 Sep chain and in the later one-family tests, and no use mixes normalisations.
+
+======================================================================================================================
+ITEM 5. F-1, L-1, L-4, L-6, L-7, L-8, L-9, P-3, P-4, K-1, K-2
+======================================================================================================================
+Scripts: V1_misc.py (F-1, L-4, L-8, L-9), V1_k_p4_l1.py (K-1, K-2, P-4, L-1); outputs *_output.txt beside them.
+
+F-1 (ERROR-LOCAL minor: "strictly decreasing whenever D_F != 0", "no nonzero stationary point" for every f >= 0)
+  Lines: RA sec3b_correlated.tex l.178 (title "has no nonzero stationary point"), l.189-191 ("strictly decreasing
+  whenever D_F != 0 and f > 0 near zero"), l.198 ("No cutoff function supports a finite tree vacuum");
+  RESULTS_2026-09-22_independent_audit.md l.24-25 and l.36 (and its A1 includes the sharp cutoff, l.19). All exist.
+  Check: sharp cutoff f = theta(1-u) (f = 1 near 0): along a ray the density derivative is exactly 0 for t >= 1.827
+  (all nonzero t^2 lambda >= 1; predicted 1.8257), |d/dt| <= 6e-14 beyond; CONTROL heat kernel strictly decreasing
+  (max d/dt = -0.129). The statement is false as worded; the flat region lies at or beyond the cutoff (and its
+  minimum is the full-rank configuration, so no shape is selected). RS prop:notree l.1649-1653 and the lock paper
+  (LOCK sec3b_correlated.tex l.179, l.189-191: "below the cutoff", "while some nonzero eigenvalue ... below the upper end
+  of the support") already carry the correct wording. VERDICT: CONFIRMED, ERROR-LOCAL (minor); conclusion survives.
+
+L-1 (GAP: under sector-dependent effective cutoffs only the symmetric-phase SU(2)_R form factor is forced negative)
+  Lines: notes\indefinite_trace_lemma_2026-10-28\NOTE.md l.36-39 (sec. 0 item 2), l.158-171 (part (d) 3 and "There the
+  weighted trace's own SU(2)_R form factor is negative"), l.222 (route B2), l.343 ("The cone: closed within sec. 2(d)'s
+  class"). All exist and say what L quotes. Hand + script check of L's condition: per family Tr_L Y^2 = 2/3,
+  Tr_R Y^2 = 8/3 (ratio 4.000000; CONTROL total 10/3 = GUT value), so U(1)_Y ~ (2/3) pi_L + (8/3) pi_R stays >= 0 iff
+  pi_L >= 4 |pi_R|; gluons ~ pi_L + pi_R; SU(2)_L ~ pi_L. Adversarial addition: for the broken SU(2)_R itself a negative
+  pi below 2 m_R is a pathology only if |pi| p^2 can exceed m_WR^2, which the note does not show. The closure of B2
+  therefore rests on an unproved identification "negative symmetric-phase SU(2)_R form factor = ghost of the D5 vacuum".
+  VERDICT: CONFIRMED, GAP (minor; cone only, which strict K2 already excludes).
+
+L-4 (ERROR-LOCAL harmless: Job 2 builds cone points from Takagi values instead of the m-vector)
+  Lines: scripts\lsa_job2_lorentzian_lock.py l.170-172 (v = (1, r^2, r, r) normalised, label "cone y/x = r");
+  RESULTS_2026-09-26_lorentzian_spectral_action.md l.173 ("the cone points (x^2, y^2, xy, xy) normalised").
+  Check: (1, r^2, r, r) is EXACTLY the m-vector (squared Takagi values) of the cone point whose singular-value ratio is
+  sqrt(r): at r = 0.5, [0.4444, 0.2222, 0.2222, 0.1111] = m-vector of singular ratio 0.7071 (match True); CONTROL: the
+  cone point with singular ratio 0.5 gives [0.64, 0.16, 0.16, 0.04] (no match). At r = 1 both readings coincide. The
+  record writes cone points with x, y = eigenvalues of Q = X^*X elsewhere too (predictive_tests.md B.2 "(x^2, y^2, xy,
+  xy) M/z^2", z = x + y; orch_lock_check.py "(M p^2, M pq, M pq, M q^2)"), while RS prop:schur uses singular values.
+  So the scan compares rank one with genuine cone points; only the label (0.5 = Q-eigenvalue ratio, 0.707 singular)
+  differs. VERDICT: REFUTED as an error; ADJUSTED to CONVENTION (notation of x, y), harmless.
+
+L-6 (DRIFT: RA thm:lock calls pi_f the gauge form factor for any cutoff)
+  Line: RA sec7_spectral.tex l.612-621 ("Let f be a cutoff function of either sign with convergent moments, and let
+  pi_f ... be the form factor of the gauge kinetic term that the same action induces"). RS l.1823-1825 says the
+  identification is proved for admissible cutoffs; the lock paper's thm:lock (LOCK vacuum.tex l.398-414) already
+  restricts it to admissible cutoffs. VERDICT: CONFIRMED, DRIFT (RA only).
+
+L-7 (DRIFT-minor: RS l.246-251 "extends" overstates)
+  Line: RS l.246-251 "For completely monotone cutoffs it extends to Riemannian backgrounds ... and, class by class, to
+  flat gauge backgrounds ... In Lorentzian signature it reduces to the Euclidean statement for one cutoff class."
+  The sentence carries both qualifiers L asks for: "for completely monotone cutoffs" and "class by class"; for a CM
+  cutoff the second half of mt:lock (needs a ghost) is vacuous, so "mt:lock for CM cutoffs extends" is exactly the
+  Schur statement of rem:lockscope (i)-(ii) (l.1793-1808). The sign-changing scans (flips only at a Lambda <= 3,
+  L Lambda <= 5; cross-class at L Lambda <~ 10 for CM) are not claimed here; they are an omission in a summary
+  sentence, stated in rem:lockscope. VERDICT: REFUTED (no overstatement); at most a note that the intro omits the
+  scanned either-sign results.
+
+L-8 (DRIFT-minor: RS l.2151-2153 cites prop:notree without f >= 0)
+  Line: RS l.2151-2153 "The constrained vacuum is not a stationary point of the unconstrained action: radially the exact
+  action has none (Proposition~\ref{prop:notree})". Check: the admissible sign-changing f = e^-u - 0.4 e^-0.5u
+  (f(0) = 0.6) has F'(m*) = 0 at m* = 0.4463 = ln(B/kappa)/(kappa - 1), a radial stationary point; CONTROL e^-u: none;
+  f = e^-u - 0.8 e^-2u: none. VERDICT: CONFIRMED, DRIFT-minor (needs "for f >= 0, below the cutoff").
+
+L-9 (DRIFT-minor: "sixteen of forty random sign-changing cutoffs"; replay gives 34 of 40)
+  Replay of orch_lock_check.py (seed 20260922, same draw order; own sign test and own V, pi_f): 34 of 40 cutoffs change
+  sign (all 20 dips; 14 of 20 oscillating ones; the 6 with A <= 1 are non-negative: draws 9, 21, 23, 27, 35, 37);
+  16 prefer rank one against some cone spread, all 16 sign-changing, all with pi_f < 0 on (0, 4M]; 0 counterexamples.
+  Lines: RA sec7_spectral.tex l.673-674 and SYNTHESIS.md l.27-28 say "sixteen of forty random sign-changing cutoffs";
+  ALSO RA appA_numerics.tex l.464 (same wording; not on L's list). RS l.1821-1822 and LOCK vacuum.tex l.465 and LOCK
+  appA_numerics.tex l.150 say "(thirty-four of them sign-changing)", correctly. VERDICT: CONFIRMED, DRIFT-minor.
+
+P-3 (CONVENTION: n defined at Lambda, m_R or k_tr; not RG-invariant; not flagged)
+  Check from the record's own printed couplings (pt_A_run_run2_output.txt): n(Lambda) = (0.66989/0.47625)^2 = 1.9785,
+  n(m_R) = (0.70351/0.51009)^2 = 1.9022 (L's 1.902 confirmed); Test M: n*(m_R) = 1.55834, n_k(k_tr) = 1.68056
+  (mpp_parity_top_mass.md results). Each protocol states where n is set (A.1 "Boundary conditions at Lambda ... n";
+  M sec. 1 "n(m_R) = n"; T3B/M use a separate symbol n_k at k_tr), and T3B l.77 explicitly notes the running ("n ~ 0.64
+  at m_R (what n_k = 15/22 runs to)"). What is unflagged is only the A-versus-M comparison under one symbol; the one
+  cross-test use found (declared_predictions loopholes.txt l.37) compares 1.98 with structural values (1 or 3), where
+  1.98 versus 1.90 does not matter. VERDICT: CONFIRMED as CONVENTION-minor; "not flagged anywhere" ADJUSTED (T3B l.77
+  and the n/n_k notation flag it in part).
+
+P-4 (CONVENTION: 16/21 Sep leading-QCD proxy ~2 GeV low; RA sec7 l.58-60, l.76-79, l.149 quote 186, 176, 173.537)
+  Lines exist (RA sec7_spectral.tex l.58-60 "m_t = 186 GeV", l.76-79 "m_t ~ 176 GeV", l.149 "The leading-QCD top pole
+  proxy is 173.537 GeV"); labelled "historical prescription"/"proxy", no direction of the bias. Own conversion (proxy
+  inverted with alpha_s(M_Z) = 0.118 at mu = 172.6, then Buttazzo (57)): 186 -> 187.77 (fixed reading) / 187.01
+  (self-consistent); 176 -> 177.93 / 177.66; 173.537 -> 175.51 / 175.36. Bias +1.8 to +2.0 GeV in the record's later
+  (fixed) convention, +1.0 to +1.8 self-consistently; CONTROL: proxy round trip exact. The 173.537 line in particular
+  reads as a near-hit of 172.57 while its NNLO value is ~175.4. VERDICT: CONFIRMED, CONVENTION-minor.
+
+K-1 (CONVENTION: repaired D_F^2 = -D_E^2 in every sector; R-A4 compares only Tr D^4)
+  Lines: RESULTS_2026-09-26_reading_A_lorentzian_repair.md l.250-251, l.420-421 (R-A4: Tr D^4 cross term +0.245),
+  l.444 (gain "the Euclidean sign of the Dirac-Majorana a4 cross term"). Toy check: for D_E odd under gamma_F,
+  (gamma_F D_E)^2 = -D_E^2, Tr D_F^2 = -101.92 = -Tr D_E^2, Tr D_F^4 = Tr D_E^4 = 1806.07; CONTROL even D_E: no sign
+  flip. So a Tr D^4 comparison cannot see the reflection; R-A4's stated gain is true as stated (Tr D^4) but says nothing
+  about a2. RS l.1610-1612 states the square explicitly and fixes D_F = D_E for every spectral-action computation.
+  VERDICT: CONFIRMED, CONVENTION (harmless).
+
+K-2 (CONVENTION: "the Majorana-Weyl restriction removes the doubling" of eq:lagrangian)
+  Lines: RA sec6_dirac.tex l.77-82 ("it removes the doubling of \eqref{eq:lagrangian}, and it is the adopted
+  prescription"); RA sec4_lorentzian.tex l.505-510 ("removes the doubling of the unrestricted Weyl Grassmann bilinear,
+  which contains it and was the prescription of the earlier revisions"). eq:lagrangian (sec6 l.59-63) is the J-bilinear
+  (1/2) Psi^T C^dag beta D Psi on positive total chirality with INDEPENDENT particle and antiparticle generators, which
+  RA thm:fermionic (sec4 l.405-412, item (a)) itself attributes to the bilinear prescription of [CC2007, CM].
+  Literature: LMMS (hep-th/9610035; hep-th/9704184 abstract: "extra fermionic degrees of freedom" in the NCG chiral gauge
+  theory) found the overcounting of the Dirac-type action on H. Barrett hep-th/0608221 sec. 1 (p.4): with Dirac spinors
+  "the degrees of freedom are overcounted four-fold"; remedy J phi = phi and gamma phi = phi (needs total signature 0,
+  internal 6), action (Psi, D Psi) on that subspace, sec. 4 eq. (1) ff. Connes hep-th/0608226 abstract: the doubling "in
+  the fermionic part of the action is resolved" by KO-dimension 6; CCM hep-th/0610241 eq. (1.4) and p.3: the fermionic
+  integral is the Pfaffian of the antisymmetric form <J psi', D psi>, which gives a substitute for Majorana fermions in
+  Euclidean signature. So the CCM J-bilinear with independent generators (= eq:lagrangian) ALREADY resolves the
+  doubling when integrated as a Pfaffian over its own generators; Barrett's restriction is the alternative (Lorentzian)
+  resolution. Toy (V1_k_p4_l1.py): |Pf(J-bilinear on (psi, zeta))| = 8.8482 = |det m| (one copy); a sesquilinear form on
+  the unrestricted space with independent conjugates gives |det m|^2 = 78.29 (doubled); CONTROL: the two differ.
+  Decision: IMPRECISE. As a counting statement about eq:lagrangian it is wrong by CCM's and Connes's own account of the
+  same bilinear; it is defensible only if "the earlier prescription" means the sesquilinear (Krein) form on the
+  unrestricted space, or if the conjugate generators are integrated as well (Barrett's setting). What the restriction
+  actually adds in Lorentzian signature is reality: the antiparticle generators become the conjugates, so the action is
+  the standard real one. No number depends on it. VERDICT: CONFIRMED, CONVENTION (wording; suggest "replaces the
+  Pfaffian prescription by Barrett's equivalent Majorana-Weyl one" instead of "removes the doubling").
+
+DISPOSITIONS
+------------
+P-1  CONFIRMED, ERROR-LOCAL, ADJUSTED. Real (fixed mu = 172.57 readout into a mu = M_t fit), but the protocol-consistent
+     values refit n* to M_h = 125.20: A 181.33, C.1 176.70 (both already in the record as non-verdict X_sc),
+     hybrid ~185.6, LR.3 ~181.8, plus J.4 ~181.7 (omitted by P). Test M, T4.C and T4.P are self-consistent by
+     construction (solve_Q) and unaffected; Test M's window 0.958 <= 1.301, Delta_th 0.721 <= 1: PASS-SHARP stands.
+     Every verdict survives. The record's pt_AC_report.txt l.102-103 does flag the reading (P's "not flagged" wrong).
+F-2  CONFIRMED, CONVENTION, ADJUSTED. Kinetic = 2 c4 K verified; the factor is uniform for all scalar sectors
+     (Majorana, bidoublet, Sigma), opposite for vectors, absent for fermions; no verdict uses a K-unit magnitude; Test S,
+     the one magnitude comparison, converts correctly (chat4 = 1/2); boundary relations are in spectral normalisation.
+L-2  CONFIRMED, GAP-minor (counterexample -1.31e-2, control +3.76e-2; power 1.998). ADJUSTED: add DRIFT-minor for the
+     RA and lock-paper abstracts, introductions, scope/setting paragraphs and conclusions that drop phi = 0.
+F-3  CONFIRMED (values; exact factor 1/3), qualifier claim REFUTED in substance; CONVENTION (disclosed, harmless).
+F-1  CONFIRMED, ERROR-LOCAL (minor). RS and the lock paper already corrected; RA and the 22 Sep RESULTS file not.
+L-1  CONFIRMED, GAP-minor (factor 4 verified from Tr_R Y^2 / Tr_L Y^2).
+L-4  REFUTED as an error; ADJUSTED to CONVENTION (notation): (1, r^2, r, r) is a genuine cone m-vector (singular ratio
+     sqrt r); harmless.
+L-6  CONFIRMED, DRIFT (RA thm:lock only; lock paper fixed; RS acknowledges).
+L-7  REFUTED: RS l.246-251 carries "for completely monotone cutoffs" and "class by class".
+L-8  CONFIRMED, DRIFT-minor (sign-changing admissible f has a radial stationary point, m* = 0.446).
+L-9  CONFIRMED, DRIFT-minor (34 of 40 sign-changing; 16 preferred, all sign-changing; 0 counterexamples); one more
+     instance, RA appA_numerics.tex l.464.
+P-3  CONFIRMED, CONVENTION-minor; "not flagged" ADJUSTED (T3B l.77 and the n / n_k notation flag the running in part).
+P-4  CONFIRMED, CONVENTION-minor (proxy low by 1.8-2.0 GeV in the fixed convention, 1.0-1.8 self-consistently).
+K-1  CONFIRMED, CONVENTION (harmless; RS l.1610-1612 states D_F^2 = -D_E^2).
+K-2  CONFIRMED, CONVENTION. The sentence is IMPRECISE: as a counting claim about eq:lagrangian it contradicts CCM eq.
+     (1.4) and Connes 2006 (the Pfaffian of the same J-bilinear already removes the doubling); defensible only for a
+     sesquilinear form on the unrestricted space (Barrett's setting). No number depends on it.
+
+RECORD LINES THAT WOULD NEED A CORRECTION (read-only here; RESULTS files with frozen prefixes take dated notes only)
+  Numbers (P-1):
+    RS restatement.tex l.2552 "181.7\pm0.6" -> 181.3\pm0.6; l.2561 "176.9\pm0.8" -> 176.7\pm0.8 (note: the frozen run's
+      176.848 already rounds to 176.8, so 176.9 is also a double-rounding slip); l.2564 "186.2" -> 185.6.
+    RA appA_numerics.tex l.912 "186.20 GeV, a miss of 13.6 GeV" -> ~185.6, ~13.0; RA sec8_status.tex l.208 "186.2".
+    Dated notes in RESULTS_2026-09-24_predictive_tests.md (results table l.354, l.357), RESULTS_2026-09-27_finite_higgs_
+      hybrid.md (l.137, l.235), RESULTS_2026-09-24_adjoint_parity_tests.md (l.719, l.726, l.765-766).
+  Wording (F-2): RA sec3b_correlated.tex l.124 ("canonically normalized"), l.271-279 (mixed normalisation of the
+    supertrace); RS l.2165-2167 and l.2172 (rem:local: K-unit values; physical shape mass^2 = -2 M_R^2);
+    RESULTS_2026-09-27_physical_hierarchy_hessian.md l.45 (dated note).
+  Scope (L-2): LOCK ABSTRACT_arxiv.txt; LOCK intro.tex l.24-28, l.40-41; LOCK vacuum.tex l.427-431; LOCK conclusion.tex
+    l.5-8, l.12-13; RA main.tex l.124-130; RA sec1_intro.tex l.164-169; RA sec7_spectral.tex l.635-640; RA
+    sec8_status.tex l.84-90, l.129-133; RA sec9_dynamics.tex l.167-169; RS rem:lockscope l.1787-1789 (mild).
+  F-1: RA sec3b_correlated.tex l.178, l.189-191, l.198; RESULTS_2026-09-22_independent_audit.md l.24-25, l.36 (note).
+  L-1: notes\indefinite_trace_lemma_2026-10-28\NOTE.md l.70 and l.343 (B2 forces only the symmetric-phase SU(2)_R form
+    factor negative; healthy unbroken sector possible if pi_L >= 4|pi_R|).
+  L-6: RA sec7_spectral.tex l.612-621 (restrict the form-factor identification to admissible cutoffs).
+  L-8: RS l.2151-2153 (add "for f >= 0, below the cutoff").
+  L-9: RA sec7_spectral.tex l.673-674; RA appA_numerics.tex l.464; notes\missing_ingredients_2026-09-22\SYNTHESIS.md
+    l.27-28 ("sixteen of forty random cutoffs, thirty-four of them sign-changing").
+  P-4: RA sec7_spectral.tex l.58-60, l.76-79, l.149 (state that the proxy is ~1.8-2 GeV below the NNLO pole mass).
+  K-2: RA sec6_dirac.tex l.81; RA sec4_lorentzian.tex l.508-510.
+  Optional (conventions, harmless): RESULTS_2026-09-22_cone_sigma_model.md l.13 (F-3 qualifier); RESULTS_2026-09-26_
+    lorentzian_spectral_action.md l.173 and lsa_job2_lorentzian_lock.py l.170-172 (L-4 label); RESULTS_2026-09-26_
+    reading_A_lorentzian_repair.md l.444 (K-1: add Tr D_F^2 = -Tr D_E^2).
+
+NOT CHECKED
+  - P-1: the hybrid, LR.3 and J.4 refit values are linear estimates from the record's own n-scan slopes (A and C.1 are
+    the record's exact X_sc refits, which my estimates match to 0.004 GeV); a full end-to-end Q-style run of Test A with
+    Buttazzo targets at M_t^pred was not done (estimated effect << 0.1 GeV).
+  - F-2: Coleman-Weinberg codes of the later one-loop notes were checked only for which kinetic coefficient they state,
+    not re-run.
+  - L-1: the claim that the natural (7,7) weights are covered was not re-derived.
+  - K-1: Job 2's positive-axis variable was taken from RS l.1610-1612 and the K report, not re-run.

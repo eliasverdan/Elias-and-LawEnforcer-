@@ -1,0 +1,262 @@
+AUDITOR P REPORT: SPECTRAL-ACTION AUDIT, CLUSTER P (predictions that run spectral boundary data to low energy)
+==========================================================================================================
+ID: P
+Date: 2026-10-30
+Status: FINAL. Claims P1-P4 checked (see NOT CHECKED at the end for what was left). No finding flips or removes a
+        conclusion; every headline number was reproduced by independent code.
+
+READ (record, read-only):
+  BRIEF.txt; SR\scripts\pt_engine.py (all); SR\scripts\gut_rg.py (all); SR\scripts\canonical_higgs_running.py
+  (l.1-60: boundary relations and betas); RESULTS_2026-09-24_predictive_tests.md (protocol and results);
+  RESULTS_2026-09-25_mpp_parity_top_mass.md (all); RESULTS_2026-09-24_planck_scale_tests.md (sec. 0-3);
+  RESULTS_2026-09-27_finite_higgs_hybrid.md (all); RESULTS_2026-09-24_adjoint_parity_tests.md (LR parts, inputs);
+  RESULTS_2026-09-25_T4_testM_robustness.md (grep: k_tr = M_Pl rows); RESULTS_2026-09-22_independent_audit.md
+  (the F3 inputs as stated); RA sec7_spectral.tex l.20-200 and l.365-440; RA sec8_status.tex l.383-396;
+  RS l.2545-2605; SR\notes\step2_result.md; grep of T2, T3B, the (k_tr,n) map, LD, LD-P, M-Sigma, PS-portal
+  files for their boundary conditions and k_tr.
+  Earlier audits were NOT read before forming these verdicts (see "AGREEMENT WITH EARLIER AUDITS" at the end).
+LITERATURE (fetched from arXiv, read as data):
+  Buttazzo et al. 1307.3536v4: Table 2 (inputs), eqs. (55)-(60) (MS-bar couplings at mu = M_t), eq. (61a-f)
+    (couplings at M_Pl), Fig. 1/2 captions (their M_Pl ~ 1.2e19 GeV, NON-reduced), App. B eqs. (96)-(101).
+  Chamseddine-Connes-van Suijlekom 1507.08161v1: eqs. (24), (29)-(35), Figs. 1-3 (one-loop unification only).
+  Chamseddine-Connes-Marcolli hep-th/0610241: sec. 5.2, 5.4, eqs. (5.15), (5.27)-(5.29).
+RAN (this folder; every script writes <script>_output.txt next to it):
+  P_sm_rge.py           independent SM RGEs (1/2/3 loops) + Buttazzo benchmark + 2 controls
+  P_ps_engine.py        independent PS engine (library): general two-loop gauge coefficients, reduced-set one-loop
+                        Yukawa/quartic betas derived by hand, tree matching, gauge fit, pole inversion
+  P_testA.py            Test A end to end + variants + control
+  P_compare_engine.py   record's pt_engine imported read-only (sys.dont_write_bytecode; no file written in the
+                        record) and compared function by function with the auditor's engines + control
+  P_hybrid_LR.py        left-right m_R (parity, tree matching) + finite-Higgs hybrid (phi = 1, cutoff 1/a) + control
+  P_testM.py            Test M end to end (MPP at k_tr, seesaw condition with Weinberg running, self-consistent M_t);
+                        also run with k_tr = 1.2209e19 and with a two-loop-Yukawa proxy (outputs
+                        P_testM_1.2209e19_LRT_output.txt, P_testM_2.435e18_LRT_proxy2L_output.txt)
+  P_testC1_smmpp.py     Test C.1 end to end + SM-alone multiple point at reduced and unreduced M_Pl
+  P_p3_ccvs.py          one-loop re-run of step2_result.md and of CCM's y_t estimate + control
+  P_LR3.py              LR.3 running fits (contents LR and LR0) with the Test A pipeline
+  (inline)              P_n_definition_output.txt: n(Lambda) vs n(m_R) in Test A
+
+==========================================================================================================
+CLAIM P1: The RG engines (pt_engine.py and the engines the tests build on it: mp_common/pl_common/jl_common for
+          Test M, hfh_run for the hybrid, gut_rg for 16 Sep, canonical_higgs_running for 21 Sep) implement the
+          SM and PS running, thresholds, matching and pole-mass conversion correctly, and the headline numbers
+          follow from them.
+WHERE: pt_engine.py l.69-104 (inputs, Buttazzo fits, inversion), l.110-208 (SM RGEs), l.219-330 (PS betas),
+       l.342-368 (matching), l.419-423 (spectral boundary), l.588-638 (gauge fit, evaluate, pole inversion).
+       Headlines: RESULTS_2026-09-24_predictive_tests.md l.354 (A: 181.74), l.357 (C1: 176.85);
+       RESULTS_2026-09-25_mpp_parity_top_mass.md l.221 (M: 173.528); RESULTS_2026-09-27_finite_higgs_hybrid.md
+       l.168 (186.20); RESULTS_2026-09-24_adjoint_parity_tests.md l.573 (m_R = 4.518e13).
+DEPENDS ON: Buttazzo et al. eqs. (55)-(60) and App. B; Machacek-Vaughn general formulas; the declared reduced field
+       set (h_u, one real s, y_t, y_nu, f) of protocol A.1.
+CHECK:
+  (a) SM benchmark (P_sm_rge.py). From Buttazzo's NNLO MS-bar couplings at mu = M_t = 173.34 GeV to M_Pl = 1.22e19:
+        own 3-loop: g1 .6154 g2 .5055 g3 .4873 yt .3824 lam -.0144   Buttazzo (61): .6154 .5055 .4873 .3825 -.0143
+        own 2-loop: g1 .6153 g2 .5054 g3 .4873 yt .3831 lam -.0151   (yt +0.0006, lam -0.0008: the 2-loop truncation)
+        own 1-loop: yt .4048 (+0.022), lam -.0337 (-0.019)
+      Slopes: dyt(MPl)/dMt = 0.0051 (B 0.0051), dlam(MPl)/dMt = -0.0065 (B -0.0066).
+      Controls fail as they must: b3 = -6 (g3 .518, yt .342, lam +.001); flipped -108 g3^4 in beta_yt (yt .463).
+  (b) Record's SM RGEs = auditor's to 1e-15 at 200 random points (1, 2, 3 loops); record's 2/3-loop runs to M_Pl equal
+      the auditor's to 1e-5. They are a faithful transcription of Buttazzo App. B. OK.
+  (c) PS phase. The reduced-set betas were derived independently: scalar loop (1/2)Tr(M_S^2)^2 on (h, s); top loop
+      -6yt^4; nu-N block Tr(A^4) = 2m^4 + 4m^2M^2 + M^4 (giving -2ynu^4, -4 f^2 ynu^2, -4 f^4); anomalous dimensions
+      4(3yt^2 + ynu^2) for h, f^2 per s leg; gauge legs -3 C2 per leg with C2(h) = 3/4(gL^2+gR^2),
+      C2(s) = 15/8 g4^2 + 3/4 gR^2; vector boxes from the explicit h_u and Delta_nu mass matrices:
+      (3/8)[2gL^4 + 2gR^4 + (gL^2+gR^2)^2] (lam_h), 9/8 gR^4 (lam_hs), 99/32 g4^4 + 9/8 g4^2 gR^2 + 9/8 gR^4 (lam_s);
+      Yukawas yt[9/2 yt^2 + ynu^2 - (45/4 g4^2 + 9/4 gL^2 + 9/4 gR^2)], ynu[5/2 ynu^2 + 3yt^2 + f^2/2 - same],
+      f[4f^2 + 2ynu^2 - 45/4 g4^2 - 9/2 gR^2]. Two-loop gauge from an own implementation of the general formula,
+      first checked on the SM table (PASS): composite b = (-31/3,-3,-7/3), B = [[-206/3,9/2,15/2],[45/2,8,3],
+      [75/2,3,50/3]]; LRT b = (-10,-2,-2). Two-loop Yukawa term 3/2 yt^2 + 1/2 ynu^2 in each factor, re-derived
+      from Tr[C2(F)YY^dag]/d(G) after reproducing the SM 2, 3/2, 17/10. All equal to pt_engine (5e-16). OK.
+  (d) Headline numbers reproduced end to end by the INDEPENDENT engine:
+        Test A   (P_testA.py):   n* 1.97854, m_R 3.8212e13, Lambda 1.2224e15, g 0.53132, yt(Lambda) .4762,
+                                 lam_h/lam_hs/lam_s(Lambda) .3150/.8975/2.2584, lam(m_R) -.07149, yt(Mt) .98385,
+                                 M_t 181.740 GeV.  Record: 1.9785, 3.821e13, 1.222e15, .5313, .4763, .315/.898/2.258,
+                                 -.0715, .9839, 181.74. The n-scan table (n = 0..3) matches to the digit.
+        Test C.1 (P_testC1_smmpp.py): n* 2.5796, M_t 176.85.  Record: 2.5796, 176.85.
+        Test M   (P_testM.py):   n* 1.55834, M_h 125.2000, M_t 173.5277, m_R 4.4310e13, Lambda 9.7665e14,
+                                 g 0.53513, M_N 1.479e14; all couplings at k_tr and m_R equal the record's to the
+                                 last printed digit (e.g. lam(m_R) -0.01479, f(k_tr) 0.86518).
+        k_tr = M_Pl:             n* 1.620797, M_t 174.0194 = record T4.C exactly.
+        Hybrid   (P_hybrid_LR.py): S_max 3.7995, Lambda 1.2150e18, g_S 0.51303, n* 2.1874, M_t 186.20 = record.
+        LR m_R   (P_hybrid_LR.py): 4.5180e13 (record 4.518e13); with inputs at M_t = 173.53: 4.4308e13 (= Test M's
+                                 4.431e13, explained by the M_t dependence of Buttazzo's g2, gY fits); one loop 5.17e13.
+        LR.3     (P_LR3.py):     content LR: n* 1.99757, M_t 182.190, Lambda 1.3452e15, g 0.53447; LR0: 1.98835,
+                                 181.861, 1.1379e15, 0.53368. Record: identical to the printed digits.
+        SM alone multiple point: M_t 172.47, M_h 128.58 at reduced M_Pl (= RS l.2575); 174.07/131.97 at M_Pl.
+      Controls: 10% weaker SU(4) term in beta_yt moves M_t by -1.27 GeV; wrong hypercharge matching weights move m_R
+      to 5.9e13. The reproductions are sensitive to the ingredients they check.
+  (e) Variants not in the frozen sets, sized here: SM 3-loop shifts Test A by +0.13 GeV (record: within 0.22);
+      a two-loop proxy for the PS-phase top Yukawa (SM 2-loop yt terms with g3 -> g4) shifts Test M by +0.018 GeV
+      after the n refit (+0.085 at fixed n). The one-loop PS Yukawa truncation is not a significant uncertainty.
+  (f) POLE-MASS READING (finding). pt_engine.evaluate (l.613-619) reads y_t and lambda at the FIXED scale
+      mu = Mt_in = 172.57 GeV and inverts Buttazzo (57), whose MS-bar y_t is defined at mu = M_t of the SAME M_t.
+      For a predicted M_t far from 172.57 the consistent inversion uses mu = M_t^pred (the engine computes it as
+      a non-verdict alternative, l.620-629). Own numbers, fixed -> self-consistent:
+        Test A 181.74 -> 181.27; C.1 176.85 -> 176.62; hybrid 186.20 -> 185.51; LR.3 182.19 -> 181.70;
+        Test M (already self-consistent).
+      The error grows like 0.05 x (M_t - 172.57) GeV.
+  (g) Buttazzo's fits are linear around M_t = 173.34; the hybrid's own rule 5 already says values 13-27 GeV away are
+      indicative in their last GeV. The record states this. OK.
+  (h) gut_rg.py (16 Sep): one-loop throughout; pole proxy mt(MS)(1 + 4 alpha_s/3pi) with alpha_s = alpha_s(M_Z) =
+      0.118 instead of alpha_s(m_t) = 0.109, no higher orders or EW terms. Reproduced (P_p3_ccvs.py): proxy 185.9,
+      proxy with alpha_s(m_t) 185.2, NNLO (Buttazzo inversion) 187.7. The record knows (K4: +1.9 GeV).
+  (i) canonical_higgs_running.py (21 Sep CC2012 control): boundary relations and one-loop betas (SM + nu_R + real
+      singlet, no Majorana Yukawa) checked against the auditor's derivation with f = 0: equal. OK.
+VERDICT: OK for the engines (SM to the stated loop order, PS reduced set, two-loop gauge, tree matching), verified by
+      an independent derivation and code AND by end-to-end reproduction of all six headline numbers.
+      ERROR-LOCAL for the fixed-scale pole inversion used in the verdict numbers of Test A, C.1, the hybrid and
+      LR.3: M_t is overstated by 0.2-0.7 GeV (181.74 -> 181.27, 186.20 -> 185.51). Every verdict survives
+      (A misses by 8.7 instead of 9.2 GeV against a 1.14 GeV allowance; the hybrid by 12.9 instead of 13.6).
+CONSEQUENCE IF WRONG: RS l.2552 ("181.7 +- 0.6") and l.2564 (186.2); RA appA_numerics.tex l.908, l.912;
+      RA sec8_status.tex l.208. Only the quoted digits move; no conclusion changes.
+
+==========================================================================================================
+CLAIM P2: The spectral boundary conditions as fed into each test equal the relations derived in the record (F3:
+          g4 = gL = gR, g^2 = pi^2/(2f0); lambda = 8 g^2 rho; y_M^2 = 8 g^2; y^2 = g^2/2; lambda_H = g^2/2; ...).
+WHERE: protocol A.1, RESULTS_2026-09-24_predictive_tests.md l.84-91; code pt_engine.py l.419-423
+       (boundary_at_Lambda); RA sec7_spectral.tex l.22-36 (Y2 = 4g^2, lambda = 4g^2 b/a^2) and l.370-383
+       (eq:boundary-data); RESULTS_2026-09-22_coupled_running.md l.17-18 (y^2 = g^2/2, y_M^2 = 8 g^2, lambda_H = g^2/2).
+DEPENDS ON: the a4 normalisations of cluster F (not re-checked here); canonical rescaling.
+CHECK: The auditor derived the canonical tree potential from c4 Tr D_F^4 with c4 = 1/(16 g^2) (= 2 f0/(16 pi^2) with
+  g^2 = pi^2/(2f0)), Dirac Yukawas normalised by Y2 = sum y^2 = 4 g^2 and the Majorana by y_M^2 = 8 g^2. On the
+  (nu_L, nu_R, nu_L^c, nu_R^c) block Tr D^4 = 4 m^4 + 2 M^4 + 8 m^2 M^2, so V = m^4/(4g^2) + M^4/(8g^2) +
+  m^2 M^2/(2g^2). With m = y |H|, M = y_M |Delta_nu|, Delta_nu = (w+s)/sqrt2:
+     lam_h = 4 g^2 b/a^2 = 4g^2(3+n^2)/(3+n)^2   (b/a^2 = (3+n^2)/(3+n)^2 for top + nu, y_nu^2 = n y_t^2)
+     lam_hs = 2 y_nu^2 = 8 g^2 n/(3+n),   lam_s = y_M^4/(8 g^2) = 8 g^2,   f = y_M/sqrt2 = 2 g,
+     y_t = 2g/sqrt(3+n),   Schur complement 4g^2(3 - n^2)/(3+n)^2 (= RA l.71-72 "lambda_eff").
+  These are exactly the code's boundary_at_Lambda and the protocol's A.1, and they agree with CCM sec. 5.2/5.4
+  (lambda0 = (4/3) g^2 = 0.356 at g = 0.517 for top only, eq. (5.27)-(5.29): y = 2g/sqrt3, or y = g with y_nu = y_t).
+  F3's "y^2 = g^2/2, lambda_H = g^2/2" is the special Yukawa structure of the quaternionic doublet (eight equal
+  Dirac Yukawas, m_u = m_d, b/a^2 = 1/8). Test A does NOT use it: protocol v2 (l.10-13) replaced it, because it
+  forces m_u = m_d, by the complex bidoublet with a free admixture n in [0,3]. At the fibre's own complex-bidoublet
+  structure (pure 10, n = 1) Test A gives M_h 180.0, M_t 190.8 (own run), i.e. further from data.
+  Per test:
+   - A, C1 (Yukawas), C2 (quartics), LR.3, J.4: as above.                                             OK
+   - Hybrid: same relations with g -> g_S = S^(-1/2), the spectral share of the gauge kinetic term; correct
+     because the Higgs kinetic and quartic terms come only from the spectral action (f0 enters through S).     OK
+   - P, Q, M, T2, T3B, T4, the (k_tr,n) map, LD, M-Sigma: keep only g4 = gL = gR at Lambda (or gL = gR by parity)
+     and replace the Yukawa/quartic data by Planck-scale conditions; they test no spectral Yukawa/quartic relation. OK
+   - Canonical Higgs control (21 Sep): same relations with g = g2(Lambda) at a free cutoff (declared).        OK
+   - PS portal running (21 Sep, RESULTS_2026-09-21_ps_portal_vacuum_running.md l.1-56): declared as a new EFT whose
+     quartics (a, b, c, k, eta, d) are fitted, explicitly departing from the strict spectral potential; it tests no
+     spectral relation. Its one-loop QCD pole proxy at 172.6 GeV is the P4(e) convention.                     OK
+   - Majorana sector: the linear coupling -f s NN/2 to the radial mode of Delta in (4,1,2) is a stand-in for a
+     non-renormalisable / composite Majorana term (RS l.2569-2570 says so); the lam_s = 8 g^2 and f = 2g values are
+     the H-normalised (rank-one H_nunu) values carried over to the Delta radial mode. Declared, not derived.  GAP
+     (declared modelling choice; it affects lam_s, lam_hs running and M_N, not the gauge fit).
+VERDICT: OK. The boundary data fed into every RG test equal the record's own derived relations (Y2 = 4g^2,
+  lambda = 4g^2 b/a^2, lambda = 8g^2 rho, y_M^2 = 8g^2) for the Dirac structure each test declares. The tests
+  replace the record's own Dirac structure (F3's y^2 = g^2/2) by a free n; this is stated in protocol v2 and
+  makes the tests more, not less, favourable. GAP (minor, declared): the Majorana singlet stand-in.
+CONSEQUENCE IF WRONG: the A/C1/hybrid exclusions (RS l.2549-2564). Nothing found that changes them.
+
+==========================================================================================================
+CLAIM P3: The 16 Sep reproduction of CCvS 2015 (step2_result.md: composite unification; m_t ~ 186, m_H ~ 177)
+          matches CCvS 1507.08161 and CCM's original m_t prediction.
+WHERE: SR\notes\step2_result.md l.7-24 (unification), l.30-41 (m_t, m_H); script SR\scripts\gut_rg.py.
+CHECK (P_p3_ccvs.py, own one-loop code, step2's inputs alpha^-1(M_Z) = 59.02, 29.58, 8.475):
+  - unification: m_R = 4.230e13, Lambda = 2.414e15, g_U = 0.5281 (record 4.2e13, 2.4e15, 0.528). CCvS 1507.08161
+    publish (Fig. 1 caption, eq. (29)) (bR, bL, b4) = (7/3, 3, 31/3) in their sign convention g^-2 rises with b, and
+    Lambda ~ 2.5e15 GeV for m_R = 4.25e13 GeV, found "after experimenting with different values of m_R". Agreement
+    to the precision CCvS quote. Control (PS b with flipped sign) gives Lambda = 7.4e11 < m_R: rejected.
+  - CCvS 1507.08161 publish NO top or Higgs mass. step2's m_t ~ 186 and m_H ~ 177 are the record's own numbers;
+    step2 attributes only the scales to CCvS (l.24). Re-run: y_t(m_t) = 1.0168, lambda(m_t) = 0.2605,
+    m_H = sqrt(2 lambda) v = 177.7 (record 1.017, 0.26, 177); pole mass: proxy with alpha_s(M_Z) 185.9 (record's
+    186), with alpha_s(m_t) 185.2, NNLO Buttazzo inversion 187.7.
+  - CCM hep-th/0610241 eq. (5.28): y_t(1e17) = 2g/sqrt3 = 0.597 gives y_t(M_Z) = 1.102 (own one-loop: 1.101);
+    with y_nu = y_t, eq. (5.29), y_t = g gives ~1.04 (own: 1.048), i.e. CCM's "m_top ~ 173.683 y0" = 191 and ~182
+    GeV (y_t(M_Z) v/sqrt2, no pole conversion). step2's pure-10 case is the analogue of CCM's (5.29) with PS running
+    between m_R and Lambda; the numbers are in the same class.
+VERDICT: OK (unification scales match CCvS; m_t, m_H are reproduced and are correctly not attributed to CCvS).
+  CONVENTION (minor): the 16 Sep pole proxy uses alpha_s(M_Z) and one-loop QCD only; the NNLO-consistent value is
+  1.8 GeV higher (187.7). The record's K4 already quantifies this (+1.9 GeV). See P4 item (e).
+CONSEQUENCE IF WRONG: RA sec7_spectral.tex l.40-60 ("landing on the central case of CCvS2015"; "m_t = 186 GeV").
+
+==========================================================================================================
+CLAIM P4: All tests use the same boundary relations, scale conventions (M_Pl vs reduced M_Pl, Lambda vs M_U) and
+          input values.
+CHECK: by reading each protocol's stated conventions and the code paths, and by the reproductions above. Every
+  difference found:
+  (a) POLE INVERSION. Fixed scale mu = 172.57 (A, C1, hybrid, LR.3, J.4: pt_engine.evaluate default) versus the
+      self-consistent mu = M_t^pred (P, Q, M, T2, T3B, T4, the map, LD, M-Sigma). Size 0.05 x (M_t - 172.57) GeV:
+      A -0.47, C1 -0.23, hybrid -0.69, M ~0. No verdict changes (see P1 finding).
+  (b) TRANSITION SCALE. k_tr = reduced M_Pl 2.435e18 (C.1, P, Q, M, T2, T3B, LD, M-Sigma) versus M_Pl = 1.2209e19
+      (T4; also the C.0 engine control, which correctly matches Buttazzo's M_Pl ~ 1.2e19, Fig. 1 caption).
+      Test M's PASS-SHARP holds only at the reduced mass: own reproduction 173.53 (M-bar_Pl) versus 174.02 (M_Pl,
+      = T4.C; deviation 1.45 GeV against a ~1.3 GeV bound). The record states this openly (T4 FAIL; RS l.2577-2582;
+      RA sec8 l.392-396). CONVENTION, correctly disclosed; the SM alone has the same sensitivity (own: 172.47 ->
+      174.07 GeV between the two Planck masses).
+  (c) THE PARAMETER n. Defined at Lambda in A, C1, hybrid (n in [0,3], "126-type admixture"), at m_R in P, Q
+      (n(m_R) = 1 "SU(4)-singlet bidoublet") and M, map (fitted, [0.25,4]), and at k_tr in T3B (n_k). In the reduced
+      set n is not RG-invariant (d ln n/dt = 2(3/2 ynu^2 - 3/2 yt^2 + f^2/2)/16pi^2; at n = 1 only the f^2 term
+      survives). Size (P_n_definition_output.txt): in Test A n(Lambda) = 1.9785 corresponds to n(m_R) = 1.902, and
+      n(Lambda) = 1 to n(m_R) = 0.976; in Test M n(m_R) = 1.558 corresponds to n(k_tr) = 1.681. CONVENTION (minor):
+      same symbol, slightly different parameter; cross-test comparisons of n* (1.98 in A, 1.56 in M) mix them.
+  (d) WHICH Lambda. Lambda = M_U, the gauge-unification point, in A, C1, P, Q, M (spectral relations or gauge
+      condition imposed there, as in CCvS); Lambda = 1/a, a compactification scale with non-unified couplings, in
+      the hybrid; Lambda = a free cutoff with g = g2(Lambda) and the gauge mismatch retained in the 21 Sep
+      canonical-Higgs control (RA l.95-99). Declared in each place. CONVENTION.
+  (e) POLE CONVERSION METHOD. Leading-QCD proxy with alpha_s(M_Z) in the 16 Sep and 21 Sep scripts (gut_rg.py l.124;
+      canonical Higgs "leading-QCD top pole proxy"); Buttazzo NNLO from 24 Sep on. RA still quotes the proxy
+      numbers m_t = 186 GeV (sec7 l.58-60), m_t ~ 176 GeV at x ~ 2.07 (l.76-79) and 173.537 GeV (l.149), each
+      labelled "historical prescription"/"proxy", but without saying that the proxy understates the NNLO pole mass
+      by about 2 GeV (record's own K4: +1.9 GeV; record's referee note 1: 178.6 instead of 176). CONVENTION (minor):
+      a reader comparing 176 or 173.537 with 172.57 is misled by ~2 GeV; superseded results, no conclusion uses them.
+  (f) INPUTS. 16 Sep/21 Sep: alpha^-1(M_Z) = 127.951, sin^2 = 0.23121, alpha_s = 0.118, evaluation at 172.6 GeV;
+      24 Sep on: PDG 2024 (M_t 172.57, M_h 125.20, alpha_s 0.1180, M_W 80.3692) through Buttazzo's fits at
+      mu = M_t. Consistent within each generation of tests; harmless.
+  (g) "GENERAL" CONTENT. step2/gut_rg: Phi + Delta + (10,1,3) + (6,1,1), b = (-7, -3, 13/3); pt_engine A.5:
+      Phi + (10,1,3) + (6,1,1) without Delta, b = (-22/3, -3, 11/3) (own computation agrees with both). Same
+      label, different content; secondary model only (not decisive). CONVENTION.
+  (h) m_R. Defined as M_WR(tree) = g_R w/2 for Delta in (4,1,2) (composite, LRT) and g_R w/sqrt2 for (10,1,3);
+      the matching scale equals m_R in all central runs. Consistent.
+VERDICT: CONVENTION (items a-e, g); none changes a verdict. The largest is (b), which the record itself tests and
+  reports (T4 FAIL). Items (a), (c) and (e) are not flagged anywhere I read.
+CONSEQUENCE IF WRONG: cross-test comparisons of n* and of M_t at the 0.5-2 GeV level.
+
+==========================================================================================================
+FINDINGS RANKED (non-OK, most severe first)
+  1. ERROR-LOCAL (P1f / P4a): the verdict numbers of Test A (181.74), C.1 (176.85), the hybrid (186.20) and LR.3
+     (182.19) come from inverting Buttazzo (57) with y_t read at mu = 172.57 instead of mu = M_t^pred. Consistent
+     values: 181.27, 176.62, 185.51, 181.70. Verdicts survive by wide margins (A misses by 8.7 GeV instead of 9.2
+     against 1.14). pt_engine.py l.613-619; RS l.2552, l.2564; RA appA l.908, l.912; RA sec8 l.208.
+  2. CONVENTION (P4b): Test M's PASS-SHARP is specific to k_tr = reduced Planck mass (173.53); at the non-reduced
+     mass the same code gives 174.02 (T4.C) and the improved T4 fails. Disclosed by the record (T4, RS, RA sec8).
+  3. CONVENTION (P4c): n is defined at Lambda (A, C1, hybrid), at m_R (P, Q, M, map) or at k_tr (T3B); it is not
+     RG-invariant in the reduced set when f != 0. Not flagged in the record.
+  4. CONVENTION (P4e, P3): the 16/21 Sep leading-QCD pole proxy (with alpha_s(M_Z)) understates the NNLO pole mass by
+     ~2 GeV; RA sec7 l.58-60, l.76-79, l.149 still quote proxy values (186, 176, 173.537) without the direction of
+     the bias.
+  5. CONVENTION (P4d, P4g): "Lambda" means M_U, 1/a or a free cutoff in different tests; "general content" differs
+     between gut_rg (with Delta) and pt_engine A.5 (without). Declared locally, secondary.
+  6. GAP (P2, declared): the Majorana coupling is a linear singlet stand-in (-f s NN/2) whose boundary values
+     (f = 2g, lam_s = 8g^2) are carried over from the rank-one H normalisation to the radial mode of Delta (4,1,2).
+     RS l.2569 calls it a stand-in. Affects lam_s, lam_hs and M_N, not the gauge fit.
+
+NOT CHECKED
+  - The a4 normalisations themselves (Y2 = 4g^2, y_M^2 = 8g^2, lambda = 8g^2 rho, C = 12): cluster F. P2 checks only
+    that the tests feed the record's stated relations, and that these reduce to CCM's in the overlap.
+  - V7 (finite one-loop gauge thresholds, Bertolini-Di Luzio-Malinsky) and V3 (s, N at own masses) code paths:
+    not re-implemented; the record's reported shifts (+0.002, +0.22 GeV) were taken as given.
+  - T2 (22 quartics), T3B (AS fixed point), T4's improved one-loop matching (T4.P 174.24), the (k_tr,n) map grid,
+    Test LD / LD-P (covariant Majorana content with 15/4 F terms), Test M-Sigma, the PS portal running
+    (21 Sep): boundary conditions and k_tr read only; not re-run. T4.C (k_tr = M_Pl, engine matching) was re-run.
+  - pbm_common.py and coupled_running.py were not read line by line.
+  - The two-loop PS Yukawa running was sized only by a proxy (SM coefficients with g3 -> g4), not computed.
+  - The seesaw lower bound m_nu3^min and its Weinberg running: reproduced only as part of Test M's condition
+    (M_N = 1.479e14, eta_W = 0.762 at the solution); A's 0.0707 eV not re-run separately.
+
+AGREEMENT WITH EARLIER AUDITS (read only after the verdicts above were formed)
+  - SR\AUDIT_2026-09-22_independent.md and RESULTS_2026-09-22_independent_audit.md: about tree vacuum selection,
+    kinetic signs and the leading-log shape running (clusters F/L). No RG-prediction content; no overlap, no conflict.
+    Its proposed boundary relations (g4 = gL = gR, g^2 = pi^2/(2f0), lambda = 8 g^2 rho) are the ones P2 found fed
+    into the tests.
+  - SR\notes\obstruction_audit_2026-10-28\NOTE.md l.170-200: re-runs the record's two-loop engine and quotes
+    m_R = 4.518e13 GeV as the one-step corner. AGREE (own independent value 4.5180e13).
+  - Orchestrator referee notes in RESULTS_2026-09-24_predictive_tests.md l.422-426 (16 Sep proxy -> Buttazzo (57):
+    176 -> 178.6 GeV) and K4 (+1.9 GeV from the pole relation): AGREE in sign and size (own: +1.8 GeV for the
+    pure-10 case). They did not flag the fixed-scale inversion of the verdict numbers (finding 1).
+  - Test M referee note 5 ("non-reduced Planck mass would move it by about +0.5 GeV") and T4.C (174.0194): AGREE
+    exactly (own 174.0194, n* 1.620797).
+  - No earlier audit I read checks the RG engines against an independent implementation; this report is the first
+    such check and finds them correct.

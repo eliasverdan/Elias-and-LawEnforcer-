@@ -1,0 +1,193 @@
+THE FULL-DENSITY EXCHANGE TEST: A TREE-LEVEL CHECK OF A TUNED-LIGHT TOP DOUBLET'S VACUUM AGAINST D5
+FROZEN PROTOCOL
+(Written 21 Oct 2026, before any verdict-deciding computation of this check was run; the code tests run before the
+freeze are listed under PRE-FREEZE CODE TESTS. Not edited after the run; any change is appended below a dated line,
+with its reason. Scripts are not edited after a cited run, or the exact diff is kept in dev/ and recorded here. The
+frozen prefix is every byte up to and including the end-of-prefix marker line below and its line break; its sha256 is
+pinned in tv_check.py, which refuses to run on a mismatch. The hash and the time are written to a witness file in the
+session scratchpad before the first run.)
+
+BRIEF (the parent session, 21 Oct 2026, relaying the author's redirect)
+  The author's words: "Redirect the session: before steps 2-3, freeze and run a short tree-level check of whether a
+  tuned-light top doublet has a deeper vacuum than D5 (k^2 vs 16Qd), across the window, in both the H-only and
+  full-density models, with and without a tree H mass. Hold the long runs until it is back."
+  The parent's specification, in short:
+  - The (D5, top doublet phi_u) plane in the GW NOTE's form Q rho^4 + (k/2) rho^2 phi^2 + d phi^4, in Pot80's
+    normalisation. phi_u tuned light, m_u^2 = -k_u rho*^2, massless at the D5 vacuum. Compare D5's vacuum (rho*, 0) with
+    the doublet-only vacuum (0, phi*) and any mixed minimum. "At tree level with a tree H mass, the doublet-only vacuum
+    is deeper exactly when k_u^2 > 16 Q d. The depth ratio is k_u^2/(16 Q d), and with k > 0 there is no coexistence."
+  - The models: H-only (k_u = 1/(2b), d the record model's quartic along the top doublet) and full-density
+    (k_u = (4 - kappa)/(8b), d = (g^2/16)(4 - kappa)).
+  - Each with a tree H mass (tuned so that D5's vev sits at the reference scale, e2e-style; tree depths compared) and
+    without one (GW: D5's depth from the T2 GW point at mu*; the doublet-only vacuum in the same RG-improved potential
+    at its own scale).
+  - A kappa grid across 1 < kappa < 8/7 including kappa_ref; beyond the plane, a short 80-field multi-start with far
+    starts on the potential with the tuned phi_u mass at kappa_ref and one or two other kappa.
+  - The parent's rough estimates, "convention-sensitive by factors of 2-4": about 23 at kappa_ref and at least 3 at
+    kappa = 1 (full density), about 31 at kappa_ref (H-only).
+  - "Send me a short report of the result before freezing steps 2-3. Do not start the long runs until the user decides."
+  Steps 2-3 had been frozen (S23_FROZEN.txt, 00:08:38) and their run 1 started before the redirect arrived; run 1 was
+  stopped at 00:12:42 in its validation phase (S23 N2). Nothing of steps 2-3 is used here but fd23_common's code.
+
+RECORD INPUTS (all unchanged; imported, never edited)
+  R1-R5 as in S23_FROZEN.txt (ro_common, e2e_common, gw_common, bd_common, fd_common).
+  R6  fd23_common.py (frozen S23 code): setup_fd, FlowFD, rk4M_step, crossing_D5_fd, d5_point_fd, portal_at, M_summary,
+      arena_starts_fd, exchange_tensor, PU, PHI_U, PHI_D.
+  R7  notes/vacuum_gw_bidoublet_2026-10/working/bd_run1.json (KT1); fd_step1_run1.json (KT2).
+
+DEFINITIONS
+  T1  The models. H-only: lam(mu0) = lam_spec + kappa lam_X (the record's model). Full-density (FD): lam_spec +
+      kappa lam_XF (S1 F4). Y0 and g0 as the record.
+  T2  The plane quantities, in Pot80's normalisation, from the quartic at a scale:
+      - Q = V_4(XD5), with XD5 of unit T, so that V_4(rho XD5) = Q rho^4 (rho the Takagi value);
+      - k_u and k_d, the means of K_phi's eigenvalues on the up-type and down-type doublets at QD5 (unit T): the term
+        (k/2) rho^2 phi^2;
+      - d_u = V_4 along a unit up-type coordinate: the term d phi^4;
+      - Q_rot, k_u_rot and k_d_rot, the same at the SU(2)_R-rotated D5 (H = e e^T, e = (lepton, R down)).
+      The plane: V(rho, phi) = mH2 rho^2 + (m_u^2/2) phi^2 + Q rho^4 + (k/2) rho^2 phi^2 + d phi^4, where mH2 rho^2 is
+      the H mass term (1/2) mH2 |q|^2 on the D5 ray.
+  A  Tree level with a tree H mass, at mu0.
+      A1  rho* = e2e's reference Takagi value r_w = w sqrt(b) (configuration R, w = M_N/Lambda).
+          mH2 = -2 Q rho*^2 puts D5's vev at rho*; m_u^2 = -k_u rho*^2 makes phi_u massless there (the tuning).
+      A2  The plane's stationary points (tv_check.plane), with R = rho^2 and P = phi^2:
+          - D5: R = rho*^2, P = 0, V = -Q rho*^4;
+          - the doublet-only point: R = 0, P = -m_u^2/(4 d_u), V = -m_u^4/(16 d_u);
+          - the interior point, if R and P > 0 (a minimum iff 16 Q d > k^2).
+          A boundary point is kept as a minimum only if its outward derivative is >= 0. The global minimum is reported;
+          UNBOUNDED if k < 0 and k^2 >= 16 Q d.
+      A3  The ratio k_u^2/(16 Q d_u), and the label: DOUBLET-DEEPER if > 1, D5-DEEPER otherwise. Reported with
+          d_eff = d_u - k_u^2/(16 Q), the tuned doublet's quartic once D5's radial mode is integrated out; D5 is a
+          saddle under the tuning iff d_eff < 0 (iff the ratio > 1).
+      A4  The rotated plane: D5 rotated by SU(2)_R, with the same masses and k = k_u_rot. Its global minimum is
+          reported.
+      A5  The grid: kappa = 1.00, 1.01, ..., 1.14 and 1.1425 (16 points), both models. KT3 at every point.
+  B  Tree level with a tree H mass: the 80-field multi-start at kappa = 1.00, 1.07 and 1.10, both models.
+      - The tree potential V = (1/2) x.M2.x + V_4(x) at mu0, with M2 = mH2 P_H + m_u^2 P_u (A1's masses).
+      - Starts: fd23_common.arena_starts_fd around the D5 point x = rho* XD5 with mu = rho*. That is bd_common's 120
+        arena starts; the (D5, down), (D5, up), (C4, down) and (C4, up) planes at phi shares 0.3 and 0.5 and
+        |x| = 3, 10, 20, 40 and 80 rho*; and pure up-type, pure down-type and Phi proportional to the identity at 0.3
+        to 5 times |x_D5|. Added: the doublet-only point, the rotated plane's mixed minimum (when it exists) and the D5
+        point.
+      - bd_common.lbfgs_batch (600 iterations), then L-BFGS-B polish of the 12 lowest endpoints.
+      - Reported: the deepest point, its classification (bd_common.classify80) and its value against D5's, the
+        doublet-only point's and the rotated plane's minimum.
+      - Label: DEEPER-THAN-PLANES if the deepest point lies below both planes' global minima by more than 1e-9 of the D5
+        plane's deepest stationary value; PLANES-GLOBAL otherwise.
+  C  Without a tree H mass (GW) at kappa = 1.00, 1.07 and 1.10, both models.
+      C1  The T2 flow (fd23_common.FlowFD, carrying M(0) = P_u per unit m_u^2(mu0)) to D5's crossing t*
+          (crossing_D5_fd), with every node state saved compressed in the scratchpad (tv_nodes/). D5's GW point at mu*
+          without masses (d5_point_fd): rho*, V* (= its depth, V0 being 0 without masses).
+      C2  The tuning: m_u^2(mu0) = -k_u(t*) rho*^2/U_uu(t*), so that the up-type mass at mu* is -k_u(t*) rho*^2 (phi_u
+          massless at D5's GW point at tree level). U_uu is the mean of the run mass matrix's up-type diagonal.
+      C3  Reported: d_eff(t*) = d_u(t*) - (k_u(t*) rho*)^2/(2 V_rhorho), with V_rhorho = d^2V/drho^2 at the GW point
+          (the dilaton-induced shift; D5 is a saddle under the tuning if it is negative).
+      C4  The doublet-only vacuum.
+          - At a scale t in [t*, 0], the couplings come from the saved node just above t by one partial RK4 step (the
+            flow's own scheme) and the masses are m_u^2(mu0) U(t). Then m_u^2(t) is the mean up-type mass, d_u(t) as T2,
+            phi*(t)^2 = -m_u^2(t)/(4 d_u(t)), and the tree depth is -m_u^2(t)^2/(16 d_u(t)).
+          - Its own scale t_phi solves g(t) = t - t* - ln(phi*(t)/(sqrt2 rho*)) = 0: the same ratio of field to scale
+            as D5's GW point. g is undefined where d_u(t) <= 0 (no tree doublet vacuum there) and tends to -infinity
+            as d_u -> 0+. The bracket: g at every saved node from mu0 down to t* (no RK4 needed), and the first pair,
+            going down, with g > 0 above and g < 0 or undefined below; if g is undefined at the lower end, bisection
+            (partial RK4 steps) to a point with g < 0; then an Illinois secant to |g| < 1e-3 (a point where g is
+            undefined counts as the negative side). If g < 0 already at mu0, t_phi = 0 (OWN-SCALE-ABOVE-MU0); if g > 0
+            down to t*, t_phi = t* (OWN-SCALE-AT-OR-BELOW-MUSTAR); if g is undefined at mu0, NO-DOUBLET-VACUUM.
+          - Also reported: the one-scale value at mu*, and the one-loop V_eff's minimum along the up-type direction at
+            t_phi (radial80; depth V - V0).
+      C5  The ratio |tree depth at t_phi| / |V*|. Labels: DOUBLET-DEEPER if the ratio > 1, D5-DEEPER otherwise;
+          NO-DOUBLET-VACUUM if m_u^2(t) >= 0; NO-REF if D5 has no GW point.
+      C6  Reported: D5's point at mu* with the tuned masses on (M2 = m_u^2(mu0) U(t*), the induced H mass included).
+      C7  At kappa = 1.07 and 1.10: the one-scale 80-field multi-start at mu* on Pot80 with M2 = m_u^2(mu0) U(t*) (one
+          loop). The reference is the doublet-only point (radial80 along the up-type direction). Starts:
+          arena_starts_fd around D5's point (mu = mu*) plus the doublet and D5 points. bd_common.arena80, where bad = an
+          off-orbit minimiser below the reference by more than 1e-9 of its depth. Reported: whether anything lies
+          deeper, with the deepest's classification and |x|/mu*.
+
+CHECKS (each must pass; a failure is reported and stops the reading of the affected part)
+  KT1 (in C, H-only, kappa_ref) t* = bd_run1.json's t_D5 to 1e-12, and D5's GW point = its rho* and V* to 1e-10.
+  KT2 FD's scalars at mu0 = step 1's F10 (Q, k_d, d) and grid (k_u) to 1e-12; H-only's k_u = 1/(2b), k_d = 0 and
+      d_u = g^2/4 to 1e-12.
+  KT3 (in A) each plane's analytic global minimum = a refined grid minimum to 1e-6 relative, at every point.
+  KT4 tree_batch (V_4 + (1/2) x.M2.x and its gradient) = Pot80's tree part at 5 random points to 1e-12.
+
+EXPECTATION (recorded before the run)
+  A. At mu0, Q = (1 - 7 kappa/8)/b in both models (on the rank-one orbit S = T^2). FD: k_u = (4 - kappa)/(8b),
+     d_u = (g^2/16)(4 - kappa). H-only: k_u = 1/(2b), d_u = g^2/4. With b g^2 = 1/8, the ratio is
+     (4 - kappa)/(8 - 7 kappa) (FD) and 4/(8 - 7 kappa) (H-only): 3 and 4 at kappa = 1, 5.75 and 7.84 at kappa_ref,
+     diverging as kappa -> 8/7 (Q -> 0). So DOUBLET-DEEPER at every kappa in both models, with D5 a saddle under the
+     tuning. At kappa_ref the parent's estimates (23, 31) are 4 times these: a convention factor, fixed here by the GW
+     NOTE's form.
+     The rotated plane. H-only: k_u_rot = 0 (the spectral portal of phi_u vanishes for an R-down H), so H and phi_u
+     condense independently there; the rotated mixed point, at -Q rho*^4 - k_u^2 rho*^4/(16 d_u), is the tree global
+     minimum, below the doublet-only point; it breaks electromagnetism (an R-down lepton condensate is charged). FD:
+     k_u_rot = kappa/(8b). An interior point of the rotated plane needs k_u k_u_rot < 16 Q d_u, which reduces to
+     kappa < 1, so in the window the FD rotated plane's minimum is the doublet-only point, and the tree global
+     minimum is the doublet-only vacuum (a pure up-type condensate, H = 0). (Corrected before the freeze: the first
+     draft of this expectation used k_u_rot^2 < 16 Q d_u, the convexity condition, instead of the interior condition;
+     the smoke run at kappa = 1.0225 showed the rotated FD minimum at the doublet-only point.)
+  B. The deepest point: the rotated mixed state (H on the SU(2)_R-rotated D5 orbit, phi_u condensed) for H-only, the
+     doublet-only point for FD; nothing deeper is expected.
+  C. D5's GW depth is loop-sized (about 8e-6 mu0^4 at kappa_ref in the record's model, rho* = 0.154), while the tuned
+     doublet's is tree-sized: -k_u^2 rho*^4/(16 d_u). With d_u(t*) of order 1e-2 (record) the ratio is several hundred
+     (the step-3 smoke test's B4 estimate, record model with a stand-in U: 549). At its own scale d_u is larger, so the
+     ratio falls, by at most a few times. At low kappa d_u(t*) can be negative (the smoke run at kappa = 1.0225 in the
+     record's model: d_u(t*) = -0.050), so the doublet has no tree vacuum at mu* and its own scale lies higher.
+     Expected: DOUBLET-DEEPER at every computed kappa in both models, and d_eff(t*) < 0 (that step-3 smoke test: -4.7
+     against d_u = 0.0097).
+
+PRE-FREEZE CODE TESTS
+  - dev/tv_smoke.py plane, run 1 (dev/tv_smoke_plane_run1_output.txt): 200 random planes against the grid. It showed
+    that the grid range (3 times the larger of R_D5 and P_doublet) can miss a mixed minimum when k < 0, and that the
+    unbounded planes (k < 0, k^2 >= 16 Q d) need a flag. Fixed: plane() returns UNBOUNDED for those, and the grid range
+    is 3 times the largest R or P of any stationary point (plane_range). Run 2: the 164 bounded planes agree to 1.1e-14
+    (36 are UNBOUNDED), and the tuned identities hold (D5 V = -Q rho^4, doublet V = -k^2 rho^4/(16 d), D5's dV/dP = 0,
+    d_eff = d - k^2/(16 Q)).
+  - dev/tv_smoke.py AB, run 1 (dev/tv_smoke_AB_run1_output.txt): parts A and B at kappa = 1.0225 (in no grid of this
+    check), both models. B's deepest point: H-only, the rotated mixed state (V -1.3899e-4, phi share 0.667, H rank one
+    in the R-down orientation; D5 -2.4181e-5, doublet-only -1.1481e-4); FD, the doublet-only point (V -8.5459e-5, from
+    a far start); both PLANES-GLOBAL. (This run led to the corrected FD expectation above.)
+  - dev/tv_smoke.py C: analyse_C at kappa = 1.0225 on the bidoublet test's saved record-model state at t_D5, with a
+    stand-in U = P_u and a two-node flow (mu0 and t*; partial RK4 steps of up to 5.5 from mu0, so its numbers mean
+    nothing). Run 1 (dev/tv_smoke_C_run1_FAILED_negative_du_not_handled_output.txt) found d_u(t*) = -0.050 < 0 and
+    wrongly stopped at NO-DOUBLET-VACUUM: the first version of C4 evaluated g at t* and 0 only and gave up when
+    g(t*) was undefined. Fixed: C4's node scan and bisection as written above. Run 2 (dev/tv_smoke_C_run2_output.txt):
+    the scan, 6 bisections and the secant converge (own scale t = -3.11, where d_u = 1.2e-3 > 0); C5, C6 and C7 run
+    (C7's one-scale multi-start at mu* finds far points below the doublet, as expected where d_u(t*) < 0).
+
+SCOPE
+  Tree level in A and B (mu0 couplings, the e2e-style tree H mass). In C, D5's depth is the T2 GW point's (one loop)
+  and the doublet's is the tree potential with the couplings at its own scale (the one-loop value is reported); the
+  declared up-type mass runs from mu0 with FlowFD's mass matrix. One family. No step 2 or step 3 result is computed.
+
+CONVENTIONS
+  As S1_FROZEN.txt. Script tv_check.py (parts K, A, B, C); logs tv_<part>[_<model>_<kappa>]_run<k>_output.txt; results
+  tv_<part>[_<model>_<kappa>]_run<k>.json; the node states in the scratchpad (tv_nodes/). Order of the run: K, A, B,
+  then C for (FD, 1.07), (H-only, 1.07), (FD, 1.10), (H-only, 1.10), (FD, 1.00), (H-only, 1.00).
+
+=== END OF FROZEN PREFIX ===
+--- 21 Oct 2026, AFTER RUN 1 (tv_*_run1_output.txt, tv_*_run1.json, tv_tables_output.txt) ---
+  N1 (commit status). The frozen text was not committed before the run, and nothing in this folder is committed, by
+     the author's instruction relayed by the parent session. The freeze rests on the pinned hash and the scratchpad
+     witness (vacuum_gw_fulldensity_TV_FREEZE_WITNESS.txt, 00:52:05); the code at the freeze is in dev/
+     (tv_check_at_freeze.py, tv_run_all_at_freeze.sh; hashes in dev/freeze_file_hashes_TV.txt).
+  N2 (run 1). tv_run_all.sh 1 started at about 00:53 and finished at 03:56. Every part exited 0, and KT1-KT4 pass (KT1
+     exactly: the record model's t* and D5 point at kappa_ref equal the bidoublet test's to the last digit). No script
+     was edited after the freeze (every hash in dev/freeze_file_hashes_TV.txt unchanged after the run). The six C
+     flows took 13 to 57 min each; FD at kappa = 1.00 crossed only at t* = -9.73 (20 nodes). The node states (about
+     0.3 GB, compressed) are in the scratchpad (fd_tensors/tv_nodes/). No deviation from the protocol.
+  N3 (correction to N2, same day). The six C flows took 15 to 57 min each (882 s to 3428 s), and the node states total
+     421 MB, not about 0.3 GB.
+--- 21 Oct 2026, AFTER THE REFEREE (working/referee.txt; dispositions in NOTE.md sec. 9) ---
+  N4 (corrections, no label changed).
+     (a) EXPECTATION A's remark that the H-only rotated mixed state "breaks electromagnetism (an R-down lepton
+         condensate is charged)" is wrong (referee M1, r4b run 2). The state keeps SU(3) x U(1) (9 massless vectors),
+         and its unbroken U(1) is T3L + T3R - (B-L)/2, conjugate to U(1)_EM under the Weyl element of SU(2)_L x SU(2)_R,
+         with the Standard Model's charges on both chiralities. Up to that rotation it is D5 with the bottom-type
+         doublet condensed by the declared mass (the declared mass falls on the doublet that has no portal to the
+         rotated H). PLANES-GLOBAL and DOUBLET-DEEPER are unaffected.
+     (b) N2 and N3's "the six C flows took 15 to 57 min (882 s to 3428 s)" are the C parts' wall times (flow plus
+         analysis); the flows alone took about 10 to 35 min. The node states of the six runs total 432.4 MB (412.4 MiB),
+         440.6 MB with the smoke folder, not "421 MB". FD at kappa = 1.00 saved 21 nodes (t = 0 to -10) plus t*, not 20
+         (referee m3).
+     (c) R6's list of fd23_common names omits IU, ID, ND5, H_STEP, T_FLOOR and SCR, which tv_check uses, and lists
+         PHI_D, which it does not (referee m7).

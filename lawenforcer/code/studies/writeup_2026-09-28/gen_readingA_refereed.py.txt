@@ -1,0 +1,214 @@
+import json, os, shutil, re
+
+W = r"<repo>/spectral_route_2026-09/notes/writeup_2026-09-28"
+REPO = r"<repo>"
+draft = json.load(open(os.path.join(W, "readingA_edits.txt"), encoding="utf-8"))
+
+def lf(s):
+    return s.replace("\r\n", "\n")
+
+def crlf(s):
+    return lf(s).replace("\n", "\r\n")
+
+def rep1(s, a, b):
+    assert s.count(a) == 1, ("anchor count", s.count(a), a[:80])
+    return s.replace(a, b)
+
+P = "spectral_route_2026-09/paper_reading_A/"
+out = []
+
+# 0 date, 1 bib, 2 intro pointer: kept
+out.append(draft[0])
+out.append(draft[1])
+out.append(draft[2])
+
+# 3 intro clause
+out.append({"file": P + "sec1_intro.tex",
+ "old": "The gauge connection is supplied through\nthe framework's inner fluctuations.",
+ "new": r"""The gauge connection is supplied through
+the framework's inner fluctuations, with a declared kinetic term:
+Kaluza--Klein reduction on the fibre's space of null directions supplies
+the Pati--Salam gauge fields only kinematically, and a composite
+connection of the observer's majorant does not supply them
+(Section~\ref{sec:status}), so they are taken as elementary fields.""",
+ "why": "intro status: gauge fields elementary; KK supplies them kinematically only (not 'neither supplies' without qualification)"})
+
+# 4 Test M paragraph, moved to 'Failures and superseded conclusions'
+out.append({"file": P + "sec8_status.tex",
+ "old": "mimetic dark-matter interpretation follows.",
+ "new": r"""mimetic dark-matter interpretation follows.
+
+A test of Planck-scale criticality lies outside both branches and is
+recorded here because it was the one pre-registered top-mass pass of the
+programme. Test~M imposes the multiple-point conditions, vanishing
+quartics and \(\beta_\lambda=0\), at the reduced Planck mass
+\(\bar M_{\rm Pl}\) on a left--right symmetric Pati--Salam content with
+heavy triplets, whose Majorana coupling is carried by a singlet stand-in.
+It fits \(n=y_\nu^2/y_t^2\) at \(m_R\) to \(M_h=125.20\) GeV and gives the
+top pole mass \(M_t=173.53\) GeV against \(172.57\pm0.29\) GeV, a deviation
+of \(0.96\) GeV inside its bound of \(1.30\) GeV (label PASS-SHARP, A.39),
+with its robustness cap met exactly and a metastable electroweak vacuum.
+It is a consistent completion with one fit, not a result of the
+construction, and it is not robust. With improved heavy thresholds and
+the transition scale at \(M_{\rm Pl}\) instead of \(\bar M_{\rm Pl}\), its
+pre-registered robustness test gives \(174.24\) GeV, a deviation of
+\(1.67\) GeV against a bound of \(1.38\) GeV (FAIL). On the fitted curve
+\(M_t\) lies within two standard deviations only for transition scales
+in \(10^{16.12}\)--\(10^{17.77}\) GeV (label TARGET, edge-limited), which
+contain neither Planck value; \(\bar M_{\rm Pl}\) enters only at the edge
+of the wider window that adds the engine's own spread. With the
+renormalisable, Pati--Salam-covariant \((10,1,3)\) Majorana carrier in
+place of the stand-in, no \(n\) fitting \(M_h\) was found on the physical
+sheet. The one-leg variant never exceeds \(M_h=113.4\) GeV on the
+physical branch, and the parity variant has \(\lambda(M_t)\approx-6\) to
+\(-8\) wherever it solves (label BROKEN, A.39). That verdict rests on
+declared numerical deviations: the frozen run of the first protocol
+reached BROKEN only through a failed guess path, and that of its
+addendum was INCONCLUSIVE through failed landings. Of the parity
+variant's \(76\) grid points, \(37\) stayed numerically undecided, so a
+solution disconnected from those continued is not excluded there. No
+top-mass prediction is claimed.""",
+ "why": "Test M/T4/map/LD record, moved from 'What has been established' to 'Failures'; T4 conditions, map label, both frozen-run outcomes and the undecided-point caveat stated"})
+
+# 5 KK line + HLS
+hls_par = lf(draft[5]["new"]).split("\n\nThe second route takes", 1)[1]
+out.append({"file": P + "sec8_status.tex",
+ "old": "Every survivor is a declared effective term.",
+ "new": r"""Every survivor is a declared effective term.
+
+Two further routes, to the force fields themselves, were closed by frozen
+protocols on 27--28 September (A.33--A.38 and A.40). They are recorded
+because they were the remaining candidates, within the programme, for a
+gauge field that does not charge the graviton. The first leaves
+Assumption~\ref{ass:A}: it is Kaluza--Klein reduction on an abstract
+copy, in the separated reading, of the projectivised null cone of \(G\),
+\(N=(S^5\times S^3)/\Z_2\), whose unit section fixed by the observer's
+majorant has isometry group \(\SO(6)\times\SO(4)\); \(a\) and \(b\) denote the
+radii of \(S^5\) and \(S^3\). Its kinematics succeed: the Pati--Salam gauge
+fields are components of a twelve-dimensional metric, the graviton is
+neutral, \(g_L=g_R\) is automatic, and with the finite family taken as
+Killing spinors of \(N\) the couplings are universal and the family is
+anomaly-free (A.35); its chirality is that of the finite family, not a
+Kaluza--Klein output. As a dynamical source the route fails in five ways.
+\begin{enumerate}[label=(\roman*)]
+\item The twisted quotient keeps one \(\mathbf{16}\), chiral as a
+\(\Spin(10)\) representation, but the index of the internal Dirac operator
+with any flux term vanishes, so the massless Kaluza--Klein fermions come
+in vectorlike pairs, \(\mathbf{16}\oplus\overline{\mathbf{16}}\) in four
+dimensions \cite{WittenKK} (A.34, NO CHIRAL MATTER).
+\item Chiral spinors in eight internal dimensions pair only through
+\(\Lambda^0\oplus\Lambda^4_+\), so neither the metric nor the stabilising
+flux potentials give Yukawa couplings. The scalar channel is
+\(\mathbf{10}=(6,1,1)\oplus(1,2,2)\), whose doublet is the lighter only for
+\(a/b<\sqrt{5/3}\); every fitted ratio lies \(1.3\)--\(2.4\%\) above it
+(\(1.6\)--\(2.8\%\) after the flux correction of A.36), inside the
+pre-registered \(\pm3\%\) band, so the ordering is undecided. The Majorana
+\((10,1,3)\) is never the lightest mode of its three-form (A.35, GEOMETRIC
+HIGGS OBSTRUCTED). The finite spectral Higgs with Kaluza--Klein gauge
+kinetic terms gives at best \(M_t=186.2\) GeV (A.37, DEAD).
+\item The couplings are not predicted. Equal radii give
+\(g_4^2/g_L^2=3/2\) at the compactification scale against \(0.85\) from the
+data (FAIL), the Einstein product gives \(3/4\) against \(0.86\)
+(INCONCLUSIVE), and the data need the free ratio \(a/b=1.327\) (A.33,
+WEAKENED; A.36).
+\item Couplings \(g\approx0.5\) put both radii below the
+twelve-dimensional Planck length, \(M_{12}a=0.85\) and \(M_{12}b=0.64\),
+where the dropped power-law and higher-curvature terms are of order
+\(10\%\) (A.36, CONTROL SUB-PLANCKIAN). The doublet--triplet ordering of
+(ii) is therefore OUTSIDE CONTROL.
+\item Neither tested flux vacuum is stable. The ratio-fixing
+Freund--Rubin flux has a relative mode below the Breitenlohner--Freedman
+bound, \(m^2L^2=-18/7<-9/4\), the product-space instability of
+\cite{DFGHM}. The ratio-free two-flux Minkowski vacuum has a tachyonic
+quadrupole harmonic \((2,0)\) of \(S^5\), the flat-space form of the
+instability of flux compactifications on spheres of dimension at least
+five \cite{BDM}, with \(m^2a^2=-2.632\) at the fitted ratio; it is
+negative at every ratio recorded in \([0.50,2.64]\) and survives the
+quotient to \(N\) and a further lens quotient (A.38, UNSTABLE on all three
+spaces). The other stabilisers considered, curvature-squared terms,
+Casimir energy and the full spectral action, were closed only in an
+exploratory search that was not pre-registered (A.38), so a stabilisation
+mechanism from outside the construction is not excluded.
+\end{enumerate}
+
+The second route takes""" + hls_par,
+ "why": "KK line and Test HLS as closed routes; labels per protocol (DT INCONCLUSIVE/OUTSIDE CONTROL, CONTROL SUB-PLANCKIAN), vacuum claim limited to the tested vacua, chirality attributed to the finite family"})
+
+# 6 gauge-connection sentence
+out.append({"file": P + "sec8_status.tex",
+ "old": draft[6]["old"],
+ "new": r"""No gauge connection has been derived from the metric. After the two
+closures above, the fibre's null directions supply one only
+kinematically, without chiral matter or a stable tested vacuum, and the
+observer's majorant supplies none. The Pati--Salam gauge fields are
+therefore taken as elementary, with declared kinetic terms: in the
+spectral branch the connection is the framework's inner fluctuation and
+its kinetic term the \(f_0\) term of the spectral action; in the
+effective-action branch it is an independent field.""",
+ "why": "gauge fields elementary with declared kinetic terms; KK kinematic success not denied"})
+
+# 7 open-problem item 4
+out.append({"file": P + "sec8_status.tex",
+ "old": "it in cosmology.",
+ "new": r"""it in cosmology. For the gauge fields, after the closures recorded
+above, no dynamical origin inside the construction is known: a
+Kaluza--Klein origin would need a stabilisation mechanism and a chiral
+family from outside it, and an induced kinetic term a hidden sector of
+at least \(13\) vectorlike \(\mathbf{16}\oplus\overline{\mathbf{16}}\) pairs or
+\(7\) further \((10,1,3)\oplus(10,3,1)\) pairs (A.40).""",
+ "why": "open-problem list states what a dynamical gauge-field origin would require, instead of saying the item is 'not listed'"})
+
+# 8 appendix, draft text with targeted fixes
+a = lf(draft[8]["new"])
+a = rep1(a, r"\(4.6\times10^{-4}\)), and", r"\(4.6\times10^{-4}\) and \(2.5\times10^{-4}\)), and")
+a = rep1(a, "\\(\\varepsilon\\)-twisted invariant modes are empty for \\(\\varepsilon=\\pm1\\) and\none \\((4,2,1)\\oplus(\\bar4,1,2)\\) for \\(\\varepsilon=\\pm i\\). This \\(\\mathbf{16}\\) is",
+ "\\(\\varepsilon\\)-twisted invariant modes are empty for \\(\\varepsilon=\\pm1\\) and\nexactly one \\(\\mathbf{16}\\) for \\(\\varepsilon=\\pm i\\), the family\n\\((4,2,1)\\oplus(\\bar4,1,2)\\) for \\(\\varepsilon=-i\\). This \\(\\mathbf{16}\\) is")
+a = rep1(a, "The\nseesaw window passes, with \\(m_{\\nu_3}\\ge0.120\\) eV, which implies\n\\(\\sum m_\\nu\\approx0.34\\) eV.",
+ "The\nseesaw window passes (H-N PASS), with \\(m_{\\nu_3}\\ge0.120\\) eV; with the\noscillation splittings that gives \\(\\sum m_\\nu\\approx0.34\\) eV, which\ncosmological bounds exclude, so the pass rescues nothing.")
+a = rep1(a, "\\item \\((2,0)\\) is unstable at every ratio in \\([0.50,2.64]\\) and survives both\nquotients.",
+ "\\item In the recorded, unscored band \\([0.50,2.64]\\), \\((2,0)\\) is unstable at\nevery ratio; it survives both quotients.")
+a = rep1(a, "against a bound of \\(1.376\\) GeV (FAIL); the map",
+ "against a bound of \\(1.376\\) GeV (FAIL, in its run~2 after four declared\nimplementation fixes; run~1 would have given INCONCLUSIVE); the map")
+a = rep1(a, "\\(10^{16.12}\\)--\\(10^{17.77}\\) GeV and a minimum",
+ "\\(10^{16.12}\\)--\\(10^{17.77}\\) GeV at its recorded fine resolution\n(\\(10^{16.25}\\) on the grid, after a declared fit-rule deviation) and a\nminimum")
+a = rep1(a, "\\item With the declared homotopy guess path and damped fallback (runs~3\nand~4), variant R solved",
+ "\\item With the declared homotopy guess path and damped fallback (run~3),\nvariant R solved")
+a = rep1(a, "\\(f(k_{\\rm tr})=8.82\\) is non-perturbative.",
+ "\\(f(k_{\\rm tr})=8.82\\) is non-perturbative. Runs~3 and~4 left variant P\nINCONCLUSIVE (at most \\(34\\) of \\(76\\) points solved), so after its own\ndeviations Test~LD alone was INCONCLUSIVE.")
+a = rep1(a, "\\item Variant P, by pseudo-arclength continuation with a guard at the\nSchur pole, after one declared landing deviation:",
+ "\\item Variant P is decided by the addendum's pseudo-arclength\ncontinuation with a guard at the Schur pole. Its frozen run~1 was\nINCONCLUSIVE through landing failures; run~2, after one declared landing\ndeviation, gives:")
+a = rep1(a, "The other \\(37\\)\nstayed undecided.",
+ "The other \\(37\\)\nstayed undecided, so a solution disconnected from those continued is not\nexcluded there.")
+a = rep1(a, "\\texttt{3c374905\\ldots 1f1c}", "\\texttt{3c374905\\ldots 7f1c}")
+a = rep1(a, "(\\texttt{c9516f29\\ldots 540c}), frozen input",
+ "(\\texttt{c9516f29\\ldots 540c}, computed on the committed file, since the\nprotocol records none), frozen input")
+out.append({"file": draft[8]["file"], "old": draft[8]["old"], "new": a,
+ "why": "certificates A.33-A.40; fixes: HLS prefix hash tail, epsilon=+-i content, A.37 cosmology, A.38 band recorded, A.39 run attributions, frozen-run outcomes, T4/map deviations"})
+
+# normalise CRLF for all (all four target files are CRLF)
+for e in out:
+    e["old"] = crlf(e["old"])
+    e["new"] = crlf(e["new"])
+
+# anchor checks against repository files (read only)
+for i, e in enumerate(out):
+    s = open(os.path.join(REPO, e["file"]), "rb").read().decode("utf-8")
+    c = s.count(e["old"])
+    print(i, e["file"].split("/")[-1], "anchor count", c)
+    assert c == 1
+    assert all(ord(ch) < 128 for ch in e["new"]), i
+
+json.dump(out, open(os.path.join(W, "readingA_edits_refereed.txt"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=True)
+
+# apply to scratch copy
+B = os.path.join(W, "build_readingA_ref")
+if os.path.exists(B):
+    shutil.rmtree(B)
+shutil.copytree(os.path.join(REPO, P), B)
+for i, e in enumerate(out):
+    f = os.path.join(B, e["file"].split("/")[-1])
+    s = open(f, "rb").read().decode("utf-8")
+    assert s.count(e["old"]) == 1, ("sequential anchor", i)
+    s = s.replace(e["old"], e["new"])
+    open(f, "wb").write(s.encode("utf-8"))
+print("applied", len(out))

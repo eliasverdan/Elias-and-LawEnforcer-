@@ -1,0 +1,480 @@
+# Test M-Sigma: Test M with the multiplet its n needs -- frozen protocol (30 September 2026)
+
+*Written from the author's design brief (`notes/test_msigma_2026-09-30/design_brief.txt`) for item 1 of
+`notes/outside_dynamics_2026-09-30/SCOPING.md` sec. 2 (scoping: `S1_planck_criticality.txt` secs. B2 and C1), and
+frozen before any computation of its decisive quantities. It uses Test M's engine unchanged and the map's validated fit
+rule with two declared changes (the n range and the preference for consistent roots, sec. 1.2). It adds one declared
+code path (the Sigma threshold wrapper) and a census of all roots at two points per member (sec. 1.5), and it reads
+some recorded numbers as declared inputs (sec. 0.5). Everything above the marker line at the end of this protocol is
+frozen. Results are appended below it.*
+
+## 0. Purpose, rules and inputs
+
+### 0.1 The question
+
+- **Test M** (`RESULTS_2026-09-25_mpp_parity_top_mass.md`) and the **(k_tr, n) map**
+  (`RESULTS_2026-09-27_planck_boundary_map.md`) impose the multiple-point conditions at a transition scale k_tr:
+  lambda_h = lambda_hs = lambda_s = 0 and beta_lambda_h = 0 at k_tr. They use left-right parity, content LRT and the
+  seesaw target m_nu3 = 0.050 eV, and they fit M_h = 125.20 GeV with the Dirac ratio n = y_nu^2/y_t^2 at m_R.
+  - The map's label is TARGET (edge-limited): W_exp = 10^16.12-10^17.77 GeV (grid [16.25, 17.77]). The fit needs
+    n = 1.13-1.49 there, and M_t >= 172.66 GeV all along the fitted curve.
+- **The content gap.** A renormalisable n != 1 needs a (15,2,2) component in the light Higgs, i.e. a Sigma(15,2,2)
+  with M_Sigma below about 2-4 x 10^15 GeV (perturbative mixing; S1 sec. B2). The engine omits Sigma. A complex Sigma
+  shifts the PS one-loop gauge coefficients by (+16/3, +5, +5).
+- **The question.** Does the multiple-point-plus-parity fit survive once the content includes the Sigma that its own n
+  requires?
+  - This is a closure test: it can only kill. It adds no input (Sigma is implied by n != 1, and M_Sigma is a declared
+    band), and it predicts nothing new.
+  - It tests no principle for k_tr or n.
+
+### 0.2 Rules
+
+1. **Freezing.** The sha256 of this file's raw bytes up to and including the marker line is set in
+   `scripts/msig_common.py` (EXPECTED_SHA) at the freeze. Every script checks it at start-up. Until then EXPECTED_SHA
+   is 'TO_BE_FROZEN', and every real run refuses to start.
+2. **Files.**
+   - Scripts `scripts/msig_common.py`, `scripts/msig_controls.py` and `scripts/msig_run.py`.
+   - Logs `results/msig_<job>_runN_output.txt`: a tee of stdout and stderr, in ASCII, one per run.
+     - An existing log of the same run number is never overwritten; failed runs are kept.
+     - Every log prints the sha256 of its script and of `msig_common.py`.
+   - Records `results/msig_<job>_runN.json` (never overwritten) and `results/msig_<job>.json` (the latest run).
+3. **Imported code, unchanged, with its sha256 checked at start-up (K1):**
+   - `pt_engine.py` 726a5fa397143a33dd67e8701df8e6a50235774a1324f6a061db5ca9b9e37777
+   - `pl_common.py` d3e794ce46bf3b920f6d3d2dbb8b891ccca57f5fdb1ef1b2c3b527a592e27c3e
+   - `jl_common.py` 125ebbf0065c57283b935c1b1613e6a5cdab6dbb6f788fd99631cb7404654a69
+   - `mp_common.py` 9b357228fe8521b7fd066431e2d898de19f60b84f6a6e32d402fcdead0acc5f0
+   - `pbm_common.py` 5fd41f32b0da041d764d86a754b832f4b0ab62e1887ad4ecf6c7e5aacaa49ef9, the map's run-2 version with
+     the validated fit rule. Importing it has no side effect. Its startup(), save_json() and load_json() are not
+     called. Its helpers guess_state, solve_fixed, kw_of, mkstate, snap, point_record, _valid and fmt are used
+     unchanged.
+
+   None of these modules' startup() is called.
+   - **Copied from pbm_common.py:** its four fit-rule functions _fallback_fit, _scan_roots, fit_nstar and
+     _fit_nstar_rule, into `msig_common.py`. They are verbatim except where marked: the n range as a parameter, the
+     preference for consistent roots, and the scan's stop rule as a parameter (sec. 1.2). K10 checks that, with the
+     map's range and without the preference, they reproduce pbm_common's functions exactly.
+   - **Copied from pbm_run.py:** windows, pts_first, edge and interp, verbatim. pbm_run.py is not imported, because it
+     runs the map's start-up at import.
+4. **Run-time rebindings and additions** (this process only; disclosed in `msig_common.py`'s docstring):
+   - R1: pl_common's rebinding of pt_engine.upper_start, as in Test M and the map.
+   - R2: jl_common.swap_content, as in Test M and the map.
+   - R3, **new: the Sigma threshold wrapper** (sec. 0.4). pt_engine.integrate and pt_engine.down_run are replaced by
+     wrappers. They are pure pass-throughs unless a threshold member is set.
+   - R4, **new: content registration.** The keys 'LRT+S', 'LRT+Sr', 'LR0+S' and 'LR+S' are added to
+     mp_common.CONTENTS (sec. 0.3). The existing keys are untouched, which is checked at start-up.
+   - No other rebinding is made.
+5. **The control gate.** Every job of `msig_run.py` aborts unless the controls record of the same run number records
+   every control (K1-K11) passing, and was made under the same prefix by the same `msig_common.py`.
+6. **Deviations** from this protocol are recorded in the results, with the reason. Outputs outside secs. 1.1-1.5 may be
+   reported, but they change no label.
+7. **Runtime.** The Codex CPython 3.12 runtime (3.12.14; numpy 2.5.3 and scipy 1.18.1 from `scripts/_deps`), run from
+   `scripts/` with PYTHONIOENCODING=utf-8, as for the map.
+8. **Development switches.** Three switches exist for the pre-freeze dry runs of sec. 0.6:
+   - MSIG_DRY=1: output only to `notes/test_msigma_2026-09-30/dry/`, never to `results/`;
+   - MSIG_NO_SIGMA=1: Sigma removed from every member;
+   - MSIG_GRID: a subset of the grid.
+
+   A real run refuses all three. A dry run of `msig_run.py` refuses to start without MSIG_NO_SIGMA=1. In a dry run,
+   any Q solve, fit or starting-guess gauge fit whose content carries a (15,2,2) multiplet aborts (a blindness guard in
+   the wrapper).
+
+### 0.3 The model (declared)
+
+- **Content.** LRT plus a complex Sigma, in the engine's complex-multiplet bookkeeping:
+
+  ```
+  [('1','2','2',1), ('4','1','2',1), ('4','2','1',1), ('1','1','3',1/2), ('1','3','1',1/2), ('15','2','2',1)]
+  ```
+
+  - One-loop gauge coefficients (SU(4), SU(2)_L, SU(2)_R): b(LRT) = (-10, -2, -2) and b(LRT+Sigma) = (-14/3, 3, 3).
+  - Two-loop: b_ab(LRT) = [[-117/2, 15/2, 15/2], [75/2, 26, 3], [75/2, 3, 26]]. Sigma adds
+    [[896/3, 48, 48], [240, 65, 45], [240, 45, 65]]. These come from pt_engine.ps_gauge_coeffs, and K6 checks them
+    against the hand values.
+  - Parity is kept. Sigma is left-right symmetric, so b_L = b_R, and g_L = g_R on the whole PS trajectory.
+- **Sigma enters the PS gauge running only, at one and two loops.** Declared truncations:
+  - Sigma's Yukawa couplings are dropped, including in the two-loop Yukawa trace of the gauge betas. The dropped terms
+    are O(r^2), where r is the (15,2,2) admixture on the small Clebsch branch of n = ((1 - 3r)/(1 + r))^2, i.e.
+    r = (1 - sqrt n)/(3 + sqrt n).
+    - The brief's bound O(r^2) <= 0.3 % holds only for the map's n range: n = 1.13-1.49 gives r = -0.0155 to -0.0523
+      (S1 sec. B2).
+    - A larger n* makes the dropped terms percent-level: r^2 = 0.9 % at n = 2, 2.4 % at n = 3, 4 % at n = 4 and 7 % at
+      n = 6.
+    - r(n*) and r^2 are recorded at every fitted point (sec. 1.4).
+    - **Caveat C-r:** r^2 above 0.3 % weakens SURVIVES, not CLOSED.
+  - Sigma's quartics and portals are not in the engine. They would start at zero at k_tr under the multiple-point
+    condition and are generated only by gauge boxes, so their feed into lambda_h is of higher order.
+    - **Caveat C-q:** with no Yukawa to offset the gauge boxes, Sigma's own quartics run negative below k_tr, so the
+      potential is unbounded along Sigma, as it would be along Test M's X_L, T_L and T_R. No positivity condition is
+      imposed on them, as in Test M. This weakens SURVIVES, not CLOSED.
+  - beta_lambda_h(k_tr) involves only Phi's couplings, so the multiple-point identity is unchanged.
+  - No threshold corrections at M_Sigma (the step approximation): the couplings are continuous, and b and b_ab step.
+  - The heavy states, Sigma included, are removed at the matching scale (Test M's A.1 rule).
+- **Caveat C-2L: the two-loop Sigma terms are large.**
+  - With Sigma, K1 sum_b b_Lb g_b^2 ~ 0.0063 x (277.5 + 91 + 48) x 0.28 ~ 0.74, against b_L = 3. That is a ~25 %
+    two-loop correction to the running of g_L (~9 % for g_4). The engine has no three-loop terms.
+  - C4's W2 variant (PS gauge running at one loop) measures the sensitivity at the central closest approach. Its shift
+    is quoted next to the verdict (sec. 3.3).
+- **Everything else is Test M's engine unchanged:** the solve at a point (the map's sec. 0.3), consistency (a)-(d)
+  (mp_common.consistency), and the map's validated fit rule (sec. 1.2).
+
+### 0.4 The threshold band (declared)
+
+- **The central member: M_Sigma = m_R.** Sigma is present throughout the PS region, from the matching scale (m_R) up to
+  k_tr, and in the upward run Lambda -> k_tr.
+  - It is a plain content swap, jl_common.swap_content(SC_LRT + [('15','2','2',1)]) (content key 'LRT+S').
+- **The member M_Sigma = 10 m_R.** Here m_R = exp(x[0]) is the m_R of each evaluation, so M_Sigma = 10 m_R at the
+  solution of each point.
+- **The member M_Sigma = 10^15 GeV** (absolute).
+  - The map's Lambda_fit on the LRT curve is 0.96-0.99 x 10^15 GeV, so this member puts Sigma essentially above the
+    unification scale.
+  - It then changes the gauge couplings only above 10^15 GeV. It enters mainly through g_L(k_tr) in
+    beta_lambda_h(k_tr) = 0 and through the running of the quartics from k_tr.
+  - At the lowest grid point, k_tr = 10^15.00 GeV = M_Sigma, so there Sigma is absent.
+- **The threshold wrapper (R3, the new code path).** For the two heavy members the content is LRT (the swap).
+  - Every integration of pt_engine.ps_rhs uses LRT below t_Sigma = ln(M_Sigma/GeV) and LRT+Sigma above it. This holds in
+    the upward run Lambda -> k_tr (pl_upper_start) and in the downward run k_tr -> matching scale (down_run).
+  - An integration that straddles t_Sigma is split there. Both pieces use the engine's integrator and tolerances
+    (DOP853, rtol 10^-11, atol 10^-13), and they are returned as one solution object with the interface the engine
+    uses.
+  - The content above t_Sigma is built exactly as swap_content builds a content (b and b_ab by ps_gauge_coeffs).
+  - t_Sigma is set at the start of each down-run from that down-run's own x. The couplings are continuous at t_Sigma.
+  - Without a threshold member, or when an integration lies wholly below M_Sigma, the wrapper calls the original
+    integrator with the original arguments, so the results are bit-identical (K2-K5, K7 (b)).
+
+### 0.5 Declared inputs (read from records completed before this protocol)
+
+- **Targets** (engine INPUTS): M_h = 125.20 GeV (sigma 0.11) and M_t = 172.57 GeV (sigma 0.29).
+- **Test M's and T4's records**, as declared in the map's sec. 0.4 (literals in pbm_common.TM), for K2-K5:
+  - at Mbar_Pl = 2.435 x 10^18 GeV: n* = 1.5583386 and M_t = 173.527657 GeV;
+  - W1a (k_tr/10): n* 1.4305, M_t 172.942; W1b (10 k_tr): n* 1.6412, M_t 174.249;
+  - S1: M_h(n) for n = 1.00, 1.25, 1.50, 1.75, 2.00 = 143.085, 135.426, 127.149, 118.861, 110.896 GeV;
+  - T4.C at M_Pl = 1.2209 x 10^19 GeV: n* = 1.620797 and M_t = 174.0194 GeV.
+- **Test M's Delta' = 0.381 GeV**, its largest consistent shift that does not move k_tr. It sets W_th, as in the map.
+- **The map's records** (sha256 checked at start-up):
+  - `results/pbm_curve_LRT.json` (835588f39b1798a922c7418e7bc9192a5382f1c642f1f1a8a49c9a92c4b34990). Its anchor solution
+    at Mbar_Pl is K7's fixed x and Yukawas. Its C1 curve is K9's input and the reference of the Sigma-removed dry runs.
+    Its solutions at 10^16.25 and 10^15.25 (the inconsistent root n = 3.2025), and its record at 10^16.00, are the
+    starts and references of K10 and K11.
+  - `results/pbm_collect.json` (0104b7147f57ffd70111e324aeb96ad75bfc0ece632404090c3945c19fdd87ac): K9's reference
+    windows, T-n and label.
+  - `results/pl_Q_run.json` (5f1a9738e531ed16a2eec46741c393e1cfffdc5736a0e9c981b0aedae1246154): the sibling solution
+    read by Test M's starting guess (content_guess).
+- **The question-5 calibration** (context only): the SM's own multiple point, with mu* fitted to M_h = 125.20 GeV,
+  gives M_t = 170.9 GeV (S1 sec. A8: 170.83-170.94).
+
+### 0.6 What is known before the freeze, and the pre-freeze inventory
+
+- **Not blind to the LRT engine.** The LRT curve (the map) is known. So are S1's drafting estimates: Sigma at m_R lowers
+  1/alpha_w(Mbar_Pl) by about 8.7 at one loop, and lifts M_t by about 1-2 GeV after the M_h refit.
+- **Blind to the decisive quantities.** Before the freeze nobody computed any M_t, M_h, n* or Q solve with Sigma in the
+  content, for any member and any k_tr.
+- **The inventory of every pre-freeze computation of this test:**
+  1. S1's scratch (`notes/outside_dynamics_2026-09-30/S1_scratch/s1_checks.py`): the one-loop b of LRT+Sigma and the
+     8.7 estimate. Gauge only; made before this protocol was drafted.
+  2. A smoke test of the wrapper (`notes/test_msigma_2026-09-30/dry/msig_smoke.py`, output `msig_smoke_output.txt`).
+     One pl_common.run_point at the map's anchor solution with content LRT, plain and with a null split at 10 m_R and
+     at 10^15 GeV; and the pass-through of the upward run. No Sigma.
+  3. `msig_controls.py`, dry runs 1 and 2 (`notes/test_msigma_2026-09-30/dry/msig_controls_run{1,2}_output.txt`;
+     run 2 on the final code): K1-K9. With Sigma present, only K6 (the coefficients) and K7 (the gauge couplings g4,
+     gL, gR at fixed x) were computed.
+  4. `msig_run.py`, dry runs with Sigma removed (MSIG_NO_SIGMA=1; logs in the same directory), compared with the map's
+     records:
+     - run 1: the curve job for the central member on {18.25, 17.00, 16.50, 16.25, 16.00, 15.00}, for the 10 m_R and
+       10^15 GeV members (null multiplet) on {18.25, 17.00, 16.25, 16.00, 15.00}, and for the real variant on {18.25},
+       each with its anchor; C4 at the dry central curve's closest approach (10^16.50, the map's);
+     - run 2 (the first build's final code): the central curve on {16.50, 16.00, 15.00} with its anchor, C4 at
+       10^16.50, and collect;
+     - run 3 (this protocol's code: the range [0.25, 6.0], item 2, the census): the central curve on {16.50, 16.00}
+       with its anchor, the census for it (its anchor and 10^16.50), and collect.
+  5. `msig_controls.py`, dry run 3 on this protocol's code: K1-K11, including K10 (copies against pbm_common, content
+     LRT, at the anchor and 10^16.00) and K11 (item 2 at 10^15.25, content LRT).
+  6. Hand arithmetic from the one-loop coefficients only (build report): the shift of the one-loop unification scale
+     with Sigma; and a source diff of the four copied functions against pbm_common (only the marked lines differ).
+
+## 1. What is computed
+
+### 1.1 C1 per member: the fitted curve (decisive for the central, 10 m_R and 10^15 GeV members)
+
+- **Grid.** log10(k_tr/GeV) in {15.00, 15.25, ..., 19.50} (19 values), plus the anchor at Mbar_Pl
+  (log10 k = 18.3865), which enters the windows as in the map.
+- **Order (the map's).**
+  1. The anchor: the fit at Mbar_Pl with n0 = 1.50, from the member's starting guess. That guess is Test M's
+     content_guess for the member's content and threshold: the engine's gauge fit, with the Yukawas from the sibling.
+  2. Descend through 18.25, 18.00, ..., 15.00. Each fit starts from the solution and n* of the previous successful
+     point. That is the root the rule kept, including under item 2 (sec. 1.2).
+  3. Ascend through 18.50, ..., 19.50, starting from the anchor's solution.
+  - A point that fails is recorded, and the sweep continues from the last successful solution. The fallback state of
+    every Q solve is the member's starting guess.
+  - If the anchor fails, every point starts from the starting guess with n0 = 1.50.
+  - If the member's content_guess (its gauge fit) fails, the content_guess of the Sigma-free content (LRT) is the
+    starting guess. This is recorded.
+- **At each point** the record holds: the status (sec. 1.3), n*, M_h, M_t, m_R, Lambda, the couplings at k_tr,
+  consistency (a)-(d), the wall time, and the continuation source (the point whose solution started it, and whether
+  that point was a consistent fit). For a fit it also records:
+  - r(n*) and r^2 (sec. 0.3);
+  - M_Sigma, and whether it lies above Lambda;
+  - if item 2 applied, the rule's root and the scan's outcome.
+- **The domain.** The engine needs k_tr > Lambda, so a point with k_tr <= Lambda cannot be solved. It is "unsolved"
+  (sec. 1.3), and it is recorded with the Lambda of the nearest solved point.
+
+### 1.2 The fit at a point (the map's validated rule, with the range [0.25, 6.0] and item 2)
+
+- **A point (k, n)** is mp_common.q_at(n, dict(k_tr=k), state, fallback) inside jl_common.swap_content(content).
+  - That is pl_common.solve_Q: Q's six conditions in the six unknowns ln m_R, ln(Lambda/m_R), 1/alpha_U, and y_t, y_nu,
+    f at Lambda, with M_t self-consistency.
+  - The six conditions are the three SM gauge couplings at M_t, beta_lambda_h(k_tr) = 0, n(m_R) = n and
+    m_nu3^min = 0.050 eV.
+  - It returns M_h and M_t.
+- **The rule.** It is the map's run-2 rule with two changes, frozen here:
+  - **The range change.** The n range is [0.25, 6.0], where the map had [0.25, 4.0], in all three places the rule uses
+    it. Sigma raises n*, and a root above 4 must not become a spurious "no fit".
+  - **Item 2.** A validated root that is inconsistent triggers the scan, as described in step 5.
+
+  The steps:
+  1. Secant iteration from n0, with n1 = n0 - 0.02, to |M_h - 125.20| < 10^-4 GeV (at most 30 steps; iterates clipped
+     to [0.25, 6.0]).
+  2. If the secant fails: Test M's rule with the caller's continuation state. That is the bracket (1.30, 1.65), widened
+     by 0.15 on each side up to six times; then the grid n = 0.25, 0.50, ..., 6.0 (the first sign change); brentq with
+     xtol 10^-6.
+  3. **Validation.** The result is a fit only if |M_h(n*) - 125.20| < 10^-3 GeV.
+  4. Otherwise, **the scan**: n = 0.25, 0.30, ..., 6.00 (step 0.05), outward in both directions from the scan value
+     nearest n0. Each solve continues from the previous one. A direction stops after three consecutive failed solves.
+     - A genuine bracket is a pair of adjacent solved scan points with a sign change of M_h - 125.20 and the same sign
+       of lambda_s at the removal scale, so no pole of the tree Schur complement lies in between.
+     - It is refined by brentq (xtol 10^-7). The root is kept if |M_h - 125.20| < 10^-3 GeV and the continuity check
+       holds: |M_h(n* +- 10^-4) - 125.20| < 0.1 GeV.
+     - Among genuine roots a consistent one is preferred, then the one nearest n0.
+  5. **Item 2.** It applies at every grid point and at the anchor, for every member and the real variant (and in
+     C4's refits).
+     - If step 3 validates a root that is inconsistent, the scan of step 4 is applied at that point anyway, and a
+       consistent genuine root is preferred.
+     - If the scan finds none, the inconsistent root is kept.
+     - Both are recorded: the rule's root, and the scan with its genuine roots.
+     - The continuation then starts from the kept root.
+- **Code.** The rule is implemented by copies of pbm_common's _fallback_fit, _scan_roots, fit_nstar and
+  _fit_nstar_rule in `msig_common.py`, verbatim except for the range parameter, item 2, and the census's scan stop
+  rule (sec. 1.5). With the range set back to 4.0 and item 2 off, they reproduce pbm_common exactly (K10).
+- **Consistency** is mp_common.consistency, Test M's (a)-(d):
+  - (a) solved, with f in (0, sqrt(4 pi)) at k_tr and at m_R;
+  - (b) perturbative on [M_t, k_tr];
+  - (c) lambda_h >= 0 on [m_R, k_tr);
+  - (d) lambda_s > 0 at the removal scale.
+
+### 1.3 The status of a point
+
+- **fit:** the rule returned a validated genuine root with M_h = 125.20 GeV. It is consistent or inconsistent, and only
+  consistent fits enter the windows. Under item 2 an inconsistent fit means that no consistent genuine root was found
+  by the scan at that point.
+- **no fit:** at least one point of the scan was solved, but no genuine root exists. The largest M_h over the scan's
+  consistent points is recorded, as in the map.
+- **unsolved:** no point of the scan was solved (the Q solve failed at every scan point attempted), or an exception
+  escaped the rule.
+
+### 1.4 Per member: windows, minimum and range
+
+- **Windows on the fitted curve** (the map's sec. 1.5). They use only consistent C1 points (grid and anchor), with
+  linear interpolation of M_t in log10 k:
+  - W_exp = {k : |M_t - 172.57| <= 0.58 GeV};
+  - W_th = {k : |M_t - 172.57| <= 0.58 + Delta' = 0.961 GeV} (recorded; no label depends on it).
+  - A window is the set of intervals of consecutive consistent points on which the condition holds, with interpolated
+    edges.
+  - An edge set by the domain boundary (15.00 or 19.50), by an unsolved or no-fit point or by an inconsistent point is
+    reported as such, and the width is then a lower bound.
+- **M_t,min** along the curve: the least M_t over the consistent points. Also recorded: the vertex of the three-point
+  parabola in log10 k through it and its two neighbours, when both are consistent.
+- **The n* range:** the least and the largest n* over the consistent fits; and T-n = n*(W_exp) by interpolation, as in
+  the map.
+- **r^2** (sec. 0.3): its range over the consistent fits and over the consistent points in W_exp, and whether it
+  exceeds 0.3 % in W_exp (caveat C-r).
+- **The fit at Mbar_Pl** (the anchor): n*, M_t and consistency.
+
+### 1.5 The census (one rule in sec. 3.1; otherwise recorded)
+
+- **Where.** For each member and the real variant, at two points:
+  - the anchor (Mbar_Pl);
+  - the closest approach: the consistent grid point with the least |M_t - 172.57|. If the member has no consistent fit,
+    it is the grid point with the largest consistent M_h of its scan. If there is none, the census has the anchor only.
+- **What.** The full scan over [0.25, 6.0]: n = 0.25, 0.30, ..., 6.00 (step 0.05), outward in both directions from n0,
+  with each solve continuing from the previous successful one.
+  - Unlike the fit rule's scan, every scan point is attempted: there is no stop after failures.
+  - Every bracket (the same criterion as in sec. 1.2) is refined by brentq and validated as in sec. 1.2.
+  - Every genuine root is recorded: n, M_h, M_t, consistency (a)-(d), lambda_s at removal, r and r^2. The rejected
+    brackets are recorded too.
+- **Start.** The entry's own solution and n* if it is a fit. Otherwise the solution and n0 that its curve fit started
+  from, or the member's starting guess. The fallback state is the member's starting guess.
+- **Order.** The census of a member runs after its curve (job `census <member>`).
+
+### 1.6 Recorded outputs (no label depends on them)
+
+- **R-real: the real Sigma** ('15','2','2',1/2) at the central threshold (content key 'LRT+Sr'; the b shift halved).
+  C1 as in sec. 1.1, and its census as in sec. 1.5, with its windows, M_t,min and n* range. The census rule is
+  evaluated for it but gives no label.
+- **C4 at the central curve's closest approach**, i.e. at the consistent central C1 grid point of least M_t. It follows
+  the map's recorded extra.
+  - The variants are Test M's variants that do not move k_tr: W2, W5, W6a, W6b, W7a, W7b and W8 on LRT+Sigma; W10 on
+    LR0+Sigma; W11 on LR+Sigma.
+  - Each is taken (i) at fixed (k, n*) and (ii) refitted by the rule of sec. 1.2. The LRT+Sigma variants start from
+    that point's solution, W10 and W11 from their own content_guess.
+  - Reported: Delta'_t, the largest |shift| of the refitted M_t over consistent variants; and Delta'_h and Delta'_t at
+    the fixed point. C4 changes no window.
+- **Per member:**
+  - the label under the map's cap (no-fit points counted as unsolved), for comparison with sec. 3.1;
+  - the label from the curve alone, before the census rule;
+  - the points where item 2 applied, and what was kept;
+  - the points whose continuation started from an inconsistent fit;
+  - each unsolved point, with the Lambda of the nearest solved point (whether k_tr lies below it).
+
+## 2. Controls
+
+- **K1.** The prefix hash, the five module hashes and the three input records. Every script's own sha256 is printed.
+- **K2-K5: the map's controls through the new code path, with Sigma removed.** They use the member "K-pass": content LRT
+  through the wrapper with M_Sigma = 10^30 GeV, above every scale, which must equal content LRT. The fits use the rule
+  of sec. 1.2 (range [0.25, 6.0], item 2).
+  - K2: the fit at Mbar_Pl from content_guess with n0 = 1.50 reproduces Test M's central fit: n* to 10^-5 and M_t to
+    10^-3 GeV.
+  - K3: fits at Mbar_Pl/10 and 10 Mbar_Pl reproduce W1a and W1b: n* to 10^-3 and M_t to 10^-2 GeV.
+  - K4: a fit at M_Pl reproduces T4.C: n* to 10^-3 and M_t to 10^-2 GeV.
+  - K5: solves at Mbar_Pl with n = 1.00, 1.25, 1.50, 1.75, 2.00 reproduce Test M's S1 M_h values to 10^-2 GeV.
+- **K6.** b and b_ab from pt_engine.ps_gauge_coeffs against the hand values of sec. 0.3 (exact fractions), to 10^-12:
+  - for LRT, LRT+Sigma (complex) and LRT+Sigma (real: the Sigma shift halved);
+  - the Sigma shift of LR0 and LR (for C4);
+  - b_L = b_R and the L-R symmetry of b_ab; and swap_content builds the same coefficients.
+- **K7: gauge running only. No M_t, M_h, n* or Q solve with Sigma present.**
+  - Setting: the fixed x and the Yukawas at Lambda of the map's anchor record, for k_tr = Mbar_Pl and 10^16.25 GeV. The
+    run goes through the production code: pl_upper_start for the upward run, and pt_engine.integrate for the downward
+    run, with the quartics frozen.
+  - Compared: g4, gL and gR at k_tr and at up to 12 scales between k_tr and m_R (including 10^15 GeV +- 10^-6 and
+    10 m_R +- 10^-6 in ln mu), to 10^-9.
+  - (a) The wrapper with M_Sigma below the matching scale (0.5 m_R; 10^10 GeV) equals the plain content swap LRT+Sigma.
+  - (b) The wrapper with M_Sigma above k_tr (10^8 m_R; 10^30 GeV) equals content LRT.
+  - (c) The wrapper at the members' thresholds (10 m_R; 10^15 GeV) equals an independent hand split: the engine's
+    original integrator on ps_rhs, with explicitly built parameters.
+  - (d) With one-loop PS gauge running, (a)-(c) and the two plain contents equal the analytic running
+    1/g^2(t) = 1/g_U^2 - 2 K1 int_{ln Lambda}^{t} b(t') dt', with the step in b at M_Sigma.
+  - (e) t_Sigma = ln m_R + ln 10 for the relative member, and the joined solution is continuous at t_Sigma.
+- **K8: the split through full Q solves, with no Sigma.** A null multiplet (the same b and b_ab above and below), with
+  the split at 10 m_R and at 10^15 GeV:
+  - at (Mbar_Pl, n = 1.50), from K2's solution: M_h and M_t equal K-pass's to 10^-6 GeV; the split happened; and the
+    last down-run's t_Sigma equals ln(10 m_R) at the solution's m_R (respectively ln 10^15);
+  - the fit at Mbar_Pl from content_guess with n0 = 1.50 meets K2's tolerances.
+- **K9: the new collect code.** Applied to the map's C1 record, it reproduces the map's collect record:
+  - the statuses: 15.00 unsolved; 15.25 fit, inconsistent; 15.50-16.00 no fit; the rest consistent fits;
+  - W_exp and W_th (edges to 10^-12, and their reasons), T-n, and the label TARGET (edge-limited);
+  - M_t,min at 10^16.50, with the parabola's vertex near 10^16.57 and 172.66 GeV (the map's stated values);
+  - the census rule of sec. 3.1 on synthetic census records added to the map's curve lifted by 1 GeV:
+    - no census, or a census root that is inconsistent or outside W_exp: NO TARGET;
+    - a consistent census root in W_exp: TARGET (census);
+    - the map's own curve (a target) keeps TARGET (edge-limited);
+    - failed controls: INCONCLUSIVE;
+  - and the verdict rule of sec. 3.2 on a truth table of label combinations, TARGET (census) included.
+- **K10: the copied fit rule.** With the range set back to 4.0 and item 2 off, the copies of sec. 1.2 reproduce
+  pbm_common's fit_nstar exactly, content LRT, no Sigma:
+  - at the map's anchor (Mbar_Pl, n0 = 1.50, from content_guess);
+  - at the scan point 10^16.00, from the map's 10^16.25 solution with n0 = its n*.
+  - The records are compared field by field, floats bit for bit, ignoring the timing fields. The 10^16.00 result
+    must also reproduce the map's record: no fit, the same largest consistent M_h (to 10^-6 GeV) and the same number
+    of solved scan points.
+- **K11: item 2 exercised, no Sigma.** The production fit (range [0.25, 6.0], item 2 on) at 10^15.25 (content LRT,
+  member K-pass), from the map's inconsistent root there (n = 3.2025) with n0 = 3.2025.
+  - The rule must return that root (to 10^-4 in n), validated and inconsistent, so item 2 applies.
+  - The kept root must be the scan's consistent genuine root if one exists, and otherwise the rule's root.
+  - The continuation state returned must be the kept root's.
+- **Failure rule.** A failed control makes the run BROKEN: every label, and the verdict, is INCONCLUSIVE.
+
+## 3. Labels and verdict
+
+### 3.1 Labels per member (the map's sec. 3, with the cap on unsolved points, and the census rule)
+
+- **From the curve:**
+  - **TARGET.** W_exp contains at least one interval of consistent points with both edges set by the M_t condition.
+  - **TARGET (edge-limited).** W_exp is non-empty, but every interval has an edge set by the domain boundary, by an
+    unsolved or no-fit point, or by an inconsistent point.
+  - **NO TARGET.** No consistent C1 point (grid or anchor) has |M_t - 172.57| <= 0.58 GeV.
+  - **INCONCLUSIVE.** A control fails, or more than 4 of the 19 grid points are unsolved. No-fit points do not count.
+- **The census rule: TARGET (census).** It applies when all of the following hold:
+  - the curve's label is NO TARGET, or INCONCLUSIVE through the cap on unsolved points;
+  - at a census point (sec. 1.5) whose curve entry is not in W_exp (not a consistent fit with |M_t - 172.57| <=
+    0.58 GeV), the census finds a consistent genuine root with |M_t - 172.57| <= 0.58 GeV.
+
+  TARGET (census) counts as a target in the verdict.
+  - A member whose curve gives TARGET or TARGET (edge-limited) keeps that label; its census is recorded.
+  - A control failure makes every label INCONCLUSIVE, whatever the census finds.
+
+### 3.2 The verdict (the first rule that applies; "a target" = TARGET, TARGET (edge-limited) or TARGET (census))
+
+1. **INCONCLUSIVE** if a control fails (BROKEN), or if the central member is INCONCLUSIVE.
+2. **SURVIVES** if the central member has a target.
+3. **SURVIVES-HEAVY-SIGMA-ONLY** if the central member is NO TARGET and the 10 m_R or the 10^15 GeV member has a
+   target. The member or members with a target (the needed M_Sigma) are recorded.
+4. **CLOSED** if all three members are NO TARGET.
+5. **INCONCLUSIVE** in the remaining case: the central member is NO TARGET, no member has a target, and a heavy member
+   is INCONCLUSIVE.
+
+### 3.3 The verdict line
+
+- The verdict, followed for each member by:
+  - its label (and the curve's label, if the census changed it);
+  - W_exp and W_th (edges and their reasons);
+  - M_t,min (grid value and parabola);
+  - the n* range, and r^2 in W_exp;
+  - the fit at Mbar_Pl;
+  - the census roots, and the points where item 2 applied.
+- Then the real-Sigma variant and C4, as records.
+- Then the caveats, quoted next to the verdict:
+  - C-2L, with C4's W2 shift;
+  - C-q;
+  - C-r, with the largest r^2 in W_exp.
+- And the context of question 5: the SM's own multiple point, M_t = 170.9 GeV.
+
+## 4. Stated priors (the author's, before any computation)
+
+- **The central member:** NO TARGET 60 %, TARGET or TARGET (edge-limited) 30 %, INCONCLUSIVE 10 %.
+  - Basis (S1's drafting estimate): Sigma at m_R lowers 1/alpha_w(Mbar_Pl) by 8.7. After the M_h refit it lifts M_t by
+    about 1-2 GeV, against 0.49 GeV of headroom (173.15 - 172.66).
+- **The verdict:** CLOSED 45 %, SURVIVES 30 %, SURVIVES-HEAVY-SIGMA-ONLY 15 %, INCONCLUSIVE 10 %.
+
+## 5. What each outcome means (stated in advance)
+
+- **CLOSED.** The multiple-point-plus-parity route has no consistent content with the n it needs.
+  - It is recorded as "magnitudes = the SM's own near-criticality +- 2 GeV" (S1 sec. E), and the MPP line stops.
+  - Stage b (the singlet-fermion completion of the Majorana stand-in) is not tested, and it is not needed once CLOSED.
+  - Caveats C-q and C-r do not weaken it: each would add a further failure mode. C-2L's W2 shift is quoted with it.
+- **SURVIVES.** Option 1 keeps its one success in a content that realises n.
+  - Stage b and Test BAU-L decide the rest. No principle search for k_tr comes before them.
+  - It is weakened by caveats C-q (Sigma's quartics) and C-r (r^2 above 0.3 %), and qualified by C-2L (W2's shift).
+  - A target found only by the census (TARGET (census)) is a target at an isolated point: a root that the curve's
+    continuation missed.
+- **SURVIVES-HEAVY-SIGMA-ONLY.** The fit needs Sigma near the perturbative-mixing limit.
+  - The M_Sigma of the member or members with a target is recorded.
+  - The route survives only in that corner, and stage b inherits the heavy-Sigma condition.
+- **INCONCLUSIVE.** This engine does not decide the closure. The reason (a control, or unsolved points) is recorded, and
+  no conclusion about the route is drawn.
+- **In every case:**
+  - the result is a statement about Test M's engine with the declared truncations of sec. 0.3;
+  - a pass within about 2 GeV of the SM's own multiple point (170.9 GeV) is weak evidence (question 5);
+  - habit B holds: a failure is not answered with a new admixture, carrier or threshold.
+
+## 6. Scripts, outputs, order and budget
+
+- **Order.**
+  1. `python msig_controls.py --run N` -> msig_controls_runN_output.txt, msig_controls.json, msig_controls_runN.json.
+  2. `python msig_run.py curve central --run N`, and likewise m10, m1e15 and real: four independent processes, which may
+     run in parallel.
+  3. `python msig_run.py census central --run N`, and likewise m10, m1e15 and real, each after its own curve (they
+     may run in parallel); and `python msig_run.py c4 --run N`, which needs the central curve.
+  4. `python msig_run.py collect --run N` -> msig_collect.json and msig_collect_runN.json: the labels and the verdict.
+     In a real run collect requires the curve and the census of every labelled member; without them the verdict is
+     not given (INCOMPLETE).
+- **Budget** (measured in the dry runs of sec. 0.6, mostly under competing loads from other sessions):
+  - the controls: about 23 min, of which K10 is about 17 min (four fits, two with a 76-point scan) and K11 about 3 min;
+  - a secant fit: 6-16 s;
+  - a point that needs the scan over [0.25, 6.0] (116 points): about 6-12 min;
+  - an unsolved point: about 2-3 min;
+  - a census point (a full 116-point scan): about 7-10 min, so a member's census takes about 15-25 min;
+  - one curve: about 35-65 min with the map's pattern of points (14 secant fits, 4-5 scans, 1 unsolved), and 2-4 h if
+    every point needs the scan;
+  - C4: about 10-20 min; collect: seconds.
+  - Wall time, with the four curves in parallel and then the four censuses and C4 in parallel: about 1-2 h, and about
+    4.5 h in the worst case.
+
+(Results follow below; nothing above this line was edited after the run.)

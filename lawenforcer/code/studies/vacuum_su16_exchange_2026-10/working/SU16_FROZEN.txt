@@ -1,0 +1,193 @@
+THE SU(16)-ADJOINT EXCHANGE ON THE FULL DENSITY M^dag M: A TREE-LEVEL CHECK OF THE TWO SIGNS
+FROZEN PROTOCOL
+(Written 21 Oct 2026, before any verdict-deciding computation of this check was run; the code tests run before the
+freeze are listed under PRE-FREEZE CODE TESTS. Not edited after the run; any change is appended below a dated line,
+with its reason. Scripts are not edited after a cited run, or the exact diff is kept in dev/ and recorded here. The
+frozen prefix is every byte up to and including the end-of-prefix marker line below and its line break; its sha256 is
+pinned in su16_check.py, which refuses to run on a mismatch. The hash and the time are written to a witness file in the
+session scratchpad before the run.)
+
+BRIEF (the parent session, 21 Oct 2026, relaying the author's approval: "lets check your hunch quickly now")
+  "New quick check, approved by the author: does an exchange on all 16 fermions supply both signs, or do the two signs
+  pull apart? Tree level only, frozen first, in a new folder. Report before any referee."
+  - The hunch: an exchange coupled to the whole 16-dim density M^dag M would fix the doublet ordering, but the
+    vacuum-bit loop found the all-16 version loses the orientation (I5-01b), so no single exchange may give both
+    signs.
+  - The object: the su(16)-adjoint (uniform, traceless) exchange on the full M^dag M, I5-01b mode (b):
+    V = b-normalised [(1 - kappa) Tr(M^dag M)^2 + (kappa/16)(Tr M^dag M)^2], including the L and R^c blocks.
+  - To compute (tree level, Pot80 normalisation): (1) the window, and eta_eff = 0; (2) k_u, k_d and the flip; (3) d
+    along each doublet and on the unitary direction, and which is minimal; (4) the radial ratio with a gauge-invariant
+    common bidoublet mass tuned to make the lighter doublet massless at D5, with a tree H mass, on kappa = 1.000, 1.01,
+    1.02, 1.03, 1.05, 1.06; (5) whether the SU(2)_R-orbit direction is stable under that tuning; (6) an 80-field tree
+    multi-start with far starts at about three kappa in the window.
+  - Labels: ORDERING RIGHT-IN-WINDOW / WRONG; RADIAL STABLE / MARGINAL / DOUBLET-DEEPER per kappa; the hunch CONFIRMED /
+    REFUTED-AT-THE-ORDERING / other.
+  - Nothing committed; no record files or other notes touched; the referee held until the author decides.
+
+WHAT THE RECORD ALREADY HAS (checked before freezing)
+  ITER_05 (notes/vacuum_bit_loop_2026-10/iterations/ITER_05.md l.37-38, l.165-174, l.336-345): at the uniform point the
+  exchange on the H arena is -c(q - t^2/16), so eta_eff = 0 and D5 is degenerate with every rank-one point (mode (b));
+  with the u(1) singlet (mode (d)) there is no window. Its arena is H alone: no bidoublet quantity was computed there.
+
+RECORD INPUTS (all unchanged; imported, never edited)
+  R1  The full-density test's modules (notes/vacuum_gw_fulldensity_2026-10/working): fd_common.py (S1, frozen and run:
+      sym_blocks, trace_form, lam_of_form, MdM, V4, K_phi, portal_summary, phi_quartic_min, phi_quartic_named, PHI_U,
+      PHI_D); fd23_common.py (S23's code: arena_starts_fd); tv_check.py (TV, frozen and run: plane, tree_batch,
+      tree_polish, RHO_TREE, PH, E_U). Through them bd_common, gw_common, e2e_common and ro_common, unchanged.
+  R2  Step 1 of that test: the record's spectral quartic is b Tr(M^dag M)^2 (the record's D_E gives Tr D_E^4 =
+      2 Tr(M^dag M)^2), with c_cross = 4 at D5 and the bidoublet's spectral quartic (g^2/4) Tr(Phi^dag Phi)^2.
+
+DEFINITIONS
+  E1  The model. lam(kappa) = lam_spec + kappa lam_X16, with lam_X16 the tensor of
+      W16 = -b[Tr(M^dag M)^2 - (Tr M^dag M)^2/16] (M = x.Y0; su16_check.su16_exchange). So
+      V_4 = b[(1 - kappa) Tr(M^dag M)^2 + (kappa/16)(Tr M^dag M)^2]: tree level at mu0, one family.
+  E2  The window and eta_eff, at kappa = 0.99, 1.00, 1.01, 1.03, 1.05, 1.06, 1.065 and 1.07.
+      - R = V_4/|x|^4 at D5 (XD5), at the entangled rank-one point E and at the spread rank-eight point;
+        eta_eff_tree = R(D5) - R(E).
+      - The minimum of R on the 80-sphere from bd_common's 54 phi = 0 directions plus D5, E and the spread point
+        (bd_common.sphere_min80).
+      - Label per kappa: UNBOUNDED if that minimum is negative; RANK-ONE if it equals R(D5) to 1e-9 relative and R(D5)
+        is below R(spread); DEGENERATE if R(D5) equals R(spread) to 1e-9; NOT-RANK-ONE otherwise. The window is the set
+        of grid kappa labelled RANK-ONE.
+  E3  The portals at D5 (unit T): k_u and k_d from K_phi (fd_common.portal_summary) at each kappa of the brief's grid;
+      kappa_flip from the affine form (K_phi is affine in kappa); the lighter doublet per kappa (up, down or equal).
+  E4  The bidoublet's own quartic per kappa: d_u and d_d (unit coordinates) and the unitary direction
+      (fd_common.phi_quartic_named), and the minimum on the phi sphere with its Phi singular values
+      (fd_common.phi_quartic_min).
+  E5  The tuned radial check per kappa.
+      - Q = V_4(XD5). The tree H mass mH2 = -2 Q rho*^2, with rho* = r_w (tv_check's RHO_TREE).
+      - A common bidoublet mass m_phi^2 Tr(Phi^dag Phi) on all eight phi coordinates, tuned to make the lighter doublet
+        massless at D5: m_phi^2 = -k_light rho*^2.
+      - The doublet-only vacuum lies along the phi sphere's minimal direction, at depth -m_phi^4/(16 d_min); D5's depth
+        is -Q rho*^4.
+      - The ratio k_light^2/(16 Q d_min) decides RADIAL: DOUBLET-DEEPER if > 1 + 1e-9, STABLE if < 1 - 1e-9,
+        MARGINAL otherwise.
+      - Reported with it: the (D5, light doublet) and (D5, heavy doublet) planes (tv_check.plane), and
+        d_eff = d_light - k_light^2/(16 Q).
+  E6  The SU(2)_R orbit under the tuning. The full tree potential with E5's masses is SU(2)_R-invariant (KS4). At D5
+      rotated by theta = pi/2 and pi (the first SU(2)_R generator, expm(theta THETA)): V - V(D5) relative, and the
+      lowest eigenvalue of the phi mass matrix (K_phi plus the mass). ORBIT-STABLE iff both rotations give
+      |dV| < 1e-12 relative and no phi eigenvalue below -1e-9 of the largest.
+  E7  The 80-field tree multi-start at kappa = 1.01, 1.03 and 1.06, on V = (1/2) x.M2.x + V_4 with E5's masses.
+      - Starts: fd23_common.arena_starts_fd around the D5 point (mu = rho*); the doublet-only points along phi_u and
+        phi_d; D5 and its rotations by pi/2 and pi; E at D5's radius; and the light plane's mixed point, if any.
+      - bd_common.lbfgs_batch (600 iterations), then L-BFGS-B polish of the 12 lowest endpoints.
+      - Label: GLOBAL-IS-DOUBLET (phi share > 1 - 1e-6 at the doublet-only depth within 1e-9), GLOBAL-IS-D5,
+        GLOBAL-IS-MIXED or GLOBAL-IS-OTHER; DEEPER-THAN-PLANES if below both planes' minima by more than 1e-9.
+  E8  The labels. ORDERING is RIGHT-IN-WINDOW if the up-type doublet is the lighter one at every grid kappa strictly
+      inside (1, 16/15), and WRONG otherwise. RADIAL per kappa (E5). The hunch:
+      - REFUTED-AT-THE-ORDERING if ORDERING is WRONG;
+      - CONFIRMED if ORDERING is RIGHT-IN-WINDOW and RADIAL is DOUBLET-DEEPER at every grid kappa strictly inside
+        (1, 16/15): the ordering sign is right, but the light up-type doublet it allows has a deeper vacuum than D5,
+        so the two requirements pull apart at tree level (with eta_eff = 0 at tree, as ITER_05 found);
+      - OTHER otherwise.
+
+CHECKS (each must pass)
+  KS1 W16's tensor = W16 from the matrices at 10 random points, to 1e-12.
+  KS3 At phi = 0, V_4 = (1/b)[(1 - kappa) S + (kappa/16) T^2] at 5 random H points (kappa = 1.03), to 1e-12.
+  KS4 The tuned tree potential (kappa = 1.03) is SU(2)_R-invariant at 4 random points under the three generators at
+      theta = 0.3, 1.1 and pi, to 1e-12.
+  KS5 lam(1.03)'s odd-phi blocks vanish to 1e-15.
+
+EXPECTATION (recorded before the run)
+  The parent's expectations, as relayed ("from your convention calibrated by your closed forms"):
+  - the H sector's rank-one window 1 < kappa < 16/15 (kappa_ref = 1.07 outside), with eta_eff = 0 at tree;
+  - k_u = (4 - 3 kappa)/(8b) and k_d = kappa/(8b): the flip at kappa = 1, the up-type doublet the lighter one
+    throughout the window;
+  - d = (g^2/16)(4 - 2 kappa) along one doublet, the single-doublet direction the minimal one for kappa >= 1;
+  - a common mass makes the up doublet massless at D5 without a tachyonic down doublet, so the SU(2)_R-orbit saddle is
+    absent and only the radial criterion matters;
+  - the radial ratio 2(4 - 3 kappa)^2/((16 - 15 kappa)(4 - 2 kappa)): 1 at kappa = 1, above 1 inside the window and
+    diverging at 16/15. So DOUBLET-DEEPER inside the window, MARGINAL at kappa = 1.
+  This session's derivation agrees with each:
+  - At phi = 0, V_4 = (1/b)[(1 - kappa) S + (kappa/16) T^2]. Rank one is the minimum iff kappa > 1, and it is bounded
+    iff 1 - 15 kappa/16 > 0. R(D5) = (1 - 15 kappa/16)/(4b) and R(spread) = (2 - kappa)/(64b). The potential is
+    U(8)-invariant, so eta_eff_tree = 0.
+  - The portals: the (1 - kappa) single trace scales the spectral c_cross = 4 to 4(1 - kappa), and the double trace
+    adds kappa to both doublets (Tr M^dag M = Tr B^dag B + 2 Tr A^dag A). So 8b k_u = 4 - 3 kappa and 8b k_d = kappa.
+  - The bidoublet's quartic is (g^2/8)[2(1 - kappa) Tr(Phi^dag Phi)^2 + kappa (Tr Phi^dag Phi)^2]: (g^2/16)(4 - 2 kappa)
+    along one doublet and g^2/8 on the unitary direction, so one doublet is the minimal direction for kappa >= 1.
+  - With the common mass the tree potential is SU(2)_R-invariant, so D5's orbit is a symmetry orbit (no saddle), and
+    the down doublet's mass at D5 is (k_d - k_u) rho*^2 > 0.
+  - The ratio 2(4 - 3 kappa)^2/((16 - 15 kappa)(4 - 2 kappa)) is 1.000, 1.118, 1.288, 1.552, 3.042 and 7.15 on the grid.
+  So: the window is (1, 16/15); ORDERING RIGHT-IN-WINDOW; RADIAL MARGINAL at 1.000 and DOUBLET-DEEPER at 1.01-1.06;
+  ORBIT-STABLE; the multi-start's global minimum the single-doublet vacuum (GLOBAL-IS-DOUBLET); the hunch CONFIRMED by
+  E8's rule.
+
+PRE-FREEZE CODE TESTS
+  dev/su16_unit.py, run 1 (dev/su16_unit_run1_output.txt), all pass: U1 su16_exchange = W16 from the matrices on a
+  random Y (8.3e-16); U2 the H closed form at kappa = 0, the record's model (5.2e-16); U3 SU(2)_R invariance of the
+  record's tree potential with invariant masses (6.8e-15); U4 the Weyl rotation by pi maps D5 to the R-down
+  orientation.
+
+SCOPE
+  Tree level at mu0 only; one family; no running, no loops and no GW run. The exchange and the masses are declared
+  (model building). The orientation (eta_eff) beyond tree level is not computed.
+
+CONVENTIONS
+  Canonical units, mu0 = 1; Pot80's normalisation (the plane form Q rho^4 + (k/2) rho^2 phi^2 + d phi^4). 120-character
+  ASCII lines. Nothing is committed, this text included, by the author's instruction; no record files and no other
+  notes are touched; the referee is held. Script su16_check.py; log su16_check_run<k>_output.txt; results
+  su16_check_run<k>.json.
+
+=== END OF FROZEN PREFIX ===
+
+--- 21 Oct 2026, after run 1 (post-run notes; the frozen prefix above is unchanged) ---
+N1  Commit status and run 1.
+    - Nothing is committed (this text, the scripts and the logs included), by the author's instruction relayed by the
+      parent session. No record files or other notes were touched. The referee is held until the author decides
+      whether this goes into the record.
+    - Run 1: one process, exit 0, 112 s (su16_check_run1_output.txt, su16_check_run1.json). su16_check.py is
+      byte-identical to dev/su16_check_at_freeze.py (sha256 27b6b707...). Checks: KS1 6.5e-16, KS3 5.4e-16,
+      KS4 3.8e-15, KS5 0; all pass.
+    - The labels, by the frozen rules. The window is RANK-ONE at 1.01, 1.03, 1.05, 1.06 and 1.065 (0.99 NOT-RANK-ONE,
+      1.00 DEGENERATE, 1.07 UNBOUNDED), with |eta_eff_tree| < 8e-17 and R(D5), R(spread) within 7e-17 of the closed
+      forms. kappa_flip = 1.0. ORDERING RIGHT-IN-WINDOW. RADIAL MARGINAL at 1.000 and DOUBLET-DEEPER at 1.01-1.06
+      (ratios 1.118122, 1.288047, 1.552202, 3.042105 and 7.153191, each within 2e-13 of the closed form). ORBIT-STABLE
+      at 1.01-1.06 (for 1.000 see (b)). The multi-start is GLOBAL-IS-DOUBLET at 1.01, 1.03 and 1.06 (187 starts each;
+      all 12 polished endpoints at the doublet-only depth; none deeper than the planes). HUNCH CONFIRMED. Every
+      expectation recorded above was met.
+    Three readings of the output against the frozen rules; none changes a label:
+    (a) KS5 is coded relative to max|lam(1.03)|. Its value is exactly 0, so the reading does not matter.
+    (b) E6 at kappa = 1.000. There k_u = k_d, so the common mass makes all eight phi masses vanish at D5 and at both
+        rotations (eigenvalues -4.3e-19 to 8.7e-19; dV exactly 0). The rule's tolerance, -1e-9 of the largest
+        eigenvalue at D5, is then -4e-28, and rounding gives the printed "orbit stable False". On the scale
+        k rho*^2 = 2.9e-3 these eigenvalues are zero: the orbit is flat and every phi direction massless, not unstable.
+        ORBIT does not enter E8. At 1.01-1.06 the rule passes, with tolerances 1e-13 to 7e-13 set by the heavy
+        doublet's mass (k_d - k_u) rho*^2.
+    (c) The light plane at kappa = 1.02 lists a "mixed" point at D5's R with P = 1.3e-17. With this tuning the plane's
+        2x2 solve has D5 as its only solution, so this is rounding. It is a saddle, which tv_check.plane excludes from
+        the minima, and no label uses it. The heavy planes' mixed points are genuine saddles. Both planes use the light
+        doublet's d; d_u = d_d exactly at every grid kappa, so the heavy planes are the heavy doublet's planes too.
+
+--- 21 Oct 2026, after the referee (post-run notes; the frozen prefix above is unchanged) ---
+N2  The referee (working/referee.txt; checks in working/referee_checks/) confirms every label by the frozen rules and
+    reproduces run 1's numbers from the record's matrices to 8e-14. Its 1 MUST-FIX, 7 SHOULD-FIX and 12 MINOR items
+    concern the write-up; all are applied in NOTE.md. Nothing is committed. The readings of this text that it adds:
+    (a) E2 (m4). V_4 is even in phi, so a descent from the 54 phi = 0 directions, D5, E and the spread point never
+        leaves phi = 0: E2's "minimum of R on the 80-sphere" is the H-sphere minimum. In the window the bound
+        V_4 >= b(1 - 15 kappa/16)(Tr M^dag M)^2 makes R(D5) the exact 80-sphere minimum. At kappa = 0.99 the
+        80-sphere minimum is the unitary bidoublet direction (g^2/8, below R(spread)). No label changes.
+    (b) Code readings (m5). E2's UNBOUNDED is Rmin < -1e-12 max(|R(D5)|, |R(spread)|), and its "below R(spread)"
+        carries a 1e-9 relative margin. E3's "equal" uses a 1e-14 relative tolerance. E6's "the largest" is the
+        largest |eigenvalue| at the unrotated D5. E4's d_u and d_d are single coordinates; the quartic is constant
+        over each doublet.
+    (c) The expectation's "the single-doublet direction the minimal one for kappa >= 1" should read kappa > 1. At
+        kappa = 1 the phi quartic is (g^2/8)|phi|^4 and every direction ties (m2). E4 reports it; E8 does not use it.
+    (d) There is no KS2 (m7). The numbering has a gap; no check of that name exists in the code or in any log.
+    (e) Scope (S2). The ordering flip is carried by W16's L-R block, the theta-odd part of End(16). With the bundle's
+        SO(6,4)-invariant kinetic terms those components are ghosts (ITER_05, I5-01a), and with that sign
+        8b k_u = 4 + kappa: no flip. E1's W16 gives every component the healthy (compact) sign, and SCOPE declares the
+        exchange (model building); the labels hold for that exchange.
+    (f) M1. E5 tunes the up-type doublet massless at D5. A merely light doublet (mass^2 eps > 0 at D5) leaves D5
+        metastable behind a barrier eps^2/(16|d_eff|), not a saddle; with eps < 0 there is no vacuum with D5 and a
+        small doublet vev. DOUBLET-DEEPER is unaffected.
+    After the referee, su16_note_tables.py's FACT 1 label was corrected (m3: the constant compared is 4 g^2). The
+    earlier script, its output and the diff are in dev/ (su16_note_tables_before_referee_m3.py,
+    su16_note_tables_output_before_referee_m3.txt, su16_note_tables_referee_m3_diff.txt).
+
+--- 21 Oct 2026, after the referee's second pass (post-run notes; the frozen prefix above is unchanged) ---
+N3  The referee's second pass (working/referee.txt, SECOND PASS; check r10) finds the dispositions applied correctly
+    and N2 accurate. Its 0 MUST-FIX, 1 SHOULD-FIX and 7 MINOR items concern the write-up and are applied in NOTE.md.
+    One correction to N2 (SP-m7): "all are applied in NOTE.md" should read "applied in NOTE.md, N2 and the table
+    printer". Nothing is committed.

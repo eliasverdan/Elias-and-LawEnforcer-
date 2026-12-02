@@ -1,0 +1,215 @@
+END-TO-END VACUUM TEST: U(8)-SYMMETRIC RANK-ONE SECTOR + FULL ONE-LOOP MS-BAR POTENTIAL ON THE LINEAR ARENA
+FROZEN PROTOCOL
+(Written 18 Oct 2026, before any computation of this test was run. Not edited after the run; any change is appended
+below a dated line, with its reason. Scripts are not edited after a cited run, or the exact diff is appended here.)
+
+BRIEF (the author, 18 Oct 2026)
+  "Freeze and run the end-to-end test: a U(8)-symmetric rank-one sector (su(8)-adjoint exchange at one coupling) plus
+  the full one-loop MS-bar potential, on the whole linear arena; is D5 the global minimum and does a window survive?"
+
+RECORD INPUTS
+  R1  The declared sector (ITER_04 l.409-419): exchange of the whole traceless part of G = H H^dag, the su(8) adjoint
+      63 = (15,1,1) + (1,1,3) + (15,1,3), at one coupling c: W = c (q - t^2/8), q = tr G^2, t = tr G. Tree window at
+      gamma = 0: b < c < 8b/7; inside it the tree minimum is the whole rank-one U(8) orbit (D5 and entangled points
+      degenerate).
+  R2  Tree potential at a4 (ITER_05 l.226 ff.): V = -2 c2 t + b q - W, b = 2 c4 = 1/(8 g^2) (mass-valued H); the window
+      theorem (ITER_05 l.231-247) and its named competitors: E, the S-invertible decuplet, the rank-two colour T
+      (l.237-246); the colour-rank-4 decuplet I4 x u u^T and the entangled decuplet (l.257-272).
+  R3  The orientation test (notes/rankone_orientation_2026-10/NOTE.md): fixed-order one-loop tilt on the rank-one orbit,
+      mass-independent reading, reference point (mu0 = Lambda, w = M_N): vector 0.0258, bidoublet 0.0167 (a = 0) /
+      0.0129 (a = sigma), total 0.0426 / 0.0387 (NOTE l.36, l.43-44, l.230). Mediators assumed heavy (l.390-393).
+  R4  The engine and PS model (notes/rankone_orientation_2026-10/working/ro_common.py, P2's engine): canonical real
+      fields q (72 for H), H_c = sum q_A Hbasis_A, generators theta, vector_mass2 (P2's convention), the record's
+      spectral quartic lam0 = three_channels(fermion_tensor(Y))/g^2 with yM = sqrt(8) g and yD = g (complex
+      bidoublet, 80 fields).
+  R5  Test M scales (RESULTS_2026-09-25_mpp_parity_top_mass.md l.245): Lambda = 9.766e14 GeV, M_N = 1.479e14 GeV,
+      m_R = 4.431e13 GeV, g = 0.53513 at Lambda.
+  R6  The bidoublet (notes/bidoublet_tilt_2026-10/NOTE.md): canonical masses a + (1/2) eig(Tr_colour(H_m H_m^dag)),
+      four real d.o.f. per eigenvalue (a4 portal); declared base a >= 0.
+
+DEFINITIONS (canonical units of the engine, Lambda = 1)
+  D1  Fields. q in R^72, H_c = sum q_A Hbasis_A (tr(Hbasis_A^dag Hbasis_B) = delta_AB/2, so tr H_c H_c^dag = |q|^2/2).
+      The bidoublet is not given a vev (phi = 0) and enters only through its loop. Mass-valued H_m = yM H_c, yM^2 = 8g^2
+      = 1/b; Majorana masses = yM x Takagi values of H_c. G_c = H_c H_c^dag, T = tr G_c, S = tr G_c^2.
+  D2  Tree potential at the matching scale mu0 (the declared sector at its U(8) point, gamma_tree = 0):
+        V_tree = m0^2 T + (1/b) [ (1 - kappa) S + (kappa/8) T^2 ],   kappa = c/b.
+      (Mass units: b q - c(q - t^2/8); the spectral H part of lam0 is (1/b) S, checked in Q1a.) Tree window:
+      1 < kappa < 8/7.
+  D3  One loop, MS-bar at mu0, Landau gauge (all sums include zero masses, which contribute 0):
+        f_s(x) = x^2 (ln(|x|/mu0^2) - 3/2)/(64 pi^2)       real scalar (real part for x < 0)
+        f_v(x) = 3 x^2 (ln(x/mu0^2) - 5/6)/(64 pi^2)       massive vector
+        f_F(x) = -2 x^2 (ln(x/mu0^2) - 3/2)/(64 pi^2)      Weyl/Majorana fermion
+      V_1 = tr f_v(M_V^2) + tr f_s(Hess V_tree) + 4 tr f_s(a 1_2 + B_c/(2b)) + tr f_F(yM^2 G_c), with
+        M_V^2 = vector_mass2 (SU(4) and SU(2)_R act on H; SU(2)_L does not, so its vectors are massless);
+        Hess V_tree the 72 x 72 tree Hessian (H fluctuations including the Goldstones);
+        B_c = Tr_colour G_c (2 x 2), so the bidoublet's canonical masses are a + eig(B_c)/(2b) (R6, checked in Q1b);
+        the 8 Majorana masses squared, eig(yM^2 G_c).
+      The mediators of the declared exchange are integrated out at tree level at mu0. Their one-loop threshold is
+      U(8)-invariant (one coupling, the whole su(8) adjoint) and is taken as absorbed into the declared kappa and
+      gamma = 0.
+  D4  V_eff = V_tree + V_1 on the EFT domain {yM^2 lambda_max(G_c) <= mu0^2} (every Majorana mass below the matching
+      scale). A smooth wall P = K tr[(yM^2 G_c - mu0^2)_+^2], K = 1e4, enforces it; a minimiser with
+      yM^2 lambda_max(G_c) > 0.98 mu0^2 is a WALL point.
+  D5  The D5 point. e_nu = e_(2*3+0) (lepton colour, R-up); H_c = r e_nu e_nu^T, r_w = w sqrt(b) (Majorana mass w).
+      m0^2(kappa) is tuned so that dV_eff/dr = 0 at r = r_w on the D5 ray. By symmetric criticality (the D5 line is the
+      only SM-fixed line, RS cor:onebit proof) the point is then a critical point of V_eff. V_D5 := V_eff there.
+      D5 is a VACUUM at w iff in addition d^2 V_eff/dr^2 > 0 there.
+  D6  Classification of a point: Takagi values sigma (singular values of H_c); RANK ONE iff sigma_2/sigma_1 < 1e-4; for
+      a rank-one point, delta = x^2 y^2 from the Schmidt values of its top singular vector (4 x 2 reshape); D5-ORBIT iff
+      rank one and delta < 1e-6. Also reported: rank profile, colour and weak marginals of G_c/T, the sextet fraction
+      ||P_6 H||^2/||H||^2, the Majorana masses, WALL.
+  D7  "D5 IS THE GLOBAL MINIMUM at kappa" iff D5 is a vacuum at w (D5), and every multi-start minimiser either
+      classifies as D5-orbit or ends with V >= V_D5 - 1e-9 |V_D5|, and no WALL point ends below V_D5.
+      The WINDOW is the maximal kappa-interval containing kappa_ref = 1.07 on which this holds.
+
+CONFIGURATIONS (frozen)
+  R   mu0 = Lambda, w = M_N (w/Lambda = 1.479/9.766), a = 0          (reference)
+  M1  mu0 = Lambda/2, otherwise R
+  M2  mu0 = 2 Lambda, otherwise R
+  W   w = m_R (w/Lambda = 4.431/97.66), otherwise R
+  A   a = sigma = w^2/2 (the spectral splitting; canonical units = mass units), otherwise R
+  Gauge couplings g4 = gL = gR = 0.53513 in every configuration.
+
+QUESTIONS
+  Q1 (validation, numerics on the definitions; all must pass before Q2 is cited).
+    Q1a The H part of the engine's lam0 equals (1/b) S at 5 random q (relative 1e-10).
+    Q1b The engine's lam0 phi-block (the portal) gives bidoublet masses eig(B_c)/(2b), each 4 times, at 5 random q
+        (relative 1e-10).
+    Q1c On the rank-one orbit at the tree vacuum (R, kappa = 1.07), 4[V_X(E) - V_X(D5)]/w^4 reproduces R3: vector
+        0.0258, bidoublet 0.0167 (a = 0) and 0.0129 (a = sigma), H loop and fermion loop 0 (relative 2e-3; zero to
+        1e-10 absolute).
+    Q1d The analytic gradient of each piece (tree, vector, bidoublet, fermion, H loop, wall) equals a central finite
+        difference at 5 random points (relative 1e-6).
+    Q1e The analytic tree Hessian equals a finite-difference Hessian (relative 1e-8).
+    Q1f U(8) invariance: V_tree, the H loop and the fermion loop are unchanged under H -> U H U^T for random U(8)
+        (relative 1e-10); the vector and bidoublet pieces are unchanged under random SU(4) x SU(2)_R.
+    Q1g Tree only (V_1 off; m0^2 tuned at tree level): the multi-start of Q2 finds a non-rank-one minimum at
+        kappa = 0.98, a rank-one minimum degenerate along the orbit (|V(D5) - V(E)| < 1e-12 |V_D5|) at kappa = 1.07,
+        and WALL at kappa = 1.16.
+  Q2 (the window). For each configuration and kappa on the grid
+        0.97, 0.98, 0.99, 0.995, 1.000, 1.005, 1.01, 1.015, 1.02, 1.03, 1.04, 1.05, 1.07, 1.09, 1.11, 1.12, 1.13, 1.135,
+        1.14, 1.145, 1.15, 1.155, 1.16, 1.17,
+      decide D7 with 34 starts: D5, E, the S-invertible decuplet, the rank-two colour T, the colour-rank-4 decuplet,
+      the entangled decuplet, the maximally spread H = 1_8/sqrt8, a pure sextet ((e0 ^ e1) x (up ^ dn)), each at radius
+      r_w; plus 26 Gaussian random starts (seeded) at radii 0.6, 1.0, 1.6 times r_w in turn. Minimiser: scipy L-BFGS-B
+      with the analytic gradient (maxiter 5000, ftol 1e-16, gtol 1e-14). Then bisect every grid transition to
+      |dkappa| <= 5e-4 with the same starts. Report the window edges [kappa_low, kappa_high] and width per configuration,
+      and the tree window (1, 8/7) for comparison.
+  Q3 (the competitors). Just outside each edge (the first failing kappa of the bisection): the classification (D6) of
+      the lowest non-D5 minimiser, or WALL; and V_comp - V_D5 inside the edge.
+  Q4 (secondary, reported): R with the H loop switched off; window edges by the same grid and bisection.
+  Q5 (secondary, reported): a leading-log cross-check at R. One-step RG improvement with the engine:
+      lam(t) = lam0(kappa) + t beta_lam(lam0(kappa))/16pi^2 and the block masses m_R^2(t) = (1 + t B/16pi^2) m0^2,
+      t = ln(w/mu0), both from the 80-field engine (beta quadratic in kappa, evaluated from three beta calls). D7
+      decided with the polynomial V_LL (radial tuning and multi-start as in Q2) at kappa in {kappa_low - 0.01,
+      kappa_low + 0.01, 1.07, kappa_high - 0.01, kappa_high + 0.01} using R's fixed-order edges.
+
+DECISION RULE (frozen)
+  PASS-ROBUST: a window of width >= 0.005 exists in every configuration (R, M1, M2, W, A).
+  PASS: a window of width >= 0.005 exists at R, but not in every configuration; the failing configurations are named.
+  FAIL modes (at R):
+    (a) NO WINDOW: D7 holds at no kappa of the grid or its bisections;
+    (b) D5 IS NOT THE GLOBAL MINIMUM INSIDE THE TREE WINDOW: at kappa_ref = 1.07 another minimiser lies below V_D5; its
+        classification is reported;
+    (c) D5 IS NOT A VACUUM: d^2 V_eff/dr^2 <= 0 at the tuned point for every kappa in the tree window.
+  If Q1 fails, the verdict is VALIDATION-FAILED and the run is stopped and investigated before any verdict.
+  Q4 and Q5 are reported, not deciding; a disagreement with Q2 beyond 0.01 in an edge is stated as a scope limit.
+
+NUMERICAL CONVENTIONS
+  Lambda = 1. Seeds: numpy default_rng(20261020) for the random starts (the same starts for every kappa). Python: the
+  Codex 3.12 runtime with spectral_route_2026-09/scripts/_deps (numpy 2.5.3, scipy 1.18.1, mpmath 1.3.0). The engine and
+  PS model are imported from notes/rankone_orientation_2026-10/working/ro_common.py, unchanged. Outputs in working/:
+  e2e_run<k>_output.txt and e2e_run<k>.json. Failed runs are kept, renamed with a suffix that names the failure.
+
+--- 18 Oct 2026, PRE-RUN CORRECTIONS (made before any computation of this test was run) ---
+  C1 (starts). The eight named starts are perturbed by a seeded random displacement of relative size 1e-3, so that a
+     start placed exactly on a stationary point (D5, E, ...) can move. Random starts as frozen.
+  C2 (Q1g, as implemented). The degeneracy is checked directly: |V_tree(E) - V_tree(D5)| < 1e-12 |V_D5| at the tree
+     vacuum, plus: no minimiser below V_D5 by more than 1e-9 |V_D5|, and the best minimiser rank one.
+  C3 (minimiser scale). L-BFGS-B minimises V_eff/|V_D5| (gradient scaled likewise); ftol and gtol apply to the scaled
+     objective. Q1d's gradient check includes one point beyond the wall so that the wall's gradient is tested.
+
+--- 18 Oct 2026, AFTER RUN 1 (e2e_run1_output.txt, e2e_run1.json; Q1 9/9 at its checks, 502 s) ---
+  N1 (verdict label). The script printed "FAIL (c) or (a): D5 not a vacuum at kappa_ref". Under the frozen rule's text
+     the outcome at R is FAIL (b): at kappa_ref = 1.07 all 34 starts end below V_D5 (and D5 is not a radial vacuum there).
+     (a) does not apply, since D7 holds at kappa = 1.02 and 1.03; (c) does not apply, since D5 is a vacuum for kappa <= 1.04.
+     The script's label line is wrong; the data in the JSON are unaffected. No script change is made for the cited run.
+  N2 (outcome). No configuration has a window containing kappa_ref. D7 holds only on islands of the grid: R {1.02, 1.03};
+     M1 {1.015, 1.02, 1.03, 1.04, 1.05}; A {1.02, 1.03, 1.04}; none for M2 and W. Q4 (R without the H loop): window
+     [1.01625, 1.12875] (bisected).
+  ADDITIONS (decided after run 1; reported, not deciding):
+  A1 Bisect the islands' edges for R, M1 and A to |dkappa| <= 5e-4, with the same D7 and starts (e2e_add.py).
+  A2 Piece decomposition on R's D5 ray at kappa = 1.03 and 1.07: dV_X/dr and d^2V_X/dr^2 for X = tree, vec, ferm, phi,
+     hloop at r_w, with the tuned m0^2 and with the tree m0^2 (e2e_add.py).
+  A3 Q5 extended: the one-step leading-log D7 also at kappa in {1.005, 1.02, 1.03, 1.05, 1.09, 1.11, 1.13}, in addition
+     to the frozen kappa = 1.07 (R has no fixed-order window, so the frozen list reduces to 1.07). Implemented as an
+     optional argument of e2e_q5_ll.py; the frozen point is computed exactly as specified.
+  A3 implementation (before Q5 run 1): exact diff of e2e_q5_ll.py:
+    47a48,54
+    > FROZEN_KAPS = list(KAPS)
+    > for arg in sys.argv[3:]:
+    >     if arg.startswith('--extra='):
+    >         for k_ in arg.split('=', 1)[1].split(','):
+    >             if float(k_) not in KAPS:
+    >                 KAPS.append(float(k_))
+    > KAPS = sorted(KAPS)
+    48a56,57
+    > OUT['frozen_kappas'] = FROZEN_KAPS
+    > OUT['added_kappas (A3)'] = [k_ for k_ in KAPS if k_ not in FROZEN_KAPS]
+    172a182
+    > scanR = src.get('scan', {}).get('R|main', {})
+    175,176c185,189
+    <     fo_D7 = None if wR is None else bool(wR['kappa_low'] <= kap <= wR['kappa_high'])
+    <     agree[k_] = dict(LL=res_all[k_]['D7'], fixed_order_window=fo_D7, agree=(fo_D7 is None or fo_D7 == res_all[k_]['D7']))
+    ---
+    >     if wR is not None:
+    >         fo_D7 = bool(wR['kappa_low'] <= kap <= wR['kappa_high'])
+    >     else:
+    >         fo_D7 = scanR[k_]['D7'] if k_ in scanR else None     # R has no window: compare point by point with the scan
+    >     agree[k_] = dict(LL=res_all[k_]['D7'], fixed_order=fo_D7, agree=(fo_D7 is None or fo_D7 == res_all[k_]['D7']))
+    178c191
+    < check('Q5 LL agrees with the fixed-order window at kappa_low +- 0.01, 1.07, kappa_high +- 0.01 (reported, not deciding)',
+    ---
+    > check('Q5 LL D7 agrees with the fixed-order D7 at the same kappa (reported, not deciding)',
+
+--- 18 Oct 2026, AFTER Q5 RUN 1 (e2e_q5_run1_output.txt) and A2 (e2e_addA2_run1_output.txt) ---
+  N3 (Q5, reported): one-step LL at R gives D7 at kappa = 1.02, 1.03, 1.05, 1.07 and not at 1.005, 1.09, 1.11, 1.13; at
+     every D7 point all 34 starts end on D5's orbit. It disagrees with the fixed order at 1.05 and 1.07.
+  N4 (A2, reported): on R's D5 ray at the tree vacuum, kappa = 1.07: d2V/dr2 = tree +1.17e-2, vector -6.6e-3,
+     fermion +8.2e-3, bidoublet -4.8e-3, H loop -2.33e-2 (15 modes are massless there, so the H loop's second
+     derivative carries IR logarithms); the tuned m0^2 moves by +8.3e-3 against a tree value of -2.9e-3. The fixed-order
+     loop is not a small correction at the D5 vacuum in the window.
+  A4 (added; reported, not deciding): one-step LL windows for R, M1, M2 and W (A coincides with R at LL, since the
+     bidoublet's base mass does not enter beta). Same P, Q, R decomposition; t = ln(w/mu0) per configuration; grid
+     {1.000, 1.005, 1.01, 1.02, 1.03, 1.05, 1.07, 1.08, 1.09, 1.10, 1.11, 1.13}; edges bisected to 2e-3. Script e2e_ll_windows.py.
+  A2b (added; reported): the H-loop radial curvature at the tree vacuum (R, kappa = 1.07, tree m0^2) by central
+     differences with h/r_w in {1e-2, 1e-3, 1e-4, 1e-5, 1e-6}, and the same with m0^2 tuned; an IR logarithm shows as
+     a drift per decade of h. Script e2e_add_A2b.py.
+  N5 (A2b, correcting the emphasis of N4): at the tree m0^2 the H-loop curvature drifts by -3.7e-4 per decade of h
+     (the IR logarithm of the 15 massless modes), about 2% of its value (-2.25e-2 at h/r = 1e-2); at the tuned m0^2
+     there are no massless modes and no drift (-2.853e-2). So the large negative H-loop curvature comes from the massive
+     modes, not from the IR logarithm.
+
+--- 19 Oct 2026, AFTER THE REFEREE (working/referee.txt: 4 MUST, 9 SHOULD, 11 MINOR; all accepted) ---
+  R1 (protocol deviation, referee S5). The frozen Q2 says "Then bisect every grid transition". e2e_run.py bisected
+     only around a window containing kappa_ref, so run 1 left the R, M1 and A transitions unbisected. A1 is therefore
+     frozen Q2/Q3 work done late, not an addition decided after run 1. Q3's V_comp - V_D5 just inside each island edge
+     is reported in NOTE.md sec. 3. The verdict is unaffected.
+  R2 (correcting N5, referee S3). The "about 2%" is the drift per decade of the finite-difference step. The 15 modes
+     massless at the tree vacuum contribute 8-14% of the H-loop curvature at h/r = 1e-2 ... 1e-6 (log-divergent as
+     h -> 0); the massive modes give -2.07e-2 exactly.
+  R3 (withdrawing N4's reading, referee M1). On the D5 ray the fixed-order potential equals one RG step (in
+     matching-scale-normalised fields) plus the one-loop potential at mu = w, exactly at one loop (referee r3d). The
+     fixed order does not differ from the leading log by large logs; the decisive term is the threshold V_1(w).
+  R4 (A4's bidoublet mass at mu0, referee S1). e2e_q5_ll.py and e2e_ll_windows.py start the block-mass running with
+     the bidoublet at m0^2 instead of a. A's statement "coincides with R at LL" is withdrawn; recomputed consistently
+     (referee r5b) the LL outcome is the same at the points tested.
+  R5 (referee m4, m5). Q1g's kappa = 1.16 check is implemented as "not D7"; the data also satisfy the frozen WALL
+     criterion. Dev 1 ran with multithreaded BLAS and run 1 single-threaded (OPENBLAS/OMP/MKL threads = 1); the code was
+     the same, which explains the last-digit differences.
+  R6 (referee m6). This folder was untracked when the protocol was written, so the pre-run status of C1-C3 cannot be
+     verified from git. Future frozen protocols are to be committed before the first run.
+  R7 (referee m12, limiting D3). D3 takes the mediators' one-loop threshold as U(8)-invariant and absorbed into kappa
+     and gamma = 0. That holds for the pure-mediator loop only. The su(8)-adjoint mediators are PS-charged, so their
+     mixed gauge-mediator loops are PS-invariant but not U(8)-invariant, enter at O(g^2 kappa/16pi^2) and are not
+     included. Stated as a limit in NOTE.md sec. 8.

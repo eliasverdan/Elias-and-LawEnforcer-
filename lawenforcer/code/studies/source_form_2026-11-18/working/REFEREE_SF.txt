@@ -1,0 +1,821 @@
+REFEREE REPORT: Scoping SF, "the source side of Theorem A"
+Target: spectral_route_2026-09/notes/source_form_2026-11-18/NOTE.md (18 Nov 2026), working/sf_check.py, sf_check_output.txt
+Referee scripts and outputs: working/referee_sf/
+  ref_sf1.py, ref_sf1_output.txt     SF1, independent construction, n = 3..6, exact span ranks
+  ref_sf23.py, ref_sf23_output.txt   SF2 with degenerate cases; Maxwell, two-form, DeWitt family; the count of section 5
+  ref_sf4.py, ref_sf4_output.txt     uniqueness of the k-independent numerator on vector and two-form sources
+  rerun_sf_check_output.txt          rerun of the author's script (identical to sf_check_output.txt)
+  anchors.txt, check_anchors.py      the anchor blocks used below, each checked to occur exactly once in S8_src.tex
+No existing file was edited.
+
+Tags: [C] computed by me; [H] proved by hand here; [S] read at source in the repo; [W] bibliographic data confirmed
+by web search; [M] from memory, not verified; [N] not verified at all.
+
+======================================================================================================================
+0. SUMMARY
+======================================================================================================================
+
+Overall: MAJOR REVISION of the note. The two mathematical statements are right. SF1 is now PROVED by hand for
+n >= 4 (section 1.3 below), and SF2's proof is correct. The damage is in the reading the note puts on them
+(section 0, bullets 2 and 4; section 5) and in two sentences that would be wrong if pasted into S8.
+
+Verdict per section of the note
+  section 0 (Result)            MAJOR   bullets 2 and 4 overclaim; bullet 1 is right and is now a theorem; bullet 3 right
+  section 1 (record)            MINOR   one spliced quotation
+  section 2 (SF1)               MINOR   true; proved here; needs n >= 4; n = 3 is a different statement; one [C] tag
+                                        claims a check the script does not make
+  section 3 (SF2)               MINOR   proof correct, all degenerate cases pass; "the number of physical states" and
+                                        "Lemma 4.12 seen from the sources" are wrong as worded
+  section 4 (irreducibility)    MINOR   numbers right; the open question at the end is answered (no new module passes);
+                                        the section understates the failure: positivity of the exchange does not even
+                                        fix lambda on the space of metrics
+  section 5 (source current)    MAJOR   the count is right as arithmetic and wrong as an argument; the Belinfante step
+                                        is a premise, not a result; Weinberg is misdescribed; (A5'') is the dual of
+                                        (iv), not a less circular premise
+  section 6 (changes to S8)     item 1 MAJOR (Theorem A is not a special case of Theorem B); item 2 MINOR (supported,
+                                        with the proof and with n >= 4); item 3 MAJOR as drafted, acceptable as the
+                                        remark given below; item 4 ACCEPT; item 5 ACCEPT as an observation; item 6
+                                        ACCEPT (nothing to change in the second half)
+  section 7 (limits)            MINOR   update: SF1 has a proof; n = 3 run; literature searched
+
+Is SF1 proved? YES for n >= 4, for an arbitrary bilinear Q, with k ranging over any nonempty open subset of the
+null cone, in any Lorentzian convention, and over complex null covectors. For n = 3 the statement is different and is
+also proved. The proof is twelve lines and is given in paste-ready form in block A.
+
+======================================================================================================================
+1. TASK 1: STATEMENT SF1
+======================================================================================================================
+
+1.1 Rerun and audit of sf_check.py
+- Rerun: output identical to sf_check_output.txt, byte for byte [C].
+- vec, gram, pairing matrix Pm, Q = Pm G^-1 Pm (the inverse form in source coordinates): correct [H, checked line by
+  line]. With B(x,y) = x^T G y and pairing x^T Pm s, Bflat(x) = Pm^-1 G x and Q = Pm G^-1 Pm.
+- planes(): N_k in field coordinates, C_k = kernel of T -> T k in source coordinates: correct. dim C_k = n(n-1)/2.
+- residue(): the transverse space is {e : e_0 = 0, e.v = 0}, built from the spatial reflection of k. Orthonormalised
+  correctly. Tracelessness is imposed by projecting off the unit trace. Correct.
+  - Fragile step: the Euclidean QR followed by "keep r_ii != 0". With a rank-deficient input, the q-column at a zero
+    pivot is arbitrary and later columns can leak into it. Here the only dependent column is the last one (the last
+    diagonal polarisation), so nothing follows it and the result is right. It is right by the ordering of the loop,
+    not by construction. SHOULD be replaced (see S1).
+  - The auxiliary vector is never varied. The note's sentence (l.49-50) "On C_k it does not depend on the auxiliary
+    null vector used to define the transverse space [C]" is supported in the script only by the comparison with
+    coG on one k per n, with one auxiliary vector. That comparison does imply independence for that k if one grants
+    that the same equality holds for every auxiliary vector, which is what was to be checked. The claim is true: it is
+    proved in 1.3(a), and my script checks it with three random auxiliary null vectors on twelve k per n and per
+    signature convention (ref_sf1 T1). Off C_k the helicity sums do depend on the auxiliary vector, by O(1) to O(1000)
+    in the samples, so the restriction to C_k matters.
+- (E3): rows outer(C_a, C_b), right side C^T R C; Q is a general d x d matrix, no symmetry imposed. Correct.
+- (E5) Maxwell and two-form: correct, including the sign bookkeeping of the conservation matrix.
+- The script works in mostly-plus signature. S8 uses eta = diag(1,-1,-1,-1). All statements are even in eta and I
+  checked both conventions.
+
+1.2 Independent computation (ref_sf1.py)
+Different construction: Frobenius-orthonormal basis (pairing matrix = 1); helicity sum from the light-cone projector
+Pi = eta - (k l + l k)/(k.l) with random auxiliary null l, and separately from an explicit light-cone frame with
+explicit traceless polarisations; exact ranks of the span from integer null vectors, C_k = Sym^2(ker k), by
+elimination modulo 2^31 - 1 (full rank mod p implies full rank).
+- T1, n = 3,4,5,6, both signature conventions: R_k on C_k independent of l; frame construction = projector
+  construction; R_k = coG_{-1/(n-2)} on C_k; rank n(n-3)/2 (0, 2, 5, 9); positive semidefinite. All True [C].
+- T7: the 100, 225, 441 unknown system rebuilt from this construction: full rank, solution coG_{-1/(n-2)}, symmetric,
+  inverse G_{-1/2}; equal to G_{-1/2} as a matrix only for n = 4 [C].
+- T2, exact: the span of C_k (x) C_k over null k is 100 of 100 (n = 4) and 225 of 225 (n = 5). Rank sequence for
+  1,2,3,4,5 generic null k: 36, 63, 82, 94, 100 (n = 4) and 100, 164, 201, 219, 225 (n = 5). So FIVE generic null k
+  suffice for n = 4 and n = 5, and in these samples four do not. Eight null k inside a cone of 4 degrees (n = 4) and
+  6 degrees (n = 5) already give full rank: an open patch of the cone is enough [C].
+- T3, n = 3: there are no transverse traceless states and R_k = 0. The span of C_k (x) C_k is 35 of 36. The forms that
+  vanish on every C_k x C_k are exactly the multiples of coG_{-1}, and coG_{-1} is nondegenerate with inverse G_{-1/2}
+  [C, and H in 1.3(c)]. So for n = 3 SF1 becomes: "Q vanishes on the conserved sources of every null k iff
+  Q = c coG_{-1}". The scale c is free and c = 0 is allowed. This is exactly the dual of S8 Theorem 2.4(a) at n = 3.
+  The note's statement, which fixes Q including its scale, is FALSE for n = 3.
+- T4, all k instead of null k: full span for n = 3 (36 of 36) and n = 4; for n = 2 only 5 of 9.
+- T5, Euclidean metric and complex null k: full span for n = 4, 5; 35 of 36 for n = 3.
+- T6, rank and sign only: Q = eta (x) eta + delta (x) delta (delta positive definite; Q has rank 2 on Sym^2V) is
+  positive semidefinite of rank exactly 2 on C_k for 200 random null k in n = 4. So "rank n(n-3)/2 and positive on
+  every C_k" does NOT characterise coG_{-1/2} among all forms. It does among nondegenerate symmetric forms (1.4).
+
+1.3 Proof of SF1 [H]
+Notation: sources tau in Sym^2(T_xX), k^# = g^-1 k, ker k = {v : k(v) = 0}. C_k = Sym^2(ker k).
+(a) coG_{-1/(n-2)} restricts to the helicity sum, n >= 3. Take a null l with <k,l> != 0 and E' = {v : k(v) = l(v) = 0}.
+    Then ker k = R k^# + E', g is definite on E', and a conserved source is
+    tau = a k^# k^# + k^# (.) w + tau_perp with w in E', tau_perp in Sym^2 E'. Since k^# is null and orthogonal to
+    ker k, coG_mu(tau, tau') = coG_mu(tau_perp, tau'_perp) for every mu. The polarisations kill k^#, so
+    <e_a, tau> = <e_a, tau_perp>, and the sum over an orthonormal basis of the traceless part of Sym^2 E gives
+    tau_perp . tau'_perp - (1/(n-2)) tr tau_perp tr tau'_perp, because dim E' = n-2. So R_k = coG_{-1/(n-2)} on C_k,
+    independent of l, positive semidefinite, of rank dim(traceless Sym^2 E') = n(n-3)/2.
+    The radical of R_k on C_k has dimension n, not n-1: it is k^# (.) ker k plus the transverse trace. By SF2 it is
+    G_{-1/2}flat(N_k) = {k^# (.) xi^# - <k,xi> g^-1}. In particular an improvement term (k k - eta k^2) X is in the
+    radical at null k, so improvement terms of the stress tensor do not change the on-shell exchange.
+(b) Uniqueness, n >= 4. Let D = Q - coG_{-1/(n-2)}; it vanishes on C_k x C_k for k in an open set U of the null cone.
+    F(u,v) = D(u u, v v) is a polynomial on T_xX x T_xX, and F(u,v) = 0 whenever some k in U kills u and v. Fix k_0 in U
+    and u_0, v_0 in ker k_0 with u_0, v_0, k_0^# linearly independent (possible since dim ker k_0 = n-1 >= 3). The map
+    (u,v,k) -> (k(u), k(v), <k,k>) has k-derivative kappa -> (kappa(u_0), kappa(v_0), 2 kappa(k_0^#)), surjective. By
+    the implicit function theorem every (u,v) near (u_0,v_0) is killed by a null covector near k_0. So F vanishes on
+    an open set, hence identically, and since the u u span Sym^2, D = 0. No symmetry or invariance of Q is used.
+(c) n = 3. ker k is a plane, three vectors of it are dependent, and the argument of (b) fails as it should. Two
+    independent vectors lie in a common ker k (k null) iff g is degenerate on their span, i.e. iff
+    Delta(u,v) = g(u,u) g(v,v) - g(u,v)^2 = 0. Delta is irreducible (also over C), F has the same bidegree (2,2) and
+    vanishes on an open piece of the regular real points of {Delta = 0}, so F = -c Delta. And
+    coG_{-1}(u u, v v) = g(u,v)^2 - g(u,u) g(v,v) = -Delta. So Q = c coG_{-1}.
+Where a proof could have failed and does not: nonsymmetric Q (F separates the two arguments); the open subset (the
+implicit function theorem is local); complexification (for n >= 4 any two complex vectors are killed by a nonzero
+complex null covector, since a quadratic form on a complex space of dimension >= 2 has an isotropic vector, so F
+vanishes everywhere with no density argument; this covers the Euclidean case of S8 Remark 2.10).
+
+1.4 Sharpest correct form
+THEOREM (exchange form). g Lorentzian.
+ (a) n >= 3: R_k is the restriction of coG_{-1/(n-2)} to C_k; rank n(n-3)/2; positive semidefinite; independent of the
+     auxiliary vector.
+ (b) n >= 4: a bilinear form Q on Sym^2(T_xX), not assumed symmetric or invariant, with Q = R_k on C_k x C_k for all k in
+     a nonempty open subset of the null cone, equals coG_{-1/(n-2)}. Its inverse is G_{-1/2}. Finitely many k suffice;
+     five generic ones for n = 4 and n = 5 [C]. The same holds for complex null k and any nondegenerate g.
+ (c) n = 3: Q = 0 on all C_k x C_k iff Q = c coG_{-1}; scale free.
+ (d) All k in place of null k: a form that agrees with coG_{-1/(n-2)} on C_k x C_k for all k in an open set of
+     covectors equals it, for n >= 3 (for n >= 3 any two vectors are killed by a nonzero covector). This is the
+     journal referee's conjecture 4.2 as he wrote it ("between all conserved sources"). The on-shell form (b) is
+     stronger for n >= 4 and weaker for n = 3. For n = 2 it fails (span 5 of 9).
+ (e) Rank and sign instead of values: false among all forms (the counterexample of T6). True among nondegenerate
+     symmetric forms: rank(Q|C_k) = n(n-3)/2 for null k in an open set iff Q = c coG_{-1/(n-2)}, c != 0, and positive
+     semidefiniteness gives c > 0. That is SF2 plus S8 Theorem 2.4(a).
+
+1.5 Relation to S8 Theorem 2.4 (thm:gauge) [S, H]
+- Theorem 2.4(a): B bilinear on V, B = 0 on N_k x N_k for null k in an open set, n >= 3, iff B = c G_{-1/2}; c = 0
+  allowed; B not assumed symmetric.
+- For nondegenerate symmetric forms, SF2 turns 2.4(a) into 1.4(e). So the RANK form of SF1 follows from Theorem 2.4
+  by the duality. In n = 3 the two statements coincide.
+- The VALUE form of SF1 (the note's statement) does NOT follow from Theorem 2.4 by the duality: it does not assume
+  Q nondegenerate or symmetric, and both are conclusions. What it needs in addition is the spanning statement 1.3(b).
+  Conversely Theorem 2.4 is not a consequence of SF1 (it covers degenerate B and n = 3).
+- The two proofs are of one kind: a polynomial that vanishes on the null cone. SF1 is new content only in the
+  spanning statement; the identity R_k = coG|C_k is the textbook statement that the de Donder numerator gives the
+  helicity sum between conserved sources.
+
+======================================================================================================================
+2. TASK 2: STATEMENT SF2
+======================================================================================================================
+
+2.1 The proof, line by line [H]
+- "The Q-orthogonal complement of Ann(P) is Bflat(P)". Correct. Bflat is an isometry (T,B) -> (T*,Q) and
+  Ann(P) = Bflat(P^perp); so Ann(P)^{perp Q} = Bflat(P^{perp perp}) = Bflat(P), using nondegeneracy of B.
+- rad(Q|C) = C cap Bflat(P) = Bflat(P cap P^perp). Correct.
+- rank(Q|C) = dim T - dim P - dim(P cap P^perp). Correct, and "iff" in the last clause is right in both directions
+  (rank = dim T - 2 dim P forces dim(P cap P^perp) = dim P, i.e. P inside P^perp).
+- Degenerate cases: B indefinite of any signature, including definite and split; P = 0; P = T; P totally null; P
+  partly null; P co-isotropic (P^perp inside P). 164 random cases, six identities each, all pass, including the
+  equality of subspaces rad(Q|C) = C cap Bflat(P) and not only of dimensions (ref_sf23 S1) [C]. Nothing in the proof
+  uses dim P = n or the Lorentz group.
+- The cleaner statement, which the note should use: Bflat restricts to an isometry from (P^perp, B) onto (C, Q).
+  Everything else is a corollary.
+
+2.2 "With P null, Q on C/rad is the inverse of B on P^perp/P, so (N3b+) is positivity of the exchange" [H, C]
+PROVED. (P^perp/P)* = Ann(P)/Ann(P^perp) = C/Bflat(P) = C/rad, and the isometry of 2.1 descends to the flat map of
+the induced form, so the induced Q is its inverse. 59 random cases in dual bases agree, and positivity is equivalent
+(ref_sf23 S2). Precise form: given (N3a), (N3b+) iff Q|C is positive semidefinite. Without (N3a) positivity of Q|C
+does not imply nullness (B positive definite, any P).
+
+2.3 Relation to S8 Lemma 4.12 (wn:lem:L) [S, H, C]
+The note's sentence (l.83) "This is S8 Lemma 4.12 seen from the sources" is NOT accurate.
+- Lemma 4.12 is about a Feynman structure Pi(k): the limit plane P_k = lim im Pi(k') is null iff rank Pi(k) does not
+  drop at null k. Its content is the analytic step (Gamma Sigma = <k',k'>), and it needs Pi.
+- SF2 is linear algebra for any subspace of any quadratic space. It has no Pi and no limit.
+- What they share is the number rank(B|P_k) = dim P_k - dim(P_k cap P_k^perp):
+    excess of the exchange rank:  rank(Q|C_k) - (dim T - 2 dim P_k) = rank(B|P_k)       (SF2, always)
+    rank drop of Pi on shell:     generic rank - rank Pi(k) = rank(B|P_k)               (two-form: 3 - 2 = 1 [C];
+                                  in general when the first-order term Gamma_1 of the lemma's proof is nondegenerate
+                                  on the radical; not proved here in general)
+  For the two-form in n = 4 both are 1 (ref_sf23 S3).
+- Correct sentence: "For a Feynman structure, Lemma 4.12 says that P_k is null iff the symmetry is irreducible; SF2
+  says that P_k is null iff the inverse form has rank dim T - 2 dim P_k on the annihilator of P_k. Together: the
+  symmetry is irreducible iff the exchange has that rank."
+
+2.4 "the number of physical states" (l.21, l.74 context) [H]
+The number of physical states is rank(Q|C) = dim P^perp/(P cap P^perp) in every case. dim T - 2 dim P equals it iff P
+is null. The note's phrase "has rank dim T - 2 dim P_k, the number of physical states" asserts the conclusion inside
+the criterion. For the two-form the number of physical states is 1 and dim T - 2 dim P is 0 (the note says so itself
+in section 4).
+
+======================================================================================================================
+3. TASK 3: SECTION 4, IRREDUCIBILITY
+======================================================================================================================
+
+3.1 Independent recomputation, n = 4, S8 conventions (eta = diag(1,-1,-1,-1), Maxwell form -eta^-1, metric form on
+two-forms) (ref_sf23 S3) [C]
+  field      gauge plane      null   dim(P cap P^perp)  conserved sources  Q|C_k: rank, inertia   dim T - 2 dim P
+  Maxwell    k, dim 1         yes    1                  3                  2, (2,0)               2
+  two-form   k^V, dim 3       no     2                  3                  1, (1,0)               0
+  sum        dim 4            no     3                  6                  3, (3,0)               2
+  - signature of the sum: (3,1) + (3,3) = (6,4).
+  - norm of k^l: -<k,l>^2, as S8 Remark 4.15 says.
+  - two-form Feynman structure k ^ i_k: Pi^2 = <k,k> Pi, B Pi symmetric, generic rank 3, rank 2 at null k.
+  The note's table is confirmed in every entry, and "both reproduce their exchange with the right rank and sign" is
+  confirmed (positive semidefinite).
+
+3.2 Conclusion of the section
+RIGHT: a premise stated only through the exchange (positive semidefinite on the sources that annihilate the gauge
+planes, with rank equal to the number of physical states) admits the Maxwell field with a two-form on
+Lambda^2 + V_1, with rank 3. This agrees with S8 Remark 4.15 [S]: Feynman structure, signature (6,4), three physical
+modes, reducible, on-shell plane four-dimensional and not null. The note adds the source-side reading; S8 has the
+rest already.
+
+3.3 Further than the note: which modules pass the source-side premise
+Premise (S): (A1), (A2) [so (N0), (N2)], an equivariant family P_k, and Q = B^-1 positive semidefinite on
+C_k = Ann(P_k); the rank r is "the number of physical states" and is not fixed in advance.
+- By SF2, (S) says: B is positive semidefinite on P_k^perp. Then with R = P_k cap P_k^perp (null, of dimension rho),
+  R^perp/R = P^perp/R (+) P/R orthogonally, the first positive definite of dimension r, the second nondegenerate of
+  some signature (p',q'), and B has signature (rho + r + p', rho + q') [H]. S8's case is P = R.
+- The module list does not grow. Of the eleven ten-dimensional modules, four carry no nondegenerate symmetric form
+  and fail (A1); W carries only forms of signature (5,5) and fails (N2) (S8 Proposition 3.3). Neither failure
+  involves the gauge planes. So the note's worry (l.97-98, "more modules may pass") is settled: NO further module
+  passes. The six of Theorem 4.3 pass (S) with their null planes (a special case) [H, S].
+- What grows is the set of forms and of plane families on the six:
+  (1) Y + 1 = Sym^2 with the planes of the diffeomorphisms: (S) holds for EVERY lambda <= -1/2, with signature (6,4).
+      For lambda < -1/2 the rank is 3: the graviton and a positive scalar coupled to the trace. For
+      -1/2 < lambda < -1/4 the scalar is a ghost and (S) fails; for lambda > -1/4 (S) holds with signature (7,3) and
+      (N2) fails (ref_sf23 S4, ref_sf1 T6) [C]. In general n: for 1 + n lambda < 0 the inverse of G_lambda is positive
+      semidefinite on C_k iff lambda <= -1/2 [H: 1 + (n-2) mu = (1 + 2 lambda)/(1 + n lambda)].
+      So exchange positivity alone does NOT fix the DeWitt parameter, even on the space of metrics with the
+      diffeomorphism planes. Only the count r = 2, i.e. (N3a), does. The note does not say this, and section 0 bullet
+      2 reads as if positivity of the exchange were the whole content.
+      Side remark: lambda = -1 has inverse coG_{-1/(n-1)}, the massive Fierz-Pauli numerator on conserved sources, the
+      other side of the vDVZ discontinuity [C for n = 4, 5; H in general; the massive coefficient 1/(n-1) is M].
+  (2) Lambda^2 + V_1: Maxwell with a two-form, non-null planes, r = 3, signature (6,4) [C].
+  (3) Signature (4,6) becomes reachable when a whole field is pure gauge: metric form on Lambda^2, +eta on V_1,
+      P_k = k^V + V_1, r = 1 [H from the two-form entry; not separately computed].
+- Can the journal referee's 4.3 be rescued? Not as a way of dropping a premise.
+  (R1) Add the count r = dim T - 2 dim P_k. By SF2 that is (N3a) verbatim. One is back at Theorem 4.3 and its six.
+  (R2) Require the exchanged states to have helicity two. Lemma 4.1(i) still applies to the positive definite
+       quotient P^perp/(P cap P^perp), so it lies in boost weight zero; among the irreducible modules of dimension at
+       most ten only Y = (1,1) has helicity two at weight zero. So the module is Y + 1 at once [H]. This names the
+       graviton and is more circular than (A5').
+  (R3) Parity (S8 Proposition 3.5) removes Lambda^2 + V_1 only.
+  So on the source side irreducibility IS the count, and the count is nullness. Section 4's last sentence should say
+  that, and should drop "more modules may pass".
+
+======================================================================================================================
+4. TASK 4: SECTION 5, THE SOURCE-CURRENT PREMISE
+======================================================================================================================
+
+4.1 The count [H, C]
+- V (x) V = 1 + 9 + 6: correct (Lambda^2 is one real irreducible of the connected group).
+- V (x) Lambda^2 = (1/2,1/2) (x) [(1,0) + (0,1)] = 4 + 4 + 16, the 16 being (3/2,1/2) + (1/2,3/2): correct.
+- Sums of dimension ten from {1, 9, 6; 4, 4, 16; any number of internal 4's}: 9 + 1 and 6 + 4, the 4 being an
+  internal current or either vector part of the Lorentz current (ref_sf23 S5) [C]. The note's list is complete for
+  the pieces it admits.
+- The count selects a module. It does not select gauge planes or a form.
+
+4.2 The Belinfante step is not legitimate as stated [H, W for the references]
+The note (l.110-112): the 6 + 4 "is removed by the Belinfante form: the antisymmetric part is not an independent
+conserved current, and the Lorentz current is built from the symmetric tensor."
+- Belinfante and Rosenfeld show that a symmetric conserved tensor EXISTS, differing from the canonical one by the
+  divergence of a superpotential built from the spin current. They do not show that a field cannot couple to the
+  spin current or to an antisymmetric source. Einstein-Cartan and Poincare gauge theories do exactly that: the tetrad
+  couples to the canonical tensor and the connection to the spin current [M: Kibble 1961, Sciama; Hehl et al.,
+  Rev. Mod. Phys. 48 (1976) 393]. Choosing the Belinfante form is choosing the metric theory. It is the premise
+  again.
+- A conserved antisymmetric two-index current need not be the antisymmetric part of the translation current. A
+  string carries one, and the two-form field couples to it (Kalb-Ramond 1974, already S8's reference
+  KalbRamond1974). In modern terms it is the current of a one-form symmetry (Gaiotto, Kapustin, Seiberg, Willett,
+  JHEP 02 (2015) 172, arXiv:1412.5148 [W]). With an ordinary vector current its value space is Lambda^2 + V_1: the
+  source space of the Maxwell field with a two-form, the very rival of section 4. The Belinfante argument does not
+  touch it.
+- Identically conserved ("topological") currents, such as epsilon d A or epsilon d B, are conserved currents that are
+  not Noether currents; their value spaces are Lambda^2 and V again.
+- The note's section 7 says the list of symmetries uses Coleman-Mandula. That theorem assumes a mass gap and
+  particle-like states and says nothing about symmetries acting on extended objects; it does not cover conformal or
+  supersymmetric extensions either. The supercurrent is excluded here by (A1) (bosonic T), not by the count.
+- Improvement terms and the trace. At a null k an improvement term is k^# k^# X, in the radical of the exchange
+  (1.3(a)), so it is invisible in the residue. But the trace is where lambda lives: a scalar coupled to tr T
+  changes mu = -1/(n-2) to a larger value, the exchange stays positive (3.3(1)), and the signature stays (6,4) as long
+  as mu < -1/n. So "the trace of the stress tensor as a source of a dilaton" is not excluded by the source premise
+  with positivity; it is excluded only by (N3a) or by imposing the values of the helicity-two residue.
+
+4.3 "Ann(C_k) = k (.) V": holds for every k != 0, null or not [H]. C_k is defined as Ann(N_k) and the double
+annihilator is N_k. No issue.
+
+4.4 Is (A5'') less circular than (iv)? [H; my judgement]
+NO.
+- (A5'') posits that T* is the value space of a conserved symmetric two-index current. That fixes the module
+  (T = Sym^2 V*) and the gauge planes (Ann(C_k) = k (.) V) outright. S8's (iv) fixes the planes as diffeomorphism
+  symbols and Theorem 4.5 then derives the module (Lemma 4.4). So (A5'') assumes strictly more of the answer than
+  (iv) does, not less.
+- The two are dual: conservation of the source and invariance of h.T under h -> h + k (.) xi are one statement. It is
+  the same premise on the dual space.
+- The literature the note leans on cuts against it:
+  - Weinberg 1964 (S-matrix) [W]: for a massless particle of helicity two, Lorentz invariance of the S-matrix forces
+    one universal coupling, i.e. the equality of gravitational and inertial mass. It ASSUMES helicity two. It is not
+    "a massless field coupled to energy-momentum is the graviton", which is how the note uses it (l.116-117).
+  - Weinberg 1965 (perturbation theory) [W]: the potentials of massless spin one and two must couple to conserved
+    sources and satisfy Maxwell's and Einstein's equations.
+  - Deser 1970 [W]; Feynman's lectures [W]; Boulware-Deser 1975 [W]: a massless spin-two field coupled consistently to
+    the total stress tensor, its own included, is general relativity.
+  So "sourced by the conserved energy-momentum tensor" is the graviton by another name. The note's own "Status"
+  paragraph concedes this; section 0 bullet 4 ("works as a replacement for (A5)", "closer to Weinberg's and Deser's
+  arguments than to a restatement of the conclusion") does not.
+- What (A5'') is good for: a remark that states the dual form of (iv), so that a reader who thinks in sources sees
+  the same premise. Block C does that and no more.
+
+4.5 References, verified by web search [W] unless marked
+  S. Weinberg, Photons and gravitons in S-matrix theory: derivation of charge conservation and equality of
+    gravitational and inertial mass, Phys. Rev. 135 (1964) B1049-B1056, doi:10.1103/PhysRev.135.B1049.
+  S. Weinberg, Photons and gravitons in perturbation theory: derivation of Maxwell's and Einstein's equations,
+    Phys. Rev. 138 (1965) B988-B1002, doi:10.1103/PhysRev.138.B988.
+  S. Deser, Self-interaction and gauge invariance, Gen. Rel. Grav. 1 (1970) 9-18, doi:10.1007/BF00759198,
+    arXiv:gr-qc/0411023.
+  D. G. Boulware, S. Deser, Classical general relativity derived from quantum gravity, Ann. Phys. 89 (1975) 193,
+    doi:10.1016/0003-4916(75)90302-4.
+  H. van Dam, M. Veltman, Massive and massless Yang-Mills and gravitational fields, Nucl. Phys. B 22 (1970) 397
+    (volume, year, page [W]; end page 411 and doi:10.1016/0550-3213(70)90416-5 are [M], check before use).
+  V. I. Zakharov, Linearized gravitation theory and the graviton mass, JETP Lett. 12 (1970) 312 [W] (Russian original
+    Pis'ma Zh. Eksp. Teor. Fiz. 12 (1970) 447 is [M]).
+  F. J. Belinfante, On the current and the density of the electric charge, the energy, the linear momentum and the
+    angular momentum of arbitrary fields, Physica 7 (1940) 449-474, doi:10.1016/S0031-8914(40)90091-X.
+  L. Rosenfeld, Sur le tenseur d'impulsion-energie, Mem. Acad. Roy. Belg. 18 (6) (1940) 1-30.
+  R. P. Feynman, F. B. Morinigo, W. G. Wagner, Feynman Lectures on Gravitation, ed. B. Hatfield, Addison-Wesley,
+    Reading MA, 1995, ISBN 0-201-62734-5.
+  K. Hinterbichler, Theoretical aspects of massive gravity, Rev. Mod. Phys. 84 (2012) 671-710, arXiv:1105.3735.
+  D. Gaiotto, A. Kapustin, N. Seiberg, B. Willett, Generalized global symmetries, JHEP 02 (2015) 172,
+    arXiv:1412.5148, doi:10.1007/JHEP02(2015)172.
+Note: S8's existing key Weinberg1964 is a different paper (Feynman rules for any spin II, Phys. Rev. 134, B882). The
+S-matrix paper needs a new key. I verified titles, journals, volumes and pages; I did not read the papers at source in
+this session, and the one-line descriptions of their content are from the abstracts returned by the search and from
+memory.
+
+======================================================================================================================
+5. TASK 5: NOVELTY
+======================================================================================================================
+
+- Known and standard: (i) the de Donder (harmonic) propagator numerator, eta eta + eta eta - (2/(D-2)) eta eta; (ii)
+  between conserved sources the gauge-dependent terms drop and the exchange is T.T' - (1/(D-2)) tr T tr T'
+  (Feynman's lectures; every vDVZ discussion, e.g. Hinterbichler's review); (iii) "the physical part of the
+  propagator coincides with the Feynman-gauge propagator" is stated in print in the propagator literature (found by
+  search in papers on gauge-independent parts of graviton propagators); (iv) the DeWitt supermetric and its inverse
+  with lambda' = -lambda/(1 + n lambda) (DeWitt; Giulini-Kiefer for the family).
+- Not found: the uniqueness statement, that this is the ONLY momentum-independent bilinear form (no symmetry
+  assumed) whose restriction to conserved on-shell sources is the helicity sum, i.e. that the spaces C_k (x) C_k over
+  the null cone span everything for n >= 4, with the n = 3 exception. Three searches (propagator, vDVZ, DeWitt
+  inverse) returned gauge independence and the numerator but no uniqueness statement. It is not in the gauge-metric
+  paper (section 10 has "invisible on shell" and no statement about sources or propagators; grep for "conserved",
+  "propagator", "exchange", "helicity sum" finds nothing relevant) [S], nor in BIG, S8 or SPEC [S].
+- The record, double_copy_scoping_2026-10/NOTE.md l.179-184 [S]: "inverse(G_lambda) is the DeWitt form on upper-index
+  tensors with lambda' = -lambda/(1+D lambda) (checked for D = 3 to 6)", "self-inverse iff lambda = 0 or -2/D", "The
+  de Donder propagator numerator is co-G_{-1/(D-2)}. The fat numerator minus it is (1/(D-2)) tr(x)tr ... (checked in
+  D = 4 and 5)". The SF note quotes these correctly in substance but splices them: "computed for D = 3 to 6" belongs
+  to the inverse formula, and the numerator sentence there is an identification (the numerator is the inverse of
+  G_{-1/2}), not a comparison with a helicity sum. The existence half of SF1 is therefore in the record; the
+  uniqueness half is new to the record.
+- Plain assessment. What is new is small and clean: (1) the spanning lemma and with it the uniqueness of the
+  k-independent numerator among ALL bilinear forms; (2) the n = 3 exception and its identification with the dual of
+  Theorem 2.4; (3) the duality SF2 as a restatement of (P) as a rank condition on sources; (4) the observation that
+  the uniqueness is special to the module: on two-form sources in n = 4 the k-independent numerator is NOT unique (the
+  parity-odd epsilon pairing vanishes on every C_k x C_k; span 35 of 36), while on vector sources it is unique
+  (ref_sf4) [C]. I would call (1) an elementary lemma that is very probably folklore among people who compute with
+  these propagators. It should be stated as "we have not found it stated", not as a discovery. The double-copy
+  literature was not searched separately beyond the record's own note.
+
+======================================================================================================================
+6. MUST AND SHOULD ITEMS
+======================================================================================================================
+
+MUST
+M1. l.20-22 (section 0, bullet 2) and l.81-82. Wrong: "the gauge plane is null exactly when the exchange between
+    conserved sources has rank dim T - 2 dim P_k, the number of physical states. So the premise (N3a) of S8 is a
+    statement about a gauge-invariant quantity, not about a gauge." (i) The number of physical states is rank(Q|C_k)
+    in all cases; dim T - 2 dim P_k is that number only if P_k is null. (ii) Q|C_k is "the exchange" only if Q is the
+    propagator numerator, which is the identification at issue. (iii) (N3a) was never about a gauge (S8 says so
+    after (P)). Corrected: "For a nondegenerate symmetric B with inverse Q, P_k is null iff Q has rank
+    dim T - 2 dim P_k on Ann(P_k). On the space of metrics, (N3a) with (N3b+) holds iff Q restricted to the conserved
+    sources of every null k is positive semidefinite of rank n(n-3)/2, and by SF1 iff it is the helicity-two residue
+    up to a positive factor. This characterises the form through a gauge-invariant quantity. It does not derive
+    (P)."
+M2. l.83. Wrong: "This is S8 Lemma 4.12 seen from the sources." Corrected statement in 2.3.
+M3. l.26-28 and l.108-112. Wrong: "a count leaves only the symmetric translation current in dimension ten" and the
+    Belinfante step. Corrected: "The value spaces give two sums of dimension ten, 9 + 1 and 6 + 4. The second is
+    excluded only by assuming that no antisymmetric conserved current is an independent source. Belinfante's tensor
+    shows that this assumption is consistent, not that it holds; a string current with a vector current gives
+    exactly Lambda^2 + V_1."
+M4. l.26-30 and l.113-118. Wrong: (A5'') "works as a replacement for (A5)" and is "closer to Weinberg's and Deser's
+    arguments than to a restatement of the conclusion"; Weinberg's theorem misdescribed. Corrected: "(A5'') is (iv)
+    stated on the dual space. It names the module and the planes directly. By Weinberg 1964 (which assumes helicity
+    two) and Deser 1970, to assume it is to assume the graviton."
+M5. l.52-58 and l.135. SF1 must carry n >= 4 and the tag [H, C]. For n = 3 the statement as written is false; the
+    correct statement is 1.4(c). The proof of 1.3 replaces "no hand proof".
+M6. l.65-67 and section 6 item 2 ("so that the internal form is defined from the on-shell exchange"). Two limits
+    must be stated. (i) Positivity of the exchange without the rank admits every lambda <= -1/2 (3.3(1)); the values
+    of the helicity-two residue, or the rank, are needed. (ii) The uniqueness of a k-independent numerator is special
+    to the module: it fails on two-form sources in n = 4. So SF1 does not replace "in a Feynman gauge with kinetic
+    form B" in Definition 4.9 or Theorem 4.14, which range over all modules; it characterises the form on the space
+    of metrics only. Corrected: "On the space of metrics, B is the inverse of the one k-independent form that
+    reproduces the on-shell exchange."
+M7. Section 6 item 1. Wrong: "present Theorem A as the special case in which the gauge planes are named in
+    advance". Theorem A is not a special case and not a corollary of Theorem B (section 8 below). Use the wording of
+    blocks E1-E3. If Theorem B leads, the paper's first theorem rests on Proposition 4.13, which has only an "idea of
+    the proof" with the computation in the record; either give that proof in full or say in the abstract's
+    neighbourhood (status table) that it is so.
+M8. Mechanics for S8. Theorem 2.4 and Remark 2.9 are not in S8_src.tex. They are pulled from big_paper/big.tex by
+    %%BIG 625-802%% and %%BIG 803-859%%. Block A can go between the two existing lines without touching the ranges.
+    Block B requires splitting %%BIG 803-859%% at big.tex lines 826-832 (checked: 825 and 833 are blank, 826 is
+    \begin{remark}[The value of \(\lambda\)]\label{rem:lambda}, 832 is \end{remark}). The split must be re-based
+    whenever big.tex changes, and BIG keeps the old remark unless it is edited too. Block A adds two numbered
+    statements to Section 2: Remarks 2.7-2.10 become 2.9-2.12, so "Remark 2.9" for rem:lambda is no longer right in
+    anything that cites S8 by number (the note, the response to the journal referee).
+
+SHOULD
+S1.  sf_check.py residue(): vary the auxiliary null vector, and replace the QR "keep" step by an explicit traceless
+     basis. As it stands the [C] tag on l.49-50 is not earned by the script.
+S2.  l.35-37: unsplice the quotation (section 5 above).
+S3.  l.71-76: state SF2 as "Bflat is an isometry from (P^perp, B) onto (Ann P, Q)"; the three claims follow.
+S4.  l.96-98: replace "Not done ... more modules may pass" by 3.3: no further module; more forms and planes on the
+     six; lambda <= -1/2 on Sym^2.
+S5.  l.63: give the references (van Dam-Veltman, Zakharov) and the massive coefficient 1/(n-1); optional: the inverse
+     of G_{-1} is the massive numerator.
+S6.  l.19 and l.57: "In n = 4 it is G_{-1/2} itself" needs "under the identification of V with V* by g".
+S7.  l.136: Coleman-Mandula does not list higher-form symmetries and assumes a mass gap; say so or drop the appeal.
+S8.  Section 6 item 5: supported [C: E1 of the author's script, T7 of mine]. G_lambda equals its own inverse, under
+     the identification by g, iff lambda = 0 or lambda = -2/n, so G_{-1/2} does iff n = 4. One sentence in Remark 8.2
+     is enough, with "we attach no weight to it".
+S9.  Section 6 item 6: (i) the sentence before Theorem 4.3: the count of eleven is right [H: W; Y+1; S_3+2; L^2+V_1;
+     L^2+M; L^2+4; 2V_1+2; V_1+M+2; 2M+2; V_1+6; M+6] and includes the four without a form; a clause saying so is
+     harmless. (ii) tr Y^5 = 5/9 is correct [H: (1 - 81 + 16 - 512 + 1296)/1296 = 720/1296] and is already in the proof
+     of Lemma 3.1 and in the detailed computation after it. Nothing to change unless the journal report asked for
+     something specific that the note does not record.
+S10. If block A goes in: add Proposition fib:prop:dual and Theorem fib:thm:exchange to "Proved here in full" in the
+     status table, one sentence to "The fibre metric" paragraph of Section 1.3, and the new references to
+     NEW_BIB in tools/assemble.py.
+S11. l.23-25: "It is then excluded only by parity, by irreducibility, or by the premise of 4.1": the last only if
+     antisymmetric conserved currents are excluded by assumption (M3).
+
+======================================================================================================================
+7. TASK 6: THE SIX PROPOSED CHANGES, AND PASTE-READY LATEX
+======================================================================================================================
+
+Item 1 (lead with Theorem B): partly supported. See section 8 and blocks E1-E3.
+Item 2 (proposition and theorem after Theorem 2.4; Remark 2.9): supported. Blocks A and B.
+Item 3 (remark at Theorem A on the source-current form): supported only as the remark of block C.
+Item 4 (Remark 4.15): supported. Block D.
+Item 5 (self-inverse in four dimensions): supported as an observation (S8).
+Item 6 (small): see S9.
+
+All blocks use only macros that occur in S8.tex (\Sym, \tr, \rank, \R, \langle, \odot, \ker, ...), except four
+standard LaTeX symbols that S8 does not yet use and that need no definition: \tau, \kappa, \Delta, \sharp (checked by
+check_anchors.py, which also finds every \ref target, balanced environments and delimiters). No em-dashes. New citation keys:
+Weinberg1964b, Deser1970, BoulwareDeser1975, vanDamVeltman1970, Zakharov1970, Belinfante1940, Rosenfeld1940; existing
+keys used: KalbRamond1974, GaugeMetric, Polchinski1989, IMS2026, LMS2024, Record. Notation: sources are written tau
+because T is the internal space in Section 4 and Q is the quotient P^perp/P in Lemma 4.1.
+
+BLOCK A. Where: tools/S8_src.tex, between the line
+    %%BIG 625-802%%
+and the line
+    \subsection{What (P) identifies, and what it assumes}\label{fib:sub:status}
+(each occurs exactly once; insert the block, followed by a blank line, immediately before the second).
+
+----- BEGIN LATEX A
+\subsection{The source side}\label{fib:sub:source}
+
+Condition (P) has a dual form on the space of sources. Let \(V^*=\Sym^2(T_xX)\), with the pairing
+\(\langle h,\tau\rangle=h_{\mu\nu}\tau^{\mu\nu}\). For a covector \(k\ne0\) the \emph{conserved sources} at \(k\) are
+the annihilator of the gauge plane,
+\[
+C_k=\{\tau\in V^*:\langle h,\tau\rangle=0\text{ for all }h\in N_k\}=\{\tau:\tau^{\mu\nu}k_\nu=0\}=\Sym^2(\ker k),
+\]
+of dimension \(n(n-1)/2\). On \(V^*\) put
+\[
+G^*_\mu(\tau,\tau')=\tr(g\tau g\tau')+\mu\,\tr(g\tau)\,\tr(g\tau').
+\]
+For \(1+n\lambda\ne0\) the inverse of \(G_\lambda\) is \(G^*_\mu\) with \(\mu=-\lambda/(1+n\lambda)\), since the map
+\(h\mapsto g^{-1}hg^{-1}+\lambda\,\tr(g^{-1}h)\,g^{-1}\) has inverse \(\tau\mapsto g\tau g+\mu\,\tr(g\tau)\,g\). The
+inverse of \(G_{-1/2}\) is \(G^*_{-1/(n-2)}\).
+
+\begin{proposition}[Nullness on the source side]\label{fib:prop:dual}
+Let \(W\) be a real vector space of finite dimension, \(B\) a nondegenerate symmetric bilinear form on \(W\),
+\(B^{-1}\) the inverse form on \(W^*\), \(P\subset W\) a subspace and \(C\subset W^*\) its annihilator.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The map \(w\mapsto B(w,\cdot)\) is an isometry from \((P^\perp,B)\) onto \((C,B^{-1})\). It maps
+\(P\cap P^\perp\) onto the radical of \(B^{-1}\) on \(C\).
+\item \(\rank(B^{-1}|_C)=\dim W-\dim P-\dim(P\cap P^\perp)\). So \(P\) is totally \(B\)-null if and only if
+\(\rank(B^{-1}|_C)=\dim W-2\dim P\).
+\item If \(P\) is totally null, then \(B\) is positive definite on \(P^\perp/P\) if and only if \(B^{-1}\) is positive
+semidefinite on \(C\).
+\end{enumerate}
+In particular, let \(g\) be Lorentzian, \(n\ge3\), and let \(B\) be a nondegenerate symmetric form on \(V\). Then \(B\)
+satisfies (P) if and only if \(B^{-1}\) has rank \(n(n-3)/2\) on \(C_k\) for every null \(k\). It satisfies (P) with
+positive graviton polarisations if and only if, in addition, \(B^{-1}\) is positive semidefinite on every such
+\(C_k\). By Theorem~\ref{thm:gauge}(a) the first holds exactly for \(B^{-1}=c^{-1}G^*_{-1/(n-2)}\) with \(c\ne0\), and
+the second for \(c>0\).
+\end{proposition}
+
+\begin{proof}
+(i) The covector \(B(w,\cdot)\) vanishes on \(P\) exactly when \(w\in P^\perp\), and
+\(B^{-1}(B(w,\cdot),B(w',\cdot))=B(w,w')\) by the definition of the inverse form. The radical of \(B\) on \(P^\perp\)
+is \(P^\perp\cap P^{\perp\perp}=P^\perp\cap P\). (ii) follows, since \(\dim P^\perp=\dim W-\dim P\), and
+\(\dim(P\cap P^\perp)=\dim P\) exactly when \(P\subset P^\perp\). (iii) By (i) the quotient of \(C\) by its radical is
+isometric to \(P^\perp/P\). The last statement is (ii) and (iii) for \(W=V\) and \(P=N_k\), with
+\(\dim V-2n=n(n-3)/2\), and Proposition~\ref{prop:gaugestructure}(iii).
+\end{proof}
+
+\begin{theorem}[The exchange form]\label{fib:thm:exchange}
+Let \(g\) be Lorentzian. For a null covector \(k\) choose a null covector \(l\) with \(\langle k,l\rangle\ne0\), let
+\(E=\{\xi:\langle k,\xi\rangle=\langle l,\xi\rangle=0\}\) be the transverse covectors, and let \((e_a)\) be a basis of
+the \(g\)-traceless elements of \(\Sym^2E\), orthonormal for \(G_0\). The \emph{helicity sum} at \(k\) is the form
+\[
+R_k(\tau,\tau')=\sum_a\langle e_a,\tau\rangle\langle e_a,\tau'\rangle\qquad(\tau,\tau'\in C_k).
+\]
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let \(n\ge3\). On \(C_k\), \(R_k\) is the restriction of \(G^*_{-1/(n-2)}\). So it does not depend on \(l\) or on
+the basis, it is positive semidefinite, and its rank is \(n(n-3)/2\).
+\item Let \(n\ge4\), and let \(Q\) be a bilinear form on \(V^*\), not assumed to be symmetric or invariant, such that
+\(Q=R_k\) on \(C_k\times C_k\) for all \(k\) in a nonempty open subset of the null cone. Then \(Q=G^*_{-1/(n-2)}\). In
+particular \(Q\) is nondegenerate, and its inverse is \(G_{-1/2}\).
+\item Let \(n=3\). Then \(R_k=0\), and a bilinear form \(Q\) on \(V^*\) vanishes on \(C_k\times C_k\) for every null
+\(k\) if and only if \(Q=c\,G^*_{-1}\) for a constant \(c\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write \(k^\sharp=g^{-1}k\). (a) Let \(E'=\{v:k(v)=l(v)=0\}\). Then \(\ker k=\R k^\sharp\oplus E'\), the metric is
+definite on \(E'\), and it maps \(E'\) onto \(E\). A conserved source is
+\(\tau=a\,k^\sharp\otimes k^\sharp+k^\sharp\otimes w+w\otimes k^\sharp+\tau_\perp\) with \(w\in E'\) and
+\(\tau_\perp\in\Sym^2E'\). Since \(k^\sharp\) is null and orthogonal to \(\ker k\),
+\(G^*_\mu(\tau,\tau')=G^*_\mu(\tau_\perp,\tau'_\perp)\) for every \(\mu\), and
+\(\langle e_a,\tau\rangle=\langle e_a,\tau_\perp\rangle\). The \(e_a\) are an orthonormal basis of the traceless part
+of \(\Sym^2E\), and \(\dim E'=n-2\), so
+\[
+R_k(\tau,\tau')=\tr(g\tau_\perp g\tau'_\perp)-\tfrac1{n-2}\tr(g\tau_\perp)\tr(g\tau'_\perp)=G^*_{-1/(n-2)}(\tau,\tau').
+\]
+The rank is the dimension of the traceless part of \(\Sym^2E'\).
+
+(b) By (a), \(D=Q-G^*_{-1/(n-2)}\) vanishes on \(C_k\times C_k\) for \(k\) in the given open set \(U\). Put
+\(F(u,v)=D(u\otimes u,v\otimes v)\), a polynomial on \(T_xX\times T_xX\). If \(k\in U\) and \(k(u)=k(v)=0\), then
+\(u\otimes u\) and \(v\otimes v\) lie in \(C_k\), and \(F(u,v)=0\). Fix \(k_0\in U\) and \(u_0,v_0\in\ker k_0\) such
+that \(u_0\), \(v_0\) and \(k_0^\sharp\) are linearly independent, which is possible because \(\dim\ker k_0=n-1\ge3\).
+The map \((u,v,k)\mapsto(k(u),k(v),\langle k,k\rangle)\) vanishes at \((u_0,v_0,k_0)\), and its derivative in \(k\)
+there is \(\kappa\mapsto(\kappa(u_0),\kappa(v_0),2\kappa(k_0^\sharp))\), which is surjective. By the implicit function
+theorem every pair \((u,v)\) near \((u_0,v_0)\) is annihilated by a null covector near \(k_0\), which lies in \(U\). So
+\(F\) vanishes on a nonempty open set, and therefore identically. The tensors \(u\otimes u\) span \(V^*\), so \(D=0\).
+
+(c) For \(n=3\), \(E'\) is a line and \(\Sym^2E'\) has no traceless part. So \(R_k=0\), and by (a) \(G^*_{-1}\)
+vanishes on every \(C_k\times C_k\). Conversely let \(Q\) vanish there, and put \(F(u,v)=Q(u\otimes u,v\otimes v)\).
+Two independent vectors lie in \(\ker k\) for some null \(k\) exactly when \(g\) is degenerate on their span, that is,
+when \(\Delta(u,v)=g(u,u)g(v,v)-g(u,v)^2\) vanishes. So \(F\) vanishes on an open set of regular points of the
+hypersurface \(\Delta=0\). The polynomial \(\Delta\) is irreducible, since \(\Delta(u,u)=0\) and \(\Delta(u,\cdot)\) is
+a nonzero quadratic form for every \(u\ne0\), and \(F\) has the same degree as \(\Delta\), two in \(u\) and two in
+\(v\). So \(F=-c\,\Delta\). Since \(G^*_{-1}(u\otimes u,v\otimes v)=-\Delta(u,v)\), this gives \(Q=c\,G^*_{-1}\).
+\end{proof}
+
+The helicity sum is the residue of the one-graviton exchange between conserved sources. In a covariant gauge the
+numerator of the propagator differs from \(G^*_{-1/(n-2)}\) by terms with a factor \(k\) on a free index, which vanish
+on \(C_k\times C_k\). So \(R_k\) does not depend on the gauge, and part~(b) says that exactly one numerator
+independent of \(k\) reproduces it, the numerator of the Feynman--de~Donder gauge. The coefficient \(-1/(n-2)\) is
+that of the exchange of a massless graviton. For a massive graviton it is \(-1/(n-1)\), which is the discontinuity of
+van~Dam, Veltman and Zakharov~\cite{vanDamVeltman1970,Zakharov1970}, and \(G^*_{-1/(n-1)}\) is the inverse of
+\(G_{-1}\). Three remarks limit the statement. First, the values of the form are used, and not only its rank and
+sign: for \(n=4\) and a positive definite form \(\delta\) on \(T_xX\), the form
+\(\tr(g\tau)\tr(g\tau')+\tr(\delta\tau)\tr(\delta\tau')\) is positive semidefinite of rank two on every \(C_k\). For a
+nondegenerate symmetric form the rank is enough, by Proposition~\ref{fib:prop:dual}. Second, positivity without the
+rank is not enough: for \(1+n\lambda<0\) the inverse of \(G_\lambda\) is positive semidefinite on every \(C_k\)
+exactly when \(\lambda\le-1/2\), and for \(\lambda<-1/2\) its rank is \(n(n-3)/2+1\), a scalar coupled to the trace
+being exchanged as well. Third, the uniqueness belongs to the symmetric tensors. For a two-form field in four
+dimensions the parity-odd pairing of two conserved sources vanishes for every light-like \(k\), so the numerator
+independent of \(k\) is not unique there.
+
+Theorem~\ref{fib:thm:exchange} does not remove the premise. It shows that (P), with positive gravitons and the
+normalisation of the residue, holds exactly when the inverse of the internal form restricts, on the conserved sources
+of every light-like \(k\), to the on-shell exchange. That the internal form should have this property is still
+assumed. We have not found part~(b) stated in the literature. The statements of this subsection were also checked
+numerically for \(3\le n\le6\)~\cite{Record}.
+----- END LATEX A
+
+Remarks on block A. (1) "five generic null k suffice" is true for n = 4, 5 [C] and is left out of the text; add it if
+wanted. (2) The massive coefficient -1/(n-1) is from memory [M]; G_{-1}^{-1} = G^*_{-1/(n-1)} is [H, C]. (3) The
+two-form sentence is [C] for n = 4 (ref_sf4); in n = 5 the numerator is unique. (4) The irreducibility of Delta is
+proved in one clause; a referee may ask for the three-line case check (factor types (1,0)(1,2), (1,1)(1,1),
+(2,0)(0,2)); the statement (c) is in any case confirmed by the exact computation.
+
+BLOCK B. Where: tools/S8_src.tex, replace the single line
+    %%BIG 803-859%%
+by the three pieces below (the first and last are directives for assemble.py, the middle is the new remark).
+
+----- BEGIN LATEX B
+%%BIG 803-825%%
+\begin{remark}[The value of \(\lambda\)]\label{rem:lambda}
+No gauge-independent on-shell quantity depends on the choice of the field-space metric, for a fixed contour
+prescription~\cite[Section~10]{GaugeMetric}. In that sense the value of \(\lambda\) is invisible on shell. This is
+compatible with Theorem~\ref{fib:thm:exchange}. The on-shell exchange gives, for each light-like \(k\), a form on the
+conserved sources \(C_k\) and nothing more. The theorem says that these forms are the restrictions of exactly one
+form on \(V^*\) that does not depend on \(k\), and that its inverse is \(G_{-1/2}\). So the on-shell data determine
+\(-1/2\) as the parameter of that form. They do not require the field-space metric to be that form, and nothing on
+shell changes if it is another one. Requiring it is (P). Apart from this, only the sign of \(1+n\lambda\) enters,
+through contour and phase prescriptions built from \(G_\lambda\): whether the one-loop measure term is
+real~\cite[Remark~7.7]{GaugeMetric}, the phase of the sphere partition
+function~\cite{Polchinski1989,IMS2026}, \cite[Remark~6.5]{GaugeMetric}, and, with \(\lambda>-1\), the window of the
+Euclidean contour rule~\cite{LMS2024}.
+\end{remark}
+%%BIG 833-859%%
+----- END LATEX B
+
+BLOCK C. Where: tools/S8_src.tex, insert immediately before the line (occurs exactly once)
+    \begin{remark}[Scope]\label{wn:rem:scope}
+
+----- BEGIN LATEX C
+\begin{remark}[The diffeomorphism premise stated on the sources]\label{wn:rem:source}
+Assumption~(iv) has a dual form. Let the internal field couple linearly to sources in \(T^*\), and let the sources at
+a covector \(k\) be the values of a conserved symmetric current, \(\tau^{\mu\nu}k_\nu=0\). The directions of \(T\)
+that no such source detects form the annihilator of these sources, which is \(k\odot V_1\)
+(Section~\ref{fib:sub:source}). So \(T\cong\Sym^2V_1\) with the gauge planes of the diffeomorphisms, and (v) gives
+\(c\,G_{-1/2}\) with \(c>0\) as in the theorem. By Proposition~\ref{fib:prop:dual}, (v) then reads: on the conserved
+sources of every light-like \(k\), the inverse of \(B\) is positive semidefinite of rank two.
+
+This form names the energy-momentum tensor where (iv) names the metric. It is the same premise on the dual space,
+and it is not weaker. Conservation of the source and invariance of the coupling under \(h\mapsto h+k\odot\xi\) are
+one statement, and the source form fixes the module as well as the gauge planes. It is also close to the conclusion.
+A massless particle of helicity two couples to energy and momentum with one universal
+strength~\cite{Weinberg1964b}, and a massless field of spin two that is coupled consistently to the total
+energy-momentum tensor, its own included, is that of general relativity~\cite{Deser1970,BoulwareDeser1975}. To assume
+that the internal field is sourced by the conserved energy-momentum tensor is therefore to assume the graviton.
+
+A count of currents does not replace the premise. The Noether currents of a Poincar\'e-invariant theory take values
+in \(V_1\otimes V_1\cong\mathbf1\oplus Y\oplus\Lambda^2\) for the translations, in \(V_1\otimes\Lambda^2\), which is
+\(V_1\oplus V_1\) and a module of dimension sixteen, for the Lorentz transformations, and in \(V_1\) for each internal
+symmetry. The sums of dimension ten are \(Y\oplus\mathbf1\) and \(\Lambda^2\oplus V_1\), and the second is a rival of
+Theorem~\ref{wn:thm:six}. The symmetric tensor of Belinfante and Rosenfeld~\cite{Belinfante1940,Rosenfeld1940} shows
+that a theory need not couple to the antisymmetric part. It does not exclude an independent conserved antisymmetric
+current, such as the one that a string carries~\cite{KalbRamond1974}. With a vector current, that is the source space
+of the Maxwell field with a two-form (Remark~\ref{wn:rem:feynman}). We therefore state the source form as a
+restatement of (iv), and not as a derivation of it.
+\end{remark}
+
+----- END LATEX C
+
+BLOCK D. Where: tools/S8_src.tex, in Remark wn:rem:feynman, on the line (occurs exactly once)
+    quantisation needs ghosts for ghosts, so \(B\) on \(T\) is not the whole inner product of its unphysical sector. A
+insert the sentences below after "unphysical sector." and before the final "A" (which begins "A theory with a field
+absent from its action").
+
+----- BEGIN LATEX D
+Nor does a condition on the exchange alone exclude it. For any gauge planes, the inverse of \(B\) has rank
+\(\dim T-\dim P_k-\dim(P_k\cap P_k^\perp)\) on the annihilator of \(P_k\) (Proposition~\ref{fib:prop:dual}). For this
+theory it is positive semidefinite there, of rank three, the number of physical modes, while
+\(\dim T-2\dim P_k=2\). So positivity of the exchange between conserved sources admits the theory. What excludes it
+on the source side is the count \(\dim T-2\dim P_k\), and by the same proposition that count is \textup{(N3a)}.
+----- END LATEX D
+
+NEW_BIB entries for tools/assemble.py (format of the existing dictionary):
+  'Weinberg1964b': r"S.~Weinberg, \emph{Photons and gravitons in S-matrix theory: derivation of charge conservation and equality of gravitational and inertial mass}, Phys.\ Rev.\ 135 (1964) B1049, \doi{10.1103/PhysRev.135.B1049}.",
+  'Deser1970': r"S.~Deser, \emph{Self-interaction and gauge invariance}, Gen.\ Rel.\ Grav.\ 1 (1970) 9, \arxiv{gr-qc/0411023}, \doi{10.1007/BF00759198}.",
+  'BoulwareDeser1975': r"D.~G.~Boulware, S.~Deser, \emph{Classical general relativity derived from quantum gravity}, Ann.\ Phys.\ 89 (1975) 193, \doi{10.1016/0003-4916(75)90302-4}.",
+  'vanDamVeltman1970': r"H.~van~Dam, M.~Veltman, \emph{Massive and massless Yang--Mills and gravitational fields}, Nucl.\ Phys.\ B 22 (1970) 397.",
+  'Zakharov1970': r"V.~I.~Zakharov, \emph{Linearized gravitation theory and the graviton mass}, JETP Lett.\ 12 (1970) 312.",
+  'Belinfante1940': r"F.~J.~Belinfante, \emph{On the current and the density of the electric charge, the energy, the linear momentum and the angular momentum of arbitrary fields}, Physica 7 (1940) 449, \doi{10.1016/S0031-8914(40)90091-X}.",
+  'Rosenfeld1940': r"L.~Rosenfeld, \emph{Sur le tenseur d'impulsion-\'energie}, M\'em.\ Acad.\ Roy.\ Belg.\ 18 (6) (1940) 1.",
+(The van Dam-Veltman DOI is left out because I could not confirm it.)
+
+======================================================================================================================
+8. TASK 7: THE JOURNAL REFEREE'S POINT 3.2 (THEOREM B AS THE MAIN RESULT)
+======================================================================================================================
+
+8.1 Is Theorem A a corollary of Theorem B? NO. [S, H]
+  Theorem A (4.5) assumes: (i), (ii); (iii) a bundle with a natural section built from the metric, flat point; (iv)
+  P_k spanned by diffeomorphism symbols of any order; (v) (N3a) and (N3b+).
+  Theorem B (4.14) assumes: (i), (ii); an irreducible Feynman structure Pi on (T,B) with P_k = im Pi(k); (N3b+).
+  - A's premises do not contain a Feynman structure. One exists (Pi_dD) only after A's conclusion is reached, and
+    reaching it is A's own proof (Lemma 4.4). So B cannot be applied to A's premises without proving A first.
+  - B's premises do not contain the diffeomorphisms, the flat point or the natural section, and (N3a) is derived
+    (Lemmas 4.10, 4.12).
+  - What A has and B lacks: no dynamics at all (no operator, no order, no gauge fixing, no symmetry of B Pi);
+    symbols of every order; a proof that is complete in the paper. What B has and A lacks: the metric and the
+    diffeomorphisms as conclusions; (N3a) not assumed; the Fierz-Pauli operator as a conclusion. B's costs:
+    second order, polynomial Pi, irreducibility (which is nullness by Lemma 4.12), the identification of B with the
+    Feynman-gauge kinetic form, and Proposition 4.13 proved only in outline.
+  - Accurate relation: given (i), (ii) and (N3b+), each of {(iii), (iv), (N3a)} and {(A5')} implies the common
+    conclusion, and the conclusion implies the other premise at the level of symbols. They are two sufficient
+    premises with one conclusion. "Special case" is wrong; "the form in which the gauge planes are named in advance"
+    is right.
+
+8.2 The journal referee's 3.2 ("Theorem A's premise is close to its conclusion") is fair, and S8 already says so in
+Remark 4.7 ("it is close to the conclusion ... It relocates the premise"). Leading with B answers 3.2 but exposes the
+paper to 3.3 at the front. Block A is what answers 3.3, on the space of metrics only (M6).
+
+8.3 Sentences that would change if Theorem B leads [S; line numbers of tools/S8_src.tex]
+  - Abstract, l.24-32: block E1.
+  - l.67: "Our answer is the relation between the gauge directions of the internal space and the diffeomorphism
+    group." -> "Our answer is that the internal form is the kinetic form of a free gauge theory with an irreducible
+    symmetry; the diffeomorphisms then follow, or can be assumed."
+  - l.71-125, subsection "The main result": order of (A5) and (A5'), of the two theorem boxes and of the paragraphs
+    after them. The boxes are lettered automatically: swapping them swaps the letters A and B in the paper and
+    against every external document that says "Theorem A" (the journal report, the response, this note). Either keep
+    the order of the boxes and change only the surrounding text, or accept the relabelling and say so in the
+    response.
+  - l.97-101: "The theorem is a conditional uniqueness statement ... so (A5) is the premise that carries the result."
+    Must be rewritten for two premises.
+  - l.103: "A second form replaces (A5) by a premise that does not mention the metric."
+  - l.119-125: "Here the diffeomorphisms are a conclusion ..." moves up.
+  - l.148: "Theorem~\ref{intro:main} drops the natural-bundle premise of both".
+  - l.197-201 (status): "The proof of Theorem~\ref{intro:main} is complete in this paper ... Theorem~\ref{intro:mainB}
+    uses in addition ... Proposition~\ref{wn:prop:U}, whose computation is in the record." If B is the main result
+    this sentence becomes an admission about the main result (M7).
+  - l.208: "why (A5) or (A5') should hold".
+  - l.302-303: "Apart from Theorem~\ref{wn:thm:diffeo}, which recovers the value through (P)".
+  - Section 4 title "Diffeomorphisms as the only gauge redundancy" and subsection title "A second form: gauge planes
+    of a free gauge theory" (l.307, l.560-566).
+  - Remark 4.7 (wn:rem:status), third paragraph, "Section~\ref{wn:sub:feynman} answers in part ..." and Remark 4.15,
+    first paragraph ("keeps (i), (ii) and (N3b+) of Theorem 4.5 and replaces (iii), (iv) and (N3a)").
+  - In tools/assemble.py, the REF_FIX sentence "We do not use this estimate as evidence; the selection rests on
+    Theorem~\ref{wn:thm:diffeo}."
+  - Conclusion, l.1205-1208 and l.1215-1217: blocks E2, E3. Also l.1212-1213, the second agenda question ("Why
+    should the pure-gauge directions of the internal space be those of the diffeomorphisms and of nothing else?")
+    needs its twin: "or why should the internal form be the kinetic form of an irreducible free gauge theory?"
+
+BLOCK E1 (abstract). Where: tools/S8_src.tex, replace the nine consecutive lines (the block occurs exactly once)
+    them. Our main result is a conditional uniqueness theorem. Let one generation be a half-spin module of the
+    internal space, and let the gauge directions of that space be null with a positive physical quotient. At a flat
+    point, and at the level of symbols, if those gauge directions are the ones of the diffeomorphisms acting on the
+    section built from the metric, then the internal space is the space of metric variations, with \(\lambda=-1/2\) and
+    signature \((6,4)\). The distinguishing principle is that the pure-gauge directions of the internal space are those
+    of the diffeomorphisms and of nothing else. It is a premise, and we do not derive it. A second form of the theorem replaces it: if the gauge directions are
+    those of any free, massless, second-order gauge theory whose gauge symmetry is irreducible, with no field absent
+    from the action, in a Feynman gauge whose kinetic form is the internal form, then that theory is linearised
+    gravity. The signature then has known consequences. The compact type is Pati--Salam, a
+by
+
+----- BEGIN LATEX E1
+them. Our main results are two conditional uniqueness theorems. In both, one generation is a half-spin module of the
+internal space, and the quotient of the physical modes is positive. In the first, the gauge directions of the
+internal space are those of a free, massless, second-order gauge theory whose gauge symmetry is irreducible, with no
+field absent from the action, in a Feynman gauge whose kinetic form is the internal form. Then the gauge directions
+are null, the internal space is the space of metric variations, with \(\lambda=-1/2\) and signature \((6,4)\), and
+the theory is linearised gravity. The metric and the diffeomorphisms are conclusions. The premise is not a
+consistency condition: a Maxwell field with a two-form field is a healthy theory that it excludes. In the second,
+the gauge directions are named in advance. At a flat point, and at the level of symbols, if they are null and are
+those of the diffeomorphisms acting on the section built from the metric, the conclusion is the same. That premise
+is close to the conclusion. We derive neither premise. The signature then has known consequences. The compact type is Pati--Salam, a
+----- END LATEX E1
+
+BLOCK E2 (conclusion). Where: tools/S8_src.tex, replace the four consecutive lines (the block occurs exactly once)
+    physical modes leaves six. Parity removes the de~Sitter module. Under the premises of Theorem~\ref{intro:main}, what singles out the space of metrics
+    is that its gauge directions are those of the diffeomorphisms: then the internal space is the space of metric variations, the
+    DeWitt parameter is \(-1/2\), the signature is \((6,4)\), the compact type is Pati--Salam, reflection is left--right
+    parity, and a pure vacuum leaves the Standard Model. The premises are stated, and they are not derived. Within them,
+by
+
+----- BEGIN LATEX E2
+physical modes leaves six. Parity removes the de~Sitter module. Two premises single out the space of metrics among
+the six. Under Theorem~\ref{intro:mainB} it is the only one whose form \(B\) is the kinetic form, in a Feynman gauge,
+of an irreducible second-order free gauge theory with positive physical modes, and the diffeomorphisms are a
+conclusion. Under Theorem~\ref{intro:main} the gauge directions are named in advance as those of the
+diffeomorphisms. In both cases the internal space is the space of metric variations, the
+DeWitt parameter is \(-1/2\), the signature is \((6,4)\), the compact type is Pati--Salam, reflection is left--right
+parity, and a pure vacuum leaves the Standard Model. The premises are stated, and they are not derived. Within them,
+----- END LATEX E2
+
+BLOCK E3 (conclusion, last sentences). Where: tools/S8_src.tex, replace the three consecutive lines (the block occurs
+exactly once)
+    of spacetime. It shows that, among the six internal spaces that pass (A1)--(A4), the space of metric variations is the
+    one whose gauge directions are those of the diffeomorphisms. It is also the only one whose form \(B\) is the kinetic
+    form, in a Feynman gauge, of an irreducible second-order free gauge theory with positive physical modes.
+by
+
+----- BEGIN LATEX E3
+of spacetime. It shows that, among the six internal spaces that pass (A1)--(A4), the space of metric variations is the
+only one whose form \(B\) is the kinetic form, in a Feynman gauge, of an irreducible second-order free gauge theory
+with positive physical modes. It is also the one whose gauge directions are those of the diffeomorphisms. The second
+statement names the gauge directions in advance. It is not a corollary of the first.
+----- END LATEX E3
+
+(The indentation of the quoted old lines above is for display. The exact strings, without indentation, are in
+referee_sf/anchors.txt and were checked against S8_src.tex by check_anchors.py.)
+
+======================================================================================================================
+9. WHAT WAS VERIFIED, AND HOW
+======================================================================================================================
+
+By computation [C] (scripts in referee_sf/)
+  - sf_check.py reruns to identical output.
+  - SF1: R_k|C_k = coG_{-1/(n-2)}|C_k, independence of the auxiliary vector, rank, sign, n = 3..6, two conventions;
+    full linear system n = 4, 5, 6; exact spans n = 3, 4, 5; number of k needed; open patch; n = 3 exception; all-k
+    version n = 2, 3, 4; complex null k; rank-only counterexample; DeWitt family on C_k.
+  - SF2: 164 random cases with degenerate configurations; inverse on the quotient, 59 cases.
+  - Section 4 table, in S8's conventions; the sum on Lambda^2 + V_1; the two-form Feynman structure and its rank drop.
+  - Section 5 enumeration of ten-dimensional sums.
+  - Uniqueness of the k-independent numerator on vector sources (yes) and on two-form sources (no in n = 4, yes in
+    n = 5).
+  - Anchors unique in S8_src.tex; big.tex lines 802, 825-833, 859.
+By hand proof [H]
+  - SF1 parts (a), (b), (c) and the variants 1.4(d), (e); the radical of R_k; SF2 and its positivity clause; the
+    structure of premise (S) and the statement that no further module passes; the helicity-two rescue (R2); the
+    decompositions of V (x) V and V (x) Lambda^2; tr Y^5; the count of eleven modules; that Theorem A is not a
+    corollary of Theorem B.
+By reading at source [S]
+  - S8.tex and tools/S8_src.tex: abstract, Section 1, Section 2 (Theorem 2.4, Propositions 2.5, Corollary 2.6,
+    Section 2.3, Remarks 2.8-2.10), Section 3.5 premises, Section 4 entire, Remark 8.2, conclusion; tools/assemble.py
+    (mechanics, NEW_BIB); gauge_metric.tex Section 10; double_copy_scoping NOTE l.160-195 and the relevant lines of
+    its script.
+By web search [W]
+  - Bibliographic data of the eleven references in 4.5 (two items partly from memory, marked). Three novelty
+    searches.
+Not verified [N] / limits of this report
+  - The journal referee's report itself was not available to me; its points are taken from the task statement and
+    the note.
+  - The papers of 4.5 were not read at source in this session.
+  - The general formula "rank drop of Pi = rank(B|P_k)" in 2.3 is checked on the two-form only.
+  - 3.3(3), signature (4,6) with a field pure gauge, is by hand only.
+  - Novelty: a negative search result is not a proof of novelty. The double-copy and textbook literature was not
+    read systematically.
+  - The LaTeX blocks were not compiled. check_anchors.py checks macros, environments, delimiters, keys and labels.

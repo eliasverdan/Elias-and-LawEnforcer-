@@ -1,0 +1,202 @@
+TEST DE: DOOR H17 -- FINITE DIRAC ENSEMBLES -- REPORT                                             31 Oct 2026
+Protocol: DE/PROTOCOL.txt (sha256 e0f24150...c1df), COMMON.txt (98b2866a...3c64), both as in ../FREEZE.txt; neither
+edited. Run by the main session. Scripts and outputs in this folder (Files, below).
+
+=====================================================================================================================
+VERDICT
+=====================================================================================================================
+- As registered: no branch of the frozen rule is met (INCONCLUSIVE in COMMON's vocabulary), only because DE-3's
+  registered numerical check failed (n = 4: fitted exponent 3.40 against 6, outside its tolerance of 2.4). LI-QUANTUM
+  fails, so neither PASS-CANDIDATE nor MODEL-BUILDING applies; every other condition of the CLOSED branch holds: DE-5
+  holds, eta_ens has BT's sign at every point, and both Fact-1 controls vanish to rounding.
+- With deviation D1 (declared, after the run): CLOSED (theorem + tested). The failure is in the check, not the claim:
+  - the registered 3-point fit evaluated on the exact probabilities gives the same 3.407 (referee,
+    working/referee_checks/DE_JOR/r_de3_exponent_output.txt), so the check could not have passed at any sample size;
+  - its eps grid and tolerance were choices made in de_run.py, not in the frozen text, which asks only to "check the
+    exponent numerically for one weight";
+  - the local slopes from the registered counts rise toward k as eps falls: n = 2, 0.8649 -> 0.9360; n = 3,
+    2.1680 -> 2.5524 (referee, r_de_misc_output.txt).
+  D1 checks the same claim. The exponent n(n-1)/2, so 28 at n = 8, follows analytically from the substitution
+  x_j = eps x_1 y_j; the numerics validate the formula against direct sampling at the registered eps (|z| <= 0.95).
+  The limits P(eps)/eps^k -> 4, 80, 10752 (n = 2, 3, 4) and 4.18e22 eps^28 at n = 8 are exact (Selberg; referee,
+  r_de3_exponent_output.txt).
+- For the constructions tested: finite Dirac ensembles on
+  the strict-K2 linear arena with the single-trace weights W1 (Barrett-Glaser type) and W2 (heat kernel plus a
+  declared confinement) do not concentrate on the rank-one stratum, and averaging over extra geometries with convex
+  cutoffs keeps the spread.
+- MEASURE: REPULSION-UNEQUALISES, at all 56 grid points (the rule needed the 42 with beta >= 1). Repulsion spreads the
+  Takagi values apart, and that cuts both ways (wording revised after the referee, S2):
+  - it makes typical spectra LESS equal than independent values, which contradicts the literal wording of BP's [S]
+    ("eigenvalue repulsion favours the spread", i.e. S8);
+  - it suppresses the rank-one stratum: 21 of the 28 powers of eps come from the Vandermonde (independent values give
+    eps^7), and on the bare measure it lowers P(r > 0.6) from 1.3e-2 to 1.2e-4 (referee, r_de2_measure_output.txt
+    part (3)). That is the part of the [S] that bears on the Li sign.
+  So the [S]'s conclusion holds and its stated mechanism is half right; the classical action's preference for S8
+  (Schur) does the rest.
+- Supplementary, not registered (deviation D2): with the bidoublet integrated out (the restricted span), the Li gap is
+  reduced but not reversed: classically by exactly 2/7 at every norm tested, and in the ensemble at every beta and
+  norm tested once errors are included (D2 below).
+
+=====================================================================================================================
+CONTROLS
+=====================================================================================================================
+- The record's module rebuilt (itl_checks.py l.24-155, copied): D5 and E isospectral and of unit norm (de_output.txt
+  [setup]; J = Gam(0,2,4,7,9) as in the record).
+- Fact 1, control (i): with phi = 0, |S(E) - S(D5)| = 7.8e-16.
+- NAS l.73-74, control (ii): with the full LR menu (an arbitrary 8x8 complex Y from R to L, J-completed),
+  spec D(Y W^T, W H W^T) = spec D(Y, H) to 9.8e-15 for random Y, H and W in U(8). So Z(H) is exactly U(8)-invariant
+  and eta_ens = 0 there by a change of variables. With the colour-universal block the same rotation moves the spectrum
+  by 0.04: it is a U(8)-breaking carrier (NAS c1 T6; ITL C12).
+- The bidoublet blocks are linear in phi, Hermitian, odd and J-real (de_output.txt DE-4).
+
+=====================================================================================================================
+RESULTS PER PART
+=====================================================================================================================
+DE-1 -- the measure (theorem with a check): PASS
+- Claim. Under H = U diag(sigma) U^T (Takagi), Lebesgue measure on Sym^2(C^8) (72 real dims) pushes forward to
+  x_k = sigma_k^2 with density proportional to prod_{i<j} |x_i - x_j| on x >= 0: beta = 1 in x, no power of x_k.
+  Degree check: the density has degree 28 + 8 = 36 = 72/2, the homogeneity of d^72 H under H -> cH in x = sigma^2.
+- Derivation (added after the referee, S3; the degree count alone does not fix the power of x). Write H = U S U^T,
+  S = diag(sigma), dOmega = U^dag dU (anti-Hermitian). Then U^dag dH conj(U) = dS + dOmega S + S dOmega^T. A diagonal
+  entry is d sigma_k + 2 i sigma_k Im dOmega_kk (factors 1 and 2 sigma_k). In an off-diagonal entry (j < k) the real
+  and imaginary parts of dOmega_jk enter with sigma_k - sigma_j and sigma_k + sigma_j. So
+  |J| = 2^n prod_k sigma_k prod_{j<k} |sigma_j^2 - sigma_k^2|, and sigma_k d sigma_k = dx_k / 2 gives prod |x_i - x_j| dx.
+  The referee checked the 72 x 72 Jacobian at n = 8 against this formula to 5e-14, and n = 2 analytically
+  (working/referee_checks/DE_JOR/r_de1_takagi_output.txt, r_de1b_euler_ratio_output.txt).
+- Check (de_output.txt DE-1). 100 000 direct Gaussian samples (density ~ exp(-tr H H^dag)) against a 2000-chain
+  Metropolis sampler of prod|x_i - x_j| exp(-sum x): sum x 35.98(2) vs 35.99(1) (exact 36); min x 0.1249 vs 0.1250;
+  max x 13.213 vs 13.210; p 0.2433 vs 0.2433; all |z| <= 0.52. Control: the chain with an extra factor prod x_k gives
+  sum x = 43.99 (expected 44) and min x = 0.358; the direct sample rejects it.
+
+DE-2 -- the shape distribution: LI-QUANTUM fails; REPULSION-UNEQUALISES
+- 7 weights x 8 values of beta = 56 points; 1000 chains, 120 000 retained samples per point; independent-eigenvalue
+  comparison by exact inverse-CDF sampling (40 000 x 8 per point). Table: de_output.txt DE-2; de_results.json.
+- LI-QUANTUM: P(r > 0.9) = 0 at every point (r = x_max / sum x), with and without the Vandermonde. Every weight is
+  convex on [0, inf), so its classical fixed-norm minimum is S8 (Karamata; checked on [0, 50]).
+- MEASURE: the mean of p = sum x^2 / (sum x)^2 is larger with the Vandermonde than without at all 56 points. Examples:
+  W1 g = -1: beta = 1, 0.1964 vs 0.1686; beta = 10, 0.1689 vs 0.1362; beta = 1000, 0.1255 vs 0.1251 (both -> 1/8).
+  W2 eps = 0.1: beta = 3, 0.1818 vs 0.1445.
+- Internal checks: W1 g = 0 is homogeneous, so p must be beta-independent: 0.2065-0.2067 at all eight beta. W1 g = +1
+  has the trivial classical vacuum H = 0, where the shape law is the measure's own: p -> 0.2433, DE-1's Gaussian value
+  (0.2427 at beta = 1000).
+- Reading. Repulsion pushes the Takagi values apart, so the typical configuration is less equal than S8 (larger p),
+  never close to rank one: at the trivial vacuum the measure alone gives p = 0.243 (rank one is 1, S8 is 0.125).
+
+DE-3 -- the rank-one neighbourhood (theorem with a check): registered check FAIL; claim confirmed by D1
+- Claim. For any weight bounded near the stratum, P(x_(2) <= eps x_(1)) = O(eps^28) at n = 8: seven small values
+  (7 dimensions) times their Vandermonde (degree C(7,2) = 21). In general k = n(n-1)/2.
+- Registered check (de_output.txt DE-3): fitted log-log exponents 0.91 (n = 2, expected 1), 2.36 (n = 3, expected 3),
+  3.40 (n = 4, expected 6). The tolerance |slope - k| < 0.35 k + 0.3 fails at n = 4. FAIL as registered.
+- D1 (de_fix_output.txt D1): x_j = eps x_1 y_j gives the exact formula
+  P(eps) = n eps^k Gamma(k+n) E[prod_j (1 - eps y_j) prod_{i<j} |y_i - y_j| exp(-eps x1 sum_j y_j)] / Z,
+  Z the Selberg integral. It reproduces direct sampling at the registered eps (n = 2, 3, 4: |z| max 0.32, 0.95, 0.73),
+  and P(eps)/eps^k converges to finite positive limits: 3.31, 3.92, 3.99, 4.00 -> 4 (n = 2); 41.7, 74.6, 79.4,
+  79.9 -> 79.95 (n = 3); 2404, 9128, 10571, 10729 -> 10747 (n = 4), at eps = 0.1, 0.01, 0.001, 0.0001. Those limits
+  are Monte Carlo estimates of n Gamma(k+n) <|Delta(y)|> / Z; the exact values are 4, 80 and 10752 (and 4.18e22 at
+  n = 8; referee, r_de3_exponent_output.txt). The exponent is exactly k, analytically; the numerics validate the
+  formula. The registered eps grid sat where P(eps)/eps^k still varies by a factor 2-4.
+
+DE-4 -- the restricted span (eta): eta_ens > 0 at all 15 points
+- Ensemble over (H, phi), phi the colour-universal complex bidoublet (8 real), weight exp(-beta S), S = g Tr D^2 +
+  Tr D^4 with g = -1 (W1). For each direction n of phi, S(r n) = S0 + r^2 A2 + r^4 A4 exactly (deviation 1.2e-14;
+  odd powers vanish because each bidoublet block must be paired to return to a sector), so the radial integral is done
+  by quadrature and the direction is averaged over 40 000 points of S^7, paired between D5 and E.
+- Results (de_output.txt DE-4), eta_ens = W(E) - W(D5) with 10-batch errors:
+    beta    0.5 s*              s*                  2 s*
+    0.3     +0.0033 (7e-4)      +0.0795 (2.6e-3)    +1.127 (1.0e-2)
+    1       +0.0054 (6e-4)      +0.1084 (2.2e-3)    +1.416 (8e-3)
+    3       +0.0065 (1.4e-3)    +0.1217 (4.2e-3)    +1.727 (7e-3)
+    10      +0.0079 (1.8e-3)    +0.1285 (7.0e-3)    +1.921 (4e-3)
+    100     +0.0108 (3.5e-3)    +0.1290 (8.5e-3)    +1.994 (3e-3)
+- Theorem (non-perturbative extension of BT). Along the rank-one orbit at fixed norm, S(phi, H) is affine in H's weak
+  marginal rho_B (checked along D5 -> E: deviation from a line in cos^2 theta 2.1e-14; Tr D^2 is orientation-free and
+  the H-phi cross terms of Tr D^4 are tr((1 (x) phi^dag phi)(H-bar H))-type, linear in H-bar H). So
+  Z(rho_B) = int dphi exp(-beta [A(phi) + L_phi(rho_B)]) is log-convex in rho_B (Hoelder), and W = -(1/beta) log Z is
+  concave on the 2x2 density matrices: its minimum is at a pure marginal, D5's orbit, at every beta. That last step
+  uses that all pure marginals give the same W (SU(2)_R invariance of the phi measure and of spec D). The hypothesis
+  fails for weights of higher degree (Tr D^6 has terms quadratic in H-bar H); BT's one-loop theorem covers every
+  regulator at one loop. The premise was checked here only along the D5 -> E path; the referee checked it on 300
+  random rank-one points (residual <= 1.4e-12) and found Tr D^6 not affine (residual up to 70)
+  (r_de45_checks_output.txt).
+- Size and regime. Here the bidoublet condenses at the Majorana scale (no hierarchy), so the effect is tree-level: at
+  large beta eta_ens -> 2/7 of the phi = 0 shape gap (0.129 against 0.4375 at s*; 1.994 against 7 at 2 s*; the
+  classical min over phi gives exactly 2/7, D2 below). At the physical hierarchy (phi << m_R) the classical part is
+  O((phi / m_R)^2) (SAA L-2) and the fluctuation part is BT's loop-size tilt, 1-7 % of b.
+
+DE-5 -- averaged geometries (theorem with a check): PASS
+- Theorem. For any extra factor with D_X^2 >= 0 in product form, Tr f(D_X^2 (x) 1 + 1 (x) D_F^2) = c_X +
+  2 sum_k h_X(x_k), h_X(x) = sum_mu mult(mu) f(mu + x). If f is convex on [0, inf), each h_X is convex, so by Karamata
+  x majorised by y implies S_X(x) <= S_X(y) for every X. Integrating, -log int dX exp(-S_0(X) - S_X(x)) inherits the
+  order: the effective potential is Schur-convex, for any positive ensemble of geometries. Only convexity of f is
+  used (complete monotonicity, as registered, implies it). In flat 4D the density of states u du makes h'' = f, so
+  there positivity suffices (prop:schur).
+- Check (de_output.txt DE-5): 300 random pairs (x, T x), T a random T-transform, on random ensembles of 12
+  fuzzy-sphere-like spectra, three CM cutoffs: 0 violations in 900 comparisons; the order rank one >= random >= S8
+  held on 50 further ensembles. Control: a positive, non-convex smooth step on single spectra at the cutoff scale
+  violates the order in 328 of 600 pairs (as Test B found for non-CM cutoffs at the cutoff scale).
+- The registered check uses CM cutoffs only, so it tests the CM special case of the theorem. The referee ran three
+  convex non-CM cutoffs: 0 violations in 1500 pairs each, while two non-convex ones give 737 and 434
+  (r_de45_checks_output.txt).
+
+D2 -- supplementary, not registered: the Li comparison with phi integrated out
+- de_fix_output.txt D2: W(S8) - W(D5) (positive = rank one lower), W1 g = -1:
+    s/s*   phi = 0 gap    classical min_phi    beta = 1     beta = 10    beta = 100
+    0.10   -0.000044      -0.000031            -0.000114    -0.000052    +0.000194
+    0.20   -0.000700      -0.000500            -0.000838    -0.000571    +0.000339
+    0.35   -0.006565      -0.004689            -0.005768    -0.004799    -0.002621
+    0.50   -0.027344      -0.019531            -0.021897    -0.019452    -0.016511
+    1.00   -0.437500      -0.312500            -0.329060    -0.309032    -0.308510
+    2.00   -7.000000      -5.000000            -5.584429    -5.079371    -5.005965
+- Classically the condensed bidoublet subtracts exactly 2/7 of the gap at every norm and never reverses it.
+- The two positive beta = 100 entries were printed without errors; DE-4's errors at beta = 100 are ~3e-3, far above
+  them. de_fix2.py recomputed the small-norm rows with 10-batch errors and 400 000 directions (de_fix2_output.txt):
+    s/s*   beta = 10              beta = 30              beta = 100             phi = 0 gap
+    0.10   -0.000033 (2.7e-5)     -0.000037 (3.5e-5)     -0.000006 (3.4e-5)     -0.000044
+    0.20   -0.000511 (1.1e-4)     -0.000528 (1.4e-4)     -0.000396 (1.4e-4)     -0.000700
+    0.35   -0.004748 (3.3e-4)     -0.004822 (4.4e-4)     -0.004384 (4.5e-4)     -0.006565
+  Every entry is negative or consistent with zero; the two earlier positives were Monte Carlo noise of the
+  40 000-direction run. At beta = 100 the effective sample size is only ~70 of 400 000 directions, so the errors
+  there are not reliable. The firm statements are: no reversal at beta <= 30, and none in the beta -> infinity limit,
+  where the bidoublet reduces the gap by exactly 2/7 (classical; referee confirms 2/7 and 5/7 exactly,
+  r_de45_checks_output.txt).
+
+=====================================================================================================================
+DEVIATIONS FROM THE PROTOCOL
+=====================================================================================================================
+- D1 (after the run): DE-3's registered fit failed on a pre-asymptotic eps grid. Replaced by the exact scaling formula,
+  validated against direct sampling at the registered eps values (de_fix.py, de_fix_output.txt). The registered
+  failure is reported above as it stands.
+- D2 (after the run; supplementary): the Li comparison with phi integrated out, prompted by DE-4's order-one eta.
+  Not part of the frozen rule; reported for completeness (de_fix.py, de_fix2.py).
+- DE-4 was run at beta in {0.3, 1, 3, 10, 100} (the protocol named no beta grid for DE-4), with the radial quadrature
+  instead of plain Monte Carlo (exact in r; checked).
+- MEASURE was evaluated at all 56 points (the rule needs the 42 with beta >= 1); the outcome is the same on both sets.
+
+=====================================================================================================================
+POST-REFEREE DISPOSITIONS (31 Oct 2026; referee: ../working/referee_DE_JOR.txt, DE: 0 MUST, 4 SHOULD, 5 MINOR)
+=====================================================================================================================
+All nine items accepted and applied above.
+- S1 the as-registered outcome named (INCONCLUSIVE: no branch met), beside the D1 verdict; the referee's two facts
+  (the fit fails on exact values; grid and tolerance were script choices) added.
+- S2 the MEASURE reading revised: repulsion makes spectra less equal AND suppresses the rank-one stratum (21 of the
+  28 powers); the [S] is half right.
+- S3 the Takagi Jacobian derivation added (DE-1).
+- S4 exact D1 limits (4, 80, 10752; 4.18e22 at n = 8) given; the exponent is analytic, the numerics validate.
+- m1 40 -> 42; m2 the local slopes now cited from the referee's saved output (0.8649 -> 0.9360, 2.1680 -> 2.5524);
+  m3 DE-5's convex non-CM cases cited; m4 DE-4's premise on the whole orbit cited, and the SU(2)_R step stated;
+  m5 D2's beta = 100 errors marked unreliable.
+
+=====================================================================================================================
+WHAT WAS NOT DONE
+=====================================================================================================================
+- The 4D path-integral reading of H17 (protocol sec. 4): it is the perturbative H17 at the spectral action's couplings,
+  already in the record (NAS Fact 3, BT, P2).
+- Multi-trace or non-polynomial ensemble weights beyond W1 and W2 (multi-trace weights are declared, NAS row A1).
+- Three families; the cone arena (excluded under strict K2 on NAS's reading).
+
+=====================================================================================================================
+FILES
+=====================================================================================================================
+- PROTOCOL.txt (frozen). de_run.py -> de_output.txt, de_results.json, de_run_stdout.txt (the registered run).
+- de_fix.py -> de_fix_output.txt (D1, D2). de_fix2.py -> de_fix2_output.txt (D2 continued).
+- REPORT.txt (this file).

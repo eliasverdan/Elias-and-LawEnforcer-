@@ -1,0 +1,97 @@
+COMPUTATION CB: the scalon stiffness B and the light-Higgs quartic at two loops. PROTOCOL, 22 Nov 2026.
+Written before any CB computation. Frozen with the marker below; witness working/FREEZE_WITNESS_CB.txt.
+
+0. WHY
+ - Audit HA (../higgs_matching_audit_2026-11-22/, refereed, DISPOSITIONS_HA.txt) found that at the record's B1 points
+   the one-loop light-Higgs quartic moves by 0.12-0.15 in lambda over mu in [mu_m, 4 mu_m].
+   - The cause is the scalon stiffness B, which grows 1.7-2.0x from heavy-scalar loops.
+   - The record's running is Callan-Symanzik consistent with its one-loop potential, so this is a genuine higher-order
+     effect. "The two-loop term of B is the largest uncomputed piece" (JN1P l.597-599).
+ - Author, 22 Nov, offered the controlled computation of B: "Yes, compute B".
+
+1. METHOD (fixed now)
+ 1.1 Points: audit HA's four points with a stable light state:
+   - 0: HSM t0, tan b 0.2, sig +1;
+   - 1: HSM t0, tan b 0.8, sig -1;
+   - 3: HSM t0*, tan b 0.8, sig -1;
+   - 5: GL-HS B1_w1, tan b 0.5, sig +1, at its own '1e-05H_sc' setting.
+   Each is recomputed as in ha_heavy.py: the light state h, its real direction r, and E.
+ 1.2 The effective potential on the plane phi = s n + h r (units of mu), Landau gauge, MS-bar:
+       V = V0 + V1 + V2.
+   - V0 is the tree potential with the record's E term and the declared uniform doublet mass m_t^2.
+   - V1 is the one-loop potential.
+   - V2 is the general two-loop potential of S.P. Martin, Phys. Rev. D 65, 116003 (2002) [hep-ph/0111209]: the terms
+     SSS, SS, SSV, VS, VVS, gauge (VVV and ghost), FFS, FFbarS, FFV and FFbarV, with the paper's loop functions and
+     coupling conventions.
+   - Couplings, in mass eigenbases at each field point:
+     - scalar cubic lambda^{ijk} = V0'''(phi), from the record's basis Hessians by exact differences, since V0'' is
+       quadratic;
+     - scalar quartic lambda^{iijj}, from V0''(u_j), since the Hessian is quadratic;
+     - g^{aij}, g^{abi}, g^{aaii}, from the content's generators and couplings;
+     - g^{abc}, from the gauge group's structure constants in the vector mass basis;
+     - y^{IJk} = dM_F/dphi_k, from the record's Yukawa structures;
+     - the fermion gauge couplings, from the fermion generators.
+   - The masses include m_t^2 and the E term, as in V1.
+ 1.3 Matching convention (as the record's V1_heavy_E and audit HA's corrected method, carried to two loops):
+   - "light" fields are those massless at the vacuum (s0, 0) after the tuning: the SM gauge bosons, all fermions at
+     f = 1e-5, the D5 Goldstones, n, r and r's electroweak partners;
+   - every one- or two-loop term whose lines are ALL light is removed;
+   - mixed light-heavy terms are kept.
+ 1.4 Tuning at two loops: m_t^2 such that d^2 V/dh^2 = 0 at the vacuum (s0, 0) of V. The vacuum minimises V(s, 0).
+ 1.5 Light quartic: the valley V_val(h) = min_s V(s, h) at h = eps s0, eps in {0.02, ..., 0.08}, fitted as in ha_run.py:
+       lambda^(2) = 4 a4 + dl_mf,
+   with dl_mf the record's tree exchange of the other heavy scalars. Also reported:
+   - B_eff = (1/2) d^2V(s,0)/d(s^2)^2 at s0;
+   - K_eff and Lam_eff, defined as in ha_run.formula_b;
+   - the one-loop values at the same point, i.e. with V2 off.
+ 1.6 Scales and running. mu in {mu_m, 2 mu_m, 4 mu_m}. Two treatments of the couplings at mu:
+   - (a) the record's one-loop running, as in audit HA;
+   - (b) (a) plus the two-loop running of V0's plane coefficients (s^4, s^2 h^2, h^4) from mu_m, at first order in
+     ln(mu/mu_m). The two-loop beta of those coefficients is extracted at mu_m from the two-loop RG relation
+         beta2.dV0/dc = - mu d/dmu V2|explicit - beta1.dV1/dc + gamma1 phi.dV1/dphi,
+     fitted on the plane. The two-loop anomalous-dimension term is absorbed into the fitted coefficients.
+   (b) is the consistent two-loop scale test; (a) is reported beside it.
+ 1.7 Validation (controls; must pass before any label):
+   - V1: the loop functions reproduce the paper's special cases and closed forms, and I(x,y,z) agrees with an
+     independent numerical evaluation to 1e-8 relative;
+   - V2 (the O(N) toy): N = 8, V0 = (lam/4!)(phi.phi)^2 + (m^2/2)(phi.phi), built with the same coupling-extraction
+     and assembly code. The order-hbar^2 RG relation
+         mu d_mu V2 + beta1.dV1/dc + beta2.dV0/dc - gamma2 phi.dV0/dphi = 0
+     must hold, using differences of field points so that the vacuum energy drops out. The O(N) values are:
+     - beta_lam = (N+8)/3 lam^2/(16pi^2) - (3N+14)/3 lam^3/(16pi^2)^2;
+     - beta_m2 = (N+2)/3 lam m^2/(16pi^2) - 5(N+2)/18 lam^2 m^2/(16pi^2)^2;
+     - gamma = (N+2)/36 lam^2/(16pi^2)^2.
+     Pass: the relation holds to 1e-6 of |mu d_mu V2| at three field-point pairs;
+   - V3 (the full model): the double logarithmic derivative of V2,
+         (mu d_mu)^2 V2 = beta1.d_c[STr M^4/(32 pi^2)] - gamma1 phi.d_phi[STr M^4/(32 pi^2)],
+     must hold at one plane point, to 1e-4 relative. This checks the leading-log normalisation of every V2 term;
+   - V4: the audit's one-loop numbers are reproduced with V2 off, to 1e-6.
+
+2. LABELS (frozen)
+ - B-CONTROLLED: under (b), lambda^(2) varies by <= 0.02 over the three scales at every point, and |V2's shift of B_eff
+   at mu_m| <= 50 % of B_eff^(1).
+ - B-UNCONTROLLED: otherwise. Perturbation theory does not settle B at these points.
+ Where B-CONTROLLED, the light-Higgs verdict at each point, at mu_m under (b):
+ - WINDOW: lambda^(2) in [-0.0179, +0.0015];
+ - VACUUM-ONLY: a vacuum exists (lambda^(2) > -0.1219), outside the window;
+ - NO-VACUUM: otherwise.
+ - Overall: B1-HIGGS-WORKS if WINDOW at >= 2 points; B1-HIGGS-FAILS if NO-VACUUM or VACUUM-ONLY at all four; MIXED
+   otherwise.
+
+3. PREDICTIONS (main session, before any run; scored as written)
+ Q1 The validation controls pass after debugging (80 %).
+ Q2 V2 raises B_eff at mu_m by +5 % to +40 % (55 %). Either sign possible.
+ Q3 Under (b), the scale spread of lambda^(2) falls from 0.12-0.15 to 0.02-0.06 (50 %): improved but not always below
+    0.02. B-CONTROLLED (35 %), B-UNCONTROLLED (65 %).
+ Q4 Where computed, lambda^(2) at mu_m lies in [-0.18, -0.08] (70 %): no point in the window. B1-HIGGS-FAILS if
+    controlled (75 %).
+ Q5 Nothing lowers the input count (95 %).
+
+4. LIMITS (stated now)
+ - Two-loop V with one-loop running of everything except V0's plane coefficients (b).
+ - The boundary at Lambda_b and the extended GW convention are taken as the record's.
+ - Fermions massless along the plane except through h, at f = 1e-5.
+ - The partner doublets and the missing nu_R Yukawa below m_R (DISPOSITIONS_HA M5, S11) are not addressed.
+ - The two-loop matching subtraction removes all-light terms only. No EFT-side two-loop V is computed separately.
+ - Nothing outside this folder is edited.
+----- marker: everything above this line is frozen -----
