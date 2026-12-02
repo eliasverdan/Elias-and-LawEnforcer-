@@ -1,0 +1,15 @@
+# Varying-background residue: construction registration
+
+7 September 2026. New unnumbered work; frozen Cards, engines, prior audits, manuscript and canonical records remain read-only.
+
+Start from the corrected exact lattice V2 Yang--Mills action. Derive the full momentum-dependent second variation, including seagull and ghost terms, directly from its Fourier blocks. Keep the off-shell Ward identity distinct from its on-shell simplification. Construct a finite-regulator benchmark with exact momentum Taylor coefficients rather than a fitted small-momentum slope, and verify it independently against assembled block determinants and action identities.
+
+Track the field-space measures found in OTHER_SECTOR_CONTROL_2026-09-07. Attempt an explicit quotient/auxiliary measure realization; distinguish a constructed successor from an inference about the parent measure. Determine whether its ultralocal Jacobians affect the subtracted kinetic term. State precisely the remaining continuum, ultraviolet, infrared, gauge-parameter and finite-counterterm requirements. Derive a controlled continuum benchmark when possible; do not promote mesh extrapolation or fitted ultraviolet tails to proof.
+
+Outputs are restricted to audits/VARYING_BACKGROUND_RESIDUE_2026-09-07*. Register before numerical computation. The new checker will retain meaningful negative controls for omitted seagulls, old block Hermitisation, off-shell truncation and momentum-routing/subtraction assumptions. Primary source references will support external technical facts; local algebra will supply the actual construction.
+
+## Construction result
+
+The note derives exact external-momentum jets from the V2 action, with actual-Card finite diagnostics and seventeen checks. It constructs the physical bulk-field quotient measure: four redundant ker(ltrans) auxiliaries are integrated, while ten additional released bulk-field directions are retained. It shows why the resulting ultralocal measure factors cancel from the commonly subtracted kinetic vertex, derives a proper-time Duhamel continuum formula and the actual interior five-dimensional Yang--Mills heat divergence, and supplies exact continuum scalar and cutoff-routing benchmarks. The massless benchmark explicitly exhibits noncommuting external-momentum and enhancement-angle limits. A final local-germ theorem establishes theta-independent local two-derivative counterterms under explicit locality/domain hypotheses. The supplied reference condition zeta=2 then defines a conditional renormalized difference. A gapped transverse reference pi/2 is proved after removing the inert photon, with an explicit warning that changing the old zero-angle reference is a rematching.
+
+The full continuum renormalized residue and pole remain open. Required data now include the varying-background operator/ghost/B domains and boundary partners, inserted heat-trace convergence and boundary counterterms in a common regulator, finite kinetic matching and light-mode treatment. No frozen output is promoted by these new finite checks.

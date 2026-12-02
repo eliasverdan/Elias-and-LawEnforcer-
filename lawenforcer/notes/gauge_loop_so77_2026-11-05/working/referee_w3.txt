@@ -1,0 +1,273 @@
+REFEREE REPORT - WORKSTREAM 3 (W3): Spin(7,7) gravi-GUT, class N
+Independent referee, 6 Nov 2026. Own code and logs in working/referee_w3/:
+  r1_blocks (C1), r2_gravity (C2), r3_spectrum + r3b_lorentz_check + r3c_constraint_surface (C3),
+  r4_clifford (C4), r5_scales (C5); r_common.py is the Lorentz-sector builder shared by r2/r3 (copied from r2).
+Nothing in the repository was edited; nothing committed; nothing installed.
+
+0. INTEGRITY
+- The frozen prefix (first 7916 bytes, through the marker line) has sha256 17d2daec...4ae6, matching
+  W3_FREEZE_WITNESS.txt. Freeze at 01:25:35; every file in w3/ is later (01:27-01:49).
+- Read in full: W3 protocol (above and below the marker), REPORT.md sections 1 and 5, W2 protocol with corrections,
+  W2 specialist note, w2_kinematics.py, all w3 scripts and logs.
+
+D1. VERDICT: CONFIRMED WITH QUALIFICATION. The fixes are harmless, but the description is wrong in fact.
+- File times: w3_gravity.py 01:44:50; run-2 log 01:47:23; w3_gravity_run1_output.txt AND w3_gravity_output.json both
+  01:49:13; degeneracy log 01:49:50.
+- The run-1 log is not empty. It holds the C2 part of the pre-fix script: different print wording, a tV step of 0.05,
+  6 torsion sets, and it ends "C2 part done". It shows the bugs at work: the solved connection has torsion 5.87
+  (run 2: 4.6e-16), and the torsion-squared terms change the h form by 42-224 % (run 2: <= 2e-15).
+- So run 1 was not stopped. It finished in the background about 2 min after run 2 was logged. Its stdout was
+  block-buffered, which is why nothing had appeared after 10 min. The same thing happened to me here: stopping a
+  background shell left its python child running until I killed it by PID.
+- Consequence: w3/w3_gravity_output.json holds the PRE-FIX run-1 numbers. It has the keys "C2ii_torsion_of_solution"
+  and "C2i_4" and no C3 entries, and it contradicts R2. Run 2's json was overwritten.
+- The fixes themselves are correct: my own construction (r2) reproduces every run-2 number (C2 below). Run 1's output
+  appeared after run 2 had been logged, so it cannot have steered the fixes.
+
+C1. VERDICT: CONFIRMED
+- r1 counts the H-invariant symmetric forms on so(7,7) block pair by block pair, with H = so(1,3)+so(6)+so(4).
+  - Connected H: 8 forms. Lorentz has 2 (Killing, and the epsilon/Pontryagin-type form); so(4) has 2 (su(2)_L and
+    su(2)_R separately); so(6), boosts, P-V+ and P-V- have 1 each. There are no cross-block forms.
+  - Adding one reflection in each of the plane, V+ and V- (no orientation forms) leaves 6: one per block. That is
+    exactly R1's case, "built from G, P_e and P_+".
+- kappa(x,y) holds to 4e-16 on all 91 generators (random coefficients).
+- Lorentz and both mixed blocks vanish iff (alpha, gamma, delta) = (beta a^2, 0, -2 beta a), symbolically. Then
+  kappa_6 = beta(a-b)^2, kappa_4 = beta(a-c)^2 and kappa_b = beta(a-b)(a-c), so health iff (b-a)(c-a) < 0.
+- With the majorant: so(6) 2b^2, so(4) 2c^2, boosts -2bc. Healthy iff bc < 0; equal couplings iff b = -c. The
+  sigma-model metric is 0.5 per boost (checked by hand). All as claimed.
+
+C2. VERDICT: (ii) CONFIRMED; (i) CONFIRMED WITH CORRECTION (the degeneracy locus is wrong)
+(ii) r2 builds the quadratic Palatini + torsion Lagrangian from the formulas, not from w3_gravity.py.
+  - A healthy graviton needs s_P = -1: TT form/k^2 = +1 in my normalisation (+2 in the author's M = T^dag Q T), for
+    timelike and spacelike k.
+  - After the Lorentz connection is eliminated, the h form equals 0.125 (= M^2/8) times the full massless Fierz-Pauli
+    form, residual 2e-16 at four momenta. This is stronger than the author's TT plus null-count check. There are 10
+    null directions.
+  - The solved connection is torsion-free to 5e-16 (Levi-Civita). Six random (t1,t2,t3) in [-2,2] change the h form
+    by <= 4e-15.
+  - Aside: the Lorentz block degenerates on codimension-1 surfaces in (t1,t2,t3). Random sets came within a minimum
+    singular value of 0.04-0.06, here and in the author's run 2. Not mapped; not needed for criterion H.
+(i) The mixed form per internal direction I (G_II = g), analytically, with units M = 1 and the author's sigma-model
+  normalisation:
+      Q/g = (1/2)(tr_eta Y)^2 - (1/2 + f^2/8)|Y^S|^2_eta + (1/2 + 4 tV - f^2/8)|Y^A|^2_eta,   Y = eta X.
+  - Rank 16 with signature (7,9) for V+ and (9,7) for V-: confirmed.
+  - No derivatives, and no cross terms with h or omega_L: confirmed. By symmetry, h and omega_L are internal singlets
+    while X carries an internal vector index.
+  - CORRECTION: the form degenerates on the LINE tV = -1/8 + f^2/32 (the 6 antisymmetric modes, rank 10) and on the
+    PLANE f^2 = 12 M^2 (the trace mode, rank 15). It does not degenerate "only at the single point tV = -1/8, f = 0,
+    which f > 0 lifts": f > 0 moves the degeneracy.
+  - Numerically: rank 10 at (tV, f^2) = (-0.109375, 0.5), (-0.0625, 2) and (-0.09375, 1); rank 15 at f^2 = 12 for any
+    tV. The author's 0.01 grid in tV straddles the line (-0.11 and -0.10 at f^2 = 0.5; -0.07 and -0.06 at f^2 = 2),
+    and f^2 = 12 lies off the grid.
+  - Neither set is open, so DEGENERATE does not apply and criterion H holds. The verdict is unchanged.
+  - The script that produced w3_gravity_check_degeneracy_output.txt (the degeneracy and mirror checks) is not in w3/.
+
+C3. VERDICT: GHOST-BELOW-CUTOFF CONFIRMED, more robustly than reported. Numbers CONFIRMED WITH CORRECTIONS. The
+mirror theorem's interpretation is WRONG.
+- Method test (r3 part A; the author's scan_poles and pole_sign copied verbatim):
+  - healthy Proca: (0.5, healthy, 3). Correct.
+  - ghost Proca: labelled ghost. Correct.
+  - tachyonic Proca: located at -0.49975, but with multiplicity 0 and labelled "ghost".
+  - Blind spots: a degenerate healthy-plus-ghost pair at one mass gives NO pole (the counts compensate), and a complex
+    pair (mixing eps = 0.1) gives none either.
+  - Both blind spots can only hide bad poles. So "every configuration has bad poles" is safe; claims that something
+    is healthy are not.
+- Mixed block, own complete method (r3 part B). I solve det M(s) = 0 as a generalised eigenproblem (all 16 roots,
+  complex ones included) and read the residues from v^dag K v; sympy gives exact factorisations.
+  - Example, V+ with kappa_P = 1, tV = 0, f = 0: det = 3(2s-1)^5(2s+1)^3/65536. That is a healthy spin-2 at s = 1/2
+    and a positive-norm spin-1 TACHYON at s = -1/2 exactly. The a = 0 vector and the spin-0 are removed by
+    Lagrange-multiplier constraints.
+  - The author's entry (-0.48038, ghost, mult 0) is a failed root refinement. Their own pole finder, run on MY
+    matrices (layout check passed), returns the same -0.48038, so the Q matrices agree and only the refinement is
+    off. The same holds for -0.3609 (exact -3/8), -1.87072 (exact -15/8) and -4.90173 (exact -5 at kappa_P = 0.1).
+  - Smallest bad pole per configuration (V+ and V- together): 0.375-0.5625 M^2/|kappa_P| (author: 0.37-0.6), i.e.
+    0.61-0.75 M/sqrt|kappa_P| in mass. The healthy spin-2 sits at (1 + f^2/4)/(2 kappa_P).
+- Lorentz block plus h (r3 part D, r3b).
+  - Method: a quadratic eigenproblem (QEP) after deleting a complement of the 10 gauge directions (h^a_0, w^ab_0).
+    Validated on a Stueckelberg Proca (healthy and ghost both correct), and a second complement
+    (h^a_0, h^0_i, h^i_j with i > j) gives identical labels.
+  - The pole positions agree with the author's. The LABELS DO NOT:
+    - kappa_L = +1, t = 0: the spin-2 at 0.5 is a GHOST (author: healthy); tachyon at -1.
+    - kappa_L = -1, t = 0: spin-2 tachyon at -0.5 (author: -0.48146); healthy singlet at 1.
+    - kappa_L = -1, t = (0.5,-0.3,0.2): GHOSTS at 0.14286 (x5) and 0.56923 (x3). The author lists all poles as
+      healthy ("ghosts 0"), so by their table this configuration would have passed the frozen criterion.
+  - Cause: at the pole the full 40x40 matrix has 10 exact gauge zero modes. The eigenvector with the smallest
+    |eigenvalue| is generically a gauge vector, whose slope is 0 (shown in r3b). The rule "ghost if slope < 0, else
+    healthy" then returns "healthy".
+  - Correct figures: the lightest bad pole is 0.5 M^2/|kappa_L| at t = 0 (both signs) and 0.14 with the torsion set
+    tried (ghosts and tachyons). In mass that is 0.38 M/sqrt|kappa_L|, a factor 2.6 below the proxy, not "about 1.5".
+- Grid actually run: kappa_P in {+-0.1, +0.3, +-1, +3, +-10} (no -0.3, no -3), and 5 (tV, f^2) pairs rather than the
+  product grid R3 states. Harmless: the poles scale exactly as 1/kappa, and the theorem below covers the rest.
+- Mirror.
+  - With equal block coefficients, K(V-) = -K(V+) and A(V-) = -A(V+) exactly: confirmed.
+  - (a) The mirror needs kappa_P+ = kappa_P- (G-weighted), equal internal-torsion coefficients and b^2 = c^2. Class
+    N (see C1) allows independent plane-V+ and plane-V- coefficients, which break it.
+  - (b) It is NOT what forces the ghosts: a single internal direction is never healthy on its own. Spin decomposition
+    in the rest frame, with g = +1 and c_A = 1/2 + 4tV - f^2/8:
+    - kappa > 0: the spin-2 is healthy at (1 + f^2/4)/(2 kappa). The spatial spin-1 sits at s = -c_A/kappa and is
+      healthy only if c_A < 0. The a = 0 spin-1 has negative norm and propagates unless tV = f^2/16. There it drops
+      out, but c_A = 1/2 + f^2/8 > 0 makes the spatial spin-1 tachyonic (checked in r3c for f^2 = 0-16).
+    - kappa < 0: the spin-2 is tachyonic.
+    - g = -1 flips every norm.
+    - Numerically, 0 of 3000 random V+ configurations are healthy (kappa in +-[0.1,10], tV in [-2,2], f^2 in [0,20]).
+  - So within the C3 family (a Yang-Mills term for a mixed block, plus Palatini, internal torsion and the sigma
+    model), a propagating mixed connection is sick in every internal direction, for any internal signature. The cause
+    is the Lorentzian plane index: the a = 0 component of omega^{aI} has the opposite kinetic sign, as in the Lorentz
+    block.
+  - Therefore this sentence is wrong: "the internal metric of signature (6,4) ... is what forces this; a gravi-GUT
+    with a definite internal space would not have it". The mirror relation itself needs only an indefinite internal
+    metric, not (6,4) in particular.
+- Frozen rule: criterion H holds and bad poles sit below M/sqrt(max|kappa|), so GHOST-BELOW-CUTOFF is correctly
+  applied.
+- The author's reading is fair, with the corrected numbers: the leading-order member is healthy, and natural kappa
+  puts the bad poles at 0.4-0.75 M/sqrt|kappa|, as curvature-squared terms do in metric or Poincare gauge gravity.
+
+C4. VERDICT: DECOUPLED CONFIRMED (frozen class). Post-hoc claim CONFIRMED BUT INCOMPLETE. One important qualification.
+- r4 builds its own Cl(7,7): reversed grading, a permuted slot assignment and a random non-orthogonal GL(128)
+  similarity, with C_+- SOLVED from Gamma^T C = -+C Gamma by commuting projectors.
+  - Frozen K^a = C_- J Gamma^a Gamma_(4) is symmetric on S+ and S-, and K^0 has signature (0,64).
+  - Couplings: so(6) 60/60, so(4) 24/24, boosts 0/96, Lorentz 12/24, P-V+ 24/96, P-V- 48/64. Identical to the
+    author's. The proof in R4 is correct.
+- A second kinetic structure is allowed but missing from class N. K'^a = C_- J Gamma^a (no majorant) is ALSO
+  symmetric on S+ (signature (32,32)), so it is a legitimate kinetic term.
+  - The author's own control line prints "symmetric on S+: [True, True, True, True]", while the code comment expects
+    "not symmetric". W2's note calls this the invariant-type form.
+  - alpha K + beta K' stays definite for small beta, and K' couples all 96 boost cases (and all compact ones).
+  - So DECOUPLED is a property of the frozen kinetic term, not of every healthy dimension-4 action.
+- The complete set of boost currents. On S+, every boost current at dimension 4 has the form
+  psi^T C_- X Gamma^a Sigma_b psi u^b_a with X in {1, J, Gamma_(4), J Gamma_(4)} (Gamma_(6) ~ J Gamma_(4) there).
+  - X = J and X = Gamma_(4) couple (96/96) and are parity-ODD under the record's g_P = Gamma_e1e2e3s1s2s3.
+  - X = 1 and X = J Gamma_(4) vanish identically and are parity-EVEN.
+  - The frozen K is even (as W2 found); K' and the axial term are odd.
+- The axial term psi^T C_- J Gamma^a e_a^mu Sigma((D_mu theta) theta) psi:
+  - Gauge invariant: a finite Spin(7,7) transformation agrees to 1e-13, and C_- is invariant.
+  - (D theta) theta = 2w on boosts and 0 on compact generators. Its boost coupling has the same norm as the compact
+    minimal one, as claimed.
+  - Not independent of K'. The redefinition psi -> exp(c Gamma_(4)) psi maps K -> cosh2c K + sinh2c K' and
+    generates -sinh2c times the axial structure. So only the sum of the K' and axial coefficients is physical: one
+    parity-odd parameter.
+  - Another relevant dimension-4 term: the X = Gamma_(4) current, also parity-odd.
+- Consequence: at dimension 4 the boosts decouple from the Majorana-Weyl fermions in every parity-even action, and
+  generically couple otherwise.
+  - R6 already assumes exact parity (no parity-odd terms) to get g_L = g_R, and that same condition forbids the axial
+    term.
+  - R4 and R5 present the axial term as an allowed free coefficient without noting that it is parity-odd: an
+    under-claim.
+  - R6's wording "no orientation-dependent term" is too strong, since the healthy kinetic term itself uses two volume
+    forms. The right condition is W2's: an even number of plane and V- volume forms.
+
+C5. VERDICT: arithmetic CONFIRMED; logic CONFIRMED WITH QUALIFICATION
+- r5 uses its own coefficients: b = 14/3, -11/3, -11/3; my own two-loop B_ab; and the Yukawa term 4y^2 for all three
+  groups, derived from Y_4 = (1/d(G)) sum C_2(F)(YY^dag). Results:
+  - M_U = 9.4749e14 GeV (1 loop) and 8.6312e14 GeV (2 loops); g_U = 0.55552; 1/alpha_U = 40.72.
+  - Scenario B at the four scales: 1/alpha_4 = 43.60/44.26/44.99/45.53; 1/alpha_L = 37.10/36.26/35.34/34.67; ratios
+    1.1752/1.2207/1.2730/1.3134; |b/c| = 1.084-1.146; kappa = 2.76-3.62. All as R5.
+  - Also reproduced: 4 pi f = 1.952e16 GeV, NDA 3.985e15 GeV, ratio 124.7, axial bound 0.133-0.169, and the (6,1,1)
+    scaling 9.2e44 yr.
+- Normalisation (minor). With the class's own normalisations (sigma term (f^2/2)(A^b)^2 per unit boost, YM term
+  -(kappa/2)(F^b)^2, kappa = 1/g^2 with T(4) = 1/2), m_b = g f/sqrt2. Then f = sqrt2 M_U/g_U = 2.20e15 GeV,
+  4 pi f = 2.76e16 GeV, NDA 5.6e15 GeV, and the cutoff lies 88x below Mbar_Pl. The verdict is unchanged.
+- (6,1,1) channel: "of order 1e45 yr" depends on how the Planck-scale auxiliary exchange is normalised; with an
+  effective mass g_U Mbar_Pl/sqrt2 it is 2e43 yr. Either way it is far above the bound.
+- Scalar exchange, which the protocol asked to estimate, is not discussed. It is negligible: none of (10,1,3),
+  (10,3,1) or (1,2,2) couples to both qq and q-l at tree level. This should be said.
+- Does R4's suppression survive the axial term at natural size?
+  - Without parity: no. With r ~ 1 the effective scale is M_b ~ 8.6e14 GeV, so tau_p ~ 1e31 yr, excluded by about
+    3 orders of magnitude. Scenario A would be EXCLUDED.
+  - With exact parity above M_b, the suppression survives up to parity-breaking corrections, which are not estimated
+    here. Exact parity is the ledger's own premise; the majorant and soldering vacua are g_P-invariant, and parity
+    breaks only at m_R = 4.5e13 GeV < M_b. The axial term, K' and the X = Gamma_(4) current are then absent at tree
+    level.
+  - So VIABLE-WITH-UV-GAP holds as frozen, and it is robust exactly when exact parity is among the premises. That
+    should replace the "r < 0.13-0.17" paragraph as the main statement.
+- Scenario B: NATURAL-ACCOMMODATING is correctly applied.
+
+C6/C7. VERDICT: REFORMULATION is FAIR, with qualifications
+- Count: nothing is predicted beyond a generic LR-symmetric PS model, and g4 = gL = gR is fitted (A: M_b to M_U; B:
+  kappa_6/kappa_4). Agreed. REFORMULATION rests on scenario B, which needs no completion below Mbar_Pl.
+- Health: state it as "REFORMULATION, with health GHOST-BELOW-CUTOFF (an EFT below 0.4-0.75 M/sqrt|kappa|)".
+  - A strict reading of "consistency needs declared structure beyond the elegant premises" could argue for
+    MODEL-BUILDING, since the ledger itself lists the action class among the added premises.
+  - But leaving out tree-level YM terms for the gravitational blocks is the Einstein-Cartan EFT, so I accept
+    REFORMULATION.
+- Over-claimed:
+  - the mirror theorem as the reason for the ghosts, and its specificity to (6,4);
+  - the "single point" degeneracy;
+  - the Lorentz-block labels;
+  - "about a factor 1.5" (it is up to 2.6);
+  - D1's description, and the json.
+- Under-claimed:
+  - (i) a propagating mixed connection is sick in every internal direction (theorem-level), for any internal
+    signature, given this action family;
+  - (ii) DECOUPLED follows from exact parity, a premise the ledger already has, so proton decay through the boosts is
+    absent at tree level with no new tuning.
+- Ledger additions: exact parity now does two jobs (g_L = g_R and boost decoupling). The frozen fermion term is the
+  parity-even member of a two-term family {K, K'}.
+- Is the mirror specific to (6,4)? No. The exact mirror needs only an indefinite internal metric (any (p,q) with
+  p, q > 0), and the ghost conclusion does not depend on it.
+
+MUST-FIX
+M1. Regenerate w3/w3_gravity_output.json from the current w3_gravity.py, or rename it. It is the pre-fix run-1
+    output (torsion 5.87; h form changing by 42-224 %) and contradicts R2. Correct D1 too: run 1 was not stopped. It
+    finished at 01:49:13 and wrote w3_gravity_run1_output.txt (pre-fix numbers that appeared only after the fix) and
+    the json.
+M2. R2(i): the mixed algebraic form degenerates on the line tV = -1/8 + f^2/(32 M^2) and on the plane f^2 = 12 M^2,
+    not only at (tV, f) = (-1/8, 0). Delete "which f > 0 lifts". The verdict is unchanged: neither set is open.
+M3. R3 mirror bullet: replace "the internal metric of signature (6,4) ... is what forces this; a gravi-GUT with a
+    definite internal space would not have it" with the single-direction result. Each internal direction is
+    unhealthy on its own; the cause is the Lorentzian plane index; the mirror only flips norms, and it needs equal V+
+    and V- block coefficients. Change R7's "the mirror theorem shows ..." the same way.
+M4. R3 Lorentz bullet: the residue labels are wrong (a gauge-mode artefact). kappa_L = +1, t = 0 has a spin-2 ghost
+    at 0.5 M^2/|kappa_L|; kappa_L = -1 with torsion terms has ghosts at 0.143 and 0.569. Report the lightest bad
+    poles as 0.5 (no torsion terms) and 0.14 (with). Change "0.6-1.0 M/sqrt|kappa|" to 0.38-0.75, and R7's "about a
+    factor 1.5" to "up to 2.6".
+M5. R4/R5: state that the axial term and the second kinetic structure C_- J Gamma^a (which the author's own control
+    found symmetric) are parity-odd, and that every parity-even dimension-4 boost current vanishes. DECOUPLED, and the
+    tree-level absence of boost-mediated proton decay, therefore follow from exact parity. Without parity the boosts
+    couple through one free parameter, and scenario A is excluded at natural size.
+
+SHOULD-FIX
+S1. Save the script that produced w3_gravity_check_degeneracy_output.txt (the mirror and degeneracy checks).
+S2. Replace the scan-based pole finder with an all-roots method (a generalised or quadratic eigenproblem after gauge
+    deletion), or at least project out the gauge modes before labelling. The scan misses degenerate opposite-norm
+    pairs and complex poles, and its "mult 0" entries are unrefined, with errors up to 4 %.
+S3. R3: describe the grid actually run (8 kappa_P values and 5 (tV, f^2) pairs), and note that kappa_P+ and kappa_P-
+    were tied.
+S4. R6: change "no orientation-dependent term" to "no parity-odd term (an odd number of plane and V- volume forms)",
+    and add that the same condition protects DECOUPLED.
+S5. R5: state that the scalar-exchange channel is negligible, and why, as the protocol required.
+
+MINOR
+m1. Normalisation of f: with the class's own normalisations, m_b = g f/sqrt2. Then f = 2.20e15 GeV,
+    4 pi f = 2.76e16 GeV, NDA 5.6e15 GeV, and the cutoff lies 88x below Mbar_Pl.
+m2. The (6,1,1) lifetime "of order 1e45 yr" is 1e43-1e45 yr, depending on normalisation.
+m3. "0.37-0.6" is 0.375-0.5625 exactly. The healthy multiplet sits at (1 + f^2/4)/(2 kappa_P), so at 0.5 only for
+    f = 0.
+m4. R2's TT value "+2 k^2 per unit" is in the author's normalisation (M = T^dag Q T). Fine as is.
+m5. The Lorentz block also degenerates on codimension-1 surfaces in (t1, t2, t3). One random set came within a
+    minimum singular value of 0.04 of one; worth a sentence.
+m6. R1: add one clause that with orientation forms the count is 8 (a Lorentz theta-type form, and su(2)_L split from
+    su(2)_R). This is what R6's parity condition removes.
+
+OVERALL ASSESSMENT
+The computations are sound and reproduce with independent code: the block structure, the Palatini-to-GR control,
+the mixed algebraic form, the mixed-block poles (exact factorisations), the Clifford couplings in a different basis,
+and the two-loop scales. The frozen verdicts are applied correctly: GHOST-BELOW-CUTOFF, DECOUPLED,
+VIABLE-WITH-UV-GAP, NATURAL-ACCOMMODATING, and REFORMULATION overall.
+
+The defects are in interpretation and record-keeping:
+- a stale pre-fix JSON, and a D1 that says run 1 produced no output;
+- a degeneracy locus stated as a point when it is a line and a plane;
+- Lorentz-block poles whose ghosts were labelled healthy, because the labelling picked gauge zero modes;
+- a mirror "theorem" credited with a ghost problem that each mixed block has on its own, and that is not specific to
+  the (6,4) DeWitt signature.
+
+None of these moves a verdict. GHOST-BELOW-CUTOFF is in fact firmer than reported: in this action family, a
+propagating mixed connection is sick in every internal direction, for any internal signature.
+
+The most consequential finding goes the author's way. Every parity-even dimension-4 boost current vanishes, so
+DECOUPLED, and the absence of tree-level boost-mediated proton decay in scenario A, follow from the exact-parity
+premise the ledger already uses for g_L = g_R. Without parity they fail generically, through the majorant-free
+kinetic term (which the author's own control found to be symmetric) or through the equivalent axial term.
+
+R2(i), R3, R4/R5 and D1 need rewording, and the JSON must be regenerated. The overall REFORMULATION stands.

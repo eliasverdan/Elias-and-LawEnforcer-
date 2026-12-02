@@ -1,0 +1,367 @@
+REFEREE READ OF CHECK GL-N (7 Nov 2026)
+
+Status: complete (7 Nov 2026).
+
+Scope. Brief: working/BRIEF_REFEREE_GLN.txt. Read: working/GLN_PROTOCOL.txt, working/GLN_FREEZE_WITNESS.txt,
+nu/gln_check.py, nu/gln_check_run1_output.txt; NOTE.md s.4 and s.5.1; W1 (working/W1_PROTOCOL.txt R5, R7, S6 and the
+corrections; REPORT.md s.4; w1/fields.py, w1/ps_model.py, w1/k3_scan.py and k3_scan_output.json; phase0/pscore.py; the W1
+referee's ref_yuk_check and ref_edges_extra outputs); SR/RESULTS_2026-09-30_testS_superselected_D5.md (M_3);
+N/outside_dynamics_2026-09-30/S2_scratch/s2_bau_M3_readout.py and _output.txt; the results files of Tests BAU, BAU-S,
+BAU-D, BAU-L and BAU-E, with their JSON records in SR/results/; the strict-pass code in SR/scripts/bau_common.py,
+bau_run.py, bau_sign_run.py, bau_sign_common.py, baul_common.py; crux.tex s.13; glc/GLC_REPORT.txt, c1_summary.json,
+c1_scan_out/, working/GLC_PROTOCOL.txt (C3); glw/GLW_REPORT.txt, glw_windows.json.
+Own scripts and outputs: working/referee_gln/r1 ... r10 (*.py and *_output.txt). Nothing else was written. No git.
+Every python run used OMP/OPENBLAS/MKL_NUM_THREADS = 2, one process at a time, no bytecode (checked: no __pycache__ in
+W1 or here; tasklist shows no python left).
+Labels: THEOREM, COMPUTER-ASSISTED, NUMERICAL, ESTIMATE, ARGUED. SR = spectral_route_2026-09/, N = SR/notes/.
+
+=====================================================================================================================
+0. SUMMARY
+=====================================================================================================================
+Counts: 1 MUST-FIX, 4 SHOULD-FIX, 7 MINOR.
+
+Verdict. COMPATIBLE is the literal output of the frozen rule, and it stands. The physics behind it (R1, R2) is right:
+in W1's normalisation M_N = f M_WR/g_R exactly.
+
+Most important finding (item 1). The frozen comparison range [4.8e13, 1.88e14] GeV is a superset read-out. Its lower
+part, 4.78e13-1.32e14 GeV, holds only Test BAU run 1's seven vt < 0 class-2 passes, which Test BAU-S's P_F excludes by
+sign. Every pass the record still admits (vt > 0, triplet content) at the best-fit angles has M_3 >= 8.89e13 GeV. That is
+above every in-band M_3 (at most 8.07e13 GeV; 7.96e13 with the running). So against the admitted passes the frozen
+rule's form gives TENSION at the best-fit angles, on W1's f grid. With delta and theta_23 free it gives PARTIAL: f_max
+0.5 and 0.5681 meet ten H2 passes of Test BAU-D (6.21-7.74e13 GeV, R_lo 1.02-1.62); f_max 0.4 meets only one V3-S
+pass, which would leave its own P_F size window. The reading "compatible at the light edge of the record's passes" must
+change. So must NOTE s.5.1.
+
+=====================================================================================================================
+1. WHAT I CONFIRMED (no correction needed)
+=====================================================================================================================
+C1. Normalisation (brief item 1). THEOREM, checked COMPUTER-ASSISTED (r6_normalisation.py, own code, nothing from W1).
+  - W1's fields: z = (x + i y)/sqrt2 and H_R = sum_k z_k B_k with B_k Frobenius-orthonormal. So the real fields have
+    canonical kinetic terms. The vector mass matrix M^2_AB = g_A g_B (t_A phi).(t_B phi) uses the same phi.
+  - At phi = v n_D5 the D5 component is z = v/sqrt2 times E_66 (lepton colour, T3R = +1/2). Then
+    M_WR = g_R v/sqrt2 = g_R |z|, M_X = g_4 |z|, M_Z' = |z| sqrt(3 g_4^2 + 2 g_R^2).
+  - W1's Majorana term is -1/2 f psi^cT H_R psi^c + h.c. (ps_model.M_f puts H_R in the psi^c block). For Weyl fermions
+    with -1/2 psi^T M psi the physical masses are the singular values of M. So M_N = f |z| = f v/sqrt2.
+  - W1 uses the same convention everywhere: its Coleman-Weinberg B takes svd(M_F)^2 with weight -2 per Weyl fermion, and
+    its Yukawa betas assume L = -1/2 Y psi psi phi.
+  - Hence r_N = M_N/(f M_WR) = 1/g_R exactly. Own numbers: H_R rank one, singular value 0.70710678 per unit field;
+    12 of 21 vectors massless; M_X/M_WR = 1.0505 = g_4/g_R; M_Z'/M_WR = 2.3046 = sqrt(3 (g_4/g_R)^2 + 2) (the standard
+    triplet relation); r_N g_R - 1 = 0 to machine precision. W1's Content gives the same to 2e-16.
+  - Package B's 4.75/4.52 and 10.4/4.52 are the record's rounded tree relations (N/joint_package_k2_2026-10-15/NOTE.md),
+    so R1's 0.2 % agreement is rounding. It confirms that W1's vector masses are normalised like the record's.
+C2. The record's M_3 is the same quantity (ARGUED). Test BAU s.1.5: M_R = w G, Takagi values M_1 <= M_2 <= M_3, tree
+  level, all at m_R, in GeV. W1's M_N is the tree-level singular value of f H_R. Both are the heaviest nu_R mass in GeV.
+  The record's coupling G is related to W1's f by f = sqrt2 G (Test BAU-S s.1.1: M_N = G w, M_WR = g_R w/sqrt2;
+  crux s.13). Own check: w = sqrt2 m_R/g_R = 1.18157e14 GeV, the record's 1.18156e14.
+C3. R3's and R4's arithmetic, given the frozen inputs: reproduced exactly (r7_running.py prints the same GL-N values).
+C4. Procedure (brief item 5). COMPUTER-ASSISTED (r8_procedure.py).
+  - The prefix sha256 recomputes to 917f05c9...1e56 over the first 3589 bytes (one marker, no CR, ASCII only).
+  - gln_check.py asserts that hash before it imports anything from W1.
+  - Times (UTC): protocol created 13:48:13.7; witness 13:48:14.8; gln_check.py 13:48:52.4; output 13:48:53.7; R-lines
+    appended 13:49:17. So the freeze came 39 s before the decisive output. The R-lines' "about 13:52 UTC" is wrong
+    (item 10).
+  - The script prints "Verdict under the frozen rule: COMPATIBLE (3 of 3 f_max values overlap)". Its overlap test is
+    min(hi, 1.88e14) >= max(lo, 4.8e13) on the frozen M_WR range, which is the frozen rule. COMPATIBLE is literal.
+C5. The R5 sentence of the frozen s.3 is right (ARGUED): a mass comparison between a declared-coupling vacuum and
+  declared-input fits cannot lower the count of declared inputs, and it is generic to left-right-symmetric
+  Pati-Salam with this content.
+
+=====================================================================================================================
+2. ITEMS
+=====================================================================================================================
+
+ITEM 1 - MUST-FIX. The comparison range is a superset read-out whose light edge the record has excluded.
+Labels: COMPUTER-ASSISTED (read-out of the record's JSON with Test BAU's own strict predicate), ARGUED (reading).
+Scripts: r1_record_m3.py, r2_record_m3_bau_d_l.py, r3_superset_vs_strict.py, r4_light_admitted.py, r10_h1_floor.py.
+- The predicate. Strict = accepted, R_lo >= R_thr, R_core_lo >= R_thr/2, not DL2, HIERARCHICAL, Delta <= 10
+  (bau_common.passes; bau_run.summarise). My counts reproduce the frozen ones: Test BAU run 1 H1 7, H2 24; Test BAU-S
+  S + profile 136 (H1 30, H2 106); Test BAU-D every job's n_passing_strict (147 jobs, 0 mismatches); Test BAU-L every
+  job's count.
+- s2_bau_M3_readout.py uses a SUPERSET filter (its own docstring says so; Test S calls it "a superset filter"). It drops
+  the accepted, R_core_lo and DL2 conditions. GL-N's protocol quotes its ranges as "passes".
+- Strict M_3 ranges (GeV), against the superset read-out:
+  - Test BAU run 1 H1: strict [1.512e14, 1.876e14] (7, all vt > 0); superset [1.345e14, 1.877e14].
+  - Test BAU run 1 H2: strict [4.783e13, 1.877e14] (24). Of these, the 7 with vt < 0 (all class 2) have M_3 = 4.783,
+    4.838, 4.864, 4.870, 5.001, 6.466e13 and 1.126e14; the 17 with vt > 0 start at 1.322e14.
+  - Test BAU-S S + profile (P_F): strict [8.961e13, 1.877e14] (136, all vt > 0; 0.7 % below 1e14). The superset's
+    lower edge, 7.089e13, is not a pass: the seven superset points below 8.961e13 all have R_core_lo = -6e-8 to -1e-8,
+    i.e. they produce the asymmetry only in tail stages, which the PASS rule forbids.
+  - Test BAU-S S-sign: strict from 8.892e13 (15). V3-S (delta, theta_23 free): strict from 5.127e13 (14).
+  - Test BAU-E e1: vt > 0 strict from 9.173e13; vt < 0 strict from 4.665e13.
+  - Test BAU-D (P_F, delta grid, theta_23 free): strict H1 [1.027e14, 1.877e14] (203), H2 [6.212e13, 1.877e14] (551),
+    all vt > 0.
+- The vt < 0 passes are excluded. Test BAU-S card F, row level: every recorded vt < 0 strict pass (18 rows, all class 2)
+  is "excluded by sign"; its reading says "Test BAU's vt < 0 passes are excluded". Test S says the same of the 4.8e13
+  point (it also has |vt| about 1.95 vt_EW, at the soft edge of the type-II range).
+- So the admitted passes (vt > 0, triplet content) start at:
+  - best-fit angles (Test BAU run 1 vt > 0, Test BAU-S S + profile and S-sign, Test BAU-E vt > 0): 8.892e13 GeV (H2),
+    1.083e14 GeV (H1);
+  - delta and theta_23 free (V3-S, Test BAU-D): 5.127e13 GeV (H2), 1.027e14 GeV (H1).
+- The in-band M_3 is at most 8.07e13 GeV (f_max 0.5681 at M_WR = 1.7 m_R); 7.95-7.97e13 with the running (item 6).
+  Hence, applying the frozen rule's form to the admitted passes:
+  - best-fit angles: no f_max overlaps. TENSION. This is on W1's f grid: at M_WR = 1.7 m_R the lightest admitted pass
+    needs f = g_R M_3/M_WR = 0.63, above the grid's cap 0.5681.
+  - delta and theta_23 free: 12 admitted passes lie below 8.2e13 GeV, all in H2, all with R_lo 1.02-1.74 (thin): one
+    V3-S pass at 5.127e13 (delta 157 deg) and eleven Test BAU-D passes at 6.21-7.97e13 (delta 233-304 deg). With the
+    running (item 6), f_max 0.5 and 0.5681 meet ten of the Test BAU-D ones (6.21-7.74e13, R_lo 1.02-1.62; the 7.97e13
+    one lies 0.1-0.2 % above the in-band maximum). f_max 0.4 (M_3 <= 5.68e13) meets only the V3-S one, and that pass leaves
+    its own P_F size window at the M_WR it would need (item 5). So PARTIAL. No admitted H1 pass is below 1.0e14 GeV.
+    (All twelve are P_F-ALLOWED in the record.)
+- Which other tests should enter (brief item 2). Test BAU-D should: it is the P_F triplet content with the angles
+  free, and it supplies the only admitted passes the in-band points can meet. Test BAU-E (tail-rule variants of run 1)
+  adds nothing below 9.17e13 with vt > 0. Test BAU-L should not enter: it is the doublet content (X_R carrier, Majorana
+  masses from dimension-five operators), not W1's decuplet carrier. For the record: its strict passes have
+  M_3 >= 6.28e13 GeV (V6-L H2), >= 8.0e13 (L-II), >= 1.04e14 (L-II+).
+- The frozen verdict is unaffected: the rule names [4.8e13, 1.88e14], and the literal output is COMPATIBLE.
+Corrections (text below the protocol's marker):
+  OLD (R3, last two lines):
+  "  All three overlap Test BAU run 1's passing range [4.8e13, 1.88e14]. Only f_max 0.5 (at its upper end, 7.10e13 against
+  7.1e13) and 0.5681 overlap Test BAU-S's [7.1e13, 1.88e14]."
+  NEW:
+  "  All three overlap the frozen range [4.8e13, 1.88e14]. That range is a superset read-out (s2_bau_M3_readout.py).
+  Test BAU-S's strict passes start at 8.96e13, not 7.1e13: its superset points below that produce only in tail stages.
+  No f_max reaches Test BAU-S's strict passes (referee item 1)."
+  OLD (Reading, first bullet):
+  "- The window survives this check, but only at the light edge of the record's passing spectra. Test BAU-S's passes are
+  95 % above 1e14 GeV; Test BAU run 1's go down to 4.8e13."
+  NEW:
+  "- The window survives the frozen rule only through passes the record has excluded (ARGUED; referee item 1). The
+  frozen range's lower part, 4.78e13-1.32e14 GeV, holds only Test BAU run 1's seven vt < 0 class-2 passes, which Test
+  BAU-S's P_F excludes by sign. Every pass the record still admits (vt > 0) at the best-fit angles has M_3 >= 8.89e13 GeV,
+  above every in-band M_3 (at most 8.07e13): in the rule's terms TENSION, on W1's f grid (it would need f >= 0.63).
+  With delta and theta_23 free, 12 admitted passes lie below 8.2e13, all in H2 with R_lo 1.02-1.74: one of V3-S at
+  5.13e13 and eleven of Test BAU-D at 6.21-7.97e13. f_max 0.5 and 0.5681 meet ten of Test BAU-D's (6.21-7.74e13);
+  f_max 0.4 meets only the V3-S pass, which would leave its own P_F size window. So PARTIAL there."
+  NOTE.md s.5.1, GL-N bullet:
+  OLD:
+  "- **GL-N.**
+    - In W1's normalisation M_N = f M_WR/g_R exactly.
+    - The in-band M_3 is 3.8–8.1×10¹³ GeV. That overlaps the record's leptogenesis passes (4.8×10¹³–1.88×10¹⁴) only at
+      their light edge, and those passes were computed at M_WR = m_R.
+    - Type I alone gives 0.08–0.17 eV, so the type-II term the record already uses is needed."
+  NEW:
+  "- **GL-N** (refereed 7 Nov, `working/referee_gln.txt`).
+    - In W1's normalisation M_N = f M_WR/g_R exactly.
+    - The in-band M_3 is 4.4–8.1×10¹³ GeV. The frozen rule gives COMPATIBLE: it overlaps 4.8×10¹³–1.88×10¹⁴ GeV. But
+      that range is a superset read-out, and its light edge is Test BAU run 1's vt < 0 passes, which Test BAU-S excludes
+      by sign.
+    - Every pass the record still admits at the best-fit angles has M_3 ≥ 8.9×10¹³ GeV, above every in-band M_3:
+      TENSION on W1's f grid. With δ and θ₂₃ free, f_max = 0.5 and 0.5681 meet ten H2 passes of Test BAU-D
+      (6.2–7.7×10¹³ GeV, R_lo ≤ 1.62); f_max = 0.4 meets none that stays inside its P_F size window.
+    - Those passes were computed at M_WR = m_R. Carried to the in-band M_WR at fixed masses, they need a type-II
+      coefficient larger by (M_WR/m_R)² or more.
+    - Type I alone gives 0.08–0.15 eV at m_R, against 0.065 eV there, so the type-II term the record already uses is
+      needed."
+  Also (housekeeping) the s.5 table cell "COMPATIBLE, at the light edge only (not refereed)" ->
+  "COMPATIBLE on the frozen range; TENSION against the admitted passes at the best-fit angles, PARTIAL with δ, θ₂₃
+  free (refereed)", and the s.5 intro sentence "The inline neutrino check (GL-N) was not refereed." needs updating.
+  NOTE s.2.5(a) quotes the same superset range ("4.8×10¹³–1.88×10¹⁴ ... The band's ν_R masses are at the lower end");
+  a pointer to this item would do.
+
+ITEM 2 - SHOULD-FIX. The in-band set mixes two readings; with GL-C's and GL-W's windows the word changes.
+Labels: NUMERICAL (read-out of W1's, GL-C's and GL-W's records), ARGUED.
+- GL-N takes its f_max set from W1's natural range (lambda_N <= 1 at Lambda_b = 1e16 GeV: (0.4, D), (0.5, D),
+  (0.5681, S/H/D); W1 R5, R7) but its M_WR range down to lambda_N = 30 (W1 R5). At lambda_N up to 30 every f of the
+  grid is in band: W1's own K3 scan has (1e-5, H) and (0.3, H) entering the band at lambda_N = 1.18 and 1.16, and
+  M_WR(lambda_N = 30) = 6.18e13 and 6.15e13 for them, inside the band. In that reading the frozen rule, applied to all
+  in-band f, gives PARTIAL (f <= 0.3 has M_3 <= 4.3e13). In the natural reading (lambda_N <= 1) it gives COMPATIBLE.
+  GL-N's mixture gives COMPATIBLE.
+- GL-C (content B2, lambda_N -> infinity; c1_summary.json). Every one of its 15 cases has a window, from f = 1e-5 up.
+  M_WR runs from the crossing edge, 4.60-4.70e13 GeV (1.02-1.04 m_R), to 7.681e13 GeV. So M_3 (GL-N's conversion,
+  f/g_R at m_R):
+  - f 0.4: [3.45e13, 5.68e13] (D), [3.47e13, 5.68e13] (S, H);
+  - f 0.5: [4.28e13, 7.10e13] (D), [4.33e13, 7.10e13] (S, H);
+  - f 0.5681: [4.83e13, 8.07e13] (D), [4.91e13, 8.07e13] (S, H);
+  - f 0.3: [2.60e13, 4.26e13]; f 1e-5: about 1e9.
+- GL-W (B2 + Sigma, F(0.5); glw_windows.json). Every case has a window; the crossing edge is 5.03-5.15e13 GeV
+  (1.11-1.14 m_R). M_3: f 0.4 [3.77e13, 5.68e13]; 0.5 [4.68e13, 7.10e13]; 0.5681 [5.28e13, 8.07e13] (D),
+  [5.37e13, 8.07e13] (S, H); f 0.3 at most 4.26e13. (With Sigma, g_R runs faster, b_R = -26/3; item 6.)
+- The self-consistent threshold points. GL-C: M_WR' = m_R(own) = 4.328-4.343e13 GeV (extended convention), so
+  M_3 <= 4.56e13 GeV even at f = 0.5681 (GL-C's own C3 quotes 4.57e13). GL-W: M_WR' = 4.431-4.444e13, M_3 <= 4.67e13.
+  Both lie below the frozen range's 4.783e13. GL-C's W1-convention points for (0.5681, D), M_WR' = 1.017-1.040
+  m_R(own), give 4.6-4.7e13: also below.
+- Verdict word in these readings (not the frozen rule): for the three frozen f_max, COMPATIBLE on the frozen range in
+  both windows, because their upper edge is the same 1.7 m_R; for all in-window f, PARTIAL; at the self-consistent
+  points, TENSION on W1's f grid (f >= 0.58-0.60 would reach 4.78e13). Against the admitted passes (item 1) the windows
+  change nothing: the in-band maximum is still 8.07e13.
+Correction: add a reading bullet after the third one:
+  NEW:
+  "- Later windows (ARGUED; referee item 2). With lambda_N up to 30, or in GL-C's and GL-W's strong limit, every f of the
+  grid has an in-band point, so the rule applied to all of them gives PARTIAL (f <= 0.3: M_3 <= 4.3e13). GL-C (B2):
+  M_WR from 1.02-1.04 m_R to 1.7 m_R, M_3 = 3.4-5.7e13 (f 0.4), 4.3-7.1e13 (0.5), 4.8-8.1e13 (0.5681). GL-W (with
+  Sigma): M_WR from 1.11-1.14 m_R, M_3 = 3.8-5.7e13, 4.7-7.1e13, 5.3-8.1e13. At the self-consistent threshold points
+  (M_WR = 4.33-4.34e13 on B2, 4.43-4.44e13 with Sigma) M_3 <= 4.56e13 and 4.67e13, below the frozen range: TENSION on
+  W1's f grid."
+
+ITEM 3 - SHOULD-FIX. R3's lower ends for f_max 0.4 and 0.5 are not in-band values. NUMERICAL.
+- The frozen method gives every f_max the lowest pattern's strong-coupling M_WR, 5.1e13 GeV, which is (0.5681, D) at
+  lambda_N = 30 (W1 k3_scan: 5.1059e13). W1 R5's "5.1-6.2e13" spans the five scanned patterns; 6.2e13 is (1e-5, H),
+  not an in-band point.
+- The in-band points' own values at lambda_N = 30, Lambda_b = 1e16 (interpolated in ln Lambda_b from GL-C's
+  lambda_N = 30 records at 9.80e15 and 1.1075e16 GeV; the same interpolation reproduces W1's 5.1059e13 and 5.8182e13):
+  (0.4, D) 5.90e13; (0.5, D) 5.52e13; (0.5681, S/H) 5.82e13; (0.5681, D) 5.11e13.
+- So the intervals are: f 0.4 [4.36e13, 5.68e13]; f 0.5 [5.10e13, 7.10e13]; f 0.5681 [5.36e13, 8.07e13] (D),
+  [6.11e13, 8.07e13] (S, H). The union is 4.4-8.1e13, not 3.8-8.1e13. In the natural reading (lambda_N <= 1) they are
+  [5.65e13, 5.68e13], [6.62e13, 7.10e13], [6.96e13, 8.07e13] (D) and [7.90e13, 8.07e13] (S, H).
+- No overlap changes: the upper ends decide every overlap.
+Corrections:
+  Add to R3, after the f_max 0.5681 line:
+  NEW: "  The frozen range gives every f_max (0.5681, D)'s lambda_N = 30 value, 5.1e13. The points' own values are 5.90e13
+  (0.4, D), 5.52e13 (0.5, D) and 5.82e13 (0.5681, S/H), so the in-band intervals are [4.36e13, 5.68e13],
+  [5.10e13, 7.10e13] and [5.36e13, 8.07e13] (referee item 3)."
+  OLD (Reading, third bullet): "values and M_3 in [3.8e13, 8.1e13] GeV. Not done here."
+  NEW: "values, M_3 in [4.4e13, 8.1e13] GeV and the P_F size window rescaled, in both histories. Not done here."
+  NOTE s.5.1: "3.8–8.1×10¹³" -> "4.4–8.1×10¹³" (included in item 1's NEW bullet).
+
+ITEM 4 - SHOULD-FIX. The closing [C] remark. Labels: THEOREM (the equivalence), ARGUED.
+- "[C]" is not one of the labels. The equivalence itself is arithmetic given R2: 0.4/0.540755 = 0.740.
+- But "the in-band requirement f_max >= 0.4" is a property of W1's natural range only (lambda_N <= 1, Lambda_b =
+  1e16 GeV). It is not a condition of the band: at lambda_N above about 1.2, and in GL-C's and GL-W's strong limit,
+  every f of the grid has an in-band point (item 2). As written, the remark reads as a constraint the window imposes.
+Correction:
+  OLD: "- R2's clean relation M_N = f M_WR/gR also makes the in-band requirement f_max >= 0.4 equivalent to
+  M_3 >= 0.74 M_WR [C]."
+  NEW: "- R2 makes W1's natural-range condition f_max >= 0.4 (lambda_N <= 1, Lambda_b = 1e16 GeV) equivalent to
+  M_3 >= 0.74 M_WR (THEOREM, given R2). It is not a condition of the band: with lambda_N up to 30, or in GL-C's and
+  GL-W's strong limit, every f of the grid has an in-band point (W1 K3; GL-C C1; GL-W W-A)."
+
+ITEM 5 - SHOULD-FIX. The type-II scaling in the reading, and what the in-band M_WR does to the record's fits.
+Labels: ARGUED (from the record's equations, not rerun); COMPUTER-ASSISTED (the record's own P_F windows,
+r5_light_pf_window.py, r9_match_light_passes.py).
+- The record's seesaw (Test BAU s.1.3; crux eq. decl:eq:seesaw): mhat = vt G^* + m_D (w G)^{-1} m_D^T, M_R = w G,
+  with v_L ~ (beta/rho) v^2/w. Write k = M_WR/m_R = 1.13-1.70 for the in-band points.
+- At fixed couplings G (or F), both terms fall by k. GL-N's "smaller by that factor" holds only there.
+- But GL-N compares fixed heavy masses. At fixed M_i the light block is (vt/w) M_R^* + m_D M_R^{-1} m_D^T. The type-I
+  term is unchanged, and the type-II term falls unless vt rises by k.
+  - Generic declared form (crux): v_L ~ (beta/rho) v^2/w, so the needed beta/rho rises by k^2 = 1.3-2.9.
+  - Under P_F (Test BAU-S s.1.3-1.4): vt = 4 c_eff w T_b/M_Delta^2, with T_b = Re Tr(G^* m_D^* G m_D^dag), which falls
+    as 1/w^2 at fixed M_i, and c_eff fixed by the masses. So the needed vt over P_F's window rises by k^2 with the
+    record's absolute M_Delta band [m_R/3, 3 m_R], and by k^4 = 1.6-8.4 if the band moves with M_WR.
+- H2 carries over exactly. At fixed M_i, h, K, eps^I and eps^II (mhat^II = (vt/w) M_R^*) depend on vt/w only, and the
+  reconstruction maps (G, vt, w) to (G/k, k vt, k w). So an H2 pass at M_WR = m_R is an H2 pass at k m_R with vt -> k vt,
+  apart from M_Delta's band and the rules tied to m_R (tail rule M_i > m_R/3; gauge dilution for M_i > M_WR). H1 does
+  not carry over: it starts at T_g = M_WR/13.
+- With the record's own windows (the 12 light admitted passes of item 1, all H2):
+  - V3-S's 5.127e13 pass (vt 1.44e-10 GeV, window up to 1.49e-10, c(m_R) = 1.22) stays inside only for k <= 1.017. It
+    needs k = 1.24 (f 0.5) or 1.55 (f 0.4). So it is excluded by size at every in-band M_WR.
+  - The ten Test BAU-D passes the in-band points meet (vt 1.53-1.87e-10, windows up to 4.2-6.5e-10) stay inside at
+    the k they need (1.32-1.65) with the absolute M_Delta band. With the band moving with M_WR, none does.
+- So the reading can go this far: H2's light passes transfer by a scaling, with a larger type-II coefficient that the
+  record's absolute M_Delta band still allows for Test BAU-D's passes; H1, and P_F with a moving M_Delta band, need the
+  rerun. All of these passes are off the best-fit angles and have R_lo <= 1.74.
+Correction:
+  OLD: "- The record's passes were computed at M_WR = m_R. The in-band points have M_WR = 1.1-1.7 m_R, so the type-II term,
+  proportional to v^2/v_R, is smaller by that factor. Matching masses is necessary, not sufficient."
+  NEW: "- The record's passes were computed at M_WR = m_R; the in-band points have M_WR = k m_R, k = 1.1-1.7 (ARGUED;
+  referee item 5). At fixed heavy masses the light block and H2's leptogenesis depend on vt/w only, so an H2 pass
+  carries over with vt -> k vt. The natural type-II size falls instead: with v_L ~ (beta/rho) v^2/w the needed
+  beta/rho rises by k^2 = 1.3-2.9; under P_F (T_b ~ 1/w^2) by k^2 with the record's M_Delta band and k^4 if M_Delta
+  moves with M_WR. V3-S's light pass then leaves its size window; Test BAU-D's stay inside with the record's band. H1
+  starts at T_g = M_WR/13 and must be rerun. Matching masses is necessary, not sufficient."
+
+ITEM 6 - MINOR. The neglected running of f, and g_R at m_R. Labels: NUMERICAL (own one-loop RK4), ESTIMATE (Sigma).
+Script: r7_running.py.
+- W1's M_WR uses the couplings at mu* (k3_scan.gw: g at tstar), so W1's own M_N = f(mu) M_WR/g_R(mu*). GL-N uses
+  f(m_R)/g_R(m_R). mu* = 0.96-1.02 M_WR along W1's K3 curves.
+- Own system: 16 pi^2 beta_f_i = f_i [15/4 f_i^2 + 2 y_i^2 + 1/2 sum_j f_j^2 - 45/4 g_4^2 - 9/4 (g_L^2 + g_R^2)],
+  b = (14/3, -11/3, -11/3). I derived it independently; it equals the W1 referee's hand formula.
+- Results: g_R(mu*)/g_R(m_R) = 1.0007-1.0035; f_3(mu)/f_3(m_R) = 0.988-0.998 (mu = mu* or M_3). The factor on GL-N's
+  M_3 is K = 0.985-0.999. Upper ends: 5.60-5.63e13 (f 0.4), 7.00-7.01e13 (0.5), 7.95-7.97e13 (0.5681).
+- This removes f_max 0.5's touch of 7.1e13 (7.102e13 against the read-out's 7.089e13, a margin of 0.2 %). Nothing
+  else changes. With Sigma (GL-W) g_R runs faster (b_R = -26/3): g_R(mu*)/g_R(m_R) up to 1.009 at 1.7 m_R; the f part
+  depends on the fit's y and s and was not computed.
+Correction: add to the reading:
+  NEW: "- The running of f from m_R to the vacuum scale and g_R at mu* (where W1 evaluates M_WR) lower every M_3 by
+  0.1-1.5 % (referee item 6; NUMERICAL). The upper ends become 5.6e13, 7.0e13 and 7.96e13."
+
+ITEM 7 - MINOR. R4's comparison scale. NUMERICAL.
+- The arithmetic is right: 79.82^2 GeV^2 / (3.773e13 to 8.069e13 GeV) = 0.169-0.079 eV.
+- But m_t(m_R)^2/M_3 is a quantity at m_R. The record puts the light masses at m_R through eta = 0.767 (Test BAU s.1.1;
+  its referee: m_3(m_R) = 0.0501/0.767 = 65 meV). So the overshoot is 1.2-2.6, not 1.6-3.4. With item 3's ranges the
+  type-I scale is 0.08-0.15 eV (factor 1.2-2.2).
+- R4 has no label.
+Correction:
+  OLD: "R4 (information). The diagonal type-I scale m_t(m_R)^2/M_3 is 0.08-0.17 eV (m_t(m_R) = 79.8 GeV), so type I alone
+  would overshoot the atmospheric scale (about 0.05 eV) by a factor 1.6-3.4."
+  NEW: "R4 (information, NUMERICAL). The diagonal type-I scale m_t(m_R)^2/M_3 is 0.08-0.17 eV (m_t(m_R) = 79.8 GeV), so
+  type I alone would overshoot the atmospheric scale at m_R (0.0501/0.767 = 0.065 eV, the record's convention) by a
+  factor 1.2-2.6 (0.08-0.15 eV and 1.2-2.2 with the in-band points' own lower ends; referee item 7)."
+
+ITEM 8 - MINOR. The patterns. ARGUED.
+- No strict pass has a degenerate spectrum: HIERARCHICAL needs mass ratios >= 3, and >= 10 to heavier staged states.
+  The in-band points at f_max 0.4 and 0.5 are all pattern D (three equal nu_R).
+- The protocol calls S, H, D RG proxies, which is fair. But the light admitted passes are strongly hierarchical
+  (M_1 ~ 1e5, M_2 ~ 3e12 GeV), so they run like S or H. At natural lambda_N the only in-band S/H points have
+  f_max = 0.5681 and M_3 = 7.90-8.07e13 (7.79-7.96e13 with the running). There the nearest admitted passes (Test BAU-D,
+  7.72-7.97e13) touch within about 1 %. With lambda_N up to 30, (0.5681, S/H) reach down to 6.1e13 and meet them.
+Correction: add to the reading:
+  NEW: "- Patterns (ARGUED; referee item 8). The record's strict passes are hierarchical; pattern D is degenerate. The
+  light admitted passes run like S/H, which at natural lambda_N are in band only at f_max = 0.5681, M_3 = 7.8-8.1e13."
+
+ITEM 9 - MINOR. State the record's convention and what it implies. ARGUED.
+- f(W1) = sqrt2 G(record) (C2). So W1's grid cap 0.5681 is G = 0.402, and the record's ceiling G = 1.588 is
+  f = 2.246.
+- At M_WR = m_R every strict pass of the record needs f >= 0.572 (the excluded 4.78e13 pass), every admitted one
+  f >= 0.614 (V3-S) and, at the best-fit angles, f >= 1.06. None lies on W1's grid. The overlap exists only because the
+  in-band M_WR exceeds m_R.
+- R2 is a two-line THEOREM; COMPUTER-ASSISTED undersells it.
+Correction:
+  OLD: "R2 (COMPUTER-ASSISTED). r_N = M_N/(f M_WR) = 1.849266 = 1/gR exactly (r_N gR = 1.000000). In W1's normalisation,
+  M_N = f M_WR / gR."
+  NEW: "R2 (THEOREM, checked COMPUTER-ASSISTED). r_N = M_N/(f M_WR) = 1.849266 = 1/gR exactly (r_N gR = 1.000000): the
+  D5 component is v/sqrt2, so M_WR = gR v/sqrt2 and M_N = f v/sqrt2. In W1's normalisation, M_N = f M_WR / gR. In the
+  record's (Test BAU-S s.1.1), M_N = G w and M_WR = gR w/sqrt2, so f = sqrt2 G; at M_WR = m_R every record pass needs
+  f >= 0.57, above W1's grid cap."
+
+ITEM 10 - MINOR. The run time.
+- The output file was written at 13:48:53 UTC, not "about 13:52". (Local times are UTC+1.)
+Correction:
+  OLD: "RESULTS (6 Nov 2026, run 1 of nu/gln_check.py at about 13:52 UTC; output nu/gln_check_run1_output.txt). No deviations."
+  NEW: "RESULTS (6 Nov 2026, run 1 of nu/gln_check.py at 13:48:53 UTC, 39 s after the freeze; output
+  nu/gln_check_run1_output.txt). No deviations."
+
+ITEM 11 - MINOR. Not blind. ARGUED.
+- NOTE s.2.5(a) estimated the answer before the freeze ("the heaviest nu_R is about 5-7e13 GeV ... at the lower end of
+  that range"). The protocol does not say so. No rule was broken, since it claims no blindness.
+- The check still tested something: the outcome hinged on R2. With r_N a factor sqrt2 lower (the record's G in place
+  of W1's f), f_max 0.4 would top out at 4.0e13 and the rule would give PARTIAL. So the 55 % prior is defensible.
+Correction: append to the RESULTS header line (after item 10's NEW):
+  NEW: " Not blind: NOTE.md s.2.5(a)'s estimate (5-7e13 GeV, at the lower end of the record's range) was written before
+  the freeze."
+
+ITEM 12 - MINOR. Labels in the reading.
+- The four reading bullets carry no label; they are ARGUED. Items 1-8 give NEW texts with labels. For the VERDICT line
+  I suggest no change: it is the literal output and stands.
+
+=====================================================================================================================
+3. ANSWERS TO THE BRIEF, IN ORDER
+=====================================================================================================================
+1. Normalisation: right (C1, C2). M_N = f M_WR/g_R in W1's conventions; the record's M_3 is the same quantity, with
+   f = sqrt2 G.
+2. Inputs: the M_WR range's upper edge is right; its lower edge belongs to (0.5681, D) only (item 3); the f_max set is
+   the natural range's, while the M_WR range is not (item 2). GL-C's and GL-W's windows: item 2 (word unchanged for the
+   three frozen f_max on the frozen range; PARTIAL for all in-window f; TENSION at the self-consistent points). The
+   record's ranges: item 1 (superset; the light edge is excluded; admitted passes: TENSION at the best-fit angles,
+   PARTIAL with the angles free; Test BAU-D should enter, Test BAU-L should not).
+3. Running: item 6 (0.1-1.5 % down; no verdict change).
+4. R4: item 7. Type-II scaling: item 5 (k^2 or k^4 at fixed masses, not k; H2 carries over by a scaling, H1 does not).
+5. Procedure: C4 and item 10 (freeze 39 s before the output; hash asserted; COMPATIBLE literal; "about 13:52" wrong).
+6. Wording: items 4, 11, 12; the R5 sentence is right (C5).
+
+Verdict: COMPATIBLE stands as the frozen rule's literal output. Its meaning is narrower than the reading says: it rests
+on passes the record has excluded, or on angles off the best fit.
+
+=====================================================================================================================
+4. FILES (working/referee_gln/)
+=====================================================================================================================
+r1_record_m3.py           strict vs superset M_3 ranges, by sign of vt (Test BAU run 1, BAU-S, BAU-E)
+r2_record_m3_bau_d_l.py   strict M_3 ranges of Test BAU-D and Test BAU-L, with count checks
+r3_superset_vs_strict.py  why the superset's lower edges are not passes (R_core_lo)
+r4_light_admitted.py      admitted passes below 8.1e13 GeV, with angles and spectra
+r5_light_pf_window.py     their P_F size windows and the k they would need
+r6_normalisation.py       own construction of M_N and the vector masses; cross-check with W1's Content
+r7_running.py             own one-loop RK4 of f, y and the gauge couplings; correction factors
+r8_procedure.py           prefix hash, length, file times
+r9_match_light_passes.py  matching of admitted light passes to in-band points; window under k^2 and k^4
+r10_h1_floor.py           lightest admitted pass per history
+Each has its *_output.txt beside it.

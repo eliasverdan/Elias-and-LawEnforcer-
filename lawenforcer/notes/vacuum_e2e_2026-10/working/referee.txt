@@ -1,0 +1,331 @@
+REFEREE REPORT: END-TO-END VACUUM TEST (notes/vacuum_e2e_2026-10), 19 Oct 2026
+
+Reviewed: NOTE.md; working/E2E_FROZEN.txt; e2e_common.py, e2e_run.py, e2e_q5_ll.py, e2e_add.py, e2e_add_A2b.py,
+e2e_ll_windows.py; the cited logs and JSON.  My checks: working/referee_checks/ (r0-r7: scripts, *_run<k>_output.txt,
+JSON).  r0_indep.py is my own implementation and imports neither e2e_common nor ro_common.  r1a (a data dump) and the
+search checks r5a, r5b and r6 import the code under review on purpose: they test the search, not the formulas.  r4,
+r4b and r7 use the record's engine (ro_common).  Large tensors went to the session scratchpad, not the repository.
+
+
+OVERALL ASSESSMENT
+
+The decisive part of the test was run as frozen, the code is correct, and the frozen verdict, FAIL (b), is right (the
+script's "FAIL (c) or (a)" is a label bug at e2e_run.py:374-375, disclosed in N1).  My independent implementation (own
+basis, own generators, own Hessian) reproduces every V_eff piece at generic points to 2e-15, the tuned m0^2 and V_D5 of
+run 1 at 12 points to 2e-13, the A2 table and the Q1c tilts; evaluated with my spectra, the one-loop RG identity
+reproduces the engine-based leading-log D5 quartic at all 73 A4 points (7e-13) and the LL Hessian at D5 (6e-7), so the
+CW potential and the engine's beta are mutually consistent; and 145 new starts at five fixed-order island points and at
+two LL points found no missed competitor.  The interpretation built on this does not hold.  (i) The fixed order is not
+"outside its perturbative domain" relative to the leading log: on the D5 ray it equals one RG step (in
+matching-scale-normalised fields) plus the one-loop potential at mu = w, exactly (to 1e-14), so it already contains the
+whole one-step leading log; what decides is the non-log remainder V_1(w) (curvature -8.0e-3 at kappa_ref against an
+LL tree curvature of +1.8e-3) acting on a near-cancelled tree quartic.  (ii) One RG step changes the H-block quartic
+by 38-42%, not "5%".  (iii) The next-to-leading-log check the NOTE asks for (l.67-69, l.215-216) is feasible and I ran
+it at R in two ways: one step plus V_1(w) with LL masses (full-arena multi-start: D7 holds at 1.02-1.06 and fails at
+1.07), and a converged resummed flow with running couplings and block masses plus V_1(w) (at 1.07 D5 lies above the
+symmetric point).  Both put R's upper edge at 1.062-1.065, below kappa_ref = 1.07; only the leading-log treatments
+(the record's one step, 1.079; the resummed flow, 1.085) contain kappa_ref.  So the NOTE's positive headline ("at
+leading log, yes"; the R window contains kappa_ref) comes from dropping V_1(w), and the frozen FAIL is confirmed beyond
+fixed order.  At NLL a band of width about 0.05 does survive at R, about [1.010-1.014, 1.062-1.065], below kappa_ref;
+that is the defensible positive statement, with its location strongly dependent on the one-family assumption and its
+edges uncertain by about 0.005-0.01.
+
+
+MUST-FIX
+
+M1. The diagnosis "the fixed order breaks down; RG improvement is the remedy" is wrong as stated.
+  Where.
+  - NOTE.md:33 ("That fixed-order verdict reflects a breakdown, not a clean physical answer"), :40-42, and :45
+    ("Running couplings remove the large logs").
+  - :150-154 ("The standard remedy is RG improvement ..."), :189-190 ("where the fixed order has broken down") and :203
+    ("outside its perturbative domain").
+  - E2E_FROZEN.txt:180-181 (N4).
+  Why.
+  - The identity (r3d), exact at one loop: V_FO(r; mu0) = V_LL,mu0(r; t) + V_1(r; mu = w) + const.  V_LL,mu0 is one RG
+    step in mu0-normalised fields: A4's potential without the legs (field-rescaling) term, with a = 0.
+    - The radial force and curvature agree to 2.3e-14 at 9 (r, m0^2) points.
+    - The record's tuned m0^2 (5.3932874739e-3) and curvature (-3.4298e-3) at kappa = 1.07 come out of the right-hand
+      side unchanged.
+  - The decomposition (r2(b)), at kappa = 1.07 with the tuned m0^2.
+    - The fixed-order loop curvature, -3.18e-2, splits into the log part, -2.37e-2 (absorbed by the step), and V_1(w),
+      -8.0e-3 (H loop -6.9e-3).
+    - The LL tree curvature is +1.76e-3.
+    - At 1.02-1.05, V_1(w) is -8.3e-3 to -8.8e-3.
+  - The logs are not large.  At D5, ln(m^2/w^2) lies in [-2.08, 0] for every massive mode (r2b), against 2t = -3.78.
+  - V_1(w) is exactly what the LL drops relative to the fixed order: the m0^2-dependent H loop at mu = w (-6.9e-3 of the
+    -8.0e-3) and the threshold constants (-3/2, -5/6).
+  - The cause is the one the NOTE names itself (:40-41, :151): the tree D5 quartic is near-cancelled, so every
+    O(1/16pi^2) term decides.  RG improvement does not cure that.
+  Fix.
+  - Rewrite §0 :33-45, §4 :150-154, §6 :189-190 and §7 :203.
+  - The FO-LL disagreement at 1.05 and 1.07 is exactly V_1(w) plus the O(t) legs term, and it is decisive.  So the
+    one-step LL is the less complete of the two, not the more reliable.
+
+M2. "The one step is perturbative in the couplings ... about 5% of the individual couplings" is false.
+  Where.  NOTE.md:191-192; also :45.
+  Why.
+  - The step on the 72^4 H block (r4(b)).  ||t beta/16pi^2||_F / ||lambda_0||_F = 0.42 at kappa = 1.03 and 0.38 at
+    1.07; the max-entry ratio is 0.47 and 0.55.
+  - The LL Hessian's lowest eigenvalue at D5 falls from 0.292 to 0.044 (r3c).
+  - The block masses run by 27-88% (A4 JSON).
+  - Resumming changes the deciding quantity, Q_D5(1.07), from +0.0220 (one step) to +0.0395 (r4(d)).  The RK4 result
+    is converged: 1, 2 and 4 steps agree to 2e-5 (r4b).
+  Fix.  Delete the claim and quantify the step.
+
+M3. The LL edges, and "contains kappa_ref", do not survive the NLL check the NOTE itself calls for.
+  Where.  NOTE.md:45-56 (the table, "contains kappa_ref: yes"), :60-61, :67-69, :174-186, :198-202 and :215-216;
+  E2E_FROZEN.txt:182-184.
+  Why.  R's upper edge by treatment, all one-loop with the same inputs:
+    fixed order: D5-vacuum condition at 1.042; D7 island ends at 1.032              (run 1, A1; r1b)
+    one step, mu0-normalised fields (Q_D5(1.07) = -0.0090)                           1.0652  (r3b, r3e)
+    one step + V_1(w), LL masses: full-arena D7 holds 1.02-1.06, fails 1.07; the
+      symmetric point is lower from 1.0616; D5 stays a radial vacuum to 1.0656     1.062   (r3b, r6, r6b)
+    resummed flow + V_1(w), all couplings and block masses run; at 1.07,
+      V_D5 = +7.7e-7 > V(0) = -2.7e-7 (D5 still a radial vacuum, to about 1.071)  1.065   (r7, r7b)
+    one step, renormalised fields (the record's A4)                                  1.0793  (r3; A4 bracket)
+    resummed flow, leading log only                                                  1.0851  (r4(d))
+  - The record's Q_D5(1.07) = +0.0220 is the mu0-normalised -0.0090 plus the legs term 4t gamma_10 Q_tree/16pi^2 =
+    +0.0310 (gamma_10 = -15.5 g^2).
+  - Both NLL treatments, one-step and resummed, agree on 1.062-1.065 and exclude kappa_ref.  In both, the edge is the
+    symmetric point overtaking D5 (V_D5 > V(0)), the same mechanism as Q4's upper edge.
+  - R's lower edge by treatment: 1.0105 (A4); 1.0071 (resummed LL); about 1.014 (one step + V_1(w), C4 against D5);
+    below 1.01 (resummed NLL: at 1.01, D5 is below C4 by 0.7%).
+  - The other configurations (r3e, r4(d); no NLL run).
+    - W's one-step upper edge is 1.047; resummed it is 1.061.  In mu0-normalised fields W has no window at all.
+    - M2's one-step window narrows from 0.046 to 0.014 in mu0 fields.
+    - So the one-step A4 table is off by up to 0.015 in either direction.
+  Fix.
+  - Withdraw "contains kappa_ref" and the 2e-3 edge precision.
+  - Report the NLL band at R, about [1.01, 1.062-1.065], below kappa_ref, as the outcome of the secondary analysis.
+    Give its caveats: one family (S4), one loop, a fixed scale mu = w.
+  - Restate "a window survives in every configuration" as LL-only and truncation-dependent.
+
+M4. A non-deciding, post-hoc result is presented as the answer to the brief.
+  Where.
+  - NOTE.md:45 (in §0 "Result", directly under the verdict) and :62-69.
+  - :198-203 ("The question asked.  At leading log, yes.").
+  - :204-211 ("For the vacuum datum.  In the leading-log reading it is now: one declared U(8)-symmetric coupling in a
+    narrow band ...").
+  - Against E2E_FROZEN.txt:116 (Q4 and Q5 are reported, not deciding, and "a disagreement with Q2 beyond 0.01 in an
+    edge is stated as a scope limit"), :140 and :182.
+  Why.  The frozen answer is no (FAIL (b)), and NLL confirms it (M3).  The Q5-Q2 disagreement is, by protocol, a scope
+  limit of the verdict, not a reason to prefer Q5.  A3 and A4 are post hoc.
+  Fix.
+  - Answer the brief with the frozen result, and state the FO-LL disagreement as the required scope limit.
+  - Present LL and NLL in a labelled secondary section.
+  - Rewrite §7 "what it means" around the NLL band below kappa_ref, conditionally (one family, one loop).
+
+
+SHOULD-FIX
+
+S1. The LL block-mass running sets the bidoublet mass at mu0 equal to m0^2.
+  Where.
+  - e2e_q5_ll.py:120 and e2e_ll_windows.py:77 ("@ np.ones(3)", "universal m0^2 at mu0"); E2E_FROZEN.txt:102.
+  - NOTE.md:180 and E2E_FROZEN.txt:182-183 ("A coincides with R at LL, since the bidoublet's base mass does not enter
+    beta").
+  Why.
+  - The fixed-order model has m_phi^2(mu0) = a: 0 for R and sigma for A.
+  - B[10,phi] = B[6,phi] = 2/b = 4.58183 (r4(c)).  So u10 and u6 both carry a spurious t(2/b)/16pi^2 (r3(2)): -0.055
+    (R), -0.035 (M1), -0.075 (M2), -0.090 (W).
+  - For A the base mass enters the H-mass running additively, as t(2/b)sigma/16pi^2 = -6.3e-4.  That is larger than
+    |m10^2| = 4.4e-4 at kappa = 1.07.
+    - So m6^2/m10^2 = 1.056 (1.266 at 1.075) instead of 0.858: the 6-block becomes more tachyonic than the 10.
+  - Outcome (r5b): D7 holds with these ratios, and with a = 0, the exponentiated ratio and ratio 1, at 1.05, 1.07 and
+    1.075 (12/12 cases, 34/34 on D5's orbit).  The edges are set by pure-10 competitors, so no stated number changes.
+    The derivation and the sentence are wrong.
+  Fix.  Use m_phi^2(mu0) = a.  Write "A, computed consistently: the same LL outcome at the points tested".
+
+S2. The one-step mass running is outside its range of validity.
+  Where.  NOTE.md:193-194 ("The masses run by up to 50% in one step ... The decuplet-sextet split is favourable").
+  Why.
+  - From the A4 JSON: R has u = 0.578/0.496/0.456 (42-54%); M2 has u6 = 0.27-0.35; W has u6 = 0.12-0.22 (78-88%).
+  - The one-step u10/u6 is 1.17 (R), 1.36-1.39 (M2) and 1.77-1.94 (W), against 1.09, 1.12 and 1.14 exponentiated
+    (r3(2)).
+  - At R the split is not needed: D7 also holds at ratio 1 (r5b).  At M2 and W it is untested.
+  Fix.  Correct the numbers and add that caveat.
+
+S3. "Only about 2% ... is the IR logarithm" misreads A2b.
+  Where.  NOTE.md:38-39 and :148-149; E2E_FROZEN.txt:188-191 (N5).
+  Why.
+  - The 2% is the drift per decade of h.
+  - The 15 massless modes contribute -1.8e-3 to -3.3e-3 at h/r = 1e-2 ... 1e-6 (8-14%), and that part diverges as
+    h -> 0.
+  - The massive modes give -2.0713e-2 exactly (r2(a)).
+  - The conclusion, that the massive modes dominate, stands.
+  Fix.  Quote massive -2.07e-2 against massless -2.6e-3 at h/r = 1e-4 (log-divergent).
+
+S4. The band's location is set by the one-family assumption, and "the gauge, fermion and bidoublet loops barely move the
+    window" hides a cancellation.
+  Where.  NOTE.md:43-44, :161-162 and :220.
+  Why.
+  - The budget at 1.07 (r3(4)): 16pi^2 dQ_D5/dt = 10.38 = H self +11.54, vector +4.06, bidoublet +2.62, fermion -5.25,
+    Yukawa legs +0.67, gauge legs -3.26.
+  - The non-H pieces are individually large and cancel to -1.16.
+  - With three equally coupled families (fermion STr and Yukawa legs x3, tree boundary held fixed; illustrative only),
+    16pi^2 dQ_D5/dt = 1.22 and R's one-step window becomes [1.061, 1.128] (r3(5)).
+  Fix.  Say in §7 and §8 that the family content of the Majorana Yukawa moves the band by about 0.05.  With the record's
+  three-family g normalisation (RS l.1690), this is not a minor scope item.
+
+S5. A protocol deviation is unrecorded, and A1 is mislabelled.
+  Where.
+  - E2E_FROZEN.txt:95-96 (Q2: "Then bisect every grid transition") and :98-99 (Q3: "V_comp - V_D5 inside the edge").
+  - e2e_run.py:299, which bisects only around a window containing kappa_ref.
+  - E2E_FROZEN.txt:141 (A1).
+  Why.  Run 1 left the R, M1 and A transitions unbisected.  A1 is frozen Q2/Q3 work done late, not "an addition decided
+  after run 1".  There is no effect on the verdict.
+  Fix.  Add an N-note that records the deviation, relabel A1, and report Q3's V_comp - V_D5 inside each island edge.
+
+S6. The fixed-order islands depend on the tuning prescription.
+  Where.  NOTE.md:22-31 and :117-123 (islands quoted to 4 digits); :147.
+  Why.
+  - The self-consistent m0^2 root moves 2.73x (kappa = 1.07) and 3.54x (1.03) the first-order shift (r2(c)).
+    - dF_hloop/dm0^2 = -0.127 and -0.144, against the tree's 2 r_w = 0.200: a 64-72% feedback.
+  - With first-order (non-iterated) tuning, D5 is not a radial vacuum at 1.03.
+    - Curvature -1.29e-3 with the loops at the tree m0^2 (massive modes only).
+    - Curvature -4.64e-3 with the loops at the first-order mass.
+    - Self-consistent: +1.29e-3.
+  - At NLL the R band is far wider than the FO island (M3), so the islands are not physics at 4 digits.
+  Fix.  Say so.  Drop or label the 4-digit island edges.
+
+S7. FAIL (b) requires the competitor's classification.
+  Where.  E2E_FROZEN.txt:112-113; NOTE.md:125 gives only "31% below V_D5".
+  Why.  The classification is in e2e_run1.json (scan R|main, kappa = 1.07, best_nonD5):
+  - start random21, rank 8;
+  - sigma ratios 1, 0.765, 0.530, 0.208, 0.141, 0.125, 0.101, 0.012;
+  - colour marginals 0.519/0.294/0.144/0.043; weak marginals 0.869/0.131;
+  - sextet fraction 0.018; not at the wall.
+  Fix.  Add it.
+
+S8. The island trend is misstated.
+  Where.  NOTE.md:126-127 ("... from M1 through R to M2, and vanish for W").
+  Why.  M2 has no island (table :121; N2 :137-138).  A, with R's log, has a wider island (0.027) than R (0.014).
+  Fix.  "M1 0.047 > R 0.014; none for M2 or W; A 0.027."
+
+S9. The FO-LL comparison is circular.
+  Where.  NOTE.md:189-190 ("disagree at 1.05 and 1.07, where the fixed order has broken down").
+  Why.  By r3d the disagreement is exactly V_1(w) plus the legs term.  It measures the NLL remainder; it does not
+  certify the LL.
+  Fix.  Report it as the scope limit of E2E_FROZEN.txt:116.
+
+
+MINOR
+
+m1. "Q1 (9 of 9)" is wrong (NOTE.md:98, :234-235; E2E_FROZEN.txt:132).
+    - Q1 has 8 checks, 8/8 in both dev 1 and run 1.
+    - Run 1 is 8/9 overall: the 9th check, Q2's "a window of width >= 0.005 at R", FAILS (e2e_run1.json;
+      e2e_run1_output.txt:187).
+m2. "That is linear in t" (NOTE.md:184-185) holds by construction of one step.  It is not a finding.
+m3. "a radial maximum" (NOTE.md:144): at the tree m0^2 the point is not stationary (dV/dr = -6.1e-4).  Say "negative
+    radial curvature".
+m4. The Q1g check at 1.16 is implemented as "not D7" (e2e_run.py:271), not "WALL" as frozen (E2E_FROZEN.txt:88).  The
+    data satisfy WALL (e2e_run1_output.txt:13).  C2 covers only 1.07.
+m5. Dev 1 and run 1 differ at identical seeds.
+    - V_and_grad takes 26.5 ms against 8.0 ms; Q1d hloop is 5.3e-10 against 4.6e-10; Q1f hloop is 1.2e-15 against
+      7.7e-16 (e2e_dev1_q1_output.txt:7-10 vs e2e_run1_output.txt:7-10).
+    - The file times show e2e_common.py (22:49:47) and e2e_run.py (22:52:35) are older than both runs (dev 1 at
+      22:53:04).  So this is BLAS/thread nondeterminism, not a code change.
+    - Say so, and fix the thread count for cited runs.
+m6. The pre-run status of C1-C3 (E2E_FROZEN.txt:124-130) cannot be verified: the folder is untracked in git.  Dev 1's
+    content is consistent with C1 and C3.  Next time, commit the frozen text before running.
+m7. The LL potential uses one scale, mu = w, on the whole arena (e2e_ll_windows.py:91), so points near the wall are not
+    RG-improved.  Harmless for the competitors found (r ~ 0.8-1.1 r_w), but it should be stated.
+m8. "unbounded within the EFT" (NOTE.md:61): the wall bounds it.  "D5 is not a radial vacuum" is enough.
+m9. "all 34 starts end on D5's orbit" (NOTE.md:55).  With 145 new starts, 6 end on pure-sextet local minima 64-88% above
+    V_D5 (r5b).  D5 is the global minimum, not the only minimum.
+m10. Two loops.  At kappa_ref the near-cancelled Q_D5 (0.02-0.04) is the size of a two-loop term, ~0.015.  List
+     two-loop running in §8 as a limit on the edges.
+m11. In the resummed flow with a = 0 at mu0, the bidoublet's running mass is negative at w: u_phi = -0.34 (r7), that is
+     m_phi^2(w) = -0.34 m0^2.  So for m0^2 > 0 (the NLL-tuned value near the upper edge) the four phi components without
+     a portal mass are tachyonic at D5.  phi = 0 is then not stable.  This is outside the test's arena, but it should
+     be noted with the hierarchy tuning.
+m12. Mediator threshold (E2E_FROZEN.txt:47-49; NOTE.md:223-224).
+     - "U(8)-invariant, absorbed into kappa and gamma = 0" holds for the pure-mediator loop only.
+     - The su(8)-adjoint mediators are PS-charged, so their mixed gauge-mediator loops are PS-invariant but not
+       U(8)-invariant.  They cannot be absorbed into (kappa, gamma).
+     - They enter at O(g^2 kappa/16pi^2), the order that decides the window.  The orientation test already found strong
+       mediator-mass sensitivity (rankone_orientation NOTE.md:390-393: eta_vec falls from 0.026 to 0.0012 at M_X ~ w).
+     - State this as a limit rather than as absorbed.
+
+
+INDEPENDENT CHECKS (working/referee_checks/)
+
+Protocol, from file times in working/: no script was modified after its cited run.  PASS.
+  - e2e_common.py and e2e_run.py are older than dev 1 and run 1.
+  - e2e_q5_ll.py (23:04:25) is older than Q5 run 1 (about 23:04:36), consistent with A3's "before Q5 run 1".
+  - e2e_add.py and e2e_add_A2b.py are older than their outputs; e2e_ll_windows.py (23:11:36) is older than A4 run 1.
+  - E2E_FROZEN.txt was last written at 23:12:46, before NOTE.md.
+  - C1-C3 cannot be dated (m6).
+
+r0_indep.py: my own implementation, used by r1b, r2, r2b, r3, r3b-r3e, r7 and r7b.
+  - Basis: a seeded SO(72) rotation of the natural basis.
+  - Generators: Gram-Schmidt su(4) and su(2)_R, acting as H -> TH + HT^T.
+  - Tree Hessian: analytic, with a finite-difference cross-check.
+  - Masses from eig(HH^dag); CW functions; exact radial mode sums.
+r1a_reference_dump.py (data only; imports e2e_common): the e2e_common pieces at 3 generic points x 2 kappa.
+r1b_independent_pieces.py, run 2 (PASS, 6/6).  Run 1 FAILED on my own bug (vector zero modes) and is kept as
+  r1b_..._run1_FAILED_own_bug_vector_zero_modes_*.
+  (a) Own analytic Hessian vs own finite differences: 4.1e-7.  PASS.
+  (b) Casimirs: 9/2 and 5/2 for SU(4) on the 10 and 6; 2 for SU(2)_R on the triplet.  Exact.  PASS.
+  (c) All pieces, plus the Hessian and vector spectra, at the dumped points: 2.0e-15.  PASS.  This includes the
+      real-part prescription: two of the six (point, kappa) pairs have negative Hessian eigenvalues (9 and 2 modes).  The wall was not
+      re-implemented: it is zero at the dumped points, and the record's Q1d checks its gradient.
+  (d) Q1c tilts: 0.025847867044892, 0.016702422120509 and 0.012893871892506, equal to e2e_run1.json.  PASS.
+  (e) Own radial tuning at 12 points (R, M1, M2, W, A; with and without the H loop): m0^2 and V_D5 to 2.4e-13, d2 to
+      1e-8, vacuum flags identical.  PASS.
+  (f) A2 table: 3.0e-8.  PASS.
+r2_d5_ray_diagnosis.py
+  (a) The H-loop curvature at the tree m0^2 splits into massive -2.0713e-2 (exact) and massless -1.8e-3 to -3.3e-3
+      (h-dependent).  The slope, -3.736e-4 per decade, reproduces A2b.  The NOTE's "2%": wrong in wording.
+  (b) Log part against V_1(w), at 1.07 tuned: -2.37e-2 + -8.03e-3.  At 1.02-1.05, V_1(w) = -8.3e-3 to -8.8e-3.
+  (c) Tuning feedback: 2.73x and 3.54x.  First-order curvature at 1.03: -1.29e-3 or -4.64e-3, against +1.29e-3
+      self-consistently.
+r2b_d5_spectrum_logs.py: at D5, m^2/w^2 = 0.36-0.62 (H, tuned), 0.125 and 0.625 (vectors), 1 (fermion) and 0.5
+  (bidoublet), so ln(m^2/w^2) lies in [-2.08, 0], against 2t = -3.78.
+r3_ll_rg_identity.py, no engine:
+  (1) Q_D5 against A4: 73 points, max rel 7.3e-13.  PASS.
+  (2) u10 and u6: 6e-16.  PASS.
+  (3) Identity edges, all inside the A4 brackets: R [1.01050, 1.07934]; M1 [1.00697, 1.09994]; M2 [1.01367, 1.06023];
+      W [1.01582, 1.04656].  PASS.
+  (4) Budget of 16pi^2 dQ_D5/dt (S4).
+  (5) Three families: R [1.0615, 1.1284].
+r3b_nll_d5_ray.py
+  - mu0 fields: R [1.01286, 1.06522].
+  - One step + V_1(w): the D5 vacuum ends at 1.0656, 1.0631 (first-order tuning), 1.0656 (a = 0) and 1.0595 (tree
+    masses).
+  - C4 against D5: the edge is about 1.014.
+  - Euler check of the FD Hessian: 2.7e-7.
+r3c_compare_KLL.py: the RG-identity LL Hessian at D5 against the engine's: 6.2e-7.  PASS.
+r3d_fo_equals_ll_plus_v1w.py: FO = LL_mu0 + V_1(w) + const, to 2.3e-14.  The tuned m0^2 and the curvature are identical.
+  PASS.
+r3e_field_normalisation_edges.py: one-step windows, renormalised against mu0 fields.
+  - M1: [1.0070, 1.0999] against [1.0080, 1.0942].
+  - R: [1.0105, 1.0793] against [1.0129, 1.0652].
+  - M2: [1.0137, 1.0602] against [1.0179, 1.0321].
+  - W: [1.0158, 1.0466] against none.
+  - The legs term in Q_D5(1.07) is +0.020, +0.031, +0.042 and +0.051 respectively.
+r4_engine_resummed.py (engine)
+  (b) Step size: Frobenius 0.423 and 0.378; max entry 0.473 and 0.549.
+  (c) B[10,phi] = B[6,phi] = 2/b.
+  (d) Resummed flow (RK4, 4 steps; lambda, Y and g running).
+      - R: Q_D5 = +0.0395 (1.07) and +0.0134 (1.08), so the upper edge is 1.0851.  Q_D5 - Q_C4 = +0.0042 (1.005) and
+        -0.0161 (1.015), so the lower edge is 1.0071.
+      - W: Q_D5 = +0.0613 (1.04) and +0.0325 (1.05), so the upper edge is 1.0613 (one step: 1.0466).
+      - g(w) = (0.549, 0.541, 0.529); yM(w)/yM = 0.925.
+r4b_rk4_convergence.py: Q_D5(1.07) is +0.039434, +0.039456 and +0.039455 with 1, 2 and 4 RK4 steps.  Converged.  PASS.
+r5a_fo_multistart.py: 145 new starts (seed 777; radii 0.3-3 r_w; ranks 2-8; pure 10 and pure 6; competitors perturbed
+  by 0.05 and 0.2) at R 1.02, 1.025, 1.03, M1 1.04 and A 1.03.  None ends below V_D5 off D5's orbit.  PASS.
+r5b_ll_multistart.py
+  - 145 new starts at LL R 1.05 and 1.07: none bad.  PASS.
+  - Mass-split variants (rho = 0.868, 0.921, 1.0, 1.056, 1.266) at 1.05, 1.07 and 1.075: D7 holds in 12/12.  PASS.
+r6_nll_multistart.py (one-step LL + V_1(w), LL masses, 54 starts, gradient check 1e-9)
+  - D7 holds at 1.02, 1.03, 1.04, 1.05 and 1.06.
+  - It FAILS at 1.07: d2 = -7.63e-4, and all 54 starts end below V_D5.
+  - The curvatures match r3b to 4 digits.
+r6b_symmetric_point.py: in r6's potential, V_D5 - V(0) is -3.3e-7 at 1.06 and +1.7e-6 at 1.07, so V_D5 = V(0) at
+  kappa = 1.0616.
+r7_resummed_nll.py + r7b_symmetric_point.py (resummed flow with running block masses; V_1(w) with every coupling run;
+  D5 and C4 rays; the symmetric point)
+  - D7 on these criteria holds at 1.01, 1.015 and 1.06.
+  - It FAILS at 1.07, where D5 is radially stable (+1.9e-4) but V_D5 - V(0) = +1.0e-6, and at 1.075 (D5 not a vacuum).
+  - Upper edge about 1.065.  Lower edge below 1.01.
+  - Not a full-arena search: r6's one-step search found no other competitor in 1.02-1.06.

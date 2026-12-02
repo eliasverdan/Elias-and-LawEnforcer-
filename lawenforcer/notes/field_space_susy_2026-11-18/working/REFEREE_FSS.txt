@@ -1,0 +1,469 @@
+REFEREE REPORT on Scoping FSS (supersymmetry on the field space as a source of the spinors), 18 Nov 2026
+Target: ../NOTE.md, fss_check.py, fss_check_output.txt. Adversarial read; nothing outside working/referee_fss/ and this
+file was written. Scripts: referee_fss/ref_counts.py (output ref_counts_output.txt), referee_fss/ref_clifford.py (output
+ref_clifford_output.txt), rerun of the author's script in referee_fss/rerun_fss_check_output.txt (identical to the
+author's output, byte for byte).
+Tags: [C] computed by me; [P] short proof given here; [S-full] read at source, full text; [S-abs] abstract only;
+[S-sec] reliable secondary summary; [M] my memory of the literature, not re-read today; [R] the record.
+Nothing here is a claim about nature.
+
+========================================================================================================================
+0. OVERALL VERDICT
+========================================================================================================================
+MAJOR REVISION. The note's headline (CLOSED, "for four independent reasons") does not stand as written.
+
+ - The two formulations the note actually examines are closed, but by fewer and different reasons than it gives:
+     (F1) a spacetime field theory with an anticommuting partner psi_{mu nu} of the metric  -> CLOSED (proved, Lemma A/B
+          below: the partner's equal-time anticommutator in any Lorentz-invariant first-order theory vanishes on
+          Sym^2 x Sym^2; second-order pairs give Lambda(V)).
+     (F2) supersymmetric mechanics on the space of metrics Met(X) (wave functional)          -> CLOSED UNDER A PREMISE
+          (argued, not proved: the state space is a product over points, not a field on X; the premise is that matter is
+          not the wave functional of the metric and that "universes" are not particles).
+ - Reason 1 is not an independent reason: it is true of the ADM phase space and false of the covariant gauge-fixed
+   (de Donder / Feynman) phase space, where all ten components have momenta and the velocity form is exactly
+   (1/4) G_{-1/2} [C]. What closes that version is Reason 2, not Reason 1.
+ - Reason 2 is correct for the count it states, but the note's sentence "single or in a pair" is too strong, and the
+   mechanism has a formulation that Reason 2 does not touch: a first-order term in a parameter that is not spacetime
+   time (fictitious/stochastic time for Met(X); proper time for a worldline). Both are Lorentz invariant.
+ - Reason 3 is correct for the natural so(6,4) action but incomplete: under the left Clifford action Lambda(V) is 32
+   copies of (16 + 16-bar) [C]. The 16 does occur; what is missing is a canonical way to cut the multiplicity.
+ - Reason 4 mixes a true statement (wave functional, not a field) with a wrong one (that the Fock construction "needs"
+   the record's vacuum datum at a point).
+ - The K2 remark is wrong against the text of SPEC K2.
+ - A THIRD FORMULATION IS MISSING AND IS NOT CLOSED BY ANY OF THE FOUR REASONS: worldline (first-quantised) fermions
+   valued in E = Sym^2 T*X with the form G_{-1/2}. This is the textbook mechanism by which a real bundle with a
+   quadratic form yields its spinor bundle on matter states, it is Lorentz invariant, first order, and its wave
+   function is a field on X. See section 7, item M1. My expectation is that it ends as a restatement of (A2) at the
+   worldline level and lands on S8's soldering dichotomy; but that is an expectation, the record does not have it by
+   name, and the note may not say "the one mechanism not screened by name lands on rows the record has" without it.
+
+So: field-space supersymmetry is CLOSED in form F1 (proved), CLOSED UNDER A STATED PREMISE in form F2 (argued), and
+OPEN (unscreened) in the worldline form M1. A wrong closure being worse than an open question, the note's status line
+should read "F1 closed, F2 closed under a premise, worldline form not screened".
+
+Per section of the note:
+  section 0 (result)            MAJOR   (reasons 1, 3, 4 and the K2 remark need restating; "four independent" withdrawn)
+  section 1 (record)            MINOR   (one record row missed: k2_susy_scoping_2026-11-15 already says "twisted or
+                                         topological: compatible with K2, but its partners are ghosts")
+  section 2 (computations)      ACCEPT  with MINOR corrections (the "7" is 5 + 2; exchange symmetry not resolved; one
+                                         wrong comment in the script)
+  section 3 (what it gives)     MINOR   (Graham's states are forms, not "forms or spinors"; the oscillator sentence is
+                                         right)
+  section 4 (ways to fail)      MAJOR   (points 1, 2, 4, 5 are answered below; point 1 is where the closure leaks)
+  section 5 (limits)            ACCEPT
+
+========================================================================================================================
+1. TASK 1: the script and the counts
+========================================================================================================================
+Audit of fss_check.py [read in full].
+ - Generators: L[a,b] = eta[b,b], L[b,a] = -eta[a,a] are the covector generators (boosts symmetric, rotations
+   antisymmetric); L eta^{-1} + eta^{-1} L^T = 0 holds. Correct. The line "assert ... or True" is dead code (it can
+   never fail); the printed check is the real one.
+ - sym2_rep: h -> L h + h L^T in the non-orthonormal basis E, solved with the Gram matrix. Correct.
+ - invariants(): joint kernel of the transposed tensor-product generators. Correct.
+ - Controls V^3 = 0, V^4 = 4, Sym^2 x Sym^2 = 2. Correct, reproduced.
+ - Wrong comment (no effect on the count): "antisymmetric in (psi, psi') -> one real Grassmann field". For ONE real
+   Grassmann field psi^A K^mu_AB d_mu psi^B the antisymmetric part of K is a total derivative; the admissible K is
+   SYMMETRIC in AB. (For a second-order term it is the reverse: only K antisymmetric in AB survives.)
+ - The script never resolves the exchange symmetry, and its "7" mixes operators with non-operators (below).
+
+Independent recomputation [C: ref_counts.py; method differs: generators on vectors, Sym^2 as a subrepresentation of
+V (x) V by projector, kernel of sum A^H A; and an exact count from sl2 x sl2 weight multisets, which agrees in every
+line].
+   V_1 x Sym^2 x Sym^2                       0   (exact 0)
+   V_1 x V_1 x Sym^2 x Sym^2                 7   (exact 7); of these 5 are symmetric in k k (operators k_rho k_sigma),
+                                                 2 are antisymmetric in k k and vanish on d_rho d_sigma.
+                                                 By hand: Sym^2 = (1,1)+(0,0), V x V = (0,0)+(1,0)+(0,1)+(1,1),
+                                                 Sym^2 x Sym^2 contains (0,0) x2, (1,0) x1, (0,1) x1, (1,1) x3:
+                                                 2 + 1 + 1 + 3 = 7; the (1,0),(0,1) pair is the antisymmetric-in-k part.
+   DeWitt form on Sym^2(R^3)                 (5,1) for lambda = -1 and -1/2; degenerate (5,0,1) at -1/3; (6,0) above.
+   G_{-1/2} on the ten                       (6,4); spatial block (5,1); shift block (0,3), decoupled; lapse block (1,0),
+                                             coupled to the spatial trace; on lapse + spatial the form is (6,1) and the
+                                             one negative direction is h proportional to eta (the conformal mode).
+   All four of the note's counts are CONFIRMED. Corrected wording for the second: "five second-order operators for a
+   pair (seven invariant tensors, two of them antisymmetric in the derivatives); for one real anticommuting symmetric
+   tensor exactly one (the antisymmetric mixing with its trace)".
+
+What the note did not compute [C, same script; numerical | exact; symmetric/antisymmetric under exchange of the two
+partner slots; a single real Grassmann field can use only the symmetric ones]:
+   partner R                                  forms on V_1 x R x R      symmetric   antisymmetric
+   Sym^2 (the note)                                    0                    0            0
+   V_1                                                 0                    0            0
+   D = M (x) C (spinor)                                2                    1            1
+   D (x) V_1 (vector-spinor)                           8                    4            4
+   D (x) Sym^2 (tensor-spinor)                        14                    7            7
+   Sym^2 (+) V_1 (tensor together with a vector)       4                    2            2
+   mixed slot V_1 x Sym^2 x V_1                        2   (chi^nu d^mu psi_{mu nu} and chi^mu d_mu psi^nu_nu)
+ Exactly which partners have first-order Lorentz-invariant kinetic terms: see Lemma A.
+
+========================================================================================================================
+2. TASK 3 first (it carries the proved closure): REASON 2
+========================================================================================================================
+LEMMA A (first-order terms) [P]. Complexify so(1,3) = sl2 + sl2. A tensor of rank r contains only (j1,j2) with
+2 j1 = 2 j2 = r mod 2; a spinor-tensor has 2 j1 + 2 j2 odd. An invariant form on V_1 x R x R' exists iff R (x) R'
+contains (1/2,1/2). Hence, for tensors R, R' of ranks r, r':
+   (i)  r + r' even  =>  no invariant first-order form (in particular Sym^2 x Sym^2, any tensor with itself);
+   (ii) r + r' odd   =>  such forms exist when the contents allow (example: chi^nu d^mu psi_{mu nu});
+   (iii) the volume form has rank four and changes no parity; the statement is the same for so(1,3), SO(1,3), O(1,3);
+   (iv) spinor-tensors always admit them (psibar gamma^mu d_mu psi and relatives).
+ Exact check: V_1^n has no invariant for n = 1, 3, 5, 7 [C].
+
+LEMMA B (what closes F1) [P, from A]. Let a local action, quadratic in Grassmann fields in R = R_even + R_odd +
+R_spinor (tensors of even rank, of odd rank, spinor-tensors), have first-order kinetic term psi K^mu d_mu psi with K^mu
+an invariant tensor built from the metric and the volume form alone. Then the equal-time anticommutator form, the
+inverse of K^0 on its non-degenerate quotient, pairs R_even only with R_odd. So {psi_A(x), psi_B(y)} = 0 on
+Sym^2 x Sym^2 whatever other fields are present: the subalgebra generated by psi_{mu nu} is an exterior algebra, never
+Cl(V, G). This holds at each point of a curved background too (the principal symbol is an invariant tensor of the
+local Lorentz group). It is the corrected Reason 2, and it is stronger than the note's: auxiliary partners do not help.
+
+CORRECTION to the note. "There is no Lorentz-invariant first-order kinetic term for an anticommuting symmetric tensor,
+single or in a pair" is true only for a pair both in Sym^2 (or both of even rank). With a vector or rank-three partner
+first-order terms exist (count 2 for the vector) [C]. They do not help, by Lemma B, but the sentence must be changed.
+
+Where Reason 2 does not reach.
+ (a) An observer u. psi G (u.d) psi exists. With u given, the rotation-invariant symmetric forms on the ten are a
+     FIVE-parameter family [C: section C of ref_counts_output.txt], of which G_{-1/2} is one point: even granting an
+     aether, the Clifford algebra of G is a choice among five, not an output. If u is the gradient of a clock scalar the
+     action is Lorentz invariant and the vacuum is not (H0b; and a field whose only kinetic term is u.d does not
+     propagate in space, so it is not a Dirac field in any case).
+ (b) A parameter that is not spacetime time. The term psi_A G^{AB} d_tau psi_B with tau a Lorentz scalar is first
+     order and Lorentz invariant, and its canonical anticommutator IS G^{-1}: {psi_A, psi_B} = G^{-1}_{AB}, i.e. Cl(6,4).
+     Reason 2 says nothing about it. Two realisations:
+     (b1) tau = a fictitious time for the whole field g(tau, x): supersymmetric mechanics on Met(X). Worked out next.
+     (b2) tau = the proper time of a matter worldline: section 7, M1.
+
+N = 1 supersymmetric mechanics on Met(X) with the ultralocal DeWitt metric, as a spacetime field theory [P/argued].
+ Fields: g_{mu nu}(tau, x), a real anticommuting symmetric tensor psi_{mu nu}(tau, x); with local worldline
+ supersymmetry also an einbein e(tau) and a worldline gravitino chi(tau), neither a field on X.
+ Action: S = int dtau int d^4x sqrt(-g) [ (1/2e) G^{AB}(g) gdot_A gdot_B + (i/2) G^{AB}(g) psi_A D_tau psi_B
+             - (i/e) chi G^{AB} gdot_A psi_B ],  G = G_{-1/2}(g), D_tau the Levi-Civita derivative of the DeWitt metric.
+ Symmetry: tau-independent Diff(X); tau-reparametrisations; delta g = i eps psi, delta psi = -eps gdot/e.
+ Locality: ULTRALOCAL in x. There is no x-derivative unless a superpotential W[g] is added; with W = the
+ Einstein-Hilbert action and N = 2 this is the supersymmetric (Parisi-Sourlas) form of stochastic quantisation of
+ gravity, where the DeWitt family on the full ten components is the Langevin kernel (Rumpf, Phys. Rev. D 33 (1986) 942
+ [S-abs + S-sec: a one-parameter family of covariant Langevin equations labelled by the DeWitt parameter]). Without W
+ the theory is a continuum of decoupled copies of one ten-dimensional mechanics on GL(4,R)/O(1,3), one per point.
+ Lorentz invariance: yes, trivially (tau is a scalar; everything is pointwise tensorial). It is a five-parameter
+ theory (tau, x) with no propagation in X at all.
+ Hilbert space: L^2 on the target times a spinor module of the infinite-dimensional Clifford algebra generated by
+ psi_A(x), {psi_A(x), psi_B(y)} = G^{-1}_{AB} delta(x,y)/sqrt(-g). Ultralocality makes this a continuous tensor product
+ over the points of X of the 32-dimensional module. A Fock representation needs a polarisation: a field x -> W(x) of
+ maximal isotropic subspaces of V_x (x) C, i.e. a section of the bundle of compatible complex structures
+ O(6,4)/U(3,2) (four components, fibre dimension 20 [R: EMJ table E1]). On every such W the Hermitian form G(w, wbar)
+ has signature (3,2) [P: G(v - iJv, conj) = 2 G(v,v); C: ref_clifford]. So with psi_A Hermitian there is NO
+ positive-definite Fock representation: the four negative directions are ghost oscillators and the Fock space is a
+ Krein space; on the 16 the invariant form has signature (8,8) [C]. Different sections W give inequivalent
+ representations (incomplete tensor products), so in the field theory, unlike at one point, the polarisation is a
+ genuine datum.
+ Relation to "a field with an index in the 16 at each point": none of the required kind, for three separate reasons.
+   1. The state space is a tensor PRODUCT over points (32 states per point, like a lattice of sites); a field with an
+      index in the 16 has a one-particle space that is a direct SUM over points, and its Fock space has 2^16 states per
+      point and mode. Product states are labelled by sections of the projectivised spinor bundle; that is a commuting
+      label, not a quantised Fermi field.
+   2. The operator-valued field psi_A(x) carries the VECTOR index of so(6,4). The spinor index sits on states only.
+   3. No spacetime spinor index appears. Under so(1,3) in so(6,4) each half-spin module is (3/2,1/2) + (1/2,3/2) [C:
+      ref_clifford: Casimirs 15/4 and 3/4, eight each, on both 16 and 16-bar; rotation weights +-2 (x2), +-1 (x4),
+      0 (x4), i.e. twice spin 2 + spin 1, agreeing with S8 Prop. scope:prop:vertical (iv)]. These are TENSOR
+      representations: as a Lorentz module the 16 is the complexification of the sixteen-component trace-free hook
+      tensor (antisymmetric in one pair, cyclic sum zero, traces zero). Sixteen Weyl fermions need a further factor
+      (1/2,0), which this mechanism does not supply.
+ Verdict on F2: the statement "wave functional, not matter field" is a real structural distinction for the target
+ Met(X), not a matter of interpretation. Grade: argued (items 1-3 are each proved or computed; that they exhaust the
+ readings is not proved).
+
+Verdict on Reason 2: ACCEPT the count, MAJOR on the wording and on the scope.
+
+========================================================================================================================
+3. TASK 2: REASON 1
+========================================================================================================================
+Confirmed [C, M]: in the ADM form the Lagrangian contains no velocities of lapse and shift; the velocity form on the
+ten has rank 6 and signature (5,1) (four primary constraints) [C]. Cl(5,1) = M_4(H): spinor module of complex dimension
+8, half-spin modules of complex dimension 4 (quaternionic, 2 over H); Spin(5,1) = SL(2,H); maximal compact subgroup
+Sp(2) = Spin(5). The note's "three of the four negative directions" is right: the shifts give (0,3), the lapse block is
+positive, the fourth negative direction is the conformal mode inside lapse + spatial [C].
+
+The attack succeeds: Reason 1 depends on the choice of canonical formalism.
+ (i) Covariant gauge fixing. Linearised gravity in de Donder gauge with Feynman parameter has Lagrangian
+     -(1/2) d_rho h . G_{-1/2} . d^rho h up to normalisation, so ALL TEN components have momenta and the velocity form
+     is (1/4) G_{-1/2}, signature (6,4) [C: last line of ref_counts_output.txt; standard]. This is the setting of S8's
+     own Theorem B (Feynman-gauge structures). In this formalism the canonical target IS (V, G_{-1/2}). Reason 1 is
+     therefore false there, and the closure rests on Lemma B (the time of this formalism is spacetime time).
+ (ii) BFV. In the extended phase space lapse and shift acquire momenta pi_mu and ghosts, but the BRST-invariant
+     Hamiltonian is quadratic only in the six spatial momenta. A quadratic form on the lapse-shift momenta enters only
+     through the gauge fermion (a term (xi/2) Pbar_mu pi^mu), so that block is gauge-dependent; it reproduces
+     G_{-1/2} for the de Donder choice at xi = 1 and not otherwise [M + P; not checked at source]. So BFV does relate
+     to G_{-1/2}, but only by the choice that S8's principle (P) is there to justify. Supersymmetric extension: the BFV
+     phase space is already a superspace; its odd variables are ghost-momentum pairs (hyperbolic pairs, Sp(2)/osp
+     packagings), which give exterior algebras, not Cl(V,G); this is the row DISPOSITIONS_RS R2 already records. I
+     found no paper with a further supersymmetrisation that yields Cl of the DeWitt form [searched briefly; not found is
+     not proof of absence].
+ (iii) De Donder-Weyl / precanonical (open point 4). The target is the full ten: the polymomenta are
+     pi^{mu}_{A}, forty of them, and the Legendre transform of the Gamma-Gamma Lagrangian is taken without a 3+1 split
+     (Horava 1991 [M]; Kanatchikov gr-qc/9909032, gr-qc/0004066 [S-sec: search summaries of the abstracts]). But the
+     Clifford algebra that appears on quantisation is that of SPACETIME, Cl(1,3) (the polymomenta are represented with
+     Dirac matrices), and the quadratic form is on V_1 (x) V, not G on V. Answer to open point 4: yes for the target,
+     no for the Clifford algebra.
+ (iv) Light front: two unconstrained transverse components; a smaller target. Covariant phase space: a symplectic form
+     on solutions, no pointwise quadratic form on V.
+Corrected Reason 1: "In the ADM phase space only the spatial metric has momenta and the Clifford algebra would be
+Cl(5,1). In the covariant gauge-fixed phase space all ten have momenta with velocity form G_{-1/2}; there the
+obstruction is Lemma B, not the target." Grade: computed. As a closure it is not independent of Reason 2.
+Verdict: MAJOR (the facts are right, the role claimed for them is not).
+
+========================================================================================================================
+4. TASK 4: REASON 3
+========================================================================================================================
+Confirmed [C: ref_clifford.py]. A second-order pair has {psi^A, psibar_B} = delta^A_B: the Clifford algebra of V + V*,
+neutral, (10,10); irreducible module Lambda(V), 1024 = 32 x 32. c(v) = v^ + i_{Gv} generates Cl(V,G), chat(v) =
+v^ - i_{Gv} generates Cl(V,-G), they anticommute, and the natural action of so(V) is the sum of the two spin actions:
+Lambda(V) = S (x) S* with so(V) diagonal.
+ - Under the natural so(10,C): 12 highest-weight vectors, weights of 1, 10, 45, 120, 210 (twice each), 126 and 126-bar.
+   No 16, no 16-bar. The 126 and 126-bar are the two eigenspaces of the star on Lambda^5 (126 + 126) [C]; in signature
+   (6,4) star squares to -1 on five-forms, so they are complex conjugates, not real. Lambda^even and Lambda^odd are
+   each 512-dimensional and contain both; nothing chiral in the sense of a 16.
+ - Under the LEFT Clifford action alone: 64 highest-weight vectors, 32 with the weight of the 16 and 32 with that of
+   the 16-bar [C]. So Lambda(V) is 32 copies of the Dirac module of Cl(V,G); the left chirality is the Hodge star up
+   to phases, exchanges Lambda^p with Lambda^(10-p), and its +1 eigenspace (512) is 16 (x) C^32. Lambda^even is not
+   chiral for it (trace 0).
+THE NOTE'S SENTENCE "It contains no summand of dimension 16" IS FALSE for the Cl(V,G)-module structure and true only
+for the natural so(6,4)-module structure. This is the Kaehler-Dirac fact on the field space: d + delta = c(d)
+commutes with the right action, which is a 32-fold "flavour". Corrected Reason 3: "Second-order partners give
+Lambda(V) = S (x) S*. As a module of the natural so(6,4) it has no 16. As a module of Cl(V,G) it is 32 copies of
+16 + 16-bar; a single 16 needs the self-dual half and a minimal left ideal, i.e. a pure spinor of the right factor,
+which nothing supplies and which is the record's kind of datum. The left so(6,4) is not a symmetry that Lorentz
+transformations or the supercharges d, delta separately respect." Grade: computed.
+Topological gravity [S-sec: Agrawal, Gukov, Obied, Vafa, arXiv:2009.10077, section 5 and its Table 1, read in full
+text for that section; Witten's Phys. Lett. B 206 (1988) 601 itself seen only as a bibliographic record; Labastida-
+Pernici Phys. Lett. B 213 (1988) 319 as a citation only; Myers-Periwal and Birmingham-Blau-Rakowski-Thompson NOT
+read]. In Witten's theory the partner of the tetrad is psi_{AB,A'B'}, anticommuting, the traceless symmetric tensor,
+ghost number 1, with [Q, e] proportional to psi e; there are a commuting C (ghost number 2) and fields chi_{ABCD},
+lambda, B of negative ghost number. "Physical states ... are Q-cohomology classes"; the fermionic partners "are in
+fact ghosts so that all degrees of freedom cancel". No state space there is a spinor of the DeWitt form. The note's
+attribution is CONFIRMED, with one precision: Witten's theory is conformal, so the partner is the nine-component
+traceless tensor, not the ten.
+Verdict: MINOR on the facts, MUST on the sentence about the 16.
+
+========================================================================================================================
+5. TASK 5: REASON 4 AND OPEN POINT 5
+========================================================================================================================
+(a) Oscillator construction [C]. Explicit W for G_{-1/2}: pair the six positive directions among themselves and the
+four negative ones among themselves. W is isotropic, W meets Wbar in 0, the Hermitian form on W is (3,2). The five
+annihilators have a one-dimensional joint kernel; Lambda^p(W) has dimensions 1, 5, 10, 10, 5, 1, chirality (-1)^p;
+Lambda^even = 1 + 10 + 5 = 16 is a half-spin module. Conjugating one pair moves the vacuum to the other chirality.
+Types of W in signature (6,4): real index r = dim(W meet Wbar) in {0, 2, 4} [M: Kopczynski-Trautman; r = 2 exhibited,
+C]. r = 0: W is the +i space of a compatible complex structure, stabiliser U(3,2) in O(6,4), never U(5) (that is the
+compact form); the space O(6,4)/U(3,2) has four components [R: EMJ E1]. The record's D5 class is the subset that
+commutes with the majorant (stabiliser U(3) x U(2) in the maximal compact subgroup) [R: EMJ section 0 item 1].
+CORRECTION. The note says that building the 16 "needs a maximal isotropic subspace ..., a pure spinor, which is the
+record's declared vacuum datum". At ONE point this is wrong: the irreducible module of Cl(6,4) (x) C is unique up to
+isomorphism, W is a choice of basis vector (the Fock vacuum) inside it, and no physical datum is involved; nor need W
+be of D5's class. It becomes a datum only in a field theory with infinitely many modes, where different sections W(x)
+give inequivalent representations (section 2 above). And the datum there is a POLARISATION of the partner field; D5's
+datum is a pure spinor in the matter module chosen by a condensate. Same mathematics, different object; the
+identification is the note's inference and should be tagged [I], not [R].
+
+(b) Literature.
+ - R. Graham, "Supersymmetric Bianchi type IX cosmology", Phys. Rev. Lett. 67 (1991) 1381: EXISTS [S-abs via the APS
+   record: quantised "in a supersymmetric form", allowing the Dirac-type square root of the Wheeler-DeWitt equation; an
+   exact solution].
+ - J. Bene, R. Graham, "Supersymmetric homogeneous quantum cosmologies coupled to a scalar field", gr-qc/9306017 (Phys.
+   Rev. D 49 (1994) 799 [M for the journal line]): [S-full, first 100k characters of the ar5iv text]. N = 2
+   supersymmetric mechanics on minisuperspace with its indefinite metric and a superpotential; fermions psi^a,
+   psibar_b with {psi^a, psibar_b} = delta; NO gravitini; states in fermion-number sectors are p-FORMS on
+   minisuperspace (1 + 3 + 3 + 1 = 8 components for pure gravity). On Dirac's square root the authors write that the
+   hope "has not yet been fulfilled". So the note's "states that are forms or spinors" should read "forms"; "no
+   gravitini" and "wave function of the universe" are right.
+ - P. D'Eath, Supersymmetric Quantum Cosmology (CUP 1996): [M] exists; it is the supergravity version (gravitino).
+   P. Moniz, Quantum Cosmology - The Supersymmetric Perspective, Lect. Notes Phys. 803/804 (Springer 2010): EXISTS
+   [catalogue records]. Not read.
+ - Damour and Spindel, arXiv:1304.6381, 1406.1309: in N = 1 supergravity Bianchi IX the wave function is a
+   64-component spinor of Spin(8,4) [S-sec: search summary of the abstracts]. That Clifford algebra is generated by
+   the twelve gravitino components, not by partners of the metric; it is the version the record closes by K2.
+ - Mohapatra and Sakita, "SO(2N) grand unification in an SU(N) basis", Phys. Rev. D 21 (1980) 1062: EXISTS [S-abs:
+   OSTI/Scilit]. Wilczek and Zee, "Families from spinors", Phys. Rev. D 25 (1982) 553: EXISTS [bibliographic]. The
+   oscillator form of the spinor (even Fock states of five oscillators) is what they are known for [M]; attribution
+   fine.
+(c) Third quantisation. Banks 1988, Giddings-Strominger 1989, McGuigan (Phys. Rev. D 38 (1988) 3031, existence seen
+as an OSTI record) [M otherwise]: the third-quantised field is a scalar on superspace and its quanta are universes.
+Spinor version: Kan, Aoyama, Hasegawa, Shiraishi, Class. Quant. Grav. 39 (2022) 165010, arXiv:2110.06469 [S-abs]:
+Dirac-type equation on an extended minisuperspace, third-quantised, giving a Fermi-Dirac number density OF UNIVERSES.
+So the literature does promote a spinor-valued wave function to a field, and the result is fermionic universes, a
+field on (mini)superspace, not a matter field on X. I found nothing (third quantisation, group field theory, universe
+field theory) that produces spacetime fermions whose internal index is a spinor of the DeWitt form. [Brief search;
+absence not proved.]
+(d) Judgement. For the target Met(X) the distinction is a real obstruction (section 2: product over points; vector
+index on operators; no spacetime spinor index), and third quantisation does not remove it. It is NOT an obstruction in
+general: when the "wave function" is that of a matter particle it is a field on X by construction (M1 below). The
+reading "per-point Fock states with 0, 2, 4 quanta are the sixteen fermions" is not consistent: (1) those are site
+states of a product over points; (2) they are even under the partner's own statistics; (3) their Lorentz content is
+(3/2,1/2) + (1/2,3/2), integer spin, so they are bosons by spin as well, and no reading makes them sixteen fields of
+spin 1/2 without a separate spacetime spinor factor.
+Corrected Reason 4: "On the target Met(X) the spinor is an index of the wave functional: the state space is a product
+over points of 32-dimensional Krein modules, the field operator carries the vector index, and no spacetime spinor
+index arises. This closes the wave-functional form under the premise that matter is not the wave functional. It does
+not apply to a worldline form." Grade: argued.
+Verdict: MAJOR.
+
+========================================================================================================================
+6. TASK 6: THE K2 REMARK
+========================================================================================================================
+SPEC.md, K2, Statement: "The symmetry group of the whole theory is G_F = (Spin(1,3) x G_PS)/<(-1, c)>, with
+c = exp(3 pi i (B-L)). Equivalently, every state, at every mass, obeys (-1)^{2s} . c = +1." And (9 Nov): "The state
+form is the operative one". The Split and the Falsifiers speak of "fermion" and "boson" ("every fermion has c = -1";
+"any other fermion with c = +1 ... falsifies strict K2").
+An anticommuting, gauge-neutral, integer-spin field has (-1)^{2s} = +1 and c = +1, so (-1)^{2s} c = +1: the Statement
+is SATISFIED. The note's "odd fermion number and even central charge, which strict K2 forbids" reads "fermion" as
+"Grassmann-odd", which the Statement does not. Moreover such quanta are ghosts and not states, and the record's own
+unrefereed scoping says so: k2_susy_scoping_2026-11-15/NOTE.md section 0, "Twisted or topological: compatible with K2,
+but its partners are ghosts and it protects no physical masses". Corrected sentence: "Strict K2 as written (spin
+form) does not forbid an anticommuting neutral tensor. If its quanta were physical states it would violate the
+spin-statistics connection and H0a (negative norms), not K2; if they are ghosts K2 is silent." By contrast the
+tensor-spinor partner of open point 2, neutral and of half-integer spin, IS excluded by K2 as written.
+Verdict: MUST fix.
+
+========================================================================================================================
+7. TASK 7: MECHANISMS THE NOTE DID NOT CONSIDER
+========================================================================================================================
+Only those with a real claim to a Clifford action of (V, G) on physical states or fields.
+
+M1. WORLDLINE FERMIONS VALUED IN E = Sym^2 T*X (first-quantised matter). NOT IN THE RECORD by name (searched:
+    spinning particle, worldline, first-quantised, Barducci, Balachandran, Alvarez-Gaume, Friedan: no relevant hit).
+    What it is: the standard mechanism by which a real vector bundle with a quadratic form produces its spinor bundle.
+    A particle with odd coordinates theta^mu (partners of x^mu under N = 1 worldline supersymmetry) and psi_A in the
+    pulled-back bundle E, with (i/2) G^{AB} psi_A D_tau psi_B, quantises to wave functions in S(TX) (x) S(E), and the
+    supercharge is the Dirac operator twisted by S(E) (Barducci-Casalbuoni-Lusanna 1977 and Balachandran et al. 1977
+    for internal Grassmann variables; Alvarez-Gaume 1983, Friedan-Windey 1984 for twisted Dirac operators) [M].
+    Against the four reasons: tau is proper time, a Lorentz scalar (Reason 2 does not apply); nothing is canonical
+    gravity (Reason 1); real first-order fermions give spinors, not forms (Reason 3); the wave function is a field on
+    X (Reason 4). The module is Cl(1,3) (x)^ Cl(6,4) = Cl(7,7), S8's "combined Clifford structure", now with a
+    mechanism.
+    What I can already say [P/C]: (i) with psi_A Hermitian the form on the 16 is Krein, (8,8) [C]; positivity needs
+    the majorant, which is the record's observer/Pati-Salam datum again. (ii) The connection in D_tau is either the
+    induced one (S8: "not physical": spins 5/2, 3/2, 1/2, curvature acting on colour) or independent (S8: an
+    isomorphism class only). M1 does not escape that dichotomy. (iii) If psi_A are partners of fibre coordinates h_A
+    (a superparticle on the total space Y^14), then either the particle moves in the fibre, which is the fourteen-
+    dimensional arena (big.tex section 9.1 (a), blocked), or it is confined to the section supersymmetrically, and
+    then psi_A = theta^mu d_mu g_A: the vertical fermions are slaved and Cl(6,4) collapses into the image of Cl(1,3)
+    [P, one line: the odd tangent directions of a submanifold are those of its tangent bundle]. So psi_A must be
+    fermi multiplets without bosonic partners, and then the bundle E is put in by hand: (A2) restated one level down.
+    Assessment: genuinely different, unscreened, and the only form of the idea in which the Clifford algebra of
+    (V, G) acts on matter states by canonical quantisation. Expected outcome: RESTATEMENT (the premise moves from
+    "fermions are sections of S(E)" to "matter worldlines carry odd coordinates in E"), not a derivation. It deserves a
+    short scoping because the note's closure is not valid without it.
+    First computation: (1) write the N = 1 worldline action with fermi multiplets in (E, G_{-1/2}); verify the
+    supersymmetry closes with the induced and with an independent connection; (2) do the confinement computation
+    of (iii) explicitly, including a non-supersymmetric confinement (a potential in the fibre directions), and check
+    whether the four negative directions give inverted oscillators (the Test KS ghost problem) ; (3) worldline
+    consistency: whether the mod-2 and mod-8 conditions on the number and signs of the real worldline fermions
+    constrain rank and signature beyond what Test SD and Test MM already have.
+
+M2. X AS A SECTION-BRANE IN Y^14; FERMIONS AS GOLDSTINOS IN THE NORMAL-BUNDLE SPINOR. On a brane the worldvolume
+    fermions are spinors of the normal bundle; the normal bundle of the section g(X) in Y is the vertical bundle with
+    the DeWitt form, so Goldstinos of a broken target supersymmetry on Y would be sections of S(TX) (x) S(E). Record:
+    k2_susy_scoping has "Volkov-Akulov: needs a c = +1 goldstino" for Pati-Salam-NEUTRAL supercharges; this variant
+    has charged ones and is not there. It fails at the first step [P, by dimension count]: for Majorana-Weyl spinors in
+    fourteen dimensions (64 real components) the symmetric square is 2080 = 364 + 1716, the three-forms and half the
+    seven-forms; the vector lies in the antisymmetric square 2016 = 14 + 2002. So {Q, Q} cannot contain P_M with one
+    Majorana-Weyl supercharge (this is why Bars's (11,3) algebras have three-form charges [M]; the record's "no
+    supersymmetric fourteen-matrix model" (big.tex 9.1 (c)) has the same root). A doubled version gives two copies and
+    is the (a)/(c) arena again. Not worth a scoping; worth one sentence.
+
+M3. FICTITIOUS-TIME (STOCHASTIC) SUPERSYMMETRY. The honest home of "supersymmetric mechanics on Met(X) with the
+    four-dimensional DeWitt metric" (Rumpf 1986; Parisi-Sourlas). Record: Parisi-Sourlas appears in other roles
+    (door_h9, referee_suggestions); stochastic quantisation of gravity does not. It is N = 2, its partners are ghosts
+    whose determinant cancels the Jacobian, its state space is forms on Met(X): Reason 3 corrected plus section 2. Not
+    a new mechanism; it answers open point 1 and should be cited there.
+
+M4. KAEHLER-DIRAC ON THE FIELD SPACE. Section 4 above: Lambda(V) = 32 x (16 + 16-bar) for the left action. Record:
+    Kaehler-Dirac twists on spacetime (S8 after scope:prop:vertical; vertical_spinor_bundle LITERATURE_KD), and the
+    BRST version Lambda(N) (x) C^2 (DISPOSITIONS_RS R1, R4). The field-space version is not stated in the record but
+    lands on the same row (a minimal left ideal is a pure-spinor datum). Not a scoping; one corrected sentence.
+
+Checked and NOT listed as candidates (one line each, to stop them being re-raised):
+ - Fermionisation / vertex operators: spinors of so(10) from five bosons on the D5 lattice; the "field space" would be
+   a five-torus with a positive lattice form, not (V, G). Ten worldsheet fermions valued in E are the two-dimensional
+   version of M1, with four negative-norm fermions; record: heterotic screens. Fold into M1's scoping if it is run.
+ - Fermionic second quantisation (Fock space = spinor module of the one-particle space): this IS F1/F2; nothing new.
+ - Square root of the Hamiltonian constraint: Teitelboim's square root is supergravity (gravitino; K2). The N = 2
+   square root is Graham's (forms).
+ - K(E10): H10, closed. Index theory on Met(X)/Diff: no defined operator. Clifford space (Pavsic, Castro): the
+   sixteen-dimensional polyvector space of Cl(1,3), a different quadratic space. Ne'eman-Sijacki world spinors and
+   metric-affine gravity: infinite-component spinors of the cover of SL(4,R); they are spacetime spinors, not spinors
+   of the DeWitt form.
+ - Nonlinear realisation GL(4)/SO(1,3) (Borisov-Ogievetsky; record: missing_ingredients SYNTHESIS l.159 cites it for
+   the coset diagnosis): the isotropy representation is Sym^2 and the homogeneous spinor bundle of the coset is the
+   module (3/2,1/2) + (1/2,3/2) of section 2. That is the per-point mechanics of F2 or S8's induced-connection row.
+ - BV antifields (open point 3): the antibracket pairs h with h*; functions on the odd cotangent bundle are
+   polyvectors, Lambda(V) again. No canonical passage from the odd symplectic form to Cl(V, G) [P for the module; the
+   non-existence of a passage is my judgement].
+
+========================================================================================================================
+8. THE NOTE'S OPEN POINTS, ANSWERED
+========================================================================================================================
+ 1. No, the aether is not the whole story: a first-order term in a scalar parameter is Lorentz invariant and gives
+    Cl(6,4). For Met(X) it is M3/F2 (closed under a premise); for a worldline it is M1 (not screened).
+ 2. Computed: 14 invariant first-order forms for the tensor-spinor, 7 admissible for one real field; 8 and 4 for the
+    vector-spinor. The anticommutator is the form (C gamma^0) (x) G on M (x) V, the internal index is the vector 10,
+    four directions have negative norm, and a neutral field of half-integer spin violates K2 as written. Closed.
+ 3. No canonical passage (judgement); the module is Lambda(V).
+ 4. De Donder-Weyl has the full ten as target and produces Cl(1,3), not Cl(V,G). The covariant gauge-fixed canonical
+    formalism has target (V, G_{-1/2}); it is closed by Lemma B.
+ 5. Section 5 (c), (d).
+
+========================================================================================================================
+9. MUST AND SHOULD
+========================================================================================================================
+MUST
+ M1. Withdraw "for four independent reasons" and the closing sentence "the one mechanism not screened by name lands on
+     rows the record has". State three formulations: F1 spacetime partner field (CLOSED, proved: Lemmas A and B);
+     F2 mechanics on Met(X) (CLOSED under the premise that matter is not the wave functional; argued); worldline form
+     (NOT SCREENED; expected to be a restatement).
+ M2. Reason 1: say that it holds for the ADM phase space only, and that in the covariant gauge-fixed phase space the
+     target is (V, G_{-1/2}) with all ten momenta; Reason 1 is not independent of Reason 2.
+ M3. Reason 2: replace "single or in a pair" by Lemma A (first-order forms exist exactly between partners of opposite
+     rank parity, and for spinor-tensors) and add Lemma B (the anticommutator still vanishes on Sym^2 x Sym^2). State
+     that the reason covers only kinetic terms in spacetime derivatives.
+ M4. Reason 3: delete "It contains no summand of dimension 16". Replace by: none for the natural so(6,4); 32 copies of
+     16 + 16-bar for Cl(V,G) acting on the left; a single 16 needs a minimal left ideal.
+ M5. Reason 4: remove the claim that the Fock construction at a point needs the record's vacuum datum; tag the link
+     to D5 as [I]; give the three structural reasons of section 2 instead.
+ M6. K2 remark: wrong against SPEC's Statement ("every state ... obeys (-1)^{2s} . c = +1"); replace by the sentence in
+     section 6 and cite k2_susy_scoping section 0.
+ M7. "seven invariant forms" -> five second-order operators for a pair (two of the seven are antisymmetric in the
+     derivatives); one for a single real field.
+SHOULD
+ S1. Section 3: "forms or spinors" -> "forms" (Bene-Graham: p-forms on minisuperspace; the Dirac-square-root hope is
+     described by the authors themselves as unfulfilled).
+ S2. Add the Lorentz content as a positive statement: the 16 is the complexified sixteen-component trace-free hook
+     tensor; integer spin.
+ S3. Add the Krein statement: the Hermitian form on any W is (3,2); no positive Fock representation with Hermitian
+     partners; (8,8) on the 16.
+ S4. Fix the script comment on the exchange symmetry and remove the "or True" assertion; resolve symmetric and
+     antisymmetric counts.
+ S5. Cite Rumpf 1986 and Parisi-Sourlas under open point 1, Kanatchikov under open point 4, Kan et al. 2022 under open
+     point 5, Damour-Spindel next to the supergravity row, and say which were read and how.
+ S6. Topological gravity: the partner is the traceless tensor (the theory is conformal); it has ghost number 1.
+ S7. With an observer, G_{-1/2} is one of a five-parameter family of rotation-invariant kinetic forms; say so where
+     the aether row is invoked.
+
+========================================================================================================================
+10. WHAT WAS VERIFIED AND HOW
+========================================================================================================================
+By computation: every count and signature in the note (ref_counts.py, two independent methods; rerun of fss_check.py
+identical); the spinor-partner counts; the five-parameter observer family; the ADM and de Donder velocity forms; Cl(6,4)
+with an explicit W, Fock degrees, chirality, real-index-2 example, Krein signature (8,8), Lorentz content of the 16
+and 16-bar; Lambda(V) under the natural and the left actions (12 and 64 highest-weight vectors), the star on
+Lambda^5 (ref_clifford.py).
+By proof here: Lemma A, Lemma B, the (3,2) Hermitian form on W, the slaving of vertical fermions under supersymmetric
+confinement, the antisymmetry of the vector in the square of a fourteen-dimensional Majorana-Weyl spinor (dimension
+count).
+At source, full text: Bene-Graham gr-qc/9306017 (first 100k characters); Agrawal-Gukov-Obied-Vafa arXiv:2009.10077
+section 5 (for Witten's field content); SPEC.md K2; DISPOSITIONS_RS.txt; S8.tex lines 2543-2691; superspace NOTE lines
+300-338; EMJ NOTE lines 1-90; big.tex section 9.1 and the doors table; k2_susy_scoping NOTE section 0.
+Abstract or record only: Graham PRL 1991; Kan et al. 2022; Rumpf 1986; Mohapatra-Sakita; Wilczek-Zee (bibliographic);
+Kanatchikov; Damour-Spindel; Moniz (catalogue).
+Not verified at all (memory): Witten's PLB paper itself, Labastida-Pernici, Myers-Periwal, Birmingham et al.,
+D'Eath's book, Banks, Giddings-Strominger, Horava, the BFV statements of section 3 (ii), Kopczynski-Trautman on real
+indices, the worldline literature cited under M1, Bars.
+Not done: no action for M1 was written or checked; the claim that M1 is consistent is from the standard literature
+and my own reasoning, and the claim that it ends as a restatement is a prediction.

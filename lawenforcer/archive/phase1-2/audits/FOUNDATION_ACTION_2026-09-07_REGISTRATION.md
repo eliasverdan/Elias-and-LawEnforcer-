@@ -1,0 +1,13 @@
+# Foundation step 3: Lorentzian action and constraint registration
+
+7 September 2026. Continue the R-independent carrier-only branch defined in FOUNDATION_PROPAGATION_2026-09-07.md. This is a classical reduced graph EFT construction, not Gate 762, a quantum regulator or a consistent truncation theorem for unrestricted five-dimensional gravity.
+
+Select g of signature (-,+,+,+), fixed unit edge coordinates, lengths ell_s=s L0 b/4 and ell_l=L0 b, and edge metrics G_e=g+ell_e(b)^2 dr^2. Hold physical bulk masses and five-dimensional gauge couplings fixed at the reference L0; use boundary kinetic lengths K_phys=L0 exp H(c), dimensionless bridge matrices and a fixed physical sigma metric normalized at L0. These choices differ from the previously solved common-scale propagation family and must be tracked in every radius variation.
+
+The leading scalar/gravity choice is F(b)=M4^2 b, zero explicit Jordan radion kinetic term, and M_F^2 times the Frobenius coefficient metric. The total coupled kinetic form, Einstein transformation, ADM momenta and constraint algebra are to be derived. The graph, sigma, fermion, coefficient and relative-PQ actions must yield their actual natural boundary equations and currents. No physical Cartan field, Bott module, extra elementary Higgs, family gauge group or independently duplicated boundary species is added.
+
+Root work will compute the geometry of the full radion/coefficient target, identify the derivative terms entering its Hessian, and make the scalar potential and finite reference matching concrete. The sourced PQ profile must contribute its phase-independent energy and radius derivatives. If its small-radius energy invalidates a proposed stabilizer, that failure and an explicit supplied repair must be retained. A local reference vacuum obtained by matching is not an observed or naturally selected vacuum.
+
+Higher-curvature terms are treated as perturbative EFT insertions at a declared matching scale, not as an exact ghost-free higher-derivative gravitational theory. A full nonlinear moving-domain existence theorem may be claimed only if its analytic premises are established; variational boundary equations and formal first-class constraints alone do not establish it.
+
+Verification will consist of direct derivations, independent graph/gravity/PQ audits and exact algebraic checks of the kinetic inversion, target curvature and reference matching identities. Finite checks do not replace general continuum, global or quantum proofs. The result and current status ledger will state the selected functions, parameter inputs, demonstrated closure and remaining obligations separately.

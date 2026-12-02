@@ -1,0 +1,260 @@
+Test Y -- referee report before the freeze (11 Oct 2026)
+=========================================================
+
+Versions reviewed (the files changed while the review ran; findings refer to these):
+  protocol prefix sha256 44339476455c6d35...  (RESULTS_2026-10-11_testY_declared_yukawa.md, 407 lines, LF)
+  ty_common.py 8e6ac6082a8dce6c...  ty_controls.py 0f69751c1b293ea4...  ty_run.py 1198353cbab4fa62...
+Two early findings were fixed during the review: the budgets are now stated in 3.2, and K-3 now names its generators
+per case. The remaining residue is item M8.
+
+Method: read-only. Light checks on synthetic inputs only (scratch scripts outside the repo, python -B, one process).
+No fit to the real data was run. Checks run: (i) the s_II / r -> i r claim on random points; (ii) decide() on mock
+profile inputs; (iii) the spectra of the six K-3 planted points, from the controls' own planted() (no fit); (iv) the
+m_bb band that oscillation data alone allow, from NuFIT central values (no model); (v) the two-loop product ordering
+(SM running of the K-1 inputs, as K-1 does); (vi) four fits to synthetic data planted 3-4 % outside the v126 window.
+The dry-run logs in notes/test_y_2026-10-11/dry/ were read. All three ty_run dry runs have TY_DEV_SYN True, so
+blindness is intact so far.
+
+
+MUST-FIX (before freezing)
+--------------------------
+
+M1. An empty allowed set gives PASS-SHARP, so a profile failure reads as a sharp prediction.
+    Where: ty_run.py:169-181 (decide); protocol 4.2, line 319 ("If a set is empty, the best-fit values are used").
+    For delta the code counts n_delta = 0 <= 12, which is sharp; it never uses the best-fit value the protocol names.
+    For logml and logmbb it substitutes the best-fit values, which span 0 and usually lie above -4. Mock checks: with
+    every profile point off target, decide() returns PASS-SHARP with (a), (b) and (c) all true; with every point on
+    target but at viol 2 %, it also returns PASS-SHARP.
+    Fix: an empty set never supports SHARP. If a profiled set is empty, or the profile minimum is above chi2_min + 1,
+    the label is PASS-BROAD (PROFILE-LIMITED).
+
+M2. Criterion (c) (m_bb) is met by oscillation data alone whenever m_lightest is small.
+    Where: protocol 4.2 (c), lines 314-317; ty_run.py:172-181.
+    Computed with NuFIT 6.0 central values, Majorana phases free, the 3.3 grid and the 0.02-decade tolerance (no model):
+    - NO, m1 <= 1e-3 eV: on-target m_bb grid values {-3.0, -2.75, -2.5}, span 0.5, so SHARP.
+    - NO, m1 <= 3e-4 eV: {-2.75, -2.5}, SHARP.
+    - IO, m3 <= 0.03 eV: {-1.75, -1.5, -1.25}, SHARP.
+    - IO, m3 <= 0.01 eV: {-1.75, -1.5}, SHARP.
+    So a fit whose only content is "m_lightest is small" becomes PASS-SHARP through (c). Criterion (b) deliberately
+    does not call that sharp, because such an m_lightest set reaches -4. Hierarchical NO with m1 below 1 meV is a
+    common outcome of type-I-dominated SO(10) fits.
+    Fix: judge (c) against the m_bb set that oscillation data allow over the model's own allowed m_lightest set (same
+    grid, phases free). SHARP(c) only if the model's set has at most half as many grid values. Alternatively drop (c).
+
+M3. Profile bookkeeping lets an inadmissible point displace an admissible one, which narrows the sets.
+    Where: ty_common.py:1054-1064 (profile) and 1074-1076 (allowed_set).
+    Among on-target fits the pick minimises chi2 + (100 viol)^2. A fit at viol 1.5 %, chi2 0.5 (key 2.75) therefore
+    beats an admissible fit at chi2 3.0 (key 3.0). 'better' then compares data chi2 only, so across sweeps a lower-chi2
+    inadmissible pick also replaces an admissible stored point. allowed_set then drops the grid value (viol > 0.01),
+    although an admissible on-target fit within Delta chi2 4 was found. A mock check reproduces this. The bias is
+    toward narrow sets, i.e. toward SHARP.
+    Fix: for each grid value, keep the best admissible on-target fit (viol <= 0.01, ranked by data chi2) separately
+    from the continuation point. allowed_set reads the former.
+
+M4. Nothing checks that a narrow set is not an exploration artefact.
+    Where: protocol 3.3; ty_common.py:1035-1067; ty_run.py:243-246.
+    - The 10 seeds are the lowest-chi2 entries of the two final top-20 lists. distinct_best (ty_common.py:952-963)
+      removes only near-identical x, so the seeds are likely one basin of the degenerate solution manifold (33
+      parameters, 18 data).
+    - The 6 fresh S1-type starts at nfev 600 add little beyond the seed basin. In dry run 3, S1 bests had to be
+      brought down by S2 and S3 (e.g. 68.5 to 1.14).
+    - Both sweeps start at grid ends (0 deg, -4), not at the best fit. Every point does also get the seeds.
+    - K-3 does not exercise profiles.
+    A spurious PASS-SHARP from under-exploration would go undetected.
+    Fix: before declaring SHARP, re-fit every grid value just outside each narrow set with at least 3x the starts
+    (the 20 best of each seed set, all allowed-set solutions and their perturbations) at nfev 1500. Add any value that
+    becomes allowed and repeat until stable. SHARP only if the last pass changes nothing.
+
+M5. chi2_ref keeps the last profile minimum, not the lowest.
+    Where: ty_run.py:249-254.
+    chi2_profile_min is overwritten by each profile whose minimum is below the search minimum. With delta at 1.0 and
+    logml at 1.5, both below a search minimum of 2.0, the stored value is 1.5. The result depends on the loop order
+    (delta, logml, logmbb). Protocol 3.3 requires "including any lower profile point".
+    Fix: comb[form][o]['chi2_profile_min'] = min(comb[form][o].get('chi2_profile_min', inf), pmin).
+
+M6. K-3 cannot certify a FAIL, because its planted points do not resemble the real problem.
+    Where: protocol 5, line 364; ty_controls.py:150-173.
+    Spectra of the six planted points (computed with planted(), no fit):
+    - Up sector: m_u/m_t = 7e-4 to 0.43 and m_c/m_t = 0.036 to 0.95, against 6.5e-6 and 3.3e-3 in the data at m_R.
+    - CKM angles reach 0.93.
+    - The type-II share is <= 0.05 in all six cases.
+    - The two IO cases (503, 603) have dm21/|dm3l| = 0.995 and 0.979 and PMNS sin^2 theta13 = 0.97 and 0.999, so
+      they are not IO-like. The IO condition obs[0,-1] < 0 (line 157) holds for every point in IO labelling.
+    - The informed cases come from the generator that supplies half of the search's starts, with identical d and e
+      spectra (syn keeps data['run']).
+    The dry run confirms how easy these targets are: all six were recovered, five of them to total <= 2e-8 within S1.
+    By the stated priors FAIL is the most likely V2 verdict (about 60 %), and K-3 is its only guard. As built, K-3
+    would pass even if the search were inadequate for hierarchical u/d sectors, small CKM mixing or an IO spectrum.
+    Fix:
+    - Add planted cases with data-like hierarchies built from the (u, d) sectors. Take M_d and M_u/r with the data's
+      masses at m_R and a CKM-sized relative rotation. Solve F = (M_d - M_u/r)/(1 - s) and H = M_d - F for a drawn s.
+      Takagi-rotate so that H is real diagonal. M_e and the neutrino sector then follow.
+    - Require IO cases to have dm21/|dm3l| < 0.1 and s13^2 < 0.1, and NO cases dm21/dm3l < 0.1.
+    - Include one case with type-II share > 0.3.
+    - Keep the chi2 < 0.1 criterion.
+
+M7. A dry run of ty_run.py fits the real data unless TY_DEV_SYN=1 is also set.
+    Where: ty_run.py:59-62 and 77-83.
+    TY_DRY=1 alone, or with TY_DEV_FAST=1 only, runs every job, the profiles and the variants on data_at(...). The
+    guard only blocks DEV switches outside a dry run, not a dry run without DEV_SYN. One mistyped command before the
+    freeze breaks rule 0.2.5 irrecoverably. The three dry runs so far were synthetic.
+    Fix: in ty_run.py, abort when T.DRY and not DEV_SYN.
+
+M8. Protocol 4.4 contradicts 3.2 and the code on the variant budget.
+    Where: protocol line 329 ("with one seed set and the primary budget") against lines 250-251 and
+    ty_common.py:145-147 / ty_run.py:101. The variants and K-4 run at N_s = 400 with two S2 rounds.
+    Fix: change line 329 to "the variant budget (section 3.2)".
+
+
+SHOULD-FIX
+----------
+
+S1. The ordering comparison ignores the oscillation data's own preference between orderings.
+    Where: protocol 4.2, lines 311-312; ty_run.py:158 and 236-241.
+    Each ordering is fitted to its own NuFIT best-fit vector, so chi2_NO and chi2_IO are measured against different
+    data. NuFIT's Delta chi2(IO - NO) (about 6 with SK-atm in NuFIT 6.0; check Table 1) is never added. That sets the
+    NO-ONLY/BOTH/IO-ONLY qualifier, which is a reported prediction, and decides which orderings enter the union sets.
+    Fix: add NuFIT's Delta chi2(IO - NO) for the data set in use to the IO chi2 in every ordering comparison. If it is
+    left out, say so and report it beside the qualifier.
+
+S2. The soft penalty does not match the hard admissibility rule.
+    Where: protocol 1.3 and 3.2 "Result" (line 268); ty_common.py:711 and 952-996; ty_run.py:90-92.
+    With PEN_SCALE 100 the penalised optimum sits at viol ~ g/2e4, where g = -dchi2/dviol. Once g > 200 that is
+    above the 1 % line. The job result is picked only from the final 20, ranked by total, and that list can then hold
+    no admissible point near the best basin. In four synthetic cases planted 3-4 % outside the window the optimum
+    stayed admissible: V1 reached viol 0.62 % and 0.42 % (chi2 1.33 and 0.62); V2 escaped to viol 0 at chi2 0. So
+    the risk is modest but unguarded. The 1 % tolerance is not free in chi2 either: a stiff re-polish to strict
+    feasibility raised the two V1 chi2 values to 2.22 and 1.09.
+    Fix: take the job result as the best admissible fit over all stages (S1-S3), and/or raise PEN_SCALE to >= 1000.
+
+S3. The penalty is flat when the window closes completely.
+    Where: ty_common.py:636-645.
+    When the 10 and 120 lower bounds alone exceed v^2 (room2 <= 0), v_max = 0 and viol = 1 exactly. The penalty is
+    then flat and gives no gradient back towards feasibility. This happens for a minority of random starts (large
+    |r| max(H), or large |t| sigma_max(G) |r|).
+    Fix: measure the violation by the sum-rule excess at v126 = v_min, e.g. max(0, Sigma - v^2)/v^2, which is
+    continuous and increasing.
+
+S4. A FAIL can rest on seed sets that have not converged.
+    Where: protocol 3.2 "Seed sets" and 4.2 FAIL; ty_run.py:126-132.
+    SEARCH-UNSTABLE compares labels only. If A and B are both POOR at, say, chi2 12 and 40, the search has visibly not
+    converged, but the verdict still reads FAIL.
+    Fix: for a POOR ordering with |chi2_A - chi2_B| > 4, run a seed set C. If that does not resolve it, read FAIL as
+    SEARCH-UNSTABLE.
+
+S5. The m_lightest and m_bb grids are cut off at the top, and external bounds have no stated reading.
+    Where: protocol 3.3 and 4.2 (b), (c); ty_run.py:57 and 172-179.
+    The grids stop at -1.0, but the type-II band alone reaches about 0.12 eV at low energy. A set clipped at -1.0
+    understates its span, and (b) and (c) check only the lower edge. A set lying wholly above the programme's own
+    cosmological bound (bau_common ML_MAX 0.023/0.024 eV, 2503.14744, used in BAU-S) would still read PASS-SHARP.
+    The same applies to a delta set in tension with NuFIT's delta, which is not fitted.
+    Fix: extend the grids to -0.5, require the set to lie below the top grid value as well, and state in 4.2/7 how a
+    SHARP package excluded by these bounds is read.
+
+S6. ty_run.py does not check that K-3 certified the same search code.
+    Where: ty_run.py:207-219.
+    The controls record is accepted on its prefix and its ok flag; its recorded ty_common.py sha256 is not compared
+    with the running file. This already happened in the dry runs: the controls record was written with ty_common
+    8a909b8f, and the current file is 8e6ac608.
+    Fix: abort unless crec['source_sha256']['ty_common.py'] equals the current file's sha256 (warn only in a dry run).
+
+S7. The SF reading in section 7 is stronger than the search behind it.
+    Where: protocol line 384 ("If SF fails too, P-Y fails in this setting regardless of the scales").
+    That sentence rests on one seed set at the variant budget, and K-3 plants no scale-free points.
+    Fix: run SF-NO/SF-IO at the primary budget with both seed sets, plus one scale-free K-3 case, or soften the sentence.
+
+S8. Worker deaths are undiagnosed, and the restart wrapper only handles random ones.
+    Where: ty_common.py:917-945; dry runs ty_run_run1/run2 both ended in BrokenProcessPool.
+    The new Pool repeats the whole batch up to three times. If the death is deterministic (one pathological start
+    crashing LAPACK), every attempt fails and the whole test aborts.
+    Fix: enable faulthandler in the workers. After one failed retry, run the batch chunk by chunk, and record a
+    chunk that kills its worker as failed fits (status -98, residuals 1e3) instead of aborting.
+
+S9. Several choices the results depend on are not stated in the protocol.
+    Where:
+    - ty_common.py:878: a Bernoulli(0.5) split per start, where the protocol says "Half are random".
+    - ty_common.py:975: the S2 seed is seed + 7919.
+    - ty_common.py:952-963: 'distinct' means total within 1e-6 relative and x within atol 1e-3.
+    - ty_common.py:1040/1051 with ty_run.py:141: profile fresh-start seeds j['seed'] x 100 + k, the same for all three
+      profiles.
+    - ty_controls.py:187: K-3 tests final[0] (lowest total), not the job rule "lowest-chi2 admissible point among the
+      final 20".
+    Fix: add one sentence each to 3.2, 3.3 and 5, and use best_admissible() in K-3.
+
+
+NOTE
+----
+
+N1. Checked and correct:
+    - The P-Y matrices and the -3 lepton Clebsch of the (15,2,2) components (the standard Joshipura-Patel /
+      Ohlsson-Pernow form).
+    - The all-left Weyl conventions. U = conj(W) equals the Dirac left vectors that run_sm uses, so the data CKM and
+      the model CKM share one convention. CKM and PMNS are extracted in the same convention, so the sign of
+      delta_PMNS is tied correctly to delta_CKM.
+    - Takagi U^T m U = diag, and the seesaw m = M_L - M_D M_nuc^-1 M_D^T.
+    - The S120 bound: a + b = S and a - 3b = t_e S give (|3+t_e|^2 + |1-t_e|^2)|S|^2/16; the up side is analogous.
+    - The window and sum rule, and the counts 21/33.
+    - The kappa RGE 4 lambda - 3 g2^2 + 2T (lambda_A = 2 lambda), and the R_kappa^2 scaling of dm2 and its error.
+    - The two-loop gauge and Yukawa coefficients, Y4(S) without the extra colour 3, chi4(S), and the top's
+      (393/80, 225/16, 36).
+    - The input numbers (Huang-Zhou, PDG 2024 CKM, NuFIT 6.0 symmetrised), and the IO labels and m_bb.
+
+N2. The s_II absorption checks out.
+    - Flipping s_II and adding pi/2 to arg r changes the 18 observables, delta_PMNS, m_bb and viol by <= 1.7e-9 (V2,
+      100 random point-orderings).
+    - In V1 the only outliers are points where an extracted phase is ill-conditioned (s13 ~ 1e-9, or near-degenerate
+      masses).
+    - Restricting variant R to r > 0 loses nothing: r -> -r leaves every observable unchanged (checked).
+    - Wording in 1.2 (lines 142-143): M_L and M_nuc share Y126 because both triplets sit in one 126bar invariant.
+      "D-parity is an element of Spin(10)" is a corollary of that, not the reason.
+
+N3. The pull conditions in 4.1 do no work. chi2 <= 4 already implies every |pull| <= 2, and chi2 <= 9 implies every
+    |pull| <= 3 (equality aside). Labels are therefore monotone in chi2, and "the better of A and B" is unambiguous.
+    If a separate per-pull criterion was intended, restate it.
+
+N4. Two-loop product ordering (ty_common.py:451, 456): the code multiplies from the left but keeps the source order
+    "-H_U H_D - 1/4 H_D H_U". If the sources write these products right-multiplied (Y [...]), the order should be
+    reversed. Reversing it changes the CKM at m_R by 8e-8 and the masses by 2e-11, so it does not matter either way.
+
+N5. "Heavy-neutrino thresholds below m_R (<~1 %)" (line 204) is an estimate that nothing checks. M_i = w
+    sigma_i(Y126) can lie decades below m_R with Dirac couplings of order y_t. Report M_1..M_3 and
+    Sum_i (Y_nu^dag Y_nu)_ii ln(m_R/M_i)/16pi^2 at the best fit.
+
+N6. Numerical guards at reported points. takagi_res is recorded but never tested, and F is inverted without a
+    conditioning check. Require takagi_res < 1e-8, and stability to 1e-6 under a random U^T M U (as in K-2(d)), at each
+    job result and each allowed profile point.
+
+N7. Housekeeping:
+    - The hash covers the marker text but not its newline (ty_common.py:202); write "marker text" in 0.2.
+    - 0.2 (line 42) says three typed constants; K-0 checks four (with eta), and MD_RECORD is typed but never compared.
+      Add MD to K-0.
+    - 0.4 (line 79) says one-loop running is "5.4 %" high; the dry log reports 5.77 %.
+    - The dry K-3 PASS was produced under an older prefix and ty_common. The real controls run must follow the freeze.
+
+N8. Effective resolution of the SHARP criteria. "Spans at most 0.5 decade" on a 0.25-decade grid admits true spans just
+    under 1 decade. 12 of 36 delta values admits up to about 130 deg. Say so in 4.2.
+
+N9. Y10 and Y120 use sqrt(4 pi) at m_R, while Y126 uses f_max (perturbative up to Lambda). SW only loosens the window,
+    so no variant tests the tighter reading.
+
+N10. Smaller code points:
+    - Rows whose linear algebra fails get residuals of 1e3, so their central differences in the Jacobian (~1e3/2h) are
+      finite but meaningless. That can stall TRF near a singular F.
+    - The Jacobian evaluates an unused centre point.
+    - The V2 informed starts solve H and F while ignoring G and t_e G, so they do not reproduce the d and e spectra;
+      subtracting those terms first would fix that.
+
+
+Overall assessment
+------------------
+The physics core holds up: the mass relations and Clebsches, the Weyl and Takagi conventions, the seesaw and the
+holomorphic type-II term, the s_II absorption, the parameter counts, the window and sum rule (including S120), the
+kappa scaling, the two-loop SM running and the data vector. The problems are in the layers that turn fits into a
+verdict. At present PASS-SHARP can be awarded in three ways that are not P-Y content: by a failed profile (M1), by
+bookkeeping that discards admissible points (M3), and by an m_bb criterion that oscillation data meet on their own
+whenever m_lightest is small (M2). No check guards against under-explored profiles (M4), and chi2_ref is mis-kept
+(M5). FAIL, the verdict the priors make most likely, rests on a K-3 whose planted points are easy, non-hierarchical
+and not IO-like (M6). Seed-set non-convergence (S4) and the ordering comparison (S1) are further soft spots. The
+dry-run blindness guard (M7) and the 4.4 budget sentence (M8) are one-line fixes. M1, M3, M5, M7 and M8 are a few
+lines each. M2 and M4 need a pre-registered rule plus a short routine. M6 needs new planted cases and a K-3 re-run.
+With the MUST-FIX items done, and ideally S1, S2, S4 and S6, the protocol would be fit to freeze.

@@ -1,0 +1,353 @@
+TEST M-J -- INDEPENDENT REFEREE REPORT, ROUND 2 (6 October 2026; pre-freeze)
+SR = spectral_route_2026-09/ ; NOTES = SR/notes/test_mj_2026-10-01/
+
+Reviewed: NOTES/protocol_draft_v4.txt (sha256 cfec4949...; the RESULTS_ file is still v3 and will be made from it at the
+freeze); NOTES/build_report.txt secs. 10-11; the scripts SR/scripts/msj_common.py (7a7c29ae...), msj_controls.py
+(0fe11731...), msj_run.py (09014d0f...) and qos_set.py (979e4dcb...) -- the hashes of build report sec. 11.7 -- with the
+inherited code they call (msig_common, pbm_common, pl_common, mp_common, pt_engine) and bau_common.py (ae0bb13f..., K14);
+the dry logs and records of runs 8-19 in NOTES/dry/ (dry_run14_Vu3_proxy_NOTE.txt; runs 18 and 19 in full); the BAU-L
+record results/baul_run_run1.json; my round-1 report NOTES/referee_r1.txt.
+
+==========================================================================================================================
+VERDICT: READY AFTER FIXES
+==========================================================================================================================
+The redesign answers round 1. The existential map over kappa_H x f_L, the frozen qualifiers, the baseline rule and the
+stand-in qualifiers are the right structure. The code implements the protocol as written, the controls pass (dry
+controls run 19: K1-K14), and the blindness record is clean. I re-derived T_33, T_u3, the ladder targets and the
+interpolated targets independently from the BAU-L record. Each agrees with the declared value to 1e-16 to 2e-10.
+
+One CRITICAL defect remains, and dry run 19 has already demonstrated it.
+- A curve follows one root per k point. A consistent root outside W_exp triggers no search for other roots.
+- The qualifiers Q1/Q2/Q6 are computed from curve outcomes only, even where a census exists.
+- In dry run 19, F6's census found a consistent root inside W_exp under f_L = f. The same collect still printed Q2 =
+  "only f_L = 0" and Q1 with no f_L = f target.
+- On the FAIL path, the existential JOINT-FAIL is certified by the census at only 2 of the 12 cells.
+  So a JOINT-FAIL can be false, and the PASS-path qualifiers that answer round 1's M1 can misreport.
+
+The fix is well defined: a code fix for the qualifiers, plus the author's choice between censusing every no-target
+cell on the FAIL path and scoping the FAIL claim. It needs a reduced dry run of the FAIL path. Three MAJOR items
+follow:
+- the target T_33 is one of two natural one-family readings; the other differs by 20 % at s_min and by 2-3x on the
+  ladder;
+- Vu3's non-blocking plan;
+- the FAIL label has no qualifier for the variants run at B*.
+With these fixed and the dry check run, the protocol can be frozen. No further full round is needed if the builder's
+report shows the dry run.
+
+==========================================================================================================================
+A. THE ROUND-1 FINDINGS, ITEM BY ITEM
+==========================================================================================================================
+C1 (kappa_H free, not the records' value)    RESOLVED. The map spans kappa_H = 0.128 (BAU-L's m_chi = m_R/3), 1/3, 1,
+                                             3, 7.9 (Test LR's kappa_L = 1) and 15.8 (BAU-L's m_chi ~ w_d), and the
+                                             question is existential. kappa_H = 2 k kappa_L/(c^2 g_R^2) is stated, and
+                                             C-thr is added. (On C-k see m9: every tested pass comes from a kappa_T = 0
+                                             card, so k = 1 is its own mixing.)
+C2 (type-II share of the target)             PARTLY RESOLVED. T_33 is the pass's type-I (3,3) share, implemented
+                                             correctly and reproduced (sec. B). But its one-family reading is not
+                                             unique, and the sentence citing my numbers as agreement is wrong (M1).
+C3 (no frozen reading of the spread)         LARGELY RESOLVED by the map and Q1-Q7. Remaining: Q1/Q2 are curve-only and
+                                             census-blind (C1). The FAIL label is not qualified by the variants at B*
+                                             (M3). Sec. 5 overclaims (C1).
+M1 (f_L = 0 justification)                   RESOLVED. Both readings are in the map, and f_L = 0 is described as
+                                             parity-breaking and favourable. Q2's reliability: C1.
+M2 (theta = 0 baseline)                      RESOLVED. G0 without a curve target turns any JOINT-FAIL into INCONCLUSIVE
+                                             (baseline); a missing G0 gives INCOMPLETE; G0 is printed against M-Sigma.
+M3 (stand-in qualification)                  RESOLVED. Q5 covers (d) and f's range; Q7 records the strain.
+m1 census-only branch                        MOOT (no s_max, no branch choice).
+m2 compare_with_msigma                       RESOLVED. It is wrapped, and K10 runs it on M-Sigma's curve against itself.
+m3 refused job burns its run number          RESOLVED (the pre-check before the log opens; the build report records a
+                                             test).
+m4 s_min sampled                             RESOLVED (sec. 0.1).
+m5 priors' arithmetic                        RESOLVED (sec. 0.5).
+m6 RV-c-light                                RESOLVED (only for F1-F6 and VMPP-light; the dip ratio for the Z cells).
+m7 trans-Planckian                           RESOLVED (Q6). Census targets are not seen: C1, m10.
+m8 K9 item-2-only target                     RESOLVED (K9 case).
+m9 inventory                                 RESOLVED (item 11). Item 12 still needs this round: m6.
+m10 phi_d                                    RESOLVED (Q4; K5 checks the formula and my r1 numbers). See m1.
+m11 script hashes                            RESOLVED (rule 0.2.1).
+m12 budget                                   ADDRESSED. Stale process counts (m8) and Vu3 (M2) remain.
+A correction to my own round 1: R1's target, "0.034 eV", was D_3^2/M_3 = 33.96 meV at m_R used without the 0.050/m3
+normalisation. Normalised it is 0.0258 eV, essentially R4's 0.026 (see M1). C-II quotes R1; its label should say so.
+
+==========================================================================================================================
+B. WHAT WAS CHECKED AND FOUND RIGHT
+==========================================================================================================================
+B1. The targets, re-derived (referee_scratch/ref2_targets.py; no fit, no engine call).
+    - Each pass is rebuilt from its record with Test BAU's own Card, point and reconstruct_mp; that is the record's
+      definition of the pass.
+    - Everything after that is my own numpy/mpmath. m_nu = m_I + m_II reproduces the record (1e-15; 6e-13 and 8e-9 for
+      L2/L3 in double precision; L3 has M_1 = 1.2e4 GeV).
+    - The basis where m_D is diagonal comes from numpy's eigh of m_D (Hermitian to 6e-18), not from Test BAU's V.
+    Results:
+      T_33 = 0.032308767352 eV (rel 8.6e-16 to the declared value); flavour-basis share 0.645141;
+      T_u3 = 0.017714112462 eV (rel 1.4e-15), |a_I + a_II - m3|/m3 = 4e-16 (the builder's convention for Vu3 is right
+      for Test BAU's m = U Sigma U^T);
+      ladder L1, L2, L3 = 0.0402665194, 0.0773919459, 0.0853981741 eV (rel 2e-16, 1e-13, 2e-10);
+      G1, G2 = 0.043283388, 0.036566776 eV.
+B2. Code against protocol.
+    - I-17 (target_path/kappa_path step counts 4/8 and 6/3/3/6/7; the extrapolated n0; halvings; the final full rule).
+    - R9's target factor (Q solves m_nu3^phys = the declared target).
+    - The map and cell order; path_of, bstar_pass, bstar_fail and census_pair (ties by list order; the defaults).
+    - census_label (including MARGINAL + INCONCLUSIVE -> INCONCLUSIVE); joint_label (robust, conditional, code-failure
+      INCONCLUSIVE, census path, M2, Q5); the schedule and the pre-check; collect's completeness and mismatch checks.
+    All match secs. 1-3 as written. The defects are design defects (C1, M3), not slips.
+    K12 now passes an explicit f_L and kappa_H to mj_ctx, so the real-run Sigma controls will not hit mj_ctx's new
+    MJConfigError.
+B3. Controls. Dry controls run 19: K1-K14 all PASS (K7b and K12 skipped, MSJ_THETA0_SIGMA never set again).
+    - K14 reproduces m_nu to 1e-16 and the heavy masses to 7e-14 at 40 digits.
+    - K9 covers the new logic on synthetic records. It does not cover Q1/Q2 under a census target (C1).
+B4. Blindness.
+    - All 84 msj_run.py logs of dry runs 8-19 ran with MSJ_NO_SIGMA=1 (content LRT).
+    - The only logs with Sigma in the content are the ten controls runs (8-15, 18, 19). Each prints "Q down-runs with
+      Sigma in this process: 0", and their BLINDNESS lines are K11's refusals.
+    No fit, Q solve, M_t or M_h with Sigma at theta > 0 exists, and none was made by this referee.
+
+==========================================================================================================================
+C. REFEREE SCRATCH, ROUND 2 (for inventory item 12)
+==========================================================================================================================
+- referee_scratch/ref2_targets.py (+ _output.txt). Each pass's light matrix and Majorana matrix are rebuilt from the
+  BAU-L record with bau_common; everything after that is computed independently: T_33, T_u3, the ladder's T_33, the
+  heavy spectrum and the heaviest-state reading T_M3 (M1). No fit, no Q solve, no engine call, no Sigma.
+
+==========================================================================================================================
+D. FINDINGS
+==========================================================================================================================
+C1 [CRITICAL] The map's negatives come from single-branch curves, and the qualifiers ignore the census. Q1/Q2 can be
+   wrong, and a JOINT-FAIL is certified at only 2 of 12 cells.
+
+   Where:
+   - protocol sec. 0.1 ("What a label is", lines 46-48), sec. 1.1 (the limitation, lines 431-436), sec. 1.3;
+   - sec. 3.1 (lines 586-593), sec. 3.2 (Q1, Q2, Q6), sec. 5 (JOINT-PASS (conditional), JOINT-FAIL);
+   - msj_common.cell_info, q1_map, q2_truncation, q6_cells and joint_label (the qualifiers come from the curve-alone
+     cell outcomes); msj_run.job_collect.
+
+   Reasoning.
+   - A curve follows one root per k point: the anchor's root (I-17's branch, or M-Sigma's attempts), then each next
+     point from the previous point's state.
+   - Item 2 searches for other roots only when the rule's root is inconsistent, and then from n0 with three failures
+     allowed. A consistent root outside W_exp therefore hides every other root at that point.
+   - Dry runs 18-19 show this.
+     - F6 at 10^18.50: the sweep started from the theta-homotopy state (n0 = 1.50). The secant found n 1.2908,
+       M_t 170.81 GeV, consistent, so item 2 did not run.
+     - The census found a second root there: n 1.1256, M_t 173.08 GeV, consistent and inside W_exp.
+     - F6 sits at a fold: its anchor has no root at kappa_H 15.8 (census: 113 of 116 scan points solved, no genuine
+       root), and the continuation's root at kappa_H 15.04 is gone by 15.8. Root pairs are expected there.
+   - (i) PASS path. Q1 and Q2 count curve targets, so they are lower bounds.
+     - Dry run 18 printed Q2 = "only f_L = 0", yet f_L = f has a target at F6.
+     - Sec. 5 reads Q2 as whether the pass "rests on one" (the parity-breaking, favourable) reading.
+     - Sec. 5 also says the joint is "possible only under" the target cells, whose declarations "become requirements
+       of option 1". Its own next clause says the other cells are curve-only and not certified. The claim overreaches.
+   - (ii) The census is ignored even where it was run.
+     - Dry run 19's collect computed F6's census, TARGET (census); the 173.08 GeV root is printed under Q5.
+     - The same collect still printed Q2 = "only f_L = 0" and Q1 with no f_L = f target.
+     - On a real FAIL path with no curve target but a census target, the label would be JOINT-PASS (conditional) via
+       the census, while Q1 lists no target anywhere and Q2 says "neither reading". The verdict line would contradict
+       itself.
+   - (iii) FAIL path.
+     - JOINT-FAIL claims that no admissible declaration has a target. Only B*_0 and B*_f are censused.
+     - The other ten cells are single-branch curves. Some may be mostly "no fit": a cell's outcome uses only W_exp and
+       roots in W_exp, so M-Sigma's coverage cap is not applied outside the census cells.
+     - "Closest by curve miss" says little about which cell may hide a target. In the proxy F6 beat F1 by 0.006 GeV of
+       miss, and F6's curve root lay 2.3 GeV from the root its census found.
+     - A JOINT-FAIL can therefore be false. This is the direction the census exists to protect against.
+   - I-17 does not bias the result towards pass or fail. It fixes the anchor's branch deterministically: the branch
+     connected to the kappa_H = 1, 0.050 eV root. F6's missed root was not even I-17's choice: the theta-homotopy state
+     picked it. What causes the undercount is "one branch plus item 2 only on inconsistent roots".
+
+   Fix.
+   (a) Code. Compute Q1, Q2 and Q6, and Q4 at a census-target cell, from each cell's curve-or-census outcome (the
+       member summary with its census where one exists), marking census-derived entries. Add K9 cases: a census target
+       at a non-B* cell; Q2 under a census target.
+   (b) Text.
+       - Q1 and Q2 are lower bounds (curve targets plus census targets).
+       - Sec. 5: "the joint is possible at least under these declarations; the cells without a target are not excluded
+         (one branch per point, dry run 19)". Drop "only under them" and "requirements", or write "at least".
+       - Sec. 1.1's limitation: add that a consistent root outside W_exp triggers no search at all (F6).
+   (c) FAIL path, the author's choice of one:
+       - census every map cell without a target (12 cells x 3 parts; about +10-14 h with the hint), so that JOINT-FAIL
+         certifies the existential claim;
+       - or keep the two censuses but scope the claim in secs. 0.1, 3.1 and 5 as "JOINT-FAIL (census-certified at
+         B*_0, B*_f; the other cells curve-only)", and make the map INCONCLUSIVE if any non-census cell's curve-only
+         member label is INCONCLUSIVE (the cap).
+       A cheaper middle course: the census scan at each non-census cell's anchor and at the k point of its closest root
+       (24 scans). That would have caught F6.
+   (d) Run a reduced dry run with the FAIL path forced, showing the extended census (or the scoped claim) and Q1/Q2
+       with census targets.
+
+M1 [MAJOR] T_33 is one of two natural one-family readings of the target. The other differs by 20 % at s_min and by a
+   factor of 2-3 on the ladder. At T_33 the engine's stand-in coupling is 0.80 of the pass's largest.
+
+   Where:
+   - protocol sec. 0.3 (T_33, its "Why", line 201 "T_33 agrees with the referee's scale"); sec. 1.3 (the ladder's
+     targets); C-II;
+   - build report 11.4 ("0.026 ... another pass");
+   - msj_common T_33, LADDER; K14.
+
+   Reasoning.
+   - The definition is implemented correctly (B1). But the engine's one-family M_N does two jobs.
+     - It fixes the light mass. T_33's reading of that is m_D3^2 [M^-1]_33 in the m_D basis, an overlap-weighted
+       inverse.
+     - It also sets the stand-in's f = M_N/w. Its box terms (-4 f^4 on q_R, -8 f^2 y_nu^2 on pi2R) are what keep
+       lambda_s positive, and so drive (d), Q5 and Q7. In the pass that box is dominated by the heaviest Majorana
+       eigenvalue M_3.
+   - The least-admixed pass:
+     - M = (9.19e12, 1.026e14, 1.877e14) GeV, with M_3 at Test BAU's cap (f_3 = fmax = 1.588).
+     - D_3^2/M_3 = 33.955 meV, against |(m_I)_33| = 42.587 meV.
+     - The difference: in the m_D basis the terms of [M^-1]_33 from M_1, M_2 and M_3 have magnitudes 2.12, 0.92 and
+       0.39 (in units of 1/M_3). They partly cancel, to 1.25, so 1/|[M^-1]_33| = 0.797 M_3.
+   - The heaviest-state reading is T_M3 = 0.050 x (D_3^2/M_3)/m3 = 0.025760 eV = 0.797 T_33. At T_33 the engine's
+     M_N = 0.797 M_3, so f/f_3 = 0.80 and the box is 0.40 of the pass's.
+   - On the ladder, T_M3 = 0.02587, 0.02591 and 0.03639 eV, against T_33 = 0.0403, 0.0774 and 0.0854; M_N/M_3 = 0.64,
+     0.33 and 0.43. L2's T_33 exceeds m3 because M_2's overlap dominates its (3,3) element.
+   - The effect in the Sigma-free proxies is a few tenths of a GeV at s_min, and its sign depends on the cell.
+     - At kappa_H = 1: T_33 gives M_t 171.97 GeV and 0.026 eV (R4) gives 172.23.
+     - At kappa_H = 0.128 the trend reverses: 0.050 eV gives 172.95 and T_33 gives 172.32.
+     - On the ladder L1 missed W_exp by only 0.04 GeV, and L2 failed (d) at a target 3x its heaviest-state value. The
+       ladder's coverage statement depends on the reading.
+   - The "agreement with the referee's scale" is not an independent check. Both of my round-1 numbers were this pass's
+     heaviest-state scale.
+     - 0.034 eV was D_3^2/M_3 at m_R without normalisation (sec. A).
+     - 0.026 = 0.050 x 34/65.3 is T_M3. The pass's M_3 sits at the cap, so S1 B2's "34 meV at the cap" is this pass's
+       own D_3^2/M_3, not "another pass" as the build report says.
+
+   Fix.
+   - State the two readings and why T_33 is the primary (or choose T_M3).
+   - Record a variant VM3 at B* with T_M3 = 0.025760 eV; K14 can compute it alongside T_33. Put it in place of Vu3
+     (M2) and in M3's qualifier.
+   - Record the ladder's T_M3 values and say that the ladder's coverage is conditional on the (3,3) reading.
+   - Correct line 201 and C-II's R1 entry.
+
+M2 [MAJOR] Vu3. Making it non-blocking is acceptable only if the rules are frozen now with explicit mechanics.
+   Replacing it is the better fix.
+
+   Where:
+   - secs. 0.3 (Vu3), 1.3, 3.2 (Q3), 6 (budget: 3-40 h, "collect waits for it");
+   - msj_run.job_collect, lines 442-443: a missing stage-2 record makes the real-run verdict INCOMPLETE.
+
+   Reasoning.
+   - Vu3 has no label effect (it feeds Q3 only), so moving it off the critical path leaves every label untouched. That
+     part of the author's plan is sound.
+   - But as coded, Vu3 blocks the verdict. An "addendum collect" decided after the freeze would be a deviation. Five
+     things must be fixed in advance:
+     - what the addendum may change;
+     - how it proves that nothing else changed;
+     - what happens if Vu3 crashes or never finishes;
+     - which job name or run number it uses, given "collect once per run number";
+     - that Vu3 is excluded from any label-affecting qualifier.
+   - By the author's own argument (sec. 0.3), the u3 projection mis-measures M_N and inflates f.
+     - Its roots sit at the stand-in's f bound: dry run 14 had f(k_tr) 3.45-3.76 with every root failing (c); dry run
+       18's Vu3 failed (c) at its anchor.
+     - It needs item-2 scans at almost every point. It is the slowest job and the least informative.
+
+   Fix, either:
+   (a) Replace Vu3 by VM3 (M1). VM3 behaves like a map cell (R4 at 0.026 eV: f(k_tr) 1.42, consistent, secant fit), and
+       the non-blocking machinery is no longer needed.
+   (b) Keep Vu3 and freeze the following:
+       - Vu3 is excluded from collect's completeness check, and the verdict line prints "Vu3: pending".
+       - A separately named job (for example collect_addendum) reads the main collect record. It checks by sha256 that
+         every record that collect read is unchanged, recomputes the label and Q1-Q7 and asserts that they are equal,
+         and fills only Q3's Vu3 entry.
+       - A Vu3 that crashes, or is unfinished at a frozen deadline (for example 72 h), is "not evaluable", with no
+         deviation.
+
+M3 [MAJOR] The FAIL label has no qualifier for the variants run at B*.
+
+   Where: secs. 3.1-3.3 and 5; msj_common.joint_label; msj_run.job_collect (Q3 is printed but has no effect on the
+   label).
+
+   Reasoning.
+   - Round 1's C3 asked that a JOINT-FAIL be shown as declaration-conditional when a recorded variant has a target.
+   - v4 makes kappa_H and f_L existential, which is good. But three other readings are run at B* only and never qualify
+     a FAIL:
+     - the matching (Vmix);
+     - the multiple-point reading (VMPP-light, C-MPP);
+     - the target reading (V050, Vu3; VM3 if adopted).
+   - A JOINT-FAIL with Vmix or VMPP-light holding a target at B* would read as an unqualified exclusion. In the proxy
+     both had targets at Z1.
+
+   Fix.
+   - Freeze "JOINT-FAIL (declaration-conditional: <variants with a curve target at B*>)" for the readings the protocol
+     treats as alternatives (Vmix, VMPP-light, VM3).
+   - V050 and Vu3 stay record-only: the protocol itself regards them as mis-readings of the pass.
+   - Use the same wording in sec. 5.
+
+m1 [MINOR] Q4 is evaluated only at B*.
+   - In the proxy every target cell (kappa_H <= 1) has phi_d tachyonic in the declared potential.
+   - (b) holds internally only above kappa_H ~ 6.5-6.9, where the map fails.
+   - Report Q4's sign and kappa_H_pos for every target cell (the records already carry it), so that the
+     anti-correlation is visible if it persists with Sigma.
+
+m2 [MINOR] The ladder's count assumes monotonicity and extrapolates.
+   - "Strict passes at or below the largest rung with a target" counts untested passes, which have their own textures
+     and targets.
+   - It also counts a lower rung that failed if a higher rung passes.
+   - Print the per-rung outcomes next to the count, and state the extrapolation.
+
+m3 [MINOR] The continuation's start fit is a single attempt (msj_common.anchor_continuation, lines 952-953).
+   - It uses M-Sigma's rule from the starting guess only.
+   - If that fails with Sigma, every curve whose target is not 0.050 eV falls back to the cold attempts that lost fits
+     in dry run 8.
+   - Use M-Sigma's anchor attempts 1-4 for the start, including the theta homotopy from M-Sigma's own anchor.
+
+m4 [MINOR] B* (PASS) is the widest-window cell.
+   - Q3 and the ladder are evaluated at the most favourable cell.
+   - A variant with a target there says less than one without. Say so in sec. 5.
+
+m5 [MINOR] The kappa_H grid is discrete.
+   - The existential statements are over six kappa_H values.
+   - Near a fold the outcome can change between grid values: F6 has a root at 15.04 that is gone at 15.8.
+   - Write "no grid declaration" in the FAIL wording.
+
+m6 [MINOR] The inventory.
+   - Item 10 lists controls runs 15-18, but dry/ has no logs of runs 16 or 17.
+   - Item 12 should list this round's scratch (sec. C).
+
+m7 [MINOR] bau_common has an undisclosed import side effect.
+   - On import it opts the controls process out of power throttling (bau_common.py line 51: POWER_THROTTLING_OFF =
+     _no_power_throttling(), the function at lines 34-49).
+   - It also sets single-thread BLAS environment pins (line 28) after numpy is loaded; these have no effect.
+   - Both are harmless and process-local. Disclose them in rule 0.2.3 next to qos_set.py.
+
+m8 [MINOR] The budget text is stale.
+   - Sec. 6 says "stage 2: PASS path seven processes ... FAIL path six curves".
+   - Secs. 1.3 and the driver order say eight and seven.
+   - If C1 (c) extends the census, revise the FAIL-path wall time accordingly.
+
+m9 [MINOR] C-k.
+   - The tested passes (L-II+, L-II-U, L-II-Y) all come from kappa_T = 0 cards, so k = 1 is their own mixing.
+   - C-k's k up to 3 concerns V6-L's own points, none of which is tested.
+   - Saying so strengthens the map's k = 1 grid.
+
+m10 [MINOR] A census-only target is invisible to Q6.
+   - Q6 does not see a census-only target above 10^19.09 GeV.
+   - Q4 is not evaluated at a census-target cell.
+   - Both are covered by the fix in C1 (a).
+
+==========================================================================================================================
+E. THE COORDINATOR'S SPECIFIC QUESTIONS
+==========================================================================================================================
+- T_33, the ladder and the interpolated targets: re-derived independently. They match to 1e-16 to 2e-10 (B1). The
+  definition is implemented correctly; its reading is ambiguous (M1).
+- Does I-17 bias which root a curve finds?
+  - Yes, deterministically: it picks the branch connected to the kappa_H = 1, 0.050 eV root. That leans towards
+    neither pass nor fail.
+  - The undercount comes from one branch per point, with item 2 only on inconsistent roots.
+  - Q1 must be called a lower bound, and Q1/Q2 must include census targets (C1).
+- B* and the census pairing.
+  - B* (PASS, widest window) is a reasonable declared choice; m4 applies.
+  - The census pairing by smallest miss is deterministic but a poor proxy for where a target may hide (C1 (iii)).
+- The label table.
+  - The coded edge cases agree with sec. 3.1: robust; conditional; INCONCLUSIVE with a map code failure; census TARGET
+    + INCONCLUSIVE -> JOINT-PASS; MARGINAL + INCONCLUSIVE -> INCONCLUSIVE; M2 applies to FAIL labels only; a missing
+    G0 -> INCOMPLETE.
+  - The defects are in the qualifiers and the FAIL's scope (C1, M3).
+- Q1-Q7:
+  - Q1, Q2, Q6: C1, m10.
+  - Q3: M3.
+  - Q4: m1.
+  - Q5, Q7: correct as defined. Q5 needs at least one kill-window root at the census declarations, as built.
+- Budget and Vu3.
+  - Making Vu3 non-blocking is acceptable only with frozen mechanics. Replacing it by VM3 removes the problem (M2).
+  - The rest of the budget is plausible with the hint: about 8-18 h. The FAIL path grows by about 10-14 h if C1 (c)
+    censuses every no-target cell.
+  - The hint (qos_set.py) touches only the test's own processes and does not change any numerical result.

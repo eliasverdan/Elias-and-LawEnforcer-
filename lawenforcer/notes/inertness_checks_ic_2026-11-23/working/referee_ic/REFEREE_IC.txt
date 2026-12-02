@@ -1,0 +1,51 @@
+REFEREE REPORT, CHECK IC (23 Nov 2026). Independent subagent. Files read directly; no long computation re-run.
+
+VERDICT: MINOR (results stand; two scoring/interpretation points to record).
+
+What was verified
+- Protocol prefix is hash-checked at run time (ic_run.py:12-15).
+- Variants match s.1: O1 = RULE_opp b_src, sign -1 (ic_run.py:63-66); Z85/Z93 zero the one component, K1 start (67-70);
+  T-rows use Part B row b and stored x as start (71-73). a,y,s re-solved by E4.solve3 for every variant (123-128); a
+  non-closing fit is a FAIL, not skipped (126-127).
+- Flags: F = record3's N3_selfcons, which is the S3 test (gljn4_eng.py:247: |RG|<1e-4 and |dy|+|ds|<1e-6); N1, N2_hess,
+  N3, N4, parity_ok read from record3 (ic_run.py:135-136); OR added (145); PASS = all flags (146). Matches s.3.
+- ORDER: full start set for FULL = {O1,Z85,Z93,T2c,T1b} (ic_run.py:30), index%4==0 for the other six (81). JSONs
+  confirm 103/103 vs 26/103. Matches s.2.
+- Controls ran first (controls output timestamps 16:32-16:35 before variant runs): C1 dMh 8.2e-9 GeV (<=1e-6), dk 1.4e-12
+  (<=1e-9), N1-N4 equal to stored (IC_C1.json); C2 eight starts within 1.8e-14 of O_c1_it1 (<=1e-9). Both genuine passes.
+- Variants are not K1 in disguise: every IC_*.json boundary differs from K1 (S2_c1_it1 final_boundary: a 0.96668,
+  y 0.52648, s 0.0060768, src4 [-1.4217e-3,-6.084e-4,-9.7746e-2,4.316e-5]); e.g. O1 sign -1, a 0.97229; T2c b86 -9.430e-2,
+  a 0.96787, s 0.0061593; Z85/Z93 have the zeroed entry and re-solved a,y,s (newton 3 steps each). Re-solve converged
+  (RG <= 7e-11).
+- Scoring of labels and Q1-Q6 is faithful (ic_score.py:18-27). All 11 PASS; M_h with dK1 124.04-124.92 GeV (Q6 true).
+
+Findings
+1. (MINOR) Q7 scored tautologically. ic_score.py:29 sets Q7 = T_hard >= 7, but T_hard = 9 - (#INERT among D2,D3) can
+   only be 7, 8 or 9, so Q7 could not fail. The frozen wording ("nothing lowers the count below the baseline") is
+   itself vague; record Q7 as UNFALSIFIABLE-AS-SCORED (true but carries no information), not as a confirmed 99 % call.
+2. (MINOR) C1 flag comparison omits F/S3 and parity_ok (ic_run.py:140-142 compare N1-N4 only), while s.5 says
+   "flags equal". Both are True in C1 and the stored K1 record is S3 True, so no effect.
+3. (MINOR) C2 at starts 0-1 compares values of order 1e-17 vs 1e-14 (round-off zeros). The 1e-9 tolerance makes these
+   trivially pass; the informative comparison is starts 2-7 (agree to ~1e-12 printed digits). Adequate.
+4. (MINOR, interpretation) b85 and b93 are tiny in K1: |b85/b86| = 0.6 %, |b93/b86| = 0.04 %. Zeroing them is a small
+   perturbation absorbed by re-solving a (and y,s). INERT therefore shows they may be set to zero, but is close to
+   foreseeable; it is not evidence that b85/b93 are irrelevant at larger values.
+5. (MINOR, interpretation) D3's eight settings move the source direction only modestly (b86 -0.0940 to -0.0977, about
+   4 %) and M_h by <0.9 GeV. INERT for D3 covers the Part B row of settings, not arbitrary settings of the rule.
+6. ORDER (no finding): in all variants the lowest end is D5/mirror at |V| <= 7e-16 while the lowest non-D5 end is
+   +4.56e-3 to +4.63e-3, i.e. a gap of ~13 orders; which D5 copy is "lowest" at 1e-16 is noise but irrelevant since
+   both count (gls_rg.py:334 is_D5_S is side-symmetric). OR=True is robust. Every-fourth subsets at six interior
+   settings are adequate: the non-D5 gap is essentially identical (4.558e-3..4.581e-3) to the full runs at the
+   bracketing extremes T1b and T2c.
+7. (MINOR, scope) All results are at K1's f_in, point A's L1 numbers and sig, one fit choice (D4: re-solved a,y,s),
+   and only these 11 points. "INERT" means: replacing the item's value by the tested alternative costs nothing once
+   the D4 fit is redone. It does not license dropping the D4 fit, nor claims away from f_in.
+
+Consequence for Audit AA
+- The frozen consequence (s.3) is met: D2 C->R, D3 C->R, b85/b93 T->R. T_hard 9 -> 7 is endorsed as frozen, qualified
+  "within the tested range (both signs; the eight Part-B settings; b85=0, b93=0), at K1's f_in, with a,y,s re-fitted".
+  Note D3 overlaps I8 (DISPOSITIONS_AA line 12): moving D3 to R does not touch I8.
+
+Labels endorsed
+ D2 INERT; D3 INERT (over the Part B settings); b85 INERT; b93 INERT (both near-trivially, finding 4);
+ T_hard = 7 (qualified as above); Q1-Q6 TRUE; Q5 TRUE; Q7 TRUE but uninformative (finding 1). Controls C1, C2 PASS.

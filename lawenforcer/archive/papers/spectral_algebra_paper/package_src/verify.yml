@@ -1,0 +1,28 @@
+# CI workflow for the certificate suite (place at .github/workflows/verify.yml
+# in a repository checkout of this archive; included here to document the
+# verified configuration).
+name: verify-certificates
+on: [push, workflow_dispatch]
+jobs:
+  suite:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run certificate suite
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          CERT_TIMEOUT: "1800"
+        run: python run_all_certificates.py
+      - name: Upload manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: certificates-manifest-${{ matrix.os }}
+          path: certificates_manifest.json

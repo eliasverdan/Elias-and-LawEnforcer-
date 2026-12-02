@@ -1,0 +1,497 @@
+INDEPENDENT REFEREE READ OF TEST GL-T (7-8 Nov 2026)
+
+Status: complete (started 7 Nov 22:43 UTC, finished 8 Nov 00:30 UTC). Referee: independent; I did not run GL-T.
+Brief: working/BRIEF_REFEREE_GLT.txt (house rules working/BRIEF_COMMON.txt). Times are UTC (local time is UTC+1).
+Own code and outputs: working/referee_glt/: rg_lib.py (library); rg1_example.py, rg1c_variants.py, rg1d_fits.py,
+rg1e_scale.py (items 1-2); rg2_a0.py (item 3); rg3_order.py, rg3b_phi.py, rg3c_gridbottom.py (item 4); rg4_iv_s.py
+(items 6-7); rg5_records.py (readings from GL-T's records). Each has its _run<N>_output.txt and a .json; failed or
+stopped runs are kept and named (rg1_example run 1: a bug of mine; rg1d_fits run 1: an ill-posed 2D test; rg2_a0
+run 1 and rg3_order runs 1-2: stopped for time).
+Record code reused (read-only, no bytecode written): GL-HS's running (glhs/glhs_lib.py HS and Evaluator, with GL-H's
+glh_lib loaded from GL-T's verbatim copy glt/glh_lib_copy.py, as GL-T did; nothing imported from glh/); W1's Basis
+(val, grad, hess) and Content (generators, mass2); GL-S's Yukawa structures, index lists, sectors and FastVS evaluator;
+GL-H's SM side (Mh_of_at, stability_at). None of GL-T's Ray, Wplane, Plane, cubic_1loop, b_coefs, a0_singlet,
+tree_multifield_P1 or iv_P1 was used for a checked number; glt/glt_tau.npy only for a final comparison.
+Nothing outside working/referee_glt.txt and working/referee_glt/ was written; no git. The other sessions' processes
+(GL-EB's gleb_e4.py, GL-SQ's glsq_run.py) were not touched. At most two python processes of mine ran at once, except
+once for under a second (a python text replacement in this file); after stopping my own runs I checked the process
+list.
+"Example" = the report's s.6 point: (0.4, D), Lambda_b 3.2253e14 GeV (7.139 m_R), branch +, model G, tan b 0.5,
+y 0.512594, s 0.006680. "T-4 point" = (1e-5, H), 3.1698e14 GeV (7.016 m_R), branch -, tan b 0.5, y 0.512596,
+s 0.031146. Variants V0-V7 are defined in A1.
+
+=====================================================================================================================
+SUMMARY
+=====================================================================================================================
+- Counts: MUST-FIX 2, SHOULD-FIX 6, MINOR 8 (section B).
+- The verdicts stand:
+  - main UNCONTROLLED: window solutions exist in every one-loop variant I computed, and none is controlled (a0 =
+    0.81-0.97 at m_R; the largest coupled-channel eigenvalue equals the O(N) singlet to 3e-4);
+  - (iv): MIXED overall, RIGHT at the window (reproduced at three window solutions, robust to the P1 mass shift),
+    NOT-SELF-CONSISTENT in the control region;
+  - R5: NOT MET;
+  - the lenient reading (|a0| <= 1) WORKS: the largest window a0 is 0.969, and the coupled-channel check does not
+    push it above 1;
+  - the tree-cubic reading FAILS (reproduced: 83.75 GeV at the example).
+- The most important finding. dK1 is right in sign and size (dK1/K = -0.23; my independent code reproduces GL-T's
+  pieces exactly with GL-T's physics). But GL-T's matching takes the radial stiffness B_rad from a ray whose spectrum
+  is not the plane potential's (untuned doublets and the light state in, against tuned doublets and the light state
+  out). With one consistent spectrum (and dK1 from small steps), M_h is 1.9-2.2 GeV lower at fixed Lambda_b (122.28
+  against 124.50 GeV at the example, 123.08 against 125.00 at T-4). The consistent matching is also scale-stable:
+  121.5, 122.3 and 122.4 GeV at mu = m_R/2, m_R and 2 m_R at the example, against 121.9, 124.3 and 128.4 GeV with
+  GL-T's spectra (T-4: 122.3, 123.1, 123.2 against 122.5, 124.7, 128.9). The window survives in all four cases, but
+  its upper Lambda_b edge moves down by about 0.15 e-fold, and about 14 of the 38 window solutions stay in it
+  (ESTIMATE). (MUST-FIX 2.)
+- The report's reading misattributes the window. With the tree stiffness alone, the scalon exchange K^2/(4 B_rad) =
+  0.049-0.061 still exceeds Lam_h = 0.034-0.042 at all 38 window solutions. The window exists only because the
+  one-loop cubic coupling is 21-29 % smaller than the tree one. "The brief's mechanism works as described" is wrong.
+  (MUST-FIX 1.)
+- Other findings: GL-T's dK1 steps cross a log singularity (dK1 1 % too large, M_h 0.25 GeV too high); the window is
+  0.019 wide in lambda, not 0.028; the smoke test's unread records hold the window's numbers; GL-H's E term, used
+  throughout the record, is not SU(2)_L-invariant (small effect here); ORDER is marginal at the window's lower edge
+  (the pure-Phi direction within 0.2-0.5 % of D5 at 5.74 m_R, and below it at one window solution's own composition,
+  which GL-T's once-per-Lambda_b multistart missed: 37 of 38 pass).
+
+=====================================================================================================================
+A. THE CHECKS, BY BRIEF ITEM
+=====================================================================================================================
+
+A1 THE ONE-LOOP CUBIC dK1 AND THE MATCHING (brief item 1). rg1_example.py, rg1c_variants.py (run 2), rg1d_fits.py
+(run 2). My code builds the full 248 x 248 tree Hessian of the P1 potential on the plane phi = v (a n + b r) (V_4''
+from W1's Basis by the bilinear expansion, checked against a direct Basis.hess to 2e-16; the common mass term; the
+doublet tuning; GL-H's E term), the vector and fermion mass matrices, and the one-loop potential from their
+eigenvalues. Heavy states are picked either by GL-H-style projection (GL-T's physics) or by overlap with the light
+subspace at (1, 0) (the 11 zero modes of the tuned tree Hessian: 9 PS Goldstones, the light state and its CP-odd
+partner), which keeps every heavy-light mixing in the eigenvalues and puts the radial mode in the heavy set.
+- Reproduction (COMPUTER-ASSISTED). With GL-T's physics written independently (a ray with untuned doublets, no E, the
+  9 Goldstones out; a GL-H-projected plane potential with the P1 masses), at the example: mu2/v^2 0.05575595 (record
+  0.05575595), B_rad 0.03043472 (0.03043472), w2/v^4 -0.01364227 (-0.01364227), dl_1loop -0.0352708 (-0.0352696), dK1
+  -0.0187610 with GL-T's steps (-0.0187610), lambda(m_R) -0.010799 (-0.010798), M_h 124.498 GeV (124.499). At T-4:
+  M_h 124.998 GeV (124.995). The inputs (lam_h, M4, |E|, K = lam_h/2, Lam_h, lam_D5, v) agree to 1e-10.
+- dK1 is right in sign and size (NUMERICAL): dK1/K = -0.223 to -0.234 in every variant with the one-loop mu2 in the
+  loop masses, -0.305/-0.308 with the tree mu2 (compensated by B_rad and dl_1loop). The window does not rest on a coding
+  error in dK1.
+- dK1's finite difference is biased (NUMERICAL). GL-T's cubic_1loop takes central differences in a with steps 0.01 and
+  0.02. The tuned second neutral doublet and the charged would-be Goldstones (mass^2 0.0017-0.0027 v^2 at a = 1,
+  radial slope d m^2/da = 2 x 0.16) reach zero mass at a = 0.992-0.995, so w2(a) has a log singularity there and both
+  steps leave its Taylor disc. At the example the central difference is -0.018566 for steps 2.5e-4 to 1e-3
+  (Richardson -0.0185656 for (5e-4, 1e-3) and for (1e-3, 2e-3)), -0.018642 at 0.005, -0.018702 at 0.01, -0.018526 at
+  0.02. GL-T's -0.018761 is 1.05 % too large in magnitude: dl_cubic is 0.0008 too large and M_h 0.25 GeV too high at
+  both points (124.50 -> 124.25; 125.00 -> 124.74). The quoted Richardson spread (5.9e-5) does not see this. It also
+  explains GL-T's R10: with the true derivative the two-field minimisation agrees with the formula to 8e-5 (example)
+  and 1e-5 (T-4), instead of 5-9 %.
+- Variants (NUMERICAL; true derivative unless marked). Example point:
+    variant                                            B_rad     dK1/K   dl_1loop  M_h frozen  M_h strict (GeV)
+    V0s GL-T physics, GL-T steps (= the record)        0.030435  -0.2350  -0.03527   124.50      126.57
+    V0  GL-T physics, true derivative                   0.030435  -0.2326  -0.03527   124.25      126.28
+    V1  V0 + one spectrum for the ray (below)           0.028814  -0.2326  -0.03527   121.99      123.16
+    V2  V0 + exact eigenvalues (heavy-light mixing)     0.030435  -0.2322  -0.03531   124.20      126.22
+    V3  V2 + the radial mode in the heavy loops         0.030435  -0.2271  -0.03387   124.13      126.04
+    V4  one consistent spectrum everywhere (V1 + V3)    0.028814  -0.2339  -0.03486   122.28      123.47
+        two-field minimisation of V4's potential                                      122.28
+    V5  V4 + the exact Hessian of GL-H's E term         0.028814  -0.2329  -0.03464   122.24      123.41
+    V6  V4 + SU(2)_L-completed E (A6)                   0.029158  -0.2261  -0.03372   122.29      123.52
+    V7  V4 + tree mu2 inside the loop masses            0.025698  -0.3054  -0.04522   122.21      123.08
+  T-4 point (frozen/strict): V0s 125.00/126.94; V0 124.74/126.64; V1 122.72/123.86; V2 124.79/126.69; V3 124.71/126.49;
+  V4 123.08/124.23 (two-field minimisation 123.08); V5 123.03/124.16; V6 123.09/124.27; V7 123.01/123.84.
+  ("strict" = the one-loop truncation of the same pieces, A2.)
+- Heavy-light mixing at b != 0: the projected heavy subspaces do miss the mixed heavy-light loops, but they are small
+  here: V2 - V0 = -0.05 GeV (example), +0.05 GeV (T-4). The O(b) heavy-light scalar mixing other than the radial mode
+  is tiny (the heavy part of J = V_4'''(n)[r, r, .] gives |dl_mf| ~ 1e-5, own code), and the vector mixings are O(b^2).
+- The radial mode is tree-massive in P1 (0.243 v^2) and belongs in the heavy loops of the matching; GL-T leaves it out
+  of the plane potential (it is in GL-T's ray). Effect V3 - V2: -0.07 GeV (example), -0.08 GeV (T-4), -2e-4 to -3e-4 in
+  lambda(m_R). The report's "(2K)^2/(64 pi^2) ~ 5e-5" has the right order for Lam; it omits the mixing-enhanced part.
+- The ray's spectrum is the main systematic. GL-T's ray and GL-T's plane potential are different functions at b = 0.
+  The ray has the doublets untuned (mass^2 0.049 v^2 after -2 mu2), the light state and its CP-odd partner in with that
+  mass, and the radial mode in. The plane has the doublets tuned (0 to 0.0136 v^2), the light state, its partner and
+  the radial mode out. In the tuned theory the light state is massless at v and the other doublets sit at 0.0017-0.0136
+  v^2, with logs ln(m^2/m_R^2) = -4.5 to -2.4 and a radial slope 2 x 0.16 v, so they lower the radial curvature more.
+  With one spectrum (V1, V4) B_rad is 5 % lower (0.03043 -> 0.02881; T-4 0.03094 -> 0.02944) and M_h falls by 1.6-2.3
+  GeV at fixed Lambda_b (V1 - V0 and V4 - V3 at the two points). The protocol named this effect (s.6: "the declared
+  tuning's feedback on B_rad is not included") but did not size it. GL-T's control "the smallest scalar |mass^2|
+  at the vacuum is 0.042 v^2 (no IR log in B_rad)" holds only for this untuned ray.
+- E (V5, V6) and the mu2 placement (V7) move M_h by at most 0.07 GeV beyond V4. In V7 the pieces move by 10-30 % and
+  compensate.
+- So at fixed Lambda_b the consistent one-loop matching (V4-V7) gives M_h = 122.2-122.3 GeV at the example (GL-T
+  124.50) and 123.0-123.1 GeV at T-4 (GL-T 125.00): 1.9-2.3 GeV below the record, the derivative fix included.
+  M_h rises by about 3 GeV per 0.2 e-fold of falling Lambda_b, so the window's upper Lambda_b edge moves down by about
+  0.15 e-fold: (0.4, D)'s from about 8.35 to 7.2 m_R, (1e-5, H) tan b 0.5's from 8.55 to about 7.4 m_R; widths about
+  0.21-0.26 e-fold instead of 0.36-0.40. With a uniform -2.2 GeV shift, 14 of the 38 window solutions stay in the
+  window (ESTIMATE), and a window survives in all four cases (at 7.02 and 5.74 m_R for (1e-5, H), 7.14 and 5.84 for
+  (0.4, D), 6.33 for (0.5681, D), 5.93 for (0.5681, S)). The main verdict and the lenient WORKS are unchanged.
+
+A2 THE THEORY ERROR OF THE MATCHED lambda (brief item 2). rg1c_variants.py, rg1e_scale.py, rg5_records.py.
+- The window in lambda(m_R) is 0.0194 wide, not "about 0.028": from the chain's own M_h(lambda) over 93 solutions,
+  122.2 GeV at lambda(m_R) = -0.0179, 125.2 at -0.0085, 128.2 at +0.0015 (309 GeV per unit lambda near 125 GeV). So
+  dl_cubic = +0.073 to +0.120 is four to six window widths, not three to four. NUMERICAL.
+- Strict one-loop truncation (lambda = 4 Lam_h - K^2/lam_D5 + K^2 (B_rad - lam_D5)/lam_D5^2 - 2 K dK1/lam_D5 +
+  dl_1loop + dl_mf: the same pieces to first order). With GL-T's physics it is +2.0 GeV (example) and +1.9 GeV (T-4)
+  above the frozen formula; with one spectrum (V4) +1.2 GeV at both. The frozen formula's own O(loop^2) piece
+  dK1^2/B_rad is 0.0085-0.0199 in lambda over the 38 window solutions (0.4-1.0 window widths, 2.6-6 GeV); the strict-
+  versus-frozen difference is smaller because the O(loop^2) pieces partly cancel. NUMERICAL.
+- Matching-scale variation (the couplings run in the full theory to mu, below m_R by continuing GL-HS's up- and
+  down-runs; E held; the light state recomputed as the lowest M4 state at mu; v held; every log at mu; the SM side
+  matched at mu; true derivative). NUMERICAL.
+    example     lam_D5   K       Lam_h  | GL-T physics: B_rad dK1/K M_h frozen strict | V4: B_rad dK1/K M_h frozen strict
+    m_R/2       0.0164   0.0591  0.0272 |   0.03007  +0.057  121.90  140.31           |   0.02945 +0.063  121.53  138.72
+    m_R         0.0322   0.0798  0.0368 |   0.03043  -0.233  124.25  126.28           |   0.02881 -0.234  122.29  123.47
+    2 m_R       0.0587   0.1226  0.0576 |   0.03360  -0.490  128.45  128.95           |   0.02685 -0.520  122.39  122.48
+    T-4  m_R/2  0.0167   0.0590  0.0272 |   0.03059  +0.063  122.48  140.18           |   0.03004 +0.069  122.25  138.83
+         m_R    0.0328   0.0802  0.0370 |   0.03094  -0.229  124.74  126.64           |   0.02944 -0.231  123.08  124.23
+         2 m_R  0.0598   0.1241  0.0584 |   0.03446  -0.486  128.85  129.33           |   0.02777 -0.516  123.23  123.29
+  The full-theory quartics run fast here (lam_D5 changes by a factor 3.6 between m_R/2 and 2 m_R: a0 ~ 0.9 means
+  N lambda/(16 pi) ~ 1), and the one-loop pieces change sign and size with mu: at m_R/2 the one-loop part of B_rad is
+  +80 % of its tree value and the strict truncation breaks down. With GL-T's spectra, M_h moves by -2.4/+4.2 GeV
+  (example) and -2.3/+4.1 GeV (T-4) between m_R/2 and 2 m_R: the whole window. With one consistent spectrum the frozen
+  M_h moves by only -0.8/+0.1 and -0.8/+0.15 GeV. So the consistent one-loop matching is scale-stable to about 1 GeV,
+  and GL-T's large scale dependence is a symptom of the ray-plane inconsistency (A1), not of the one-loop order.
+- Does this support "two-loop terms of the same relative size cannot be excluded"? Yes, in the sense that the one-loop
+  pieces are as large as the tree-level distance (dl_cubic is four to six window widths; dK1^2/B_rad up to one window
+  width; the strict truncation fails at m_R/2), so the expansion has no small parameter. But the consistent one-loop
+  result is stable under the standard factor-2 scale variation and, at m_R and above, under the truncation choice
+  (spread about 1-1.2 GeV). Genuine two-loop terms were not estimated by anyone. ARGUED.
+- Is the window a statement at one loop? Its existence is: M_h(Lambda_b) rises monotonically through the window on
+  every branch, from no electroweak vacuum near L_cross to 128-130 GeV at the ORDER edge, and every one-loop variant
+  and scale choice I computed shifts M_h by -2.4 to +4.2 GeV, which keeps a crossing above the ORDER edge (ESTIMATE
+  from the two points, assuming the shifts are uniform along a branch). Its location is not GL-T's: the consistent
+  matching puts every M_h about 2 GeV lower and moves the upper Lambda_b edge down by about 0.15 e-fold. ARGUED.
+
+A3 THE CONTROL CRITERION (brief item 3). rg2_a0.py (run 2; the traces from run 1, cached in rg2_tau_gh.npy).
+- Normalisation (THEOREM, standard). W1's real coordinates are canonical: z = (x + i y)/sqrt2 (w1/fields.py,
+  Content.z), so the kinetic term is (1/2)(d phi)^2, and the vector masses M^2_AB = g_A g_B (t_A phi).(t_B phi)
+  (Content.mass2) are those of canonical fields (check: v = 2.615 M_WR = sqrt2 M_WR/g_R at g_R = 0.5408). For
+  V = (1/24) V_ijkl phi^4 the tree s-wave matrix on symmetric two-particle states, normalised for identical particles,
+  is (M X)_ij = (1/32 pi) sum_kl V_ijkl X_kl with the Frobenius norm (V_ijkl/16 pi between distinct pairs,
+  V_iikk/32 pi between identical pairs). The O(N) singlet X = 1/sqrt N gives a0 = sum_ik V_iikk/(32 pi N) =
+  c.tau/(16 pi N), with tau_m = sum_k tr I_m''(e_k) = (1/2) Laplacian^2 I_m. For V = (l/4)(phi.phi)^2 this is
+  (N + 2) l/(16 pi): N = 1 gives 3 l/(16 pi) (M = -6 l, times 1/2); N = 4 gives the SM's 3 lambda/(8 pi), m_h < 712 GeV
+  for 1/2. Equivalently a0 = (N + 2) <V_4>_sphere/(4 pi). The protocol's formula and K8 are right.
+- Own traces (COMPUTER-ASSISTED): tau from 248 calls of W1's Basis.hess equals glt/glt_tau.npy exactly (max |diff| 0);
+  a0(c_N) = 4.973592 = 250/(16 pi).
+- a0 at the points (COMPUTER-ASSISTED): example 0.86731 (record 0.86730); the largest-a0 window solution ((1e-5, H)
+  5.744 m_R, +, tan b 0.05) 0.96870 (0.96870); (1e-5, H) 5.744 m_R, -, tan b 0.02 (s 0.72) 0.96421 (0.96421); the
+  (0.4, D) grid bottom 1.07037 (1.0703); GL-W's L_hi for (0.4, D) with F(0.8) 0.45597 (0.45597). Sphere Monte Carlo
+  at the example (1200 random unit vectors, W1's Basis.val): 0.8673 +- 0.0001 (NUMERICAL). (The run-2 output labels
+  every point "1500 pts"; the counts were 1200 at the example and 2 elsewhere, so only the example's MC is quoted.)
+- Coupled channels (COMPUTER-ASSISTED, with an ARGUED step). The s-wave matrix commutes with PS x PQ. For each complex
+  irreducible block (Delta_R, Delta_L, Phi, Sigma) the only invariant PQ-neutral symmetric form is the identity, so
+  the span of the four block identities is an invariant subspace and its 4 x 4 restriction is exact. Its top
+  eigenvalue is 0.86755 (example), 0.96896, 0.96451 and 1.07058 at the other P1 points, 1.00020-1.00032 times the
+  O(N)-singlet value (0.45689 at GL-W's L_hi, 1.002 times). The top eigenvector is within 0.8-0.9 degrees of the O(N)
+  singlet (2.7 degrees at L_hi); the other three eigenvalues are -0.016 to +0.006. The non-singlet channels of a near-
+  O(N) quartic are of order 2 lambda/(16 pi) ~ 0.01 (ARGUED). So the singlet is the largest channel to 3e-4, the lenient
+  reading holds at every window solution (largest 0.969), and the strict one fails at every one.
+- Soundness of |a0| <= 1/2 at m_R (ARGUED). It is the standard necessary condition for a perturbative matching at m_R,
+  and the right one to freeze. It does not certify the trajectory: a0(mu) grows toward the one-loop pole, so at every
+  window solution the whole 1.7-2.1 e-fold running above m_R has a0 > 0.81. T-4's insensitivity to lambda_N is the
+  IR-attractor property of the one-loop flow, not evidence that higher orders are small there.
+- Outcome-informed? K8's a0 = 0.43 at 3e15 GeV was known and disclosed (s.0.4), and the protocol says the strict edge
+  would sit near GL-W's window; the priors (UNCONTROLLED 45 %) record the expectation. The bound is the textbook one and
+  the less favourable to the tested reading. Informed by a disclosed pre-freeze number, not by the outcome; acceptable.
+  (The smoke records would have shown the outcome; A9.)
+
+A4 ORDER NEAR THE WINDOW'S LOWER EDGE (brief item 4). rg3_order.py (run 2: my objective V_4(x/|x|), my 65 starts,
+scipy BFGS; V_4 and its gradient from GL-S's FastVS evaluator, checked against c.I(n_D5)), rg3b_phi.py,
+rg3c_gridbottom.py. NUMERICAL.
+- Was ORDER (b) run at every window Lambda_b? Yes (COMPUTER-ASSISTED): the search records carry a multistart at every
+  (case, Lambda_b) with a self-consistent solution and lam_D5 > 0, including every window Lambda_b of the scan and of
+  REFINE (8.29, 7.89, 7.50, 6.89 m_R). But once per Lambda_b, at the first self-consistent solution's composition.
+- (1e-5, H) 5.744 m_R, at GL-T's multistart composition (y 0.4586, s 0.2401), 65 starts: D5 is the global minimum,
+  0.038949 (12 starts; stabiliser 12; equal to c.I(n_D5)). The runner-up is the pure-Phi direction (stabiliser 18,
+  Phi proportional to a unitary matrix), 0.039100, only +0.000151 (+0.39 %) above D5, and it is the commonest basin
+  (20 of 65 starts). Then Phi + Sigma mixtures (+0.00067, +0.00071) and Phi_up-type points (stabiliser 16, +0.00096).
+  The restricted minimum inside the bidoublet block is the stabiliser-18 point.
+- (0.4, D) 5.845 m_R, at GL-T's multistart composition (y 0.4787, s 0.0104), 65 starts: D5 is the global minimum,
+  0.038231 (12 starts). The runner-up is again the stabiliser-18 pure-Phi direction, 0.038674 (+0.000443, +1.16 %;
+  28 of 65 starts); then Phi-dominated mixtures and the stabiliser-16 Phi_up points at +0.0013 to +0.0018.
+- The grid bottoms (rg3c_gridbottom.py, at GL-T's multistart compositions; and 32 of 65 starts of my multistart at
+  (0.4, D) 4.785 m_R before I stopped it for time). At all four, V_4 at Phi = 1 lies below D5 and equals GL-T's
+  multistart minimum exactly: (1e-5, H) 4.70 m_R 0.044911 against 0.046183 (-2.75 %); (0.4, D) 4.79 0.044358 against
+  0.045318 (-2.12 %); (0.5681, S) 4.86 0.043720 against 0.044918 (-2.67 %); (0.5681, D) 5.18 0.041923 against 0.042612
+  (-1.62 %). My partial multistart found nothing below Phi = 1. So the pure-Phi direction (stabiliser 18) is the
+  competitor, as GL-T says, and it overtakes D5 between the last window Lambda_b and the grid bottom.
+- ORDER (b) at each window solution's own composition (rg3b_phi.py: V_4(D5) against V_4 at Phi = 1, the stabiliser-18
+  orbit, and at Phi_up, Phi_dn, at the solution's own c(m_R); a necessary condition, not a full multistart). The
+  margin V_4(Phi) - V_4(D5) is +0.19 to +0.47 % at (1e-5, H) 5.744 m_R, and -0.45 % at its branch -, tan b 0.02 window
+  solution (s 0.72): there the pure-Phi direction lies below D5 and ORDER (b) FAILS. Elsewhere: +0.57 % at (0.5681, S)
+  5.93 m_R, +0.98 to +1.16 % at (0.4, D) 5.84 m_R, +1.84 % at (0.5681, D) 6.33 m_R, and +3.9 to +10.6 % at every window
+  solution above 6.8 m_R. So 37 of the 38 window solutions pass a composition-aware ORDER (b) against the
+  stabiliser-18 direction; the frozen check, once per Lambda_b at one composition, missed one failure.
+- The window's lower edge is marginal (ARGUED). Near it the D5-Phi margin is 0.2-0.6 % of V_4, i.e. 1-2e-4 in
+  absolute terms. The P1 reading defines the vacuum direction by the tree V_4 at m_R (W1), so this is within the frozen
+  method; but one-loop shape corrections to the effective quartic are of order 1e-3 here (the one-loop parts of B_rad
+  and Lam_h are 5-25 %), and V_4 itself moves by a factor 2 between m_R/2 and 2 m_R. So where ORDER fails is not
+  fixed at one loop either. Above about 6.3 m_R the margins (>= 1.8 %) are safer, and that is where the consistent
+  matching (A1) keeps window solutions in three cases.
+
+A5 B_rad AND THE P1 VACUUM (brief item 5). rg1_example.py, rg1c_variants.py. NUMERICAL.
+- At the example, with GL-T's ray physics: mu2/v^2 = 0.05575595 = 0.865 of the tree value 2 lam_D5 = 0.06444849
+  (record 0.86-0.88 over the window); the radial mass^2 8 B_rad v^2 = 0.2435 v^2; one-loop share (B_rad -
+  lam_D5)/B_rad = -5.9 % (record range -15 % to -0.6 %); the Goldstone curvature of V_4 is 4 lam_D5 by gauge invariance
+  (V_4''(n) t n = t grad V_4(n) = 4 lam_D5 t n). All agree with the record.
+- The radial mode is in GL-T's ray (right: it is tree-massive) but not in its plane potential. The 9 Goldstones are out
+  of both (the Landau-gauge eaten modes). Their tree mass at the one-loop mu2 is (4 lam_D5 - 2 mu2/v^2) v^2 =
+  0.0174 v^2; with the tree mu2 they are massless and log-singular in V''. Including them at 0.0174 v^2 would lower
+  B_rad by about 6e-4 (ESTIMATE): a residual gauge/scheme ambiguity of about 1 GeV in M_h.
+- The untuned doublets in the ray: see A1. With one spectrum B_rad is 0.02881 (example) and 0.02944 (T-4), 5 % lower;
+  mu2/v^2 = 0.0566 and 0.0572 (0.879 and 0.873 of tree).
+- With the tree mu2 inside the loop masses (V7) B_rad falls to 0.0257/0.0261 (-25 %), dK1/K becomes -0.31 and
+  dl_1loop -0.045, but lambda(m_R) moves by only -0.0002: the pieces depend on the scheme, the sum does not.
+
+A6 S1-S3 AND THE DOUBLET SECTOR (brief item 6). rg1_example.py, rg1c_variants.py, rg4_iv_s.py.
+- S1-S3 at robust window solutions (COMPUTER-ASSISTED; my own light state, E and conditions). At the example (tan b
+  0.5): lam_h = 0.1596528582 (record equal to 1e-10), M4 = (0.15965286, 0.16137142, 0.17052951, 0.17324591) as
+  recorded; h is the lowest by 1.7186e-3 v^2 (GL-HS's interlacing margin min(wd0, wu1) - lam_h = 1.7182e-3, record
+  1.7182e-3); |E| = 5.4357e-3 <= 0.01; R_G = -4e-16, y_b and y_tau residuals < 1e-18; tan b = 0.5 to 1e-12. At (1e-5,
+  H) 5.744 m_R, +, tan b 0.3: lam_h 0.1809484288 (record equal), |E| 3.1829e-3, margin 9.540e-4 (record 9.538e-4),
+  residuals < 1e-16. S1-S3 hold.
+- The S1 bookkeeping at f = 1e-5, tan b 0.02 ((1e-5, H) 5.744 m_R, +; COMPUTER-ASSISTED): the up and down levels are
+  degenerate to 5.4e-10 v^2 (wu0 - wd0 = 5.38e-10; 5.45e-10 at tan b 0.3); h is the lowest by 1.427e-6 v^2 (GL-HS
+  margin 1.426e-6, record 1.426e-6); |E| = 1.1467e-4; R_G = -1.2e-15. The margin is resolved at tree level (it is about
+  tan^2 b (d.M_d.d - wd0), with the blocks degenerate). The record's "up and down degenerate to 1e-9 v^2" is confirmed.
+- GL-H's E term is not SU(2)_L-invariant (THEOREM by construction, COMPUTER-ASSISTED check). E1 couples only the
+  neutral components z_u = (Phi[0,0], Sigma15[0,0]) and z_d = (Phi[1,1], Sigma15[1,1]). The invariant completion of
+  Re(E z_u z_d) is the epsilon contraction Re(E (z_u z_d - z_u' z_d')), with the SU(2)_L partners z_u' = (Phi[1,0],
+  Sigma15[1,0]) and z_d' = (Phi[0,1], Sigma15[0,1]). [E1, t] = 0 for 10 of the 12 unbroken generators and 2.7e-3
+  (= |E|/2) for the two charged SU(2)_L ones; the completed E commutes with all 12 (8.7e-19). So in the record's model
+  of (iii) (GL-H, GL-HS, GL-T, and whatever reuses it) the charged partner of h is not massless after the tuning. At
+  the example the tuned doublet block (16 real) is (0, 0, 0.001718 x4, 0.002717 x2, 0.010877 x6, 0.013593 x2) v^2:
+  the zeros are h and its CP-odd partner, and the charged states sit at (0.001718, 0.002717, 0.010877, 0.010877) v^2
+  instead of (0, 0.001719, 0.010877, 0.013593). Here the effect is small (V6 - V4 = +0.01 GeV at both points), but the
+  record's light doublet is not a complete SU(2)_L doublet.
+- The one-loop doublet masses (NUMERICAL; second derivatives of the consistent heavy one-loop potential in the four
+  neutral real directions; r.shift.r = 2 w2 exactly, a check). The heavy loops shift the neutral doublet masses by
+  -0.0264/-0.0268 v^2 (Phi up/down) and -0.0303 v^2 (Sigma) at the example, -0.0273 and -0.0309 at T-4, -0.0293 and
+  -0.0326 at the smallest-margin solution. The shift is non-universal by 0.0034-0.0040 v^2, Phi against Sigma, more
+  than most S1 margins (1.4e-6 to 3.4e-3) and comparable to the tree splittings. Up against down it is symmetric to
+  2e-6 (T-4) and 5e-8 v^2 (smallest margin) at f = 1e-5; at the example (f = 0.4) the Phi up/down shifts differ by
+  4.3e-4 v^2, below that solution's margin (1.7e-3). With E held at its tree value the re-tuned one-loop spectrum is (0,
+  0.0023, 0.0079, 0.0117) v^2 at the example (tree (0, 0.0017, 0.0109, 0.0136)), (0, 0.0039, 0.0095, 0.0134) at T-4,
+  and (0, 2.3e-6, 0.0059, 0.0059) at the smallest-margin solution (tree (0, 1.43e-6, 0.0092, 0.0092)); the new lowest
+  state overlaps h by 0.981, 0.988 and 0.99986. So at all three points S1 survives the one-loop shift (the second
+  level moves up), and the composition rotates by at most 8 degrees with E held (E could be re-chosen at one loop to
+  keep h, moving |E| by about tan b x 0.004). The tree-level S1 looks stable; S2 near its cap was not checked.
+
+A7 (iv) AT THE WINDOW (brief item 7). rg4_iv_s.py. COMPUTER-ASSISTED (my own code: the coloured sectors of the 64 x 64
+bidoublet-adjoint block, the lowest M4 state, second derivatives of the full untuned one-loop potential along both,
+Richardson with steps 0.01/0.02 v and 0.005/0.01 v, agreeing to 1e-6).
+    point                                   record tree / CW     own CW: one-loop mu2   mu2 = 0    tree mu2
+    example (0.4, D) 7.14, +, tan b 0.5     +0.002880 / +0.005070       +0.005070       +0.004606  +0.005385
+    (0.5681, D) 7.73, +, tan b 0.5 (lowest) +0.000611 / +0.002829       +0.002829       +0.002307  +0.003103
+    (1e-5, H) 5.74, -, tan b 0.02           +0.000653 / +0.002989       +0.002989       +0.002546  +0.003411
+  The record is reproduced; the sign is RIGHT at all three and robust to the P1 mass shift in the CW parts (which moves
+  Delta_iv (CW) by -18 % to +14 %). The lowest coloured state is LQ2 (a = 1) at all three. The MIXED word over the
+  160 was not recomputed; it rests on GL-T's records, which my code reproduces where checked.
+
+A8 COMPLETENESS (brief item 8). ARGUED unless stated.
+- The y = 2 edge. The window solutions have y = 0.458-0.513 (u0 ~ phi_u, y ~ y_t/cos b). y > 2 needs cos b < 0.23
+  (tan b > 4.2) with a phi-dominated up state, or a Sigma-dominated up state (s >~ 1.35); S1 fails in both regions in
+  GL-HS, and a0 barely depends on the composition, so no controlled window solution can sit there.
+- D2's family and the REFINE cuts can move the window's upper Lambda_b edge (D2 would lengthen it) but cannot create a
+  controlled solution: the self-consistent solutions have a0 > 0.53 below the grid top.
+- "a0 depends on Lambda_b but not on the composition (to 1 %)" (rg5_records.py; NUMERICAL). Over the self-consistent
+  solutions at one Lambda_b the spread is 0.5-1 % (e.g. 0.9642-0.9687 at (1e-5, H) 5.744 m_R). Over the admissible map
+  nodes it is 1.8 % at the grid bottoms and 2-7 % near the top: at k = 1, (1e-5, H) 28.45 m_R has a0 = 0.4987-0.5351
+  and (0.5681, D) 31.34 m_R 0.4981-0.5166, with V_4(D5; m_R) = +0.003 to +0.015 at every node. So controlled P1 points
+  exist on the map, at compositions that are not self-consistent. D3's and D4's premise ("a0 = 0.53-1.08 at k >= 1",
+  from the fit compositions) is slightly off, but their conclusion holds: at k = 1 every self-consistent solution has
+  lambda(m_R) = -0.18 to -0.13 and no electroweak vacuum.
+- The sliver below L_cross. a0 at L_cross (four fits) is 0.5067-0.5108 (1e-5, H), 0.5022-0.5061 (0.4, D), 0.4899-
+  0.4939 (0.5681, D) and 0.5013-0.5053 (0.5681, S). Only (0.5681, D) has, at the fit compositions, a sliver of about
+  0.05 e-fold just below L_cross with V_4(D5; m_R) > 0 and a0 < 1/2. There V_4(D5; m_R) < ~0.001, B_rad is GW-like and
+  lambda(m_R) ~ -0.15 (K4 shows the formula reduces to GL-HS's there), so no window solution can sit there. No
+  controlled window solution is plausible anywhere the scan did not look.
+
+A9 PROCEDURE (brief item 9). COMPUTER-ASSISTED unless stated.
+- The frozen prefix (bytes up to and including the marker text) hashes to b8786c4a...3ac9; the file has no CR byte and
+  one marker. glt_lib.py, glt_run.py and glh_lib_copy.py hash to the witness values; glh_lib_copy.py equals
+  glh/glh_lib.py. Both scan workers' start records carry the frozen hash and the two code hashes.
+- Times: witness written 18:32:22 (frozen 18:32:21); first scan record 18:33:32; glt_lib.py last written 18:28:50 and
+  glt_run.py 18:29:22, both before the freeze. REFINE's start record is 20:46:56, after D3 (19:27) and D4 (20:42), as
+  stated. D1-D5 cannot be timed from file dates (the protocol was appended later), but their content matches the
+  records they cite.
+- The smoke test's printed output has stage names and timings only. glt_lib.py was edited 30 s after the smoke run
+  ended (18:28:20 -> 18:28:50), so the smoke test did not exercise the exact frozen file; the scan ran without error.
+- The unread smoke records (prefreeze_diag/SMOKE.jsonl, read now by me) hold decisive-grade numbers: at Lambda_b =
+  3e14 GeV (6.64 m_R), case (0.2, H), lambda_N = 30, three chains give M_h = 121.3, 121.8 and 123.0 GeV,
+  a0 = 0.887-0.896 and dK1/K = -0.24 to -0.27, inside the scan's later range (a0 0.88-0.92 at 6.3-7.0 m_R). The strong-
+  limit flow forgets lambda_N, so this was in effect an evaluation of the later window. Nothing in the record shows the
+  file was read before the freeze, and the frozen control bound is the standard and less favourable one; but the
+  protocol's "a non-evaluation point" and "No ... M_h ... of the model at lambda_N = 1e4 below a GW window has been
+  computed or read" are true only in the letter.
+- D4 was written after window solutions had appeared (20:42). Its cuts (REFINE for (1e-5, H), D2, T-5) cannot change
+  the main word (no added point can be controlled; two adjacent grid points 0.2 e-fold apart already lie in the window
+  on several branches), nor the lenient WORKS/WORKS-TUNED split. Correct as argued.
+- The verdict words: glt_analyze.py implements s.3.1-3.3 as written (admissibility, window, |a0| <= 1/2, the order of
+  the words, (iv) over the sc_order solutions), and its output gives the report's counts (93 admissible, 38 window,
+  0 controlled; (iv) MIXED -0.0135 to +0.0091; RIGHT at the window).
+
+A10 WORDING (brief item 10). ARGUED.
+- Labels follow the house rules: verdict lines NUMERICAL, readings ARGUED, widths ESTIMATE.
+- Overclaims: "the brief's mechanism works as described" and "fix 1 does what the brief's reading expected: with a
+  tree stiffness the exchange no longer overwhelms Lam_h" are wrong at the brief's own tree-cubic level (MUST-FIX 1).
+  "The P1 regime lies entirely outside the strict control region" and "composition-independent to about 1 %" are
+  slightly too strong (MINOR). "three to four times the window's width in lambda (about 0.028)" uses a wrong width
+  (SHOULD-FIX).
+- R5: NOT MET is right and correctly argued (no WORKS; any window would be an accommodation; generic to LR-symmetric
+  Pati-Salam with this content; nothing uses the DeWitt metric).
+- GL-W's windows at the strict edge: confirmed (my traces at L_hi: 0.456). L_lo is at 0.501-0.511 in three of the
+  four cases, i.e. just outside (MINOR).
+- GL-M: the P1 window (2.60-3.75e14 GeV; with A1's shift about 2.6-3.3e14) lies a factor 9-24 below the boost sector's
+  strong-coupling range R = 3.34-6.17e15 GeV (NOTE.md s.6.1), much further than GL-W's GW window (a factor 1.37-1.52).
+  Fix 1 moves the scale away from W5's identification; the record should say so (MINOR).
+
+=====================================================================================================================
+B. CORRECTIONS (graded; OLD -> NEW for the report, glt/GLT_REPORT.txt, and for the text below the protocol's marker)
+=====================================================================================================================
+
+MUST-FIX 1. The mechanism attribution in the reading (report s.1 Reading, bullets 1 and 4; protocol R11). At all 38
+  window solutions the tree-cubic exchange K^2/(4 B_rad) = 0.049-0.061 exceeds Lam_h = 0.034-0.042 (rg5): with the
+  tree stiffness alone the exchange still overwhelms Lam_h. The exchange itself barely falls (0.065 at 28 m_R), because
+  K = lam_h/2 grows with the stiffness; Lam_h doubles. The window exists only because the one-loop cubic coupling is
+  21-29 % smaller than the tree one, which cuts the exchange by 37-49 %.
+  - Report s.1, OLD: "- The brief's mechanism works as described, but only near the pole. Dropping B3 makes the radial
+    stiffness tree-sized:" NEW: "- The brief's mechanism is needed but does not suffice, and it acts only near the
+    pole. Dropping B3 makes the radial stiffness tree-sized:"
+  - Same bullet, OLD: "the scalon exchange K^2/(4 B_rad) falls, and lambda(m_R) rises from about -0.18 to -0.001 along
+    the self-consistent branches." NEW: "but the scalon exchange K^2/(4 B_rad) changes little, because K = lam_h/2
+    grows with the stiffness (0.065 at 28 m_R; 0.049-0.061 at the window solutions, K 0.075-0.091), while Lam_h doubles
+    (0.020 -> 0.034-0.042). With the tree-level cubic the exchange still exceeds Lam_h at every window solution.
+    lambda(m_R) rises from about -0.18 to -0.001 along the self-consistent branches only with the one-loop cubic
+    coupling, which is 21-29 % smaller than the tree one and cuts the exchange by 37-49 % (referee)."
+  - Report s.1, OLD: "- So fix 1 does what the brief's reading expected: with a tree stiffness the exchange no longer
+    overwhelms Lam_h, and M_h can reach 125 GeV with S2's cap kept. But it reaches it only where" NEW: "- So fix 1 does
+    not do what the brief's reading expected: with the tree stiffness alone the exchange still overwhelms Lam_h. M_h
+    reaches 125 GeV with S2's cap kept only through the one-loop reduction of the cubic coupling, and only where"
+  - Protocol R11, OLD: "With B3 dropped the stiffness becomes tree-sized and the scalon exchange stops overwhelming
+    Lam_h, as the brief's reading expected; M_h reaches 125 GeV with S2's cap kept, at Lambda_b ~ 6-8 m_R." NEW (as a
+    referee correction below the marker): "With B3 dropped the stiffness becomes tree-sized (B_rad 0.009 -> 0.03), but
+    K grows with it, so the scalon exchange stays at 0.05-0.065 while Lam_h doubles; with the tree-level cubic the
+    exchange still exceeds Lam_h at every window solution, against the brief's reading. M_h reaches 125 GeV with S2's
+    cap kept, at Lambda_b ~ 6-8 m_R, only with the one-loop cubic correction."
+
+MUST-FIX 2. The window's extent rests on two different spectra (A1, A2). GL-T's B_rad comes from a ray with the
+  doublets untuned and the light state in; its plane potential (dK1, dl_1loop) has them tuned and the light state out.
+  With one consistent spectrum and the true derivative, M_h is 1.9-2.2 GeV lower at fixed Lambda_b, and the matching
+  is scale-stable (within 1 GeV for mu = m_R/2 to 2 m_R, against -2.4/+4.2 GeV with GL-T's spectra). The verdicts
+  stand, but the quoted window (38 solutions, 5.74-8.29 m_R, widths 0.36-0.40) does not.
+  - Report s.1, after "(0.5681, S) 7.25-5.93, (1e-5, H) 7.02-5.74." ADD: "Referee: with one consistent spectrum for the
+    radial stiffness and the plane potential (the doublets tuned and the light state out in both; GL-T's ray keeps them
+    untuned) and dK1 from small steps, M_h is 1.9-2.2 GeV lower at fixed Lambda_b and stable to 1 GeV under mu =
+    m_R/2 - 2 m_R (GL-T's: -2.4/+4.2 GeV). The window's upper Lambda_b edge then moves down by about 0.15 e-fold (to
+    about 7.2-7.4 m_R), about 14 of the 38 window solutions stay in it (ESTIMATE), and a window remains in all four
+    cases, still at a0 > 0.8."
+  - Report s.1 Reading, Tuning bullet, OLD: "so the window spans Delta ln Lambda_b ~ 0.36-0.40 on the tan b 0.5
+    branches," NEW: "so the window spans Delta ln Lambda_b ~ 0.36-0.40 on the tan b 0.5 branches (about 0.21-0.26 with
+    the referee's consistent matching),"
+  - Report s.5, OLD: "- The declared tuning's feedback on B_rad (the Ray keeps the doublets untuned, as GL-S's cw_AB);"
+    NEW: "- The declared tuning's feedback on B_rad (the Ray keeps the doublets untuned and the light state in, as
+    GL-S's cw_AB, while the plane potential has them tuned and out). Referee: with one spectrum B_rad is 5 % lower and
+    M_h 1.9-2.2 GeV lower at fixed Lambda_b; this is also the source of the matching's scale dependence;"
+  - Report s.4, OLD: "the smallest scalar |mass^2| at the vacuum is 0.042 v^2 (no IR log in B_rad)." NEW: "the smallest
+    scalar |mass^2| on the Ray at the vacuum is 0.042 v^2 (in the Ray's untuned spectrum; tuned, the other doublets sit
+    at 0.0017-0.0136 v^2 with logs down to -4.5)."
+  - Protocol below the marker: add a referee note with these numbers after R11.
+
+SHOULD-FIX 1. dK1's step bias and the misread assembly check (A1). Report s.3.5, OLD: "- Assembly check: minimising
+  the two-field one-loop potential over the radial mode reproduces the radial shift to 0.3-0.4 % and the b^4
+  coefficient to 5-9 % of its value (2e-4 in Lam_eff, about 0.25 GeV in M_h)." NEW: "- Assembly check: minimising the
+  two-field one-loop potential over the radial mode reproduces the radial shift to 0.3-0.4 %, but the b^4 coefficient
+  only to 5-9 %. Referee: the gap is dK1's step bias, not an assembly tolerance: the central differences in a (steps
+  0.01, 0.02) cross the log singularity where the tuned second doublet and the charged would-be Goldstones reach zero
+  mass (a = 0.992-0.995). With steps <= 2e-3, dK1 is 1.05 % smaller in magnitude, the two-field minimisation agrees
+  with the formula to 1e-4, and M_h is 0.25 GeV lower at every window solution." The same in protocol R10 (as a
+  referee note), and report s.4, OLD "Richardson spreads of dl_1loop and dK1 <= 2.3e-4;" NEW "Richardson spreads of
+  dl_1loop and dK1 <= 2.3e-4 (they do not bound dK1's step bias, about 2e-4, referee A1);".
+
+SHOULD-FIX 2. The window's width in lambda (A2). Report s.1 Reading (2), OLD: "three to four times the window's width
+  in lambda (about 0.028)" NEW: "four to six times the window's width in lambda (about 0.019: by the chain's own
+  M_h(lambda), 122.2 GeV at lambda(m_R) = -0.018 and 128.2 GeV at +0.0015)". Protocol R6, OLD: "The window width in
+  lambda(m_R) is about 0.028, so dl_cubic alone is three to four window widths." NEW (referee note): "The window width
+  in lambda(m_R) is about 0.019, so dl_cubic alone is four to six window widths."
+
+SHOULD-FIX 3. The theory-error sentence (A2). Report s.1 Reading (2), OLD: "So the window exists only through a
+  one-loop term as large as the tree-level distance to it; two-loop terms of the same relative size cannot be
+  excluded." NEW: "So the window exists only through a one-loop term as large as the tree-level distance to it; two-
+  loop terms of the same relative size cannot be excluded. Referee: within one loop, the strict truncation moves M_h
+  by +1.2 to +2.0 GeV at fixed Lambda_b and the frozen formula's own dK1^2/B_rad is 0.4-1.0 window widths; the
+  consistent matching is stable to 1 GeV under mu = m_R/2 - 2 m_R, GL-T's is not (-2.4/+4.2 GeV); a window exists in
+  every variant, but its Lambda_b range moves by up to its width."
+
+SHOULD-FIX 4. The smoke test (A9). Report s.4, OLD: "- Smoke test: every stage ran at a non-evaluation point (case
+  (0.2, H), lambda_N = 30)." NEW: "- Smoke test: every stage ran at a point outside the evaluation set (case (0.2, H),
+  lambda_N = 30, Lambda_b = 3e14 GeV). Referee: physically it was inside it (the strong-limit flow forgets lambda_N);
+  its unread records hold M_h 121.3-123.0 GeV, a0 0.887-0.896 and dK1/K -0.24 to -0.27, the window's numbers. Nothing
+  shows they were read; a smoke test should sit at a physically different point. glt_lib.py was edited 30 s after the
+  smoke run ended, so the smoke test did not exercise the exact frozen file."
+
+SHOULD-FIX 5. GL-H's E term is not SU(2)_L-invariant (A6; a record-level point for GL-H, GL-HS and their successors).
+  Report s.5, ADD: "- (iii) as modelled since GL-H couples only the neutral components (Re(E z_u z_d)); its SU(2)_L-
+  invariant completion adds the epsilon partner -Re(E z_u' z_d'). In the model as run, the charged partner of h is
+  massive after the tuning (0.0017-0.0027 v^2). Referee: with the completed E the matching moves by +0.01 GeV here;
+  the record should fix the model." A note for NOTE.md's main session, not for GL-T alone.
+
+SHOULD-FIX 6. ORDER at the window's lower edge (A4). Report s.3.2, OLD: "Above it D5 is the global minimiser at every
+  grid point with V_4(D5) > 0." NEW: "Above it D5 is the global minimiser at every grid point with V_4(D5) > 0, at the
+  composition of the multistart (one per Lambda_b). Referee: at each window solution's own composition the pure-Phi
+  direction lies only 0.19-0.47 % above D5 at (1e-5, H) 5.744 m_R and 0.45 % below it at its branch -, tan b 0.02
+  solution (s 0.72), which therefore fails ORDER (b); the margins are 0.57 % at (0.5681, S) 5.93 m_R, 1.0-1.2 % at
+  (0.4, D) 5.84 m_R, 1.8 % at (0.5681, D) 6.33 m_R and 4-11 % above 6.8 m_R. So 37 of the 38 window solutions pass a
+  composition-aware ORDER (b), and the window's lower edge is marginal: a 0.2-0.5 % margin is far below the size of
+  one-loop shape corrections to V_4." Also report s.1, OLD "38 admissible solutions (19 distinct; ...)" -> add "(37
+  with ORDER (b) checked at each solution's own composition; referee)".
+
+MINOR 1. The radial mode in the heavy loops (report s.5). OLD: "the radial mode in the heavy loops (excluded as in
+  GL-HS; a term of order (2K)^2/(64 pi^2) ~ 5e-5)." NEW: "the radial mode in the heavy loops (excluded as in GL-HS; it
+  is tree-massive in P1 and belongs there; referee: -2e-4 to -3e-4 in lambda(m_R), -0.07 to -0.08 GeV)." Likewise the
+  heavy-light mixing: "(referee: exact eigenvalues move M_h by +-0.05 GeV)".
+
+MINOR 2. The one-loop composition (report s.5). OLD: "- The one-loop correction to the light-state composition (tree-
+  level h, as GL-HS)." NEW: "- The one-loop correction to the light-state composition (tree-level h, as GL-HS).
+  Referee: the heavy loops shift the neutral doublet masses by -0.026 to -0.033 v^2, non-universally between the Phi and
+  Sigma components by 0.0034-0.0040 v^2, but symmetrically between up and down; at three window solutions S1 survives
+  the shift (the second level moves up) and h rotates by at most 8 degrees with E held."
+
+MINOR 3. The control region and a0's composition dependence (A8). Report s.1, OLD: "The P1 regime lies entirely outside
+  the strict control region." NEW: "No self-consistent P1 solution lies in the strict control region (on the map,
+  non-self-consistent compositions at k = 1 reach a0 = 0.498 with V_4(D5) > 0, and (0.5681, D) has an unsampled sliver
+  of about 0.05 e-fold below L_cross; there lambda(m_R) is GW-like, so neither holds a window solution; referee)."
+  Report s.3.1, OLD: "Composition-independent to about 1 %." NEW: "Composition-independent to 0.5-1 % over the
+  self-consistent solutions (2-7 % over the map near the grid top, 1.8 % at the bottom)."
+
+MINOR 4. The running above m_R (A3). Report s.1 Reading (1), OLD: "The near-pole trajectory has N lambda/(16 pi) ~ 1 at
+  m_R." NEW: "The near-pole trajectory has N lambda/(16 pi) ~ 1 at m_R and more at every scale above it, so the one-loop
+  running over the 1.7-2.1 e-folds from Lambda_b is outside both control bounds throughout."
+
+MINOR 5. GL-W's windows (A10). Report s.1, OLD: "The record's GW windows themselves sit at a0 = 0.44-0.51 (GL-W's L_hi
+  to L_lo), i.e. at the strict edge." NEW: "The record's GW windows themselves sit at a0 = 0.44-0.51 (GL-W's L_hi to
+  L_lo): inside the strict bound at L_hi and L_c, just outside it at L_lo in three of the four cases (0.501-0.511); i.e.
+  at the strict edge (referee: confirmed with independent traces)."
+
+MINOR 6. GL-M (A10). Report s.1 Reading or s.5, ADD: "- The P1 window (2.6-3.75e14 GeV) lies a factor 9-24 below the
+  boost sector's strong-coupling range R = 3.34-6.17e15 GeV (GL-M), much further than GL-W's GW window (a factor
+  1.37-1.52): fix 1 moves the scale away from W5's identification."
+
+MINOR 7. The coupled channels (A3). Report s.5, OLD: "- The full coupled-channel unitarity matrix (only the singlet
+  expectation, which is a lower bound on its largest eigenvalue)." NEW: "- The full coupled-channel unitarity matrix
+  (only the singlet expectation, a lower bound on its largest eigenvalue). Referee: the exact PQ-neutral PS-singlet
+  sector (4 x 4) has its top eigenvalue 1.0002-1.0003 times the singlet value; the lenient reading is unaffected."
+
+MINOR 8. glt_variants.py's Ray hits exact zero masses in its bracket search (RuntimeWarning: divide by zero in log;
+  glt_variants_run1/run2 outputs). Harmless here (the roots are found), but the Ray's ln|x| should guard x = 0.
+
+=====================================================================================================================
+C. WHAT I DID NOT CHECK
+=====================================================================================================================
+- The scan as a whole: my checks are spot checks at two window solutions (A1, A2), three (A6, A7), five (A3), and at
+  all 38 window records only for ORDER against the stabiliser-18 direction (A4) and for readings from GL-T's records.
+- The running (GL-HS's up- and down-runs, refereed with GL-HS), the SM side (GL-H's), the GW-limit controls K4/K5, the
+  REFINE points, T-4 (lambda_N 1e3), the band variants M_WR = 0.6 and 1.7 m_R, ORDER (d) at the higher scales, and the
+  (iv) word over all 160 solutions: not recomputed.
+- Genuine two-loop terms, the momentum dependence of the radial self-energy (its pole mass), and the gauge dependence
+  of the Landau-gauge Goldstone exclusion (A5: about 1 GeV, an estimate): not computed.
+- S2 near its cap, the composition at one loop with E re-chosen, and roots with y > 2: argued only.
+- A full multistart at every window solution's own composition: only against the stabiliser-18 and stabiliser-16
+  Phi directions (rg3b_phi.py), plus full 65-start multistarts at the two lowest window Lambda_b (one composition
+  each) and a partial one at a grid bottom (rg3_order.py run 2, stopped after 32 starts of its third point; its last
+  two points, extra compositions at 5.744 m_R, were not run).

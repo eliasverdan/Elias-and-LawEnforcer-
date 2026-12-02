@@ -1,0 +1,63 @@
+TEST WBU -- REFEREE REPORT (4 Nov 2026; independent, adversarial)
+Files read: PROTOCOL.txt, FREEZE.txt, wbu_run.py, tss_extract.py, wbu_run3_output.txt, wbu_diag.py/_output.txt,
+wbu_lemma_check.py/_output.txt, REPORT.txt; scripts/tss_common.py l.486-491, 655-870; RESULTS_2026-09-30_testS sec. 1.5.
+
+CHECKS DONE
+- FREEZE: sha256 of PROTOCOL.txt (e004314c...), wbu_run.py (be3b86cb..., amendment 2) and tss_extract.py (ba96528a...)
+  match the files on disk.
+- tss_extract.py l.9-131 vs tss_common.py l.486-491, 659-660, 755-869: diff -w is empty (verbatim). Constants
+  (PI, MARGIN, SIGMA_HI) equal tss_common l.124 etc.
+
+MUST-FIX
+(none)
+
+SHOULD-FIX
+S1 REPORT.txt:51 ("at least for sigma >= 3"), :19, :61-62 ("global minimum of W ... not proved ... SOS feasible"):
+   stale after Lemma U. Lemma U proves min W = V(D5) exactly, attained only on D5's orbit, for sigma > 1, so the
+   LIMITS bullet at :61-62 is now false and :51 undersells. Keep :19 as the frozen reading, but say so, and update :51
+   and :61-62 to cite Lemma U (sigma > 1; degenerate at sigma = 1).
+S2 Scope (REPORT.txt:59-63, PROTOCOL.txt:8-15): the bound uses the ordinary Laplacian on Z3-equivariant functions, i.e.
+   the internal gauge field frozen at the flat W_B Wilson line. Dynamical internal gauge fields (A_y, incl. the six
+   leptoquark directions) are not in the functional: with a non-flat connection |D H|^2 is not bounded below by the
+   flat-connection Poincare constant (the F^2 cost is separate). TS's Galerkin functional also omits them, so the
+   claim is correct for TS's functional, but "unique global minimum in the W_B sector" should read "of TS's scalar
+   in-sector functional, gauge fields at the background flat connection". Add to LIMITS.
+S3 REPORT.txt:43 equality case: the lemma passes from "W(H(y)) = -1 pointwise" to "D5 (constant)" without the step
+   that the dropped untwisted gradient term (lam/3)<|grad (X_3 X_3^T)|^2> must also vanish, which forces X_3 constant
+   (up to a global sign, itself on the orbit). PROTOCOL.txt:15 states it; copy one line into the lemma.
+
+MINOR
+m1 REPORT.txt:59-60 "Three families ... untested": TS sec. 1.5 (l.367) reduces three families with one precursor and a
+   fixed G_fam (H (x) G_fam) to one family with c4 -> c4 b/a; sigma = lam/(2 c2) is unchanged and X rescales, so Lemma U
+   (stated at c2 = 1, c4 = 1/2, which is WLOG by X -> alpha X) extends to that model. It does not extend to
+   family-dependent X or a dynamical G_fam. Say which.
+m2 REPORT.txt:44 "at every KK level" is right for the bound (no truncation), but note explicitly that this goes beyond
+   TS's Galerkin (lowest twisted multiplet only, tss_common l.790-792).
+m3 wbu_lemma_check: "min W - V(D5) >= 0.79 on random points" is a weak check (random points are far from the
+   minimum); harmless since the lemma is analytic, but say it is a sanity check only.
+m4 PROTOCOL.txt:18 writes V(D5) = -2 c2^2/(4 c4); equals -c2^2/(2 c4) used in code; cosmetic.
+
+FOUND RIGHT
+- Eigenvalue 3: TS's Hopf Z3 (tss_common l.874) gives scalar harmonics (l/2,l/2), eigenvalue l(l+2), characters
+  w^(2 m_R). l = 0 is untwisted; l = 1 has 2 m_R = +-1, i.e. both w and w^2 at eigenvalue 3. A component of non-trivial
+  character has zero mean, so <|grad f|^2> >= 3 <|f|^2> for both the colour-lepton (w) and colour-colour (w^2) entries.
+  Twisted sections of L(3,1) = equivariant functions on S^3 and the L(3,1) average = S^3 average, used consistently.
+- Splitting: P_t / P_u select disjoint matrix entries, so |H|^2 and |grad H|^2 split entrywise; the flat W_B
+  connection preserves the split. (lam/3) * 3 = lam gives W = V + lam|P_t H|^2, matching TS's level-1 lambda G
+  (sec. 1.5) with K = G/2 = |dH|^2. TS's Galerkin e = 2(|H1|^2+|H2|^2) - |R|^2 is the tangential gradient of a
+  holomorphic H on the unit S^3 (radial part |R|^2 removed), consistent.
+- Lemma U (a) |H|^2 = sum |X_Ba|^2 |X_Ab|^2 = n^2. (b) entry ((A,a),(B,b)) has phase hol_A hol_B; = 1 only for
+  A = B = 3 (w^2 != 1, w != 1); that block is X_3 X_3^T, so |P_t H|^2 = n^2 - l^2. (c) compression by a projection
+  does not raise any unitarily invariant norm; P H P = X_3 X_3^T, rank one, ||.||_4^4 = l^4. Algebra:
+  W = q - 2n^2 + lam(n^2 - l^2) >= l^4 - lam l^2 + (lam - 2) n^2 >= (l^2 - 1)^2 - 1 for lam >= 2 (sigma >= 1). Correct.
+  Equality l = 1, q = l^4, n = l (lam > 2). Unit lepton rows form S^3 in C^2, one orbit of X -> X U (U in SU(2); V is
+  invariant since H -> (1 (x) U^T) H (1 (x) U) is a unitary similarity), matching the three zero Hessian modes in
+  wbu_diag_output. At sigma = 1 colour rows can enter at equal W, so "degenerate" is right.
+- Hessian at D5 (wbu_diag_output): 3 zeros, six 8(sigma-1), six 8 sigma, one 32 -- consistent with the lemma.
+- The frozen verdict UNIQUE-ABOVE sigma* = 3 follows the frozen rule from run 3; post hoc material is labelled.
+
+VERDICT
+Bound and Lemma U are correct: in TS's one-family, F = S = 0, round L(3,1), tree-level scalar functional (flat W_B
+gauge background, X_L declared), D5 is the unique global minimum (mod its SU(2) orbit) for every sigma > 1, at every KK
+level; this covers all TSN spectrum (sigma >= 2.14). Accept after S1-S3 (stale LIMITS/WHAT-THIS-DOES lines, the
+frozen-gauge-field scope, the constancy step). Counts: MUST-FIX 0, SHOULD-FIX 3, MINOR 4.

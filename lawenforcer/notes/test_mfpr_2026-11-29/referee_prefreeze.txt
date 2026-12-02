@@ -1,0 +1,186 @@
+TEST MF-PR -- INDEPENDENT PRE-FREEZE REFEREE REPORT (29 Nov 2026)
+Reviewed: RESULTS_2026-11-29_testMFPR_modular_parity.md (unfrozen), scripts/mf_common.py, mf_frozen.py,
+mf_controls.py, mf_run.py; context NOTE.md, LIT_MODULAR_GUT/GCP.txt, theta-bar SCOPING_REPORT §2.1/§3.1, ty_common.py.
+Blindness respected: ModelMF was never fitted to the ty_common.data_at vector. data_at was called only for the relative
+errors used by mf_controls.plant. mf_controls.py and mf_run.py were not run.
+
+VERDICT: REVISE
+
+The algebra and the code are largely correct. But the primary model (W2) is excluded by algebra alone before any fit
+(M1 below). Two protocol claims about what P forces are false (M2). Two code bugs could make a PASS-SHARP spurious
+(M3, M4). K-MF3 cannot tell a real FAIL from a search-reach failure on data-like spectra (M5).
+
+======================================================================================================================
+SCRIPTS RUN (scratchpad, not in the record)
+======================================================================================================================
+ref_mf1.py (algebra):
+  - M.Y2 against Feruglio's eta-quotient formula, using my own d log eta with no E2 code: ratio 1 to 2e-12.
+  - Weight-2 S/T law with my own rho: 3e-15. rho(S)^2 = 1 and (ST)^3 = 1: 1e-15.
+  - Weight-4 forms: S and T laws for 1, 1' (T -> omega) and 3; the 1'' form vanishes. All < 2e-13.
+  - W2 and W4 invariants (including M1pp x Y_1') under S and T with the weight factors: < 3e-14.
+  - P covariance M(tau) = M(-tau*)^dag: a MS + i b MA passes (7e-16). a MS + b MA fails (2.6). i a MS fails (2.8).
+  - Higgs in 1' (contraction (3x3)_3S x Y -> 1'', times Phi): A4-invariant (7e-15) AND P-covariant with a real
+    coefficient (1e-15). See M2.
+  - H_LIGHT = (0.871298, 0.000535, 0.013644, -0.490564), norm 1. Matches protocol §0.2.
+  - Each of Mu, Md, Me, MD equals alpha MS(Y) + i beta MA(Y) with alpha and beta real (residual 4e-16).
+ref_mf2.py:
+  - Jacobian rank of the observables at random start() points. Maximum seen: W2 12, NT 8, TI 10, W4 17 (of 18).
+    The counts are therefore generic and no continuous parameter is redundant. Lower ranks at some points are local
+    saturation.
+  - 200k random (tau, r) points of MS + i r MA: m2/m3 has a 1 % quantile of 0.52.
+  - 40 K-MF3-style plants: median m_u/m_t 0.48, m_c/m_t 0.54, m_d/m_b 0.21, m_e/m_tau 0.21, s12_CKM 0.33.
+    Minimum m_u/m_t is 2.4e-3. The plants were found in a median of 5 draws.
+ref_mf4.py (dense grid of 81 x 81 tau values x 361 coefficient angles, plus local polish):
+  - W2, one sector: min s2/s3 = 0.5007 over the box. Outside the box: Im tau 0.3 -> 0.503, 6 and 10 -> 0.5000.
+    min s1/s3 reaches 5e-19.
+  - W4, one sector (50k random points): quantiles of s2/s3 are 0.048 / 0.165 / 0.82 at 0.1 % / 1 % / 50 %.
+    The fraction with s2/s3 < 0.05 and s1/s3 < 1e-3 is 2e-5.
+Also read: the author's dry logs. Controls run 2 recovered 3/3 random plants in 1, 13 and 2 draws (easy plants).
+
+======================================================================================================================
+MUST
+======================================================================================================================
+M1. The primary W2 cannot fit any charged-fermion hierarchy (an algebraic no-go).
+    - The 4 x 4 Higgs mixing is invertible (det h0^2 - h2^2 != 0; det h1^2 - h3^2 != 0). So every Dirac matrix is
+      a single combination alpha MS(Y) + i beta MA(Y) with one real ratio beta/alpha per sector (ref_mf1 E;
+      mf_common.py:190-194).
+    - For every tau in the upper half-plane and every ratio, the middle singular value is at least half the largest:
+      s2/s3 >= 1/2. The infimum 1/2 is reached at the cusp, where Y = (1,0,0) gives singular values (2, 1, 1).
+    - The data need m_c/m_t ~ 1e-3 to 1e-2, m_s/m_b ~ 1e-2 and m_mu/m_tau ~ 6e-2 at any scale. This is a qualitative
+      statement; no data vector was used.
+    - Hence primary W2, NT and TI are all POOR in every cell by algebra. The verdict FAIL is certain. The 0.55 prior
+      (§6, l.153) and the framing "may simply fail" are wrong. The planned 1200-start search would only re-derive
+      this.
+    Required:
+      (a) State this as a lemma in §1, with a proof or a certified bound (the grid above plus an analytic cusp limit),
+          and add it as a control (K-MF4: min s2/s3 >= 0.49 over an extended tau region).
+      (b) Choose before freezing. Either declare the W2 FAIL algebraic and move the numerical test to a model that can
+          fit at all, or keep W2 as primary and write in the protocol that FAIL is foreordained.
+    Candidates for that model:
+      - W4. Hierarchies are rare but reachable: s2/s3 < 0.05 in about 0.1 % of random points.
+      - The P-allowed assignments of M2: Higgs in 1' or 1''; F = F^c = 1 + 1' + 1'' with weights per family.
+    Whichever model is chosen must get its own priors, power controls and data-like K-MF3 plants (M5).
+    The §4.4 "reading" (l.136-137: "if W4 passes where W2 fails, the minimal weight is what fails") is then already
+    half-decided.
+
+M2. The claim "fixed by P, no free choice" is false (§1.1 l.39-42; §7 l.158-161; mf_common docstring l.6).
+    - P maps a 1' field to the conjugate of a 1' field, which transforms correctly under tau -> -tau*:
+      rho_1'(T)* = omega^2 = rho_1'(T^-1), with X_CP = 1 in this basis.
+    - So Phi, Sigma and Delta_R may sit in 1' or 1''. Checked numerically: the 1' Higgs coupling is invariant and
+      P-covariant with a real coefficient (ref_mf1 C2).
+    - "Phi -> Phi^dag forces a real representation" would hold only if Phi were a self-conjugate bidoublet. The model
+      treats Phi as complex: it uses Phi and Phi~ as independent couplings. With Phi in 1', Phi~ is in 1'' and couples
+      through a different contraction. The per-sector matrix is then no longer a single alpha MS + i beta MA, and M1
+      may not apply.
+    - P does force F and F^c into the same representation and weight. That correctly excludes Ding et al.'s
+      triplet-singlet assignments. But it still allows F = F^c = 1 + 1' + 1'' with per-family weights.
+    Required: call the 1-singlet Higgs and the triplet F/F^c assignment choices (minimality), not consequences of P.
+    Restrict §7's "A FAIL closes the minimal-weight modular A4 route on the construction" to "...with triplet F, F^c
+    and trivial-singlet Higgs".
+
+M3. Profile seeds come almost entirely from seed set A (mf_run.py:88).
+    - `[t['x'] for r in recs[c] for t in r['top']][:n_seeds]` takes the first 10 points of job A's top list. If A
+      found a poor basin and B the good one, every profile starts from A's basin plus 6 fresh starts and the
+      neighbour.
+    - The sister test YPR had exactly this split: IO/-1 with A at chi2 107 and B at 0.0098.
+    - Effect: profile sets that are too narrow, and so a spurious PASS-SHARP.
+    Fix: pool the tops of all jobs in the cell, sort by chi2, apply distinct(), then take 10 (protocol §3: "10 best
+    fits of the cell").
+
+M4. The verification start set is truncated in a way that drops the relevant points (mf_run.py:127-130).
+    - `base` lists profile points in the order cell -> (delta, logml, logmbb) -> grid, then cuts to 40. With 36 delta
+      values, verifying logml or logmbb uses almost only delta-profile solutions. The solutions at the edges of the
+      set being verified are mostly missing.
+    - Points added during verification are not reused as starts. Test Y's verify_set does reuse them (sols[j]).
+    - `base` includes has_adm points of any chi2. Protocol §3 says "allowed profile points".
+    Fix: build the starts as follows:
+      1. The allowed points of the profile being verified, in all allowed cells.
+      2. Then the other profiles' points.
+      3. Then the newly added solutions.
+      4. Cap afterwards, or raise the cap.
+    Same effect as M3: a weak widening pass, so a SHARP set may be spurious. (Moot for W2 given M1; it matters for
+    any model that passes.)
+
+M5. K-MF3 is not informative for data-like spectra (§5 l.146-149; mf_controls.py:71-89).
+    - Random plants have O(1) hierarchies (median m_u/m_t 0.48; none below 1e-3; found in a few draws). The dry run
+      recovered every one easily.
+    - A K-MF3 PASS therefore says nothing about narrow, tuned valleys. Yet it is exactly what turns a FAIL into
+      "FAIL" rather than "SEARCH-LIMITED".
+    Fix (no real data needed): add data-like plants built by hierarchy targeting.
+      - Draw synthetic target log-ratios per sector from fixed generic ranges: log10(m1/m3) in [-5.5, -3],
+        log10(m2/m3) in [-3, -1]; CKM-like s12 in [0.1, 0.3], s23 and s13 small.
+      - Minimise a model-only objective toward those targets to get the planted x.
+      - Accept only points that hit them within a factor 2.
+      - Use the plant's observables with the real relative errors as synthetic data.
+      - Require recovery of all of these plants for K-MF3 PASS, or report reach separately for random and
+        hierarchical plants.
+    For W2 such plants do not exist (M1). That is itself a useful diagnostic: the generator should report that it
+    could not construct them.
+
+======================================================================================================================
+SHOULD
+======================================================================================================================
+S1. Literature statements.
+    - §6 l.153-154 says "the literature's viable modular GUT fits use triplet-singlet assignments". Contradicted by
+      LIT_MODULAR_GUT §1: Ding-King-Lu SO(10) x A4 (2108.09655) put the 16 in a triplet, so F and F^c are triplets of
+      the same weight, and get viable fits (chi2 2.2-8.6). Those fits need weights k_F = 2 or 5, complex couplings and
+      23-27 parameters. This supports M1/M2: the minimal weight is what fails, not triplet-triplet as such.
+    - §7 l.163: chi2 ~ 5.7-7.0 is Model 2 only (with SK 7.03, without SK 5.65). Models 1, 3 and 4 have chi2 14-32.
+S2. Majorana reality (§1.3 l.55-56).
+    - P gives f_L(tau) = f_R(-tau*)^*, i.e. c_L = c_R^*. It does not force c real by itself.
+    - c real is a convention: with real VEVs, a phase of c_R becomes an overall phase of m_nu, because the type-I and
+      type-II parts both scale as e^{-i phi}.
+    - Fixing the relative Delta_L/Delta_R VEV phase to s_II = +-1 is an assumption inherited from Test Y. State it.
+    - K-MF2's Majorana check f(tau) = f(-tau*)^* (mf_controls.py:58) is trivially true for real c and real
+      q-coefficients. It does not test the L-R relation.
+S3. §1.5 l.75: Re tau -> -Re tau gives the CP conjugate only together with b -> -b for all Dirac couplings. The image is
+    then M -> M^*; with b unchanged it is M -> M^dag, which is different physics. State it this way.
+    - Consequence: exact delta <-> 360-delta symmetry of the delta profile. Use it as a free diagnostic.
+    - Consequence: the NO "every allowed delta outside 3 sigma" clause (124-364) can never fire, since every mirror
+      pair has one member inside.
+S4. evaluate() calls model.observables outside any try (mf_common.py:245). A LinAlgError or NaN there, e.g. eigh on
+    inf, raises inside pool.map and kills the whole run, unlike Test Y's fault-tolerant pool. Wrap it and return a
+    FAIL record.
+S5. Freeze gate gaps.
+    - H_LIGHT is read at import from notes/strip_predictions_sp_2026-11-28/working/out/rec_Hb.json
+      (mf_common.py:122), which is not hashed. Hash it, or hard-code h and assert it against §0.2.
+    - Protocol §0.3 pins Python/numpy/scipy, but mf_frozen.startup never calls T.runtime_check(). Call it, and abort
+      on a real run if it fails.
+    - mf_run should also check crec['dry'] is False (mf_run.py:204).
+S6. Holomorphy and normalisation (§0.2 l.24-25).
+    - Using the same holomorphic Y(tau) for Phi~ is consistent only because k_Phi = k_Sigma = 0. A nonzero Higgs
+      weight would give Phi~ an antiholomorphic factor. State this as part of the weight assignment.
+    - In a non-SUSY setting, non-holomorphic (polyharmonic Maass) level-3 forms also exist, including weight-0
+      triplets (Qu-Ding 2024). Holomorphy is therefore a restriction; say so.
+    - With minimal kinetic terms, the canonical Yukawas carry a family-universal (2 Im tau)^((k_F+k_Fc)/2) factor,
+      up to 8 at Im tau = 4. The perturbativity bound (§1.5) is applied to the non-canonical matrices. Say which.
+
+======================================================================================================================
+MINOR
+======================================================================================================================
+m1. mf_controls.py:72 docstring says "all masses distinct by >1 %", but plant() does not check this.
+m2. K-MF1 (mf_controls.py:35-38): the weight-4 law is checked only for S, and only for 1 and 3. 1' and T are not
+    checked. My check passes all of them, but the protocol l.143 claims more than the code tests.
+m3. Profile best_obj is overwritten each sweep even when worse (mf_common.py:368-369). n_fresh seeds are the same rng
+    seed for all three profile names (mf_run.py:91).
+m4. A logml set touching -4 is never "strictly inside", so m_lightest < 1e-4 eV cannot count as SHARP (inherited from
+    Test Y). Note it.
+m5. An empty profile set with a passing best fit becomes PASS-BROAD with empty sets. Add a flag
+    (PROFILE-INCOMPLETE).
+m6. Checked and found correct (no change needed):
+    - Parameter counts: W2 12, NT 8, TI 11, W4 22 (16 + 3 + v_t + tau). No continuous redundancy.
+    - Discrete redundancies: the overall sign of all Dirac couplings (via F^c -> -F^c combined with (-1)^F), and the
+      sign of c (overall sign of m_nu).
+    - tau outside the fundamental domain is a redundant image up to the common factor (c tau + d)^2, which is an
+      unphysical overall phase. The protocol statement is fine; the 10-coupling cap aside.
+m7. Correct as written:
+    - Mass-matrix formulas against theta-bar §3.1 for real h, including the lepton Clebsch -3 and which h component
+      multiplies which matrix.
+    - Type I/II: M_R = w f, M_L = s_II v_t f, m_nu = M_L - M_D M_R^-1 M_D^T.
+    - Hermiticity at Re tau = 0.
+    - The perturbativity definition matches Test Y (Dirac <= sqrt(4 pi); f <= f_max).
+    - The search stopping rule, distinct() and admissible() match the protocol.
+    - decide() matches §4.2. The power-control rule (POOR only if both seed sets POOR; data mods with sigma scaled)
+      is right.
+    - Windows spawn pickling is fine: fit_one is top-level and env pins are set before the numpy import in workers.
+    - Labels: chi2-only is equivalent to Test Y §4.1, because the pull conditions are implied.

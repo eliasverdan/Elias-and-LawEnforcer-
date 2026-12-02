@@ -1,0 +1,464 @@
+diff --git a/gauge_metric_paper/before_2026-10-21/gauge_metric_checks.py b/gauge_metric_paper/ancillary/gauge_metric_checks.py
+index 7f8cddb..56e884a 100644
+--- a/gauge_metric_paper/before_2026-10-21/gauge_metric_checks.py
++++ b/gauge_metric_paper/ancillary/gauge_metric_checks.py
+@@ -1,11 +1,11 @@
+ """Computer checks for "Which metric on the space of metrics? One gauge principle, and what follows from it"
+-(draft, fourth version, 15 October 2026). Sections 10-14 were added for the third version (12 October 2026) and
+-sections 15-21 for the fourth. Sections 15-21 are ported from the script of the extension study of 15 October 2026
+-(gm_extension_checks.py, its sections A, B, C, E and F), with the same exactness conventions.
++by L. McCurrach: the ancillary file of the paper. Appendix A of the paper lists what each check covers; the check
++names below use the paper's numbering.
+ 
+ Self-contained: Python 3.9+, numpy and sympy. Run
+     python gauge_metric_checks.py
+-Every check prints PASS or FAIL, followed by a summary line. The full run takes a few minutes.
++Every check prints PASS or FAIL, followed by a summary line. The full run takes under half an hour on a desktop
++computer.
+ 
+ Conventions. g is a diagonal metric diag(+1 (p times), -1 (q times)) on R^n unless stated otherwise; covectors are
+ column vectors, <k,l> = k^T g^{-1} l. V = Sym^2(R^n)^* is identified with symmetric n x n matrices h; the basis E_ab
+@@ -205,7 +205,7 @@ def solution_dim(rows, nunk):
+     return nunk - rank_mod_p(rows, nunk)
+ 
+ 
+-# ---------------------------------------------------------------- 1. identity (**)
++# ---------------------------------------------------------------- 1. identity (*)
+ 
+ def check_identity():
+     for signs in [(1, -1, -1), (1, -1, -1, -1), (1, 1, -1, -1), (1, -1, -1, -1, -1), (1, 1, -1, -1, -1),
+@@ -225,7 +225,7 @@ def check_identity():
+         kx = (K.T * ginv * X)[0]
+         ky = (K.T * ginv * Y)[0]
+         ok = sp.expand(G - (2 * kk * xy + (2 + 4 * lam) * kx * ky)) == 0
+-        report(f"identity (**) G_lam(k.x,k.y) = 2<k,k><x,y> + (2+4lam)<k,x><k,y>, signature {signs} [exact]", ok)
++        report(f"identity (*) G_lam(k.x,k.y) = 2<k,k><x,y> + (2+4lam)<k,x><k,y>, signature {signs} [exact]", ok)
+ 
+ 
+ def check_plane_wave():
+@@ -739,7 +739,7 @@ def boost(n, gam, gb, ax=1):
+     return L
+ 
+ 
+-# ---------------------------------------------------------------- 10. the kinetic symbol (Proposition prop:kinetic)
++# ---------------------------------------------------------------- 10. the kinetic symbol (Proposition 4.2)
+ 
+ def check_kinetic():
+     n = 4
+@@ -959,7 +959,7 @@ def fboost(n, gam, gb):
+     return m
+ 
+ 
+-# ---------------------------------------------------------------- 11. the canonical reduction (Proposition prop:canonical)
++# ---------------------------------------------------------------- 11. the canonical reduction (Proposition 6.1)
+ 
+ LAMS = [Fraction(x) for x in ['-3', '-2', '-3/2', '-5/4', '-4/5', '-3/4', '-2/3', '-3/5', '-1/2', '-2/5', '-1/3',
+                               '-1/4', '-1/5', '-1/6', '-1/8', '0', '1/7', '1/2', '1', '2', '5']]
+@@ -1017,7 +1017,7 @@ def check_canonical():
+            ok_win)
+ 
+ 
+-# ---------------------------------------------------------------- 12. field variables (Proposition prop:variables)
++# ---------------------------------------------------------------- 12. field variables (Proposition 7.4)
+ 
+ def check_variables():
+     ok_inv = ok_fr = ok_lor = ok_den = ok_conn = True
+@@ -1107,7 +1107,7 @@ def check_variables():
+            "only for lam = 0 or -2/n, n = 3, 4, 5 [exact]", ok_sd)
+ 
+ 
+-# ---------------------------------------------------------------- 13. the so(4) factor and the diffeomorphism gauge (Remark rem:so4)
++# ---------------------------------------------------------------- 13. the so(4) factor and the diffeomorphism gauge (Remark 9.1)
+ 
+ def check_so4():
+     n = 4
+@@ -1221,7 +1221,7 @@ def check_so4():
+     report("on Lorentzian two-forms ** = -1, so self-dual and anti-self-dual parts are complex [exact]", ok)
+ 
+ 
+-# ---------------------------------------------------------------- 14. the field-space metric in the one-loop measure (Proposition prop:measure)
++# ---------------------------------------------------------------- 14. the field-space metric in the one-loop measure (Proposition 7.6)
+ 
+ def check_measure():
+     ok_end = ok_det = ok_one = ok_pos = True
+@@ -1252,9 +1252,9 @@ def check_measure():
+     report("det(G_lam^-1 G_{-1/2}) = r; r = 1 iff lam = -1/2; r > 0 iff lam < -1/n [exact]", ok_det and ok_one and ok_pos)
+ 
+ 
+-# ================================================================ fourth version (15 October 2026): sections 15-21
+-# Ported from the extension study's script, sections A, B, C, E and F. A second random stream is used (see main), so
+-# the output of sections 1-14 is unchanged.
++# ================================================================ sections 15-22
++# Sections 15-21 use a second random stream and section 22 a third (see main), so that the output of each earlier
++# section does not depend on the later ones.
+ 
+ P1 = 2_147_483_629        # a prime = 1 (mod 4): Z[i] -> F_P1 with i -> sqrt(-1) mod P1 is a ring homomorphism
+ I_MOD = int(sp.sqrt_mod(-1, P1))
+@@ -1322,7 +1322,7 @@ def sym_hmat(n, name="h"):
+     return h, hs
+ 
+ 
+-# ---------------------------------------------------------------- 15. complex null covectors (Proposition prop:complex)
++# ---------------------------------------------------------------- 15. complex null covectors (Proposition 3.6)
+ 
+ def cayley_orthogonal(n, rng, scale=None):
+     """A rational orthogonal matrix (1 - A)(1 + A)^-1, A a random rational skew matrix (small if scale is given)."""
+@@ -1411,13 +1411,13 @@ def check_complex(rng):
+                     ea = [1 if i == a else 0 for i in range(n)]
+                     eb = [1 if i == b else 0 for i in range(n)]
+                     w_ok &= sp.expand(dewitt(idiag((1,) * n), sym_prod(k, ea), sym_prod(k, eb), sp.Rational(-1, 2))) == 0
+-        report(f"Proposition prop:complex, n = {n}, Euclidean g: arbitrary complex bilinear forms on V_C whose gauge planes "
++        report(f"Proposition 3.6, n = {n}, Euclidean g: arbitrary complex bilinear forms on V_C whose gauge planes "
+                f"N_k are totally null for complex null k are the multiples of G_-1/2 [exact (mod p over Z[i] + witness)]",
+                dim == 1 and w_ok, f"unknowns {N * N}, solution dim {dim}")
+     n, N = 4, 10
+     ks = [complex_null_euclid(n, rng, 400) for _ in range(N + 6)]
+     dim = N * N - rank_mod_p_array(rows_complex_planes([to_gauss_int(k) for k in ks]), N * N, P1)
+-    report("Proposition prop:complex, n = 4: complex null covectors from a small neighbourhood (Cayley parameters in "
++    report("Proposition 3.6, n = 4: complex null covectors from a small neighbourhood (Cayley parameters in "
+            "[-5,5]/400) suffice [exact (mod p over Z[i])]", dim == 1, f"solution dim {dim}")
+     # a non-diagonal complex metric g = U^T U (U Gaussian-integer): null covectors k' = U^T k
+     U = sp.Matrix([[1, sp.I, 0, 0], [0, 1, 1 + sp.I, 0], [0, 0, 1, 2], [sp.I, 0, 0, 1]])
+@@ -1432,7 +1432,7 @@ def check_complex(rng):
+                 ea = [1 if i == a else 0 for i in range(4)]
+                 eb = [1 if i == b else 0 for i in range(4)]
+                 ok &= sp.simplify(dewitt(Minv, sym_prod(k, ea), sym_prod(k, eb), sp.Rational(-1, 2))) == 0
+-    report("Proposition prop:complex, n = 4, a non-diagonal complex metric g = U^T U (U Gaussian-integer): the solutions "
++    report("Proposition 3.6, n = 4, a non-diagonal complex metric g = U^T U (U Gaussian-integer): the solutions "
+            "are the multiples of G^{g^-1}_-1/2 [exact (mod p over Z[i] + witness)]", ok and dim == 1, f"solution dim {dim}")
+     # the Wick rotation: real Lorentzian null covectors become complex Euclidean ones, and G_lam goes to G_lam
+     lam = sp.Symbol("lam")
+@@ -1457,7 +1457,7 @@ def check_complex(rng):
+            "and complex (P) for delta are one polynomial identity [symbolic]", ok)
+ 
+ 
+-# ---------------------------------------------------------------- 16. the reverse closure (Theorem thm:reverse)
++# ---------------------------------------------------------------- 16. the reverse closure (Theorem 4.4)
+ 
+ def gauge_vec(Minv, k, h, lam, n):
+     """F^lam_k(h) as a vector, with components G^Minv_lam(k.e^c, h); lam = -1/2 gives the (P) gauge F_k."""
+@@ -1470,7 +1470,7 @@ def gauge_vec(Minv, k, h, lam, n):
+ 
+ 
+ def closure_rows(Minv, ks, lam, per_k=False):
+-    """Hypotheses (i)-(ii) of Theorem thm:reverse as linear equations. Unknowns: G (N x N, arbitrary) and W (n x n,
++    """Hypotheses (i)-(ii) of Theorem 4.4 as linear equations. Unknowns: G (N x N, arbitrary) and W (n x n,
+     arbitrary; one W for each sampled k if per_k). With Q_k := <k,k> G + W(F^lam_k, F^lam_k), the rows are
+     Q_k(E_I, k.e_a) = 0 for each sampled k, basis form E_I and unit covector e_a."""
+     n = len(Minv)
+@@ -1501,7 +1501,7 @@ def closure_rows(Minv, ks, lam, per_k=False):
+ 
+ def closure_witness(Minv, M, lam, ks=None):
+     """(G, W) = (-2 G^Minv_lam, W_k) with W_k = M - (1+2lam)/(2(1+lam)) k k^T/<k,k> (c = -2 in Proposition
+-    prop:owngauge(b)); one W_k per k if ks is given. At lam = -1/2 this is b = 1 in Theorem thm:reverse."""
++    4.6(b)); one W_k per k if ks is given. At lam = -1/2 this is b = 1 in Theorem 4.4."""
+     n = len(M)
+     Gm = dewitt_matrix(Minv, n, lam)
+     N = len(Gm)
+@@ -1548,15 +1548,15 @@ def check_reverse_closure(rng):
+         rows, nunk = closure_rows(Minv, ks, Fraction(-1, 2))
+         r = rank_mod_p(rows, nunk)
+         ok = nunk - r == 1 and check_rows(rows, closure_witness(Minv, idiag(signs), Fraction(-1, 2)))
+-        report(f"Theorem thm:reverse, signature {name}: gauge invariance and minimality in the (P) gauge leave the line "
++        report(f"Theorem 4.4, signature {name}: gauge invariance and minimality in the (P) gauge leave the line "
+                f"(G, W) = b(-2 G_-1/2, g), with G and W arbitrary (not symmetric, no covariance) [exact (mod p + witness)]",
+                ok, f"unknowns {nunk}, rank_p {r}")
+     ok = all(sym_closure_identity(idiag(SIGS[name])) for name in ["(1,2)", "(1,3)", "(2,2)", "(4,0)", "(1,4)"])
+-    report("Theorem thm:reverse: for the witness, Q_k = <k,k>G + W(F_k,F_k) = 4b Q^FP_k, and Q^FP_k is gauge invariant, "
++    report("Theorem 4.4: for the witness, Q_k = <k,k>G + W(F_k,F_k) = 4b Q^FP_k, and Q^FP_k is gauge invariant, "
+            "as polynomial identities in k, signatures (1,2), (1,3), (2,2), (4,0), (1,4) [symbolic]", ok)
+ 
+ 
+-# ---------------------------------------------------------------- 17. closure in its own gauge (Proposition prop:owngauge)
++# ---------------------------------------------------------------- 17. closure in its own gauge (Proposition 4.6)
+ 
+ def check_own_gauge(rng):
+     others = [Fraction(-1), Fraction(-3, 4), Fraction(-2, 5), Fraction(-1, 3), Fraction(-1, 4), Fraction(0),
+@@ -1570,7 +1570,7 @@ def check_own_gauge(rng):
+             rows, nunk = closure_rows(idiag(signs), ks, lv)
+             dims[str(lv)] = nunk - rank_mod_p(rows, nunk)
+         ok = all(d == 0 for l, d in dims.items() if l != "-1/2") and dims["-1/2"] == 1
+-        report(f"Proposition prop:owngauge(a), signature {name}: with the G_lam-orthogonal gauge and a constant weight W "
++        report(f"Proposition 4.6(a), signature {name}: with the G_lam-orthogonal gauge and a constant weight W "
+                f"the solution space is 0 for seven values lam != -1/2 and 1 at lam = -1/2 [exact (mod p)]", ok,
+                f"dims {dims}")
+     for name in ["(1,3)", "(4,0)", "(2,2)"]:
+@@ -1586,13 +1586,13 @@ def check_own_gauge(rng):
+             N = n * (n + 1) // 2
+             W0, W1 = w[N * N:N * N + n * n], w[N * N + n * n:N * N + 2 * n * n]
+             ok &= dims[str(lv)] == 1 and check_rows(rows, w) and ((W0 == W1) == (lv == Fraction(-1, 2)))
+-        report(f"Proposition prop:owngauge(b), signature {name}: with a separate weight W_k for each sampled k the solution "
++        report(f"Proposition 4.6(b), signature {name}: with a separate weight W_k for each sampled k the solution "
+                f"space is one-dimensional for five values of lam, spanned by G_lam with W_k = -(1/2)[g - (1+2lam)/(2(1+lam)) "
+                f"k k/<k,k>]; these weights are independent of k only at lam = -1/2 [exact (mod p + witness)]", ok,
+                f"dims {dims}")
+ 
+ 
+-# ---------------------------------------------------------------- 18. what the reverse closure uses (Remark rem:reverse)
++# ---------------------------------------------------------------- 18. what the reverse closure uses (Remark 4.5)
+ 
+ def lv_gauge_invariant_space(n, nsamp, rng):
+     """Symmetric bilinear symbols Q_k = sum_{a<=b} k_a k_b Q^{ab} on V, with no covariance, and Q_k(h, k.xi) = 0 as a
+@@ -1669,15 +1669,15 @@ def check_reverse_remarks(rng):
+         rows, nunk = closure_rows(Minv, ks, Fraction(-1, 2))
+         ok &= nunk - rank_mod_p(rows, nunk) == 1 and check_rows(rows, closure_witness(Minv, M, Fraction(-1, 2)))
+         ok &= sym_closure_identity(Minv)
+-    report("Remark rem:reverse, metric-free form: with g replaced by a non-diagonal integer M of inertia (1,2), (1,3), "
++    report("Remark 4.5, metric-free form: with g replaced by a non-diagonal integer M of inertia (1,2), (1,3), "
+            "(2,2) or (4,0), the solutions are b(-2 G^M_-1/2, M) and Q_k = 4b Q^FP_k[M] [exact (mod p + witness); "
+            "symbolic]", ok)
+     low, up, all_solve = lv_gauge_invariant_space(3, 12, rng)
+-    report("Remark rem:reverse, n = 3: without covariance or minimality, the gauge-invariant symbols quadratic in k form "
++    report("Remark 4.5, n = 3: without covariance or minimality, the gauge-invariant symbols quadratic in k form "
+            "a one-dimensional space, FP(g') being proportional to FP(g) for every g' [exact (mod p + witnesses)]",
+            all_solve and low == 1 and up == 1, f"dimension between {low} and {up}")
+     low, up, all_solve = lv_gauge_invariant_space(4, 12, rng)
+-    report("Remark rem:reverse, n = 4: without covariance or minimality, the gauge-invariant symbols quadratic in k form "
++    report("Remark 4.5, n = 4: without covariance or minimality, the gauge-invariant symbols quadratic in k form "
+            "a ten-dimensional space, spanned by the FP(g') of other metrics g' [exact (mod p + witnesses)]",
+            all_solve and low == 10 and up == 10, f"dimension between {low} and {up}")
+     a1, a2, a3, a4 = sp.symbols("a1:5")
+@@ -1700,11 +1700,11 @@ def check_reverse_remarks(rng):
+         sol = sp.solve(eqs, [a2, a3, a4], dict=True)
+         ok &= (len(sol) == 1 and sp.simplify(sol[0][a2] + a1) == 0 and sp.simplify(sol[0][a3] + 2 * a1) == 0
+                and sp.simplify(sol[0][a4] - 2 * a1) == 0)
+-    report("Remark rem:reverse: within the Lorentz-covariant four-term family, gauge invariance alone gives the "
++    report("Remark 4.5: within the Lorentz-covariant four-term family, gauge invariance alone gives the "
+            "Fierz-Pauli ratios (1, -1, -2, 2), signatures (1,3), (1,2), (4,0), (1,4) [symbolic; classical]", ok)
+ 
+ 
+-# ---------------------------------------------------------------- 19. beyond the principal symbol (Remark rem:curved)
++# ---------------------------------------------------------------- 19. beyond the principal symbol (Remark 4.7)
+ 
+ def einstein_linearisation_check(n, background, rng, npts=3):
+     """On an Einstein background g0 (R_ab = kappa g0_ab, Lambda = (n-2)kappa/2), compare
+@@ -1782,7 +1782,7 @@ def check_curved(rng):
+     ok = True
+     for n, bg in [(3, "sphere"), (3, "hyperbolic"), (4, "hyperbolic"), (4, "sphere")]:
+         ok &= einstein_linearisation_check(n, bg, rng)
+-    report("Remark rem:curved: on Einstein backgrounds, d/de[G_ab + Lambda g_ab](g + e h) = 1/2 Delta_L h + nabla_(a V_b) "
++    report("Remark 4.7: on Einstein backgrounds, d/de[G_ab + Lambda g_ab](g + e h) = 1/2 Delta_L h + nabla_(a V_b) "
+            "- kappa h - 1/2 g (div div h - lap tr h - kappa tr h), against a direct Christoffel computation on S^3, H^3, "
+            "H^4 and S^4 [exact at random rational points]", ok)
+     L, M, kap = sp.symbols("L M kappa")
+@@ -1794,7 +1794,7 @@ def check_curved(rng):
+     ok = sp.simplify(S_scalar) == 0 and sp.simplify(S_vector) == 0
+     dl = sp.Symbol("delta")
+     ok &= sp.solve(sp.simplify(sp.Rational(1, 4) * (L - 2 * kap + dl) * IG - IV2 / 2), dl) == [0]
+-    report("Remark rem:curved: 1/4 G_-1/2(h, (Delta_L - 2 kappa) h) - 1/2 V^2 vanishes on scalar and transverse gauge "
++    report("Remark 4.7: 1/4 G_-1/2(h, (Delta_L - 2 kappa) h) - 1/2 V^2 vanishes on scalar and transverse gauge "
+            "modes of an Einstein space, and -2 kappa is the only zeroth-order coefficient for which it does [symbolic]", ok)
+     ok = True
+     for n in [3, 4, 5, 6]:
+@@ -1807,7 +1807,7 @@ def check_curved(rng):
+         ok &= sp.simplify(E - 2 * kap / (n - 1) * (H - g * H.trace())) == sp.zeros(n, n)
+         G_hE = (H * E).trace() - sp.Rational(1, 2) * H.trace() * E.trace()
+         ok &= sp.expand(G_hE - 2 * kap / (n - 1) * ((H * H).trace() + sp.Rational(n - 3, 2) * H.trace() ** 2)) == 0
+-    report("Remark rem:curved: on a maximally symmetric background Delta_L - 2 kappa = -nabla^2 + E with "
++    report("Remark 4.7: on a maximally symmetric background Delta_L - 2 kappa = -nabla^2 + E with "
+            "E = (2 kappa/(n-1))(1 - g tr), and G_-1/2(h, E h) = (2 kappa/(n-1)) G_{(n-3)/2}(h, h), n = 3..6 [symbolic]", ok)
+     ok = True
+     eps_ = sp.Symbol("epsilon")
+@@ -1820,12 +1820,12 @@ def check_curved(rng):
+         x = eps_ * kap / (n - 1)
+         ok &= sp.expand(B - ((1 - x) * (H * H).trace() + (-sp.Rational(1, 2) + x) * H.trace() ** 2)) == 0
+         ok &= sp.solve(sp.Eq((-sp.Rational(1, 2) + x) / (1 - x), sp.Rational(-1, 2)), eps_) == [0]
+-    report("Remark rem:curved: at a point of a maximally symmetric space, G_-1/2 + e R_acbd h^ab h^cd is the DeWitt form "
++    report("Remark 4.7: at a point of a maximally symmetric space, G_-1/2 + e R_acbd h^ab h^cd is the DeWitt form "
+            "with parameter (-1/2 + x)/(1 - x), x = e kappa/(n-1), so (P) forces e = 0, n = 3..6 [symbolic]", ok)
+ 
+ 
+ # ---------------------------------------------------------------- 20. the gauge plane of a general covector and the window
+-# (Proposition prop:canonical(v), Theorem thm:schur, Corollary cor:window, Remark rem:window)
++# (Proposition 6.1(v), Theorem 6.3, Corollary 6.4, Remark 6.5)
+ 
+ def kernel_basis(k):
+     """An integer basis of the vectors v with k(v) = 0."""
+@@ -1919,7 +1919,7 @@ def lms_rule_flat(n, alpha, rng):
+ 
+ 
+ def check_canonical_general():
+-    """Proposition prop:canonical(v): the reduction over the gauge plane of a non-null covector k, any signature, with
++    """Proposition 6.1(v): the reduction over the gauge plane of a non-null covector k, any signature, with
+     gamma = g|ker k in a basis of ker k that need not be orthonormal."""
+     cases = [("(1,3)", (3, 1, 1, 0)), ("(1,3)", (1, 2, 1, 1)), ("(4,0)", (1, -1, 2, 1)), ("(3,0)", (1, 2, 0)),
+              ("(2,2)", (2, 1, 1, 1)), ("(2,2)", (1, 1, 2, 1)), ("(1,4)", (1, 2, 0, 1, 1)), ("(2,3)", (1, 2, 1, 0, 1))]
+@@ -1975,12 +1975,12 @@ def check_canonical_general():
+             if definite:
+                 pq = inertia3(np.array(schur, dtype=float))
+                 ok_win &= (pq[0] > 0 and pq[1] > 0) == (-1 < lv < Fraction(-1, n))
+-    report("Proposition prop:canonical(v): over the gauge plane N_k of a non-null k, the Schur complement of G_lam is "
++    report("Proposition 6.1(v): over the gauge plane N_k of a non-null k, the Schur complement of G_lam is "
+            "tr(gam^-1 s gam^-1 s') + lam/(1+lam) tr tr with gam = g|ker k, for timelike and spacelike k in (1,3), (1,4), "
+            "k in (2,2), (2,3), (3,0), (4,0), at >= n+3 values of lam [exact]", ok_schur)
+-    report("Proposition prop:canonical(v): the inverse of the co-metric restricted to W_k = {p : p(k,.) = 0} equals that "
++    report("Proposition 6.1(v): the inverse of the co-metric restricted to W_k = {p : p(k,.) = 0} equals that "
+            "Schur complement, and the constrained co-metric is tr(gam p gam p') - lam/(1+n lam) tr tr [exact]", ok_co)
+-    report("Proposition prop:canonical(v): the ADM form (parameter -1) is reached only at lam = -1/2; when gam is "
++    report("Proposition 6.1(v): the ADM form (parameter -1) is reached only at lam = -1/2; when gam is "
+            "definite the reduced form is indefinite exactly for -1 < lam < -1/n [exact; numerical inertia]",
+            ok_gr and ok_win)
+ 
+@@ -1995,7 +1995,7 @@ def check_window(rng):
+         g = idiag(SIGS[name])
+         S = schur_over_gauge_plane(g, k, lam)[0]
+         ok &= sp.simplify(S - restriction_form(g, k, lam / (1 + lam))) == sp.zeros(*S.shape)
+-    report("Theorem thm:schur(b): the Schur complement of G_lam over N_k is the DeWitt form with parameter lam/(1+lam) "
++    report("Theorem 6.3(b): the Schur complement of G_lam over N_k is the DeWitt form with parameter lam/(1+lam) "
+            "on Sym^2(ker k)^*, for k Euclidean in n = 3, 4, 5, timelike and spacelike in (1,3), and in (1,4), (2,2), (1,2), "
+            "(2,3) [symbolic in lam]", ok)
+     ok = True
+@@ -2004,7 +2004,7 @@ def check_window(rng):
+         g = idiag(SIGS[name])
+         Qm, kk = qfp_matrix(g, k)
+         ok &= sp.simplify(Qm + sp.Rational(1, 2) * kk * restriction_form(g, k, -1)) == sp.zeros(*Qm.shape)
+-    report("Theorem thm:schur(c): Q_k(h,h') = -1/2 <k,k> [tr(gam^-1 s gam^-1 s') - tr tr], s = h|ker k: the Fierz-Pauli "
++    report("Theorem 6.3(c): Q_k(h,h') = -1/2 <k,k> [tr(gam^-1 s gam^-1 s') - tr tr], s = h|ker k: the Fierz-Pauli "
+            "symbol on V/N_k is the ADM form, six (signature, k) pairs [exact]", ok)
+     ok = True
+     for n in [3, 4, 5, 6]:
+@@ -2014,7 +2014,7 @@ def check_window(rng):
+         ok &= sp.simplify((1 - m) / (1 + mu * m) - rho) == 0
+         ok &= sp.solve_univariate_inequality(rho > 0, lam, relational=False) == sp.Interval.open(-1, sp.Rational(-1, n))
+         ok &= sp.solve(sp.Eq(rho, 1), lam) == [sp.Rational(-1, 2)]
+-    report("Theorem thm:schur(d)-(e): the trace-to-traceless ratio of the pencil is rho = (2-n)(1+lam)/(1+n lam); rho > 0 "
++    report("Theorem 6.3(d)-(e): the trace-to-traceless ratio of the pencil is rho = (2-n)(1+lam)/(1+n lam); rho > 0 "
+            "exactly on (-1, -1/n) and rho = 1 exactly at lam = -1/2, n = 3..6 [symbolic]", ok)
+     ok = True
+     for name, k in [("(4,0)", (1, -1, 2, 1)), ("(1,3)", (3, 1, 1, 0)), ("(5,0)", (2, 0, 1, -1, 1))]:
+@@ -2030,7 +2030,7 @@ def check_window(rng):
+             for val, mult in [(sp.simplify(-kk / 2), n * (n - 1) // 2 - 1), (sp.simplify(-kk / 2 * rho), 1)]:
+                 want[val] = want.get(val, 0) + mult
+             ok &= {sp.simplify(a): b for a, b in ev.eigenvals().items()} == want
+-    report("Theorem thm:schur(d): on the G_lam-orthogonal slice the generalized eigenvalues of (Q_k, G_lam) are -<k,k>/2 "
++    report("Theorem 6.3(d): on the G_lam-orthogonal slice the generalized eigenvalues of (Q_k, G_lam) are -<k,k>/2 "
+            "(multiplicity n(n-1)/2 - 1) and -<k,k> rho/2, signatures (4,0), (1,3), (5,0), five values of lam [exact]", ok)
+     al, dd = sp.symbols("alpha d")
+     hm, hs = sym_hmat(4)
+@@ -2043,7 +2043,7 @@ def check_window(rng):
+     X1, Y1 = kv * xv.T + xv * kv.T, kv * yv.T + yv * kv.T
+     Glam = (X1 * Y1).trace() + (al / 2) * X1.trace() * Y1.trace()
+     ok &= sp.expand(Glam - 2 * ((kv.T * kv)[0] * (xv.T * yv)[0] + (1 + al) * (kv.T * xv)[0] * (kv.T * yv)[0])) == 0
+-    report("Theorem thm:schur(a), conventions of Liu-Marolf-Santos: their 1/2(gg + gg + alpha gg) is G_lam at alpha = 2 lam; "
++    report("Theorem 6.3(a), conventions of Liu-Marolf-Santos: their 1/2(gg + gg + alpha gg) is G_lam at alpha = 2 lam; "
+            "their inverse parameter -2alpha/(2+d alpha) is twice the co-metric coefficient -lam/(1+n lam); the symbol of "
+            "their gauge operator, |k|^2 xi + (1+alpha) k <k,xi>, is 1/2 G_lam(k.xi, k.) [symbolic]", ok)
+     ok = True
+@@ -2063,7 +2063,7 @@ def check_window(rng):
+             ok &= tot[1] == ib[1] + ir[1] and tot[0] == ib[0] + ir[0] and where == expect
+             if n == 4:
+                 rows.append(f"{lv}:{where}")
+-    report("Remark rem:window: Euclidean n = 3, 4, 5: inertia(G_lam) = inertia(G_lam|N_k) + inertia(Schur complement); the "
++    report("Remark 6.5: Euclidean n = 3, 4, 5: inertia(G_lam) = inertia(G_lam|N_k) + inertia(Schur complement); the "
+            "negative direction lies in the gauge block for lam < -1, in the gauge-invariant part for -1 < lam < -1/n, "
+            "nowhere for lam > -1/n [exact matrices, numerical inertia]", ok, "n = 4: " + ", ".join(rows))
+     ok = True
+@@ -2074,7 +2074,7 @@ def check_window(rng):
+             ok &= stable == (-2 < alpha < -2.0 / n) and gauge_pos == (alpha > -2)
+             if n == 4:
+                 verdicts.append(f"{alpha:.2f}:{'S' if stable else 'U'}{'+' if gauge_pos else '-'}")
+-    report("Corollary cor:window: the Liu-Marolf-Santos rule applied wave by wave to flat Euclidean space, n = 3, 4, 5, is "
++    report("Corollary 6.4: the Liu-Marolf-Santos rule applied wave by wave to flat Euclidean space, n = 3, 4, 5, is "
+            "stable exactly for alpha in (-2, -2/n), and the pure-gauge block is positive exactly for alpha > -2 "
+            "[numerical, tolerance 1e-9]", ok, "n = 4: " + " ".join(verdicts))
+ 
+@@ -2093,7 +2093,7 @@ def check_de_sitter_gauge_block():
+         mult = lambda l: sp.binomial(l + n, n) - sp.binomial(l + n - 2, n)
+         ok &= sum(mult(l) for l in range(1, 30) if grad(l, sp.Rational(-1, 2)) < 0) == n + 1
+         ok &= sp.simplify(sp.solve(sp.Eq(grad(2, lam), 0), lam)[0] + sp.Rational(n + 3, 2 * (n + 1))) == 0
+-    report("Remark rem:window: on S^n (n = 3..6) the gauge modes of the conformal Killing vectors (l = 1) are pure trace, "
++    report("Remark 6.5: on S^n (n = 3..6) the gauge modes of the conformal Killing vectors (l = 1) are pure trace, "
+            "with G_lam-norm 4 kappa (1 + n lam)/(n-1) per unit |xi|^2; at lam = -1/2 they are the only negative gauge "
+            "directions (n+1 of them); l = 2 turns negative below lam = -(n+3)/(2(n+1)); Killing vectors are null and the "
+            "other transverse modes positive [symbolic]", ok)
+@@ -2114,7 +2114,7 @@ def check_flow_locality(rng):
+     x = sp.Symbol("x", negative=True)                                    # x = 2 lambda_KK + 1 < 0
+     betaKK = sp.simplify(2 * ((1 + 4 * lam) * sp.log(-1 / (1 + 4 * lam))).subs(lam, lk / 2))
+     ok &= sp.simplify(betaKK.subs(lk, (x - 1) / 2) - (-2 * x * sp.log(-x))) == 0
+-    report("Section sec:inventory: holding the measure term Lambda^n log r fixed gives beta_lam = (1 + n lam) log r, with "
++    report("Section 8: holding the measure term mu^n log r fixed gives beta_lam = (1 + n lam) log r, with "
+            "zero at lam = -1/2 and slope -n there (UV attractive), n = 3..6; for n = 4, in lambda_KK = 2 lam, this is "
+            "beta = -2(2 lambda_KK + 1) log|2 lambda_KK + 1| [symbolic]", ok)
+     ok = True
+@@ -2139,11 +2139,58 @@ def check_flow_locality(rng):
+         Rl = lambda a, b, c, d_: kap / (n - 1) * (g[a, c] * g[b, d_] - g[a, d_] * g[b, c])
+         riem_g = sp.Matrix(n, n, lambda a, b: sum(Rl(a, c, b, d_) * g[c, d_] for c in range(n) for d_ in range(n)))
+         ok &= sp.simplify(-2 * riem_g + 2 * kap * g) == sp.zeros(n, n)
+-    report("Section sec:scope: det(G_lam^-1 G_-1/2) = r for non-diagonal metrics (n = 3, 4, 5), so lam enters the "
++    report("Section 10: det(G_lam^-1 G_-1/2) = r for non-diagonal metrics (n = 3, 4, 5), so lam enters the "
+            "one-loop measure only through (log r) Tr P_T, a local term; on a maximally symmetric background the trace "
+            "sector of the minimal operator Delta_L - 2 kappa is the scalar operator -nabla^2 - 2 kappa [exact]", ok)
+ 
+ 
++# ---------------------------------------------------------------- 22. the full diffeomorphism group and the volume mode (Remarks 5.2, 6.5)
++
++def check_full_diffeo_and_volume_mode(rng):
++    lam = sp.Symbol("lam")
++    ok = True
++    for name in ["(1,2)", "(1,3)", "(2,2)", "(1,4)"]:
++        signs = SIGS[name]
++        n = len(signs)
++        p = sum(1 for s in signs if s > 0)
++        g = idiag(signs)                                                  # g = g^-1 for diag(+-1)
++        for _ in range(3):
++            k = integer_null(p, n - p, rng)
++            ann = sp.Matrix([[s * c for s, c in zip(signs, k)]]).nullspace()   # {xi : <k,xi> = 0}, dimension n - 1
++            ok &= len(ann) == n - 1
++            planes = [sym_prod(k, list(v)) for v in ann]
++            ok &= all(sp.expand(dewitt(g, a, b, lam)) == 0 for a in planes for b in planes)   # totally null, every lam
++            ok &= all(sp.expand(dewitt(g, g, a, lam)) == 0 for a in planes)                    # orthogonal to g
++            ok &= sp.solve(sp.Eq(dewitt(g, g, g, lam), 0), lam) == [sp.Rational(-1, n)]      # g added: lam = -1/n
++            xi = rand_cov(n, rng)
++            while ip(k, xi, signs) == 0:
++                xi = rand_cov(n, rng)
++            full = sp.expand(dewitt(g, sym_prod(k, xi), sym_prod(k, xi), lam))             # (2 + 4 lam) <k,xi>^2
++            ok &= sp.solve(sp.Eq(full, 0), lam) == [sp.Rational(-1, 2)]
++            ok &= sp.solve([full, dewitt(g, g, g, lam)], lam) == []                          # all of N_k and g: none
++    report("Remark 5.2: for null k the gauge planes {k.xi : <k,xi> = 0} of the volume-preserving diffeomorphisms are "
++           "totally null and orthogonal to g for every G_lam; with g added the DeWitt solutions are exactly lam = -1/n; "
++           "with all of N_k and g there is none; signatures (1,2), (1,3), (2,2), (1,4) [exact]", ok)
++    ok = True
++    a, c, Lam = sp.symbols("a c Lambda", positive=True)
++    for n in range(3, 7):
++        I = -c * (n * (n - 1) * a ** (n - 2) - 2 * Lam * a ** n)       # -c Int vol (R - 2 Lambda), round S^n of radius a
++        sol = sp.solve(sp.diff(I, a), Lam)
++        ok &= len(sol) == 1 and sp.simplify(sol[0] - sp.Rational((n - 1) * (n - 2), 2) / a ** 2) == 0
++        kap = (n - 1) / a ** 2                                           # R_mn = kappa g_mn on the sphere of radius a
++        ok &= sp.simplify(sol[0] - sp.Rational(n - 2, 2) * kap) == 0     # Lambda = (n-2) kappa/2, as in Remark 4.7(a)
++        d2 = sp.simplify(sp.diff(I, a, 2).subs(Lam, sol[0]))
++        ok &= sp.simplify(d2 - 2 * c * n * (n - 1) * (n - 2) * a ** (n - 4)) == 0
++        gm = idiag([1] * n)
++        ok &= sp.expand(dewitt(gm, gm, gm, lam) - n * (1 + n * lam)) == 0
++        H = sym_hmat(n)[0].tolist()
++        ok &= sp.expand(dewitt(gm, gm, H, lam) - (1 + n * lam) * trace(H)) == 0
++    report("Remark 6.5: on S^n (n = 3..6) the constant mode h = g has G_lam-norm n(1 + n lam) per unit volume, and "
++           "G_lam(g,h) = (1 + n lam) tr(g^-1 h), so it is orthogonal to the gauge modes; along the round spheres of "
++           "radius a, with I = -c Int vol (R - 2 Lambda), the saddle is Lambda = (n-1)(n-2)/(2a^2) = (n-2) kappa/2, and "
++           "there d^2I/da^2 = 2c n(n-1)(n-2) a^(n-4) > 0 [symbolic]", ok)
++
++
+ def main():
+     t0 = time.time()
+     print(f"gauge_metric_checks.py   python {sys.version.split()[0]}   numpy {np.__version__}   sympy {sp.__version__}")
+@@ -2163,8 +2210,7 @@ def main():
+     check_variables()
+     check_so4()
+     check_measure()
+-    n_old = len(RESULTS)
+-    rng2 = random.Random(20261015)                     # sections 15-21 (fourth version)
++    rng2 = random.Random(20261015)                     # sections 15-21
+     check_complex(rng2)
+     check_reverse_closure(rng2)
+     check_own_gauge(rng2)
+@@ -2174,8 +2220,9 @@ def main():
+     check_window(rng2)
+     check_de_sitter_gauge_block()
+     check_flow_locality(rng2)
+-    print(f"\nsections 1-14: {sum(RESULTS[:n_old])}/{n_old}; sections 15-21: {sum(RESULTS[n_old:])}/{len(RESULTS) - n_old}")
+-    print(f"{sum(RESULTS)}/{len(RESULTS)} checks passed   ({time.time() - t0:.0f} s)")
++    rng3 = random.Random(20261021)                     # section 22
++    check_full_diffeo_and_volume_mode(rng3)
++    print(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed   ({time.time() - t0:.0f} s)")
+     return 0 if all(RESULTS) else 1
+ 
+ 

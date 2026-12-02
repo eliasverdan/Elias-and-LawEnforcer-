@@ -1,0 +1,323 @@
+REFEREE REPORT - WORKSTREAM 5 (the scale window)
+Independent referee, 6 Nov 2026 (10:50-11:40). Own code and outputs in working\referee_w5\ (listed at the end). Nothing
+outside working\referee_w5\ and this file was written. W1's modules were imported read-only (python -B,
+PYTHONDONTWRITEBYTECODE; no __pycache__ written). No background process is left running.
+
+Versions refereed
+- working/W5_PROTOCOL.txt: frozen prefix (8422 bytes up to and including the marker, 0 CRLF) has sha256
+  a16015aa...11be, equal to W5_FREEZE_WITNESS.txt (checked at the start and in ref_verdict_run1_output.txt). Below the
+  marker: D1-D2 and R1-R7 (file of 10:44).
+- w5/w5_window.py, w5_window_output.json, w5_window_run2_output.txt (run 2), run 1 crash log and partial JSON,
+  w5_table.py / w5_table_output.txt, w5_d1_check.py; w5/W5_NOTE.md (10:45, the author's write-up, not yet in REPORT.md).
+- Background: REPORT.md s.1, 4, 9, 10; W1_PROTOCOL.txt; w1/w1_rg.py, k3_scan.py, gw_check.py, v2l.py;
+  w4/w4_scales.py and its run-1 log; w3/w3_blocks.py (the class-N majorant); W2_PROTOCOL.txt S1 and
+  referee_p0w2/tail_item10.txt (the induced sigma-model operator).
+
+SUMMARY
+  1  Delta b = (14,21,21) and the step at M_b
+     1a arithmetic for gauge vectors of a compact parent + eaten Goldstones            OK
+     1b applicability to scenario A's (class-N, non-compact) boosts                    MUST-FIX
+     1c step at M_b, MS-bar constants, counting the Goldstones                         OK (MINOR note)
+  2  implementation; independent reproduction (own running, LSODA/Radau, own GW)       OK (all numbers reproduced)
+  3  premises: P3 minimal CCWZ                                                         MINOR
+               P5 convergence of the strong-coupling limit                             OK
+               "compositeness at Lambda_*" reading                                     SHOULD-FIX
+  4  verdict logic, D1, D2                                                             OK (one MINOR on the rule)
+  5  direction checks (D5 flat first)                                                  OK (independently confirmed)
+  6  R5's floor (M_WR >~ 1.0 m_R) and its effect on the test                           correct; MINOR on the reading
+  7  overstatements in R4/R7 and W5_NOTE.md; section 4 omissions                       MUST-FIX (via 1b), SHOULD-FIX (cutoff), MINOR (x4)
+
+The literal application of the frozen words is right: PARTIAL (OVERLAPS, ROBUST), 27/27 cases in band at S3 only.
+The problem is upstream of the verdict logic: the threshold coefficient that puts S3 in the band, and the existence of
+S3 itself (W4's N3), use the running of a compact SO(10) parent. The boosts of scenario A are the non-compact so(6,4)
+generators made healthy by the involutive majorant. For them the Pati-Salam/boost/boost "magnetic" vertex has the
+opposite sign, so the spin coupling that supplies 4 of the 11/3 in "11/3 T" cancels at tree level. With a threshold
+coefficient at or below 0.79 of the compact one (c <= 2.75 per unit Dynkin index, compact 3.5), the self-consistent S3
+has no D5 crossing above m_R and every point misses; Delta b = 0 and the dimension-4 class-N estimate (-2,-3,-3) give
+COINCIDENCE-FAILS.
+
+======================================================================================================================
+1. THE THRESHOLD COEFFICIENTS
+======================================================================================================================
+1a. Arithmetic - OK.
+  ref_dbeta.py builds so(10) and so(6,4) as 10x10 matrices in W3's convention (X[A,B] = 1, X[B,A] = -eta_A eta_B),
+  with su(4) = so(6) and su(2)_L x su(2)_R = (anti)self-dual so(4), normalised to T(4 of SU(4)) = 1/2 and
+  T(2 of SU(2)) = 1/2 (checked: T_su4(6) = 1, T_su2(4 = (2,2)) = 1). Output (ref_dbeta_run1_output.txt):
+  - coset (6,2,2): T = 4 (SU(4)), 6 (SU(2)_L), 6 (SU(2)_R), the same for both real forms;
+  - adjoint of h: 4 and 2; T(adj h) + T(coset) = 8 for each factor, i.e. C2(SO(10)), so 11/3 x 8 = 88/3 (W4);
+  - (11/3 - 1/6) T = (14, 21, 21) exactly. The W5 engine's b = (14/3, -11/3, -11/3) is confirmed by my own count
+    (ref_repro_run1_output.txt), and b + Delta b = (56/3, 52/3, 52/3) = W4's b_above.
+  The 7/2 T per real massive gauge vector (vector + its Goldstone) is the textbook value; for W+- in QED (T = 2) it
+  gives the familiar b = 7.
+  This is the right coefficient for 24 massive vectors that are gauge fields of a compact parent, with the gauge-theory
+  vertex (gyromagnetic ratio 2), plus their 24 real eaten Goldstones above M_b.
+
+1b. Applicability to scenario A - MUST-FIX.
+  P4 and W4 (R8; REPORT s.10, N3) say the boosts and gauge fields "run as in SO(10)". They do not, at tree level.
+  - Class N's internal Yang-Mills term is -(1/4) K(F,F) with W3's involutive majorant K = -tr(X Psi Y Psi),
+    Psi = diag(1^6, -1^4). It gives equal positive weight (2) to the so(6), so(4) and boost blocks
+    (w3/w3_blocks_run1_output.txt, C2(iii)), so g_b = g_4 = g_L at the matching scale (scenario A).
+  - The boost/boost/PS vertex comes from the h-block term K(F_h, [B,B]). In the same real coordinates,
+    [B,C]_so(6,4) = -[B,C]_so(10), while h acts on the boosts identically (ref_dbeta (c): both differences 0). With the
+    positive metric:
+      so(10),  K = -tr XY:             K(X,[Y,Z]) / K([X,Y],Z) = +1.000000000000 (200 random triples);
+      so(6,4), K = -tr X Psi Y Psi:    K(X,[Y,Z]) / K([X,Y],Z) = -1.000000000000.
+  - In background Feynman gauge, the spin coupling of the quantum boost B to the PS field strength,
+    -s g_h <B_nu, [F^{mu nu}, B_mu]>, gets one half from the boost kinetic term (the commutator [D_mu, D_nu]) and one
+    half, times +-g_b^2/g_h^2, from the cross term of K(F_h,F_h). So s = (1 + g_b^2/g_h^2)/2 for a compact parent
+    (s = 1, gyromagnetic ratio 2) and s = (1 - g_b^2/g_h^2)/2 for the healthy non-compact theory: s = 0 for the
+    involutive majorant. (ARGUED; the sign that decides it is COMPUTER-ASSISTED, ref_dbeta (c).)
+  - The 11/3 T of a gauge vector + ghosts is 4 s^2 T (paramagnetic, spin) - 1/3 T (orbital + ghosts). With the
+    Goldstone's -1/6 T, the dimension-4 count is Delta b = (4 s^2 - 1/2) T: compact (14, 21, 21); class N at
+    g_b = g_h: (-2, -3, -3), screening instead of antiscreening (ref_dbeta (e)). The Nielsen-Hughes count per helicity
+    state, (-1)^(2s) [(g_m s_z)^2 - 1/3]/2, gives the same: (g_m^2 - 1/2) T for transverse vectors of gyromagnetic
+    ratio g_m plus the longitudinal mode, 3.5 T at g_m = 2 and -0.5 T at g_m = 0. In this count the compact value is
+    reached again only at g_b^2/g_h^2 = 3, which is not scenario A.
+  - Caveat, decisive for the exact number. The non-compact theory also has the sigma-model operator
+    (kappa_b - kappa_h) tr([pi,F]^2) (W2_PROTOCOL S1). It vanishes for a G-invariant metric and not for the majorant:
+    the second-order coefficient of |[pi,F]|^2 in K_g(F,F) is 0 for so(10) and +2.000000 (in units of
+    K([pi,F],[pi,F])) for so(6,4) with W3's majorant (ref_dbeta (d)). Through the boost/Goldstone mass (M_b^2 ~ g^2 f^2)
+    it feeds the F^2 running at the same order as the dimension-4 terms (gauge-dependently split between the B and pi
+    loops), and for g_m != 2 the vacuum polarisation is not a pure logarithm above M_b (W2's operator is the
+    Stueckelberg form of the anomalous moment). So the net class-N coefficient is NOT computed here, and a constant
+    step is not established as the leading-order form close to Lambda_*. What is established: the "SO(10)" value used
+    by P4 and by W4's N3 has no basis in class N, and its paramagnetic part is absent at tree level.
+  - Consequence (own code; Delta b = c T with T = (4,6,6); compact c = 3.5, the dimension-4 class-N estimate -0.5):
+    * At the protocol's S1-S4 (ref_sens_run1_CRASHED_in_b_output.txt, part (a), complete before the crash in (b)),
+      M_WR^inf/m_R for (1e-5, H) / (0.5681, D), the largest and smallest cases:
+        Delta b        S1             S2              S3             S4
+        (14,21,21)     2.579 / 2.099  no crossing     1.524 / 1.231  no crossing
+        0              3.670 / 3.065  no crossing     2.167 / 1.799  no crossing
+        (-2,-3,-3)     3.904 / 3.275  no crossing     2.304 / 1.922  no crossing
+      With Delta b = 0 or (-2,-3,-3), even the lowest case at S3 lies above 1.7 m_R: every point misses, MISSES,
+      COINCIDENCE-FAILS. At fixed S3 the band needs c >= 0.46 for (0.5681, D) and c >= 2.29 for (1e-5, H)
+      (k = c/3.5 >= 0.131 and >= 0.653 by interpolation in the k scan, same file).
+    * S3 and S4 are themselves W4 N3 points, computed with the same "SO(10)" running. My redo of N3
+      (ref_s34_run1_output.txt) reproduces S3 = (5.0417e14, 1.6137e16) and S4 = (6.4512e14, 4.2138e15) with c = 3.5.
+      With c = 0 or -0.5 there is no 4 pi f point with M_b in [m_R, M_U], and the NDA point moves to
+      M_b = 1.4e14 / 1.1e14 GeV, Lambda = 9.1e14 / 7.3e14 GeV.
+    * Self-consistently (S3 recomputed for each c and M_WR evaluated there with the same c;
+      ref_s3c_run2_output.txt): c = 3.5: 1.523 / 1.231 (in band); 3.25: 1.277 / 1.031 (in band); 3.0: 1.072 / no
+      crossing; 2.75 and 2.5: no crossing for either case. At c = 0.63 the 4 pi f point sits at M_b = 5.0e13, just
+      above m_R; at c = 0 and -0.5 there is none. The in-band result needs c >= 3.0-3.25, within 7-14 % of the
+      compact value. The locations of S1 and S2 do not depend on b_above (W3's relation at M_b). Their values move
+      monotonically with c (S1 (1e-5, H): 2.58 -> 3.67 -> 3.90 m_R for c = 3.5 -> 0 -> -0.5; at S2 lambda_D5(m_R)
+      stays positive: +0.0070 -> +0.0052 -> +0.0049), and S4(c) only moves down. So, by monotone interpolation
+      between the computed c, every point misses for c <= 2.75.
+  Required: R4, R7 and W5_NOTE.md must state that PARTIAL holds for gauge-theory (compact-parent) boost couplings,
+  which class N does not have at tree level, and that with c <= 2.75 (computed at 2.75, 2.5, 0 and the dimension-4
+  estimate -0.5) the result is COINCIDENCE-FAILS. Either compute the class-N coefficient (a gauge-invariant one-loop
+  computation of the PS vacuum polarisation from the boost sector, including the sigma-model operator), or report the
+  verdict as "PARTIAL for a compact-parent analogue; undetermined for scenario A". The same correction applies to
+  W4's R8/N3 sentence "Above M_b the gauge fields and boosts run as in SO(10)", REPORT s.10, and P4's justification;
+  W4's referee checked the arithmetic, not this premise. The frozen word cannot be changed, but it must not be read as
+  a statement about scenario A.
+
+1c. The step at M_b and the Goldstones - OK (MINOR note).
+  - For compact-parent vectors, a step at the common mass of the irreducible (6,2,2) is the standard leading-log
+    treatment, and counting the eaten Goldstones above M_b (-1/6 T) is right (equivalence theorem; in R_xi they are
+    explicit fields).
+  - The omitted MS-bar vector constant, about T/(12 pi) in 1/alpha (0.11 for SU(4), 0.16 for SU(2)), equals a shift of
+    M_b by exp(+-1/21), i.e. +-4.8 %. From the C3 grid (w5_window_run2_output.txt, Lambda_b = 1.687e16:
+    7.85e13 at M_b = 8.6312e14 against 7.13e13 at 5.0417e14 for (1e-5, H)), d ln M_WR / d ln M_b = 0.18, so the effect
+    on M_WR is about 0.9 %. Negligible (ARGUED estimate).
+  - C0c (threshold at 1e17 equals no threshold) is a code-path control only; it does not test the step. My closed-form
+    running with the step reproduces W5's g(Lambda) to 7 digits at all four points (ref_repro_run1_output.txt), so the
+    step is implemented as stated. MINOR: say what C0c does and does not test.
+
+======================================================================================================================
+2. IMPLEMENTATION AND INDEPENDENT REPRODUCTION - OK
+======================================================================================================================
+What I wrote (ref_common.py): one-loop gauge running in closed form, 1/g^2 = 1/g0^2 + 2 b (t - t0)/16 pi^2 with the
+step b -> b + Delta b above M_b; own b and own two-loop B (general product-group formula); Yukawa running with
+hand-derived betas (W1 referee's formulas, rechecked against W1's engine: 6.5e-16); quartics with LSODA
+(rtol 1e-8, atol 1e-11; W5 uses RK45 1e-9/1e-13 on a 200-point grid plus brentq) and the crossing found by an event
+function; own assembly of the frozen GW formula; M_WR both from C.mass2[18,18] and as g_R v |t_18 n_D5| with
+|t_18 n_D5| = 1/sqrt2 exactly (the two agree). Reused, as the brief allows: w.beta_c, w.cN, v_D5, the Hessian at
+n_D5, C.mass2, M.ys.
+Results (ref_repro_run1_output.txt, ref_repro_output.json):
+- Own two-loop B = [[1759/6, 153/2, 153/2], [765/2, 584/3, 3], [765/2, 3, 584/3]], identical to W5's C0a matrix.
+- Controls, no threshold, Lambda_b = 1e16, lambda_N = 30: (0.5681, D) 5.105891e13, (1e-5, H) 6.183163e13; W5's C0b
+  values to 2e-7 and the k3 record to 5 digits.
+- Baseline, lambda_N = 300:
+    S1 (0.5681, D): mu* 9.375740e13 (W5 9.375741e13); M_WR 9.481576e13 = 2.0986 m_R (W5 9.481577e13);
+    S1 (1e-5, H):  M_WR 1.165379e14 = 2.5794 m_R;
+    S3 (0.5681, D): M_WR 5.560755e13 = 1.2308 m_R (W5 5.560756e13);
+    S3 (1e-5, H):  M_WR 6.883509e13 = 1.5236 m_R.
+  All four scale choices (mu*, 2 mu*, e mu*, mu* e^-1/2) agree with W5 to <= 3e-6; M(300)/M(100) - 1 = -0.205 % to
+  -0.207 %, equal to W5's conv.
+- S2 and S4: no D5 crossing above m_R for either case; lambda_D5(m_R) = +0.0092, +0.0070 (S2) and +0.0139, +0.0119
+  (S4), and the minimum along the path equals the end value (monotone, so no crossing is missed between W5's grid
+  points).
+- V-2L (own two-loop gauge running, DOP853): S3 (0.5681, D) 5.899868e13 = 1.3059 m_R (W5 5.899869e13); with 2 mu*
+  1.4413 (W5 1.4413); S1 (1e-5, H) 2.7494 m_R (W5 equal).
+- Second ODE method: Radau (rtol 1e-10) against LSODA at S3 (0.5681, D): -2.8e-8.
+- V-2L omits the two-loop Majorana-Yukawa gauge term (-7.5 sum f_i^2 per factor, W1 referee's m1), as the protocol's
+  "as w1/v2l.py" implies. Included: S3 (0.5681, D) 1.3023 m_R (-0.27 %), 1.4374 with 2 mu*. No count changes. MINOR,
+  already on record.
+- W5's piecewise dense solution, the V-2L structure above M_b (PS two-loop terms plus the one-loop step) and W1's
+  method 2 (clamped to [m_R, Lambda_b]) are implemented as the protocol states.
+
+======================================================================================================================
+3. PREMISES
+======================================================================================================================
+P3 (minimal CCWZ) - MINOR. Fair as a labelled baseline: in CCWZ, H-matter couples to the G gauge fields through the
+  h-connection only, so in unitary gauge there is no B-scalar coupling at the minimal level. But the coset vielbein d_mu
+  (= B_mu in unitary gauge) allows the H-invariant portal tr(d_mu d^mu) Delta^dag Delta, dimension 4 in unitary gauge,
+  with no symmetry fixing its coefficient. W5_NOTE.md lists "boost couplings to the scalars beyond minimal CCWZ" as
+  untested; the protocol's s.4 should list it too. P3 does not cover the boost/PS vertex: that is item 1b.
+P5 (strong-coupling limit) - OK. Converged where the script says. Own lambda_N curve at S3 (0.5681, D)
+  (ref_repro_run1_output.txt): 1.26498 (10), 1.24184 (30), 1.23335 (100), 1.23080 (300), 1.22987 (1000),
+  1.22959 (3000), 1.22949 (1e4). The deviation from 1e4 is +0.314, +0.106, +0.031, +0.008 % at 100, 300, 1000, 3000,
+  i.e. 0.32 %/(lambda_N/100), so lambda_N = 300 is within 0.11 % of the limit. W5's C3 curve is reproduced to 5 digits.
+  The limit is that of the one-loop flow from a Landau pole at Lambda_b (1/lambda = 1.72 (t_b - t)), and the first
+  e-fold is not under control; P5 states this.
+Reading "lambda_N -> infinity = the carrier is composite at Lambda_*" - SHOULD-FIX (wording).
+  A compositeness condition in the Bardeen-Hill-Lindner sense is Z_Delta -> 0, which sends every coupling of the
+  composite to infinity: lambda ~ 1/Z^2 and also f^2 ~ 1/Z, with the gauge couplings finite. W5 sends only lambda_N to
+  infinity and keeps f on W1's perturbative grid. That is a scalar-only Landau pole at Lambda_*, a fair boundary
+  condition, but not compositeness unless the elementary fermions' coupling to the composite is suppressed by exactly
+  the compensating amount. With a strong f at Lambda_*, f would run to its one-loop quasi-fixed point, about
+  f^2 = (45/4 g4^2 + 9/2 gR^2)/(15/4 + 3/2) = 0.94 at m_R couplings for pattern D (arithmetic on the one-loop beta,
+  ref_common.yuk_beta), i.e. f ~ 0.97, off W1's grid (f_max = 0.5681). Larger f lowers M_WR (1.23 for (0.5681, D)
+  against 1.52 at small f, at S3), so this case is not covered. The note lists "a strong Majorana Yukawa f" as
+  untested; R7 and the note should say "a Landau pole of the scalar self-coupling at Lambda_* with perturbative
+  Yukawas", not "compositeness", or state the proviso.
+
+======================================================================================================================
+4. VERDICT LOGIC, D1, D2 - OK (MINOR on the rule)
+======================================================================================================================
+ref_verdict.py applies the frozen words to w5_window_output.json with its own code (ref_verdict_run1_output.txt):
+- baseline: 27 OVERLAPS (in band at S3 only), overall OVERLAPS; (i) 27; (ii) 27; (iii) 2 ((0.5, D), (0.5681, D));
+  (iv) 27; (v) 5 ((0.4, D), (0.5, D), (0.5681, S/H/D)); every per-case verdict and point list equals W5's.
+- Direction rule: no check fails; S2 and S4 are n/a. ROBUST (overall unchanged under (i), (ii), (v)); meaning
+  PARTIAL. Literally right.
+- MINOR: the rule is lenient by construction, since the overall verdict is the best per-case one. Under (v) 22 of 27
+  cases leave the band at S3, under (iii) 25 of 27. W5 reports these counts. The note's "survives most of the
+  one-loop error budget" is generous: (i), (ii) and (iv) keep all 27 cases in band at S3, but (iii) keeps 2 and (v) 5.
+- D1 (crash fix): legitimate; the 216 S1 values of run 2 equal run 1's exactly and C0 is identical.
+- D2: legitimate and outcome-neutral. A case without a D5 crossing above m_R cannot be "in band" under any reading of
+  the frozen words (there is no INCONCLUSIVE word), and no S2/S4 case has a crossing, so the n/a direction rule is moot.
+- R1-R6 numbers confirmed: S1 [2.099, 2.579] and S3 [1.231, 1.524] (27/27 each); S2, S4 0/27; conv 0.205-0.207 %;
+  slopes 0.981-0.993 (no threshold), 0.781-0.814 (threshold); M_WR/Lambda_* 3.43e-3 to 4.26e-3; S3 variants as R3;
+  S5 [1.836, 2.261], S6 no crossing. S1 stays above the band in every variant (lowest 2.099 baseline, 2.251 V-2L).
+
+======================================================================================================================
+5. DIRECTION CHECKS - OK
+======================================================================================================================
+ref_direction.py: own c(mu*) (ref_common flow), own multistart (BFGS on V4(p)/|p|^4; 11 special + 40 random starts,
+seed 2026; W1 uses L-BFGS-B on a radial penalty with seed 77), V4 from FastV2 (checked against the basis code to
+2e-17), and the Riemannian Hessian at n_D5 on an explicit basis of the tangent space (ref_direction_run1_output.txt):
+- S3 (0.5681, D): min V4/|p|^4 = -7.8e-19; no start ends below -1e-12; minimiser |Delta_L|/|Delta_R| ~ 1e-9,
+  |Phi| ~ 1e-10, Takagi rank one (s2/s1 = 6e-10); spherical Hessian min -9e-17 (zero), 9 zero modes, smallest positive
+  +0.0811.
+- S3 (1e-5, H): +1.8e-17; same structure; smallest positive +0.0854.
+- S1 (0.5681, D): -2.4e-17; same structure; smallest positive +0.0807.
+D5 goes flat first with no tachyon, as R2 says; the margins match W1's +0.08 at its in-band points.
+
+======================================================================================================================
+6. R5's FLOOR AND THE BAND - correct; MINOR on the reading
+======================================================================================================================
+- Correct. M_WR = g_R v/sqrt2 with v = 2.63-2.70 mu* gives M_WR/mu* = 1.005-1.039 (ref_repro_run1_output.txt). The
+  engine needs mu* >= m_R, so M_WR >= ~1.0 m_R. At the lower window edge for M_b = 8.6312e14 (mu* = m_R, found by
+  brentq; ref_sens_run2_part_bc_output.txt): Lambda_b = 9.035e15 for (1e-5, H) and 1.120e16 for (0.5681, D), with
+  M_WR just above the edge 1.038 and 1.011 m_R. W5's C3 grid only brackets these.
+- Bias: against passing. The band's lower half in log, [0.6, 1.0] m_R, is unreachable, so the effective band is
+  [1.0, 1.7] (factor 1.7 instead of 2.8). It cannot make PARTIAL easier, and it does not change the verdict word:
+  S1 is above the band in every case and variant, so COVERS is impossible, and OVERLAPS holds either way.
+- Reading. "No crossing above m_R" is not "below the band". As a diagnostic only (the PS running continued below m_R,
+  which is not physics: m_R is fixed by the SM couplings), S2 would cross at mu* = 0.67 / 0.56 m_R with
+  M_WR = 0.69 / 0.56 m_R for (1e-5, H) / (0.5681, D), partly inside the frozen band; S4 at M_WR = 0.52 / 0.42 m_R
+  (same file). So R4's "both NDA points, S2 and S4, lie below it" and the note's "0/27 (below)" for S2 say more than
+  the engine shows. S2 sits a factor 1.60 (1e-5, H) to 1.99 (0.5681, D) below the precise lower edge at its own M_b,
+  not "a factor 2-3" (R7, note). S4 is about 2.2-3.0 below the coarse C3 edge (between 9.5e15 and 1.27e16 at
+  M_b = 5.04e14; S4's own M_b, 6.45e14, lies between the two C3 thresholds). MINOR.
+
+======================================================================================================================
+7. OVERSTATEMENTS (R4, R7, W5_NOTE.md) AND WHAT SECTION 4 MISSES
+======================================================================================================================
+MUST-FIX (part of 1b):
+- R4 "The coincidence holds at S3 for all 27 Majorana cases"; R7 "The hypothesis is consistent, but it needs the
+  completion near 4 pi f"; note "The idea ... is consistent ... at scenario A's most self-consistent estimate (S3)".
+  These hold for compact-parent boost couplings only. S3 itself comes from W4's N3 with the same "SO(10)" running; it
+  has no crossing above m_R for c <= 2.75 and does not exist at c = 0 or -0.5 (ref_s3c_run2_output.txt). The note's
+  "Not tested" list must add the boost/PS vertex, i.e. the threshold coefficient itself, as the decisive untested item.
+SHOULD-FIX (ARGUED; bears on R7's "near 4 pi f, not at the NDA scale"):
+- W2's S1 (from the W2 referee's item 10(b)) writes the induced operator as (g_U^2 - g_b^2)/m_b^2 tr([pi,F]^2) and
+  concludes that the cutoff is largest at g_b = g_U. That uses |kappa_b| where the healthy class has kappa_b of the
+  opposite sign to kappa_c (W2's own health condition: kappa_6, kappa_4 and -kappa_b of one sign). With the sign
+  restored the coefficient is (g_U^2 + g_b^2)/m_b^2. It does not vanish at g_b = g_U: ref_dbeta (d) finds it present,
+  with coefficient 2, for W3's involutive majorant. The same estimate, sqrt(8 pi) m_b/sqrt(g_U^2 + g_b^2), gives
+  sqrt(2 pi) f = 2.51 f at g_b = g_U (m_b = g f/sqrt2), almost the NDA value 4 pi f/sqrt24 = 2.57 f, and a factor 5
+  below 4 pi f (S1, f = 2.197e15: 5.5e15 against Lambda_* = 2.76e16; S3, f = 1.284e15: 3.2e15 against 1.61e16; f from
+  w4/w4_scales_run1_output.txt). If a partial-wave computation of the
+  pi pi -> A A channel confirms this, the 4 pi f points S1 and S3 lie above scenario A's own unitarity scale. Only the
+  NDA-type points would remain, and W5 finds no crossing above m_R there. W6 (tree-level unitarity of the
+  longitudinal boosts, another session) is the natural place; it should include this channel. R7's preference for
+  4 pi f should be stated as conditional on it.
+MINOR:
+- Note: "lambda_N = 300 and 1000 agree to 0.1-0.2 %". The 300/1000 difference is 0.076 % at S1 and S3 and 0.089 %
+  at Lambda_b = 1e16 without threshold ((0.5681, D), from W5's C3 curves in w5_window_output.json); 0.21 % is the
+  300/100 criterion of R2.
+- Note: the threshold "lowers M_WR by about 1.6x at Lambda_* ~ 2-3e16". At S1 and S3 the factor is 1.42-1.46
+  (ref_sens part (a), Delta b = 0 against (14,21,21)); on the C3 grid at Lambda_b = 3e16 it is 1.45-1.49
+  (M_b = 8.6312e14) and 1.61-1.67 (5.0417e14). Say "1.4-1.7x".
+- R4/R7/note on S2 "below the band" and "a factor 2-3": see item 6.
+- C0c: see 1c.
+Section 4 of the protocol misses, besides the above:
+- the dependence of Delta b on the parent's real form (decisive, item 1b);
+- that S3 and S4 inherit P4 through W4's N3;
+- the engine's floor mu* >= m_R (found only post hoc, R5);
+- the CCWZ portal operators (item 3).
+
+======================================================================================================================
+LIST OF ITEMS
+======================================================================================================================
+MUST-FIX
+M1 (P4 as applied; R4, R7, W5_NOTE.md; also W4 R8/N3 and REPORT s.10). Delta b = (14,21,21) is the compact-parent
+   (SO(10)) value. Class N's boosts are healthy non-compact so(6,4) generators. Their magnetic vertex has the opposite
+   sign (ref_dbeta (c)), so the spin coupling cancels for the involutive majorant; the dimension-4 count gives
+   (-2,-3,-3); the sigma-model operator, present only in the non-compact theory (ref_dbeta (d)), enters at the same
+   order and the net is uncomputed. The in-band result needs c >= 3.0-3.25 per unit Dynkin index self-consistently
+   (compact 3.5; ref_s3c); with c <= 2.75 the self-consistent S3 has no crossing, and with c = 0 or -0.5 every point
+   misses (ref_sens (a), ref_s34). Restate the result as conditional on compact-parent boost couplings, or compute the
+   class-N coefficient; correct W4's "as in SO(10)".
+SHOULD-FIX
+S1 (R7, note; W2 S1 and REPORT s.1 line on the induced operator). The induced operator's sign. Restored, it puts a
+   unitarity estimate near 2.5 f, about the NDA scale, below the 4 pi f points S1 and S3 (ARGUED; for W6 to compute).
+S2 (R7, note, H-W5). "Compositeness" for lambda_N -> infinity with perturbative f: say "scalar-only Landau pole at
+   Lambda_*", or state the proviso. A BHL composite would also send f to its quasi-fixed point ~0.97, off the grid.
+MINOR
+m1 (R4, R7, note). S2 "below the band" and "a factor 2-3": the engine shows no crossing above m_R. The diagnostic
+   continuation puts S2 at 0.56-0.69 m_R, partly in the frozen band; S2 is 1.6-2.0 below the precise edge.
+m2 (note). lambda_N 300 vs 1000 agree to 0.08-0.09 %, not 0.1-0.2 %.
+m3 (note). The threshold lowers M_WR by 1.4-1.7x, not "about 1.6x".
+m4 (R3/R4 reading, note). ROBUST is the best-case rule; under (v) 22 of 27 and under (iii) 25 of 27 cases leave the
+   band. "Survives most of the error budget" should give these counts.
+m5 (R1). C0c does not test the threshold step; the independent closed-form running does (agreement to 7 digits).
+m6 (protocol s.4, note). P3 leaves out the allowed CCWZ portal tr(d_mu d^mu)|Delta|^2; list it.
+m7 (V-2L, already on record as W1's m1). The omitted two-loop Majorana term moves V-2L by -0.27 % at
+   S3 (0.5681, D); no count changes.
+
+======================================================================================================================
+FILES (working\referee_w5\)
+======================================================================================================================
+ref_dbeta.py -> ref_dbeta_run1_output.txt, ref_dbeta_output.json        Dynkin indices, vertex sign, sigma-model
+                                                                         operator, dimension-4 Delta b (no W1 code)
+ref_common.py                                                            own running, LSODA/Radau flow, own GW
+ref_repro.py -> ref_repro_run1_output.txt, ref_repro_output.json        reproduction of W5's numbers (25 quartic runs)
+ref_sens.py  -> ref_sens_run1_CRASHED_in_b_output.txt (part (a) complete; (b) crashed on a bracket that was too
+                narrow for (0.5681, D), no JSON written), ref_sens_run2_part_bc_output.txt and
+                ref_sens_part_bc_output.json (parts (b), (c), bracket widened)
+ref_s34.py   -> ref_s34_run1_output.txt, ref_s34_output.json            W4's N3 redone for three Delta b (no quartics)
+ref_s3c.py   -> ref_s3c_run1_output.txt, ref_s3c_run2_output.txt (run 2 adds c = 3.25, 2.75), ref_s3c_output.json
+ref_direction.py -> ref_direction_run1_output.txt, ref_direction_output.json
+ref_verdict.py   -> ref_verdict_run1_output.txt                         frozen words, D1, R1-R6 numbers (JSON only)
+Compute: about 110 quartic runs in all, more than the brief's few dozen, but LSODA takes 0.1-0.5 s per run (under a
+minute in total); the direction multistart took 340 s.
+
+GRADE SUMMARY
+MUST-FIX 1 (M1: the threshold coefficient is the compact-parent value; scenario A's boosts are non-compact and
+the verdict depends on it). SHOULD-FIX 2 (the sign of the induced operator and the 4 pi f cutoff; the compositeness
+wording). MINOR 7. OK: the arithmetic of Delta b, the implementation and every reproduced number, P5 convergence,
+the verdict logic with D1 and D2, the direction checks, and R5's floor.

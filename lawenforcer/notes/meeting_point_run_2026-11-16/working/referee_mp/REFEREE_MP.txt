@@ -1,0 +1,415 @@
+REFEREE REPORT - TEST MP (the gauge-loop start placed where the Pati-Salam couplings meet; run 16 Nov 2026)
+=====================================================================================================================
+Referee: independent agent, 21 Nov 2026. First referee of this test. I was not given the author's conclusions; I read
+the files and recomputed with my own scripts (all in working/referee_mp/, listed in section 7).
+Refereed: PROTOCOL_MP.txt, NOTE.md, working/mp_run.py, mp_points.jsonl, mp_run_run3_output.txt, FREEZE_WITNESS_MP.txt,
+the two failed start-ups, mp_margin_posthoc.py and its output.
+Used as given, not refereed (as instructed): glw_lib.py and the GL-S / W1 code it imports, GLW_PROTOCOL.txt,
+GLW_REPORT.txt, the b1 scoping's T4.
+Paths: N = spectral_route_2026-09/notes; "NOTE l.x" = N/meeting_point_run_2026-11-16/NOTE.md line x; "PROT l.x" =
+PROTOCOL_MP.txt line x; "run l.x" = working/mp_run.py line x.
+
+GRADE: MINOR REVISION (the three MUST-FIX items are text corrections with numbers supplied here; they must be made
+before the NOTE's record lines are applied, since two of them change those lines)
+- The frozen word MP-PASS stands. The 24 points, the words, the band and the overall word were applied literally, the
+  freeze is consistent, and every number in the run that I recomputed is reproduced (meeting scales to 1e-7 or
+  better, M_WR to 6 digits, lambda_D5(m_R) to 4e-9 relative).
+- My own multistart (195 starts per point at three of the 24 points, another seed, 100 starts generic in all 248
+  fields, 45 deliberate starts on the competing orbits) finds nothing below D5: D5 is the global minimiser of V_4 on
+  the unit sphere at P1, P2 and P3, and at a consistent two-loop point that the run did not have (section 5.3).
+- What needs revision is the write-up, not the verdict:
+  (MF1) the "two-loop" column is a hybrid, and the headline range "0.71-0.83 m_R" rests on it (consistent: 0.73-0.83);
+  (MF2) "D5's quartic reaches zero 0.2-0.35 e-fold lower" is ln(m_R/M_WR), not the zero (0.35-0.55 e-fold);
+  (MF3) the post-hoc "nearest non-D5 minimum, a rank-two right-handed configuration, 110-148 % above" is a saddle, not
+       a minimum (two negative directions on the sphere); the nearest competing local minimum is a bidoublet/Sigma
+       state 143-197 % above D5, so the order is less marginal than stated, but the proposed record line is wrong.
+  Several sentences in s.1 claim more than was computed, and two limits the record itself supplies (the
+  self-consistency miss in the record's own units, tree unitarity at m_R) are missing.
+
+=====================================================================================================================
+1. PROTOCOL ADHERENCE
+=====================================================================================================================
+- Freeze (ref_hash_times_output.txt). PROTOCOL_MP.txt today: whole-file sha256 6e3cf031...8a44 = the witness's hash;
+  prefix before the marker 48e8bfc9...1443 = the hash the script printed (run3 log l.1) and the protocol_sha256 field
+  of all 24 records. Only a newline follows the marker. mtime of the protocol = the witness's time, 11:54:33Z, before
+  every run output (run 1 11:54:49Z, run 2 11:55:32Z, run 3 ended 12:24:31Z after 1724 s, i.e. started ~11:55:47Z).
+  The folder was committed in e0dc423 (16 Nov 16:13 +0100); the refereed files are unchanged since. File times are
+  not tamper-proof; within that limit the protocol was frozen before the run.
+- mp_run.py's mtime (11:55:40Z) is after the witness and after both failed starts: the script was edited between run
+  2 and run 3 (the path fix the NOTE mentions). The script is not part of the frozen prefix, so this is allowed; the
+  script that ran is the committed one.
+- Points: 12 combos (R3 x F:0.5, F:0.7, F:0.8, F':0.5) x {meet_1L, meet_2L} = 24 distinct records, lambda_N = 1e4,
+  su = W.up(case, fit, 3e16), scan_point(W, su, Lambda_b, 1e4), flat_first, sph_mins: as PROT l.25-34.
+- Words (ref_words_output.txt, recomputed from the raw fields): D5-FIRST at 24/24 requires flat_first AND
+  D5_up_to_doublets (run l.79-80 uses D5_up_to_doublets, which implies flat_first), so the stricter reading of
+  PROT l.41-47 was applied, not the trivial min V_4 >= -1e-9 clause. In fact isD5_strict is True at 24/24. IN-BAND at
+  24/24 with M_WR/m_R = 0.7084-0.8345 (band [0.6, 1.7]). Overall word by PROT l.51: MP-PASS. Every derived field
+  (M_WR/m_R, Lambda_b/M_WR, minV = lambda_D5(m_R), evaluation at m_R, crossing False) re-derives from the raw fields.
+- Recorded per point (PROT l.35-37): all present. The "second-lowest value" is D5's parity image at 24/24 (equal to
+  minV to 1e-12), so the frozen record carries no margin; the NOTE says so (l.32) and adds a post-hoc check, properly
+  labelled.
+- Beside the word (PROT l.54-55): the ratio of each mu_meet to GL-W's Lambda_b^sc "for the same combo". The NOTE gives
+  ranges (l.48-49), not per combo. Per combo (ref_meet_run2_output.txt): mu_meet(1L)/Lambda_b^sc = 0.7404-0.8403,
+  mu_meet(2L)/Lambda_b^sc = 0.6907-0.7838. Because mu_meet(1L) is combo-independent, these coincide with the NOTE's
+  cross-combo ranges; the requirement is met in substance.
+
+=====================================================================================================================
+2. MUST-FIX
+=====================================================================================================================
+MF1. The "two-loop" column is a hybrid, and the headline range rests on it.
+     [NOTE l.17-22 (column header and rows), l.40-42 ("17-29 %"), l.47 ("M_WR = 0.71-0.83 m_R"), l.59-60, l.69-72
+     (proposed record line); PROT l.19-22, l.31; run l.58-67]
+     The second start uses mu_meet(2L) from run_up_2L, but the scalar run is done on the one-loop trajectory su
+     (run l.67 passes su for both starts, as PROT l.31 froze). On su at mu_meet(2L), g_4/g_L - 1 = +1.15e-3 for every
+     combo (ref_meet_run2_output.txt), so the premise "start where the couplings are equal" is not realised in the
+     computation the column reports. What the column measures is a 6.7 % lower start scale on the one-loop trajectory
+     (ln = -0.0696), which moves M_WR by -5.1 to -5.4 %.
+     The consistent mixed-order version (the same one-loop quartic run, but along the two-loop gauge trajectory s2 on
+     which the start is defined; GL-W's W-G(3) did the same at fixed Lambda_b) gives (ref_2L_consistent_output.txt):
+       (0.5681, D) F:0.8   hybrid 0.7084 -> consistent 0.7304 m_R (x1.0309; one-loop start 0.7463)
+       (0.5681, S) F:0.5   hybrid 0.7614 -> consistent 0.7853 m_R (x1.0314; one-loop start 0.8040)
+       (1e-5, H)   F':0.5  hybrid 0.7893 -> consistent 0.8143 m_R (x1.0317; one-loop start 0.8345)
+     The factor is the same to 1e-3 across cases, so the consistent column is about 0.730-0.814 m_R for all 12 combos
+     (still IN-BAND), and the consistent two-loop start sits only 2.1-2.4 % below the one-loop one, not 5.1-5.4 %.
+     (At fixed Lambda_b = mu_meet(1L) the two-loop trajectory raises M_WR by 3.4 % for (0.5681, D) F:0.8; GL-W's
+     W-G(3) factor 1.059-1.066 was for W1's convention at the window centres.)
+     So the lower end of the headline range, 0.71 m_R, and the "29 %" come only from the hybrid. The range is already
+     quoted downstream (premise inventory NOTE l.28; the memory index) as "M_WR = 0.71-0.83 m_R".
+     Fix: label the column (start at the two-loop meeting scale, scalar run on the one-loop gauge trajectory, where the
+     couplings do not meet), or replace it by the consistent version; restate the headline range, the "17-29 %" and the
+     proposed record line accordingly: one-loop start 0.746-0.834 m_R (16.6-25.4 % below m_R), consistent two-loop
+     start about 0.730-0.814 m_R, together 0.73-0.83 m_R (17-27 % below). The protocol froze the hybrid, so the
+     frozen word is unaffected (both versions are IN-BAND); this is a correction of what the column is said to be.
+
+MF2. "D5's quartic reaches zero 0.2-0.35 e-fold lower" is not what was computed.
+     [NOTE l.61-62]
+     0.18-0.345 is ln(m_R/M_WR) over the 24 points (ref_words_output.txt), i.e. where the W_R mass lies, not where
+     lambda_D5 crosses zero. The linear estimate lambda_D5/(d lambda_D5/dt) at m_R is 0.464 (P1), 0.529 (P2) and 0.354
+     (P3) e-fold; the formal continuation of the PS running below m_R at P1 (gauge, Yukawa and quartic one-loop running
+     continued downward from m_R; outside the record's convention, which matches at m_R) puts the zero 0.483 e-fold
+     below m_R (mu0 = 2.79e13 GeV). So at P1 the stretch over which the order is "an inference from the margin" is 0.48
+     e-fold, not 0.29 (= ln(m_R/M_WR) there), and over the 24 points roughly 0.35-0.55 rather than 0.2-0.35.
+     The inference itself survives where I could test it: at mu0 (P1, formal), V_4(D5) = 1e-17, and a 56-start
+     multistart (the deliberate starts, 25 random, 10 subset-random) finds nothing below zero; the nearest other
+     critical value is +0.0092 (the rank-four Delta_R state). So D5 is flat first at its own zero in the formal
+     continuation. Fix: replace the number and say how it was obtained (or say "about half an e-fold"); the NOTE may
+     cite the formal check as a reading.
+
+MF3. The post-hoc margin lists saddles as "local minima", and the proposed record line repeats it.
+     [NOTE l.32-36 ("the nearest direction that is not D5 lies 110 %, 133 % and 148 % above D5 ... a rank-two
+     right-handed configuration"), l.65, l.71-72 ("the nearest non-D5 minimum is 110-148 % above"); mp_margin_posthoc.py
+     l.1-3, l.25-26]
+     - A gradient method started on a symmetric shape stays in that shape's fixed subspace (and Delta = 0 is preserved:
+       no gauge-invariant quartic is linear in Delta, since a triplet times three SU(2)_R doublets has no singlet), so
+       the post-hoc's entries reached from W1's special starts are critical points, not necessarily minima. The Hessian of V_4 on the sphere (ref_saddle2_P1/P3_output.txt;
+       V_4'' from the basis, zero modes = broken generators + radial, matched exactly):
+         P1: the post-hoc's "nearest" rank-two Delta_R state (+110.2 %) has two negative directions (-0.0676); its
+             +136.2 % state two (-0.0836); my +113.6 % rank-two state two; my rank-four state (+99.5 %), which the
+             36 starts missed, three. D5 itself: no negative direction, lowest 0.045565 (= the run's sph_min).
+         P3: the same four Delta_R states are saddles (rank four: 3 negative directions; the three rank-two: 2 each).
+       None of the 100 generic starts ends on any of them at any point (ref_basins_output.txt). The post-hoc's other
+       two points ((0.5681, S) and (1e-5, H) at F:0.8) were not Hessian-checked by me; the same rank-two states are
+       saddles at P1 and P3 (two cases, two fit families), so I expect the same there.
+     - The nearest competing local minima, reached from generic starts: P1 a coloured-Sigma state with a bidoublet
+       admixture at +172.1 % (no negative direction beyond one near-zero mode, |ev| < 5e-7); P2 the same state at
+       +143.4 % (not Hessian-checked); P3 the pure bidoublet at +196.5 % (a local minimum, lowest eigenvalue +0.0117;
+       it takes 56 of the 100 generic starts there, D5 41). At P1 the pure bidoublet (+467 %) is a saddle with 240
+       negative directions.
+     - So the order is less marginal than the NOTE says, not more: the Delta_R competitors are not minima at all, and
+       the nearest competing minimum lies 143-197 % above D5 at the three points. But "minimum", "rank-two right-handed"
+       and "110-148 %" are wrong as written. Fix: e.g. "the nearest other critical point of V_4 is a Delta_R saddle
+       83-137 % above D5; the nearest other local minimum is a bidoublet/Sigma state 143-197 % above (3 points,
+       referee)"; drop "local minima" from the post-hoc's description or add the Hessian check.
+
+=====================================================================================================================
+3. SHOULD-FIX
+=====================================================================================================================
+SF1. "It shows [C]: ... the right vacuum is the lowest direction by a wide margin" overstates what was computed.
+     [NOTE l.40-42; also l.15-25 by implication]
+     (a) What was computed is the minimiser of the tree quartic V_4 at m_R, without the declared mass that tunes the
+         light doublet (input (v)). With that mass, GL-W's W-E found the doublet axis deeper than D5 at every window
+         point except F(0.8) (GLW_REPORT s.3.5: 47 of 60 unstable). The light doublet is outside this test (PROT l.63)
+         and the NOTE says it is not supplied (l.51), but "the right vacuum is the lowest direction" reads as a global
+         statement. Say "D5 is the global minimiser of the tree quartic V_4 at m_R".
+     (b) "By a wide margin" was computed post hoc at 3 of 24 points, all F:0.8 and all one-loop starts (l.65 says so;
+         l.40 does not), and on saddles (MF3). With the corrected reading the claim holds where I checked it: the
+         nearest competing local minimum is 172 % (P1), 143 % (P2, the two-loop hybrid start of case D) and 197 % (P3,
+         F'(0.5)) above D5, and the nearest saddles 83-137 % above. Cite the points, and note that the margin shrinks
+         as lambda_D5 grows (P2 and the consistent two-loop point have the smallest).
+     (c) "At one-loop accuracy": see SF5 (a0 > 1/2 at m_R) and SF6 (the IN-BAND margin against GL-W's ~25 %).
+
+SF2. "So one declared scale can be traded" needs its tolerance and its history.
+     [NOTE l.43-45]
+     (a) The trade holds at the tolerance of the band [0.6, 1.7] m_R (|ln| up to 0.53), not at the record's own
+         threshold precision (SF3).
+     (b) The premise was chosen after the near-coincidence was known: T4 (8 Nov) had computed both meeting scales and
+         estimated M_WR = 0.75-0.85 m_R before the author's question (PROT l.3-9, l.15-17). A premise selected because
+         it lands in the window cannot then draw support from landing in it. The NOTE says the count does not fall,
+         which is right; it should also say that the agreement is not evidence for the premise.
+     (c) The bookkeeping sentence is otherwise fine: one declared number (Lambda_b) for one declared premise (P4 of the
+         premise inventory). It does not "fix the boundary scale" in any stronger sense than that (the premise
+         inventory's l.27-28 wording goes further than this NOTE and should follow whatever this NOTE settles on).
+
+SF3. The self-consistency paragraph should give the miss in the record's own units, and the record already answers
+     the open question at one loop.
+     [NOTE l.46-50]
+     - In GL-W's W-D units: rho' = M_WR'/m_R(own), with m_R(own) = 0.98-0.996 m_R in the extended region (GL-W R6:
+       0.994-0.996 at L_lo_ext, 0.981-0.984 at Lambda_b^sc). At the meeting point (one-loop start, M_WR = 0.746-0.834
+       m_R) rho' ~ 0.75-0.85, |ln rho'| ~ 0.17-0.28 (to ~0.30 with the consistent two-loop start), against GL-W's own
+       band u = 0.024-0.026 at the nearby Lambda_b^sc points: a miss of about 7-12 own-band widths. Under GL-W's frozen
+       W-D rule (|ln rho'| <= u) the meeting point is not a consistent point. (Estimate from GL-W's ranges; m_R(own) at
+       the meeting points was not recomputed.)
+     - rho' rises with Lambda_b (M_WR' rises with log slope 0.75-1.08 while m_R(own) stays within 0.977-0.996 m_R), and
+       GL-W found its root at Lambda_b^sc = 1.280-1.453e15 GeV, i.e. 1.190-1.351 x mu_meet(1L) and 1.276-1.448 x
+       mu_meet(2L), combo by combo. The rematch at m_R(own) moves both scales by about 1-2 % (b1 scoping 4.3: "thresholds
+       move both scales together"). So at one loop the answer to "whether a self-consistent solution exists with the
+       start at the meeting point" (l.49) is already no, by ln 0.17-0.30 in Lambda_b (one-loop start), which is about
+       the size of GL-W's own higher-order estimate (20-25 % in Lambda_b). The b1 scoping 4.3 said so on 8 Nov. The
+       NOTE's "was not computed" should be replaced by this statement (or by the self-consistent solve, if it is run).
+
+SF4. The look-elsewhere caveat is paraphrased for the wrong band and omits T4's frozen words.
+     [NOTE l.30, l.63-64; PROT l.7-9]
+     - T4's frozen rule compared mu_meet with GL-W's W1-convention window [1.52, 2.52]e15 GeV: one loop NEAR (factor
+       1.413 below), two loops MISSES (factor 1.515). Neither the protocol nor the NOTE quotes these words.
+     - MP's IN-BAND is a different, looser comparison of the same number: in Lambda_b it is GL-W's extended window
+       [L_lo_ext, L_hi] = [6.71-7.83e14, 2.22-2.52e15] GeV, 0.507-0.519 dex per combo (ref_lookelsewhere_output.txt).
+       Both meeting scales lie inside every combo's extended window (1.28-1.60 x above L_lo_ext, 1.41-1.58 x below
+       L_cross), so IN-BAND was implied by GL-W's recorded edges before the run; GL-W's own grid points at 9.28e14 and
+       1.125e15 GeV give the run's M_WR at all 24 points to 2.6e-5 by quadratic interpolation
+       (ref_scan_interp_output.txt). "Now computed" (l.30) adds precision, not information.
+     - The 23 % quoted (l.63-64) was T4's probability for "inside the W1 window or within a factor 1.5 of it". For MP's
+       band the corresponding number for a log-uniform scale over T4's 2.5 decades is 20-21 % per combo (23 % for the
+       union of the 12 extended windows): the same size, for a different reason. State it for the band actually used,
+       count MP as a further comparison of the same scale with the same window, and put the caveat in s.1 next to the
+       "trade", not only in s.2.
+
+SF5. Missing limit: tree unitarity at m_R.
+     [NOTE s.2 l.57-65]
+     The record's control measure (GL-T's frozen criterion, |a0| <= 1/2 in the O(248)-singlet channel at m_R, a0 =
+     c(m_R).tau/(16 pi N)) is 0.49-0.51 at GL-W's crossing edges and grows as Lambda_b falls (GLT_REPORT l.30-34). The
+     meeting point lies 1.41-1.58 x below the crossing edge. I find a0 = 0.5549 (P1), 0.5664 (P2) and 0.5618 (P3) with
+     GL-T's tau; my own Monte Carlo sphere average, a0 = (N + 2) <V_4>/(4 pi), agrees to 1e-4 at all three. So the
+     meeting-point start lies just outside the strict tree-unitarity region the record has used (inside the lenient
+     |a0| <= 1), beyond GL-W's windows (0.44-0.51). This belongs in the limits and qualifies "at one-loop accuracy"
+     (l.40).
+
+SF6. Missing limit: the IN-BAND margin against the record's higher-order uncertainty.
+     [NOTE s.0, s.2]
+     The lowest points sit ln(M_WR/0.6 m_R) = 0.166 (hybrid 2L), 0.197 (consistent 2L) and 0.218 (one-loop start),
+     all case D, above the band's lower edge (ref_words_output.txt, 5.5). GL-W's W-G estimate for the window is about
+     25 % in M_WR (ln ~0.22). A convention reading points the same way: at P1, method 1 at the formal zero of lambda_D5
+     (0.48 e-fold below m_R, see MF2) gives M_WR = 0.683 m_R against method 2's 0.746 m_R at m_R, 8.5 % lower. So the
+     IN-BAND word is robust to roughly one unit of the record's own higher-order uncertainty for case D, more for S and
+     H. Worth one line.
+
+=====================================================================================================================
+4. MINOR
+=====================================================================================================================
+m1. [NOTE l.53-55] GL NOTE l.639 is Test GL-T (B3 dropped, a common mass term, the declared doublet tuning, Lambda_b
+    ~5.7-8.3 m_R), where a pure-Phi direction lies within 0.2-0.5 % of D5. It is about the order of flat directions,
+    in a different setting; "not to the order of the Majorana directions" misdescribes it. Cite GL-T and say why the
+    settings differ. It also illustrates SF1(a): once the doublet tuning enters, the order can become marginal.
+m2. [run l.14-17] The script prints the prefix hash but asserts nothing (GL-W's decisive scripts asserted the frozen
+    prefix and that the witness carries it). A changed protocol would not have stopped the run. Consistency holds
+    (section 1), but the assert is cheap and should be standard.
+m3. [FREEZE_WITNESS_MP.txt; NOTE l.5-6] The witness carries the whole-file hash; the script prints the prefix hash
+    (marker line excluded, whereas glw_lib.protocol_hash includes the marker). Record both in the witness, and say
+    which convention.
+m4. [NOTE l.30] "The scale agrees with the record's estimate of 0.75-0.85 m_R" holds for the one-loop start
+    (0.746-0.834); the hybrid column (0.708-0.789) lies below the estimate. Say which.
+m5. [glw_lib.flat_first criterion (b), used by PROT l.41-47] "D5 up to doublets" checks neither the stabiliser nor that
+    the rank-one Delta is a simple tensor (rank-one H = u u^T with u not of the form a (x) b is a different orbit).
+    Moot here (isD5_strict at 24/24, and in my runs), but the NOTE could say the minimiser is strict D5, which it does
+    (l.25).
+m6. [mp_margin_posthoc.py l.47] The post-hoc margin is (V - V_D5)/V_D5; the protocol's OTHER-FIRST margin (PROT
+    l.43-44) is (V_4(D5) - min V_4)/|V_4(D5)|. Same quantity up to sign; say so. Note also that V_4(D5) at m_R is
+    small (0.006-0.009), so "+172 %" means V_4 = 2.7 V_4(D5); the absolute gap (0.0132 at P1 to the nearest competing
+    minimum) is the more transparent number, and the ratio shrinks as lambda_D5 grows at lower Lambda_b.
+m7. [NOTE s.0 table] Lambda_b/M_WR = 28.1-31.9 sits at the bottom of GL-W's window range (28.85-33.74), as expected
+    below the crossing edge; fine, could be said.
+m8. [NOTE l.28-29] In the extended convention every quartic is positive at m_R (min V_4 = 0.0062-0.0089), so "flat
+    first" is read from the tree minimiser at a scale where nothing is flat (PROT l.45-47 says so; the NOTE's s.2
+    could repeat it next to MF2).
+m9. [PROT l.17] The protocol states an expectation ("M_WR in the band and D5 first") but no prior probabilities, which
+    GL-W's protocol (s.11) gave for each word. With the scale half implied by GL-W's edges (SF4), a prior near 100 %
+    for IN-BAND would have made the information content of the scale word explicit.
+m10. [mp_margin_posthoc.py l.24-26] The post-hoc margin reuses the frozen multistart's 36 starts (seed 77), so it lists
+    only the critical points those starts reach (it missed the rank-four saddle at +99.5 %, and 4 further critical
+    values at P1); it is not an independent search. My larger multistart (section 5.3) is.
+
+=====================================================================================================================
+5. WHAT I RECOMPUTED (own code; glw_lib imported read-only for the model, the running and the potential)
+=====================================================================================================================
+5.1 Meeting scales (ref_meet.py; ref_meet_run1_output_stopped_slow.txt, ref_meet_run2_output.txt)
+- One-loop b and two-loop B_ab derived from the representation content (Machacek-Vaughn, product group, Weyl
+  fermions, complex scalars as two real): b = (-2/3, -26/3, -26/3), B = [[591.83, 124.5, 124.5], [622.5, 259.67, 48],
+  [622.5, 48, 259.67]], equal to the engine's to 2e-13 (also checked by hand against the SM's b_22 = 35/6, b_23 = 12).
+- One loop, closed form: t* = 3.1699637 e-folds, mu_meet = 1.0755831e15 GeV = 23.807 m_R, 1/alpha_U = 38.602. My root
+  finder on the engine's su: equal to the run's to <= 1e-14 (4 combos); the run's 12 one-loop values equal the closed
+  form to <= 1e-7 (ODE tolerance).
+- Two loops (my DOP853 integrator, my B_ab, the engine's one-loop Yukawa running and its Y4u = (7.5, 4, 15) per unit
+  f^2, y^2, s^2, the same for all three factors): (0.5681, D) F:0.5 1.0033587e15, (0.5681, D) F:0.7 1.0033620e15,
+  (1e-5, H) F':0.5 1.0033329e15, (0.5681, S) F:0.8 1.0033547e15; the run's values to 1e-7 or better. Pure gauge
+  (no Yukawa terms): 1.0033292e15, so the Yukawas move mu_meet(2L) by only 0-4e-5 (their two-loop terms are equal for
+  the three factors). 1/alpha_U = 37.77-37.80.
+- Hybrid check: on su at mu_meet(2L), g_4/g_L - 1 = +1.145e-3 to +1.146e-3 (MF1).
+- Per combo ratios to GL-W's Lambda_b^sc: 0.7404-0.8403 (1L), 0.6907-0.7838 (2L) (section 1).
+
+5.2 M_WR, convention, lambda_D5 (ref_points.py P1-P3; ref_scan_interp.py)
+Points: P1 = (0.5681, D) F:0.8 meet_1L (the post-hoc's first point); P2 = (0.5681, D) F:0.8 meet_2L (case D at its
+largest lambda_D5 and lowest M_WR, the most exposed point for the order); P3 = (1e-5, H) F':0.5 meet_1L (the other
+case and fit family, smallest lambda_D5, highest M_WR). Scalar run on su, as the run did.
+                                   P1                     P2 (hybrid start)      P3
+  Lambda_b, mine (rel. to run)     1.075583103e15 (-1e-14) 1.003367651e15 (-2e-9) 1.075583209e15 (0)
+  g_4/g_L - 1 on su at Lambda_b    2e-16                   +1.145e-3               0
+  c(m_R): my DOP853 vs engine RK45 7.1e-10                 7.6e-10                 8.8e-10
+  zero of lambda_D5 above m_R      none (extended conv.)   none (extended conv.)   none (extended conv.)
+  lambda_D5(m_R), mine             7.669985434e-3          8.879201767e-3          6.214452655e-3
+                  run              7.669985463e-3          8.879201768e-3          6.214452685e-3
+  B, v (= run to the digits shown) 8.820037e-3, 8.8179e13  9.020442e-3, 8.3707e13  9.262281e-3, 9.8597e13
+  M_WR/m_R, mine (run)             0.746286 (0.746286)     0.708440 (0.708440)     0.834454 (0.834454)
+  vector masses^2/M_WR^2           1 (x2, W_R), 1.1037 (x6, LQ), 5.311 (x1, Z') at all three
+  d lambda_D5/dt at m_R            0.016547                0.016775                0.017563
+  lambda_D5/(d lambda_D5/dt)       0.464 e-fold            0.529 e-fold            0.354 e-fold
+  ln(m_R/M_WR)                     0.293                   0.345                   0.181
+  a0 (GL-T tau | my MC)            0.5549 | 0.5549        0.5664 | 0.5664         0.5618 | 0.5618
+- All 24 points against GL-W's own scan (6 Nov, an earlier run of the same engine): quadratic interpolation through
+  GL-W's grid points (9.28e14 and 1.125e15 GeV bracket both starts) reproduces the run's M_WR/m_R to <= 2.6e-5 and
+  lambda_D5(m_R) to ~1e-5 absolute (ref_scan_interp_output.txt).
+- Convention: no point has a lambda_D5 zero above m_R, so the extended convention (method 2 at m_R) applies at all
+  three, as recorded (crossing False at 24/24).
+
+5.3 Global minimum of V_4 on the unit sphere (ref_points.py)
+- Method: L-BFGS-B (maxcor 30, gtol 1e-12, ftol 1e-15) on R(x) = V_4(x)/|x|^4 over all 248 real fields, i.e. on the
+  sphere without the library's penalty term; seed 20261121. 195 starts per point: 100 Gaussian starts in all fields;
+  50 Gaussian starts inside field subsets (R, L, P, S, RL, RP, RS, PS, RLP, RPS; 5 each); 45 deliberate starts:
+  D5_R and a perturbed D5_R; Delta_R of Takagi rank two in six shapes (same isospin different colour, lepton both
+  isospins, mixed, three off-diagonal forms, unequal weights, a relative phase); rank one but not a simple tensor;
+  rank three (including the colour-sextet components), rank four (two shapes), rank eight; D5_L, D5_R + D5_L, D5_R +
+  0.5 D5_L, D5_R + rank-two L, rank-two R + rank-two L; the bidoublet (up, down, diagonal, off-diagonal, random);
+  Sigma's colour-singlet (B - L) direction in four doublet components and two combinations, the octet (two forms), both
+  leptoquark forms, random Sigma; D5_R + 0.3 x (Phi_up, Phi_dn, Sigma_15, octet, leptoquark), rank-two R + 0.3 Phi_up,
+  Phi_up + Sigma_15, D5_R + Phi_up. The content B2 + Sigma has no (6,1,1) sextet (that is W1's V-6, not run here);
+  the colour-sextet components inside Delta_R are covered by the rank-one, two and three Delta_R starts.
+- Classifier (mine): block norms; Takagi rank of H_R and H_L (singular values above 1e-3 of the largest); whether a
+  rank-one H = u u^T has u a simple tensor (u as a 4 x 2 matrix of rank one, which is D5's orbit); the stabiliser
+  dimension from the singular values of (t_A x); the norm of Sigma's coloured part (all generators except T15). D5
+  strict = rank one, simple, the other blocks below 1e-5, stabiliser 12.
+- Every result is a critical point (largest Riemannian gradient 7.8e-9, 7.3e-9, 8.4e-9 at P1, P2, P3; on the order of
+  1e-6 of V_4). Critical point is not minimum: see 5.4 for the Hessian. FastVS equals the basis evaluation
+  c.B.val(x) at random points to 1e-17, and the lowest results were re-evaluated with the basis.
+- P1: global minimum V_4 = 7.669985434e-3 = V_4(D5) (strict D5, stabiliser 12); nothing below D5 (0 of 195 results
+  below V_4(D5) - 1e-9); 147 of 195 starts end on D5. ORDER: D5-FIRST.
+  Nearest other critical values: Delta_R rank four (stabiliser 9) +99.5 %, rank two +110.2 %, +113.6 %, +136.2 %;
+  the lowest bidoublet/Sigma one +172.1 %.
+- P2: global minimum V_4 = 8.879201767e-3 = V_4(D5) (strict D5); 0 of 195 results below it; 145 of 195 starts end on
+  D5. ORDER: D5-FIRST. Nearest other critical values: rank four +83.4 %, rank two +92.4 %, +95.3 %, +114.1 %; the
+  lowest bidoublet/Sigma one (coloured Sigma with a bidoublet admixture, stabiliser 5) +143.4 %.
+- P3: global minimum V_4 = 6.214452655e-3 = V_4(D5) (strict D5); 0 of 195 results below it; 89 of 195 starts end on
+  D5. ORDER: D5-FIRST. Nearest other critical values: Delta_R rank four (stabiliser 9) +137.4 %, rank two +153.3 %,
+  +157.7 %, +186.1 %; the pure bidoublet (stabiliser 18) +196.5 %, reached from 67 starts (a large basin for F'(0.5),
+  where the bidoublet quartic is 0.0184 against 0.0435 at P1); coloured Sigma +230.7 %.
+- Where the generic starts end (ref_basins_output.txt; the 100 starts Gaussian in all fields are the only ones not
+  confined to an invariant subspace: Delta = 0 and the symmetric shapes are preserved by the gradient flow):
+    P1: D5 98, coloured-Sigma/bidoublet state (+172.1 %) 2;
+    P2: D5 96, the same state (+143.4 %) 4;
+    P3: D5 41, pure bidoublet (stabiliser 18, +196.5 %) 56, coloured-Sigma/bidoublet state (+230.7 %) 3.
+  No generic start ends on any rank-two, three or four Delta_R state: those are reached only from the deliberate
+  symmetric starts.
+- At the consistent two-loop point ((0.5681, D) F:0.8, quartics along s2; 76 starts of the same kinds, seed 31415,
+  ref_2L_consistent_output.txt): global minimum = D5 (V_4 = 0.008348140); the nearest other critical point is the
+  rank-four Delta_R configuration at +91.2 %, then rank-two at +101.1 %, +104.2 %, +124.8 %.
+
+5.4 The margin at P1 (the post-hoc's first point)
+- My multistart reproduces all eleven distinct values of the post-hoc list at P1 (0.007670, 0.016126, 0.018114,
+  0.020870, 0.021168, 0.021310, 0.021408, 0.022255, 0.023005, 0.043490, 0.079993) to the 6-7 digits printed, and finds
+  five more critical values: 0.015299 (Delta_R of Takagi rank four, stabiliser 9; from the "rank one, not simple"
+  start), 0.016386 (rank two, stabiliser 7), 0.019647 (rank four, stabiliser 8), 0.021596 (rank three, stabiliser 7)
+  and 0.023336 (rank four, stabiliser 9).
+- So the lowest non-D5 critical value at P1 is 0.015299 = 1.995 V_4(D5), margin +99.5 %, a rank-four Delta_R
+  configuration, below the post-hoc's "nearest" rank-two state at +110.2 % (0.016126; my R2/stab12, reached from the
+  rank-two lepton starts).
+- Minimum or saddle (ref_saddle2.py; Riemannian Hessian P (V_4'' - 4 V_4) P with V_4'' = c . B.hess(x); the number
+  of zero modes equals the broken generators + 1 at every point, as it should):
+                                 P1: V_4, margin, negative directions      P3: V_4, margin, negative directions
+    D5                           0.007670    0 %   none (lowest +0.04557)   0.006214    0 %   none (lowest +0.05415)
+    Delta_R rank 4, stab 9       0.015299  +99.5 %  3 (-0.0280)            0.014756 +137.4 %  3 (-0.0322)
+    Delta_R rank 2, stab 12      0.016126 +110.2 %  2 (-0.0676)            0.015744 +153.3 %  2 (-0.0762)
+    Delta_R rank 2, stab 7       0.016386 +113.6 %  2 (-0.0697, -0.0130)   0.016016 +157.7 %  2 (-0.0784, -0.0151)
+    Delta_R rank 2, stab 8       0.018114 +136.2 %  2 (-0.0836)            0.017779 +186.1 %  2 (-0.0925)
+    coloured Sigma + bidoublet   0.020870 +172.1 %  none beyond one        0.020549 +230.7 %  none beyond one
+                                                    near-zero mode (<5e-7)                     near-zero mode (<5e-7)
+    pure bidoublet, stab 18      0.043490 +467.0 %  240 (-0.1022)          0.018427 +196.5 %  none (lowest +0.0117)
+  D5's lowest eigenvalue equals the run's recorded sph_min at both points (0.045565, 0.054145), which calibrates the
+  check. The perturbation test (ref_saddle_P1_output.txt) points the same way but is not conclusive on its own.
+- So at P1 the nearest competing local minimum is the coloured-Sigma/bidoublet state at +172.1 %, at P3 the pure
+  bidoublet at +196.5 %; every Delta_R competitor is a saddle (MF3).
+
+5.5 The two-loop start, consistent (ref_2L_consistent.py; the engine's run_up_2L trajectory s2, my root finder)
+- mu_meet(2L) on s2 equals the run's to the digits printed; on s2, g_4 = g_L there to 2e-16; on su, +1.146e-3.
+- (a) hybrid = the run's point, reproduced exactly (0.708440, 0.789320, 0.761377);
+  (b) consistent (quartics run along s2 from mu_meet(2L)): 0.730362, 0.814304, 0.785253 m_R for (0.5681, D) F:0.8,
+      (1e-5, H) F':0.5, (0.5681, S) F:0.5; lambda_D5(m_R) = 0.00835, 0.00692, 0.00742; B = 0.00904-0.00949; no zero
+      of lambda_D5 above m_R (extended convention).
+  (c) s2 at mu_meet(1L), (0.5681, D) F:0.8: 0.771364 m_R, x1.0336 against su at the same scale.
+- Multistart at (b) for (0.5681, D) F:0.8 (76 starts: 20 deliberate, 16 subset-random, 40 generic; seed 31415):
+  global minimum D5, V_4 = 0.008348140; nothing below; nearest other critical values +91.2 % (rank-four Delta_R),
+  +101.1 %, +104.2 %, +124.8 % (rank two), the coloured-Sigma/bidoublet state +157.3 %. So the consistent two-loop
+  start is D5-FIRST and IN-BAND (0.730 m_R) as well.
+
+5.6 Tree unitarity, the slope of lambda_D5, the formal continuation
+- a0 = c(m_R).tau/(16 pi N), N = 248, with GL-T's tau (glt/glt_tau.npy, loaded read-only): 0.5549 (P1), 0.5664 (P2),
+  0.5618 (P3). Independent check: a0 = (N + 2) <V_4>_sphere/(4 pi) from my Monte Carlo average of FastVS over random
+  unit vectors (5000 points at P1 and P2, 1000 at P3): 0.5549 +- 0.0001, 0.5664 +- 0.0001, 0.5618 +- 0.0001.
+- d lambda_D5/dt at m_R = 0.0165-0.0176; the zero of lambda_D5 by linear extrapolation lies 0.35-0.53 e-fold below m_R
+  (table in 5.2), against the NOTE's 0.2-0.35, which equals ln(m_R/M_WR) (0.18-0.345 over the 24 points).
+- Formal continuation at P1 (a reading outside the record's convention): the one-loop gauge and Yukawa running
+  continued from m_R downward (glw_lib's GLS.run_up with an end point below m_R), the quartics run on it from c(m_R)
+  with my DOP853 integrator and a zero event on lambda_D5. Zero at 0.4830 e-fold below m_R (mu0 = 2.787e13 GeV).
+  There: method 1 gives B = 0.00768 and M_WR = 0.6826 m_R (method 2 at m_R: 0.7463); a 56-start multistart gives
+  min V_4 = V_4(D5) = 1e-17, nothing below, nearest other critical value 0.00917 (rank-four Delta_R).
+
+=====================================================================================================================
+6. WHAT I COULD NOT CHECK
+=====================================================================================================================
+- The engine itself (glw_lib, GL-S's basis and beta functions, cw_AB, the extended convention): used as given, as
+  instructed. My checks of it are incidental (FastVS against the basis evaluation c.B.val(x) to 1e-17; my DOP853
+  down-run against the engine's RK45 to 8e-10; the vector spectrum's degeneracies 2 + 6 + 1 at D5).
+- The two-loop Yukawa coefficients Y4u: taken from the engine (their effect on mu_meet(2L) is <= 4e-5).
+- My own multistart at all 24 points: done at 3 of the 24 (P1, P2, P3; 195 starts each) and at the consistent
+  two-loop point of (0.5681, D) F:0.8 (76 starts), chosen to cover cases D and H, fits F:0.8 and F':0.5, and both
+  starts, including case D at its largest lambda_D5 (P2), where the margins are smallest. Case S and fits F:0.5, F:0.7
+  were not multistarted by me (the run's 36-start check covers them; GL-W's grid interpolation covers their M_WR).
+- The Hessian (minimum or saddle) only at P1 and P3.
+- The light-doublet stability at the meeting point (GL-W's W-E machinery), the self-consistent threshold solve with
+  the start at the meeting point, and a direction-by-direction comparison of one-loop Coleman-Weinberg depths (the
+  extended convention reads the tree minimiser at m_R): not run.
+- m_R(own) at the meeting points: taken from GL-W's ranges, not recomputed.
+- The formal continuation below m_R is outside the record's convention (the record matches at m_R); it is a reading
+  for MF2 only.
+- Two-loop quartic running: not in the record; nothing here can say how it moves either word.
+
+=====================================================================================================================
+7. FILES (all in N/meeting_point_run_2026-11-16/working/referee_mp/; outputs next to their scripts)
+=====================================================================================================================
+- ref_hash_times.py -> ref_hash_times_output.txt: hashes, witness, file times.
+- ref_words.py -> ref_words_output.txt: words and ranges from the raw records.
+- ref_meet.py -> ref_meet_run1_output_stopped_slow.txt (stopped by me after two combos: ~2.5 min per combo on the
+  loaded machine), ref_meet_run2_output.txt: meeting scales, my b and B_ab, the hybrid check, ratios to Lambda_b^sc.
+- ref_lookelsewhere.py -> ref_lookelsewhere_output.txt: the extended windows in Lambda_b and the probabilities.
+- ref_scan_interp.py -> ref_scan_interp_output.txt: the run's M_WR against GL-W's grid at all 24 points.
+- ref_points.py -> ref_points_P1_output.txt, ref_points_P2_output.txt, ref_points_P3_output.txt and
+  ref_points_P{1,2,3}.json: the point checks and the multistarts (P1 also the formal continuation below m_R).
+- ref_basins.py -> ref_basins_output.txt: where each group of starts ends (from the JSON files).
+- ref_saddle_P1.py -> ref_saddle_P1_output.txt: a perturbation test at P1 (perturbed runs all fall to D5). Not
+  conclusive by itself (L-BFGS-B's unit first step can leave a genuine basin); superseded by ref_saddle2.
+- ref_saddle2.py -> ref_saddle2_P1_output.txt, ref_saddle2_P3_output.txt: the Hessian on the sphere at the critical
+  points (minimum or saddle).
+- ref_2L_consistent.py -> ref_2L_consistent_output.txt: the consistent two-loop start and its multistart.
+- Edits after a run started: ref_meet.py was cut to two new combos plus the all-combo ratios for run 2 (run 1 had done
+  two combos in full); ref_points.py was edited while P1 and P2 were running (only the Monte Carlo sample for P3/P4,
+  1000 instead of 5000 points, and its print label), so P1 and P2 ran the earlier text and P3 the committed one.
+- Nothing outside this folder was written (git status shows only this folder as new; sys.dont_write_bytecode was set
+  in every script, and GL-T's tau file was only read). One version check was run as a python -c one-liner at the
+  start (printing sys.version only), against the brief's rule; no other. Wall time about 55 min, with the parent's
+  three jobs running alongside.

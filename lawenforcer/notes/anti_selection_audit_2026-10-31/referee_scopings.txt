@@ -1,0 +1,143 @@
+REFEREE REPORT ON THREE UNREFEREED SCOPINGS (31 Oct 2026)
+Adversarial referee. Nothing else edited; nothing committed.
+Own scripts and outputs (independent constructions, not copies), folder
+<repo>\spectral_route_2026-09\notes\anti_selection_audit_2026-10-31\referee_checks\
+  ref_T.py      -> ref_T_output.txt      (Theorem T, sextet polytope, Line arena, second-moment counter-check)
+  ref_fibre.py  -> ref_fibre_output.txt  (so(6)+so(4) built from su(4) on Lambda^2 C^4 and quaternions; isotropic k-planes)
+  ref_i2.py     -> ref_i2_output.txt     (bidoublet moments, central moments, convex/concave sums)
+N = spectral_route_2026-09/notes/.
+
+=====================================================================================================================
+1. anti_selection_audit_2026-10-31 (Theorem T, inventory, exceptions lemma)
+   Counts: MUST-FIX 1, SHOULD-FIX 3, MINOR 3.   Grade PARTIAL: AGREE for T; the exceptions lemma must be demoted.
+=====================================================================================================================
+Proof of T, step by step (checked):
+ - Moment map: mu_X(H) = Re<H, XH + HX^T> = 2 tr(X rho) for symmetric H (H^dag H = conj(HH^dag)). Correct.
+ - Containment mu(S(V)) in conv of the union of conv(K.lambda_i): V_i orthogonal and k-stable, so cross terms vanish and
+   mu(v) = sum |v_i|^2 mu_i(v_i/|v_i|), a convex combination. Correct. Only CONTAINMENT is needed (see MINOR 1).
+ - mu_i(S(V_i)) in conv(K.lambda_i), equality |mu_i| = |lambda_i| only on highest-weight vectors (Wildberger; Delbourgo-Fox):
+   correct, standard.
+ - Extreme points of conv(K.lambda) are K.lambda (Kostant convexity): correct.
+ - Sextet interior: lambda_6 = midpoint of two Weyl images of lambda_D5, and every point of conv(K.lambda_6) has norm
+   <= |lambda_6| = 1/sqrt2 < |lambda_D5| = sqrt(5/2), so it cannot reach an extreme point. [C ref_T: max of |mu|^2 over
+   pure (6,1,1) is 0.5, of lmax-type Phi 0.5, vs D5 2.5, 3.5.] A convex combination equals an extreme point only if every
+   summand does, so the preimage is the unit highest-weight vectors of (10,1,3), whose PS orbit (the Cartan torus acts on
+   (c1 r1)^2 by t^2 s^2, all phases) is D5's orbit. Correct.
+ - Strict convexity => max only at extreme points: correct (a non-extreme point is a midpoint).
+ - T(b) Jensen over Haar: Phi(m) = int Phi(Ad_k m) >= Phi(int Ad_k m) = Phi(0): correct; mu^{-1}(0) non-empty (S8, real
+   sextet). "Polystable/Kempf-Ness" identification of mu^{-1}(0): correct (Kempf-Ness).
+ - U(8) Schur-Horn/Karamata version: correct (rank-one spectra majorise every spectrum; uniform is majorised by all).
+ - Two closed orbits in P(Sym^2) under PS: CONFIRMED. A closed orbit in P(V) of a reductive group contains a Borel-
+   eigenline, i.e. a highest-weight line; Sym^2 = (10,1,3)+(6,1,1) is multiplicity-free with distinct highest weights, so a
+   B-eigenvector lies in one summand: exactly two closed orbits (D5's and the sextet hw). Under GL(8) Sym^2 is irreducible:
+   one (Veronese). D5 still wins because only lambda_D5 is extreme (above). The report gives the conclusion without this
+   argument (MINOR 2).
+Numerics [C ref_T_output.txt, own construction, BFGS with 30 random starts each]: four convex Ad-invariant Phi different from
+   the report's (|mu|^2; lmax(M_A)+2 lmax(M_B), non-smooth; tr M_A^4 + 5 tr M_B^2; log tr e^{2M_A} + tr|M_B|): global max =
+   Phi(D5) to 1e-6 with |P6 H_max|^2 < 3e-11 and top marginal eigenvalues (1.5, 1.0) (D5's orbit); global min = Phi(0) =
+   Phi(S8). Reference values reproduce the report's table (|mu|^2 2.5/0.5/0/0.5/0; tr N 6.5/5.5/6.5/2.5/2.5;
+   tr N^2 8.25/3.75/4.25/0.75/1.25 for D5/E/S8/sext_hw/sext_Pf).
+
+MUST-FIX
+ M1. The "exceptions lemma" (sec. 0, 4: D5 wins only when a boson with operator affine in FIRST-moment data is integrated
+     out; "vectors wrong (second-moment)"; "a concave second-moment functional prefers E") is FALSE as stated.
+     Evidence: (i) record: P1 l.141 (N/missing_ingredients_2026-09-22/working/P1_ncg.md): the vector quartic with the
+     bosonic sign, -tr M_V^4 log, "contributes +88 to eta ... the only Li-directed piece found"; PSG/REPORT.txt l.134 calls
+     -tr M_V^4 "P1's Li-directed piece". This is a second-moment (M_V^2 ~ N_ab) bosonic functional pointing TOWARD D5.
+     (ii) [C ref_T]: tr N^2 (N_ab = Re<T_a H, T_b H>, i.e. tr M_V^4 up to normalisation) has its GLOBAL max on the unit
+     sphere at D5 (8.25, maximiser |mu|^2 = 2.5, |P6|^2 = 2e-11) and global min at the sextet hw (0.75); it is not a
+     function of mu (E, S8, real sextet: 3.75, 4.25, 1.25 at |mu|^2 0.5, 0, 0; a fit in (p6, p6^2, |mu|^2) leaves residual
+     0.21). So -tr N^2, concave in N, puts D5 at the unique fixed-norm minimum: a second-moment exception outside T(c).
+     The report cites P1 l.137-146 for item 4 but omits l.141. The report's one second-moment computation
+     (-sum e^{-ev N}) is a single functional, not a class statement.
+     Fix: restate as "every first-moment exception is T(c); second-moment functionals can point either way (tr M_V^2 and
+     -sum e^{-N} to E/sextet; -tr M_V^4 to D5, P1 l.141)"; drop "only", drop "vectors wrong" as a structural claim (it is a
+     magnitude/regime statement: P1 l.141-144 says the term is loop-sized and cannot be promoted without the lock), and
+     re-word the supertrace reading at the end of sec. 4 accordingly. The grade PARTIAL is unaffected; sec. 5(ii)'s "no
+     test" stands because the vector quartic is already computed and closed in the record (P1 l.142-144).
+
+SHOULD-FIX
+ S1. T(d) (Line arena) is supported only numerically ("[C: 0.5 at E]") but has a one-line proof, which should replace it:
+     for v with Schmidt weights (s, 1-s), M_A = 2(diag(s,1-s,0,0) - 1/4), M_B = 2(diag(s,1-s) - 1/2) are AFFINE in s and
+     s -> 1-s is a Weyl conjugation, so Phi(mu) is convex and symmetric in s on [0,1], minimal at s = 1/2 (E), uniquely if
+     Phi is strictly convex. [C ref_T: |mu|^2 0.5, 0.58, 0.82, 1.22, 1.78, 2.5 and lmax 0.5 ... 3.5 at s = 0.5 ... 1.0.]
+ S2. Item 9 footnote (***): "E is the Kempf-Ness point of the Line" is a misnomer. Kempf-Ness concerns mu = 0; on the Line
+     min |mu|^2 = 0.5 != 0 (no rank-one vector is polystable for PS). Say "E minimises every convex Phi(mu) on the Line
+     (S1)".
+ S3. The inventory column "H?" grades items 5, 7b, 10, 11 as second-moment "N" while item 4 cites P1 l.137-146; add P1
+     l.141 (-tr M_V^4) as its own row, graded N under T but D5-directed (it is the counterexample of M1).
+
+MINOR
+ m1. Lemma 1 cites Kirwan/AGS convexity ("intersected with a Weyl chamber it is a convex polytope"). For the unit sphere of
+     a reducible linear V the image is a union of joins, not obviously a polytope; the proof uses only the containment
+     mu(S(V)) in conv(union K.lambda_i), which follows from the decomposition and Wildberger. State that.
+ m2. Add the Borel-eigenline argument for "exactly two closed PS orbits" (above).
+ m3. T(a) uniqueness: say explicitly that the preimage of the extreme orbit is a single PS orbit because the torus supplies
+     the phase of (c1 r1)^2 (otherwise "D5's orbit" vs "D5's orbit times U(1)" is ambiguous).
+
+=====================================================================================================================
+2. fibre_boundary_scoping_2026-10-31
+   Counts: MUST-FIX 0, SHOULD-FIX 1, MINOR 2.   Grade CLOSED (argued + numerics): AGREE.
+=====================================================================================================================
+ - Iwasawa: G = K A N and A N is contained in every P_I, so G = K P_I and K is transitive on G/P_I = K/(K cap P_I).
+   Correct. K has no boundary fixed point since K cap P_I is proper. Correct.
+ - Strata table dims: S(O(k)_diag x O(6-k) x O(4-k)) gives 13, 8, 6, 7 for k = 1..4; flag rows {1,2} 7, {1,3} 4, {2,3} 4,
+   {1,2,3} 3, {1,4} 4, {3,4} 4, {2,4} 3, {1,2,4},{1,3,4},{2,3,4} 2, {1,2,3,4} 1 all check by hand. Stratum dims = 21 - dim.
+   [C ref_fibre: own so(6)+so(4) (so(6) from su(4) on Lambda^2 C^4 with real structure *conj, so(4) from su(2)xsu(2) on
+   C^2 x C^2 with eps x eps conj): dim(k cap p_k) = 13, 8, 6, 7 for k = 1..4, both orientation variants; joint eigenlines
+   in C^8: 0, 0, 0, 1.]
+ - THE E-LINE CLAIM (unverified in the scoping): CONFIRMED. The unique fixed line of the maximal isotropic 4-plane
+   stratum has Schmidt weights (0.5, 0.5) exactly, both variants [C ref_fibre_output.txt]: maximally entangled, the E
+   orbit (purities 1, 0.5, 0.5). Analytic reason: so(4)_diag acts on C^4 as (2,1)+(1,2) and on C^2_R as one doublet; the
+   only singlet is the eps-contraction of that doublet of C^4 with C^2_R, whose Schmidt matrix is eps/sqrt2. The so(2)
+   factor of O(6-4) acts on it by a scalar, so it is a fixed LINE (not vector). Consistent with the E orbit in the
+   record and in as_checks (Schmidt rank 2, equal weights); I did not compare stabiliser dimensions further.
+
+SHOULD-FIX
+ S1. Record the E-line result as verified (this report) rather than "expected, not separately verified", and add the
+     analytic singlet argument above; the side fact is then citable.
+MINOR
+ m1. "Fixed lines" are Lie-algebra joint eigenlines; the disconnected parts of S(O(k)_diag x ...) are not checked. They
+     can only remove lines, never add product lines, so the D5 verdict is unaffected; say so.
+ m2. The 8 "chirality/orientation variants" are asserted to agree; my check covers two orientation variants only, with
+     the same result. The chirality swap (4 vs 4bar) is an outer automorphism and cannot change Schmidt profiles.
+
+=====================================================================================================================
+3. early_universe_selection_2026-10-31
+   Counts: MUST-FIX 0, SHOULD-FIX 3, MINOR 2.
+   Gate answer (NO undeclared potential with D5 a local minimum, for the routes examined): AGREE.
+   I1 CLOSED (argued): AGREE.  I2 MODEL-BUILDING: AGREE (evidence needs correcting, S1).  I3 REFORMULATION: AGREE.
+=====================================================================================================================
+Citations checked (line content matches the claim): untested_corners NOTE l.29-36 (partner lock, H1-H4, -lambda tr(HH^+)^2
+   at l.36); ITER_05 l.37 (eta_eff = 0 degenerate), l.42-43 (opposite tilt -> E), l.245-252 (strict global minimum iff
+   (i)-(iii)), l.257 (window table, 2/3 < r < 1); time_direction NOTE l.140 and l.169-171; signature_transition l.44, l.520;
+   NAS l.67-71 (bidoublet -28.22/-32.00 vs -30.11); BP l.1302-1307 (N4, N6), l.1339 (relaxion scan open); SPEC l.398-404
+   (R5); topology_cosmology SCOPING l.25 (PS before end of inflation), l.107 (monopoles, Z2 strings, walls); NC l.158-160.
+
+SHOULD-FIX
+ S1. I2 decisive check: the stated reason "higher moments alternate in sign (+28.6, -2581, +1.6e5): the sign ... is that
+     of a declared coefficient" is an artefact. The entries are negative, so odd RAW power sums are negative. The central
+     moments are 28.58, 0, 102.1, 0, 364.6 for k = 2..6 at D5 and all 0 at E [C ref_i2]: D5's spectrum majorises E's
+     (equal means), so by Karamata EVERY convex function of the bidoublet masses is larger at D5 and every concave one
+     smaller (m^2, m^4, exp(m/10), (m+40)^3: D5 - E > 0; m^3, concave on m < 0: -2581). The stop's sign is therefore fixed
+     by the convexity of the stopping term, which is the declared choice; this is exactly Theorem T / prop:schur structure.
+     The conclusion (declared sign, >= 3 inputs, MODEL-BUILDING) stands; replace the argument.
+ S2. Gate: NC l.158-160 records that D5 is METASTABLE in the W_B sector (Test S-nu), where "history becomes the declared
+     sector of FD sec. 5". The gate should cite this case and classify it (declared sector), since the brief asks for "ANY"
+     potential with D5 a local minimum.
+ S3. Internal tension: I2's only prediction is a stop near eta_eff -> 0+, where D5 and E become nearly degenerate (the
+     U(8) point, ITER_05 l.37), while I3 argues "rival rank-one orbits are not degenerate inside the window, so no walls".
+     Near the relaxed stop they are near-degenerate; walls could form pre-inflation. Harmless for I3's verdict (inflated
+     away, as I3 itself argues), but say it.
+MINOR
+ m1. "Heterotic one loop anti-D5 (memory: heterotic gate 28 Oct)" cites the memory index, not a record file; cite
+     N/heterotic gate note directly.
+ m2. Gate bullet cites untested_corners "same note l.24" and "l.23", "l.25" for the PSG lock, finite Dirac ensembles and
+     per-sector cutoffs; l.23 is the JOR row of the table. Re-check the row numbers.
+
+=====================================================================================================================
+SUMMARY
+ anti_selection: MUST 1 / SHOULD 3 / MINOR 3. Theorem T VERIFIED (proof steps and own numerics); PARTIAL agreed; the
+   exceptions lemma ("only first-moment bosons") falsified by -tr M_V^4 (P1 l.141; tr N^2 globally maximal at D5).
+ fibre_boundary: MUST 0 / SHOULD 1 / MINOR 2. CLOSED agreed. E-line: CONFIRMED, Schmidt (0.5, 0.5).
+ early_universe: MUST 0 / SHOULD 3 / MINOR 2. All three grades and the gate agreed; I2's moment argument corrected.

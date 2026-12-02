@@ -1,0 +1,296 @@
+REFEREE REPORT - WORKSTREAM 1 (gauge-loop running on the minimal carrier)
+Independent referee, 5-6 Nov 2026 (23:43-00:50). Own code and outputs in working\referee_w1\ (listed at the end).
+Nothing in the project tree was edited or moved. The only project script run was w1/w1_analyze.py, after the grid
+had reached 1296 lines and no scan process was left (it rewrote w1_analysis.json). The author's modules were imported
+read-only (PYTHONDONTWRITEBYTECODE set, python -B, no __pycache__ written).
+
+Versions refereed. W1_PROTOCOL.txt: the frozen prefix (8833 bytes up to and including the marker, 0 CRLF) has sha256
+0c14bb49...d75a, checked at the start and again at the end, and equal to the witness. The author appended results
+R1-R11 below the marker at 00:15, during this review; this report covers them. REPORT.md: the 00:16 version. An
+earlier draft (23:34) was headed "Workstream 1 - FAIL against the frozen criteria". The current headline is "GW-PASS
+by the frozen rule; P1, P2 FAIL (K2); (i) CONDITIONAL". That is the correct application of the rule (C4), and it is
+the version that must be kept.
+
+SUMMARY OF VERDICTS
+  C1 machinery (37 invariants, beta functional, fit)       CONFIRMED
+  C2 gauge b and matching couplings                         CONFIRMED
+  C3 grid results (K1, K2, K4, tier 2)                      CONFIRMED WITH QUALIFICATION (Class A artefact; GW part of K4)
+  C4 K3, GW-PASS, overall "(i) CONDITIONAL"                 CONFIRMED (numbers and literal rule); coverage qualification
+  C5 GW formula, index 18, normalisation, v ~ 2.7 mu*       CONFIRMED
+  C6 robustness numbers and reading                         numbers CONFIRMED; reading fair in direction, too lenient in
+                                                            two specifics
+  C7 input (ii)                                             CONFIRMED (minor wording)
+  C8 input (iv), leading-log group theory                   CONFIRMED
+  C9 genericity                                             AGREE
+  Must-fix items: none in the current versions. Should-fix: 6. Minor: 8.
+
+C1. MACHINERY - CONFIRMED
+What I did:
+- Invariant count (ref_count.py). My method differs from count_characters.py. I computed Sym^k weight
+  multiplicities per slot by dynamic programming over weight vectors, convolved them per multidegree, and took the
+  trivial multiplicity from the positive-root-subset expansion CT[ch * prod_{a>0}(1 - e^{-a})], not from the
+  Weyl-group alternation. Result: 5 / 6 / 17 / 37. The counts agree type by type with invariants_run4_output.txt:
+    R2R~2 5; RR~LL~ 3; R~2L2 + conj 4; RR~PP~ 2; RR~P~P~ + conj 2; the three R~L.P2 pairs 6; L mirror 5+2+2;
+    P2P~2 2; PP~3 pair 2; P~4 pair 2.
+- Basis (ref_beta.py), with my own su(4) and su(2) generators and my own finite group elements, including U(1)_X:
+  * the 37 elements are invariant to 1.8e-15;
+  * they are linearly independent (80 points; smallest normalised singular value 1.7e-2);
+  * the decuplet basis is orthonormal, symmetric and colour-swap symmetric (dim 30), and the map is isometric
+    (|H|^2 = |phi|^2/2);
+  * U(1)_X (psi_L +1/2, psi^c -1/2) is an exact symmetry of the Yukawa terms (9e-16), so keeping only X-neutral
+    quartics is consistent.
+- Beta functional (ref_beta.py), at random field points, random couplings and random quartic coefficients. I used my
+  own M_V and M_F, and a Hessian from Richardson differences of gradients; the author's Hessian code was not used. The
+  gradients were checked against an exact 5-point stencil of Basis.val (5e-13). Relative deviations from the fitted
+  structure constants:
+    gauge part 7.9e-15; fermion part 1.4e-13; scalar part 7.2e-15; full functional, with gamma terms, 1.1e-14.
+  Two further checks:
+  * The exact O(128) identity 0.5 Gm(cN,cN) = 2(n+8) cN = 272 cN holds to 3.6e-13.
+  * Y2 (Delta: f^2/2; Phi: 4y^2) and C2 (Delta: 9/2 g4^2, 2 g_{L/R}^2; Phi: 3/4 g^2) are reproduced. The sign of the
+    gamma term (+gamma phi.grad V) is right; gamma = Y2 - 3 C2 is the Landau-gauge value.
+- Yukawa running (ref_yuk_check.py). My hand-derived betas agree with the author's generic engine to 7e-16 at
+  gL = gR (holomorphy kills the vertex terms):
+    16pi^2 beta_f_i = f_i[15/4 f_i^2 + 2 y_i^2 + 1/2 sum_j f_j^2 - 45/4 g4^2 - 9/2 gR^2]
+    16pi^2 beta_y   = y[6 y^2 + 15/4 f_3^2 - 45/4 g4^2 - 9/4 (gL^2 + gR^2)]
+  At gL != gR the projection onto the parity-symmetric M_f is inexact by construction (residual up to 0.3). That is
+  irrelevant here, because gL = gR identically.
+
+C2. GAUGE RUNNING AND MATCHING - CONFIRMED
+- b = (14/3, -11/3, -11/3), by hand and from my own group-theory code: T(10) = 3, T(3) = 2, three families of 16 Weyl
+  fermions, complex Delta_R, Delta_L and Phi.
+- Matching (ref_sm.py). I derived the SM coefficients from the general one- and two-loop formulas; they come out as
+  b = (41/10, -19/6, -7), the standard B matrix, Yukawa terms (17/10, 3/2, 2), and y_t terms 9/2 / 17/20, 9/4, 8.
+  RK4 from the record's couplings at M_t gives m_R = 4.518000e13 GeV, g3 = 0.568090, g2 = 0.540755 and
+  y_t(1-loop) = 0.484704, identical to the author. I did not recheck y_3 = 0.458480 (the record's value); the
+  author's V-y variant moves M_WR by less than 0.1 %.
+
+C3. GRID RESULTS - CONFIRMED WITH QUALIFICATION
+What I did: reran w1_analyze.py and read the raw jsonl files with my own script (ref_grid.py), re-identifying the
+orbit from the stored data.
+- Coverage: 1296 unique keys, none missing, plus 24 tier-2 points. 34 records predate D3 (the 33 read before D3 was
+  decided plus one more, as the author's R-section now says). The three of them that were rerun under D3
+  (w1_scan_verify_d3) agree to 12 digits in the P1 minimum and to all printed digits in M_WR.
+- K1: the P1 and P2 minimisers are the D5 orbit at 1296/1296 points (stabiliser 12 everywhere). Margins:
+  small/big <= 4.5e-8, |Phi|/big <= 1.1e-8, second/first Takagi value <= 3.9e-8. Delta_R condenses at 920 points and
+  its parity image Delta_L at 376 (allowed "up to parity").
+- K2: min V_4 on the sphere equals V_4(D5) to 1.5e-12. V_4(D5) at m_R is negative at every point (-0.0057 to -344).
+  No point has a bounded minimum in P1 or P2, so K2 fires in P1 and in P2.
+- GW: B > 0 at all points (3.3e-3 to 8.3e-3), so K2 does not fire in GW.
+- K4: no tachyon. The smallest P1 spherical-Hessian eigenvalue at D5 is +0.091. The GW-flat-direction Hessian over
+  Class B is at least +4.1e-4 (lambda_N = 0.001), +0.077 at lambda_N = 1 and +0.0815 at the in-band points.
+- Tier 2: 71 starts (11 + 60) at each of the 24 points, all D5. The largest tier-1 minus tier-2 excess is +1.3e-15,
+  below the 1e-9 threshold, so tier 1 is reliable.
+- Spot checks with my own RG and my own optimiser (ref_p1check.py: BFGS on the degree-0 objective V/|p|^4, 89 starts)
+  at (1e16, 1, 0.5681, D), (1e17, 0.1, 0.3, S), (2.435e18, 0.03, 0.03, H) and (3e16, 0, 0.5681, H). V_4(D5, m_R), the
+  P1 minimum, the minimiser, the Hessian minimum, mu* and M_WR all agree with the records to at least 6 digits.
+Qualification 1 (Class A artefact). At the 162 Class A points, mu* = Lambda_b and c(mu*) = 0 exactly, so V_4 is
+  identically zero on the sphere. Every start then has the value 0, and the stable sort returns the first start,
+  D5_R, so is_D5 is true by construction; the GW Hessian test returns 0.0 because all eigenvalues are filtered.
+  "D5 goes flat first at every point" is therefore vacuous in Class A: every direction is flat at Lambda_b, and
+  choosing one would need a comparison of the one-loop terms A, B across directions, which was not made. This has no
+  effect on K3 (Class A gives M_WR >= 6.2e15). The count should read: 1134 Class B points plus 162 degenerate ones.
+Qualification 2. w1_analyze.py tests K4 only at P1 points, whereas the protocol's K4 includes the GW flat direction.
+  The records carry that Hessian and K4 does not fire there (numbers above), but R3 should state it.
+
+C4. K3 AND THE DECISION RULE - CONFIRMED (numbers and literal application)
+Recomputation with my own pipeline (ref_rg_gw.py: own RK4 up- and down-runs, hand Yukawa betas, own assembly of the
+quartic beta from the verified constants, own spectra, own GW formula), at Lambda_b = 1e16 and lambda_N = 1:
+  pattern (f_max)   mu*          M_WR, own    M_WR, author
+  S (0.5681)        7.30955e13   7.52070e13   7.5207e13
+  H (0.5681)        7.30956e13   7.52054e13   7.5205e13
+  D (0.5681)        6.55346e13   6.62115e13   6.6211e13
+  H (1e-5)          7.69365e13   7.98002e13   7.9800e13
+  H (0.3)           7.66793e13   7.94228e13   7.942e13
+  S (0.5681), at Lambda_b = 3e16: M_WR 2.21976e14 (author 2.220e14).
+- Band entry, by my own bisection: lambda_N = 0.9211 (S, H), 0.6220 (D), 1.1835 (1e-5 H), 1.1570 (0.3 H); all equal to
+  k3_scan. Not in k3_scan: (0.4, D) 0.976 and (0.5, D) 0.776 (ref_edges_extra.py).
+- Exactly 5 grid points are in band, all at Lambda_b = 1e16 and lambda_N = 1: (0.4, D) 7.634e13, (0.5, D) 7.155e13,
+  (0.5681, S) 7.5207e13, (0.5681, H) 7.5205e13, (0.5681, D) 6.6211e13.
+- For Lambda_b >= 3e16 the band is never reached. Own values for the lowest pattern (0.5681, D) at lambda_N = 30:
+  1.52e14 at 3e16 and 5.0e14 at 1e17. M_WR stays above m_R everywhere: its asymptote at 1e16 is 5.1-6.2e13 GeV.
+- At the three in-band points I recomputed, D5 is flat first. My own 69-start BFGS at mu* finds the global minimum
+  V_4 = V_4(D5) = 1e-17 with a D5 minimiser (rank 1, stabiliser 12). The spherical Hessian at D5 is at least +0.0815,
+  with 10 zero modes (the radial direction and 9 Goldstones). B = 7.6e-3 to 8.1e-3.
+- Decision rule, applied literally (protocol s.3-4):
+  * K1 does not fire. K4 does not fire, at P1 points or GW points. K2 fires in P1 and P2 but not in GW. So the
+    mechanism is not FAIL.
+  * P1-PASS and P2-PASS need a bounded D5 minimum; there is none.
+  * GW-PASS needs K3 not to fire "with D5 flat first and B > 0 at the in-band points". That holds: lambda_N = 1 lies
+    inside the closed natural range [0.01, 1]. Nothing else is required. Mechanism verdict: GW-PASS.
+  * Overall under R5: the frozen text allows only "(i) CONDITIONAL on B1 (+B2/B3)" as the non-FAIL outcome. B2 stays,
+    because V-6 was not run. The frozen accounting also adds "a declared lambda_N"; the current ledger lists it,
+    together with Lambda_b ~ 1e16 and f ~ 0.4-0.57. "No fall in the count" is correct.
+- Qualification. Protocol s.2 asks for lambda_N* and the band interval "for each (Lambda_b, f pattern)". k3_scan covers
+  5 of the 27 f patterns at 2 of the 6 Lambda_b. The verdict is unaffected, but the coverage should be stated (S6).
+
+C5. GW FORMULA - CONFIRMED
+- Formula. V = phi^4 [lambda + A + B ln(phi^2/mu^2)], with A = (1/64pi^2) sum n m^4 (ln m^2 - c) and
+  B = (1/64pi^2) sum n m^4 per unit field. The minimum is ln(phi/mu*) = -A/2B - 1/4 when lambda(mu*) = 0.
+- Constants and multiplicities: c = 3/2 for real scalars and Weyl fermions and 5/6 for vectors; n = 1, 3 and -2. These
+  are the MS-bar Landau-gauge values. The Goldstones enter through V'' and vanish at mu*. dlambda/dt = 2B at mu*.
+- mu* is the first zero met going down from Lambda_b; it is bracketed on the 200-point grid and refined by brentq.
+- Index 18. The generators are ordered 15 su(4), then 3 su(2)_L, then 3 su(2)_R, so index 18 is sigma1/2 of su(2)_R.
+  Row 18 of M^2 at D5 has exactly zero off-diagonal entries, so it is a W_R^+- eigenvector with eigenvalue gR^2 v^2/2.
+  Own spectrum at unit D5 (couplings at m_R): 12 zeros; W_R gR^2/2 = 0.146208 (x2); leptoquarks g4^2/2 = 0.161363 (x6);
+  Z' (3 g4^2 + 2 gR^2)/2 = 0.776505.
+- Normalisation. v is the norm of the real field along the unit real D5 vector. Then |H_R|_F = v/sqrt2 and the
+  canonically normalised complex neutral component is <delta^0> = v/sqrt2, so M_WR = gR <delta^0> = gR v/sqrt2 (the
+  usual M_WR = g_R v_R with <delta_R^0> = v_R). My analytic value and sqrt(M2[18,18]) agree to all digits in every case.
+- -A/2B - 1/4 = 0.9866 (S), 0.9865 (H), 0.9691 (D) and 0.9943 (1e-5 H), so v/mu* = 2.64 to 2.70. This is plausible:
+  A/B = -2.47 is the m^4-weighted mean of (ln m^2 - c). At the S point at mu*, the scalar m^2 per unit field lie in
+  0.084-0.184 (118 nonzero modes; m^4-weighted mean of ln m^2 = -1.84, so ln m^2 - 3/2 ~ -3.3), and the vector m^2 are
+  0.147, 0.160 and 0.774 (c = 5/6). B is 54 % scalar loops (4.38e-3), 47 % vectors (3.78e-3) and -1 % fermions. The
+  128-scalar sector sets the GW scale as much as the gauge loops do.
+
+C6. ROBUSTNESS - NUMBERS CONFIRMED; READING FAIR IN DIRECTION BUT TOO LENIENT IN TWO SPECIFICS
+- V-2L (ref_variants.py).
+  * My two-loop coefficients come from the general formula, verified on the SM. They give
+    B = [[293.17, 76.5, 76.5], [382.5, 194.67, 3], [382.5, 3, 194.67]] and the Dirac term 4y^2, as v2l.py has.
+  * My run reproduces v2l exactly: S 8.0083e13 (+6.48 %), D 7.0772e13 (+6.89 %), 1e-5 H 8.4827e13 (edge 1.650).
+  * v2l omits the Majorana-Yukawa term of the two-loop gauge beta, Tr[C2(F) Y Y^dag]/d(G) = 7.5 sum f_i^2 for every
+    factor. With it included: S 8.0008e13 (+6.38 %), D 7.0562e13 (+6.57 %), D edge 0.746 instead of 0.753. The change
+    is negligible (m1).
+- Scale variation, reproduced with my own A and B. M_WR relative to its mu* value:
+    mu/mu*      e^-0.5   1.65    2.12    e
+    D, lN = 1   1.0106   1.059   1.119   1.206
+    S, lN = 1   1.013    1.057   1.118   1.204
+  "Flat below mu*" holds only roughly. R8's "within 0.3 % for mu in [mu* e^-0.5, mu*]" and REPORT's "less than 0.3 %
+  below mu*" are wrong: the deviation at mu* e^-0.5 is +1.1 % (D) to +1.5 % (1e-5 H). It is within 0.3 % only for
+  mu in [0.78, 1] mu* (S5).
+- Rate formula: correct. For V = lambda_N (phi.phi)^2/4, 1/2 tr V''^2 = 1/2 lambda_N^2 (n+8)(phi.phi)^2, so
+  dlambda_N/dt = (n+8) lambda_N^2/8pi^2 and dln lambda_N/dt = (n+8) lambda_N/8pi^2 = 1.7225 lambda_N for n = 128. The
+  engine satisfies this exactly (0.5 Gm(cN,cN) = 272 cN).
+- The reading. "Formal and narrow" is fair: the pass sits at a corner of the grid, Lambda_b = 1e16 (the lowest),
+  lambda_N = 1 (the top of the natural range) and f_max >= 0.4 (near the top of the f range). The reading is too
+  lenient in two places:
+  (a) "Only pattern D at lambda_N ~ 0.6-1 survives the variants" holds for each variant taken alone, with a factor-2
+      scale range. It fails on the author's own scale range. At mu = e mu* (which is ~ v = 2.6-2.7 mu*, where the logs
+      of the heavy masses are smallest) D leaves the band too: 7.98e13 > 7.681e13. Adding V-2L to a factor-2 scale
+      change also takes D out (6.62e13 x 1.066 x 1.12 ~ 7.9e13). No in-band point survives the full one-loop
+      uncertainty.
+  (b) "At the edge of reliability" understates the problem at the boundary.
+      * The in-band values lambda_N >= 0.62 put Lambda_b within 0.6-0.9 e-folds of the one-loop Landau pole of the
+        norm coupling. From 1/lambda(t) = 1/lambda_N - 1.72 (t - t_b), the pole is at 1.8-2.5 Lambda_b.
+      * They exceed the tree-level unitarity estimate for the O(128)-singlet channel by 3-10x. The amplitude is
+        |M| = 2 lambda_N (n+2) = 260 lambda_N, and |a0| <= 1/2 gives lambda_N <= 8pi/(n+2) = 0.19, or 0.10 without the
+        identical-particle factor.
+      * The band is reached because M_WR approaches its one-loop strong-coupling asymptote (5.1-6.2e13 at
+        lambda_N = 30). The pass is thus a property of the lambda_N -> infinity limit of the one-loop flow from
+        Lambda_b = 1e16, which is exactly where a one-loop treatment is least trustworthy.
+  Neither point can change the verdict (protocol s.5), but the reading should drop the exception for D, or say that D
+  survives each variant separately but neither their combination nor mu ~ v (S1, S2).
+  (c) The specialist question in REPORT s.7 refers to "two-loop (n+8)^2 lambda_N^3 terms". Terms of order
+      (n+8)^2 lambda^3 are leading logs, which the one-loop running already resums. At large n the genuine two-loop
+      beta coefficient of an O(n) quartic grows only linearly in n, because the bubble chain is one-loop exact at
+      leading order in 1/n. Suggest rephrasing (m4).
+
+C7. INPUT (ii) - CONFIRMED (minor wording)
+- Which column is up-type. psi^c transforms with conj(q_R), so psi^c_{a=0} has T3R = -1/2 (nu^c, u^c). The Dirac term
+  psi_L^T (1 x conj Phi) psi^c with Phi = diag(1,0) pairs psi_L(al = 0) with psi^c(a = 0) for all four colours,
+  including nu_L-nu^c (ref_ii.py). D5 = e_(3,0) e_(3,0)^T gives the nu^c Majorana mass. The analysis script's
+  up = [0, 2, 4, 6] is Re/Im of Phi[0,0] and Phi[1,0], i.e. column 0. Correct.
+- My own Hessians at unit D5, in the Phi block: the gauge functional gives 3 gR^4 x 1 exactly (deviation 0, so no
+  split); the fermion functional acts on column 0 only, with value 2 f^2 y^2 = 0.135681.
+- Sign. -tr(M_F M_F^dag)^2 contains -4 f^2 y^2 |H_R|^2 |Phi_col0|^2. Running down from Lambda_b therefore makes the
+  column-0 portal positive, and the up-type doublet is the heavier one under a common Phi mass.
+- Grid: up-type heavier at 1293/1296 points. The split scales as f^2 (median 2.1e-8 at f = 1e-3, 7.6e-3 at 0.5681); the
+  up-down mixing is at most 5.7e-11.
+- Size check against my own leading-order box, (2/16pi^2) int f_3^2 y^2 dt along my own up-run: grid/estimate = 1.17
+  to 1.99, the excess coming from the gamma terms and scalar feed-down. At most points the ratio at f = 1e-5 equals the
+  one at 1e-3. So the f = 1e-5 split, (1-3.5)e-12, is the box itself at the numerical floor, not pure noise; the 3
+  negative points are noise (m2).
+- Sign logic. With PQ exact, the top mass comes only from column 0, so the light doublet must be column 0, and a heavier
+  column 0 is the wrong sign. Agree: (ii) UNCHANGED.
+
+C8. INPUT (iv) - CONFIRMED
+- Analytic check. At unit real D5 take O = sum_AB (M^2_D5)_AB g_A g_B T_A T_B on the (15,2,2), with x = g4^2 and
+  y = gR^2. Ingredients: the leptoquark part sum_LQ T^2 = C2(SU4) - C2(SU3) - t15^2; T1R^2 + T2R^2 = 1/2 on the
+  bidoublet; and the T15-T3R block [[3x/2, -sqrt(6xy)/2], [-sqrt(6xy)/2, y]]. Eigenvalues of O:
+    octet x^2/2 + y^2/2; colour (anti)triplet 2x^2 + y^2/2 +- xy; singlet (T15 direction) 2x^2 + y^2/2; Phi y^2/2.
+  The real-coordinate mass^2 is -(6L/16pi^2) O.
+- Numbers (couplings at m_R; Lambda_b = 1e16 / 2.435e18): triplet -0.070870 / -0.142991, singlet -0.051508 / -0.103926,
+  octet -0.019456 / -0.039255, Phi box -0.008771 / -0.017698. My own numerical construction of the (15,2,2) (ref_iv.py)
+  gives the same four eigenvalues, identical to iv_leading_log.py. The Casimirs C2(15) = 4 and C2(2) = 3/4, and the
+  factors exp(6 C2 L/16pi^2) = 1.426 / 2.046 (Sigma) and 1.094 / 1.199 (Phi), are confirmed.
+- Logic. A light doublet needs m_Phi^2(m_R) ~ -p_Phi v^2 < 0, so the PS-universal mass is tachyonic. The coloured Sigma
+  then gets -p_Phi v^2 r_S/r_P + p_Sc v^2 < 0 for every lambda_N, since p_Sc < p_Phi and r_S > r_P > 0. (iv) is not
+  derived, and this holds throughout the LL estimate.
+- Minor: "0.06-0.14 v^2 below Phi" (Sigma inside the norm) should be 0.062 to 0.125, i.e. 0.06-0.13 (m3).
+
+C9. GENERICITY - AGREE
+Nothing in w1 refers to the DeWitt metric (grep). The model, invariants, betas, matching and GW formula are those of a
+generic left-right-symmetric PS model with this content. The D5 preference of the gauge quartic is Phase-0
+representation theory. Programme-specific choices enter only as inputs: B2, the m_R of the record, the Lambda_b grid.
+
+MUST-FIX
+  None in the current versions. The superseded 23:34 headline "FAIL against the frozen criteria" would have been a
+  must-fix; it must not come back.
+
+SHOULD-FIX
+  S1 Robustness (R8 last paragraph, REPORT s.1 bullet 4, ledger (i)). Replace "only pattern D survives the variants"
+     with: "D survives each variant separately (V-2L 7.06-7.08e13; x1.12 at 2 mu*), but not mu = e mu* ~ v (7.98e13)
+     and not V-2L combined with a factor-2 scale change (~7.9e13); no in-band point survives the full one-loop
+     uncertainty."
+  S2 Perturbativity (R8; REPORT s.4 step 10). State three things: the in-band lambda_N >= 0.62 sit 0.6-0.9 e-folds below
+     the norm coupling's one-loop Landau pole; they exceed the tree-unitarity estimate lambda_N <~ 0.1-0.2 for the
+     128-scalar singlet channel; and the band is reached through the strong-coupling asymptote of M_WR (5.1-6.2e13 at
+     lambda_N = 30).
+  S3 Class A in GW (R4; REPORT K2 row). "D5 flat first at 1296/1296" is vacuous at the 162 Class A points (V_4 == 0 at
+     mu* = Lambda_b; the multistart returns its first start; the Hessian test returns 0). Restate it as 1134 Class B
+     points, with Class A degenerate (the direction is not decided at tree level). w1_analyze's 'GW_ok' includes them.
+  S4 K4 for the GW flat direction (R3; w1_analyze.py). Report it: +4.1e-4 at lambda_N = 0.001, +0.077 at lambda_N = 1,
+     +0.0815 at the in-band points, Class A degenerate. Add the test to the script.
+  S5 Scale-variation numbers (R8; REPORT s.4 variants). "Within 0.3 %" over [mu* e^-0.5, mu*] (or "below mu*") should be
+     "within 1.5 % (within 0.3 % for mu in [0.78, 1] mu*)".
+  S6 Protocol s.2 coverage. State that band intervals were computed for 5 f patterns at 1e16 and 3e16 only. Add
+     (0.4, D) 0.976 and (0.5, D) 0.776 at 1e16. Note that for Lambda_b >= 3e16 every value exceeds the band for
+     lambda_N <= 30 (checked on the lowest pattern: 1.52e14 at 3e16, 5.0e14 at 1e17).
+
+MINOR
+  m1 V-2L (v2l.py, v2l_largef.py) omits the two-loop Majorana-Yukawa gauge term, 7.5 sum f_i^2 per factor, in the same
+     normalisation as the 4y^2 Dirac term. Effect: -0.1 % (S) and -0.3 % (D) on M_WR; D edge 0.753 -> 0.746. Include it
+     or state it.
+  m2 REPORT step 9 says "numerical noise of order 1e-12" at f_max = 1e-5. The expected box value there is (1-3.5)e-12,
+     the same size as the noise. R9's "at the noise level" is fine; "noise" alone is not.
+  m3 REPORT (iv): "0.06-0.14 v^2" should be "0.06-0.13 v^2".
+  m4 REPORT s.7: rephrase the large-n question (C6(c)). For example: "are O(1/n) and two-loop terms under control at
+     lambda_N ~ 1, within an e-fold of the Landau pole?"
+  m5 R2 / REPORT: the minimiser condenses the parity image Delta_L at 376/1296 points. Say "Delta_R or its parity image".
+  m6 R7 says the GW reading "removes the m_R/Lambda tuning"; the ledger says (v) is UNCHANGED, traded for lambda_N and
+     Lambda_b ~ 1e16 ~ 220 m_R. The ledger is the accurate statement; harmonise the two.
+  m7 "P1/P2 FAIL (unbounded at m_R)": the frozen K2 test is on the quartic at m_R. The RG-improved potential is bounded
+     (lambda_D5(mu) > 0 above mu*), and its minimum is the radiative one. Suggest "no vacuum at the tuned scale m_R:
+     the D5 quartic is already negative there".
+  m8 iv_leading_log.py holds the couplings at their m_R values across L. That is fine for a label NUMERICAL-LL; say it.
+
+OVERALL ASSESSMENT
+The W1 machinery is correct; I reproduced every element with my own code:
+- the 37-element invariant basis, its completeness and invariance;
+- the one-loop beta functional, gauge, fermion, scalar and anomalous-dimension parts, to 1e-13;
+- the Yukawa running;
+- the matching couplings;
+- the GW construction and the W_R mass, with an independent integrator and spectra.
+The grid results are as claimed. Gauge-loop running selects the D5 orbit at every point, without tachyons. The D5
+quartic is negative at m_R everywhere, so P1 and P2 fail (K2). The GW reading gives M_WR in the band at exactly five
+grid points, all at Lambda_b = 1e16 GeV and lambda_N = 1. Applied literally, the frozen rule gives mechanism GW-PASS
+and the overall verdict "(i) CONDITIONAL on B1 + B2 + B3" (with a declared lambda_N), with no fall in the count of
+declared inputs. The author's current text states this correctly. The pass, though, is weaker than "narrow":
+- it sits at the corner of every frozen range;
+- it lies inside the one-loop theory uncertainty for every pattern, pattern D included once mu ~ v is allowed;
+- it needs a boundary coupling within an e-fold of the 128-scalar Landau pole, above the tree-unitarity estimate.
+It is best described as a formal one-loop pass with no robust content. None of the referee's points changes a frozen
+verdict. The should-fix items correct how robust and how well covered the result is said to be.
+
+REFEREE FILES (working\referee_w1\; each *_output.txt is the run log)
+  ref_count.py ............ independent invariant count (C1)
+  ref_beta.py ............. structure constants vs own functional; invariance; Y2, C2 (C1)
+  ref_yuk_check.py ........ hand Yukawa betas vs generic engine (C1)
+  ref_sm.py ............... SM coefficients from general formulas; matching (C2)
+  ref_rg_gw.py ............ own RG + GW; flat-first at mu*; W_R spectrum and index 18 (C4, C5)
+  ref_grid.py ............. own reading of the complete grid; K1-K4; tier 2; (ii) table (C3, C4, C7)
+  ref_p1check.py .......... own RG and own multistart at 4 grid points (C3)
+  ref_variants.py ......... band edges, V-2L incl. Majorana term, scale variation, unitarity (C4, C6)
+  ref_edges_extra.py ...... edges for (0.4, D), (0.5, D); M_WR(lambda_N <= 30) at 3e16, 1e17 (C4)
+  ref_ii.py ............... up-type column, gauge/fermion Phi-block Hessians, box estimate vs grid (C7)
+  ref_iv.py ............... own (15,2,2) gauge-box spectrum (C8)
+  w1_analyze_rerun_by_referee_output.txt ... output of the author's w1_analyze.py on the complete grid

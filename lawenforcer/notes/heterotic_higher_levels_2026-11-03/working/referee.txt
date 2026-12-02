@@ -1,0 +1,394 @@
+REFEREE REPORT -- TEST HG-L, THE HETEROTIC GATE AT HIGHER LEVELS (3 Nov 2026)
+Referee: independent subagent, 3 Nov 2026. STATUS: FINAL.
+Reviewed: REFEREE_BRIEF.txt; PROTOCOL.txt; FREEZE.txt; working/hgl_scan.py and hgl_scan_output.txt;
+working/prefreeze/ (both runs); working/hgl_diag.py and hgl_diag_output.txt; REPORT.txt; SUMMARY.md;
+RECORD_EDITS_PROPOSED.txt. Background: HG NOTE.md sec. 0, 2.3, 3.3; HGR F1 (l.29-56) and rc3d output; HLC sec. 2-5, 9;
+G5 PROTOCOL sec. 3; the target record files (BP NOTE.md sec. 9.3, SPEC.md K2, HG NOTE.md, HLC NOTE.md, START_HERE.md).
+Own code (working/referee_checks/, each with its _output.txt; run with python -B, single-threaded). None of the
+author's code is imported, except rc5, which execs the head of my own rc4.
+  rc1_integrity.py    hashes, the one-line pre-freeze edit, engine blocks (splitlines slicing, not split(b'\n')).
+  rc2_weights.py      SU(4) Casimirs by the Young-diagram formula and dims by hook-content (the script uses the
+                      inverse Cartan matrix); (S) set; Pareto set; Sym^2(10,1,3) decomposed by weight multisets.
+  rc3_embeddings.py   C-A re-derived by irreducible constituents (with a subadditivity argument), plus JOINT
+                      embeddings of SU(4) x SU(2) x SU(2) into one simple parent (not in the protocol), and the
+                      conformal subsets.
+  rc4_running.py      own Machacek-Vaughn coefficients (exact fractions), own fixed-step RK4 in ln mu (no scipy),
+                      own roots; one-loop closed forms; a scan of EVERY strict-K2 LR set, not only (S) sets; the
+                      bound check.
+  rc5_sensitivity.py  G-X stop, G-asym 2D roots, k values inside the window, g_s bounds for the k = 5, 7 classes.
+
+=====================================================================================================================
+A. SUMMARY
+=====================================================================================================================
+Every number I recomputed agrees with the run log: the hashes, the (S) set and its exact weights, the Lemma-F, C-H,
+C-A and C-E costs and passing sets, m_R0, the two-loop B matrices, the roots, and the bound check (to the printed
+digits). The verdict HGL-DEAD follows from the pre-registered rule. Lemma F holds step by step. The bound of sec. 4.6
+holds at two loops, with a thin margin that the report states honestly.
+The main problem is one of scope. The report and the record notes say that (G) "does not depend on the construction
+class" and fails "in any construction". That is true only if the Pati-Salam currents exist as such at the string
+scale. The k4 >= 9 realisations of C-H, C-F and C-A are all diagonals of products. If the diagonal breaking sits below
+M_s, the tree-level relation applies to the product factors, and the extra asymptotic freedom of the product phase
+lowers the g_s needed. Nothing in the test excludes this (S1). It does not change the verdict: the classes that can be
+realised fail (C) anyway, and C-A's three passes cannot be Higgsed to the diagonal at all (O6). The other corrections
+are wording.
+Counts: 5 required corrections (S1 substantive in scope, S2-S5 minor), 9 optional suggestions.
+Overall: ACCEPT WITH CORRECTIONS.
+
+=====================================================================================================================
+B. TASKS
+=====================================================================================================================
+R1 Integrity -- CONFIRMED (one item not byte-checkable).
+ - sha256 of PROTOCOL.txt, hgl_scan.py, two_step_line_2loop.py, pt_engine.py and both pre-freeze outputs equal
+   FREEZE.txt exactly, with the stated sizes (rc1). hgl_scan_output.txt prints the frozen PROTOCOL hash (526806b7...)
+   and the script hash (d0773918...). PROTOCOL.txt and hgl_scan.py contain no CR bytes.
+ - The one-line claim holds. The PROTO_SHA line occurs once. Restoring "PROTO_SHA = None          # filled in after
+   the freeze (FREEZE.txt)" gives 1088f349ba44c614407c9bca29ef3787b0807bc099e497bf31fe8152cee1972a, the hash the final
+   pre-freeze run printed.
+ - ENGINE-SM is byte-identical to two_step_line_2loop.py l.10-126 (6370 bytes), and ENGINE-PS to pt_engine.py
+   l.219-330 (6311 bytes). I sliced with splitlines(keepends=True), not the script's split. Both sources are committed
+   and unmodified (git status clean for them; 685e0fa, 18338dc).
+ - Pre-freeze edits.
+   - Run 0 (15:42:49) printed the same PROTOCOL hash as the final run. So the protocol did not change after run 0.
+   - The script's hash changed from 2b3ed40e... to 1088f349..., and the 13 control lines are identical in the two
+     runs.
+   - controls() never calls roots() or asym_cross(): KH-4 has its own root loop, and KH-8 uses ps_path only. So both
+     edits are in code the controls do not run.
+   - Both outputs end "(controls only; the test was not run)". No test level set was evaluated in a logged run, so
+     no test result could have informed the edits.
+   - Not checkable: the run-0 script itself is not archived, only its hash. So "exactly two edits, roots unchanged by
+     construction" cannot be byte-checked (O7).
+
+R2 (S) -- CONFIRMED.
+ - Exact recomputation by a different Casimir formula (rc2). C2(20') = 6, C2(35) = 12, C2(45) = 8, C2(84) = 10 and
+   C2(10) = 9/2 reproduce the script's table.
+   - There are 2500 left-right-symmetric strict-K2 sets with k4, k <= 99, and 2189 pass (S).
+   - Counted by hand: 31 (k = 5) + 43 (k = 7) + 45 (k = 9) + 45 x 46 (k >= 11) = 2189.
+   - Pareto-minimal sets: (9;11,11), (11;9,9), (15;7,7), (39;5,5). The exact weights match REPORT sec. 2.
+   - No k <= 3 passes (6/5 > 1).
+ - Strict K2 with kL = kR. k4 odd and 2k = 2 (mod 4) give k odd (HLC sec. 3), as applied.
+   - Integrability is applied correctly: a+b+c <= k4 and 2j <= k. It never binds, since (35,1,1) forces k4 >= 9 and
+     (20',1,5) forces k >= 5.
+   - The conjugates and parity images have the same weights at kL = kR.
+ - The Kostant set. Sym^2(10,1,3) = (35,1,5) + (35,1,1) + (45,1,3) + (20',1,5) + (20',1,1) (rc2, weight multisets),
+   and the Cartan component is (35,1,5). A set-theoretic argument shows why the three channels suffice and (20',1,1)
+   is redundant:
+   - (45,1,3) is the 2 x 2 minors of Delta read as a 10 x 3 matrix, so its zero set is the factorised Delta = A (x) t;
+   - on A (x) t, (20',1,5) is P_20'(AA) (x) P_5(tt). P_5(tt) is nonzero for t nonzero, and P_20'(AA) is the 2 x 2
+     minors of the symmetric A, so this forces rank A = 1;
+   - (35,1,1) is P_35(AA)(t.t), which then forces t.t = 0;
+   - (20',1,1) is P_20'(AA)(t.t), which vanishes once rank A = 1.
+   Each of the three is needed. KB (rank-4 A, isotropic t) is a zero of (35,1,1) + (45,1,3), and CB (rank-one A,
+   real t) is a zero of (20',1,5) + (45,1,3).
+   So the Kostant set is the right necessary and sufficient condition for an exact-zero selection. That is V = 0 at
+   the SM point, which needs Delta-bar nonzero for D-flatness and so no Delta-Delta-bar coupling, since every such
+   channel is nonzero at D5 (HG's table). That is the selection HG sec. 3.3 and HGR F1 mean.
+   - Remark, not a correction. HG excluded a selection with a positive minimum by its tie test, using only the
+     channels allowed at (5;5,5) and (3;13,13). At the (S) levels (84,1,1), (84,1,3) and (15,1,5) are allowed as well,
+     and (84,1,1) prefers D5 to KB (0.133 against 0.300). So the tie test does not carry over.
+   - This is harmless here: in the decisive contents (G) fails at every strict-K2 LR level set, (S) or not (O1).
+ - h <= 1 is used only as a necessary condition: PROTOCOL sec. 1 and sec. 8, REPORT sec. 2 and sec. 3. Correct.
+
+R3 (C) -- CONFIRMED (with notes; nothing changes a REPORT number).
+ - Lemma F, step by step.
+   (a) Orbits. On an orbit of n isomorphic blocks the fixed algebra is the diagonal image of g_1^Stab. Index and
+       cost both scale by n. A simple factor of a direct sum lies in one Gamma-stable summand, so different orbits
+       combine only through the diagonal breaking. Right.
+   (b) su(n). The fixed algebra is the traceless anti-Hermitian part of the commutant of a compact group of unitary
+       and antiunitary operators, of Wigner/Dyson type R, C or H.
+       - su(4) arises as su(M), dim M = 4: index d on support 4d (no pairing), or index 2d on support 8d (the
+         complex-type pairing). The support is 4*iota either way, so the cost is >= 4*iota - 1 >= 3*iota.
+       - Or as so(M), dim M = 6: index 2d on support 6d = 3*iota, so the cost is >= 3*iota - 1, which equals
+         (5/2)*iota only at iota = 2, n = 6 (SU(6)_1 with the Chevalley involution).
+       - sp(M) never gives su(4). Right.
+   (c) so(n). The real commutant gives so(6) x 1_d (index d, support 6d: cost >= 3*iota) or u(4) (index d,
+       support 8d: cost >= 4*iota). Right.
+   (d) Triality. The fixed algebras of D4^(3)-type automorphisms are G2, A2 or A1 x A1, all of rank 2 < 3. Right. The
+       SU(2)_3 block at cost 4 that the script adds is the A1 x A1 case.
+   (e) Exceptional parents. I re-derived the A3 indices through the maximal subalgebras:
+       - E6 via A5 x A1, D5, F4 and C4 (C4 gives index 2, through 27 = 6 + 6 + 15);
+       - E7 via D6 x A1, A7, A5 x A2 and F4 x A1;
+       - E8 via D8, A8, E7 x A1, E6 x A2, A4 x A4 and G2 x F4.
+       This gives {1, 2} for E6 and E7 and {1, 2, 4} for E8, with index 4 only through D8, 16 = 15 + 1. I checked that
+       index directly: 120 = 4 x 30 from 15 + 15' + 45 + 45bar + 2 x 64.
+       The exclusion argument is sound at each step:
+       - Schur on the 15-isotypic piece, which is real type, so the action is +-1;
+       - Aut(so(16)) = O(16)/{+-1}, so the restriction is Ad(diag(e, e'));
+       - e e' = -1 would swap S+ and S-, incompatible with the 128 of e8;
+       - so so(16) lies in the fixed algebra, and su(4) is not an ideal of it.
+       My subalgebra lists are from memory, like the author's ([L-memory]). An index-3 A3 is not excluded by
+       dimension counting alone (27 = 20' + 6 + 1 has T = 9), only by the subalgebra chains.
+   So: within C-F, SU(4) costs >= (5/2)*iota, and >= 3*iota at odd iota. SU(4)_k4 costs >= (5/2)k4 + 1/2 at odd
+   k4. That is >= 23 at k4 >= 9, and (C) fails in C-H and C-F at every (S) set.
+ - Sharing a block between SU(4) and SU(2) factors cannot undercut the C-F bound "cF4 + 2 c_sug(SU(2)_k)". In su(n)
+   and so(n) the supports of different commutant factors are disjoint. In E-type blocks the hosted fixed algebra has
+   Sugawara c <= the parent's, and cF4 equals c_sug at iota <= 2.
+ - C-H costs and KH-6. These are reproduced by hand for all nine HLC R6 rows (e.g. (5;3,3): 13 + 2 x 5/2 = 18). The
+   odd-k4 formula (5/2)k4 + 1/2 is exact. (9;11,11): 23 + 13 = 36; (11;9,9): 28 + 10 = 38. The C-F bound 365/13 is
+   right.
+ - C-A, re-derived (rc3).
+   - Conformal single blocks: SU(4) at 1, 2, 4, 6, 8 (SU(4)_1, SU(6)_1, SO(15)_1, SU(10)_1, SO(20)_1); SU(2) at 1, 2,
+     4, 10 and G2_1 at 28. This is the known list (KH-7).
+   - Diagonal SU(4) costs: 13 (k4 = 9), 18 (11), 19 (13), 22 (15), 22 (17), 19 (21, via SU(20)_1 with the 20'').
+   - Odd SU(2) levels costing <= 9/2: 1, 3, 5, 7, 11, 29, 35, at the stated costs.
+   - Passes: C-A {(9;11,11) 20, (9;29,29) 103/5, (9;35,35) 107/5}; C-E drops (9;35,35). As reported.
+   - Wording: PROTOCOL sec. 3.6's "every SU(4)_k4 with k4 >= 11 costs >= 18" holds at odd k4 only. SU(4)_12 costs
+     35/2 (SO(35)_1, or Sp(20)_1 via 10 + 10bar). This is harmless under strict K2 (O4).
+ - What C-A's definition misses: joint embeddings of SU(4) x SU(2) x SU(2) into one simple parent. Any embedding into
+   a product of simple parents is a diagonal sum of its projections, so this is the only gap of that kind.
+   - rc3 finds 23 joint classical blocks strictly cheaper than their factorwise realisation. Examples:
+     - SO(24)_1 > SU(4)_4 x SU(2)_6 x SU(2)_6 (conformal, saves 5/2);
+     - SU(12)_1 > SU(4)_3 x SU(2)_16 (saves 3);
+     - SO(18)_1 > SU(4)_3 x SU(2)_12 (conformal);
+     - SO(9)_1 > SU(2)_6 x SU(2)_6;
+     - Sp(6)_1 > SU(2)_3 x SU(2)_8.
+   - They lower some (S) sets ((9;13,13) from 23 to 227/10; (11;13,13) from 28 to 25), but none reaches 22. The C-A
+     and C-E passing sets are unchanged (O5).
+   - Exceptional joint embeddings I checked only along regular chains: E8 > SU(4)_1 x SO(10)_1 > ...; E7 > SO(12) x
+     SU(2); E6 > SU(6) x SU(2). None is strictly cheaper than factorwise.
+ - c(G_k) < 21 at every level (15k/(k+4) < 15, 3k/(k+2) < 3), so no level bound comes from c(G_k) <= 22. Right. The
+   range over (S) is 15.46-20.30.
+ - The class list is honest about what each class covers. Two clarifications would help: C-A is factorwise (O5), and
+   the C-A passes are central-charge statements whose cheapest blocks cannot even be Higgsed to the diagonal (O6).
+
+R4 (G) -- CORRECTION NEEDED (scope, S1; wording, S2 and S3). All numbers are reproduced.
+ - Matching. These are G5's conventions, exactly:
+   - 1/alpha_a = k_a/alpha_s (Ginsparg), and g_s^2 = 4 pi k alpha_L, i.e. g_s = sqrt(4 pi k/aL);
+   - M_s = 5.27e17 g_s GeV (Kaplunovsky);
+   - the window: |log10(mu/M_s)| <= 0.3 and g_s <= 1.5;
+   - G-asym uses m_R >= 1e4 GeV, as G5 does.
+   With aR = aL above m_R, a4/k4 = aL/k is the only condition.
+ - One-step breaking and tree matching at m_R. The relation 1/gR^2 = (5/3)/g1^2 - (2/3)/g3^2 is the inverse of
+   1/g1^2 = (3/5)/gR^2 + (2/5)/g4^2 with g4 = g3. Right.
+ - G-min and G-conj are as stated. My exact MV coefficients reproduce:
+   - b = (-14/3, 11/3, 11/3) and (4/3, 31/3, 31/3);
+   - G-min's B: B_44 = 1759/6, B_4L = 153/2, B_L4 = 765/2, B_LL = 584/3 (= 194.7);
+   - the SM b and B.
+   Both systems are symmetric under L <-> R (B_LL = B_RR, B_4L = B_4R, B_L4 = B_R4, top term symmetric). The line
+   gL = gR is therefore invariant, and by uniqueness of solutions no path with gL != gR at m_R can ever cross it.
+   aR(m_R) - a2(m_R) is monotone (one-loop slope -2.33 per e-fold), so m_R = m_R0 is forced and unique.
+ - Independent numbers (rc4, own RK4 and own coefficients).
+   - m_R0 = 4.51800e13 GeV, gL = gR = 0.540755, 1/a4 = 38.938, 1/aL = 42.974.
+   - One loop: 5.171e13, from both the integration and the closed form.
+   - Two-loop roots, all equal to the log to the printed digits:
+     - G-min (11;9,9): mu 3.109e17, g_s 1.7668, -0.476;
+     - G-min (17;13,13): 2.149e18, 2.1680, +0.274;
+     - G-min (19;15,15): 8.668e17, 2.3060, -0.147;
+     - G-min (27;21,21): 1.327e18, 2.7410, -0.037;
+     - G-min (11;11,11): 8.631e14, 1.8425;
+     - G-min (13;9,9): 3.483e19, 1.8616, +1.550;
+     - G-conj (13;9,9): 6.750e17, 2.2068, -0.236;
+     - G-conj (11;9,9): 4.927e16, 1.9839;
+     - G-conj (17;11,11): 1.619e18, 2.5447, +0.082.
+   - One-loop closed form at (11;9,9), from the two-loop values at m_R0: 5.098e17, g_s 1.736, -0.254 (diag D3).
+   - G-asym (rc5): (25;23,23) at m_R 4.464e8, mu 1.643e18, g_s 2.4660, +0.102; (23;21,21) at 2.478e8, 2.807e18,
+     g_s 2.3506.
+   - Inside 0.3, the least k among G-min (S)-set roots is 13, as REPORT sec. 4 says. In G-min and G-conj a4/aL is
+     monotone above m_R0, so there is one root per set and none is missed.
+ - The analytic bound of sec. 4.6.
+   - "Adding fields only raises b_a." True at one loop. It holds at two loops too, by a comparison argument (O2).
+     The engine system is cooperative: B_ab >= 0 for a != b, the top term lowers beta, and y_t falls when the gauge
+     couplings grow. Every added field raises b_a and every B_ab. So B-fam bounds 1/alpha_4 and 1/alpha_L at every
+     mu > m_R for every content with the same m_R.
+   - "The lowest m_R is the most favourable." The rates are 1.698 and 0.531 per e-fold, against 1.114 and 0.504.
+     The two-loop maxima are monotone in m_R: at M_t itself 72.771 and 49.091 (rc4; the log starts at 200 GeV:
+     72.679 and 49.088). Nothing changes (O3).
+   - Margin against corrections. One loop gives 49.457, two loops 49.091, against the 50.265 needed at k = 9.
+     - The two-loop shift (-0.37) is included. The remaining margin, 1.17 in 1/alpha_L (2.3 %, 1.2 % in g_s), is large
+       against the two-loop top term (0.016, rc4) and the SM input uncertainty (<~0.02 in 1/alpha_2(M_t)).
+     - B-fam has no threshold for SU(2)_L at m_R: no SU(2)_L-charged state is heavy there.
+     - Three-loop terms are not computed. I estimate them at the 1e-3 relative level [I].
+     - Only string thresholds (+1.2 needed in B-fam, +14 in G-min at (11;9,9)) or the scope item of S1 can move it.
+   - "Fails at every (S) set, every level, every content."
+     - For k >= 9 it is established for matching scales up to MU_CAP.
+     - For k = 5 and 7 the report shows only that 1/alpha_4 cannot reach 83.8 or 217.8. The explicit consequence
+       closes the g_s statement: at a window point 1/alpha_L = (k/k4) 1/alpha_4 <= (k/k4) x 72.77. So g_s >= 1.609
+       for k = 7 and >= 2.595 for k = 5 (rc5), and g_s >= 1.518 holds at every (S) set (S2).
+     - It does not hold above MU_CAP in asymptotically free contents, where 1/alpha_L keeps rising. So "at any
+       matching scale" (REPORT sec. 0) must read "at any matching scale in the window" (S2).
+   - Scope. The claim that this holds "for any construction with left-moving currents" (PROTOCOL sec. 4.1; REPORT
+     sec. 6) needs the Pati-Salam currents present at the string scale. It fails for diagonal breaking below M_s
+     (S1).
+ - Robustness found here (O1). In G-min and G-conj no strict-K2 LR set at all with k4, k <= 99 has a window point at
+   g_s <= 1.5.
+   - Least g_s within 0.3: 1.5825 at (9;7,7) in G-min and 1.6128 at (7;5,5) in G-conj (rc4).
+   - Analytically, at every level: aL <= aL(m_R0) = 42.97 above m_R0 gives g_s >= 1.62 for k >= 9. For k <= 7 the
+     only roots with aL >= 5.585k are equal-level ones near 8.6e14 GeV, three decades below M_s.
+   - So in the decisive contents the (G) failure does not depend on the Kostant set's necessity.
+ - Sensitivity runs. The G-X content is the minimal LR-symmetric X content. Its path stops at 1.22e14 GeV, as
+   logged. But it is SU(4) that reaches the pole there, with 1/alpha_L = 1/alpha_R = 6.2 (rc5), not "SU(4) and
+   SU(2)" (S3). G-asym is right, but it is scanned only for k4, k <= 31 (S3). Neither decides.
+
+R5 Verdict and grade -- CORRECTION NEEDED (wording; the verdict stands).
+ - The rule in PROTOCOL sec. 6 needs two things, and both hold:
+   - no (S) set with k4, k <= 99 has a window point at g_s <= 1.5 in G-min or G-conj (log; rc4 confirms, and extends
+     it to every strict-K2 LR set);
+   - sec. 4.6 holds at two loops on B-fam.
+   So HGL-DEAD follows. No control fails.
+ - The grade follows too: the level corner is closed within sec. 8, and no input moves.
+ - The scope and the meaning for input (i) need S1's assumption: tree-level matching of string-scale Pati-Salam
+   currents, with no product phase below M_s.
+   - REPORT sec. 0 says "the realisable construction classes fail (C) as well". That should name C-H and C-F; C-I is
+     not excluded.
+   - The meaning is otherwise right, and correctly limited to Kostant's quadrics.
+ - The prediction comparison is fair. Every listed hit and miss checks against the log and diag:
+   - G-conj's cap 2.207; G-asym's (25;23,23) at 2.466; the bound numbers;
+   - (13;11,11): 1.18e17 and 1.93, against ~3e17 and ~1.9 predicted;
+   - (21;17,17): 4.2e17 and 2.44, against ~1e18 and ~2.4 predicted.
+   But REPORT sec. 0 says the prediction was wrong on "one detail of (G)", while sec. 5 lists two: (11;9,9)'s
+   position and the G-X pole (S4).
+   - The diagnosis of the (11;9,9) miss is right. One loop from two-loop starts gives -0.254, two loops -0.476. At
+     1e18 GeV, a4/aL is 1.273 at two loops against 1.249 at one loop.
+
+R6 Record edits -- CORRECTION NEEDED (wording via S1/S2; placement notes).
+ - Each anchor occurs exactly once (rc-style check by text, in UTF-8):
+   - BP "    - level sets beyond k4 ≤ 5;";
+   - HG l.180-181 (two lines);
+   - SPEC "with declared conditions (its §5).*";
+   - START_HERE "*3 Nov: gap 4 done at fixed order ... closed.*";
+   - and O1, O2, O4's anchors.
+ - Line endings are as stated. START_HERE.md is CRLF (2391 CR, 2391 LF; Git Bash's grep -c miscounts it); the others
+   are LF.
+ - The lines have moved, as the file warns: other sessions' uncommitted edits.
+   - The BP anchor is now l.1367, not l.1358.
+   - START_HERE's anchor is now on l.1012, not l.1013. The doors H4/H7 note is already appended after it on the same
+     line, so E4 must follow that note, as the file's own fallback says.
+ - The places are right.
+   - BP sec. 9.3 lists the HG residue.
+   - HG sec. 2.3 holds the level limit.
+   - SPEC K2's "What strict K2 leaves" holds the higher-level item. E3's "The next line stands" correctly points at
+     "So strict K2 ... leaves no known string class".
+   - START_HERE's "What stays open" names "the residues of the 28 Oct notes".
+ - Content. E1-E3 repeat "in any construction" / "in every construction" and "g_s >= 1.52 in every Pati-Salam
+   content". These need S1's qualifier and S2's "within the window".
+   - E2's "(with kL = kR = k ≥ 5)" can be read as "every k4 >= 9, k >= 5 set passes". Better: "only at k4 ≥ 9 and
+     k ≥ 5 (minimal sets ...)".
+   - "refereed" should point to this report.
+ - Completeness: two further record lines name the k4 <= 5 limit. Pointers there are optional (O8).
+   - BP l.1287-1288 (sec. 9.1): "with the renormalisable tree potential and HLC's level sets (k4 ≤ 5)".
+   - BP l.1415: the scope table row "k4 ≤ 5 and Test HG-1 in §9.3".
+
+=====================================================================================================================
+C. REQUIRED CORRECTIONS
+=====================================================================================================================
+S1 Scope: (G) is construction-independent only for Pati-Salam currents present at the string scale.
+   Where:
+   - REPORT sec. 0 ("What the verdict rests on"; "Meaning for input (i)"; "the realisable construction classes fail
+     (C) as well");
+   - REPORT sec. 6 ("(G) does not depend on the construction class, so this holds beyond HLC's families"; "What would
+     reopen it");
+   - SUMMARY.md ("this decides it for every construction"; "What it does not cover");
+   - RECORD_EDITS E1-E3 ("in any construction", "in every construction").
+   What and why:
+   - The relation 1/alpha_a = k_a/alpha_s holds for the current algebra at M_s. Every realisation of k4 >= 9 in C-H,
+     C-F and C-A is a diagonal of a product G_1 x ... x G_n broken at a field-theory scale M_H, which HLC sec. 6
+     item 4 leaves anywhere above m_R.
+   - If M_H < M_s, the matching holds factor by factor at M_s: a_i(M_s) = k_i a_s. Matter in product
+     representations contributes the same to Sum_i b_i as to b_diag, so the product phase differs only by the extra
+     gauge bosons, Delta = -(n - 1)(11/3)C2(G) (bifundamentals reduce it slightly). Then
+       k a_s = a_diag(M_s)[diagonal running] + (|Delta|/2 pi) ln(M_s/M_H),
+     so the effective 1/alpha at M_s rises and the needed g_s falls.
+   - Size, at one loop with the gauge part only. At (11;9,9) in G-min, g_s <= 1.5 needs 1/alpha_L,eff raised by
+     14.0, i.e. ln(M_s/M_H,L) >= 12.0/(n_L - 1).
+     - For SU(2)_9 = diag(SU(2)_1 x SU(2)_4 x SU(2)_4), that is about 6 e-folds: M_H,L ~ M_s/400 ~ 2e15 GeV > m_R0.
+     - The SU(4) diagonal's scale is then fixed by a4,eff/11 = aL,eff/9.
+     - Whether the level-one factors stay perturbative over that range is model-dependent.
+   - Nothing in PROTOCOL sec. 8 or the test excludes this.
+   Fix:
+   - state the assumption (every diagonal breaking at or above the matching scale) in REPORT sec. 0 and sec. 6 and in
+     SUMMARY.md;
+   - add "a diagonal-breaking (product) phase between m_R and M_s" to "What would reopen it";
+   - qualify E1-E3: "in any construction whose Pati-Salam currents are present at the string scale";
+   - say "the free-field fixed-algebra classes C-H and C-F", not "the realisable construction classes".
+   The verdict and grade are unchanged:
+   - the pre-registered rule is decided on the computed contents and sec. 4.6, both reproduced;
+   - C-H and C-F fail (C) at every (S) set by >= 6 units whatever (G) says;
+   - C-A's three passes admit no massless diagonal-singlet bifundamental (O6).
+   So the gap lies in C-I only, which the report already leaves open.
+
+S2 The all-content bound: state its scale range, and close the k = 5, 7 cases in g_s.
+   Where: REPORT sec. 0 ("the SU(2) coupling at any matching scale is too strong: g_s >= 1.518 in every Pati-Salam-
+   phase content"); sec. 4 (bound check); E1-E3 ("g_s ≥ 1.52 in every Pati–Salam content"); SUMMARY.md ("g_s ≥ 1.52
+   in any field content").
+   What and why:
+   - The bound uses mu <= MU_CAP = 1.58e18 GeV. In asymptotically free contents (B-fam) 1/alpha_L keeps rising above
+     it, so "at any matching scale" is too strong. It holds "at any window point" (which implies mu <= MU_CAP once
+     g_s <= 1.5).
+   - For k = 5 and 7 the report derives only that 1/alpha_4 cannot reach 217.8 or 83.8. The g_s statement it then
+     quotes needs the step 1/alpha_L <= (k/k4) x 72.77, which gives g_s >= 1.609 (k = 7) and >= 2.595 (k = 5)
+     (rc5).
+   Fix: insert "at matching scales in the window (mu <= 1.6e18 GeV)" and add the two numbers. "g_s >= 1.518 at every
+   (S) set" is then established as stated.
+
+S3 Sensitivity wording (REPORT sec. 0 and sec. 4).
+   - G-X stops where SU(4) alone reaches 1/alpha = 1; 1/alpha_L = 1/alpha_R = 6.2 there (rc5). Replace "where SU(4)
+     and SU(2) reach 1/alpha = 1".
+   - "No (S) set has a root at g_s <= 1.5, at any scale tolerance, ... in the sensitivity contents" is computed for
+     G-asym only at k4, k <= 31, and for G-X below its 1.22e14 GeV stop. Say so. The all-content bound covers window
+     points at every level anyway.
+   - "The cap decides; the scale window is not needed" holds for the decisive contents (aL <= 42.97 at every scale
+     above m_R0). The all-content bound does use the window's top scale. Say which.
+
+S4 Prediction summary (REPORT sec. 0, last bullet). "It was wrong on one detail of (G)" contradicts sec. 5, which
+   lists two misses: (11;9,9)'s position (-0.476, not ~-0.06) and the G-X pole (1.2e14, not ~1e15). Fix: "two details
+   of (G), neither decisive".
+
+S5 RECORD_EDITS_PROPOSED.txt.
+   - Apply S1/S2's wording to E1-E3. In E2, write "only at k4 ≥ 9 and k ≥ 5, the minimal sets being ...".
+   - Update the line numbers: the BP anchor is now l.1367; START_HERE's anchor is on l.1012, and the H4/H7 note
+     already follows it, so E4 is appended after that note.
+   - Replace "refereed" by a pointer to working/referee.txt with its verdict.
+
+=====================================================================================================================
+D. OPTIONAL SUGGESTIONS
+=====================================================================================================================
+O1 Add the referee's full scan (rc4). In G-min and G-conj, no strict-K2 LR level set at all has a window point at
+   g_s <= 1.5, with k4, k <= 99 computed and every level analytically.
+   - Least g_s within 0.3: 1.5825 at (9;7,7) in G-min, 1.6128 at (7;5,5) in G-conj.
+   - So in the decisive contents the closure does not depend on the Kostant set being necessary. HG proved that only
+     for the exact-zero selection; at k4 >= 9 the (84,1,.) and (15,1,5) channels are allowed and HG's tie test does
+     not cover them (R2).
+O2 Upgrade sec. 4.6's "[A] one loop" monotonicity to the engine's two-loop system, by the comparison theorem for
+   cooperative systems. Off-diagonal B_ab >= 0; with v = -y_t^2 the top feedback is cooperative too; added fields
+   raise every b_a and B_ab.
+O3 Run the bound check from m_R = M_t, as sec. 4.6 states: 72.771 and 49.091 (rc4), against 72.679 and 49.088 at
+   200 GeV. No change.
+O4 Note in REPORT sec. 3 that PROTOCOL sec. 3.6's "k4 >= 11 costs >= 18" means odd k4. SU(4)_12 costs 35/2.
+O5 Say in REPORT sec. 3 that C-A is factorwise. Joint embeddings (23 strictly cheaper classical blocks, e.g. SO(24)_1
+   > SU(4)_4 x SU(2)_6 x SU(2)_6) lower some c_par but leave the C-A and C-E passing sets unchanged (rc3).
+   Exceptional joint embeddings were checked only along regular chains.
+O6 Strengthen REPORT sec. 3's "What C-A's passes are worth": no C-A pass can be Higgsed to the diagonal with the
+   blocks' own massless modules.
+   - At h <= 1, SO(5)_1 > SU(2)_10 has only j = 0 (vacuum), 1 and 3 (currents), 2 (vector) and 3/2 (spinor).
+     G2_1 > SU(2)_28 has j = 0, 1 and 5 (currents) and 3 (the 7). Neither has the j = 1/2 needed for a diagonal
+     singlet with SU(2)_1.
+   - SO(20)_1's massless modules carry quadrality 0 only, against 1, 2, 3 for SU(4)_1's 4, 6, 4bar.
+   This is the bifundamental counterpart of the report's (10,1,3) argument.
+O7 Archive each pre-freeze script version (only run 0's hash 2b3ed40e... is recorded), so that accounts like
+   FREEZE.txt's two-edit list can be byte-checked.
+O8 Optional record pointers at BP l.1287-1288 (sec. 9.1, "HLC's level sets (k4 ≤ 5)") and at the BP l.1415 table
+   row.
+O9 In REPORT sec. 4 (G-X), add two points.
+   - X fields lifted to any mass between m_R and mu only lower 1/alpha_4 and 1/alpha_L at mu, so they strengthen the
+     failure (sec. 4.6 monotonicity).
+   - A supersymmetric mass in the parent would cancel the Kostant F-term quartics. So the X fields must be massless in
+     the parent, and would sit at one-loop masses below M_s.
+
+=====================================================================================================================
+E. NOT CHECKED
+=====================================================================================================================
+- The literature tags. Dynkin's subalgebra tables, Schellekens-Warner, Bais-Bouwknegt, Ginsparg and Kaplunovsky I
+  checked against my own reconstruction from memory, not against the papers.
+- The run-0 script version (not archived; R1).
+- Whether RECORD_EDITS' line numbers were right when written. The record files have been edited since by other
+  sessions.
+- KH-4 (TLR's equal-coupling points). I did not re-run it, but m_R0 and gL, which it builds on, are reproduced.
+- Exceptional joint embeddings beyond regular chains (O5).
+
+=====================================================================================================================
+F. OVERALL VERDICT
+=====================================================================================================================
+ACCEPT WITH CORRECTIONS.
+- HGL-DEAD stands under the pre-registered rules, and every number checked is reproduced independently.
+- S1 narrows the stated scope of (G): no product phase below M_s. It does not change the verdict, since the realisable
+  classes fail (C) independently.
+- S2-S5 are wording and placement fixes for REPORT, SUMMARY.md and RECORD_EDITS_PROPOSED.txt.

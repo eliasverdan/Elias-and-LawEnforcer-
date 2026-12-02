@@ -1,0 +1,432 @@
+VERDICT: THE LABEL STANDS WITH CHANGES (Test M-J, run 2: JOINT-PASS (conditional)).
+======================================================================================================================
+TEST M-J, RUN 2 -- INDEPENDENT REFEREE REPORT (12 November 2026; post-run)
+SR = spectral_route_2026-09/ ; NOTES = SR/notes/test_mj_2026-10-01/ ; my folder = NOTES/referee_run2/
+======================================================================================================================
+JOINT-PASS (conditional) is what the frozen rules of sec. 3.1 give on the records of run 2, and the five fits I
+recomputed with the frozen engine reproduce the stored values to the last digit. The label needs no change.
+The write-up's reading of the pass does. Its first limit ("it holds on the parity-breaking reading only") is a
+statement about the 0.25-decade k grid, not about the model: between grid points four of the six f_L = f cells
+(F3, F4, F5, F6) have a consistent root inside W_exp (finding M1, computed post hoc). The same structure -- for
+kappa_H >= 1 each solution curve ends in a fold at low k -- is what the single-point windows of Z5 and Z6 sit on
+(S1, S2).
+
+Marks used below:
+  [C] COMPUTED by my code (the script is named);  [R] READ from a stored record;  [A] ARGUED.
+  POST HOC = computed off the run's k grid, with another target, or beyond the run's own step. Nothing POST HOC
+  changes the label, the collector's qualifiers or any frozen number.
+
+----------------------------------------------------------------------------------------------------------------------
+0. WHAT I DID
+----------------------------------------------------------------------------------------------------------------------
+Read: the whole RESULTS file (the frozen protocol, the closure, the reopening, the note on run 1, "Results of run
+2"); the collector's log (the map, the verdict and qualifier lines) and record; the twenty curve records (by
+script); the driver's log and summary, plan1's log, the controls log (summary, K12, K14); msj_common.py lines
+1-1500 (declarations, matching, rebindings R8-R13, the curve, the labels, Q1, Q2, Q4, Q7) and its prefix check;
+the parts of msig_common.py, mp_common.py and pbm_common.py that make a fit, a scan and a census; the first half
+of msj_run.py's collect; main_check_run2/check.py and its two outputs; the findings lists of referee_r1 and r2,
+the first part of r2's C1 and the head of r3; START_HERE.md lines 62-72 and 177-192; context/spectral_route.md
+line 118. Not read: the rest of msj_common.py and msj_run.py, msj_controls.py, msj_drive.py, pt_engine.py.
+
+Scripts (all in my folder; none writes outside it):
+  hashes.py         -> hashes_output.txt         prefix, script, pin, input hashes; the 20 curve records (Q1, Q12)
+  run1_vs_run2.py   -> run1_vs_run2_output.txt   run 1's partial logs against run 2's (Q12)
+  tables.py         -> tables_output.txt         every point of every curve, from the stored records
+  scans.py          -> scans_output.txt          the stored n scans (no-fit points, item 2), their roots
+  check_numbers.py  -> check_numbers_output.txt  the write-up's numbers recomputed from the records (Q5, Q6, Q10)
+  ref_engine.py     -> out*.jsonl, log*.txt      my driver around the frozen engine (below)
+  analyse.py        -> analyse_output.txt        tables of everything ref_engine.py computed
+
+ref_engine.py imports scripts/msj_common.py (which installs R1-R13) and calls no startup() and no save(). It checks
+the frozen prefix, the two script hashes, the ten pins, the eleven inputs and the rebindings, refuses every
+development switch, and runs from scripts/ with the thread limits at 1 and numpy 2.5.3 / scipy 1.18.1 from
+scripts/_deps, as the run did. Three job types:
+  replay   M-Sigma's fit rule (S.fit_point) at one grid point from the STORED snapshot and n* of the neighbouring
+           point: the run's own step, repeated. (In job D1 the same rule at four off-grid points: POST HOC.)
+  nscan    Q solves at fixed n (M.q_at, continuation) at one k; sign changes of M_h - 125.20 between adjacent n with
+           the same sign of lambda_s refined by brentq and validated by the engine's own P._valid, as the engine's
+           scan does.
+  census   the engine's own census_scan at one point (the function a census part calls).
+Job files jobsA1, B1, B2, A2, C1, C2, C3, D1; never more than two processes; about 65 minutes of process time in
+all (3,726 s in the seven finished jobs, 1,291 s of it the one census point).
+Three false starts are kept: logA1_failed_import.txt (I imported numpy before msj_common, so scipy from _deps was
+not found), logB2_failed_import.txt (a file of mine named numbers.py shadowed the standard library; renamed
+check_numbers.py), and job B1, which I stopped after its first job to re-plan (outB1.jsonl holds that job).
+
+----------------------------------------------------------------------------------------------------------------------
+1. THE MAIN POINT: THE SOLUTION CURVES END IN A FOLD AT LOW k, AND THE TOP-MASS WINDOW IS CROSSED NEAR IT
+----------------------------------------------------------------------------------------------------------------------
+In the cells with kappa_H >= 1, near the low-k end of the curve, M_h(n) at fixed k_tr is a single hump (scans.py
+--grid on the stored no-fit scans [R]; my nscans [C]; I did not look at kappa_H 0.128 and 1/3). Where the
+hump's top is below 125.20 GeV there is no fit; where it is above there are two roots, n- < n+. The run's curve
+follows n+. The two roots merge at a fold k_f, the low-k end of the curve. Along the root set M_t is continuous and
+runs from far above the window on the n- side (183-194 GeV at high k: item-2 roots in the records of Z5, Z6, F5, F6
+[R]) to below it on the n+ side. So the window 172.57 +- 0.58 GeV is crossed somewhere near the fold [A]. The curve
+rule sees the crossing only if it falls on n+ and next to a grid point. Stored and computed tops of the hump:
+
+  cell (kappa_H)   no root at                         first root at
+  Z5 (7.9)         16.00: top 120.20 [R]              16.21: top 125.87 [C POST HOC]; 16.25 (grid): top 126.84 [C]
+  Z6 (15.8)        16.50: 117.93 [R]; 16.625: 122.09  16.75 (grid): top 125.90 [C]; 16.875: 129.43 [C POST HOC]
+  F3 (1)           15.25: 124.13 [R]                  15.375: top 126.40 [C POST HOC]
+  F4 (3)           15.50: 122.58 [R]                  15.625: top 125.39 [C POST HOC]
+  F5 (7.9)         16.00: 122.95 [R]; 16.0625: 124.69 16.085: top 125.31 [C POST HOC]
+  F6 (15.8)        16.50: 123.08 [R]                  16.57: top 125.45 [C POST HOC]
+  (the 16.625 and 16.0625 entries of the left column are mine: [C POST HOC]; "top" = the largest M_h on my scan,
+  step 0.05 in n)
+
+Roots computed (ref_engine.py nscan; each refined, valid by the engine's P._valid, conditions (a)-(d) all True;
+analyse_output.txt, "SUMMARY OF ROOTS"). "in" = |M_t - 172.57| <= 0.58 GeV. Rows marked * are grid points of the run.
+
+  cell  log10 k    n          M_t (GeV)   M_t-172.57   in W_exp   phi_d m^2/m_R^2   (c) on light dir.
+  Z5    16.21      1.147885   172.7876    +0.218       in         +0.528            fails (C-qL)
+  Z5    16.25 *    1.205053   172.2574    -0.313       in         +0.470            fails     (the run's fit)
+  Z5    16.25 *    0.899764   176.0094    +3.439       no         +0.692            fails     (second root)
+  Z5    16.28      1.236626   171.9983    -0.572       in         +0.433            fails
+  Z6    16.875     1.394912   172.7223    +0.152       in         +0.942            fails
+  F3    15.375     0.752821   172.5110    -0.059       in         +0.036            holds     (lambda_s only +0.0031)
+  F3    15.375     0.922985   170.7303    -1.840       no         -0.014            holds
+  F4    15.625     0.900734   172.4568    -0.113       in         +0.210            holds
+  F4    15.625     0.997085   171.3596    -1.210       no         +0.171            holds
+  F4    15.6875    0.818968   173.6968    +1.127       no         +0.232            holds
+  F5    16.085     1.071358   173.0737    +0.504       in         +0.632            holds
+  F5    16.085     1.169637   171.8317    -0.738       no         +0.573            holds     (in the kill window)
+  F5    16.095     1.035663 / 1.208142: 173.5664 / 171.3864: both outside
+  F5    16.125     0.976232 / 1.276011: 174.4427 / 170.6521: both outside
+  F6    16.57      1.326634   172.2513    -0.319       in         +1.228            holds
+  F6    16.57      1.180340   174.2374    +1.667       no         +1.344            holds
+  F6    16.58      1.365684   171.7586    -0.811       no         +1.194            holds     (in the kill window)
+
+All of these but the two * rows are POST HOC. F1 and F2 were not probed.
+
+----------------------------------------------------------------------------------------------------------------------
+2. ANSWERS TO Q1-Q12
+----------------------------------------------------------------------------------------------------------------------
+Q1. The label.
+- Yes: JOINT-PASS (conditional) is row 2 of sec. 3.1. Six of twelve map cells have a non-empty W_exp on their
+  curves (Z1-Z6); F1-F6 have none; no cell has a code failure. [C check_numbers.py: W_exp of all twenty curves
+  recomputed by my own window code equals the collector's to the three decimals printed; R collector]
+- The schedule followed sec. 1.3: path PASS; B* = Z1, the widest W_exp (0.975 against Z2's 0.922); the stage-2 list
+  is the PASS list (G0, V050, VM3, Vmix, VMPP-light, L1-L3), each of the seven B* curves declared at Z1; no census
+  file exists in results/. [C hashes.py; R plan1, plan2, drive records]
+- No record is incomplete or foreign: each of the twenty curve records carries the frozen prefix, run 2, real mode,
+  no development switch, all pins and inputs verified, the frozen msj_run.py and msj_common.py, counts.exception 0,
+  and zero code_failed_solves and code_errors_recovered at every point; every "latest" copy is byte-identical to
+  its run-2 record; collect and the driver list no deviation and nothing incomplete. [C hashes.py]
+
+Q2. The fits. All five suggested fits recomputed [C ref_engine.py replay; analyse_output.txt lines 1-21]:
+    (a) Z5 16.25 from 16.50: n* 1.205053425802, M_h 125.199996, M_t 172.257421, consistent
+    (b) Z6 17.00 from 17.25: n* 1.478514514019, M_h 125.200000, M_t 172.060460, consistent
+    (c) Z1 17.00 from 17.25: n* 1.433543610166, M_h 125.199997, M_t 172.711065, consistent
+    (d) F1 16.00 from 16.25: n* 1.255789893741, M_h 125.199909, M_t 170.243630, consistent
+    (e) L2 17.00 from 17.25: n* 1.145151582068, M_t 171.017111, fails (d) alone, lambda_s = -0.026792
+  Each equals the stored record exactly (differences 0.0e+00 in n*, M_h, M_t and lambda_s; same flags). For (e) I
+  ran the rule and its validation without item 2's record-only scan.
+- A replay repeats the run's own step, so it shows the step is reproducible, not that the solver is right. Three
+  things go beyond that:
+  - Z5 16.25 is a genuine, transversal root: M_h(n) = 125.280 at n = 1.20 and 124.438 at 1.25 [C nscan, outA1];
+    bracketing between them with brentq and validating gives n = 1.2050532, M_t = 172.25742: the same root reached
+    from the other side.
+  - The starting guess, recomputed, equals the stored one exactly [C ref_engine.py header].
+  - Run 1's partial logs agree with run 2's at all 165 points printed in both [C run1_vs_run2.py].
+- How close is Z5's fit to the no-fit region? Close: the hump's top at 16.25 is 126.84 GeV, 1.6 GeV above the
+  target; at 16.21 it is 125.87; the fold is near 10^16.18-16.19 GeV [C nscan; A linear in log10 k].
+- I did not test the engine's physics (the matching, the running): that was the pre-freeze referees' and K1-K14's.
+
+Q3. The single-point windows of Z5 and Z6.
+- "TARGET" is fair, and it does not rest on the interpolation: off the grid the curve branch has further consistent
+  roots inside W_exp -- Z5 at 16.21 (172.788) and 16.28 (171.998), Z6 at 16.875 (172.722) [C POST HOC].
+- What a finer grid shows [C points; A edges]:
+  - Z5: the window is about 10^16.19 to 10^16.28 GeV (0.09 decades), not 16.250-16.309. It is NOT edge-limited
+    below at 16.25: the branch continues down to its fold near 16.18-16.19 and leaves the window through the
+    M_t condition just above the fold (M_t rises toward the fold). Its upper edge is 16.281, not 16.309: the curve
+    is convex there, so linear interpolation to the next grid point overshoots.
+  - Z6: the first grid fit (16.75; M_t 174.245) sits almost on the fold (top of the hump 125.90). The window is
+    about 16.84 to 17.03 (0.16-0.2 decades), consistent with the collector's 0.155.
+- So the two targets are real but they are slivers next to the birth of the solution: for kappa_H >= 7.9 the fit
+  exists only above k_f, and the window is the first 0.1-0.3 decades after it.
+- A second, undeclared weakness (Q7 below): both slivers move by more than their own width under a 12-24 % change
+  of the seesaw target.
+
+Q4. The f_L = f cells.
+- The numbers are right as grid statements: the closest consistent grid fit of each curve lies 1.59, 1.73, 2.11,
+  2.43, 3.41 and 3.88 GeV below 172.57 [C check_numbers.py]. (The write-up's limit 1 says "every curve's consistent
+  fits lie 1.6 to 3.9 GeV below": that is the closest fit of each curve; the fits span 1.6 to 6.6 GeV below. m2.)
+- "Not excluded because no census ran" is the right reading of the rules (secs. 3.1, 5), but it understates what is
+  there, in two ways.
+  (i) The records already hold a second consistent root at most of the points that item 2 scanned in Z5, Z6, F5
+      and F6 (their anchors; 18.00-18.50 in Z5; 18.00-19.00 in Z6; 17.25-18.25 in F5; 17.25-19.00 in F6): n
+      0.39-0.69, M_t 183-194 GeV [R scans_output.txt]. The write-up does not mention them. They are the n- side of
+      the fold of sec. 1.
+  (ii) F3, F4, F5 and F6 DO have a consistent root inside W_exp, between grid points, at the low-k end of the very
+      branch the curve follows (table of section 1) [C POST HOC]. Each satisfies (a)-(d), also satisfies (c) on the
+      light direction (RV-c-light), and has the phi_d mass^2 positive.
+- These f_L = f windows are narrow. Bounds from the computed points: F5's lies inside (16.0625, 16.095), F6's
+  inside (16.50, 16.58), F4's inside (15.50, 15.6875). My estimate is 0.005-0.04 decades each [A]. F3's root has
+  lambda_s = +0.0031 at the matching scale, on the edge of (d).
+- The protocol's census would NOT have found them: it scans n at the curve's grid points only, and at the grid
+  points next to the folds both roots are outside the kill window: F5 16.25 has 169.16 and (n < 0.90) > 176 GeV;
+  F6 16.75 has 168.69 and (n < 0.95) > 178 GeV [C nscan outA2, outB2]. The census-style scan of section 4
+  confirms it at F5 16.25 over the whole n range.
+- F1 and F2 (kappa_H 0.128, 1/3) have fits down to 15.25 with M_t 171.0 and 170.8 GeV and lambda_s 0.006 there;
+  15.00 is unsolved. I did not probe them. [R]
+
+Q5. Qualifier Q4.
+- The formula reproduces the stored numbers: s^2 kappa_H - 2 c_pi2R/g_R(m_R)^2 from the stored c_pi2R and g_R
+  equals the stored phi_d mass^2, and 2 c_pi2R/(s^2 g_R^2) the stored threshold, to 2e-15 at every window fit of
+  Z1-Z6 [C check_numbers.py]. By hand at Z5 16.25: 0.131698 x 7.9 = 1.0404; 2 x 0.083382/0.540729^2 = 0.5704;
+  difference +0.4701; threshold 0.5704/0.131698 = 4.331. At Z1 16.50: -0.7750, threshold 6.013.
+- Z1 negative (6.01-11.52), Z2 (6.05-11.55), Z3 (7.90-11.63), Z4 (11.83-14.75); Z5 positive (4.33), Z6 positive
+  (9.90): all as written. [C]
+- "No cell has both a wide window and the doublet ordering inside the declared potential" is supported for the six
+  grid cells. Post hoc it also survives: the off-grid in-window roots of Z5, Z6 have the mass^2 positive (+0.43 to
+  +0.94), and so have those of F3-F6 (+0.04 to +1.23), but all of these windows are narrow. The threshold depends
+  mainly on k_tr (about 4.4 at 16.25, 7.8 at 16.75, 11.5 at 17.25, 14.5 at 17.75 [R]), so the ordering holds
+  inside the declared potential only for a window at low k_tr and large kappa_H -- which is where the folds are.
+
+Q6. Condition (c).
+- The dip is stated correctly for what it says: at Z1 the light-direction minimum runs from -1.305e-4 to -9.251e-3
+  and its ratio to the X_L minimum from 0.0051 to 0.160 over Z1's sixteen fits [C check_numbers.py].
+- That range mixes in the five inconsistent high-k fits. On B*'s window the dip is -1.46e-4 to -1.84e-4, 0.5-0.6 %
+  of the X_L minimum, and it sits 1.3-1.7 e-folds below k_tr (the light quartic is positive again at m_R). The
+  large number is the other one: the X_L directions' own quartic is -0.026 to -0.035 at m_R on B*'s window, and
+  -0.013 to -0.062 over all f_L = 0 fits [C]. The write-up gives the ratio but not that number.
+- (c) on the light direction fails at every one of the 85 fits of Z1-Z6 (c_light True at 0), as the protocol said
+  it would by construction [C].
+- Caveat or undercut? For the label it is a caveat: I-16 option (A) and C-qL were frozen with exactly this stated.
+  For the reading it is more than the write-up says: all six targets live in the truncation in which the X_L
+  direction is unbounded below at m_R. And the reading that removes this (f_L = f) is not without targets (M1).
+
+Q7. C-T0 and the target.
+- At B*: T_33(n) at n* = 1.31-1.48 is about 0.038-0.041 eV (interpolating the protocol's record 0.0374, 0.0396,
+  0.0416 eV at n = 1.26, 1.40, 1.556 [A]). VM3 (0.0258 eV) lies on the other side of T_33 and brackets nothing.
+  The bracket is the map curve Z1 (0.0323 eV; window 16.33-17.31) with V050 (0.050 eV; 16.25-17.50): both have a
+  target and the two curves differ by at most 0.2 GeV in M_t inside the window (16.50: 172.145 against 172.285;
+  17.00: 172.711 against 172.624) [R]. So at B* the effect is bracketed, if the dependence on the target is
+  monotonic in between [A].
+- At Z5 and Z6 nothing is recorded: every variant ran at B* only. Post hoc [C ref_engine.py, jobs C2, C3]:
+  - Z5 with the target 0.0362 eV (T_33 at its own n ~ 1.2; +12 %): the hump's top at 16.25 falls from 126.84 to
+    121.95 GeV and at 16.21 to 120.73: the run's in-window fit is no longer a root. The root is back at higher k:
+    16.375 gives 173.390 (0.24 GeV above the window), 16.45 gives n 1.299288, M_t 172.2064, consistent, inside
+    W_exp, phi_d mass^2 +0.436.
+  - Z6 with 0.0400 eV (T_33 at its own n ~ 1.4; +24 %): the top at 16.875 falls from 129.43 to 115.32 GeV: no
+    root there; at 17.00 M_h <= 120.24 over the scanned n 1.35-1.65 (flattening toward n 1.3), so the run's fit
+    is no longer a root. At 17.20 the root has 174.127 GeV; at 17.35 n 1.598966, M_t 172.6046, consistent, inside
+    W_exp, phi_d mass^2 +0.839.
+  - With the full-mass 0.050 eV, M_h stays below 82 GeV at Z5 16.25 (n 0.95-1.40) and below 78 GeV at Z6 16.875
+    (n 1.20-1.65); I did not follow these to higher k.
+- Reading: with the n-corrected target the two cells keep a target and keep the doublet ordering, but the window
+  moves up by about 0.2 (Z5) and 0.4 (Z6) decades -- more than its width. "TARGET at Z5 and Z6" is robust as an
+  existence statement at these two target values; the grid fits it rests on are not.
+
+Q8. The ladder.
+- L2: sixteen grid fits and the anchor, all failing (d) alone, lambda_s -0.0100 to -0.0273, M_t 155.03-171.03
+  [C check_numbers.py; replay (e)]. Even with (d) waived its nearest fit is 1.54 GeV below 172.57.
+- L3: no fit at the anchor or on the grid except 19.50, where n 0.293, M_t 172.338 (inside W_exp, trans-Planckian)
+  fails (d) alone, lambda_s -0.071 [R].
+- So yes, (d) is the stated and the actual reason. But (d) fails because f is small (f(k_tr) 0.12-0.51 at L2, 0.07
+  at L3, against 1.14-1.58 on B*'s window), and f is small because these rungs' own targets are large (T_33 0.0774
+  and 0.0854 eV, 2.4 and 2.6 times s_min's; |(m_I)_33|/m3 = 1.55 and 1.71 [R controls K14]) and are divided by
+  cos^2(theta). V050 and L1 show the same mechanism: they fail (d) at 15.25-15.75, where f(k_tr) <= 0.55 [R].
+- "The admixture is confined to the bottom of BAU-L's sampled passes" is therefore not a fair reading: it names the
+  admixture as the cause, and it generalises from four tested passes at one kappa_H (0.128) to fifty-eight. What
+  the records support: of the four tested passes the two with the smallest sin^2(theta) have a target at B*; the
+  other two fail (d), which tracks their larger (3,3) targets; their T_M3 readings (0.0259, 0.0364 eV) were not
+  run. (S5)
+
+Q9. The baseline.
+- Stated correctly: W_exp 15.250-16.519 against 15.250-16.532; smallest M_t 172.2916 against 172.2896 at 15.50;
+  19 common fits; differences 0.0020 to 1.2151 GeV; no status change; consistency changes at 18.50-19.25 only
+  (M-Sigma's consistent, G0's failing (c)) [C inline comparison of the two records; R collector].
+- Worth one more clause (m3): inside W_exp the difference is 0.002-0.015 GeV; 1.215 GeV is the 19.50 point alone.
+- Nothing there bears on the label: M2 acts on a JOINT-FAIL only. One thing bears on limit 5 ("at the anchor every
+  f_L = 0 fit fails (c)"): V050, at the same s_min and kappa_H with the 0.050 eV target, is consistent at the
+  anchor and at every fit from 16.25 to 19.50; G0 (theta = 0, 0.050 eV) fails (c) only from 18.50; Vmix (T_33, the
+  engine's truncated quartic in (c)) is consistent through 18.50. So the loss of (c) above 10^18 GeV in the map
+  comes with the low target and the full-running (c) (f(k_tr) >= 2.4 there: the strain of Q7), not with the
+  admixture [R tables_output.txt].
+
+Q10. Every number. I checked each number of the Verdict, the six limits, the run, the map table and its bullets,
+  the qualifiers, the stage-2 table and its bullets, and the baseline against the records (check_numbers.py,
+  tables.py, hashes.py; the driver log for the times). Mismatches:
+  1. Map table, Z6 "miss -0.071": the record gives 172.57 - 172.06046 - 0.58 = -0.0705 (collector: -0.0705), so
+     -0.070. (m1)
+  2. "The controls of run 2 started at 06:53" and "06:53-06:58": the controls log starts at 06:54:17 and reports
+     250 s. (m4)
+  3. Limit 1, "every curve's consistent fits lie 1.6 to 3.9 GeV below": see Q4. (m2)
+  4. Limit 2 and the Z5 bullet, "edge-limited: no fit below 10^16.25 GeV": true of the next grid point (16.00)
+     only. (S1)
+  Everything else agrees, including: the widths and grid-point counts; the eleven other misses; B*'s n*, M_t,
+  f(k_tr) and Q7 ranges; the Q4 ranges; the Z5 and Z6 bullets; the six f_L = f ranges and distances; "0.63-1.46
+  on F1"; the kill-window roots of F1, F2, F4; the stage-2 windows; L2's and L3's numbers; 1 of 9 and 1 of 49; the
+  G0 numbers; 89,796 s, 18.8 h, 6.2 h, 24.9 h.
+
+Q11. Wording.
+- Results section: limit 1's first sentence, the verdict bullet "under the truncation reading f_L = 0", and the
+  first "Not established" bullet claim or imply more than the records support once section 1 is known (M1).
+  Limit 4 (S5). Limit 3 leaves the larger number unsaid (S4).
+- START_HERE.md lines 185-190 and context/spectral_route.md line 118: literally true ("no cell with f_L = f has
+  one on its curve, and none is excluded"), but both now need the post hoc sentence of M1, and "each window rests
+  on one grid point" should carry S1's and S3's qualifications.
+- Unsaid and important: the fold (section 1); the second root family in the records (Q4 (i)); that the Q3 variants say
+  nothing about Z5 and Z6 -- the only target cells with the doublet ordering inside the potential -- and that
+  those two windows move with the target (Q7).
+
+Q12. Integrity.
+- The five script hashes equal the freeze record; the prefix is 91,021 bytes with sha256 20151c61...8988 and one
+  marker; the pins named in rule 0.2.3 and the eleven inputs of sec. 0.4 verify [C hashes.py]. (My pattern did not
+  pick up dt4_match.py's hash from the protocol text; the records' own pin checks cover it [R].)
+- Run 1: handled as rule 0.2.6 requires (a fresh run number after a controls run of that number; nothing moved or
+  reused). Run 1 left no record, so a fresh run 2 was the only route. Its twelve logs had already shown 9-15 points
+  per curve when run 2 was launched, so run 2 was not blind to stage 1; this is harmless, because the code is
+  unchanged and deterministic (165 of 165 common points identical [C]) and no choice was made in between.
+- The budget overrun (24.9 h against 8-18 h) touches no rule.
+- Decided after seeing results: only presentation -- the table's "no curve target" in place of the collector's
+  "NO TARGET (robust)" (correct under sec. 3.1, and disclosed), and the section "What limits the pass" (marked as
+  the main session's reading). I found no change to a rule, a number or a file above the marker.
+- Not verifiable from the records: that the thread limits were 1 in run 2's jobs (stated in the write-up; no log
+  prints them).
+
+----------------------------------------------------------------------------------------------------------------------
+3. FINDINGS
+----------------------------------------------------------------------------------------------------------------------
+MUST-FIX
+
+M1. The f_L = f reading has targets between the grid points; the write-up and both record lines say or imply it
+    has none.
+    Evidence [C POST HOC, ref_engine.py jobs C1, C2 (scan, brentq, validation) and D1 (the frozen fit rule);
+    outC1.jsonl, outC2.jsonl, outD1.jsonl]: consistent, validated roots inside W_exp at
+      F4 (kappa_H 3)     10^15.625 GeV: n 0.900734, M_t 172.4568 GeV
+      F5 (kappa_H 7.9)   10^16.085 GeV: n 1.071358, M_t 173.0737 GeV
+      F6 (kappa_H 15.8)  10^16.57  GeV: n 1.326634, M_t 172.2513 GeV
+      F3 (kappa_H 1)     10^15.375 GeV: n 0.752821, M_t 172.5110 GeV (lambda_s +0.0031: on the edge of (d))
+    each with (a)-(d) True, (c) on the light direction True, and the phi_d mass^2 positive. They are on the curve's
+    own solution set, at its fold (section 1), in windows I estimate at 0.005-0.04 decades [A].
+    Where the text is wrong or misleading:
+    - Results, limit 1: "It holds on the parity-breaking reading only. ... Whether a second branch has a target
+      there is not known: no census ran."
+    - Results, Verdict: "... in this engine, under the truncation reading f_L = 0."
+    - Results, Not established: "Whether the f_L = f cells have a target on another branch (no census ...)."
+    - START_HERE.md line 185-188 and context/spectral_route.md line 118 ("none on the curves with f_L = f (not
+      excluded: no census)").
+    Change requested:
+    - Keep the collector's Q1 and Q2 as they are (they are the frozen rules' output, and they say "lower bound").
+    - Add a short post hoc paragraph with the four roots, marked as the referee's, outside the frozen rules and
+      without effect on the label.
+    - Reword limit 1 to what the records support, for instance: "On the 0.25-decade grid the pass shows only on
+      the parity-breaking reading. Off the grid the parity-consistent reading has targets too, at kappa_H 1 to
+      15.8, in windows of at most a few hundredths of a decade at the low-k end of each solution curve."
+    - Replace the "Not established" bullet by what is still open: F1 and F2; the widths of these windows; whether
+      they survive the variants of Q3 and the n-corrected target.
+    - Add the same sentence to the two record lines.
+    Why MUST: "f_L = 0 only" is the first qualifier anyone will carry away from this result, and it is not true of
+    the model the test computes -- only of the grid.
+
+SHOULD-FIX
+
+S1. Z5 and Z6: say what the windows are. The Z5 bullet and limit 2 say "edge-limited below: no fit below 10^16.25
+    GeV". Off the grid the branch continues to its fold near 16.18-16.19 and has an in-window root at 16.21
+    (172.788 GeV); the window is about 16.19-16.28, its lower end set by M_t, not by the end of the fits; Z6's is
+    about 16.84-17.03, confirmed at 16.875 (172.722 GeV) [C POST HOC; A edges]. Change: keep the collector's
+    "TARGET (edge-limited)" as its label, and add one line with the post hoc points and the sentence "no fit at
+    the next grid point, 10^16.00" in place of "no fit below 10^16.25".
+
+S2. Describe the fold and the second root family. The records hold a second consistent root (n 0.39-0.69, M_t
+    183-194 GeV) at most of the points item 2 scanned in Z5, Z6, F5 and F6 (Q4 (i)) [R item-2 roots].
+    The write-up's F bullet lists only the inconsistent kill-window roots. Change: one paragraph saying that
+    M_h(n) is a hump, that each curve ends in a fold at low k, that the curve follows the upper root, and that the
+    top-mass window is crossed near the fold; and one sentence that a census at the grid points would not have
+    seen the crossings of M1 (Q4), so "no census ran" is not the whole reason they were missed.
+
+S3. C-T0 at Z5 and Z6. Add to the limits (or to "Not established"): the readings V050, VM3, Vmix, VMPP-light were
+    run at B* only; at Z5 and Z6 the n-corrected target (0.036 and 0.040 eV) removes the grid fits the windows
+    rest on and moves the window up by about 0.2 and 0.4 decades, where a consistent in-window root with the
+    doublet ordering exists again (Q7) [C POST HOC]. Two target values per cell were tried; the full-mass target
+    was not followed.
+
+S4. Limit 3 (C-qL): give the X_L number and the window values. The X_L directions' own quartic is -0.026 to -0.035
+    at m_R along B*'s window; the light-direction dip there is -1.5e-4 to -1.8e-4 (0.5-0.6 % of it), 1.3-1.7
+    e-folds below k_tr. "-1.3e-4 to -9.3e-3 ... 0.5 to 16 %" is the range over all sixteen fits of Z1, five of
+    them inconsistent. And say plainly that all six targets of the map lie in the reading in which the truncated
+    model's X_L direction is unbounded below.
+
+S5. Limit 4 (the ladder): replace "The admixture is confined to the bottom of BAU-L's sampled passes" by the
+    reading of Q8: four passes tested, at B* = Z1 only; the two smallest have a target; L2 and L3 fail (d), which
+    follows from their larger (3,3) targets (0.077, 0.085 eV) through a small f, not from sin^2(theta) as such;
+    the T_M3 reading of the rungs was not run. The counts "1 of 9, 1 of 49" are right and are an extrapolation,
+    as the stage-2 section already says.
+
+S6. The widths. The label does not weigh them, but the reader should see them side by side: Z1-Z4 0.62-0.98
+    decades (ordering outside the declared potential); Z5 about 0.09, Z6 about 0.16-0.2 (ordering inside);
+    F3-F6 at most a few hundredths (ordering inside, parity-consistent, (c) on the light direction holding).
+    Every window with the ordering inside the declared potential is a fold window.
+
+MINOR
+
+m1. Map table: Z6's miss is -0.070 (record -0.0705), not -0.071.
+m2. Limit 1: "every curve's consistent fits lie 1.6 to 3.9 GeV below" -> "the closest consistent grid fit of each
+    curve lies 1.6 to 3.9 GeV below" (the fits span 1.6 to 6.6 GeV below).
+m3. Baseline: add that inside W_exp G0 and M-Sigma differ by 0.002-0.015 GeV, and that 1.215 GeV is the 19.50
+    point. Limit 5: add that V050 (same s_min, 0.050 eV) keeps (c) up to 19.50, so the failure of (c) at the
+    anchor comes with the low target, not with the admixture (Q9).
+m4. The controls of run 2 started at 06:54:17 (log line 3), not 06:53 (twice).
+m5. Z5's second kill-window interval: the consistent fit at 17.75 is 171.953 GeV, 0.037 GeV outside W_exp, and the
+    fit at 18.00 (172.413) fails (c). W_exp may reopen between about 17.77 and the scale where (c) first fails. Not
+    computed; the phi_d mass^2 is negative there. Worth a clause. [R; A]
+m6. "The main session's check": the outputs are named check_run1_output.txt (before the section was appended) and
+    check_run2_output.txt (after); they are identical. Name both, and note that "run1/run2" there are runs of the
+    check, not of the test.
+m7. L3's lone root (19.50, 172.338 GeV) is inside W_exp and fails (d) only; the write-up gives the mass but not
+    that it is in the window. A clause.
+m8. Optional: record that run 1's 165 printed points equal run 2's.
+m9. After this report: "Not refereed" (the section's header and its last "Not established" bullet, START_HERE.md
+    line 184, context line 118) becomes "refereed once, post-run (referee_run2.txt)".
+
+----------------------------------------------------------------------------------------------------------------------
+4. THE CENSUS-STYLE SCAN (Q4; POST HOC)
+----------------------------------------------------------------------------------------------------------------------
+One point of one f_L = f cell, with the engine's own census_scan (the function a census part of the FAIL path
+calls), started as a census starts, from the curve's stored solution at the point [C ref_engine.py census, job C3;
+outC3.jsonl; analyse_output.txt]:
+  F5 (kappa_H 7.9) at the grid point 10^16.25 GeV: 116 of 116 scan points solved (n 0.25-6.00), explored, no
+  rejected bracket, 1291 s. Two genuine roots, both consistent:
+      n 0.853004   M_t 176.5246 GeV   (+3.95 GeV: outside the kill window)
+      n 1.434482   M_t 169.1556 GeV   (-3.41 GeV: the curve's fit, reproduced)
+  No root in W_exp and none in the kill window.
+So at this grid point a census finds what item 2 found elsewhere -- the second root, far above the window -- and
+no target, although 0.165 decades lower, at 10^16.085 GeV, the same cell has a consistent root at 173.074 GeV.
+This is evidence against a second branch with a target AT THE GRID POINTS: at 16.25 there is none, and at the
+higher grid points of F5 and F6 the n+ root lies further below the window (the curve) and the n- root further
+above it (item 2: 183 GeV and more) [R; A]. I did not run the other census points. It also shows that the FAIL
+path's census, which scans n at the grid points of k only, could not have certified the absence of a target
+between them (S2).
+
+The four f_L = f roots of M1 were also obtained with the frozen fit rule itself (S.fit_point, secant plus
+validation, from the stored snapshot of the neighbouring grid point; job D1): status "fit", consistent, the same
+n and M_t to all digits quoted [C POST HOC; analyse_output.txt lines 22-29].
+
+----------------------------------------------------------------------------------------------------------------------
+5. FILES (all in NOTES/referee_run2/)
+----------------------------------------------------------------------------------------------------------------------
+  hashes.py, hashes_output.txt ; run1_vs_run2.py, run1_vs_run2_output.txt ; tables.py, tables_output.txt ;
+  scans.py, scans_output.txt ; check_numbers.py, check_numbers_output.txt ; ref_engine.py ; analyse.py,
+  analyse_output.txt ; jobs{A1,B1,B2,A2,C1,C2,C3,D1}.json ; out{A1,B1,B2,A2,C1,C2,C3,D1}.jsonl ;
+  log{A1,B1,B2,A2,C1,C2,C3,D1}.txt ; logA1_failed_import.txt, logB2_failed_import.txt.
+  No existing file was edited, moved or deleted. No git command, no network, no further agent.
+
+----------------------------------------------------------------------------------------------------------------------
+6. WHAT I DID NOT CHECK
+----------------------------------------------------------------------------------------------------------------------
+- The physics of the engine and of the matching (R8-R13, the 22-coupling running, K1-K14). I reran no control.
+- The collector's qualifier code line by line. I read joint_label, q1_map, q2_truncation, q4_phid, q7_* and
+  collect's use of them, and recomputed Q4's numbers and the windows; I did not recompute Q7's selection or
+  RV-c-light by separate code beyond the numbers quoted in the write-up.
+- Any fit above 10^17.35 GeV, any anchor fit, the continuation (I-17), VM3, Vmix, VMPP-light, V050, L1, L3, G0
+  (read only).
+- F1 and F2 near their low-k ends; Z1-Z4 near theirs; Z5's possible second window near 17.8 (m5).
+- The edges and widths of the windows of section 1: only single points inside and outside were computed; every
+  edge and width quoted is an interpolation [A].
+- The n-corrected target beyond one value per cell (0.0362 eV at Z5, 0.0400 eV at Z6), and its effect on the
+  f_L = f windows; the Q3 variants (mixed matching, light-direction multiple point) at any cell but B*.
+- Whether the thread limits were 1 in run 2's jobs; the Windows event log for run 1's restart.
+- T_33(n) itself (I interpolated the protocol's four recorded values) and K14.
+- BAU-L's side of the joint (the pass at n = 1), and anything about what the pass means for the programme.

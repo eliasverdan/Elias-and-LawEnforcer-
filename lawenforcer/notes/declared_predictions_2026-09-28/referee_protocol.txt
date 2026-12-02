@@ -1,0 +1,573 @@
+REFEREE REPORT ON THE DRAFT FROZEN PROTOCOL FOR TEST DIP (design.txt): PROTOCOL-MECHANICS LENS
+==========================================================================================
+Pre-freeze referee (rule 9 of the draft), 28 September 2026. Adversarial lens: pre-registration hygiene, decisiveness
+and non-gameability of the rules, controls that can fail, runnability against the existing engines, CPU budget,
+honesty of the overall-verdict rule. design.txt was read in full (886 lines). The scoping notes (inventory, theory,
+loopholes, their outputs), pt_engine.py, fst_check2.py, jl_common.py, mp_common.py, jl_fits.json, pt_A_run.json,
+the Test LD and Test LR records, the Lorentzian repair record and RS (prop:doublet, rem:families, ass:vacuum, "What is
+declared") were checked against the claims the protocol rests on. design.txt was not edited.
+
+Referee scripts (this folder; drafting aids, not frozen tests; nothing outside this folder was created or changed,
+and the existing scripts/__pycache__ files were not rewritten):
+- referee_protocol_checks.py (sha256 9ad45f72...b8fb9f) -> referee_protocol_checks_run1_output.txt
+  (A) SM root and eta, (B) MENU-LR gauge coefficients, ps_rhs runnability, 1- and 2-loop Lambda, B3 ceiling,
+  (C) B6(a) reachability, (D) T0 minima, (E) K6 numbers and the IO floor, (F) B4 counterfactuals, (G) T0 CPU cost,
+  (H) S3(c) floating-point test.
+- referee_k8_grid_check.py (a395b777...b8fd1) -> referee_k8_grid_check_run1_output.txt (control K8 on the frozen grid).
+- referee_cosmo_prior_toy.py (dfcb3169...fa6d1b1e) -> referee_cosmo_prior_toy_run1_output.txt (prior dependence of
+  the Sigma bound; the V-MIN proton-decay numbers).
+All numbers below marked "(referee)" come from these outputs. All three ran cleanly on the first attempt.
+
+
+VERDICT: APPROVE-WITH-FIXES
+---------------------------
+The design is sound. It has the right question, an honest expected outcome and a genuine headline item (A4, exact
+baryon number from the U(1) that unimodularity removes). I checked this physics and it holds (see "Verified").
+As written, however, the prefix cannot be frozen, for nine reasons:
+- one control fails deterministically (K8);
+- two checks have verdicts that cannot be reached numerically (S1's tolerance bands, S3(c));
+- the overall-label rule contradicts itself on FRAGILE;
+- DISCRIMINATING has two rules that disagree;
+- one item can be reclassified after the data (B6(a));
+- the T0 workload is about 7 times the frozen CPU budget;
+- a statistical claim used to discard a checked data-sheet number is wrong;
+- the overall table has undefined cases.
+Every blocker has a text replacement below. After they are applied the expected overall label is unchanged:
+PREDICTIVE-NULL (NCG-SHARED), now printed with READING-DEPENDENT (V-G: ACCOMMODATING). Blockers B1, B2 and B9
+rewrite decision rules, so a short second read of sec. 7 and sec. 8 is recommended before hashing.
+
+
+BLOCKERS (must be fixed before freezing)
+========================================
+
+B1. The FRAGILE rule makes the expected verdict unreachable, or else leaves it undefined.
+- Quote (sec. 7): "A C-variant never changes a primary label. FRAGILE is raised on an item iff some C-variant would
+  have produced a different label for it. The overall label is also reported under V-G (the only variant expected to
+  change it)."
+- Quote (sec. 7 table): "| V-G | A4 (FORCED -> no), A10 | overall label -> ACCOMMODATING |".
+- Quote (sec. 8.3, PREDICTIVE-NULL): "... FORCED = yes, CLASS = CONSTRUCTION-SPECIFIC, TYPE = NULL, TESTABLE-NOW,
+  DISCRIMINATING, label NOT-EXCLUDED, and no LOOP-OPEN or FRAGILE flag".
+- V-G is listed in set C (sec. 1.6), so it is a C-variant. Under V-G A4 is not forced, and by the B5 analogy
+  ("If A10 is NOT FORCED, B5 is labelled NOT-A-PREDICTION") B4 would be NOT-A-PREDICTION. So V-G raises FRAGILE on
+  A4, and PREDICTIVE-NULL then fails by the protocol's own rule.
+- The only way out is to read "label" as the EXCLUDED/NOT-EXCLUDED word alone. But then FRAGILE ignores changes in
+  FORCED, CLASS and DISCRIMINATING, the properties that actually decide the overall label.
+- The same ambiguity bites V-MIN. With S_L and S_R at Lambda, A4's DISCRIMINATING flips under the B4 rule (B2 below),
+  yet the table says "| V-MIN | B2 | none |".
+- Either reading leaves the headline decided by an interpretation made after the run.
+- Replacement text for the last bullet of sec. 7:
+  "- Two kinds of variant.
+     (i) The reading variants V-G and V-PQ change the definition of the declared action. They never raise FRAGILE and
+         never change a primary label. The overall label is computed separately under each, by sec. 8.3, and printed
+         in the verdict line next to the primary label.
+     (ii) The model-choice variants (V-noP, V-K, V-M1, V-M3, V-MIN, V-mu, V-GF, V-FL and the T0 variants) are run
+         for every item they can affect. They are run for A4 in every case.
+   - For each item, the tuple (FORCED, CLASS, sub-flag, TYPE, DISCRIMINATING, label) is recomputed under each
+     model-choice variant. FRAGILE is raised on the item iff some component of the tuple differs from its C0 value.
+   - A C-variant never changes a primary label."
+- Replacement for the V-G and V-MIN rows of the sec. 7 table:
+  "| V-G | A4 (FORCED -> no), A10 | reading variant: its overall label is printed (expected ACCOMMODATING); raises no
+   FRAGILE |"
+  "| V-MIN | B2; A4 (DISCRIMINATING recomputed by the sec. 1.4 rule: unchanged, because R-PS masses are free) |
+   none expected |"
+- Replacement for the first bullet after the sec. 8.3 table:
+  "- The verdict line names:
+     - the qualifying item(s) and their sub-flag (NCG-SHARED, FIBRE+NCG or FIBRE);
+     - the flag READING-DEPENDENT if the overall label under V-G or V-PQ differs from the primary one, with that
+       label;
+     - the T0 label with its flags;
+     - the ledger line (rule 8)."
+
+B2. DISCRIMINATING has two different frozen rules, and they disagree on a listed variant. The reference formula
+    uses an inadmissible (massless) point.
+- Quote (sec. 1.4): "the reference model ... produces the forbidden process within current reach (a rate above the
+  sec. 0.5 bound) for some admissible parameter point with heavy states at m_R and all couplings <= 1."
+- Quote (B4): "DISCRIMINATING for proton decay iff the D2 counterfactual at M_S = m_R, abs(y y') = 1e-2 gives
+  tau(p -> e+ pi0) < (2.4e34 yr)/100".
+- These are different rules: couplings <= 1 against the bound, versus products 1e-2 against the bound/100.
+- The largest M_S that discriminates is 5.7e15 GeV under the first rule and 1.8e14 GeV under the second (referee,
+  cosmo_prior_toy output).
+- Under V-MIN (S's at Lambda(V-MIN) = 9.48e14 GeV):
+  - the sec. 1.4 rule gives tau = 1.8e31 yr < 2.4e34 yr: DISCRIMINATING;
+  - the B4 rule gives 1.8e35 yr > 2.4e32 yr: NON-DISCRIMINATING.
+- Quote (sec. 2 D2): "with maximal mixing mu_SS^2 = M_S^2 = M_S'^2". The mass matrix [[M^2, mu^2], [mu^2, M^2]] then
+  has a zero eigenvalue: a massless colour triplet, which is not an admissible point.
+- Replacement for the DISCRIMINATING bullet of sec. 1.4:
+  "- DISCRIMINATING (NULL items only). Decided in B4/B5 by this rule alone.
+     - Reference model: the one named by the next class down. For CONSTRUCTION-SPECIFIC this is R-LR if the card
+       adopts parity, otherwise R-PS.
+     - Parameter space: the card's field content; all heavy masses free in [m_R, Lambda] with a positive-definite
+       mass matrix; every dimensionless coupling of modulus <= 0.1, so every product of two couplings is <= 1e-2.
+     - DISCRIMINATING iff this space contains a point at which the forbidden process has a lifetime below 1/100 of
+       the sec. 0.5 bound, computed with the frozen counterfactual formula of sec. 2 D2. Otherwise
+       NON-DISCRIMINATING.
+     - The rule is evaluated for the C0 content and for every model-choice variant's content. A content that
+       contains no field mediating the process gives NON-DISCRIMINATING."
+- Replacement for the first sub-bullet of "Counterfactual rates in R-PS" (sec. 2 D2):
+  "- proton: C = y y' mu^2/(M_1^2 M_2^2), where M_1^2 <= M_2^2 are the eigenvalues of
+     [[M_S^2, mu^2], [mu^2, M_S'^2]].
+     - Reference point: M_S = M_S' = m_R and mu^2 = M_S^2/2 (eigenvalues M_S^2/2 and 3 M_S^2/2), so
+       C = (2/3) y y'/m_R^2.
+     - Rate: Gamma(p -> e+ pi0) = [m_p/(32 pi f_pi^2)] alpha_H^2 A_R^2 (1 + D + F)^2 abs(C)^2.
+     - At abs(y y') = 1e-2 this gives tau ~ 2.1e30 yr, a factor ~110 below D7/100: DISCRIMINATING is expected.
+     - D7 alone requires abs(y y') < ~9e-5 at M_S = m_R. The referee value is 6.3e-5 with C = y y'/m_R^2; the 2/3
+       factor raises it by 3/2."
+- In B4, replace the DISCRIMINATING sentence with: "DISCRIMINATING by the sec. 1.4 rule, for proton decay (p -> e+ pi0
+  via I_SS) and for n-nbar (via I_MM) separately."
+
+B3. Control K8 fails deterministically, so the run is BROKEN before any label is computed.
+- Quote (sec. 6): "K8. T0 pipeline in scoping mode (...): m_1,min lies in [0.85, 1.00] x 3.69e-3 eV (the Monte Carlo
+  value of theory_seesaw_run2 (b'), an upper estimate of the true minimum)."
+- Quote (sec. 5): "m_lightest on a 400-point log grid in [1e-6, 0.1] eV; (a21, a31) on a 90 x 90 grid, then ... a
+  Nelder-Mead polish".
+- Referee (k8_grid_check output):
+  - true minimum by bisection: m_1,min = 3.660e-3 eV = 0.992 x 3.69e-3;
+  - grid point 284 (3.6216e-3 eV): min sigma_max/cap = 1.0306, rejected;
+  - grid point 285 (3.7276e-3 eV = 1.0102 x 3.69e-3): 0.9481, accepted.
+- The frozen pipeline therefore outputs 1.010 x 3.69e-3, outside [0.85, 1.00]. A 360 x 360 phase grid gives the same
+  result, so this is grid quantisation (log step 2.9 %), not a missed phase optimum.
+- Replacement for K8:
+  "- K8. T0 pipeline in scoping mode (eta = 1, V_L = 1, f_max = 1.0, w = sqrt2 x 4.5180e13/0.540761 GeV, D1 central,
+     delta central). m_1,min is the bisection-refined value of sec. 5. Requirements:
+     - m_1,min lies in [0.97, 1.00] x 3.69e-3 eV;
+     - the first accepted grid point lies in [1.00, 1.03] x 3.69e-3 eV.
+     Referee drafting values: 3.660e-3 eV and 3.7276e-3 eV (NOTES/referee_k8_grid_check_run1_output.txt)."
+- Add to sec. 5 Outputs: "m_lightest,min is refined by bisection in log10 m_lightest (tolerance 1e-4) between the
+  last rejected and the first accepted grid point. Every T0 label and flag uses the refined value; the grid supplies
+  the accepted-set ranges."
+- Add to sec. 9: "Seen before freezing (referee): the T0 values quoted in referee_protocol_checks_run1_output.txt (D)
+  and K8's reference values."
+
+B4. S1's label bands leave a gap, and S1(i)'s tolerance is below what the stated method can resolve. The headline
+    item A4 can therefore be decided by round-off.
+- Quote (S1): "Label: HOLDS iff (a)-(g) pass in both bases for all N_f and (i) passes for U_F; UNDECIDED iff some
+  residual lies in (1e-8, 1e-4) with none above; FAILS otherwise."
+- The pass tolerances are 1e-12 for (a), (b), (d)-(g), 1e-10 for (c) and 1e-10 for (i). Two gaps follow:
+  - a residual of 5e-12 in (a), or 5e-10 in (i), is neither HOLDS nor UNDECIDED, so S1 FAILS, A4 is not forced, and
+    the overall label becomes ACCOMMODATING;
+  - a residual of exactly 1e-4 also FAILS.
+- Quote (S1(i)): "principal-angle residual <= 1e-10".
+  - If the angle is computed as the arccos of a singular value of Q^T Q', its floor is ~sqrt(2 eps) ~ 2e-8. Then
+    S1(i) cannot pass at 1e-10 even when the spaces are equal.
+  - The numerical rank of V2 (from 2000 random second-order samples, with blocks of different scale) is not fixed
+    by any stated threshold.
+- A4's FORCED status also does not need numerics. U_F = Ad(u) with u = (e^{-ib} 1_4, 1, 1) in U(A_F) (repo:
+  theory_symmetry run1 (1)). Inner fluctuations are covariant under the full unitary group, which includes the U(1)
+  that unimodularity removes (Chamseddine, Connes, van Suijlekom 2013, arXiv:1304.7583; from memory, to be checked).
+  So U_F maps the configuration space onto itself for any family structure.
+- Replacement for the S1 label sentence:
+  "Label.
+   - Pass tolerances (relative Frobenius residuals): 1e-11 for (a), (b), (d)-(g); 1e-10 for (c); 1e-9 for (i).
+   - HOLDS iff every residual is at or below its pass tolerance.
+   - UNDECIDED iff some residual exceeds its pass tolerance and none exceeds 1e-4.
+   - FAILS iff some residual exceeds 1e-4.
+   - In (i):
+     - the residual is the sine of the largest principal angle: the largest singular value of (1 - Q Q^T) Q', with Q
+       and Q' orthonormal real bases of V2 and U V2 U^dag (scipy.linalg.subspace_angles is acceptable). It is never
+       computed as the arccos of a cosine;
+     - each numerical rank is the number of singular values above 1e-10 times the largest;
+     - (i) is UNDECIDED unless the singular spectrum has a gap of at least 1e4 at that cut and the rank is unchanged
+       when 500 further second-order samples are added.
+   - A failure of (i) for U_F, with (a)-(g) passing, contradicts the covariance of inner fluctuations under U(A_F).
+     It is treated as a control failure (BROKEN) until explained, not as a physics FAIL.
+   - The PQ decision uses the same residual: PQ-CLOSED iff <= 1e-9; PQ-OPEN iff > 1e-3; UNDECIDED otherwise."
+- Add to sec. 2 D1, after "So U_F is expected to be an exact symmetry for any family structure.":
+  "(This also follows from the covariance of inner fluctuations under the full unitary group U(A_F), of which U_F is
+  the Ad-image of a central element; S1(i) confirms it numerically.)"
+
+B5. S3(c) cannot be computed as specified. It is numerically empty at physical scales, and its tolerance is below the
+    resolution of the stated minimiser.
+- Quote (S3(c)): "coefficients uniform in [-1, 1] ..., with w fixed at the B1 value and Sigma at m_R ... minimise over
+  the vev phases (global minimum over a 24^3 phase grid, then polished); ... HOLDS iff
+  min(abs(theta-bar), pi - abs(theta-bar)) <= 1e-10 in every sample; FAILS otherwise".
+- Referee (checks output (H)):
+  - lambda w^4 = 2e56;
+  - the Phi-phase term alpha_2 w^2 k1 k2 ~ 3e30 (ratio 1.8e-26);
+  - the cos 2 alpha term ~ 6e4 (ratio 3e-52);
+  - V(alpha) - V(0) evaluated in double precision is exactly 0 at alpha = 0.5, 1, 2.
+- The minimiser therefore sees a flat function. Even without that, a polished smooth minimum resolves phases to about
+  sqrt(eps) ~ 1.5e-8. theta-bar = 3 x the phase (repo theory_symmetry run1 (3)) is then resolved to ~5e-8, above 1e-10.
+- Three things are unspecified:
+  - how the declared doublet tuning (input v) is imposed on a random potential (with O(1) coefficients at w ~ 1e14
+    no doublet is light);
+  - whether the vev magnitudes are fixed or minimised;
+  - an UNDECIDED band, which sec. 8.3 nevertheless refers to ("S1 or S3 is UNDECIDED").
+- K11(d) inherits all of these problems.
+- Replacement for S3(c):
+  "(c) Tree-level theta-bar in dimensionless units.
+   - Units and inputs:
+     - w = 1; hierarchy r = v/w in {1e-2, 1e-3, 1e-4}; M_Sigma = 0.3 w.
+     - The doublet mass matrix is fixed by the declared tuning: its lighter eigenvalue is solved so that the light
+       doublet has vev v. The heavy components' vevs are induced (minimised).
+     - The coefficients of the phase-sensitive operators allowed by reading N, as fixed by S1(i), are uniform in
+       [-1, 1] (complex where P allows). Y_u, Y_d and the (15,2,2) Yukawas are random Hermitian (antisymmetric
+       imaginary parts included). 500 samples per r.
+   - Method:
+     - Only the phase-dependent part of V is evaluated; phase-independent terms are dropped analytically.
+     - Arithmetic is mpmath at 40 digits.
+     - The minimum over the three physical phases is found from a 24^3 grid, then by Newton iteration on the
+       analytic gradient (stationarity residual <= 1e-30).
+     - theta-bar = arg det(M_u M_d) from the CC mass matrices at the minimum.
+   - Labels:
+     - HOLDS iff min(abs(theta-bar), pi - abs(theta-bar)) <= 1e-20 in every sample at every r.
+     - FAILS iff it exceeds 1e-6 in at least one sample at r = 1e-4.
+     - UNDECIDED otherwise.
+   - Also run under V-PQ. Negative controls K11(a) and K11(d); K11(d) uses the same method with M_Sigma = r w."
+- Budget: 1500 samples x 13824 grid points of a polynomial in mpmath is too slow. Vectorise the grid stage in double
+  on the phase-dependent part only (it is well scaled in these units), and use mpmath for the Newton polish only.
+
+B6. The reason given for discarding the data sheet's oscillation-prior bound is a statistical error, and the
+    requested "correction" would change a source-checked number.
+- Quote (sec. 0.5): "Not used: the data sheet's "m_lightest < 0.023 eV (95 %) with the oscillation prior". It is
+  inconsistent with D2 applied to NO with D1 splittings, which gives m_1 < 4.25e-3 eV (control K6)."
+- Quote (Z2): "Please correct or annotate the sheet and update its hash in rule 4 before freezing."
+- The two numbers are bounds under different priors, so they are not in conflict:
+  - D2 (0.0642 eV) has the prior Sigma > 0;
+  - the data sheet's 0.023 eV has the NO oscillation prior Sigma >= 0.0588 eV.
+- Applying the first as a hard cut inside the NO region (m_1 < 4.25e-3 eV) is a convention, not the posterior bound
+  for an NO model.
+- Referee toy (cosmo_prior_toy output): Gaussian likelihoods tuned to give exactly 0.0642 eV with the Sigma > 0 prior
+  give, with the NO prior, Sigma < 0.095-0.104 eV, i.e. m_lightest < 0.020-0.023 eV. This matches the sheet.
+- The sheet's line is not flagged "(from memory)", so the orchestrator marked it as checked against its source. It
+  must not be "corrected".
+- Effect: T0's decisive cut and its MARGINAL flag depend on this convention. Against the oscillation-prior bound, T0
+  is ALLOWED with a wide margin.
+- Replacement for the "Not used" bullet of sec. 0.5:
+  "- D2' | DESI DR2 BAO + CMB, LambdaCDM, with the oscillation prior (data sheet) | m_lightest < 0.023 eV | 95 % |
+     reported for every neutrino item next to D2, never decisive.
+   - D2 is a bound with the prior Sigma > 0. Applied as a hard cut inside the NO region it gives m_1 < 4.25e-3 eV
+     (K6).
+   - This protocol adopts the hard cut as its decisive T0 convention because it is the stricter test of T0. It is not
+     a posterior bound for an NO model, and it does not contradict D2' (toy: NOTES/referee_cosmo_prior_toy_run1_
+     output.txt)."
+- Replacement for the MARGINAL flag in sec. 5: "MARGINAL iff 0.0642 eV - Sigma_min(NO) < 0.003 eV at the primary U
+  point (a statement about the hard-cut convention of sec. 0.5; T0 is compared with D2' in the text)."
+- Delete the data-sheet request in Z2. The data-sheet hash in rule 4 stays 06d1e74f...b497, which is still the hash
+  of the file (referee).
+
+B7. B6(a) can manufacture a spurious POSITIVE item, and it classifies that item after seeing the result.
+- Quote (B6(a)): "construct (F, Y_nu) by Casas-Ibarra with M = cap (0.01, 0.1, 1), R = 1; ... REACHABLE-ALL iff every
+  point passes; otherwise RESTRICTED (then the unreachable region is a new POSITIVE prediction, re-classified before
+  scoring and reported as a deviation)."
+- With R = 1 the singular values of Y_nu are sqrt(2 M_i m_i)/v. A failure therefore reflects the single fixed choice
+  of M, not unreachability: a smaller overall M always works, because nothing in C0 bounds M_N from below.
+- Referee (checks output (C)):
+  - the primary passes with a margin of only 6 %: max singular value 0.941 at m_lightest = 0.1 eV (NO, eta = 0.782,
+    f_max = 1.588);
+  - under a larger cap the same point fails. Example: the M3 carrier, w = 2 m_R/g_R with c_f = 4, cap ~ 3.6e14 GeV,
+    gives ~1.29 (scaled);
+  - V-M1 lists "B6 cap" as affected.
+- "Re-classified before scoring" is a classification made after the data.
+- Replacement for B6(a):
+  "(a) Reachability.
+   - Grid: both orderings; m_lightest in {0, 1e-4, 1e-3, 1e-2, 3e-2, 0.1} eV; Majorana phases on a 4 x 4 grid; D1
+     central.
+   - Construction: (F, Y_nu) by Casas-Ibarra with M = s cap (0.01, 0.1, 1) and R = 1, where
+     s = min(1, 0.81/max_i(2 cap c_i m_i(m_R)/v^2)), c = (0.01, 0.1, 1). This keeps the largest singular value of Y_nu
+     at or below 0.9.
+   - Checks: the round trip (<= 1e-10), max singular value <= 1, and M_N3 <= cap.
+   - REACHABLE-ALL iff every point passes. A failure is a bug and makes the run BROKEN: for R = 1 a small enough s
+     always exists.
+   - RESTRICTED is not a possible outcome, and no item is classified after the run."
+- Also delete the sentence in sec. 8.3 beginning "A RESTRICTED outcome of B6(a) would add a POSITIVE item ...".
+
+B8. The T0 workload is about 7 times the frozen CPU budget. Cutting it during the run would be a choice made after
+    freezing.
+- Quote (rule 5): "Budget: all scripts together under 2 hours on the laptop."
+- Quote (sec. 12): "dip_run.py: ... Expected 20-40 min (T0: 400 x 8100 3x3 inversions and SVDs per setting,
+  vectorised, about 40 settings ...)".
+- The T0 variants add "Haar-random V_L (200 draws)" and outputs "per ordering".
+- Referee (checks output (G)): a grid slice of 8100 SVDs takes 0.059 s and 5 polishes take 0.21 s, so one setting
+  takes ~108 s. With ~44 U points (one at a time) plus ~209 C settings (200 Haar draws), times 2 orderings, the
+  total is ~15 h. Without the Haar scan it is still ~2.4 h for T0 alone.
+- The U set does not say whether its points are combined one at a time or factorially. The "most favourable U point"
+  depends on that choice.
+- Replacement for the sec. 5 "Scan" bullet:
+  "- Scan.
+     - Primary settings (NO and IO, V_L = V_CKM, U central): the 400-point log grid in [1e-6, 0.1] eV with the
+       90 x 90 phase grid and 5 Nelder-Mead polishes. Outputs: the accepted-set ranges.
+     - Every setting: m_lightest,min by bisection in log10 m_lightest (tolerance 1e-4) on
+       g(m) = min over phases of sigma_max(M_R)/cap - 1, with the same grid and polish at each step.
+     - U points one at a time, not factorially: the 33 D1-box points, r_u +-, r_c +-, SM loops 1 and 3, alpha_s +-,
+       M_t +- and V7. That is 44 settings, NO only. IO is decided by the generic Sigma_min(IO) = 0.0989 eV > 0.0642 eV
+       and is computed at the primary point only.
+     - C variants, NO only:
+       - V_L = 1;
+       - 50 Haar draws (numpy default_rng seed 20260928), each with a 45 x 45 phase grid and 3 polishes;
+       - f_max in {1.0, sqrt(2 pi), sqrt(4 pi) at m_R only};
+       - eta = 1; type II x 2; M3; V-mu x 2.
+     - The most favourable U point is the minimum over the 44 U settings."
+- Replacement for the sec. 12 dip_run estimate: "Expected <= 60 min (referee timing: ~108 s per full-grid setting,
+  ~10-25 s per bisection; NOTES/referee_protocol_checks_run1_output.txt (D), (G))."
+
+B9. The overall-label table has undefined and masked cases.
+- Consistency items: sec. 8.1 defines "CONSISTENT / INCONSISTENT: consistency rows (B1, B2, A9, A13)". Nothing in
+  sec. 8.3 maps an INCONSISTENT item to an overall label. For example, Lambda > Mbar_Pl, or a gauge coupling above 2
+  in B2, would leave the label undefined.
+- Undecidable states: the INCONCLUSIVE row reads "S1 or S3 is UNDECIDED", but S3 has no UNDECIDED state (fixed in
+  B5), and S2 has none either.
+- Uselessness of S3 in the row: A10 can never qualify ("LOOP-OPEN, so it cannot qualify on its own", sec. 8.3). An
+  undecided S3 therefore cannot change the overall label and should not make it INCONCLUSIVE.
+- Masking: INCONCLUSIVE is ranked above EXCLUDED, so an exclusion of a forced item that does not depend on S1 (A2,
+  B1, B6) would be hidden by an undecided S1.
+- S2: "Label CONTRAST iff both are invariant, F-charged and B-violating; NO-CONTRAST otherwise." A partial outcome
+  (I_MM passes and I_SS fails) leaves A4's CLASS undefined, because sec. 3 says only "CONSTRUCTION-SPECIFIC
+  (NCG-SHARED) iff S2 CONTRAST".
+- Replacement for the sec. 8.3 table:
+  | label | rule |
+  |---|---|
+  | BROKEN | any control of sec. 6 fails in the final run |
+  | INCONSISTENT | some consistency item of C0 (B1, B2, A9, A13) is INCONSISTENT |
+  | EXCLUDED | some item with FORCED = yes in C0 (any class) is EXCLUDED by an admissible row |
+  | INCONCLUSIVE | S1 or S2 is UNDECIDED, and no other item qualifies for PREDICTIVE or PREDICTIVE-NULL |
+  | PREDICTIVE | (unchanged) |
+  | PREDICTIVE-NULL | (unchanged) |
+  | ACCOMMODATING | otherwise |
+- Replacement for the S2 label sentence:
+  "Labels.
+   - CONTRAST iff I_SS (Delta B = 1) is gauge invariant (<= 1e-12 relative), F-charged and B-violating. I_MM,
+     eps S_L S_L and eps S_R S_R are recorded.
+   - PARTIAL iff only Delta B = 2 operators (I_MM) pass. A4 is then CONSTRUCTION-SPECIFIC with its proton-decay part
+     NON-DISCRIMINATING.
+   - NO-CONTRAST iff none passes. A4 is then PS-GENERIC.
+   - UNDECIDED iff some residual lies in (1e-12, 1e-6]."
+- In the A4 row of sec. 3, replace "CONSTRUCTION-SPECIFIC (NCG-SHARED) iff S2 CONTRAST" with "by S2: CONTRAST or
+  PARTIAL -> CONSTRUCTION-SPECIFIC (NCG-SHARED); NO-CONTRAST -> PS-GENERIC".
+
+
+SHOULD-FIX
+==========
+
+S1. Pin the symmetry group of reading N. As written it is open-ended.
+- Quote (sec. 1.2): "invariant under every global symmetry of the spectral and fermionic actions that maps the
+  configuration space of this D_F onto itself (certified by S1)".
+- S1 tests only U_F and U_PQ. "Every" would let a symmetry found later change the potential.
+- Replacement: "invariant under G_PS (x P when parity is adopted) and under the subgroup of the family-universal
+  block-rephasing torus {U(aL, aR)} (sec. 2 D1) that maps the configuration space of this D_F onto itself, as
+  certified by S1: U(1)_F, and U(1)_PQ iff PQ-CLOSED. No other global symmetry is searched for or imposed."
+
+S2. State how A4 relates to the reading. The classification rule could otherwise be turned against the headline.
+- Quote (sec. 1.4, step 1): "NOT-A-PREDICTION if the item is ... a restatement of a declared choice".
+- Reading N is itself declared (sec. 1.2), and A4 follows from it. Without an explicit statement, a critic can apply
+  step 1 to A4.
+- Add after step 1: "The reading-N rule of sec. 1.2 is part of the model definition and was fixed before the run. A
+  consequence of it that needs a computed symmetry (S1) and a gauge charge (B-L) is not a restatement of a declared
+  choice. A consequence imposed by declaration is (for example, theta-bar = 0 under V-PQ)."
+- Together with B1's READING-DEPENDENT flag, this makes the dependence on the reading visible without letting it
+  silently decide the label.
+
+S3. S5 is incomplete, and it bears directly on the question the brief asked (relations among heavy Majorana-sector
+    masses).
+- Quote (A6): "PS-GENERIC iff S5 shows I_MM leaves the sum rules intact".
+- Quote (S5): "NEW: add Re(c I_MM) with random complex c and verify that every mass^2 at the D5 point is unchanged".
+- Why I_MM is not enough: in R-PS other renormalisable F-violating invariants of the MENU-LR fields do reach
+  quadratic order at the D5 point.
+  - Example (referee, index counting; to be verified by S5):
+    eps_{ijk} eps_{abcd} Delta_i^{ae} Delta*_{k,ef} Delta_j^{fb} S_R^{cd}, with F charge -4.
+  - The SU(2)_R contraction eps_{ijk} makes the SU(4) product antisymmetric, so the term does not vanish identically.
+  - With one Delta vev and one Delta* vev (eps_{ijk} v_i v*_k != 0 for the complex nu-nu direction) it becomes a mass
+    mixing between the T3R = 0 leptoquark component Delta_3^{4b} and the S_R diquark.
+  - The holomorphic S masses eps S_R S_R and eps S_L S_R mix the S components in the same way.
+- These terms can break SR2 - SR1, the relation that survives with S_R present. If so, SR2 - SR1 is a relation among
+  heavy Majorana-sector scalar masses that is CONSTRUCTION-SPECIFIC (NCG-SHARED) but UNTESTABLE. That is exactly the
+  kind of relation the brief asked about, and the protocol would currently mislabel it PS-GENERIC.
+- Replacement for the S5 "NEW" clause:
+  "NEW: add, with random complex coefficients, every renormalisable F-violating G_PS (x P) invariant of the MENU-LR
+   fields that contributes at quadratic order in fluctuations at the D5 point: at least Re(c1 I_MM),
+   Re(c2 eps S_R S_R), Re(c3 eps S_L S_R), Re(c4 eps_{ijk} eps_{abcd} Delta_i^{ae} Delta*_{k,ef} Delta_j^{fb} S_R^{cd})
+   and their P images. Generate them by projecting onto the F-charged invariant subspace of the cubic and quartic
+   polynomials in the fields. Then recompute the mass spectrum and the sum rules.
+   Labels:
+   - SR-PS-GENERIC iff every sum rule survives;
+   - SR-NCG iff some sum rule holds in reading N but fails with these terms. A6 is then CONSTRUCTION-SPECIFIC
+     (NCG-SHARED) and UNTESTABLE, and it is reported in sec. 11 as the answer to the brief's heavy-Majorana-relation
+     question."
+- In the A6 row, replace the class text with "by S5: SR-PS-GENERIC -> PS-GENERIC; SR-NCG -> CONSTRUCTION-SPECIFIC
+  (NCG-SHARED)".
+
+S4. S1(i): define the configuration space properly.
+- Quote: "V2 = the real span of V1 and 2000 random second-order terms J a J^-1 [A, J b J^-1] (A in V1)".
+- The CCvS fluctuated operator is D + A_(1) + J A_(1) J^-1 + A_(2) (arXiv:1304.7583; from memory, to be checked).
+  - V2 must therefore contain J V1 J^-1.
+  - The configuration space is the self-adjoint part.
+  - A_(2) uses the same pairs (a_i, b_i) as A_(1), so the true configuration space is a variety whose linear hull is
+    what V2 samples.
+- Hull covariance is necessary, but not sufficient, for covariance of the variety. For U_F the covariance theorem
+  (B4) covers the variety. For U_PQ, a PQ-CLOSED result on the hull should be recorded as "PQ-CLOSED (hull)".
+- Replacement: "V1 = the real span of the self-adjoint parts of {a[D, b]} and of J{a[D, b]}J^-1. V2 = the real span of
+  V1 and 2000 random second-order terms (J a J^-1)[A, J b J^-1], A in V1, with self-adjoint parts taken. PQ decisions
+  on V2 are reported as statements about the linear hull."
+
+S5. Runnability against the existing code. Each item was checked; the text to add is given.
+- (a) ps_rhs with a custom content raises KeyError 'c4s'. C2s is computed unconditionally (pt_engine l.312).
+  Referee: KeyError 'c4s' with content {scalars, b, bab}.
+  Add to sec. 12 dip_common: "the content dict passed to ps_rhs carries b, bab and dummy c4s = cRs = a44 = a4R = aRR =
+  hRR = 0 (used only if has_s)".
+- (b) The Yukawa treatment in B2/B3 is ambiguous ("engine two-loop Yukawa trace with y_t and y_nu = y_t").
+  Replacement: "y_nu(m_R) = y_t(m_R); both run with the engine betas (has_N = True, has_s = False, so f = 0 inside
+  ps_rhs); the B3 f equation uses y_nu(mu) from this trajectory".
+  Referee results with that choice:
+  - Lambda(MENU-LR) = 1.4352e15 GeV at one loop (g = 0.57353) and 1.3527e15 GeV at two loops (g = 0.58081);
+  - f_max = 1.5882 (c_f = 17/2) and 2.1275 (c_f = 4).
+- (c) fst_check2 has two import-time side effects.
+  - It does "from fst_check import ...", so SR/scripts must be on sys.path.
+  - Its last line, np.save("fst_state.npy", ...), writes into the current directory. That is why fst_state.npy
+    already sits in NOTES.
+  Add to rule 3: "import fst_check2 with cwd = SR/results (os.chdir around the import); its fst_state.npy side effect
+  is recorded."
+- (d) S1(c)'s Lorentzian menu is "built as in Test LR LR.1(b)". Two problems:
+  - LR.1(b) built W66 = menu_general(C, chi_-) from fst_check3 through jl_common._CLHelpers. Neither is in rule 3;
+  - that is the pre-repair (J_-, chi_-) menu.
+  The repaired datum's menu (RESULTS_2026-09-26_reading_A_lorentzian_repair.md l.53) is chi_+ D_L = i D_E =
+  gamma_F D_E. Replacement: "the repaired datum's menu, menu_general(C_-, gamma_F) re-implemented verbatim from
+  jl_common._CLHelpers (l.674-711: vec, unvec, real_basis, menu_general, proj_real) on fst_check3 (sha256 in rule 3); equivalently gamma_F x (Euclidean menu), so the
+  check reduces to [U, gamma_F] = 0 plus the Euclidean result".
+- (e) Rule 3 gives truncated hashes, which K0 cannot check. The full values (referee):
+  - restatement_checks3.py fcd79d662a545889679f8596ccecbb265fe5b90ec5f00e81417b03625f7aeea4;
+  - theory_scalars.py 5725f7702bf6afd1dc2852471d97bf0f3175a1ba44bbc8fbe05f02eb06e60424;
+  - theory_symmetry.py 87d7ad0ee75e09b39d50a00c1f3403373b053d9d2a66c286898102f02130dce0;
+  - theory_gauge.py 8271c924a76d5caeff7d1b3ce3b1319d62f427d53074fcd4cfa46ebe8ba0757e;
+  - inv_family_menu_check.py 3eed55305c84711ac93bec571446a725bf0ed5eab14bd2e625478bf04f2ee8dc.
+  The rule 3/4 hashes for pt_engine, fst_check2, jl_fits.json, pt_A_run.json and the data sheet match the files
+  (referee).
+- (f) The NOTES folder is untracked (git status: "?? spectral_route_2026-09/notes/declared_predictions_2026-09-28/").
+  Every file whose hash is frozen (the data sheet, the re-implemented scripts and their outputs) must be committed in
+  the freezing commit.
+
+S6. V7 inside the parity root is not specified.
+- B1 uses the root of the tree relation, while U includes "V7 finite gauge thresholds on".
+- Replacement (sec. 1.6 U, after "V7 finite gauge thresholds on"): "with V7 on, the parity scale solves
+  1/g1^2 - 0.6/g2^2 - 0.4/g3^2 = d1 - 0.6 d2 - 0.4 d3 at mu = m_R, with (d1, d2, d3) =
+  v7_shifts(g4, gR, 'composite') evaluated on the tree-inverted PS couplings (1/g4^2 = 1/g3^2 - d3,
+  1/gR^2 = 1/g2^2 - d2), iterated to 1e-12 in ln m_R".
+
+S7. K7 cannot detect the most likely MENU-LR bookkeeping errors.
+- The Test LR content and MENU-LR have the same b4 - bL = -22/3, so the same one-loop Lambda (1.435e15 GeV).
+  Referee: b(MENU-LR) = (4/3, 26/3, 26/3).
+- Replacement for K7: "... and ps_gauge_coeffs(FERMIONS_PS, MENU-LR) returns b = (4/3, 26/3, 26/3) exactly
+  (<= 1e-12), with one-loop g(Lambda) = 0.5735 for MENU-LR against 0.5340 for the Test LR content (1e-3 relative)."
+
+S8. The low scale of eta is inconsistent with the house convention.
+- Quote (D7): "eta = kappa(M_t)/kappa(m_R)", with "m_nu(M_t) = U* diag(...) U^dag".
+- The engine's own neutrino diagnostic (Test A, pt_engine.diagnostics) runs the operator to M_Z. Referee:
+  eta(m_R -> M_Z) = 0.7674 against 0.7821 to M_t. The 1.9 % shift is small but is a free choice.
+- Replacement: "eta = kappa(M_Z)/kappa(m_R) (the engine's Test A convention; referee drafting value 0.7674), and the
+  oscillation data are identified with m_nu(M_Z). The M_t choice (0.7821) is a U point."
+
+S9. Pin where MARGINAL and the "most favourable point" are evaluated.
+- MARGINAL at the primary point (B6). U points one at a time; the most favourable point is the minimum over them (B8).
+- The expectations need updating (referee (D)). At the primary point (V_L = CKM, eta = 0.7821, f_max = 1.588):
+  - m_1,min = 2.89e-3 eV;
+  - Sigma_min = 0.06223 eV, i.e. 1.97 meV below 0.0642 (MARGINAL);
+  - V_L = 1: 2.72e-3 eV and 0.06199 eV;
+  - IO: m_3,min = 8.06e-3 eV and Sigma_min = 0.1083 eV.
+- Replace the D7 expectation "m_1 >= ~2.5e-3 eV and Sigma m_nu >= ~0.0617 eV" with "m_1 >= ~2.9e-3 eV and
+  Sigma >= ~0.0622 eV (margin ~2 meV)".
+- In sec. 11 replace "Sigma m_nu in ~[0.061, 0.064] eV" with "Sigma m_nu in ~[0.062, 0.064] eV".
+- The claim "m_1,min scales as eta" is only approximate. With V_L = CKM, eta = 1 gives 3.25e-3 eV and eta = 0.7821
+  gives 2.90e-3 eV (ratio 0.89).
+
+S10. Declare the normalisation of the perturbativity ceiling.
+- The engine's f is f_Delta/sqrt2 (Test LD sec. 1.1). Referee: sqrt(4 pi) on f gives f_max = 1.588; sqrt(4 pi) on
+  f_Delta (i.e. sqrt(2 pi) on f) gives 1.472.
+- Add to B3: "the ceiling applies to the engine-normalised f (M_N = f w, f = f_Delta/sqrt2)". Add sqrt(2 pi) to the
+  T0 f_max variants (B8 does this).
+
+S11. KL1 quotes the wrong number. It says "the IO floor 18.7 meV". From D1' central (m_3 = 0), the floor is
+     c13^2 (m_1 c12^2 - m_2 s12^2) = 18.20 meV (referee (E)). Replace with 18.2 meV.
+
+S12. The S1(i) control is slightly wrong.
+- Quote: "N_f = 1 with scalar y_u != y_d must give PQ-CLOSED".
+- The span y_+ H + y_- iH is complex only if y_+ and y_- are both nonzero, i.e. y_u != +-y_d. For y_u = -y_d the
+  control would fail although nothing is wrong.
+- Replacement: "N_f = 1 with scalar y_u != +-y_d (both y_+-, nonzero) must give PQ-CLOSED; N_f = 1 with y_u = y_d must
+  give PQ-OPEN (the span y H is not complex)". The second clause is a second control that can fail.
+
+S13. State the mass condition behind A4's teeth in sec. 11.
+- Replacement for the relevant sentence of sec. 11: "It is a null prediction with teeth only relative to a generic
+  model whose menu (6,1,1) diquark-leptoquark pair lies within reach. Under the B4 rule (coupling products <= 1e-2,
+  factor 100) that means M_S <~ 1.8e14 GeV ~ 4 m_R (referee). It is falsifiable by Hyper-K, DUNE or ESS NNBAR ..."
+- n-nbar stays NON-DISCRIMINATING. Referee: tau ~ 5e47 s (lambda_MM = 1) or 8e46 s (5.66), against 4.7e10 s.
+
+S14. Put the numbers the referee computed on record as seen before freezing.
+- Add to sec. 9: "Seen before freezing (referee, NOTES/referee_*_run1_output.txt): two-loop Lambda(MENU-LR); f_max on
+  the MENU-LR trajectory; B6(a) margins; the T0 minima (primary, V_L = 1, eta = 1, IO); K8's grid values; the B4
+  counterfactual lifetimes."
+- This keeps sec. 9's blindness statement true.
+
+
+NICE-TO-HAVE
+============
+
+N1. K2 is an arithmetic identity on a record DIP does not otherwise use. The Test A record in sec. 0.4 feeds nothing
+    else. Either drop it, or say it is a unit/convention control for the Weinberg-operator factor, and then also check
+    eta_W's SM part (0.7385 in pt_A_run.json) against the dip_common eta routine.
+
+N2. Hash convention. State the exact rule: "sha256 of data[:index(MARKER) + len(MARKER)] over the bytes of the
+    committed file, as pt_engine.protocol_hash; MARKER as in pt_engine l.36". Check that the marker phrase occurs only
+    once in the RESULTS file, and check line endings: some repo files are CRLF (memory note), and git autocrlf could
+    change the bytes on another checkout.
+
+N3. B1 mixes units. D12's "w > 1.28e6 GeV" is a bound on the vev, but B1 compares heavy-vector masses with "every D12
+    bound". Compare w with w, or convert (M_WR = g_R w/sqrt2). The margin is seven orders of magnitude, so only
+    hygiene is at stake.
+
+N4. The ACCOMMODATING row reads "otherwise: every testable forced item is generic or not a prediction". That is false
+    when A4 is specific but NON-DISCRIMINATING, or FRAGILE. Use "otherwise" alone, and let the verdict line name the
+    reason.
+
+N5. Bug-fix reruns. Add to sec. 6: "a rerun may change code only to fix a demonstrated bug (recorded as a deviation);
+    tolerances, grids, rules and data rows never change after freezing".
+
+N6. Add a negative control for the F-charge routine of S2: the F-neutral invariant S_L S_R^dag must come out with F
+    charge 0 (<= 1e-12).
+
+N7. Sec. 0.4 "Test LR central record (...) g = 0.534471" is the coupling at Lambda for the Test LR content, not for
+    MENU-LR. Label it so, since B2 will produce a different g(Lambda) (referee: 0.5808 at two loops).
+
+N8. Sec. 2 D8 "~1e-50": the referee estimate of (M_W/M_WR)^4 p^2/(M_N m_bb) is ~4e-54. Either order of magnitude is
+    irrelevant for the verdict.
+
+
+VERIFIED (load-bearing claims checked and found correct)
+========================================================
+
+- Hashes (rules 3 and 4):
+  - pt_engine 726a5fa3...7777, fst_check2 6b63e0f9...bddc, jl_fits.json 7f3330b3...3798, pt_A_run.json
+    bc260edd...c44d and the data sheet 06d1e74f...b497 match the files;
+  - the truncated hashes of the re-implemented sources match their full values (S5(e)).
+- Drafting values reproduced:
+  - SM two-loop parity root m_R = 4.51799e13 GeV; g2 = 0.540761; g3 = 0.568100; y_t = 0.45848; lambda = -0.00855;
+  - eta(m_R -> M_t) = 0.7821;
+  - K1 agreement with jl_fits 'LR|central' (m_R to 9e-6, gL to 3e-5), within its 1e-4 tolerance. The jl_fits row has
+    a model y_t (M_t 182.2) in its SM segment, but y_t enters the gauge running only at two loops.
+- pt_engine names and behaviour:
+  - INPUTS, buttazzo_couplings, sm_rhs (loops 1-3), sm_weinberg_gamma (-3 g2^2 + 4 lambda + 6 y_t^2 for
+    lambda|H|^4), ps_gauge_coeffs, ps_rhs (freeze_quartics, has_s, has_N), v7_shifts (raises for non-'composite';
+    its formula depends only on (g4, gR) and the vector content, which is the same for M2 and M3), heavy_spectrum;
+  - M_Z'^2/M_WR^2 = 2 + 3(g4/gR)^2 (general) and 1 + (3/2)(g4/gR)^2 (composite), as D4 states;
+  - "import it before scipy" is required: design_eta_check run 1 failed on exactly this.
+- c_f = 17/2 for the covariant (10,1,3) carrier matches Test LD sec. 1.2 (beta_f = f[17/2 F + 2y_nu^2 - G_R] in both
+  variant R and variant P). f_max on the correct MENU-LR two-loop trajectory is 1.588, close to the drafting 1.581
+  (Test LR content).
+- K6: Sigma_min(NO) = 0.05878 eV; Sigma_min(IO) = 0.09892 eV; the NO lightest mass at 0.0642 eV is 4.249e-3 eV.
+- B4 counterfactuals, with the frozen formula and sec. 0.4 inputs:
+  - proton: tau = 9.45e25 yr at abs(y y') = 1 and 9.45e29 yr at 1e-2;
+  - n-nbar: 4.7e47 s (lambda_MM = 1) and 8.4e46 s (5.66).
+- The U(1)_F identification:
+  - fst_check2's pi_CC puts M_4(C) on the 4bar sector and H on the 4 sector, with J chi_+ J^-1 = -chi_+;
+  - so Ad(u) for u = e^{-ib} on the M_4 part is e^{-ib} P4b + e^{+ib} P4 = exp(i b chi_+), as D1 states;
+  - F is +1 on the 16 particle states (4 sector) and -1 on the antiparticles;
+  - F + (B-L) = 4B on the 16;
+  - U(1)_F anomalies: SU(2)_L^2 and SU(2)_R^2 only (SU(4)^2, gravity and F^3 cancel), so B is violated only in
+    Delta B = 3 units.
+- The PQ argument of D1/Z2 (theory C9 probably fails with three families). I agree:
+  - for one family with y_u != +-y_d, the Dirac block (y_u Phi + y_d Phi~)/2 is an invertible real-linear
+    reparametrisation of M_2(C), so the rephasing is a field redefinition;
+  - for three families with linearly independent Y_+ and Y_- no such reparametrisation exists, and the structure is
+    the generic LR Y Phi + Y~ Phi~;
+  - RS prop:doublet is correctly read as a one-family statement. S1(i) remains the decider.
+- Karimi Khozani 2019 (a4_khozani.txt l.7, l.1006): "proton decay free" at tree level up to dimension nine, "despite
+  the presence of dangerous leptoquark and diquark vertexes". Quoted correctly.
+- The priors, blindness list, ledger rule and the admissibility rule K12 are sound in form. K12 is independent of B6,
+  because D2 does admit Sigma_min(NO).

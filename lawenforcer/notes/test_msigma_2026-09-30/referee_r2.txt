@@ -1,0 +1,260 @@
+TEST M-SIGMA -- REFEREE REPORT, ROUND 2 (independent referee, 30 September 2026). Not a protocol. SR = spectral_route_2026-09/.
+
+Under review:
+- SR/RESULTS_2026-09-30_testMSigma_mpp_sigma_closure.md: v3, 636 lines, ASCII, marker once at line 636, identical to
+  protocol_draft_v3.txt;
+- build_report.txt sec. 10;
+- msig_common.py 6a123d99..., msig_controls.py f5cbb48c..., msig_run.py 50bea0a3... (hashes checked; the five pinned
+  modules are unchanged);
+- the run-4 dry logs and records.
+
+READ: v3 in full; build report sec. 10; the three scripts in full; every run-4 log (controls, the five curves, census
+central p1/p2, m3e15 p1/p2, real all, C4, collect); Test LD's Results (run history, deviations D1-D3); ld_run.py's
+ld_solve_Q.
+
+RAN (referee_scratch/; label logic only, no solve, no Sigma): ref_r2_coverage_demo.py (+ _output.txt).
+
+====================================================================================================================
+VERDICT: READY AFTER FIXES
+====================================================================================================================
+All 22 round-1 findings are addressed, and 20 are fully resolved (status table below).
+- Sound and implemented as written: the new label logic (robust and marginal NO TARGET, the root set, the precedence),
+  the new verdict CLOSED (MARGINAL), the census layout, K9, K11b and K12.
+- Blindness holds.
+- Three of the fixes opened gaps (findings 1, 2 and 4), and a risk that round 1 treated as low has a concrete precedent
+  in this engine (finding 3).
+- The fixes below are small and fully specified. A Sigma-free dry run of controls and collect on the revised code (with
+  the new K9 cases), plus a diff check of these items, is enough; a full round 3 is not needed.
+
+Severity, as in round 1: CRITICAL = can change a label or the verdict in a scenario the records make plausible; MAJOR =
+fix before the freeze; MINOR = clarity, records, hardening.
+
+SUMMARY
+ CRITICAL
+  1. K13 fails, and so makes the whole run BROKEN, whenever its Sigma reference solve at (Mbar_Pl, n = 1.50) does not
+     converge. That is a solver outcome, not a machinery fault. Test LD's near-identical content shift failed from the
+     same kind of start (0 of 76 points).
+  2. The new cap rule lets thin exploration pass as absence. One solved census scan point takes a point out of the
+     unsolved count, and "no fit" points never count. With the frozen code, a marginal miss becomes NO TARGET (robust),
+     and CLOSED (MARGINAL) becomes CLOSED (demonstrated).
+ MAJOR
+  3. Pre-declare Test LD's solver repair: the damped M_t fallback, ld_run.ld_solve_Q.
+  4. collect does not check that the C4 record, which sets Delta'_kill, comes from the central curve run it reads.
+  5. A kill that runs through f (the Majorana stand-in) does not make Stage b unnecessary. Qualify CLOSED.
+ MINOR 6-15.
+
+====================================================================================================================
+ROUND-1 FINDINGS: STATUS
+====================================================================================================================
+ F1  kill window: RESOLVED (Delta'_kill = max(0.381, C4's Delta'_t); robust and marginal labels; CLOSED (MARGINAL); the
+     miss; K9 cases). New gap: finding 4.
+ F2  band: RESOLVED (m3e15 labelled, m10 recorded, scope stated). Note (finding 8): the scope rests on monotonicity.
+ F3  branch choice and census: RESOLVED (option (a); census at the 13 points 15.25-18.25 plus the anchor; NO TARGET over
+     the root set). New gap: finding 2.
+ F4  truncation: RESOLVED (text, indicators, symmetric C-r, scope). Related: finding 5 (the reason for a kill).
+ F5  precedence: RESOLVED (code and K9).
+ F6  cap at the domain ends: RESOLVED as specified (15.25-18.25; R5/R6 records), but the census-solved exemption is too
+     loose (finding 2).
+ F7  item-2 branch and exceptions: RESOLVED. Option (a) removes the replacement branch. K11b exercises the recording
+     branch with two consistent roots present. Code failures give INCONCLUSIVE.
+ F8  K12 and K13: K12 RESOLVED (passes; the limits agree to 1.1e-7 and 4.4e-8 GeV). K13 is implemented, but see
+     finding 1.
+ F9  LD disclosure: RESOLVED.
+ F10-F22: RESOLVED. F12's top-point rule is in finding 12; F16 as a deviation is confirmed below.
+
+====================================================================================================================
+THE BUILDER'S FOUR READINGS (all confirmed)
+====================================================================================================================
+ (i)  Item 2 in C4's refits: confirmed. Under option (a) item 2 only records roots. The refit keeps the rule's root as
+      in the map, and Delta'_t uses consistent refits only. The only cost is one extra scan per inconsistent refit.
+ (ii) collect requires the C4 record in a real run: confirmed; it avoids silently using 0.381. Add the curve-run check
+      of finding 4.
+ (iii) A census start on a tie takes the lower log10 k: confirmed. The rule is deterministic, and either side would do,
+      since the census scans the whole range with continuation.
+ (iv) A code-version mix is recorded as a deviation, not an abort: confirmed, under rule 0.2.6. Collect prints it next
+      to the verdict ("DEVIATION (F16)"), and the results must give the reason. The gate already ties each job to its
+      own controls run, so a mix can only arise across run numbers.
+
+====================================================================================================================
+FINDINGS
+====================================================================================================================
+
+1. CRITICAL -- K13 can break the whole run for a solver reason.
+   Where: v3 sec. 2, K13 (lines 509-515), and sec. 0.2 rule 5; msig_controls.py:672-698.
+   Why:
+   - K13 needs three solves with Sigma to converge. The hardest is the first: the plain swap LRT+Sigma at
+     (Mbar_Pl, n = 1.50), started from the Sigma content_guess, with K2's LRT solution as the fallback. The two limit
+     solves are easy once it has converged.
+   - That first solve is the central anchor's own first solve. Mbar_Pl is where Sigma's lift is largest (g_L(k_tr)
+     +8.6 % at fixed x, ~+11 % after the refit), and the start carries the composite sibling's Yukawas.
+   - Precedent: Test LD's legs-off content shift at Mbar_Pl (b = (-14/3, 4, 4), plus the (10,1,3) normalisation of f)
+     failed from this kind of start in LD run 1: "0 of 76 grid points solved". LD diagnosed "an undamped fixed-point
+     oscillation plus a distant guess", and the solve came through only after declared deviations D1-D2 (a damped M_t
+     fallback and a content homotopy).
+   - The dry K13 used the null multiplet, so this path has never run.
+   - If the reference does not converge, ok13 = False and all_ok = False. The gate then blocks every decisive job,
+     including the heavy members, which may solve easily. The run is BROKEN and the verdict INCONCLUSIVE, although
+     nothing in the machinery is wrong; K7, K8 and K12 already vouch for the split.
+   - Separately, g13 = S.guess_for(m13p) is unguarded. A failed Sigma gauge fit raises and kills the controls script
+     before any record is written.
+   Fix:
+   (a) Take g13 from S.start_guess(m13p), which has the curve's declared LRT fallback.
+   (b) K13 fails only if a paired solve converges on both sides and the two differ by more than 1e-5 GeV, a split did
+       not happen, or the consistency differs. If a reference or limit solve does not converge, record K13 as "not
+       evaluable (solver)", let it pass the gate, and print that next to the verdict.
+   (c) Evaluate K13 at two points, Mbar_Pl and 10^16.50 (where Sigma's effect is ~40 % smaller), and pass if every
+       evaluable pair agrees.
+   (d) With finding 3's damped fallback, non-convergence becomes less likely.
+   Add K9-type checks of the new pass logic.
+
+2. CRITICAL -- thin exploration counts as absence.
+   Where: v3 sec. 1.3 (lines 357-361) and sec. 3.1 rules 4-6; msig_common.py:1110-1112 and 1162-1168; K9's case "5
+   unsolved, the census solved at 16.25" (msig_controls.py:469-470).
+   Why:
+   - A cap-range point counts as unsolved only if both its curve fit and its census "solved no point", and no-fit points
+     never count. So a census that solved 1 of 116 scan points makes the point "explored". A no-fit point counts as
+     explored whatever its coverage.
+   - NO TARGET (robust) then claims absence at points where the scans may have solved only far from the relevant n. The
+     census finds a root only between two adjacent solved scan points.
+   - Partial failure is the likely failure mode (finding 3): solves may converge at low or high n and fail near n*.
+   - Demonstration (ref_r2_coverage_demo_output.txt; the frozen member_summary on synthetic records built as K9
+     builds them):
+     - the map's curve lifted by 0.8 GeV is NO TARGET (marginal), miss +0.314 GeV;
+     - replace 16.25-17.00 by "no fit" points whose rule scan and census each solved 3 of 116 points (n = 5.90-6.00,
+       M_h < 125.20), and it becomes NO TARGET (robust), miss +0.527 GeV;
+     - with three such members the verdict moves from CLOSED (MARGINAL) to CLOSED.
+   - K9's case above (a census that solved 10 points) encodes the same looseness.
+   Fix: define coverage and let it gate absence.
+   - A cap-range point is explored only if its census solved at least a declared share of the scan (e.g. 58 of 116
+     points; the author may choose another share, with the reason stated) and left no unresolved bracket. An unresolved
+     bracket is an unsolved stretch whose solved neighbours have opposite signs of M_h - 125.20 and the same sign of
+     lambda_s: a root located but not refined.
+   - Unexplored points count toward the cap, whatever their curve status (unsolved, no fit or fit).
+   - NO TARGET (robust) also requires that no unexplored point has a neighbour (+-0.25) carrying a consistent root with
+     |M_t - 172.57| <= 0.58 + 2 Delta'_kill (or another declared margin). Otherwise the label is NO TARGET (marginal).
+     This catches the demonstration, and it lets an unexplored point far from the window (e.g. 15.25 near the domain
+     edge) pass.
+   - Print each census point's solved count and unsolved n-intervals.
+   - K9: add the demonstration as a case. The "census solved at 16.25" case then becomes INCONCLUSIVE.
+
+3. MAJOR -- pre-declare Test LD's solver repair.
+   Where: v3 sec. 1.2 (the solve is pl_common.solve_Q, unchanged); build report sec. 10.5 (budget).
+   Why: LD run 1's failure mode, an undamped M_t self-consistency oscillation from a distant guess, struck a content
+   shift of this size in this engine. v3 uses the same solve_Q and a similar start.
+   - LD's repair, ld_run.ld_solve_Q (D1/D2), first runs Test M's solve_Q. On any failure it iterates
+     Mt_in <- (Mt_in + Mt_new)/2, up to 80 steps, from the original guess.
+   - "A fixed point of the damped map is a fixed point of the original one", so the model is unchanged.
+   - Without it, the run risks INCONCLUSIVE (the cap), BROKEN (K13, finding 1) or a false robust kill (finding 2), and a
+     post-freeze deviation like LD's.
+   Fix:
+   - Copy ld_solve_Q verbatim, with its provenance and ld_run.py's sha256. Install it as a declared R7 rebinding of
+     pl_common.solve_Q: mp_common.q_at calls C.solve_Q by attribute, so every solve goes through it.
+   - Record per solve whether the damped branch ran.
+   - Where the original converges, the result is bit-identical (the original runs first). So K2-K5, K10-K12 and the dry
+     reproductions stay bit-identical.
+   - Add a control: force the first attempt to fail at the LRT anchor (n = 1.50, as in K5), and require the damped
+     branch to reproduce the undamped result to 1e-6 GeV.
+   - Optional: declare a Sigma-multiplicity homotopy (Sigma multiplicity 0, 0.25, ..., 1 at n = 1.50, from the map's LRT
+     solution at that k) as the start when a member's anchor fails from content_guess.
+   - Allow for slow damped iterations in the budget's worst case.
+
+4. MAJOR -- collect does not tie C4 to the central curve run.
+   Where: msig_run.py:347-353 (the C4 record is checked only by check_record); the C4 record stores curve_run
+   (msig_run.py:235).
+   Why: A census record made from another curve run is aborted (msig_run.py:372-374), but the C4 record is not checked.
+   Suppose the central curve is re-run (run 2) and C4 is not. Collect then takes Delta'_kill, which decides robust
+   against marginal, from msig_c4.json of curve run 1. The code-mix check (F16) cannot see this, because the code is
+   the same.
+   Fix: require the C4 record's curve_run to equal the run of the central curve that collect reads (in a real run,
+   INCOMPLETE otherwise), and print both.
+
+5. MAJOR -- a kill through f is a kill of the Majorana stand-in.
+   Where: v3 sec. 5, CLOSED (lines 579-586): "Stage b ... is not tested, and it is not needed once CLOSED"; sec. 1.4;
+   collect.
+   Why: The likeliest route to NO TARGET for the central member is inconsistency through f.
+   - Test LD's proxy failed (a), (b) and (c), with f(k_tr) = 8.82.
+   - With Sigma, y_t(k_tr) and n* rise, so the seesaw target needs a larger f = M_N/w.
+   - f is the coupling of the singlet stand-in f s N N/2, which Stage b replaces: the singlet-fermion completion changes
+     how M_N and the lambda_s boost arise.
+   - A closure produced by f's non-perturbativity is therefore a closure of the stand-in, and Stage b is exactly the
+     test that could reopen it.
+   Fix: record, per member, every genuine root, consistent or not, with |M_t - 172.57| inside the kill window, with its
+   failing conditions (a)-(d) and f(k_tr) and f(m_R). If for every labelled member all such roots fail only through f
+   (condition (a), or (b) with f(k_tr) >= sqrt(4 pi) and the other couplings perturbative), qualify the verdict as
+   stand-in-limited. Replace "not needed once CLOSED" by "not needed once CLOSED, unless the kill is stand-in-limited;
+   then Stage b is the next test".
+
+6. MINOR -- R5/R6 transparency. v3 sec. 0.2 rule 4 and msig_common's docstring cite K10 as the evidence that R5 and R6
+   change no result. K10 compares two functions that both pass through R6, so it cannot show that. The evidence is K2
+   and the dry curve anchor, which are bit-identical to the map's record made without R5/R6 (dn* 0, dM_t 0), plus code
+   inspection (they record and re-raise; BaseException passes through). Reword.
+
+7. MINOR -- the root set outside the census points. The root set is complete (curve plus census) only at 15.25-18.25
+   and the anchor; at 15.00 and 18.50-19.50 it holds curve fits and item-2 roots only. Say so in secs. 1.4 and 5 (e.g.
+   "no consistent root at the census points, and none on the curve elsewhere").
+
+8. MINOR -- the scope, and "exactly LRT's".
+   - "For M_Sigma in [m_R, 3e15]" interpolates between three labelled members (10 m_R is recorded only). It rests on
+     Sigma's lift decreasing monotonically with M_Sigma (the round-1 table) and on that lift moving M_t away from the
+     window. State this.
+   - Sec. 0.4's "their gauge fit is exactly LRT's" holds only where Lambda < M_Sigma. At other n, Lambda moves (the
+     map's 15.25 root had Lambda = 1.54e15), and the dry m1e15 run had Lambda above 1e15 in 251 of 534 down-runs at
+     10^16.5. Add "where Lambda < M_Sigma (recorded per fit)".
+
+9. MINOR -- grid resolution of the robust label. The kill uses grid values and ignores the recorded three-point parabola
+   vertex. A vertex inside the kill window with every grid point outside should give NO TARGET (marginal). The effect
+   is small: the map's vertex lay 0.005 GeV below its grid minimum.
+
+10. MINOR -- census checkpoints. A census part writes its record only after its seven points: 1-3 h typically, up to
+    7-14 h. A crash loses the whole part. Write a partial record after each point, or allow the missing points to be
+    resumed as a recorded deviation.
+
+11. MINOR -- the anchor census uses k = 10**LMPLR (msig_run.py:202), which can differ from MPLR in the last bit. Use
+    S.MPLR for the anchor. It is harmless, but reproducing the curve's anchor exactly is cleaner.
+
+12. MINOR -- "no fit (above range)" requires the top solved scan point to sit exactly at n = 6.0 (build report 10.2). A
+    scan whose last points failed just below 6.0, with M_h still above 125.20, is not flagged. Record the highest
+    solved consistent n with its M_h, and flag the point if that n is within 0.15 of 6.0 and every point above it
+    failed.
+
+13. MINOR -- inventory (sec. 0.6). Add:
+    - K12's printed fixed-n effect of X at Mbar_Pl: dM_h +0.50, dM_t +0.24 GeV. A naive x30 scaling to Sigma's b_L
+      shift is not a prediction, but the author has seen the number.
+    - This round's scratch: ref_r2_coverage_demo, label logic only.
+
+14. MINOR -- the m1e15 kink. F20's record is the right safeguard. Note in sec. 0.4 that the dry null-split run crossed
+    the kink in 47 % of its down-runs at 10^16.5. Unsolved m1e15 points that cluster where Lambda ~ 1e15 should be read
+    in that light.
+
+15. MINOR -- priors. P(CLOSED) = 50 % against P(central robust) = 60 % implies P(both heavy members robust | central
+    robust) ~ 0.83. The round-1 estimate put the 3e15 member at +0.15-0.45 GeV against 0.38-0.49 GeV of headroom, which
+    suggests a lower value. The priors are the author's; this is flagged for consistency only.
+
+====================================================================================================================
+CHECKED AND SOUND
+====================================================================================================================
+- Label order in member_summary: control failure > code failure > W_exp on the curve > TARGET (census) > cap > marginal
+  > robust. This is exactly v3 sec. 3.1. The cap no longer blocks a presence claim, and a code failure in the curve or
+  the census gives INCONCLUSIVE.
+- verdict_of matches sec. 3.2, including CLOSED (MARGINAL) and SURVIVES-HEAVY-SIGMA-ONLY with an INCONCLUSIVE sibling.
+  K9's 16 label cases and 12 verdict cases pass.
+- The root set collects curve fits, item-2 roots and census roots. The census rule fires only for non-curve roots at
+  points whose curve entry is not in W_exp. The miss is the least deviation over consistent roots.
+- Delta'_kill: max(0.381, C4's Delta'_t over consistent refits); 0.381 if C4 is absent, not run, or has no consistent
+  refit. K9 reproduces the map's W_th as the kill window at 0.381.
+- Item 2, option (a): the rule's root is kept, and the continuation starts from it. The scan's roots are recorded
+  (root_summary) and enter the root set. K11 and K11b exercise this: in K11b the roots 0.70282 and 1.55834 are recorded,
+  the rule's root is kept, and the rule is restored.
+- The census:
+  - parts p1 (the anchor and 18.25-17.00) and p2 (16.75-15.25) are disjoint, and merge_census refuses duplicates;
+  - the start is the curve's own solution at a fit, else the nearest fit (the anchor included; the lower log10 k on a
+    tie), else the starting guess;
+  - a census exception is a code failure;
+  - collect requires all 14 census points of every labelled member, and aborts on a census made from another curve run.
+- R5 and R6 are transparent (finding 6 gives the evidence).
+- K12 runs a non-null split through full Q solves.
+- Blindness:
+  - every run-4 msig_run job ran with MSIG_NO_SIGMA=1;
+  - with Sigma present the controls computed only K6 and K7, and K13 ran with the null multiplet;
+  - no decisive computation was found.
+- The v3 text on the truncation, C-r, C-q, C-2L, the band's scope and the LD proxy does what round 1 asked.

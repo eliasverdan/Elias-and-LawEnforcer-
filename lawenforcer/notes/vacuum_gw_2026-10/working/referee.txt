@@ -1,0 +1,515 @@
+REFEREE REPORT: THE GILDENER-WEINBERG VERSION OF THE END-TO-END VACUUM TEST (notes/vacuum_gw_2026-10)
+Independent referee, 19-20 Oct 2026. All referee scripts and logs are in working/referee_checks/ (logs *_output.txt;
+runs stopped or cut short by the referee keep a suffix saying so). Nothing outside referee.txt and referee_checks/ was
+written in the repository; the referee's large tensors are in the session scratchpad (gw_referee/).
+
+READ
+- NOTE.md (draft, sec. 8 pending).
+- working/GW_FROZEN.txt (prefix and post-run note N1); gw_common.py, gw_run.py, gw_deps.py; dev/ (the pre-fix copies
+  and q4_reason_fix_diff.txt); the freeze witness vacuum_gw_FREEZE_WITNESS.txt (session scratchpad).
+- Runs: gw_rundev1_output.txt/.json, gw_run1_part1_FAILED_q4_summary_keyerror_output.txt/.json,
+  gw_run1_part2_output.txt, gw_run1.json.
+- Context: vacuum_e2e_2026-10/NOTE.md (whole), E2E_FROZEN.txt (incl. N1-N5, A1-A4, R1-R7), e2e_common.py, e2e_run.py
+  (STARTS), e2e_run1.json (the R scan), referee.txt (m11), referee_checks/r0_indep.py, r6_nll_multistart.py,
+  r7_resummed_nll.py and their outputs (incl. r6b, r7b); rankone_orientation_2026-10/working/ro_common.py;
+  vacuum_bit_loop_2026-10/working/B_closed_register.txt (X19-X23); vacuum_e2e_3fam_2026-10/NOTE.md (the two-loop
+  yardstick, the bidoublet-tachyon caveat of its sec. 10).
+
+RAN (Python 3.12 Codex runtime, numpy 2.5.3/scipy 1.18.1 from scripts/_deps; details in "Checks run")
+- r1  protocol, labels, intervals and reason codes from the files alone (no engine).
+- r2 / r2b  T1 first-flat search on the saved T1 tensors with 568 new starts (r2: L-BFGS-B per start, stopped after
+  kappa = 1.0325 for speed; r2b: the same starts batched, then polished).
+- r3a  the referee's own one-loop pieces (r_indep.py: own basis check, own generators, own CW sums) against PotT1/PotT2.
+- r3   T1 arena at kappa_ref: 200 new starts (radii 0.1-3 rho*) and fixed-radius sphere minimisations.
+- r4a  T2 flows recomputed with the referee's own RK4 loop and step pattern (kappa_ref, 1.101875).
+- r4b  T2 analysis on the referee's flows: crossing, own GW spectrum, the identity dQ/dt = 2B, the bidoublet, the
+  tolerable mass term, the C4 ray, an arena probe (kappa_ref), the upper-edge point (1.101875) and the lower edge
+  (1.005, 1.0075).
+- r4c  T2 flows again with the bidoublet blocks saved and the full 80-field sphere (H and phi): kappa_ref, 1.005 and
+  1.0075.
+- r4d  the pure bidoublet quartic at T2's crossing (kappa_ref), from r4c's phi^4 block.
+- r5 / r5b / r5c  T1 upper edge: the radial refinement at the grid end, G8 at the refined points, the continuum edge,
+  its convention dependence, and T1's GW radius under the scale variation across the band.
+- r6 / r6b  the bidoublet in the one-step running on all 80 fields (portal along D5, pure phi^4, full 80-sphere; the
+  pure-bidoublet crossing time).
+- r7   what beat D5 in the end-to-end test at kappa_ref (from its stored JSON).
+- r8   whether the running keeps the Majorana Yukawa U(8)-shaped (T2's loops use one yM(t) for every direction).
+
+SUMMARY
+Under the frozen rule the verdict INSIDE stands. The prefix hash, the grids, the bisection tolerances, every reason code
+(in G10's order) and the label are reproduced from the files; N1 touched no deciding path. The referee's own checks
+confirm FIRST at T1's lower edge on the H arena (568 new starts on each side of it), GLOBAL at kappa_ref in both
+treatments with several times more starts and a basin-free sphere scan, T2's crossing, couplings and GW point with an
+independent step pattern and an independent one-loop spectrum, and the one-loop identity dQ_D5/dt = 2B at T2's crossing
+to 1e-7.
+Three things must change in the write-up: the reported upper edges are a grid artefact (M1); the comparison with the
+end-to-end test misstates its mechanism (M2); and the bidoublet, which the frozen arena holds at phi = 0, is driven
+unstable by the running, so that phi = 0 is a saddle at the GW point and D5 is not the first flat direction on the full
+scalar space (M3). T1 also violates the GW identity by a factor 2 at kappa_ref, which is why its GW point is not stable
+under the reported scale variation (S1).
+Counts: 3 MUST-FIX, 7 SHOULD-FIX, 11 MINOR.
+
+PROTOCOL COMPLIANCE (r1 unless stated)
+- Frozen prefix: 13398 bytes, sha256 13cb0c2f...55dd, equal to the pin in gw_common.py and to the witness (18:59:39).
+  The witness's first hash (509 bytes) came from the marker's earlier occurrence inside the header; the file itself was
+  not changed.
+- Decision rule: applied as frozen. Both intervals contain kappa_ref and are wider than 0.005; every grid point of both
+  frozen grids is present; every transition is bisected within the frozen tolerances (1e-3, 2.5e-3); every reason code
+  follows G10's order; the T2 node condition of G6 holds at every node before each crossing.
+- N1: the diff in dev/q4_reason_fix_diff.txt is exactly the difference between dev/ and the final scripts. It adds a
+  reason field in task_Q4 and makes summary() read it with .get; neither is on a K, T1, T2 or LABELS path. The K checks
+  and all 30 T1 entries are identical, field by field, between the part-1 JSON and the final JSON, and the removed Q4
+  entry (kappa 1.000) was recomputed in part 2 with identical values. N1 is harmless.
+- Other deviations or gaps: G7's refinement skipped at the grid end (M1); the grid end and wall use the matching-scale
+  yM in T2 (a reading of G7, not a violation; S6); G6's "own crossing" report missing for T2's OTHER-FIRST point (m4);
+  the frozen text not committed before the run, and the dev-1 code not archived (S7); the part-2 log name (m8). The dev
+  run of phase K before run 1 is allowed by the protocol and gave the same K numbers.
+
+====================================================================================================================
+MUST-FIX
+====================================================================================================================
+
+M1. The reported upper edges are a grid artefact: G7's refinement is skipped when the best grid point is the last one.
+    Where: NOTE sec. 0 table (fails above 1.0956 / 1.1019, widths), sec. 3 and sec. 4 tables (the NO-GW rows from
+    1.0956 / 1.1019), sec. 7; gw_common.radial_gw.
+    Problem: radial_gw takes the argmin of the 200-point grid; if it is the end point (index 199) it sets
+    interior = False and returns that point, without the "bounded scalar minimisation around the best grid point" that
+    G7 prescribes. When the true minimum lies in the last grid interval, closer to the end point than to point 198, the
+    case is labelled NO-GW although the minimum is interior and inside the EFT domain. (G7's "interior (not at either
+    end of the grid)" could be read as referring to the best grid point; even on that reading, the NOTE's statement
+    that at these kappa "the radial minimum lies at the wall" is false.)
+    Evidence:
+    - r1 [5a], from the stored data: at T1 1.095625 dV/drho at the grid end is +1.03e-3 (V rises there) and the stored
+      analytic radius is 0.635749 < 0.98/yM = 0.647473; at T1 1.09625, +2.2e-5 and 0.647223; at T2 1.101875, +1.30e-3
+      and 0.635960. Every other NO-GW point has dV/drho < 0 at the end.
+    - r5 (saved T1 tensors): 1.095625: the refinement on the last interval gives rho* = 0.635749 (interior; yM rho* =
+      0.962 mu0), V = -2.118e-3 (below the code's end-point value -2.112e-3), d2V/drho2 = +8.38e-2, so G7 holds, and G8
+      with the code's 54 starts at that point gives 54/54 on D5's orbit, none below: D7_GW holds at 1.095625.
+      1.09625: rho* = 0.647223 (interior by 4e-4 in ln rho), V = -2.296e-3, d2V/drho2 = +8.77e-2, G7 holds, and G8
+      gives 54/54 on D5's orbit: D7_GW holds at 1.09625 as well. So the T1 edge lies in (1.09625, 1.0975).
+    - r4b (T2, the referee's flow): 1.101875: rho* = 0.635961 (interior; run Majorana mass 0.913 mu0), V = -2.720e-3,
+      d2V/drho2 = +0.108, so G7 holds; G8 with the code's 54 starts at that point: 54/54 on D5's orbit, none below,
+      GLOBAL. So D7_GW holds at 1.101875, and the T2 edge lies in (1.101875, 1.10375).
+    - The continuum edges (analytic radius = 0.98/yM): T1 1.09626 (r5b, bisection on the referee's own spectrum); T2
+      about 1.1024 (linear interpolation of the stored analytic radii, 0.63596 at 1.101875 and 0.68086 at 1.10375).
+    Effect: the bands become T1 [1.0331, about 1.0963] and T2 [1.0075, about 1.1024], widths about 0.063 and 0.095,
+    and kappa_ref's upper margins about +0.026 (T1) and +0.032 (T2). The label is unaffected.
+    Fix: append a dated post-run note recording the deviation (G7's refinement not applied at the grid end, changing
+    the outcome at T1 1.095625, 1.09625 and T2 1.101875); recompute G7/G8 there with the refinement and continue the
+    bisection, or report the upper edges as lying in (1.09625, 1.0975) and (1.101875, 1.10375) with the continuum
+    values; correct the tables, widths and margins in sec. 0, 3, 4.
+
+M2. The comparison with the end-to-end test misstates what beat D5 there.
+    Where: NOTE sec. 0 ("The competitors that beat D5 there (the symmetric point, a rank-8 state) drew their depth from
+    the tuned negative mass term that every direction shares"); sec. 6 first bullet ("The end-to-end test's fragility
+    was mostly the tuned mass term").
+    Problem: at kappa_ref the tuned m0^2 was positive in every end-to-end treatment, and the competitor was the
+    symmetric point; neither competitor drew depth from a negative mass term.
+    Evidence (r7, from e2e_run1.json and the e2e referee's r6/r7 JSON):
+    - Fixed order, R, kappa_ref: tuned m0^2 = +5.39e-3 (tree value -2.92e-3), V_D5 = -1.70e-5. The lowest non-D5
+      point (the e2e NOTE's "rank-8 state 31% below V_D5") has V = -2.22893e-5 = 72 f_s(m0^2) = V(0) to six digits, and
+      all eight of its Majorana masses are below 5e-7 (r_w = 0.21): it is the symmetric point, the H loop's zero-point
+      term at q = 0 with the positive mass m0^2. The same holds at kappa = 1.05 and 1.09, and at the island point 1.03.
+    - NLL: m0^2 = +1.13e-3 (one step + V1(w), r6) and +9.1e-4 (resummed, r7) at kappa_ref, with V_D5 > 0 > V(0);
+      the NLL upper edge (about 1.062) is where the tuned m0^2 changes sign (r6b of the e2e referee: V_D5 = V(0) at
+      kappa about 1.0616, where m0^2 is about +1e-4).
+    Fix: replace the sentence by, for example: "There the upper edge is where the tuned m0^2 turns positive: above it
+    D5 lies above the symmetric point, whose energy V(0) < 0 is the loops' zero-point term, and at kappa_ref that point
+    wins in every treatment (the 'rank-8 state' of the fixed-order run is this point; its Majorana masses are below
+    1e-6). With no mass term V(0) = 0 lies above every GW minimum, so that competitor is absent and the upper edge
+    moves to the EFT ceiling." Qualify sec. 6 accordingly: the upper-edge mechanism of the end-to-end test was the
+    tuned mass term; its lower-edge competitor, the colour-rank-4 decuplet, is shared with T2 here (e2e sec. 6 lower
+    edge 1.007-1.014; here 1.005-1.0075).
+
+M3. The bidoublet: phi = 0 is a saddle at the GW point, and D5 is not the first flat direction on the full scalar
+    space.
+    Where: NOTE sec. 0 (the answers to the first two questions), sec. 6, sec. 7 ("phi = 0 ... which fits a light
+    doublet"); GW_FROZEN G2 (no mass term for H or phi), G6-G8 and SCOPE (the arena is H only, phi = 0).
+    Problem: G2 imposes classical scale invariance on the whole declared sector, but FIRST, GW and GLOBAL are tested on
+    the 72-dim H arena with phi = 0. The running makes the bidoublet unstable well before and at D5's crossing, so the
+    phi = 0 slice is not where the scale-invariant sector's vacuum is decided.
+    Evidence:
+    - T2 (r4b, on the referee's flow): at kappa_ref the bidoublet mass matrix along D5 at the crossing, per unit
+      Takagi value squared, has eigenvalues -0.340 (x4) and +1.015 (x4) (tree: 0 (x4) and 1/(2b) = 1.145 (x4)). At rho*
+      the doublet that is massless at tree level has m^2 = -8.0e-3 mu0^2 (|m| = 0.090 mu0 = 8.8e13 GeV), larger in
+      magnitude than the GW radial curvature (d2V/drho2 = 5.4e-3). At 1.101875: -0.178 per unit rho^2, m^2 = -7.2e-2
+      mu0^2; at the lower edge (r4c) -0.811 (1.005) and -0.789 (1.0075), where the full 80-field sphere has min R =
+      -8.37e-2 and -7.98e-2 (phi share 0.83 and 0.81, H part rank one, 160 of 160 starts negative). At kappa_ref r4c
+      shows the eigenvalue negative already after the first step (-0.069 at t = -0.43; then -0.130, -0.185, -0.238,
+      -0.289, -0.340 at the later nodes). On the full 80-field sphere at T2's crossing (r4c, with the phi^4
+      block saved) min R = -1.91e-2, at a mixed direction (phi share 0.45, H part rank one), and 159 of 160 starts end
+      below -1e-10. The pure bidoublet quartic is still positive there (min R_phi = +4.4e-3, r4d), so in T2 it is the
+      mixed D5-doublet direction, not the pure bidoublet, that precedes D5. In the (D5, doublet) plane the quartic is
+      negative once Q_D5 < k^2/(16 d), d the phi^4 value along the doublet (0.0097 at the crossing, about 0.036 at mu0).
+      With r4c's node values of k and Q_D5 and d anywhere between those two values, the plane turns negative between
+      t = -0.5 and -1.7, at least 0.9 e-folds before D5's own crossing at -2.60 (referee estimate; d along the flow was
+      not saved).
+    - T1's running applied to all 80 fields (r6): at T1's t_D5 the portal eigenvalue is -0.379 (kappa_ref) and -0.611
+      (1.033125); the pure bidoublet quartic is already negative, min R_phi = -1.14e-2 (kappa_ref) and -4.28e-2
+      (1.033125), against +0.036 at mu0; the full 80-sphere has min R = -2.34e-2 at kappa_ref (a mixed direction, phi
+      share 0.50) and -5.31e-2 at 1.033125 (phi share 0.69), with all 160 starts below -1e-10 in both. The pure
+      bidoublet quartic crosses zero at t_phi = -1.686 in this running, the same for every kappa (r6b; at one step the
+      phi^4 block does not depend on kappa), so it goes flat before D5 for every kappa below about 1.085, including
+      kappa_ref (t_D5 = -2.222) and the lower part of T1's band. T1's own loops use the tree portal (G4), which hides
+      all of this.
+    - Analytically, at every checked kappa (four in T2, two in T1): the doublet is exactly massless on D5 at mu0,
+      and its portal eigenvalue k runs negative at once below mu0 (r4c: -0.069 after one step of -0.43). In the
+      (D5, doublet) plane the quartic is Q rho^4 + (k/2) rho^2 phi^2 + d phi^4, which turns negative as soon as
+      k^2/16 > Q d, i.e. strictly before Q_D5 reaches 0; at t_D5 itself V4(rho QD5 + eps phi) = (k/2) eps^2 rho^2 +
+      O(eps^4) < 0. So on the full scalar space a mixed D5-doublet direction goes flat before D5 wherever k(t_D5) < 0,
+      which is every checked case.
+    Consequences:
+    - "D5 is the first flat direction" and "D5 is the Gildener-Weinberg vacuum" hold on the phi = 0 slice only (as
+      frozen), not on the declared sector's scalar space.
+    - "fits a light doublet" is contradicted: the doublet that is massless at tree level is tachyonic at the GW point
+      with a PS-scale mass.
+    - With classical scale invariance for the whole sector the vacuum is not D5 with phi = 0. Keeping phi = 0 needs a
+      declared positive bidoublet mass of at least about |k| rho*^2 = 8e-3 mu0^2 (T2, kappa_ref; in T1's running also
+      enough to lift the bidoublet's own negative quartic); that is a tree mass term, so scale invariance would hold for
+      H only. Such a mass feeds the H mass through the portal: 16pi^2 dm_H^2/dt = (2/b) m_phi^2 + ..., so m_H^2(mu*) is
+      about t_D5 (2/b) m_phi^2/16pi^2 = -0.075 m_phi^2, about -6e-4 mu0^2 for m_phi^2 = 8e-3 (referee estimate, legs
+      neglected). At rho* that term (-1.4e-5) exceeds the whole GW depth (-8.0e-6), so the "every scale is generated"
+      reading would not survive at O(1).
+    - The record treats a bidoublet tachyon as a reportable caveat (vacuum_e2e_3fam NOTE sec. 0 and 10, "tachyon-free
+      margins"); here no checked point of the T2 band is tachyon-free.
+    Fix: report these numbers (sec. 4 and 7); restrict the sec. 0 answers to "on the H arena with phi = 0 (the frozen
+    scope)"; replace "which fits a light doublet" by the tachyon; state in sec. 6 that the scale-invariant reading
+    needs a declared bidoublet mass term (a further declared ingredient, or scale invariance for H only), with its size
+    and the H mass it induces. A frozen follow-up with phi in the arena would settle what the full sector does.
+
+====================================================================================================================
+SHOULD-FIX
+====================================================================================================================
+
+S1. T1 violates the one-loop GW identity at the crossing, and its half of INSIDE is not stable under the reported
+    scale variation.
+    Where: NOTE sec. 0 (margins), sec. 3 ("Scale variation"), sec. 4 ("Two consistency checks"), sec. 6 ("a robust
+    declared mechanism"), sec. 7.
+    Problem and evidence: at Q_D5 = 0 the RG invariance of V4 + V1 requires dQ_D5/dt = 2B (B from the mass spectrum
+    along D5 at the same couplings).
+    - T2 satisfies it to 1.3e-7 with the instantaneous slope from the beta function (r4b: 0.0572049 vs 0.0572049 at
+      kappa_ref; 0.0665121 vs 0.0665121 at 1.101875). This is a strong check of T2's loop normalisations against the
+      engine.
+    - T1 does not: its one-step slope is the beta function at mu0, where Q_D5 = 0.146 and the H-loop spectrum differ,
+      while its B is computed at t_D5. 4 R1/(2B) = 1.98 at kappa_ref, 3.0 at 1.05, 4.4 at the lower edge 1.0331, and
+      tends to 1 only near 8/7 (r1 [5b]; r3a gives the same B from the referee's own spectrum).
+    - Hence d ln rho*/dt = 1 - 4R1/(2B) = -1.0 at kappa_ref (-3.4 at the lower edge): rho* moves by about e^{-+1/2} per
+      +-1/2 e-fold, and at mu* e^{-1/2} the kappa_ref radial minimum runs past the grid end (stored diag: NO-GW).
+    - Across the band (r5c, referee's own spectrum, saved tensors): at mu* e^{-1/2} T1's GW radius is 0.741 at the
+      lower edge, 0.656 at 1.05, 0.627 at 1.06, 0.6475 at kappa_ref and 0.904 at 1.095, against the grid end 0.6475:
+      it lies inside the EFT domain only for kappa of about 1.051-1.070. At mu* e^{+1/2} the upper edge moves to
+      1.0996 (r5b). So under the conventional variation T1's GW condition holds on about [1.051, 1.070) at the low scale
+      and [1.033, 1.100] at the high one (GLOBAL not rechecked there), and kappa_ref sits just outside the low variant
+      (its radius 0.64753 against 0.64747).
+    - So T1's band, and kappa_ref's place in it, are not stable under the reported scale variation. The NOTE says only
+      "a large residual mu-dependence in where the vev sits, though not in whether D5 is the first flat direction"; GW
+      itself fails at mu* e^{-1/2}, at kappa_ref and over the lower third of the band.
+    Fix: state the identity for both treatments (T2 exact, T1 off by 2-4.4) as the reason for T1's scale sensitivity;
+    say that T1's D7 at kappa_ref holds at the frozen mu = mu* only, so the robust half of INSIDE is T2; temper "a
+    robust declared mechanism" (sec. 6); quote T2's identity with the instantaneous slope (m2).
+
+S2. The margins against the two-loop yardstick.
+    Where: sec. 0 ("about four times the two-loop yardstick"), sec. 6.
+    Problem: the yardstick (0.006) is borrowed from the three-family test, whose edge is set by V_D5 = V(0). For the
+    GW upper edge the analogue is delta t_D5 = dQ/(dQ/dt) with dQ = 0.015, then delta ln rho* = delta t, then delta
+    kappa = delta ln rho*/(d ln rho*/dkappa): 0.015/0.0665/37 = 0.006 at T2's edge. The size survives, but it should be
+    derived with the GW slopes, and for T1 it is dominated by S1's scale uncertainty.
+    Fix: derive the yardstick for the GW edges and state T1's scale uncertainty next to it.
+
+S3. The T1 lower-edge competitor is a pure (6,1,1) sextet, not the decuplet point H proportional to 1_8.
+    Where: sec. 0 ("in T1 the maximally spread state G proportional to 1_8"), sec. 3 ("The lower edge is the spread
+    state ... the maximally spread point G proportional to 1_8").
+    Evidence: the stored classification at T1 0.99-1.0325 (first.cls) has sextet fraction 1.0, delta = 0.25 and eight
+    equal Takagi values; r2 finds the same minimiser (R = -1.8856e-4 at 1.0325, own crossing -3.61139 against D5's
+    -3.62090), while the decuplet point H proportional to 1_8 has R = +1.39e-2 there.
+    Problem: "G proportional to 1_8" is true but names a 36-dim manifold that contains both; the competitor is the
+    maximally spread colour-sextet, weak-singlet state (H = Omega x eps, Omega a colour symplectic form). T1's and T2's
+    lower-edge competitors are different irreps ((6,1,1) against the (10,1,3) C4 decuplet), so the lower edge is
+    treatment-dependent in kind as well as in value.
+    Fix: name the orbit (sextet fraction 1) and say that the competitor changes with the treatment.
+
+S4. The scale coincidence.
+    Where: sec. 6 ("The generated scale has the right order ... but it is no tension either"); sec. 0 "The scale".
+    Problem: across the T2 band M_N runs from 3.3e12 to 8.3e14 GeV (r1 [5f]); by construction it lies below
+    mu0 = Lambda, and kappa_ref sits in the upper half of the band, so "the right order" follows from the set-up and the
+    declared kappa. "Right order" and "no tension" read as weak support, which the programme's no-numerology rule
+    excludes.
+    Fix: keep the Q5 numbers and "so this is no test"; delete "has the right order" and "no tension either".
+
+S5. X21, X22 and the mediator thresholds.
+    Where: sec. 6 ("X21 stands ... at kappa <= 1.000 another direction goes flat first in both treatments. The exchange
+    is what reverses the order"), sec. 7 (X22, mediator thresholds "as in the end-to-end test (E2E D3)").
+    Problems and fixes:
+    - The test computes nothing below kappa = 0.99 (T1) or 1.000 (T2); at kappa = 1 the tree is U(8)-flat (R = 1/(32b)
+      everywhere), and "without the exchange" (kappa = 0) is not probed. Say "consistent with X21: for kappa <= 1 the
+      tree minimum is not rank one and the first flat direction is a colour-breaking state (the (6,1,1) sextet in T1,
+      the C4 decuplet in T2)".
+    - This test is X22's mechanism (criticality of the Majorana direction under classical scale invariance) with the
+      exchange added, and X22's "unprotected" applies unchanged. Quantify it here: the GW minimum on the D5 ray
+      survives a positive H mass term only if m_H^2 < 2B rho*^2/e = 5.0e-4 mu0^2 (m < 0.022 mu0 = 2.2e13 GeV) at
+      kappa_ref in T2 (r4b; 9.9e-3 mu0^2 at 1.101875).
+    - E2E R7 (accepted) withdrew D3's absorption claim: the mixed gauge-mediator loops are PS- but not U(8)-invariant,
+      enter at O(g^2 kappa/16pi^2), about 2e-3 times group factors of a few, and are not included. That is the order of
+      the orientation gap at T2's crossing (R_E - R_D5 = 0.017) and a sizeable fraction of B (0.029), and the same
+      thresholds generate the H mass that must stay below the bound above. "As in the end-to-end test (E2E D3)" should
+      cite R7 and say so.
+
+S6. The EFT-domain convention at the upper edge.
+    Where: sec. 7 ("the wall at Majorana mass 0.98 mu0"); G7 ("ln(0.98/yM) (the wall: Majorana mass mu0)").
+    Problem: the grid end and the wall use the matching-scale yM (EC.YM) in both treatments. In T2 the Majorana mass at
+    the grid end is therefore yM(t) x 0.98/YM, about 0.93 mu0 at the top of the band (r1 [5a]: yM_run rho_an = 0.913
+    at 1.101875), not 0.98 mu0. With the run yM the T2 edge would be about 1.1037 (the stored analytic radius at
+    1.10375 gives a run Majorana mass of 0.980).
+    Fix: state the convention and the edge's sensitivity to it: about +0.0013 for T2's yM; for the 0.98 factor, an end
+    at 1.00/yM moves T1's edge to 1.09697 and one at 0.95/yM to 1.09518 (r5b). Near the edge the Majorana mass is
+    within a few per cent of the matching scale, so corrections of relative size (yM rho*/mu0)^2 are O(1) there: the
+    ceiling is soft, which is one more reason to quote it as the end of the description rather than a sharp edge.
+
+S7. Protocol hygiene.
+    Where: GW_FROZEN header; NOTE "Files".
+    Problem: the frozen text was not committed before the first run (the folder is untracked in git), although E2E R6,
+    accepted on 19 Oct, asks that future frozen protocols be committed before the first run. The witness lives in a
+    session scratchpad and records a first, mis-parsed hash. The hash and size match (r1: 13398 bytes,
+    13cb0c2f...55dd), the times are consistent (witness 18:59:39, dev 1 ended 19:14:22, run 1 from about 19:14) and
+    nothing suggests a change; but the safeguard was not used. The dev-1 code is not archived (only its log), so "the
+    development pass gives the same numbers" rests on the identical K values, not on identical code.
+    Fix: record this in sec. 8 or a post-run note; commit the frozen text before the next test's first run.
+
+====================================================================================================================
+MINOR
+====================================================================================================================
+
+m1. Sec. 0: "E's quartic exceeds D5's by +0.007 to +0.058". Inside the bands the range is +0.0069 to +0.053 (r1 [5d]);
+    +0.058 is T2 kappa = 1.000, an OTHER-FIRST point.
+m2. Sec. 4: the secant slope from the last node is 4 x 0.0014553/0.1024 = 0.0568, not 0.0570. Better quote the
+    instantaneous slope, which equals 2B to 1e-7 (S1).
+m3. Sec. 6: "comes out right from the running (the gauge loops)". The tilt is not decomposed in this test; the
+    orientation test found vector and bidoublet contributions (0.026 and 0.017). Say "the PS-breaking loops".
+m4. G6 asks, for an OTHER-FIRST point, for the competitor's own crossing as a report. T2 kappa = 1.000 does not report
+    it (T1 does).
+m5. Sec. 5: the Q4 competitor at kappa <= 1.015 has Takagi ratios (1,1,1,1,0,0,0,0), colour 1/4, weak (1,0) and
+    sextet fraction ~0, i.e. the C4 decuplet orbit (r1 [5e]). Name it as in T2.
+m6. Sec. 0 margins: "0.025 at the least" becomes about 0.026 after M1.
+m7. A side note for the record (not this test's fault): the e2e NOTE sec. 0 describes its fixed-order kappa_ref
+    competitor as "a rank-8 state 31% below V_D5" with Takagi ratios and marginals; r7 shows it is the symmetric point
+    (Majorana masses below 5e-7, V = 72 f_s(m0^2) to six digits), so those ratios are those of a field of size ~1e-6.
+    A pointer in the e2e NOTE would prevent the misreading this NOTE inherited (M2).
+m8. The part-2 log is named gw_run1_part2_output.txt rather than the conventions' gw_run1_output.txt; harmless, as N1
+    explains it.
+m9. Q5's kappa(M_N) interpolation uses every stored M_N, including NO-GW wall values; here both bracketing points are
+    D7 (1.035-1.04 in T1, 1.05-1.07 in T2), so the numbers are unaffected. A log-linear interpolation over 0.02 in
+    kappa is accurate to about 1e-3, enough for a report.
+m10. Sec. 3 and 7, "The few non-D5 arena endpoints ... stop at V near 0 (near the origin)": consistent with r3, whose 15
+    non-D5 endpoints (of 200) all sit at the C4 decuplet's own shallow ray minimum, |q| = 0.017 against D5's 0.417,
+    with V/V* below 1e-4; in T2 the best of r4b's 16 non-D5 endpoints is the same decuplet minimum. They are genuine
+    local minima of a near-flat direction, not stalls at the origin; say so.
+m11. Sec. 4, T2's lower edge. "49 of 54 starts end there" is n_bad (starts ending below D5 off its orbit); per-start
+    classifications are not stored. The edge itself is confirmed by the referee's own flows and spectrum (r4c/r4b):
+    the C4 ray minimum is 9.68% below D5's GW point at 1.005 (V_C4 = -5.0722e-13 against -4.6245e-13; the code's
+    9.7%) and 33% above it at 1.0075 (-5.90e-13 against -8.82e-13), at rho_C4/mu* = 1.80 and 1.60 against D5's 1.70
+    and 1.72, with logarithms up to 4.3, so the one-scale comparison is fair. Report that gap inside the edge, the
+    radii, and that the decuplet attracts no start at 1.0075 although its ray minimum exists (so it is not a local
+    minimum of the arena there; not checked by the referee).
+
+====================================================================================================================
+CHECKS RUN
+====================================================================================================================
+All in working/referee_checks/. Logs are *_output.txt; JSON summaries *_run1.json where written.
+
+r1_labels_from_json.py (no engine) -> r1_labels_from_json_output.txt. PASS (with the diagnostics used in M1, S1, S3, m1,
+   m5).
+   - Frozen prefix: 13398 bytes (as in the witness), LF only, sha256 = the pinned 13cb0c2f...55dd. The marker's first
+     textual occurrence is in the header (byte 455), which explains the witness's first mis-parse. N1 is the only
+     appendix.
+   - Part-1 JSON against the final JSON: the K checks, all 30 T1 entries and T1_intervals are identical. The part-1 Q4
+     entry at kappa 1.000 (no reason field) equals the part-2 recomputation in every field.
+   - 45 T1/T2 entries: every reason code re-derived from the stored numbers in G10's order, 0 mismatches. T2's node
+     checks are all >= -1e-10 before each crossing.
+   - Intervals: T1 [1.033125, 1.095] (edge gaps 6.25e-4), T2 [1.0075, 1.1] (gaps 2.5e-3, 1.875e-3), within the frozen
+     tolerances. Label INSIDE reproduced. Margins -0.0369/+0.0250 (T1) and -0.0625/+0.0300 (T2). All frozen grid
+     points present; the Q4 grid complete.
+   - Diagnostics: the grid-end signs and analytic radii at every NO-GW point (M1); T1's 4R1/(2B) per kappa (S1); T2
+     secant slopes against 2B (0.93-1.01); the R_E - R_D5 ranges (m1); the stored competitor classifications (S3, m5);
+     the scale numbers quoted in the NOTE (all reproduced).
+r2_t1_sphere.py -> r2_t1_sphere_run0_PARTIAL_killed_slow_after_1.0325_output.txt. PASS at 1.0325; stopped for speed.
+   - 568 new starts (seed 4242): 300 Gaussian; 60 on the spread manifold U U^T; 60 weak-polarised decuplets of colour
+     rank 1-4, including C4; 30 weak-unpolarised decuplets; 30 sextets; 40 random rank-k states; 40 rank-two lines and
+     rank-one states; the 8 named points, perturbed. L-BFGS-B per start on the saved T1 tensor at t_D5.
+   - kappa = 1.0325: min R = -1.8856e-4, identical to the code, at the maximally spread sextet (8 equal Takagi values,
+     colour 1/4, weak 1/2). Its own crossing is -3.611388 (code -3.611388), against t_D5 = -3.620900. 272 of 568 starts
+     end below -1e-10.
+   - Stopped during 1.033125 (about 1 s per start); continued as r2b.
+r2b_t1_sphere_batched.py -> r2b_t1_sphere_batched_STOPPED_after_1.033125_output.txt. PASS.
+   - The same 568 starts descended together (one BLAS-3 product per iteration), then polished by L-BFGS-B. 1.0325
+     reproduces r2 exactly.
+   - 1.033125: min R = -1.48e-16, on D5's orbit; 0 of 568 below -1e-10. The sextet now crosses at -3.61526, 0.018
+     e-folds after D5 (-3.59757). So FIRST holds there, and interpolating the crossing-time difference puts T1's lower
+     edge at about 1.0327.
+   - Stopped before kappa_ref to free the machine; kappa_ref's FIRST rests on the code's 54 starts and r3/r4b.
+r_indep.py + r3a_indep_compare.py -> r3a_indep_compare_output.txt. PASS.
+   - Own basis (identical to the record's), own su(4) and su(2) generators, own mass matrices and CW sums.
+   - V_eff without the wall at D5, E, C4, H proportional to 1_8, the sextet, two random q and a point beyond the wall:
+     T1 at 1.033125 and 1.07, relative differences <= 3.7e-14; T2 at kappa_ref (referee flow), <= 5.9e-15.
+   - The D5 ray from the own spectrum: T1's B, D, rho* and V equal the code's to all printed digits. B by piece at
+     kappa_ref: H loop 1.202e-2, vectors 1.285e-2, fermion -1.662e-2, bidoublet 8.31e-3 (T1); 1.858e-2, 1.378e-2,
+     -1.102e-2, 7.26e-3 (T2).
+r3_t1_arena.py -> r3_t1_arena_1.07_output.txt. PASS.
+   - 200 new starts (160 Gaussian at radii log-uniform in 0.1-3 rho*, 40 targeted), the code's PotT1. 185 end on D5's
+     orbit, none below V*; the 15 others all end at the C4 decuplet's shallow ray minimum (|q| = 0.017, V/V* < 1e-4).
+   - Fixed-radius spheres |q| = c sqrt2 rho*: D5's ray is the sphere minimum at every c checked (c = 0.5, 0.8, 1,
+     1.25, 1.6, 2; 10 starts each; |gap| <= 7e-13 |V*|).
+r4a_t2_flows.py -> r4a_t2_flows_STOPPED_at_start_of_1.005_output.txt. PASS.
+   - Own RK4 loop with 6 uniform steps (kappa_ref) and 3 (1.101875) to the code's t_D5. R(D5) there is -1.55e-8 and
+     -1.67e-8; the Newton crossings lie +1.09e-6 and +1.00e-6 from the code's (its own step check gave 2.5e-6). g agree
+     to 1e-10, yM to 4e-9.
+   - The instantaneous dQ_D5/dt equals the code's 2B to the six printed digits. Stopped at the start of 1.005, which
+     moved to r4c.
+r4b_t2_analysis.py -> r4b_t2_analysis_1.07_output.txt, _1.101875_output.txt, _1.005_output.txt, _1.0075_output.txt.
+   PASS on GW/GLOBAL and on T2's lower edge; the bidoublet finding (M3).
+   - kappa_ref: own-spectrum rho* = 0.1537711 (code 0.1537709), V = -7.99599e-6 (code -7.99596e-6); the identity holds
+     to 1.3e-7. Bidoublet eigenvalues along D5: -0.340 (x4), +1.015 (x4). The tolerable positive H mass is 4.98e-4
+     mu0^2. The C4 ray minimum is negligible (V = -2.5e-10 at rho_C4/mu* = 0.16).
+   - kappa_ref arena probe, 140 new starts with the code's PotT2: 124 on D5's orbit, none below. Spheres c = 0.5, 1, 2:
+     D5's ray is the sphere minimum on each.
+   - 1.005 / 1.0075: own-spectrum rho* and V equal the code's to 2e-6 relative; the identity holds to 7e-8 / 9e-8; the
+     C4 ray minimum is 9.68% below D5 at 1.005 and 33% above it at 1.0075 (m11).
+   - 1.101875: the identity holds to 1.2e-7; bidoublet -0.178. The edge refinement is interior (rho* = 0.635961,
+     V = -2.720e-3, d2V/drho2 = +0.108), and G8 with the code's starts gives 54/54 on D5.
+r4c_t2_flow_full.py -> r4c_t2_flow_full_1.07_1.005_output.txt, r4c_t2_flow_full_1.0075_output.txt. The bidoublet
+   finding (M3); the T2 lower edge (m11).
+   - kappa_ref: the same flow as r4a (identical numbers), plus the bidoublet portal at every node (-0.069 ... -0.340)
+     and the full 80-field sphere at the crossing: min R = -1.91e-2, a mixed direction (phi share 0.45, H part rank
+     one); 159 of 160 starts negative.
+   - 1.005 and 1.0075 (14 uniform steps each): Newton crossings within +5.1e-7 and +6.6e-7 of the code's; g to 1e-8,
+     yM to 3e-9; the identity holds (0.064685 and 0.063507, as the code's 2B); portal along D5 -0.811 and -0.789;
+     full 80-sphere -8.37e-2 and -7.98e-2 (phi share 0.83 and 0.81), 160 of 160 starts negative.
+r4d_t2_pure_phi.py -> r4d_t2_pure_phi_output.txt. The pure bidoublet quartic at T2's crossing (kappa_ref) is still
+   positive (min R_phi = +4.4e-3); d along the doublet = 0.0097; the (D5, doublet) plane threshold k^2/(16d) = 0.74.
+r5_t1_upper_edge.py -> r5_t1_upper_edge_PARTIAL_stopped_in_spurious_G8_at_1.0975_output.txt. The M1 finding.
+   - 1.095: unchanged (interior, D7). 1.095625: refined rho* = 0.635749, V = -2.118e-3, d2 > 0, G8 54/54 on D5, so
+     D7_GW holds. 1.09625: refined rho* = 0.647223, G7 holds, G8 54/54 on D5, so D7_GW holds.
+   - r5's own interior flag is too loose at the grid end (a 1e-9 relative tolerance against the bounded method's
+     ~1e-8): at 1.0975 it reports interior although dV/drho < 0 at the end and the analytic radius (0.6707) lies beyond
+     it, so 1.0975 is NO-GW as the code says. r5 then ran a spurious G8 there, slow because many starts lie beyond the
+     wall; it was stopped and part 3 rerun as r5b.
+r5b_t1_edges.py -> r5b_t1_edges_output.txt. T1's continuum edge (analytic radius = grid end): 1.096264 (0.98/yM),
+   1.096971 (1.00/yM), 1.095178 (0.95/yM), 1.099584 (mu* e^{+1/2}). Its root for mu* e^{-1/2} (1.0232) is spurious: the
+   radius is not monotonic in kappa there (r5c), and brentq found a root outside the band.
+r5c_t1_scale_scan.py -> r5c_t1_scale_scan_output.txt. T1's GW radius at dt = -1/2, 0, +1/2 across the band (S1); the
+   code's radial_gw at dt = -1/2 agrees at 1.04 and 1.07 (end of grid, NO-GW).
+r6_bidoublet_directions.py -> r6_bidoublet_directions_output.txt. The M3 finding (T1 running).
+   - One RG step on all 80 fields; its H block equals the saved T1 tensor to 8e-15.
+   - At T1's t_D5: portal along D5 -0.379 (kappa_ref) and -0.611 (1.033125); pure phi^4 minimum -1.14e-2 and -4.28e-2;
+     full 80-sphere minimum -2.34e-2 and -5.31e-2 (phi share 0.50 and 0.69), 160 of 160 starts negative in both.
+r6b_full_space_first.py -> r6b_full_space_first_output.txt. The pure-bidoublet crossing in T1's running is t_phi =
+   -1.6864 at both kappa_ref and 1.095 (kappa-independent); R_phi at t_D5: -1.14e-2 (kappa_ref), +7.0e-3 (1.095).
+r7_e2e_competitor.py -> r7_e2e_competitor_output.txt. The M2 finding: the end-to-end competitor at kappa_ref is the
+   symmetric point, and the tuned m0^2 is positive there in every treatment.
+r8_yukawa_split.py -> r8_yukawa_split_output.txt. PASS, no finding. The Majorana Yukawa's running at mu0 is
+   U(8)-shaped: one rate, 16pi^2 d ln yM/dt = +7.517, along D5, E, C4, 1_8, two sextets and random q, with residual
+   <= 3e-16. So T2's single yM(t) in the fermion loop is exact for every arena direction.
+
+====================================================================================================================
+OVERALL ASSESSMENT
+====================================================================================================================
+- Does the frozen verdict INSIDE stand? Yes. Under the frozen rule (D7_GW on the H arena with phi = 0, in both
+  treatments, inside bands at least 0.005 wide) the label is reproduced, and no independent check contradicts a
+  deciding entry: FIRST at T1's lower edge (568 new starts at 1.0325 and 1.033125), GLOBAL at kappa_ref (200 new starts
+  in T1 and 140 in T2, plus fixed-radius spheres in both), T2's crossing (own step pattern, within 1.1e-6), the GW
+  points (own spectrum), and the identity in T2. M1 moves the upper edges up by about 0.0013 (T1) and 0.0024 (T2),
+  which only widens the bands.
+- Does the rank-one orbit go flat first? Supported on the frozen H arena with phi = 0, in both treatments, across both
+  bands, with the orientation (D5, not E) by R_E - R_D5 = 0.007-0.053. Not supported on the declared sector's full
+  scalar space: a mixed D5-doublet direction goes flat before D5 at every checked kappa, and in the one-step running
+  the pure bidoublet does too for kappa below about 1.085 (M3).
+- Is D5 the Gildener-Weinberg vacuum? Supported on the phi = 0 slice: robustly in T2 (identity exact, rho* within
+  +4.5% / -1.0% under +-1/2 e-fold, 140 extra starts and three sphere scans; the lower-edge competitor confirmed with
+  the referee's own flow and spectrum); in T1 only at the frozen scale, since at mu* e^{-1/2} its GW point leaves the
+  EFT domain everywhere except about 1.051-1.070 (S1). On the full scalar space phi = 0 is a saddle at the GW point,
+  with a tachyonic doublet of PS-scale mass, at every checked kappa of both bands (M3).
+- How wide is the band? After M1, T1 [1.0331, about 1.0963] (width about 0.063) and T2 [1.0075, about 1.1024] (about
+  0.095). The upper edges are the EFT ceiling and depend on its convention (S6); T1's whole band depends on the scale
+  choice (S1); the lower edges depend on the treatment, in value and in the competitor's irrep (S3).
+- The interpretation needs revision. M2 corrects the comparison with the end-to-end test, and M3 changes what the test
+  shows. What it does show: with the bidoublet held at phi = 0 and no H mass term, the declared exchange makes D5 the
+  GW vacuum on the H arena for a band containing kappa_ref, robustly in T2. Whether the declared, classically
+  scale-invariant sector as a whole selects D5 is not established, and its running says it does not without a
+  bidoublet mass term, whose induced H mass is of the order of the GW scale.
+
+====================================================================================================================
+SECOND PASS (dispositions check), 20 Oct 2026
+====================================================================================================================
+Read: the revised NOTE.md (345 lines); GW_FROZEN.txt N2 and N3; dev/radial_refinement_fix_diff.txt; gw_common.py;
+gw_run2_edges.py; gw_run2_output.txt; gw_run2.json.
+- The frozen prefix is unchanged: 13398 bytes, sha256 13cb0c2f...55dd.
+- The diff in dev/radial_refinement_fix_diff.txt is exactly dev/gw_common_run1_part2.py against gw_common.py, and it
+  touches radial_gw only.
+- No new computation: run 2's numbers were compared with r5, r5b and r4b.
+
+(a) Item by item
+M1  Applied (N2; gw_common.radial_gw; run 2; NOTE sec. 0, 3, 4).
+    - The fix brackets the best grid point with its neighbour(s) in every case and calls the minimum interior iff
+      dV/drho changes sign inside the bracket. Interior grid minima take the same path as before, so no run-1 D7 entry
+      (all had interior grid minima) and no NO-GW entry with dV/drho < 0 at the end can change.
+    - Run 2 reproduces the referee's values to every printed digit:
+      - T1 1.095625: rho* 0.6357487, V -2.11809e-3, d2 +8.38e-2, 54/54 on D5's orbit (r5).
+      - T1 1.09625: rho* 0.6472230, V -2.29590e-3, 54/54 (r5).
+      - T2 1.101875: rho* 0.6359603, V -2.71995e-3, d2 +0.1076, 54/54 (r4b).
+      - T1 1.0975 and 1.096875 and T2 1.10375 are NO-GW, with dV/drho < 0 at the grid end.
+    - Bands: T1 [1.033125, 1.09625] and T2 [1.0075, 1.101875]. The bisection gaps (6.25e-4, 1.875e-3) are within the
+      frozen tolerances, and the edges agree with the referee's continuum edges (1.09626; about 1.1024).
+    - The sec. 0 table, the sec. 3/4 tables (including the run-2 rows: t_D5, mu*, rho*/mu*, V, M_N) and the widths and
+      margins (-0.037/+0.026, -0.063/+0.032) are correct.
+M2  Applied (sec. 0 "Against the end-to-end test"; sec. 7).
+M3  Applied (sec. 0 second block, sec. 6, sec. 7, sec. 8 first bullet, sec. 9). Every number matches r4b-r4d, r6 and
+    r6b. "Which fits a light doublet" is gone, and the needed bidoublet mass, its induced H mass and the follow-up are
+    stated.
+S1  Applied (sec. 0, sec. 3 "T1 is the cruder treatment", sec. 8). One residual wording point: new item n3.
+S2  Applied (sec. 0; sec. 8 derives about 0.006 at T2's edge and says T1's scale uncertainty is larger).
+S3  Applied (sec. 0, sec. 3: the maximally spread (6,1,1) sextet, H = Omega x eps; H proportional to 1_8 excluded; the
+    competitor differs by treatment in kind).
+S4  Applied (sec. 0: "right order" and "no tension" removed; the numbers are reported with "this is not a test").
+S5  Applied (sec. 7: X21 as consistency for kappa <= 1, kappa = 0 not probed; X22 with the 5.0e-4 mu0^2 bound;
+    sec. 8: E2E R7 cited, with its size).
+S6  Applied (sec. 8: the matching-scale yM, +0.0013 for T2's run yM, 1.0952/1.0970 for the 0.95/1.00 wall, the soft
+    ceiling).
+S7  Applied (N3; NOTE "Files"; sec. 9).
+m1  Applied (sec. 0: +0.0069 to +0.053).
+m2  Applied (sec. 4: the instantaneous slope).
+m3  Applied (sec. 7: "the PS-breaking loops").
+m4  Applied (sec. 4: the competitor's crossing bracketed between t = -6.5 and -6.91 and stated as not located).
+m5  Applied (sec. 5: the C4 decuplet).
+m6  Applied (sec. 0: margins at least 0.026).
+m7  Applied as a proposal (sec. 9: the e2e pointer is left to the record update, which is appropriate).
+m8  Applied (N1 names the part-2 log).
+m9  Applied (sec. 5: interpolated between D7 points).
+m10 Applied (sec. 3: the non-D5 endpoints are the C4 decuplet's shallow ray minimum).
+m11 Applied (sec. 4). The optional remark, that at 1.0075 the decuplet's ray minimum is then not a local minimum of the
+    arena, is not added; that is fine, since the referee did not check it.
+
+(b) New problems introduced by the revision (all MINOR)
+n1. GW_FROZEN.txt N2's header says "dispositions in NOTE.md sec. 8"; they are in sec. 9. The NOTE status line
+    ("refereed (one pass ...)") should also mention this second pass.
+n2. NOTE sec. 6, Consequences: "Compare the bound on a positive H mass, m_H^2 < 2B rho*^2/e = 5.0e-4 mu0^2 (sec. 8). So
+    'every scale is generated' does not survive at O(1)."
+    - The induced m_H^2 is negative (about -6e-4 mu0^2), so a bound on a positive mass is not the relevant comparison.
+    - The argument is the previous bullet's: at rho* the induced term (-1.4e-5) exceeds the whole GW depth (-8.0e-6),
+      so the mass term, not dimensional transmutation, would set the scale, whatever its sign.
+    - Fix: rephrase, or drop the comparison.
+n3. NOTE sec. 0: "The test therefore shows a robust Majorana-sector mechanism on the phi = 0 slice." Add "in T2":
+    sec. 0's own second-question bullet and sec. 3 say that T1 holds only at the frozen scale, and sec. 7 already says
+    "robustly in T2".
+n4. NOTE sec. 7: "the record's declared input (ii), the doublet splitting". The record lists it unnumbered (START_HERE,
+    "The inputs that remain besides that one bit"). Cite that, not "(ii)".
+No new MUST-FIX or SHOULD-FIX item.
+
+(c) Are the verdict and the answers now correctly stated?
+Yes.
+- The frozen verdict INSIDE is stated as a result on the frozen arena (H, with phi = 0), with the corrected bands
+  T1 [1.0331, 1.0963] and T2 [1.0075, 1.1019] and margins -0.037/+0.026 and -0.063/+0.032; run 2 recomputes the label
+  as INSIDE.
+- The answers to the three questions are restricted to that arena. T1's scale fragility and the treatment-dependent
+  lower-edge competitors are stated.
+- The change on the full scalar space (the bidoublet tachyon, a mixed direction first, the needed bidoublet mass and
+  the H mass it induces) is stated in sec. 0 and sec. 6, with the referee's numbers.
+- n1-n4 do not affect the verdict or the answers.

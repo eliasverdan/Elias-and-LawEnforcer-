@@ -1,0 +1,98 @@
+TEST BAU-L -- REFEREE CONFIRMATION PASS, ROUND 3 (independent referee, 30 September 2026)
+
+This is a quick confirmation that the round-2 findings are resolved; it is not a full round.
+
+Checked:
+- the protocol SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md (sha256 88ef35f2...). It is draft v4
+  (NOTES/protocol_draft_v4.txt, 7f22671c...) plus the author's V6-L prior edit, and one marker is present;
+- NOTES/build_report.txt sec. 10;
+- baul_common.py 2f233369..., baul_controls.py ed961544... and baul_run.py 506ed950... (hashes verified; the frozen
+  Test BAU scripts are unchanged);
+- NOTES/dry/baul_controls_run5_output.txt, baul_run_run5_output.txt and their JSON and checkpoint files.
+
+Nothing was computed at T0 inputs under the doublet rules, card F-L was not run, no file was edited, and no git command
+was used. No new scratch script was written.
+
+==================================================================================================================
+VERDICT: READY
+==================================================================================================================
+
+Each round-2 finding is resolved in the text and in the code, and dry run 5 shows the new logic working:
+- controls ALL PASS;
+- sixteen jobs, none failed;
+- no recorded value written: 'vt_recorded' and 'R_lo_recorded' are absent from the run-5 log, JSON and checkpoint.
+
+==================================================================================================================
+ROUND-2 FINDINGS -> STATUS
+==================================================================================================================
+
+1. [CRITICAL] L-II-Y outside L-II's primary label -- RESOLVED.
+   - Code: UNION_CARDS = ('L-II', 'L-II-U', 'L-II-Y') feeds pooled_verdict for the primary label, RV-HIER10,
+     RV-TUNE100, RV-SEQ, the flags, the strict ranges and the records.
+   - RV-YT1 is taken over the y_t^PS <= 1 points of that union, with the components' RV-YT1 labels. Its points are a
+     subset and its rule is stricter, so it can never exceed the primary label, including in the no-pass case (a FAIL
+     component has the same R_hi test and diagnostics under both rules).
+   - Text: secs. 2, 3 and 6, and the verdict-line item "with L-II-U and L-II-Y".
+   - C5 (b) now has the case "a strict pass only in L-II-Y makes the union and RV-YT1 PASS"; 24 of 24 pass.
+
+2. [MAJOR] Nested domains -- RESOLVED.
+   - assemble() builds 'V3-L pooled' (V3-L plus the union), 'V-capG pooled' (V-capG plus the union) and 'V6-L pooled'
+     (V6-L plus the union plus L-II+).
+   - Every card's own label is recorded; the pooled verdicts record their components' own labels, and each strict
+     record carries its source card.
+   - V4-L keeps its own label, and sec. 6 says that a FINE-TUNED-ONLY V4-L is not certified.
+   - Sec. 2 states the containment argument.
+   - Dry run 5, synthetic: every pooled label is PASS, as the union is, while the cards' own labels are
+     FINE-TUNED-ONLY. The asymmetry of round 2 is gone.
+   - The author's raised V6-L prior (90 %, above doublet content 88 %) is consistent with the pooling.
+
+3. [MAJOR] TUNE-EDGE -- RESOLVED.
+   - card_flags returns TUNE-EDGE: Delta > 9 at every strict pass of every PASS history, the same semantics as
+     EW-DOMINATED and CEILING. It is computed for every card, the union, the pooled labels and the doublet-content
+     label.
+   - For the L-II union and L-II+, the verdict line prints the per-history strict Delta range to 9 significant digits
+     (so 9.99999995 is not shown as 10) and the count of strict passes with Delta <= 5.
+   - Sec. 6 has the reading. The thresholds 9 and 5 are typed and checked in C0.
+   - Dry run 5: H1 [3.71369701, 9.99999995] with 1 of 2 at Delta <= 5, and H2 [9.99999995, 9.99999995] with 0 of 3.
+     So the flag is off (H1 has an interior pass), while the verdict line shows that H2 sits at the edge.
+   - Note (not a finding): under the every-PASS-history semantics, a PASS that sits at the edge in one history and is
+     interior in the other is not flagged. The per-history ranges and counts in the verdict line carry that
+     information, so read them together with the flag.
+
+4. [MINOR] CEILING reading -- RESOLVED.
+   - Sec. 6 is now conditional: a pole below Mbar_Pl for y_t^PS >~ 1.2-1.5, and below Lambda for y_t^PS >~ 1.9-2.35,
+     with a pointer to the bins.
+
+5. [MINOR] Best diagnostics -- RESOLVED.
+   - best R_pass = min(R_lo, 2 R_core_lo) over the accepted, non-DL2, HIERARCHICAL, untuned points of the union
+     (L-II-Y included), and over those of them with y_t^PS <= 1. Such a point is a strict pass iff R_pass >= R_thr.
+   - Each job records its own values.
+   - Dry run 5: H1 13.6, H2 2.97.
+
+6. [MINOR] Wording -- RESOLVED.
+   - (a) Sec. 1.1 describes the flipped-base check as Cl(3,1) x Cl(6,4), p - q = 4 mod 8.
+   - (b) L-II's vt is -|w_L|^2/(2 w_BAU) in secs. 0.2 and 1.2.
+   - (c) The frame clause is in secs. 1.1 and 1.2.
+
+7. [MINOR] C1 (d) (ii) and the seed set -- RESOLVED.
+   - C1 (d) (ii) checks {J, i P_total} = 0 for both real structures, so the J-compatible lift is unique up to sign.
+     Dry run 5 shows (1, True, True, True) for both.
+   - C0's control-seed set includes S_CTRL_L + 15, and the seeds are disjoint.
+
+8. [MINOR] Reports -- RESOLVED.
+   - (a) L-II+'s strict ranges are in the verdict line.
+   - (b) The doublet-content label carries the flags of the card that gives it (under "both", the common ones).
+   - (c) C0 checks the three CEILING thresholds and the TUNE-EDGE and Delta-count thresholds; all 15 typed constants
+     agree to <= 4.1e-16.
+   - (d) The optional F-L analogue for L-II+ was not implemented (the author's choice; it was optional).
+
+==================================================================================================================
+FOR THE FREEZE (housekeeping, not findings)
+==================================================================================================================
+
+- The frozen text is the SR RESULTS file, which is not byte-identical to NOTES/protocol_draft_v4.txt (the author's prior
+  edit).
+  - Set EXPECTED_L_SHA from the SR RESULTS file's prefix.
+  - Build report sec. 10 describes the SR file as still draft v3; that sentence is now outdated.
+- The protocol header cites rounds 1 and 2 only. Add this confirmation (NOTES/referee_r3.txt) if wanted.
+  - The inventory line for referee scratch is complete (ref1 and ref2); round 3 wrote no scratch script.

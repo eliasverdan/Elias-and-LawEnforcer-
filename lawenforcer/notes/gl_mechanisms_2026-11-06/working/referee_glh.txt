@@ -1,0 +1,92 @@
+REFEREE REPORT - TEST GL-H (Higgs-mass window with Sigma at the Sigma band). Independent referee, 6 Nov 2026.
+Referee scripts and outputs: working/referee_glh/ (ref_window.py + ref_window.jsonl/_output.txt; ref_fp.py +
+ref_fp.jsonl/_output.txt; ref_tanb.py + ref_tanb.jsonl/_output.txt, stopped early). GL-H files not edited.
+
+SUMMARY
+Verdicts STAND: Higgs window EMPTY; (iv) NOT-SELF-CONSISTENT; R5 no count falls. But the stated REASON is partly wrong
+and must be rewritten: the |s| ~ 0.0036 window is not uncovered - the frozen iteration itself enters it and converges
+there, and the referee found perturbative fixed points there directly. They fail S1 (h is the HIGHEST state of M4), and
+independently their matched lambda(m_R) ~ -0.15 has no electroweak vacuum (M_h undefined). Counts: 2 MUST-FIX,
+4 SHOULD-FIX, 3 MINOR.
+
+ITEM 1 (window |s| ~ |X_d|/sin b) - outcome
+- In the window d ~ pure sigma_d (sd ~ 0.99995), s = X_d/(sb sd) ~ -/+0.00359 (tan b 1.5) or 0.00315 (tan b 3); there
+  the computed up state is Phi-dominated (cu 0.988 at y 0.8, >0.9999 for y >= 0.9; ref_window, X1 config
+  (1.5e15, 1, 0.4D), rho 1, s_b 1). With rho 0.3, s_b 0.5 the up state stays Sigma-dominated (cu ~ 1e-3): no root.
+  y >= 2 is non-perturbative (S4) in the window.
+- Fixed points (ref_fp, brentq in y, then GL-H's own frozen chain glh_fp.evaluate), all perturbative, D5 flat first
+  (ORDER ok), M_WR in band:
+    (1.5e15,1,0.4D) rho1 sb1, tan b 1.5: y 0.8269, s +-0.00359, |E| 8.0e-4, lam_h 0.0859 = TOP eigenvalue of M4
+      [0.0799, 0.0842, 0.0854, 0.0859] -> S1 FAIL. M_WR 5.69e13. lambda(m_R) = -0.152 (two-field -0.154, dl_mf -2e-5,
+      dl_1loop +0.002) -> no EW vacuum, M_h None. Delta_iv tree -0.0098, CW -0.0067.
+    same, tan b 3: y 1.4498, s +-0.00315, |E| 9.0e-3, h top -> S1 FAIL; lambda -0.148, M_h None; Delta_iv CW +0.026.
+    (2e15,3,0.5681D) rho1 sb1, tan b 3: y 1.4499, |E| 3.5e-3, S1 FAIL; lambda -0.144, M_h None; Delta_iv CW +0.032.
+    (2e15,3,0.5681D) tan b 1.5: no root in [0.8,0.95] (u0 flips to Sigma-dominated at y 0.83 - the level crossing seen
+    in GL-H's own record).
+- These reproduce GL-H's 5 S1 records (same y 0.8265-0.8279, same lam_h, eigenvalues).
+- Even if S1 were relaxed, lambda(m_R) ~ -0.15 is far below the frozen metastability bound (~ -0.05; C6 gives
+  -0.0086 -> 125.2 GeV): the GW dilaton-exchange term K^2/(4B) (K ~ 0.042, B ~ 0.0079) dominates Lam_h ~ 0.018.
+  So no admissible point in the window; EMPTY is robust there. (iv) is undefined (and would be MIXED in sign at these
+  non-self-consistent points - informational only).
+
+ITEM 2 (iteration artefact?) - partly artefact, verdict unaffected
+- Step 1 of model G from F(0.5) already jumps into the window (new s = -0.0036/-0.0031) for every rho 1, s_b 1
+  configuration; where the jump lands at y >= ~1.9 the record is labelled S4, although for some of these configurations
+  a perturbative fixed point at y ~ 0.83 (tan b 1.5) or ~1.45 (tan b 3) exists. Example: (2e15,1,0.5681D) rho1 sb1
+  G(1.5) jumps to y 1.94 -> "S4". A damped iteration would reach the S1-failing fixed point instead.
+- So "103 fail S4" counts iteration exits, not proofs that no perturbative solution exists. Model P and rho 0.3 /
+  s_b 0.5 configurations (Sigma-dominated up state, d0 ~ sigma_d) are genuine composition mismatches.
+
+ITEM 3 (selection rule; (iii) at m_R)
+- The running statement is correct: a PQ-neutral beta function is PQ-neutral, so PQ-charged couplings enter only in
+  neutral products, at least quadratically. 83-element running exact to first order. OK.
+- But the MATCHING is not first-order consistent: the plane fit (K, Lam_h) and C5 use blockdiag(M_u, M_d) without E,
+  while h is an eigenvector of M4 WITH E. K along h should equal h^dag M4 h = lam_h (contains 2 cb sb Re u0^dag E d,
+  first order in E); the code's K omits it. Effect on lambda ~ 2 K dK/(4B) can be O(1e-2). Moot here (lambda -0.15,
+  and no S1 pass) but it is a model inconsistency. Models P and G differ only in d; E enters only through M4 (S1, S2,
+  (iv)'s lambda_light). E is not run (stated).
+
+ITEM 4 (rules and freeze timing)
+- Rules as written give EMPTY (no admissible) and NSC (no self-consistent) - correct.
+- Freeze 19:19:42Z; glh_run.py 19:19:41Z; run outputs 19:54-19:57Z; D1 19:26Z before any glh_fp output; fp outputs
+  20:02-20:04Z. Timing clean. However glh_lib.py mtime 19:19:26Z is AFTER the controls output (19:19:08Z): controls
+  were not rerun on the final library (see item S3).
+
+ITEM 5 (controls) - C4 checked analytically: p^4 coefficient of (M^2+kp^2)^2(ln - 3/2) is k^2 ln(M^2/mu^2) - correct.
+  C6 bound -2pi^2/(3 ln(tau_U mu)) = -0.055 at 1e10 GeV, consistent with IRS. ref_fp's runs reproduce GL-H's S1
+  records to 4 digits with the current library, an indirect check of C2-C5 on it.
+
+ITEM 6 (coverage) - tan b < 1 (0.3, 0.5) in the window: no fixed point (iteration diverges, up state not
+  Phi-dominated at y ~ 0.5); scan stopped early (other tan b not run). For tan b > 1, S1 requires lambda below the
+  lowest down level while d is the upper down state; at tan b 1.5 and 3 h is the top state. Opposite m_b/m_tau sign:
+  changes X_d, Y_d magnitudes (|X_d| -> (YB+YTAU)/(KQ-KL)), the window moves to |s| ~ 0.008-0.009 with the same
+  structure (d ~ sigma_d, up Phi-dominated); the lambda ~ -0.15 obstruction is from K^2/4B, insensitive to this.
+  ESTIMATE: very unlikely to change EMPTY.
+
+GRADED ITEMS
+M1 MUST-FIX (report 5 and R2; protocol R2). The window is not uncovered.
+  OLD: "Gap in the D1 reading: the narrow window |s| just above |X_d|/sin b (~0.0036-0.0043). There d is almost pure
+  sigma_d and y ~ 0.8-1. It lies below the scan's lowest |s| and could hold a fixed point. A referee should check it
+  first."
+  NEW: "The window |s| just above |X_d|/sin b (~0.0031-0.0036) holds perturbative model-G fixed points (y 0.827 at
+  tan b 1.5, 1.450 at tan b 3; up state Phi-dominated, d ~ sigma_d). The frozen iteration reaches them in the 5 S1
+  records; the referee located them directly (ORDER ok, M_WR in band). At all of them h is the highest state of M4
+  (S1 fails), and lambda(m_R) = -0.144 to -0.152 has no electroweak vacuum. They are not admissible."
+M2 MUST-FIX (report 3 R1 and protocol R1). Mechanism wording.
+  OLD: "103 fail S4: the fit leaves the perturbative region within 1-2 iterations."
+  NEW: "103 records end with S4: the plain iteration leaves the perturbative region within 1-3 steps. This is an
+  iteration exit, not a proof: for rho 1, s_b 1 configurations a perturbative fixed point exists in the |s| ~ 0.003
+  window but fails S1 (referee item 1). For rho 0.3 or s_b 0.5 the up state is Sigma-dominated and no fixed point
+  exists in that window."
+  Also drop "Model G needs ... y ~ 2.4-4.2" as a general statement; add "(at the first step from F(0.5))".
+S1 SHOULD-FIX: add to "WHAT COULD GO WRONG"/report 5: the matching K and Lam_h omit E's first-order contribution
+  (K should be h^dag M4 h); state it, or include E in the plane fit if the test is ever rerun.
+S2 SHOULD-FIX: report 1 should say the window points fail independently on the electroweak vacuum
+  (K^2/(4B) dominance), which makes EMPTY robust beyond the S1 rule.
+S3 SHOULD-FIX: glh_lib.py was modified 18 s after the controls output; state this and that the referee reproduced
+  the S1 records with the final library (or rerun C1-C6).
+S4 SHOULD-FIX: report 5 "Model G was run only at tan b = 1.5 and 3" - add: tan b < 1 has no window fixed point
+  (referee, 0.3 and 0.5); opposite-sign branch not run, estimated not to change the verdict.
+m1 MINOR: report 3 "mixing 4e-4 to 6e-2" - d0 is pure phi_d in rho 1, s_b 1 configs and pure sigma_d otherwise; say so.
+m2 MINOR: window range "0.0036-0.0043" -> "0.0031-0.0036" (|X_d| = 0.002986; /sin b at tan b 3 and 1.5).
+m3 MINOR: fit_variant's "root with smallest max(|y|,|s|)" picks y ~ 1.2-3.4 in the window at step 1; note the choice.

@@ -1,0 +1,493 @@
+REFEREE REPORT: THE GILDENER-WEINBERG VACUUM TEST WITH THE BIDOUBLET IN THE ARENA (notes/vacuum_gw_bidoublet_2026-10)
+Independent referee, 20 Oct 2026. All referee scripts and logs are in working/referee_checks/ (logs r*_output.txt;
+runs spoiled by a referee bug keep a suffix that names it). Nothing outside referee.txt and referee_checks/ was written
+in the repository; the referee's rebuilt kappa = 1.010 states are in the session scratchpad (bd_referee/).
+
+READ
+- NOTE.md (whole, 455 lines; sec. 10 pending).
+- working/BD_FROZEN.txt: the prefix (D1-D7, A1-A7, B0-B7, grid, validation, decision rules, scope, conventions,
+  pre-freeze tests) and everything below the marker (N1-N4, P1, P2, the P1 addendum).
+- Code: bd_common.py (whole), bd_run.py, bd_task.py, p1_valley.py, p2_glob.py, note_tables.py; dev/ (the freeze copies,
+  freeze_file_hashes.txt, driver_subprocess_fix_diff.txt, bd_task_mkdir_fix_diff.txt, bd_task_save_states_diff.txt,
+  p1_valley_as_run_at_kappa_ref.py, bd_run_run1_part1.py).
+- Runs: bd_rundev1_output.txt/.json; bd_run1_part1_FAILED_brokenprocesspool_output.txt/.json; bd_run1_part2_output.txt;
+  bd_run1_part3_output.txt; bd_run1.json; dev/bd_run1_after_part2.json.
+- Diagnostics: p1_valley{,_B,_C,_D}.json, p2_glob{,_B,_C,_D}.json and the seven P1/P2 logs; note_tables_output.txt.
+- The freeze witness (scratchpad) and the saved states in bd_tensors/.
+- Context: the parent test (vacuum_gw_2026-10) NOTE.md and working/referee.txt (M3 in particular); e2e_common.py,
+  gw_common.py (setup_engine, STARTS, Pblock) and ro_common.py (PSModel, mass_beta_matrix) for the model definitions.
+
+RAN (Python 3.12 Codex runtime with scripts/_deps; details under CHECKS RUN)
+- r1  protocol, labels, intervals, reason codes, P1/P2 logic, file times (no engine).
+- r_own.py / r_search.py: the referee's own 80-field potential (own bases, own gauge generators validated by the
+  invariance of the run quartic, own two-coupling Yukawa form, own CW sums, every nonzero quartic entry) and own search
+  tools (batched sphere descent, per-start scipy L-BFGS-B, own orbit invariants, own radial scan).
+- r2  own potential against bd_common.Pot80 on the saved kappa_ref states, with and without the block masses.
+- r3  case (a) at kappa_ref and 1.000: F(t1) from 1301 own starts, the flat direction, the GW point, the vacuum, GLOBAL
+  at mu1 with 400 / 300 own starts.
+- r4b / r4c  the H-unstable D5 points at 1.000 / 1.005; the unbroken gauge group of the case-(a) vacua.
+- r5  case (b) at kappa_ref, 1.0225, 1.010 (rebuilt states) and 1.101875: m_th, u(t_D5) (own lam(0), own mass beta
+  matrix), m_sc, the D5 points, own GLOBAL searches (150 starts per mass) at rungs and around m_glob.
+- r6  the H-stability of the D5 point up to the window's top (orbit-projected Hessian): 1.0075, 1.010, 1.0175, 1.0225,
+  1.07.
+- r7  the far valley at mu1 against mu* (the one-scale question): kappa_ref, 1.0225, 1.0175, 1.010.
+- r8  the NOTE's numbers that are not in note_tables_output.txt, traced to the files (and the NOTE's tables against
+  note_tables_output.txt: every script line appears verbatim; the only other table is sec. 2's, from the logs).
+- r9  the kappa = 1.010 states at the stored t1 and t_D5, rebuilt with the record engine (not saved by the run, N4).
+- r10 the bidoublet phase U(1).
+Heavy computation: about 85 min of process time (2-4 processes); the only new flow is r9's 12 RK4 steps + 2 partial.
+
+SUMMARY
+Both frozen verdicts stand: PHI0-NOWHERE and RESCUED. The prefix hash, the code at the freeze, the grid, the bisection,
+every reason code in the frozen order, every label and both decision rules are reproduced from the files; N2-N4 touched
+no deciding path. With an independent potential (equal to Pot80 to 2e-14) and independent searches the referee
+reproduces the deciding numbers: case (a) at kappa_ref and at 1.000 (first flat direction, GW point, vacuum, GLOBAL with
+3-4 times more starts), case (b) at kappa_ref (m_th, u(t_D5) against an own integration of the mass running, m_sc, the
+D5 points, and D7b at 2 m_sc with 150 own starts), and P1's finding that the frozen D7b at 4 m_sc is a start-coverage
+artefact (1.0225: 67 of 150 own starts end in the far valley).
+The reservations concern the post-run diagnostic P2 and the reading built on it:
+- S1: the far valley is a one-scale object. At mu1, its own scale, it is case (a)'s vacuum (same radius); at low kappa it
+  is about 5 times deeper there than at mu*, and lifting it needs 1.4-5 times P2's m_glob (more the lower kappa). At
+  kappa_ref the shift goes the other way, so RESCUED at kappa_ref holds in both readings.
+- S2: at kappa = 1.010 P2's own start set (frozen arena plus P1's D5-plane starts) misses a C4 + doublet valley that is
+  29 times deeper than D5 at P2's m_glob, and above 2.0-2.6e-3 the colour-breaking C4 decuplet (phi = 0) is lower than
+  D5. The window there is narrow at one scale ([5.2-6.5e-4, 2.0-2.6e-3]) and closes in the two-scale reading. From
+  1.0175 up the window is robust (H-stable to 0.094 and 0.375 mu0^2 at 1.0175 and 1.0225; r6).
+- S3: protocol hygiene (the P1/P2 scripts edited after cited runs without a recorded diff; the frozen text again not
+  committed). S4: "m_glob tracks mu1" overstates what P2 shows.
+Counts: 0 MUST-FIX, 4 SHOULD-FIX, 11 MINOR.
+
+PROTOCOL COMPLIANCE (r1 unless stated)
+- Frozen prefix: 24660 bytes up to and including the marker line (one occurrence; LF only), sha256 59bf253d...8a87, equal
+  to the pin in bd_common.py, to the witness (09:58:02, "bytes 0..24660") and to dev/freeze_file_hashes.txt.
+- Code at the freeze: bd_common.py is byte-identical to dev/bd_common_at_freeze.py (sha256 8a0c3c86...); the pre-fix
+  driver dev/bd_run_run1_part1.py = dev/bd_run_at_freeze.py = the frozen hash. driver_subprocess_fix_diff.txt is exactly
+  `diff -u dev/bd_run_run1_part1.py bd_run.py` (bodies identical); it touches run_pool and LABELS only.
+- Definitions against code: the start sets (D4: 174 sphere directions, 32 light, 120 arena), the optimisers (D5), the
+  classification and orbit test (D6), the Hessian rule (D7), A1-A6 and B0-B6 are implemented as frozen (read line by
+  line); the only difference found is cosmetic (a wall point counts as bad below V_ref - 1e-9 scale, not below V_ref).
+- Grid and bisection: every frozen grid point is present; the four D7b transitions (1.0075|1.010, 1.0175|1.020,
+  1.020|1.0225, 1.101875|1.10375) have gaps 2.5e-3, 2.5e-3, 2.5e-3, 1.875e-3; PHI0 has none. The bisection points
+  (1.005, 1.0075, 1.015, 1.0175, 1.0225, 1.025, 1.101875, 1.10375, 1.1075, 1.115) are those the rule generates.
+- Reason codes: all 19 kappa re-derived from the stored numbers in the frozen order (A6; B3-B6 with the Hessian counts
+  from the stored eigenvalues, the arena n_bad from the stored rows, the m_sc scan rule, the rungs and BEYOND-WINDOW):
+  0 mismatches. At every kappa t1 lies between the last node with F >= -1e-10 and the first with F < -1e-10.
+- Decision rules: PHI0-NOWHERE (no PHI0 interval) and RESCUED (kappa_ref in [1.0225, 1.101875], width 0.0794 >= 0.005)
+  re-derived. On P1's reading (D7b kept only where P1 confirms the passing rung: 1.07, 1.10, 1.101875) the label would
+  still be RESCUED (width 0.0319).
+- Stores: the part-1 kappa_ref task and the K/KR checks equal the final store field by field; the 16 tasks of the
+  after-part-2 store are unchanged in it; part 3 adds exactly 1.000, 1.005, 1.0075. The kappa = 1.000 log lines of part 2
+  (N3) equal those of part 3 (23 lines, time stamps removed), and the 16 part-1 lines equal their first 16.
+- P1/P2 logic: every P1 label and n_bad re-derived from the stored rows; P1's masses equal the run's m_th and rungs;
+  P2's scan, its bisection to a ratio <= 1.05 and the pass/fail pattern are consistent at all 14 kappa; the seven
+  recomputed flows reproduce t_D5 (the script refuses otherwise).
+- Times (mtimes; a log's start = mtime - last stamp): P1's text cites stored results for 1.010, 1.020, 1.030, the last of
+  them stored at about 14:00:32; P1's kappa_ref run started at about 14:03:13. BD_FROZEN.txt was last written at
+  15:39:45 (P2 and the P1 addendum); P2's first run started at about 15:39:48. N4 (15:16) falls between, as the file
+  order says. So "defined before it was run" is consistent with every time stamp, with margins of minutes (P1) and
+  seconds (P2); the appended notes carry a date but no time, hash or witness.
+- Deviations: N1-N4 are dated and explained; N2's diff is exact; N3's and N4's are fragments without line numbers and
+  the bd_task.py of 12:03 is not archived (reconstructable from the fragments). Not recorded: the 18:24:12 edit of
+  p1_valley.py and p2_glob.py, after cited runs (S3). The frozen text was not committed before the run (N1, by the
+  author's decision), against E2E R6 and the parent's S7 disposition (S3).
+- Phase K ran in the main process with 12 BLAS threads (the protocol's 2 x 6 concerns the tasks); the development pass
+  used 8 and agrees within rounding. Harmless.
+
+====================================================================================================================
+MUST-FIX
+====================================================================================================================
+None.
+
+====================================================================================================================
+SHOULD-FIX
+====================================================================================================================
+
+S1. The far valley is evaluated at the wrong scale; P2's low-kappa m_glob values are one-scale lower bounds, and the
+    NOTE should say in which direction the single scale errs.
+    Where: NOTE sec. 0 (P1 and P2 bullets: "at 10 mu* (kappa_ref) to 83 mu* (kappa = 1.000), and 30-4 x 10^5 times
+    deeper", "m_glob/m_sc = ... 25-36 at 1.010-1.025", "m_phi(mu0) ~ (0.17-0.65) mu1"), sec. 5 (Reading), sec. 7,
+    sec. 8 first bullet ("P1 and P2 use the frozen potential, so their numbers inherit this").
+    Problem: case (b) is decided at mu* = e^{t_D5}, the scale of D5's GW point (|x| ~ 3 mu*). The competitor P1 found sits
+    at 10-83 mu*, where the masses are of order mu1; at low kappa mu1/mu* = 35-71, so the one-loop logarithms there are
+    7-9, and at mu* the tree quartic along the mixed direction is far below zero (it crossed at t1, 3.6-4.3 e-folds
+    earlier). The valley's position and depth at mu* are therefore not the RG-consistent ones. Sec. 8 notes the large
+    logs but not their effect, and the P2 numbers are quoted as results.
+    Evidence (r7: the valley evaluated at mu1, with the couplings at t1 and the masses run to t1, against D5 at mu*; each
+    depth is V - V(0) at its own scale, i.e. each point near the scale of its own masses; the same starts at both scales.
+    r5: the one-scale GLOBAL with own starts):
+    - kappa = 1.0225, 4 m_sc (2.59e-4): at mu1 the valley is at |x| = 0.418 = 2.84 mu1 = 99 mu*, case (a)'s vacuum
+      radius (0.424), depth -1.06e-4 = 6.6e4 |D5 depth|; at mu* it is at 0.267 = 63.5 mu* (P1's 63.5), depth -2.02e-5 =
+      1.26e4 |D5 depth| (P1's 1.26e4). The one-scale valley is 5.2 times too shallow and 36% too close.
+    - Lifting masses (the mass above which the mixed point at mu1 lies above V(0); just below it the valley is still
+      hundreds of times deeper than D5, so the comparison with D5's depth hardly matters):
+        kappa      P2 m_glob    two-scale lifting mass    ratio
+        1.07       1.711e-2     (1.40, 1.711]e-2          <= 1   (at mu1 the valley is 30-40% shallower than at mu*)
+        1.0225     1.742e-3     (2.5, 3.5)e-3             1.4-2.0
+        1.0175     1.130e-3     (2.2, 3.0)e-3             1.9-2.7
+        1.010      5.20e-4      (2.0, 2.7)e-3             3.8-5.2  (rebuilt states; see also S2)
+    - D5's own depth also moves with the scale in this mass-driven regime (r7's "D5 ray at mu1" lines: 2-2.5 times deeper
+      at mu1 near m_glob), which does not change the lifting masses above but shows the size of the one-scale error.
+    Consequences:
+    - The far valley is physical: at its own scale it is case (a)'s vacuum, lifted by the mass term. P1's verdict (the
+      frozen D7b at 4 m_sc for kappa <= 1.050 is a start-coverage artefact) is strengthened, not weakened.
+    - The frozen RESCUED at kappa_ref (D7b at 2 m_sc) holds in both readings (r5 own GLOBAL; r7).
+    - P2's m_glob at low kappa is a one-scale lower bound, low by a factor that grows as kappa falls (about 2 at
+      1.0175-1.0225, 4-5 at 1.010).
+    - The window survives at 1.0175 and 1.0225: the D5 point stays H-stable up to 0.094 and 0.375 mu0^2 (r6), 30-100
+      times above the two-scale lifting mass, and the C4 decuplet stays 16-27% above D5 up to 1e-2 (r7, at mu* and mu1).
+      At 1.0075 D5 turns H-unstable at 18 m_sc (1.9e-4), below any lifting mass, so NO-WINDOW there is robust.
+    Fix: in sec. 8 state the direction and size (at low kappa the one-scale valley is about 5 times too shallow and sits at
+    about 0.65 of case (a)'s radius; at kappa_ref it is about 1.5 times too deep); in sec. 0 and 5 call P2's low-kappa
+    m_glob values one-scale lower bounds (2-5 times higher in a two-scale estimate) and drop the implied precision of
+    "25-36 m_sc"; keep the kappa_ref value, which is robust. Cite this report's r7 table.
+
+S2. At kappa = 1.010 P2's own start set misses a valley, and the window there is bounded above by the colour-breaking
+    C4 decuplet: the claimed window at 1.010 is not established.
+    Where: NOTE sec. 0 ("m_glob/m_sc = ... 25-36 at 1.010-1.025"; "No window at kappa = 1.000-1.0075"), sec. 5 tables
+    and Reading ("A bidoublet mass that keeps D5 the vacuum exists for kappa = 1.010-1.1019 and for none of
+    1.000-1.0075"; "P2 finds only the window's lower end ... the window has an upper end too"), sec. 9 (the proposed
+    record update "(kappa = 1.010-1.1019; none below)").
+    Problem: P2's extended start set is the frozen arena (scaled to the D5 radius) plus P1's 21 starts, which are case (a)'s
+    vacuum (rescaled) and directions in the (D5, light doublet) plane. At 1.010 case (a)'s C4 + doublet minimum is only
+    2.8% above its D5 + doublet vacuum (r8), so a C4-type far valley is to be expected in case (b) as well, and no P2 start
+    lies in the (C4, light doublet) plane at large radius.
+    Evidence (the kappa = 1.010 states rebuilt by r9; t1's plane k and Q, t_D5's k, rho*, V*, m_th, m_sc and the rung radii
+    all equal the stored values to the printed digits):
+    - r5, one scale (mu*), 150 own starts per mass: at P2's m_glob 5.1973e-4, NOT-GLOBAL: 21 bad endpoints, the deepest a
+      C4 + light-doublet valley at 61.8 mu*, 28.6 |D5 depth| below D5 (r7 finds the same point from its C4-plane start,
+      29.6). 6.5e-4 and 8.0e-4: GLOBAL. So the one-scale m_glob is in (5.20e-4, 6.5e-4], P2's value is not GLOBAL.
+    - r5: 2.0e-3 GLOBAL, but the C4 decuplet with phi = 0 (Takagi 1,1,1,1, colour 1/4) at D5's own radius is only 0.5%
+      above D5; 2.6e-3 NOT-GLOBAL (C4 0.044% below D5, 59 bad); 3.2e-3 NOT-GLOBAL (0.45% below). The C4 overtakes D5 at
+      2.0-2.6e-3, before the local H-instability (r6: H-stable to 4.16e-3, unstable from 4.34e-3, 12 negative modes).
+      At mu1 (r7) the C4 decuplet is 3-24% deeper than the D5 ray at every mass checked.
+    - So at 1.010 the one-scale window is [5.2-6.5e-4, 2.0-2.6e-3] (a factor of about 4), and in the two-scale reading the
+      far valley lifts only at 2.0-2.7e-3 (S1), where the C4 decuplet takes over: no window, or a sliver within the
+      uncertainty. At 1.0175 and 1.0225 neither problem arises (r7 at mu*: the C4 + phi points lie above V(0) or are
+      absent at P2's m_glob; r5's own GLOBAL passes at 1.85e-3 for 1.0225; the H-only C4 stays 16-27% above D5 up to
+      1e-2). 1.015 (no saved state) was not checked.
+    Fix: report the window as robust for kappa = 1.0175-1.1019 and marginal at 1.010 (with the numbers above; 1.015
+    unchecked), in sec. 0, 5 and 9; say that P2's start set has the same kind of gap as the frozen one (the C4 plane);
+    say that the window's upper end can come from a global competitor (the C4 decuplet at 1.010) before any local
+    H-instability. If P2 is rerun, add (C4, light doublet) plane starts at 10-80 mu*.
+
+S3. Protocol hygiene: scripts edited after cited runs without a recorded diff; the frozen text again not committed.
+    Where: BD_FROZEN.txt header ("Scripts are not edited after a cited run, or the exact diff is kept in dev/ and
+    recorded here"), N1; NOTE "Files" and sec. 6.
+    Problem and evidence (r1):
+    - p1_valley.py and p2_glob.py were both last written at 18:24:12. Runs cited in the NOTE used earlier versions: P2 at
+      kappa_ref (15:39:48-15:47:55), P2 + P1 at 1.100 (16:07:57-16:45:43) and stream A (1.050, 1.030, 1.025; from
+      16:46:21). Only the version that produced P1's kappa_ref entry is archived (dev/p1_valley_as_run_at_kappa_ref.py,
+      15:38:29); the P1 addendum covers only the split into functions. The 18:24 edit (most likely the P1_OUT/P2_OUT
+      output-file switches for streams B-D, which started at 18:24:17) has no dated note and no diff. Nothing in the
+      stored entries suggests a change of logic (r1), but the header's own rule was not followed.
+    - N3's and N4's diffs are fragments without line numbers, and the bd_task.py of 12:03 is not archived.
+    - N1: the frozen text was not committed before the run, by the author's decision, although E2E R6 (accepted 19 Oct)
+      asks that frozen protocols be committed first and the parent NOTE's S7 disposition says "the next test's will be".
+      The hash, the witness and the archived code make the freeze checkable (r1 finds no sign of a change), but the
+      safeguard was again not used.
+    - The appended P1/P2 definitions carry a date but no time, hash or witness; r1's time reconstruction is the only
+      evidence for "defined before it was run" (consistent, with margins of minutes and seconds).
+    Fix: a dated post-run note recording the 18:24 edit with its diff (reconstructed from the env-var lines) and which
+    cited runs used the earlier version; say so in the NOTE's "Files"; for future appended diagnostics, write the hash and
+    time of the appended text to the witness before running them; commit the next frozen text before its first run.
+
+S4. "m_glob tracks the full space's scale" overstates what P2 shows.
+    Where: NOTE sec. 0 ("In absolute terms m_glob tracks the full space's scale, m_phi(mu0) ~ (0.17-0.65) mu1, not D5's
+    own GW scale"), sec. 5, sec. 7 ("of the order of mu1^2"), sec. 9 ("about mu1^2").
+    Evidence (r8): sqrt(m_glob)/mu1 rises from 0.173 (1.010) to 0.649 (1.101875), a factor 3.8, while mu1 itself changes
+    by 3.2; sqrt(m_glob) grows roughly like mu1^2.1 across the band. Against mu*: sqrt(m_glob)/mu* = 12.2 (1.010) to 0.92
+    (1.101875). So m_glob lies between the two scales, much nearer mu1 at low kappa, but tracks neither. With S1's
+    two-scale lifting masses the ratio becomes 0.34-0.39 (1.010), 0.33-0.39 (1.0175), 0.34-0.40 (1.0225) and 0.47-0.52
+    (kappa_ref): the RG-consistent mass is close to a fixed fraction of mu1, which supports the NOTE's reading better than
+    P2's own numbers do.
+    Fix: "of order mu1 (0.17-0.65 mu1 in P2's one-scale numbers; about 0.35-0.5 mu1 for kappa = 1.010-1.07 in the referee's
+    two-scale estimate), i.e. far above D5's own scale at low kappa (tens of mu*)"; in sec. 9 "(0.3-0.6 mu1)^2" rather
+    than "about mu1^2".
+
+====================================================================================================================
+MINOR
+====================================================================================================================
+
+m1. Sec. 4: "12 H eigenvalues between -0.5 and -5 x 10^-7 mu0^2". The stored values are 12 degenerate eigenvalues of
+    -2.33e-7, -3.22e-7, -5.07e-7 (1.000) and -5.01e-8, -9.65e-8, -2.06e-7 (1.005): "between -5.0 x 10^-8 and -5.1 x 10^-7".
+    The tolerance range (2-8 x 10^-14) is right (2.5e-14 to 7.6e-14).
+m2. Sec. 0 and 5, "turns H-unstable (from 32 m_sc)" at 1.0075: 32 m_sc is P2's first unstable scan point; the onset is at
+    18.2 m_sc (1.93e-4; stable at 17.45 m_sc), with the same 12 negative modes (r6, orbit-projected Hessian). Say
+    "between 16 and 32 m_sc (referee: 18 m_sc)".
+m3. Sec. 4, "The induced negative H mass opens the colour-breaking decuplet directions": confirmed (r4b). At 1.000/1.005
+    the 12 negative modes are pure (10,1,3), lie entirely on the (quark, quark) entries with weak R-up/up (the C4
+    directions), and a polish along the lowest one ends at the C4 decuplet, 1.1-1.8 times deeper than D5. One clause of
+    evidence would help.
+m4. Sec. 0 and 7, "a colour-breaking mixed vacuum" at 1.000-1.005: the C4 + doublet vacuum leaves 6 massless vectors, all
+    in SU(4) (an SO(4)); SU(3)_c and U(1)_em are both broken (r4c). From 1.0075 up the D5 + doublet vacuum leaves 9
+    (SU(3) x U(1)_em), as sec. 3 says. Say that electromagnetism is broken too at 1.000-1.005.
+m5. Sec. 3, scale variation: "s = 0.760 and 0.759 against 0.737; V = -1.45e-3 and -1.22e-3 against -1.17e-3". The 0.737 is
+    the GW point along x1; along the vacuum's direction (which DIAG uses) the mu1 values are s = 0.7385, V = -1.1708e-3.
+    Also say that the depth moves by +24% / +5% under the +-1/2 e-fold (the radius by +3% both ways).
+m6. Sec. 4, "The tree estimate is 0.7-5.8 % low": these are m_th/tree - 1 (0.69-5.77%); as "tree below m_th" the range is
+    0.68-5.46%. Say which.
+m7. Sec. 5, "Why P1 ... fell from about 20 to 4 to 0-1": the 1.05 m_sc counts are 22-32 at 1.010-1.030 (r1): "about
+    20-30".
+m8. Sec. 2, the sparse convention: D3's premise (dropped entries are residues below 1.2e-19, every kept one above 1e-12)
+    did not hold in the run (dropped up to 6.0e-16, kept as low as 1.95e-15); the dense fallback did its job in 15 of 19
+    tasks. Which state used the dense matrix is not recorded (only a count per task), so "one state" is an inference.
+    r2: the D3 matrix (320k entries) and every nonzero entry (929k) give the same V_eff to 2e-14 on the kappa_ref states.
+    Say "the premise of D3 failed at the 1e-15 level and the fallback handled it".
+m9. Sec. 8, the EFT domain: three thresholds are in use, the radial grid end (largest fermion mass 0.98 mu0), the wall flag
+    of the classification (mass^2 > 0.98, i.e. mass > 0.99 mu0) and the wall potential (mass > mu0). At 1.100-1.1019 the
+    D5 point of the passing rung sits 1% inside the grid end (rho = 0.6407 against 0.6475; r5), and case (a)'s mixed GW
+    radius lies 12-17% beyond s_wall. State the three conventions and that the top of the case-(b) band is the parent's
+    soft ceiling too.
+m10. Sec. 4 (or 5), the induced masses: the 0.63 of the leading log at kappa_ref (0.38-0.79 across kappa) is confirmed by
+    an own integration of the mass running (r5: u(t_D5) to 9.3e-4 at kappa_ref, 1.3e-2 at 1.0225); B_10,phi falls from
+    2/b = 4.58 at mu0 to 3.38 at t1 and 2.70 at t_D5 (kappa_ref), and the self term B_10,10 (24 -> 12) works against the
+    growth. One sentence would make the 0.63 understandable.
+m11. Wording. Sec. 1: the expectation "m_sc about 1.5-2 m_th: borne out (1.01-1.85)" is only partly borne out: at kappa_ref
+    m_sc = 1.15 m_th, and the expected induced mass (-6e-4), term/depth (1.7) and shifted vev (0.18) all came out about
+    1.5 times smaller (-4.0e-4, 1.19, 0.166), because the leading log overstates the running (m10). Sec. 0: "Across the
+    band m_th scales ... 2.4e-6 at kappa = 1.000" (1.000 is in no band): "across the computed kappa".
+
+====================================================================================================================
+CHECKS RUN
+====================================================================================================================
+All in working/referee_checks/. Logs r*_output.txt; JSON r*.json where written. r_search.radial was fixed at 20:57 (see
+r5, 1.101875); the runs before the fix (r3, r5 at 1.07 and 1.0225, the first r6 run, r7 at 1.07, 1.0225, 1.0175) had all
+their radial minima at interior grid points, where the old and new code agree to about 1e-12.
+
+r1_protocol.py -> r1_protocol_output.txt. PASS (PROTOCOL COMPLIANCE above; FAILURES: none).
+r_own.py, r_search.py: the referee's own potential and tools (no bd_common / gw_common / e2e_common / ro_common code).
+r2_own_potential.py -> r2_own_potential_output.txt (.json). PASS.
+   - Own H and phi bases equal the record's exactly; own Y0 has yM0 = sqrt8 g, yD0 = g (residual 2e-16).
+   - The run Yukawas have exactly the two-coupling form (residual 1e-16): yM = 1.4266 / 1.3657, yD = 0.5260 / 0.5206 at
+     t1 / t_D5 (kappa_ref).
+   - Own generators (H -> U H U^T, Phi -> U_L Phi U_R^dag) leave lam(t1) and lam(t_D5) invariant to 8e-17; the two wrong
+     representations of SU(2)_R on Phi fail at 1-6e-2. The vector masses are thus independent of the record's theta.
+   - V_eff own against Pot80 at 8 points per state (x_vac, the GW point, D5 points, random, beyond the wall, pure phi),
+     with M2 = 0 and with 2 m_sc u(t): values equal to <= 1.7e-14 relative, gradients to <= 2.4e-14 of max(|grad|,
+     |V|/|x|), each piece (tree, scalar, vector, fermion, wall) separately; V0 equal. Own gradient = central differences
+     to 1e-8.
+r3_case_a.py -> r3_case_a_1.07_output.txt (r3_case_a_1.07.json), r3_case_a_1.0_output.txt (r3_case_a_1.0.json). PASS.
+   - kappa_ref: plane Q, k (x4), d and k^2 - 16Qd = +1.26e-12 reproduced; the k eigenvector is the light-R doublet. 1301
+     own sphere starts (600 Gaussian; rotated D5, E, C2-C4, sextets and spread with light, heavy and random phi; pure phi;
+     random-rank H): min R80 = -1.948e-13, 0 endpoints below -1e-10, the minimiser on the stored x1's orbit (D5 + light-R
+     doublet, phi share 0.4063). GW point along x1: s = 0.7367735180 (stored ...138), V equal; own-spectrum B = 7.9088e-3,
+     D and s equal to all digits, 3 negative scalar eigenvalues. Vacuum from the GW point: V = -1.1707573413e-3, same
+     orbit as stored. GLOBAL with 400 own starts at radii 0.1-3 |x_vac|: 278 on the vacuum orbit, 0 bad; the next local
+     minimum is a mixed C2-like state 79.5% shallower (not found by the frozen arena; harmless).
+   - kappa = 1.000: k^2 - 16Qd = -5.35e-3 (not in the D5 plane). 1301 starts: min R80 = -1.390e-14, 0 below -1e-10, the
+     minimiser on x1's orbit: C4 + light doublet (Takagi 1,1,1,1; colour 1/4 each; phi share 0.588). GW point s =
+     0.3683358879 (stored ...892), 12 negative scalar eigenvalues; vacuum -6.6314388739e-5 equal, C4 + doublet (phi share
+     0.5785). GLOBAL with 300 own starts: 194 on the vacuum orbit, 0 bad; next a C3-like mixed state 3.1% shallower, and
+     D5-type mixed endpoints (the frozen 20%-higher state).
+r4b_h_unstable.py -> r4b_h_unstable_output.txt. The m3 finding (12 negative eigenvalues equal to the stored ones; C4-type
+   modes; a polish along them reaches the C4 decuplet). At some rungs the own Hessian also shows the 9 Goldstone modes at
+   -4e-14 to -6e-14, just outside the 1e-8 relative tolerance (the referee's radial minimum was less precise than the
+   code's brentq); r6 counts after projecting out the orbit.
+r4c_unbroken.py -> r4c_unbroken_output.txt. The m4 finding: 6 massless vectors at the C4 + doublet vacua (all in SU(4)),
+   9 at the D5 + doublet vacua (1.0075-1.07).
+r5_case_b.py -> r5_case_b_{1.07,1.0225,1.01,1.101875}_output.txt (.json). Two runs at 1.101875 are kept as FAILED:
+   _FAILED_referee_radial_last_interval_bug (the referee's radial scan ignored a minimum in the last grid interval, the
+   parent's M1 bug, and put the D5 point at the grid end; fixed) and _FAILED_linalg_nonconvergence_in_global (a line
+   search ran to a non-finite point far beyond the wall; such starts are now skipped and counted: 1 of 150).
+   - kappa_ref: rho* 0.1537709129 and V* -7.9959575417e-6 equal; m_th (own phi Hessian, brentq) 8.46110111e-3 = stored (FD
+     step 1e-4: +1.4e-6 relative); tree 8.20552e-3 (one loop +3.1%). Own lam(0) (own fermion box from own Yukawas, the
+     kappa exchange) reproduces the stored t = 0 node (R_D5 = 3.651142490475e-2) and the tree portal (0 x4, 1/(2b) x4).
+     Own mass beta matrix: B_10,phi(0) = 4.5818258704 = 2/b, so the leading log is t_D5 (2/b)/16pi^2 = -0.07551; the
+     flow's u10 = -0.04753 (0.629 of it), u6 = -0.04470 (0.592); a quadratic-in-t integration with the own B at 0, t1,
+     t_D5 gives u(t_D5) within 9.3e-4. m_sc 9.74320863e-3 (stored ...868). D5 at m_th: rho 0.165625, depth -1.4295e-5,
+     phi min -1.098e-3; at 1.05 / 2 / 4 m_sc: rho 0.16682 / 0.17550 / 0.19161, depths -1.559e-5 / -2.306e-5 / -4.009e-5,
+     H stable. Own GLOBAL, 150 starts per mass at 0.3-20 times the D5 radius: 1.05 m_sc NOT-GLOBAL (63 bad; the mixed
+     valley at 9.68 mu*, -30.19 |depth|, the frozen competitor); 1.60e-2 NOT-GLOBAL (29 bad; -2.0 |depth| at 8.3 mu*);
+     1.75e-2 GLOBAL; 2 m_sc GLOBAL (0 bad, 101 on D5). So m_glob is in (1.60, 1.75]e-2; P2's [1.639, 1.711]e-2 is inside.
+   - kappa = 1.0225: rho*, V*, m_th (3.91211494e-5) and m_sc (6.47324462e-5; stored ...428) reproduced; the leading log
+     overstates u10 by 1/0.441; own GLOBAL at 4 m_sc: 67 of 150 bad, the valley at 63.5 mu*, -1.262e4 |depth| (P1's
+     numbers), so the frozen D7b is a start-coverage artefact; 1.6e-3 NOT-GLOBAL (23 bad, -45 |depth|); 1.85e-3 GLOBAL.
+     m_glob in (1.6, 1.85]e-3; P2's 1.742e-3 is inside.
+   - kappa = 1.010 (rebuilt states): rho* 0.0032287526, V* -1.6954519226e-12, m_th 8.02272082e-6, m_sc 1.42622047e-5 and
+     the 4 m_sc radius 5.97977e-3 equal the stored values. GLOBAL: 5.1973e-4 (P2's m_glob) NOT-GLOBAL (21 bad; C4 +
+     doublet valley at 61.8 mu*, -28.6 |depth|); 6.5e-4 and 8.0e-4 GLOBAL; 2.0e-3 GLOBAL (C4 decuplet 0.5% above);
+     2.6e-3 and 3.2e-3 NOT-GLOBAL (the C4 decuplet, phi = 0, 0.044% and 0.45% below D5). The S2 finding.
+   - kappa = 1.101875 (after the fix): rho* 0.6359602592, m_th 7.38236860e-2, m_sc 7.45563696e-2 (stored ...650); D5 at
+     1.05 m_sc rho 0.64065 (1% inside the grid end 0.6475), depth -3.1066e-3. GLOBAL at 1.05 m_sc: 149 starts (1 skipped),
+     104 on D5, 0 bad; next an H-only point 98.9% shallower. The frozen D7b there is confirmed. (4 m_sc lies beyond the
+     window's top, m_wall = 0.222, as stored.)
+r6_hscan.py -> r6_hscan_output.txt (r6_hscan.json = r6_hscan_1.0225_1.0175_1.0075_1.07.json), r6_hscan_1.01_output.txt
+   (r6_hscan_1.01.json). The window's upper end from local stability (S1, S2, m2). The radial minimum is refined by brentq
+   on the own dV/ds and the H eigenvalues are counted after projecting out the 9 orbit tangents (projected zeros then sit
+   at 1e-20 instead of 1e-12 to 1e-14).
+   1.0075: H-stable to 1.85e-4 (17.45 m_sc), unstable from 1.93e-4 (18.2 m_sc), 12 negative modes.
+   1.010: stable to 4.16e-3 (292 m_sc), unstable from 4.34e-3 (304 m_sc).
+   1.0175: stable to 0.0938, unstable from 0.0979 (2774 m_sc).
+   1.0225: stable to 0.375, unstable from 0.392 (6049 m_sc).
+   1.07: stable up to 0.88 (the window's top is 1).
+r7_two_scale.py -> r7_two_scale_{1.07,1.0225,1.0175,1.01}_output.txt (.json). The S1 table. The script's printed
+   "two-scale verdict" also compares H-only points near D5's radius (|x| ~ 10-25 mu*), evaluated at mu1, with D5 at mu*;
+   those are not far-valley points and must be compared at one scale (at mu* they lie 0.7-0.88 |D5 depth| above D5 for
+   kappa >= 1.0175; at 1.010 see S2). Only the mixed endpoints (D5orb+phi, C4+phi) at |x| ~ 2.4-2.9 mu1 enter S1.
+r8_note_numbers.py -> r8_note_numbers_output.txt. The NOTE's other numbers against the files: t_D5 equal to the parent's at
+   all 15 common kappa (|dt| = 0); max |k^2 - 16Qd| at t1 for kappa >= 1.0075 = 3.28e-12; the 20% / 9.5% (1.000 / 1.005)
+   and 3.7% (1.0075) gaps; the kappa_ref scales (|q| 0.5755, |phi| 0.4628 = 4.52e14 GeV, fermion 0.5805 = 5.67e14 GeV,
+   vector 0.497, 9 massless); |x_vac|/mu1 = 2.87-2.93; the DIAG numbers; the window tops; m10/LL = 0.379-0.787;
+   m_th/mu*^2 = 2.40-0.83; sqrt(m_glob)/mu1 = 0.173-0.649. The slips are m1, m5-m7 and m11. Also: every table line of
+   note_tables_output.txt appears verbatim in the NOTE; the validation table matches the run-1 log (KR2 1.1e-15 / 6.8e-15,
+   KR3 1.7e-7).
+r9_states_1010.py -> r9_states_1010_output.txt. kappa = 1.010 states rebuilt (12 nodes, then one partial RK4 step from the
+   last node to the stored t1 and t_D5, as the secant's final iterate): at t1 the plane k = -0.255520913095 and Q =
+   0.1773227763233 equal the stored values; at t_D5 k = -0.766735874372 equal, R80(XD5) = 1.3e-14 (stored 1.3e-14).
+r10_u1_check.py -> r10_u1_check_output.txt. The bidoublet phase rotation Phi -> e^{ia} Phi is an exact symmetry of lam(t)
+   (3e-17) and of V_eff; at case (a)'s vacuum it lies in the span of the broken gauge directions (orbit rank 12 with or
+   without it; 12 Hessian zeros), so there is no extra massless scalar. No finding.
+
+====================================================================================================================
+OVERALL ASSESSMENT
+====================================================================================================================
+- Do the frozen verdicts stand? Yes, both.
+  - PHI0-NOWHERE is reproduced from the files and is robust: the doublet that D5 leaves massless has k(0) = 0 and
+    dk/dt = +0.168-0.172 at mu0 for every kappa, m_th > 0 at every kappa with a D5 GW point (phi is tachyonic there with
+    no mass), and the referee's own searches at kappa_ref and 1.000 reproduce the first flat direction, the GW point, the
+    vacuum and GLOBAL with 3-4 times more starts. Above 1.100 there is no vacuum inside the EFT, and phi = 0 is a saddle
+    at D5's GW point anyway.
+  - RESCUED is the correct frozen label and may be stated as the frozen verdict, with P1's qualification in the same
+    sentence, as the NOTE does: the D7b intervals below 1.07 are a start-coverage artefact (P1; the referee's own search
+    at 1.0225), but the label rests on kappa_ref, where D7b at 2 m_sc holds against 150 own starts and in the two-scale
+    reading, and the P1-corrected band [1.07, 1.1019] still passes the width rule (0.032).
+- Are the answers to the brief's questions correctly stated?
+  - (a) Yes. With classical scale invariance for H and phi the mixed D5 + light-doublet direction goes flat first and is
+    the vacuum for kappa = 1.010-1.070 (electroweak symmetry broken at the PS scale, |phi| = 2.8-4.5e14 GeV); at
+    1.000-1.005 it is the C4 + doublet (colour and electromagnetism broken, m4); at 1.0075 the D5 type is first flat and
+    the C4 type 3.7% deeper; from 1.100 there is no vacuum inside the EFT. No kappa keeps phi = 0.
+  - (b) Yes for the frozen questions: m_th = 8.46e-3 mu0^2 at kappa_ref; the induced m10^2(mu*) = -4.02e-4 (0.63 of the
+    leading log, confirmed by an own integration), whose term is 1.19 times the GW depth; D5 is not the vacuum at m_th at
+    any kappa (PHI-UNSTABLE); m_sc = 1.15 m_th; the frozen D7b band and its P1 reading [1.07, 1.1019].
+  - The post-run reading needs correction: P2's m_glob is a one-scale number, a lower bound at low kappa (S1); at 1.010
+    P2's own starts miss a C4-type valley and the window there is at best narrow (S2); "tracks mu1" overstates (S4).
+    The qualitative conclusions survive and are if anything strengthened: keeping phi = 0 needs a bidoublet mass of order
+    mu1 (far above D5's own scale at low kappa), the D5 vacuum is then mass-driven (the induced term against the depth:
+    1.16 at kappa_ref and 2.1-2.4 for kappa <= 1.05 at P2's m_glob; 1.04-1.16 at kappa_ref's two-scale lifting mass and
+    2.3-2.5 at the low-kappa ones), and the PS scale is not generated by the GW mechanism alone.
+- What should change in NOTE.md: sec. 8 and sec. 0/5 on the one-scale valley (S1, with the r7 table); the window's lower
+  kappa edge and P2's start-set gap at 1.010, in sec. 0, 5 and the proposed record update of sec. 9 (S2); a dated note on
+  the 18:24 script edit and the uncommitted freeze (S3); the "tracks mu1" wording (S4); and the MINOR slips m1-m11, of
+  which m1 (the "-0.5" eigenvalue range) and m2 (18 m_sc, not 32) are factual. Optionally, report the window's upper ends
+  from r6 (1.010: C4 at 2.0-2.6e-3, H-instability at 4.2e-3; 1.0175: 0.094; 1.0225: 0.375; kappa_ref: none below 0.88).
+
+====================================================================================================================
+SECOND PASS (dispositions check), 20 Oct 2026
+====================================================================================================================
+Read: the revised NOTE.md (558 lines; sec. 0-10); BD_FROZEN.txt below the marker (N1-N4, P1, P2, the P1 addendum, N5);
+dev/p1_valley_before_1824_reconstructed.py, dev/p2_glob_before_1824_reconstructed.py, dev/p1p2_outfile_switch_diff.txt,
+dev/bd_task_N2_reconstructed.py, dev/bd_task_N3_reconstructed.py, dev/bd_task_N3_N4_unified_diff.txt.
+Ran: r11_second_pass.py -> r11_second_pass_output.txt (no engine: it reads r7's logs and JSON, bd_run1.json and the P2
+files, and diffs the reconstructions); plus shell diffs and hashes. No other new computation.
+
+(a) The freeze and N5
+- The frozen prefix is unchanged: 24660 bytes, sha256 59bf253d...8a87 (one marker, LF only). The file grew from 31642
+  to 33091 bytes: its first 31642 bytes end where the first-pass file ended (the P1 addendum's last line), and N5 is
+  appended after them. The N1-N4, P1 and P2 text reads as before (not hash-checked: the first pass recorded only the
+  prefix hash and the length). bd_common.py is still byte-identical to dev/bd_common_at_freeze.py, and bd_run.py,
+  bd_task.py, p1_valley.py and p2_glob.py have the same sha256 as at the first pass.
+- N5 is dated, sits below the P1 addendum and points to sec. 10. Its run list (P2 at kappa_ref 15:39, P1 and P2 at 1.100
+  16:07, stream A from 16:46) matches r1's reconstruction.
+- The reconstructions differ from the next version only by the change their note names (r11 part 4, line endings
+  ignored; the p1/p2 copies keep the scripts' CRLF, the bd_task copies their LF):
+  - p1_valley_before_1824 -> p1_valley.py: the one OUTJ line (fixed 'p1_valley.json' -> P1_OUT with that default);
+  - p2_glob_before_1824 -> p2_glob.py: the one OUTJ line (P2_OUT, same pattern);
+  - bd_task_N2 -> bd_task_N3: the one mkdir line (N3);
+  - bd_task_N3 -> bd_task.py: the three N4 lines (numpy import, np.savez = np.savez_compressed, save = True).
+  dev/p1p2_outfile_switch_diff.txt and dev/bd_task_N3_N4_unified_diff.txt equal `diff -u` of those files, hunk by hunk.
+  They agree with the old fragments (kept in dev/), and the p1 reconstruction's OUTJ line is the one in the archived
+  kappa_ref copy. As reconstructions they cannot be checked against originals that no longer exist, and N5 says so.
+
+(b) Item by item (applied? numbers traced? new error?)
+S1  Applied, sec. 0 (P1 and P2 bullets), sec. 5 (the P1 note, the Reading with the r7 table), sec. 7, sec. 8. The
+    lifting-mass table, the 1.0225 example (63.5 mu* and 1.26e4 against 99 mu* and 6.6e4), "30-40% shallower" at
+    kappa_ref, (1.60, 1.75]e-2, "10-83 mu*" and the logs 4.6-8.8 trace to r7, r5 and r8. Two new problems, both MINOR and
+    both from the wording of my own fix: n1 ("below kappa_ref") and n2 (single-kappa values quoted as general).
+S2  Applied, sec. 0, 5, 7, 8 and 9: "robust for 1.0175-1.1019, marginal at 1.010, 1.015 unchecked"; P2's start-set gap;
+    the global upper end at 1.010. Traced: 29 |D5 depth| (r5 28.6, r7 29.6), (5.2, 6.5]e-4, "above 2.0-2.6e-3", the
+    one-scale window [6e-4, 2-2.6e-3], H-stable to 4.16e-3 / unstable from 4.34e-3, 2.8% (r8). Sec. 0 says the window
+    "closes" in the two-scale reading where sec. 5 says "no window, or a sliver within the uncertainty"; both are fair
+    summaries of the same numbers. No new error.
+S3  Applied: N5 (see (a)), sec. 6 (N1 now cites E2E R6 and the parent's S7; N5 summarised), "Files". The freeze stays
+    uncommitted by the author's decision, which N1 and N5 now state as a departure. No new error.
+S4  Applied, sec. 0, 5, 7 and 9. Traced to r8 and r11: 0.17-0.65 (one scale), 3.8 against 3.2, 12.2-0.92 per mu*,
+    0.33-0.40 (1.010-1.0225) and 0.47-0.52 (kappa_ref) in the two-scale estimate (r11: 0.333-0.402 and 0.469-0.519),
+    "tens of mu*" (r11: 12-28 mu* at 1.010-1.0225). No new error (for the 0.65 see (c)1).
+m1  Applied (sec. 4): -5.0e-8 to -5.1e-7, 2-8e-14 (r8). Correct.
+m2  Applied (sec. 0, 5): 18.2 m_sc = 1.93e-4, stable at 17.45 m_sc, the same 12 modes (r6). Correct.
+m3  Applied (sec. 4): pure (10,1,3) on the quark-quark entries; a polish to C4, 1.1-1.8 times deeper (r4b). Correct
+    (the R-up/up detail is dropped; harmless).
+m4  Applied (sec. 0, 7): SO(4) inside SU(4), 6 massless vectors, colour and electromagnetism broken (r4c). Correct;
+    r4c computed the 1.000 and 1.005 vacua, and the deeper C4 state at 1.0075 is the same orbit type.
+m5  Applied (sec. 3): 0.7385 and -1.171e-3 along the vacuum's direction, +3% both ways, +24% / +5% (r8 DIAG:
+    0.7604/0.7385 = 1.030, 0.7591/0.7385 = 1.028, 1.4532/1.1708 = 1.241, 1.2249/1.1708 = 1.046). Correct.
+m6  Applied (sec. 4): "m_th exceeds the tree estimate by 0.7-5.8%" (r8: 0.69-5.77%). Correct.
+m7  Applied (sec. 5) with the exact counts; see (c)2. Correct.
+m8  Applied (sec. 2): the failed premise, 6.0e-16, 2e-15 (stored 1.95e-15), 15 of 19, "which state is not recorded",
+    2e-14 (r2). Correct.
+m9  Applied (sec. 8): the three thresholds, 12-17% beyond s_wall, the soft top of the case-(b) band; see (c)5, which
+    corrects my own wording. Correct.
+m10 Applied (sec. 0): 4.58 -> 2.70, the H mass's own term, u(t_D5) to 1e-3 (r5: 9.3e-4 at kappa_ref). Correct.
+m11 Applied (sec. 0: "across the computed kappa" three times; sec. 1: the expectation with 1.15, 1.01-1.85 and
+    (-4.0e-4, 1.19, 0.166)). Correct.
+
+(c) The five deliberate departures from my wording: all five are right.
+1.  0.3-0.65 mu1 (sec. 0, 9) instead of my 0.3-0.6. Right: at 1.100-1.1019 m_glob = m_sc and sqrt(m_glob)/mu1 =
+    0.644-0.649 (r11); there mu1/mu* = 1.41-1.46, so the one-scale value needs no two-scale correction, and D7b at
+    1.101875 is confirmed (r5). My 0.6 left out the band's top.
+2.  22-32 / 4-6 / 0-1 (sec. 5) instead of "about 20-30". Right: these are the stored n_bad at 1.05, 2 and 4 m_sc for
+    kappa = 1.010-1.030 (rung table: 32, 26, 24, 23, 26, 22, 23; 6, 4, 4, 4, 5, 5, 4; 0, 0, 0, 1, 0, 0, 0). Exact numbers
+    are better than my rounding.
+3.  "wherever there is a GW vacuum inside the EFT (kappa < 1.100)" instead of "at every kappa". Right in substance: from
+    1.100 there is no vacuum inside the EFT, so "at every kappa" claimed more than the test shows. The bracket is
+    slightly too sharp; see n3.
+4.  "reaches the grid end" at 0.222 (1.101875) instead of "leaves the wall". Right: m_wall is the largest mass at which
+    the D5 radial minimum is still interior (B4), and above it the minimum sits at the grid end (r5: at 4 m_sc = 0.298,
+    rho = 0.64747 = 0.98/yM0, interior False).
+5.  The 1% grid-end margin at 1.101875 only. Right, and it corrects my m9: at 1.100 the passing rung's D5 point has
+    rho = 0.5989, 7.5% inside the grid end; only at 1.101875 is it 1.1% (r11).
+
+(d) New findings (all MINOR)
+n1. "Below kappa_ref" is wider than the evidence. (MINOR)
+    Where: sec. 0 ("At lower kappa P2's values are one-scale lower bounds: m_glob/m_sc ~ 6 at 1.050, 19 at 1.030 ..."),
+    sec. 5 (the note under the P2 table: "below kappa_ref the m_glob values are one-scale lower bounds"; the Reading: "So
+    P2's m_glob below kappa_ref is a one-scale lower bound"), sec. 8 ("So P2's m_glob below kappa_ref is a one-scale
+    lower bound").
+    Problem: the two-scale estimate was computed at 1.010, 1.0175 and 1.0225, where it is 1.4-5.2 times higher, and at
+    kappa_ref, where it is lower or equal (ratio <= 1). Nothing was computed at 1.025-1.050. The ratio passes through 1
+    somewhere in (1.0225, 1.07), so at 1.050 (mu1/mu* = 8.0) the one-scale value may well be about right. My fix said
+    "at low kappa" without a bound, which invited "below kappa_ref".
+    Fix: "at kappa <= 1.0225 (checked at 1.010, 1.0175, 1.0225); 1.025-1.050 not checked; at kappa_ref the correction
+    goes the other way". In sec. 0 keep the 1.030 and 1.050 numbers as P2's one-scale values without calling them lower
+    bounds.
+n2. Single-kappa numbers quoted as general. (MINOR; from my own S1 wording)
+    Where: sec. 0 (P1 bullet: "At mu* it appears at about 0.65 of that radius and, at low kappa, about 5 times too
+    shallow"), sec. 5 (Reading, same words), sec. 8 ("about 5 times too shallow and sits at about 0.65 of case (a)'s
+    radius"; "2-2.5 times deeper at mu1 near m_glob").
+    Problem: these are the kappa = 1.0225 values. At each kappa's lowest computed mass (r11 part 1) the one-scale valley
+    is too shallow by 5.2 (1.0225), 11 (1.0175) and 38 (1.010), and it sits at 0.64, 0.52 and 0.37 of case (a)'s radius.
+    At kappa_ref it is 1.47 times too deep and at 1.00 of the radius (the valley at mu1 sits at 0.89, pulled in by the
+    mass). D5's own depth on its ray is 1.8-3.2 times deeper at mu1 near P2's m_glob, not 2-2.5 (r11 part 2: 1.77 at
+    kappa_ref, 2.46 at 1.0225, 2.65 at 1.0175, 3.18 at 1.010). The direction and the conclusions are unchanged; the size
+    grows quickly as kappa falls, which the text should show.
+    Fix: "at low kappa about 5-40 times too shallow and at 0.4-0.65 of case (a)'s radius (1.0225 -> 1.010), worse as
+    kappa falls"; "1.8-3 times deeper at mu1 near m_glob".
+n3. The case-(a) edge at 1.100 is not located. (MINOR)
+    Where: sec. 0's closing paragraph ("wherever there is a GW vacuum inside the EFT (kappa < 1.100)"), and the earlier
+    sec. 0 bullet "Below 1.100 the vacuum carries phi != 0".
+    Problem: no kappa between 1.070 (VACUUM) and 1.100 (NO-GW) was computed. PHI0 is false on both sides, so the frozen
+    rule bisects nothing there, and the VACUUM -> NO-GW change lies somewhere in (1.070, 1.100]. "kappa < 1.100"
+    extrapolates over that gap.
+    Fix: "(computed up to 1.070; no GW vacuum inside the EFT from 1.100)", or "kappa <= 1.07 (edge in (1.07, 1.10])".
+No new MUST-FIX or SHOULD-FIX item.
+
+(e) Are the verdicts and the answers now correctly stated?
+Yes.
+- Both frozen verdicts (PHI0-NOWHERE, RESCUED) are stated as frozen, with P1's reading of the band ([1.07, 1.1019]) in
+  the same place; the referee's confirmations (r5) are cited.
+- The answers to the brief's questions are as the first pass found them. The post-run reading now carries the
+  one-scale caveat with the r7 numbers (S1), the window's lower edge and P2's start-set gap (S2), N5 and the
+  reconstructions (S3), and "of order mu1" (S4).
+- n1-n3 are wording and do not touch a verdict or an answer.
+Counts for this pass: all 15 items applied (4 SHOULD-FIX, 11 MINOR); all five deliberate departures accepted; 3 new
+MINOR items (n1-n3).

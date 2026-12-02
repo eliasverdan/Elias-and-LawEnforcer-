@@ -1,0 +1,120 @@
+Test Y-PR -- referee of the RESULTS (run 1, 29 Nov 2026)
+Record: RESULTS_2026-11-29_testYPR_parity_yukawa.md (sections below the marker), results/ty_pr_*run1*, scripts/typr_*.py, ty_common.py
+
+VERDICT: SOUND WITH CORRECTIONS
+The frozen verdict "PASS-BROAD (NO-ONLY; s_II both) [LOW-POWER]" is what the frozen rules give, and every number in the
+appended text matches the raw outputs. No item changes the verdict. The corrections are disclosures: one implementation
+deviation from the protocol's own sec. 3.2 / disposition S1, and the profile anomalies.
+
+---------------------------------------------------------------------------------------------------------------------
+1. INTEGRITY (all PASS)
+- Marker occurs once (byte offset 20023). sha256(raw bytes up to and including the marker text) =
+  51485eb6bd94bf8442c5c21f1f7be02db5259f9b165329644919126ad068a3a7. This equals the freeze record,
+  typr_common.EXPECTED_SHA_PR and frozen_prefix_sha256 in both JSONs. Prefix has LF line endings only.
+- On-disk sha256 of ty_common / typr_common / typr_controls / typr_run = freeze record = source_sha256 in the controls
+  JSON = source_sha256 in the run JSON. dry_run False in both.
+- The run accepted the controls record (output l.17: ok True, K-3 12/12). K-0/K-1/K-2 re-run PASS, K-PR PASS. The K-3
+  job-result chi2 list matches pre-freeze dry run 5 line for line (diff, timings stripped), as the text claims.
+
+2. VERDICT RE-DERIVATION (matches the frozen rules)
+- Cells: NO/-1 GOOD 6.8e-25; IO/-1 GOOD 0.0098 (A POOR 107, B GOOD). Seed set C is not triggered: Test Y's rule needs
+  both seed sets POOR. NO/+1 GOOD 1.5e-25; IO/+1 GOOD 5.3e-22. All passing, all resolved.
+- Offsets SK (NO 0, IO 6.1) give totals 6.8e-25 / 6.1098 / 1.5e-25 / 6.1, and chi2_ref = 1.5e-25. Allowed cells are
+  {NO/-1, NO/+1}, so the qualifier is NO-ONLY with branches {-1, +1}. Best cell NO/+1.
+- Unions:
+  - delta: 36/36, so (a) fails;
+  - logml: {-3.25..-1.75}, span 1.5 > 0.5, so (b) fails;
+  - logmbb: 9 values against |O| = 10 (O built from the union logml widened by 0.125). (c) fails twice: 9 > 5, and
+    the set touches the grid floor -4.0.
+  No criterion is a candidate, so no verification is required (verification = {}, correct).
+- External: all m_lightest <= 17.8 meV < 23 meV. delta inside NO 3-sigma [124, 364] = 24/36 = 2/3. Not FAIL-EXTERNAL.
+- Power: 5/5 controls GOOD in both seed sets (none POOR even in one seed set), so LOW-POWER. The POOR-only-if-both rule
+  is implemented as frozen (typr_run l.360-362).
+- Label: "PASS-BROAD (NO-ONLY; s_II [-1, 1]) [LOW-POWER]". Correct.
+
+3. SPOT-CHECKS (re-evaluated stored best x, top[0], with ModelPR and the job's data vector)
+  job                     stored chi2   recomputed   viol  Takagi   s_II  Hermitian Md,Mu,Me,MD  Im F  Re G
+  P-NO-p-A                1.547e-25     1.547e-25    0     8e-16    +1    0 (exact)              0     0
+  P-NO-m-B                6.761e-25     6.761e-25    0     3e-16    -1    0                      0     0
+  P-IO-m-B                9.815e-03     9.815e-03    0     8e-15    -1    0                      0     0
+  PW-mmu15-NO-sII+1-B     9.568e-26     9.568e-26    0     4e-16    +1    0                      0     0
+  PW-s13x2-NO-sII+1-A     4.971e-25     4.971e-25    0     1e-15    +1    0                      0     0
+  PW-ms05-NO-sII+1-A      5.893e-24     5.893e-24    0     1e-15    +1    0                      0     0
+- All points are admissible and genuinely P-Y-R: F is real symmetric, G is imaginary antisymmetric, H is real signed
+  (mixed signs occur, e.g. [+,-,-]), and cfg pr=True.
+- Power-control data (typr_run.job_data): exactly one entry changes. The ratio is 1.5 (mu), 2 (ckm_s13) or 0.5 (s),
+  with sigma scaled by the same factor, and nothing else moves. Each control fit, evaluated against the TRUE data, gives
+  chi2 = 625 (mu x1.5), 1819 (s13 x2) and 33 (m_s x0.5). So the "wrong" data are genuinely wrong, though m_s x0.5 is
+  only ~5.8 sigma away at its floor.
+
+---------------------------------------------------------------------------------------------------------------------
+MUST
+M1 (implementation deviation; disclose under the Results). Protocol sec. 3.2 and disposition S1 state that the flat
+   coordinates are held at 0, "so physically identical fits are identical in parameter space for the de-duplication
+   rule". This does not hold for fitted records.
+   - The trf local fit (ty_common.fit_one, x_scale='jac') drives the 14 flat coordinates from 0 to near their bounds
+     (|x| up to ~21.3; bound 21.42). In my test, two perturbed starts with flats = 0 near the P-NO-p-A optimum ended
+     with max|x_flat| = 21.3 after ~260 nfev.
+   - In the run's records, 635 of 660 stored top-list points have max|x_flat| > 1e-6 (median 20.7).
+   - So distinct_best (np.allclose on full x, atol 1e-3) can again keep physical duplicates, which is the S1 problem
+     in another form. The pre-freeze referee's "the local fit never moves the flat coordinates (4.3e-13)" was evidently
+     measured away from this regime.
+   - Effect on physics: none. chi2 is invariant: I randomised the flats at two stored optima and chi2 was unchanged to
+     all digits, and K-PR flatness holds.
+   - Effect on the search: lower S2/profile-seed diversity. That can only make profiles under-converge, so allowed
+     sets come out too narrow. It biases toward SHARP, not BROAD, so the PASS-BROAD verdict is conservative against it.
+   - State this, with the direction of the bias, in the Results.
+
+SHOULD
+S1 Profile anomalies (output l.151-159) are not mentioned.
+   - NO/+1 logml is NON-CONTIGUOUS: -2.25 : 0.00, -2.0 : 6.98, -1.75 : 0.56. This is a clear profile convergence
+     failure. The union is contiguous only because NO/-1 supplies -2.0.
+   - NO/+1 logmbb dips at -3.25 (1.91, between zeros; still allowed).
+   - The NO/-1 delta profile is rough (0.00 to 3.48 to 0.00 over 40 deg).
+   - NO/+1 logml at -3.5 is 4.38, just outside the cut, so the lower edge of the union is fragile.
+   Say that profiles are under-converged in places. Given M1 that is expected, and it can only narrow sets, which
+   strengthens BROAD.
+S2 The Remark (NO/s_II = -1 m_lightest set {-2.5, -2.25, -2.0}, Sigma 63-74 meV, which match sigma_eV_by_cell) is
+   fairly hedged on s_II and on power. It should also say that this half-decade set comes from the same under-converged
+   profile machinery (S1/M1): the neighbouring points sit at 5.35 (-2.75) and 4.90 (-1.75), within ~1.3 of the cut,
+   and the sister cell shows a spurious 7-unit miss. It may be narrower than the true set. Note too that the
+   "m_lightest >~ 0.5 meV" lower edge (logml = -4 disfavoured in both cells) should not be read as a feature, for the
+   same reason.
+S3 Reading, first bullet: exact fits were the a-priori generic expectation once the count was 19 parameters against
+   18 observables (protocol sec. 1.4: "one spare parameter"). Say so. The informative result is that the reality
+   conditions impose no obstruction strong enough to break that genericity, as the power controls confirm. As written,
+   "the 19 still fit every cell exactly" reads like a surprise.
+S4 Closure statement ("The parity route to a predictive P-Y closes"). The protocol's own closing sentence (sec. 7) was
+   attached to a FAIL. Here closure rests on PASS-BROAD + LOW-POWER, which sec. 4.6 reads as "chi2 pass carries no
+   information". That is a legitimate and stronger-in-spirit reading, but say explicitly which rule licenses it.
+   Scope it to what was run:
+   - V2-PR (10 + 126bar + 120, type I + II) at the programme's scales and inputs.
+   - It does not cover parity models with extra conditions, e.g. Dutta-Mimura-Mohapatra's heavy-120 / type-II-dominance
+     reduction (15 parameters, predictive), cited in sec. 7.
+   - Power was tested only in the charged-fermion sector (by design).
+   - Profile convergence is imperfect (S1), which only widens what is already broad.
+S5 The priors (sec. 6: FAIL 0.40, BROAD 0.30, SHARP 0.30) are not compared with the outcome. Test Y did this. Add
+   one line: BROAD occurred, and the dry-run hint that delta is broad was borne out.
+
+MINOR
+m1 "profiles in the output, lines 152-159": the profile block is l.151-159 (headers at 151 and 156).
+m2 The m_bb set also fails (c) by touching the grid floor -4.0, not only by count. Optionally mention it.
+m3 "chi2 1e-25 - 6e-24 in all ten jobs": the minimum is 9.6e-26 (PW-mmu15 B). This rounds to 1e-25, so it is fine.
+m4 The variants table and SF numbers all match (N-noSK IO 0.060, F1 IO 0.59, TI IO 0.80, SF-IO-A 47.7 POOR,
+   SF-IO-B 3e-22). The S2-CAPPED list (N-noSK-IO, F1-IO, TI-IO) matches output l.463, and the POOR seed sets
+   (IO/-1 A 107, SF-IO A 47.7) are shown in the tables. Nothing missing here.
+m5 "NO-ONLY comes from NuFIT's own Delta-chi2, not from the model" is correct and important. Keep it.
+
+---------------------------------------------------------------------------------------------------------------------
+SCRIPTS RUN (scratchpad; no repository file edited)
+- inline hash check: prefix sha and 4 script shas recomputed. All match the freeze record, EXPECTED_SHA_PR and both
+  JSONs.
+- inline JSON audit: decision / combined / power / jobs dumped. Rules re-applied by hand: verdict reproduced.
+- spot.py: 6 jobs re-evaluated from stored x with ModelPR + job_data. chi2 reproduced to all printed digits, plus
+  admissibility, Hermiticity, F/G reality, data_mod ratios, and chi2 of control fits against the true data.
+  Randomising the flats leaves chi2 unchanged.
+- flat.py / flat2.py: fit_one from a random start (flats move 3e-8 in 200 nfev), and from a perturbed near-optimal
+  start with flats = 0 (flats driven to 21.3, chi2 -> 5e-10 and 5e-23). Checkpoint scan: 635/660 stored points have
+  flats != 0. Basis of M1.
+- diff of K-3 job-result chi2 between controls run 1 and dry run 5: identical.
+Total compute: under 5 minutes.

@@ -1,0 +1,82 @@
+TEST M-SIGMA -- REFEREE CHECK, ROUND 3 (quick diff check of the round-2 fixes; independent referee, 1 October 2026).
+Not a protocol. SR = spectral_route_2026-09/.
+
+Checked:
+- SR/RESULTS_2026-09-30_testMSigma_mpp_sigma_closure.md: now the v4 text, 807 lines, ASCII, marker once; byte-identical
+  (after CRLF normalisation) to protocol_draft_v4.txt; the v3 -> v4 diff read in full;
+- build_report.txt sec. 11;
+- the round-2 code paths in msig_common.py c1e39e24..., msig_controls.py 9a0d1ef8... and msig_run.py 92fb3aa5...
+  (hashes match; the five pinned modules and ld_run.py 0c10bc35... are unchanged);
+- the dry controls run 8 and dry collect run 8 logs.
+No computation was made: no Q solve, and no Sigma.
+
+VERDICT: READY
+Every round-2 finding (1-15) is resolved in text and code. The residual points below are MINOR and optional. If any
+is adopted, rerun the Sigma-free dry controls and collect; no further review is needed.
+
+ROUND-2 FINDINGS
+ 1  K13: RESOLVED.
+    - g13 comes from start_guess, with the LRT fallback.
+    - k13_assess marks a pair with a non-converged solve "not evaluable (solver)". K13 fails only on an evaluable pair
+      that disagrees (dM > 1e-5 GeV, no split, or a different consistency). NOT EVALUABLE passes the gate.
+    - There are two points, Mbar_Pl and 10^16.50: four pairs, with the LRT start from K2 and from the map's 16.50
+      solution. R7 is in force.
+    - K9's seven pass-logic cases pass. collect prints the status next to the verdict (dry: PASS).
+ 2  Coverage: RESOLVED.
+    - coverage_of: explored = at least 58 of 116 scan points solved and no unresolved bracket. An unresolved bracket
+      is an unsolved stretch whose solved neighbours have opposite signs of M_h - 125.20 and the same sign of lambda_s,
+      or a bracket whose brentq failed.
+    - A cap-range point is unexplored if its census is missing, raised or thin, whatever its curve status. Unexplored
+      points count toward the cap.
+    - The neighbour rule uses a margin of 0.58 + 2 Delta'_kill and roots from every source (the anchor included). The
+      label order is exactly v4 sec. 3.1, rules 1-8.
+    - K9 carries my demonstration: A marginal (+0.3142); B as built INCONCLUSIVE; B with the rest explored marginal
+      (+0.5266). K9 also has the 57/58 edge cases and both bracket kinds.
+ 3  R7 and the homotopy: RESOLVED.
+    - The ld_solve_Q copy is byte-identical to ld_run.py lines 188-210 (diffed).
+    - ORIG['solveQ'] is captured before the rebinding C.solve_Q = solve_Q_R7, which q_at reaches by attribute. Start-up
+      checks it (R7 True). Damped runs are recorded.
+    - K14 passes: the forced failure reproduces the undamped reference to 2.3e-8 GeV; the homotopy with X matches the
+      direct solves to about 1e-7 GeV.
+    - anchor_fit makes the three declared attempts: starting guess, LRT content_guess, homotopy. It never retries a
+      code failure. With no anchor fit, the sweeps start from the homotopy state.
+ 4  C4's curve run: RESOLVED. collect compares the C4 record's curve_run with the central curve it reads. In a real run
+    a mismatch makes the verdict INCOMPLETE (dry: "same run").
+ 5  The stand-in: RESOLVED.
+    - Every genuine root in the kill window is recorded with its failing conditions, f(k_tr), f(m_R) and the
+      per-coupling maxima (curve, item-2 and census roots alike).
+    - f_only_of and stand_in_limited implement v4 secs. 1.4 and 3.2.
+    - The qualifier and the Stage b sentence are printed.
+ 6-15  RESOLVED:
+    - 6: the R5/R6 wording;
+    - 7: the root set's scope;
+    - 8: monotonicity, and "where Lambda < M_Sigma";
+    - 9: the vertex rule (code and K9);
+    - 10: append-only fsync'd checkpoints and --resume, with the plan, curve run, prefix and mode checks; a resume is a
+      recorded deviation;
+    - 11: S.MPLR for the census and C4 anchor;
+    - 12: top_consistent, with n >= 5.85 and nothing solved above;
+    - 13: the inventory;
+    - 14: the kink note;
+    - 15: the priors revised (now implying ~0.73).
+
+THE BUILDER'S ADDITION: confirmed. Outside the real variant's two census points, its curve decides the cap, as for
+the curve-only 10 m_R member. Otherwise the recorded variant would always be INCONCLUSIVE. It plays no part in the
+verdict, and K9 covers both the case and its labelled-member counterpart (INCONCLUSIVE).
+
+RESIDUAL MINOR POINTS (optional)
+ a. A bracket rejected as "not valid" (brentq converged, but |M_h - 125.20| >= 1e-3 or the continuity check failed) is
+    a sign change the census could not refine, like one whose brentq failed. For an absence claim, count it as
+    unresolved too. None occurred in any dry census.
+ b. Exceptions raised inside run_point are swallowed by pl_common.solve (residual 1e3) and look like non-convergence.
+    This also applies to K13's "not evaluable". R5/R6 already record their type. Treat code-type exceptions (TypeError,
+    KeyError, AttributeError, NameError, IndexError) in failed_solves as code failures (rule 0.2.6).
+ c. The stand-in qualifier is verdict-level, and a member with no root in the kill window does not block it. So
+    "CLOSED [stand-in-limited]" can print while, say, the central member's closure is f-independent. Name in the
+    qualifier line the members whose kill-window roots are all f-only, and those with none (per-member counts are
+    already printed below it).
+ d. The anchor's census coverage enters neither the cap nor the neighbour rule. That is harmless in practice (the
+    high-k end is the least target-relevant); it could be printed next to the verdict.
+ e. v4 sec. 0.2 rule 4: R7 can change the solution also where Test M's full q_at would have solved from its fallback
+    start, because the damped branch acts on the first (state) attempt. "Where Test M's solve failed from the
+    continuation state" is the precise wording. The dry comparisons report any difference.

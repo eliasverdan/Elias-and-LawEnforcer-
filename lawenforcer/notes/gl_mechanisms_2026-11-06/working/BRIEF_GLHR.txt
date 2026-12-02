@@ -1,0 +1,72 @@
+BRIEF: TEST GL-HR -- what the boundary must look like for a correct light Higgs (inverse map) (7 Nov 2026)
+
+Author's request: "let's run whatever we can to figure out what is needed to get the higgs right. we can then work
+backwards". So this test is an INVERSE map: not "does B1 give 125 GeV" (answered: GL-W, GL-H, GL-HS), but "which
+boundary conditions at Lambda_b give a correct light Higgs while keeping the D5 selection, and what is the cheapest
+such boundary in declared inputs?"
+
+Read first: working/BRIEF_COMMON.txt (house rules: pre-registration, freeze, write only in your folder), NOTE.md
+sec. 5-6 (esp. 6.4), working/GLW_PROTOCOL.txt (results R1-R3 and reading), working/GLH_PROTOCOL.txt and
+glh/GLH_REPORT.txt, working/referee_glh.txt, glhs/PROGRESS.txt (GL-HS partial results; that test belongs to another
+agent: read only). Reuse code read-only (import or copy): glh/glh_lib.py, glhs/glhs_lib.py (InterpLocal, real eigen-
+decomposition fix), gls/, scope_w/glw_scan.py. Write only in a new folder glhr/ and working/GLHR_PROTOCOL.txt,
+working/GLHR_FREEZE_WITNESS.txt.
+
+0. Known failure modes (the record) -- the map must diagnose each one separately, as a continuous margin:
+ F-ORDER   too small a Delta-light portal (GL-W: s = 0 or lambda_P <= 0.01) -> a mixed / doublet direction goes flat
+           before D5. Selection lost.
+ F-SCALON  the portal K that ORDER needs makes the scalon exchange K^2/(4B) exceed the light quartic Lam_h, so
+           lambda(m_R) = Lam_h - K^2/(4B) ~ -0.15 (needed: about -0.0086 for 125.2 GeV, metastable; GL-H C6).
+ F-COMP    with Sigma, the computed lowest up state is Sigma-dominated, so y_t needs y ~ 15-19 or s ~ 95; perturbative
+           fixed points exist only where h is the HIGHEST state (S1 fails).
+ F-SIGN    the Majorana-Dirac box makes Delta_ii > 0 (up doublet heavier): wrong sign of (ii)/(iv).
+ F-SCALE   M_WR in band [0.6, 1.7] m_R only near the Landau pole (not the target here; record its margin only).
+
+1. Question
+Over an enlarged but still Schur-respecting boundary, map the region where ALL of these hold, and if it is empty, find
+the least-violating points and say which conditions conflict:
+ C1 ORDER (D5 flat first, global multistart on the full sphere incl. Phi, Sigma); C2 GW vacuum with B > 0 and M_WR
+ in band (or record the margin); C3 self-consistent light doublet (GL-H S1-S4, lowest state after tuning, Yukawa fit
+ imposed on the computed state); C4 matched lambda(m_R) giving M_h in [122.2, 128.2] GeV with a long-lived EW vacuum
+ (GL-H's criterion, scalon exchange and one-loop thresholds included; include E's first-order term in K, the GL-H
+ "not done" item); C5 (iv) sign, reported but not required.
+
+2. Boundary families (decide exact grids before the freeze; total runtime target <= ~6 h with at most 2 python
+   workers -- the machine is already loaded by other agents; check tasklist)
+ L0  GL-H's family (lambda_N, lambda_P, s_b) extended to s_b in [-1, 1] including 0 < s_b < 0.5 and negative portals,
+     lambda_P/lambda_N in a log grid 1e-2..10. (The untested corner.)
+ L1  Per-irreducible-multiplet norms (each still direction-blind inside its multiplet, so Schur-natural):
+     separate norms for Delta (A), Phi (P_Phi), Sigma (P_Sigma), with three portals kappa_AΦ, kappa_AΣ, kappa_ΦΣ.
+     This is the natural "one coupling per irrep" boundary; it costs inputs but not the D5 mechanism (the selection
+     comes from gauge loops inside Delta). Purpose: can P_Sigma > P_Phi make the up state Phi-like (F-COMP), and can
+     kappa_AΦ != kappa_AΣ separate what ORDER needs from what the scalon feeds (F-SCALON)?
+ L2  (only if L0 and L1 are empty) the smallest set of direction-DEPENDENT boundary terms in the light sector that
+     fixes the remaining failure: e.g. the bidoublet alpha-type invariant(s) that split up/down (F-SIGN), or a
+     Phi-Sigma mixing invariant. Count each as one added input and say so.
+ Also, as an analytic / semi-analytic step (do it first, it is cheap): derive the inequality chain between ORDER's
+ lower bound on the portal and the scalon's upper bound K <= sqrt(4 B (Lam_h + 0.0086)), as a function of the boundary
+ parameters, and say whether the two can be compatible at all in L0, L1. If they provably cannot in L0, say so and
+ skip L0's numerics except as a check.
+
+3. Output (the point of the test: "work backwards")
+ - For each family, the feasible region (or EMPTY), with margins of C1-C4 on a few cuts, and the M_h range in it.
+ - The minimal requirement list: the fewest added inputs / boundary features that make C1-C4 hold, and which known
+   failure each one cures. If something no boundary in L0-L2 cures, name it as the obstruction and say what would
+   be needed outside (e.g. extra field, different carrier, compositeness).
+ - Tuning measure at the feasible points (how finely the extra parameters must be set for 125 GeV).
+ - R5 reading: added inputs RAISE the count; say so. A feasible region is "accommodated", not predicted, unless its
+   M_h width is <= 10 GeV over a natural range.
+
+4. Verdict words (freeze): per family FEASIBLE (C1-C4 all hold somewhere) / FEASIBLE-TUNED (only on a set of
+   relative width < 1e-2 in some parameter) / EMPTY (with the binding conflict named). Overall: the cheapest feasible
+   family and its input cost, or OBSTRUCTED with the named obstruction. Priors in %, for each family.
+
+5. Process: machinery and controls first (reproduce GL-H C2, C3 and one GL-W point; GL-H's S1 records at one config),
+   then protocol, marker line, sha256 of the prefix, witness with UTC time, scripts assert the hash, then run.
+   Keep glhr/PROGRESS.txt (real UTC times) and glhr/GLHR_REPORT.txt, created early and updated. One python process
+   per task, at most two at once; check tasklist after stopping any. No git. Do not edit others' files (GL-HS's
+   files are another agent's). Write files containing backslashes with the Write/Edit tools, not shell heredocs.
+   If a family is too slow, freeze a documented reduced scope rather than stall.
+
+Final message: <= 300 words: per-family verdicts, the requirement list (what the boundary needs for a correct Higgs),
+the binding conflicts, input cost, what was not done.

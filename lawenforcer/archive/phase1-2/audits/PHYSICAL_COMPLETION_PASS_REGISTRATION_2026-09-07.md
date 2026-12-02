@@ -1,0 +1,9 @@
+# Physical completion pass registration
+
+The user authorizes continuation of the neutral/global-domain comparison, varying-background residue, metric-fibre-to-graph matching, PQ quality and flavour selection, and remaining boson/scalar gravitational traces, including repair of newly exposed issues. This is a new unnumbered construction pass following CONTINUED_CONSTRUCTION_RESULTS_2026-09-07. No new gate or physical prediction is authorized by a successful finite check alone.
+
+Independent work owns NEUTRAL_DOMAIN_COMPLETION, VARYING_BACKGROUND_RESIDUE and PQ_QUALITY_FLAVOUR_SELECTION successor artifacts. Root owns METRIC_GRAPH_MATCHING and BOSON_SCALAR_GRAVITY_TRACE plus the combined report and validation. Register local methods before executing checks. Previous reports, Cards, engines, prior validation manifests and publication files remain historical inputs. Current README and normative correction supplement may identify new results and supersede incorrect implications.
+
+The matching work will seek an explicit positive transverse model, projection/gap estimate, heat-trace crossover and threshold matching, while testing whether the actual metric fibre supplies its hypotheses. The gravity work will derive the gauge/ghost/scalar coefficients from the actual spin operators, resolve massless versus massive counting and nonminimal scalar couplings, and expose coefficients left free by a flat Card. Exact derivations and finite diagnostics will be distinguished. A solvable completion is conditional unless its input follows from the programme.
+
+Validation will compare independent coefficient identities, operator and phase normalizations, exact benchmark traces, anomalies and source integrity. Counterexamples and obstructions count as results when they identify an invalid claimed inference and a precise repair. The report must not declare a complete physical action if its domain, trace, fields or finite coefficients remain unspecified.

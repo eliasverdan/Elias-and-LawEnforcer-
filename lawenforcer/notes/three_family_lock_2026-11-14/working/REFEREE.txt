@@ -1,0 +1,299 @@
+REFEREE - Test L3F (three-family gauge-kinetic lock), referee report. 14 Nov 2026. FINAL.
+Brief: ../BRIEF.txt (frozen; sha256 of the frozen prefix re-checked = da1fc506...829f, matches FREEZE_WITNESS.txt).
+Agent A: working/REPORT_A.txt (verdict LOCK3-HOLDS). Referee code and outputs: working/REF/ (own code; nothing of
+Agent A or of the record is imported; A's scripts were read only for conventions, e.g. the bump/step atoms and the
+rounded R108 parameters). Labels: [R] file:line, [C] script + output, [A] argument here, [I] inference.
+Grades: MUST / SHOULD / MINOR.
+
+=== 0. SUMMARY ===
+Verdict under the frozen rule (BRIEF sec. 5): LOCK3-HOLDS.
+ - A2 is a proof. I re-derived it line by line; it is BIG's own Abel argument with A(u) replaced by
+   alpha(u) = T_t(u) - T_m'(u), and every step checks. Scope: phi = 0, flat Euclidean R^4, constant finite fields,
+   quadratic order in the gauge background (symmetric background), one Dirac-type sector, admissible f. Comparison
+   class: spectra with the same length and sum that are TAIL-DOMINATED by the vacuum's spectrum. This class contains
+   every within-family spread of D5 at fixed heavy-neutrino masses.
+ - Independent numerics at the seesaw F = diag(0.01, 0.1, 1) [C] reproduce A1, A3a and A3c. Over 444 (cutoff,
+   scale) cases, 95 have V(m_SM) < V(m'_fact), and none of the 95 is ghost-free. Of 251 negative family terms, none
+   is ghost-free on its own window. A3c finds no ghost-free per-family minimum of rank one, and no ghost-free
+   total-norm minimum of rank <= 3 (on W1 or on W2). The Step 2 identity holds directly on 24-vectors.
+ - R3 and R108 bear on F's spectrum, which is declared (BIG l.4438-4441), not on the within-family selection
+   (Assumption ass:vacuum, "a single state per family"). V(R3) equals EXACTLY the V of a D5-type product
+   zz^T (x) F' with a more democratic F'. R108's minimum is "D5 with a rank-one F'", and it has a ghost below twice
+   its own Majorana mass, as corollary (d) requires.
+ - A4: I confirm delta/D0 = c eps^2 (power 2.000 in 90 configurations; max |c| = 15.18; 50-digit constancy to
+   eps = 1e-12). One parenthetical in A4 is wrong: the sign of c for positive cutoffs depends on the configuration.
+ - MUST (record): rewrite the three-family sentence of BIG rem:lockscope and drop the open item in sup:sub:open
+   (text in sec. 5). No MUST against A's computations.
+
+=== 1. INDEPENDENT NUMERICS (task 1) ===
+Library [C] REF/ref_lib.py. Ft(m) = int_0^m (m-v) f(v) dv and pi_f are computed GENERICALLY from f(u) by composite
+Gauss-Legendre quadrature split at the breakpoints of f (no closed forms). The Abel weight mu is computed by quadrature
+in u = s + r^2. The global minima use my own min-plus dynamic programme. Cutoffs [C] REF/ref_cutoffs.py: 14 named and
+60 random (seed 271828).
+
+1.1 A1 controls [C] ref_a1.py -> ref_a1_output.txt (15 s)
+ - Quadrature self-test against 40-digit mpmath (e^-u, e^-u cos3u, e^-u cos30u, (1+u)^-3, 20bump-bump,
+   step-bump): Ft worst rel. error 1.9e-14; pi_f worst 2.8e-16.
+ - thm:lock identity, one family: 4 cutoffs (e^-u cos3u, (1+u)^-3, 2e^-2u - e^-u, 20bump(.1,.14) - bump(.425,.17))
+   x M in {0.01, 0.3, 1, 2} x 3 m' (uniform, (.5,.3,.2), Dirichlet) = 48 cases.
+   Ft sum vs kernel int f K agree to 2.7e-15. The lock integral int mu pi_f(4s) ds agrees to 1.1e-6, the limit of a
+   quadrature of a quadrature (A's closed-form weight gives 4.5e-12). min mu/M = 2.4e-4 >= 0. Rank one is preferred
+   in 2 cases (e^-u cos3u, M = 2), both with a ghost on [0,4M] (= A). The Abel representation of K is good to 3.8e-7.
+   A 50-digit cancellation test from the exact F (e^-u cos3u, M = .3) agrees to all 13 printed digits.
+ - Audit S4 controls reproduced. min mu = -0.45248 for (1/2,1/2) vs (.7,.1,.1,.1), and -0.12202 for (.6,.25,.15)
+   vs (.45,.4,.15). The latter top majorises its comparison but does not tail-dominate it.
+   The positive bump gives -6.91232e-3 at u0 = .500. K bump - bump gives V(a)-V(b) = -1.93567e-2 for every K, with
+   min pi_f on [0,2.4] = -0.259037, -0.0984372, +0.196865, +0.616348, +1.41572: a ghost-free reversal from K = 20,
+   equal to the audit [R] L_lock_check_output.txt l.32-46. The wrong kernel pi_f(2s) gives 0.1895 vs 0.0592.
+ - S6-type control: 12 product lines H = S (x) wF (6 with Haar-rotated F) x 5 cutoffs = 60 cases. The family terms
+   sum to the total to 4.7e-15, min mu_i/M_i = 6.3e-4, and 9 cases prefer D5, none of them ghost-free.
+
+1.2 A3a at the seesaw [C] ref_a3a.py -> ref_a3a_output.txt (235 s)
+ - Matrix level: Takagi(H_D5) = (M_1,M_2,M_3,0^21) to 5.6e-17 and Takagi(H_fact) = ((M_i/8)^8) to 6.9e-18, with equal
+   traces. 5 Haar family rotations change no Takagi value (5.6e-16). The 96 x 96 phi = 0 D_F has
+   spec D_F^2 = {sigma_k^2 twice} + 48 zeros exactly.
+ - 74 cutoffs x M_1 in {1e-4, 1e-3, 1e-2, 0.1, 0.3, 1} = 444 cases, 314 of them ghost-free on [0,4M_1].
+   D_fact < 0 in 95 cases, ghost-free in 0. Of 251 negative family terms D_i, 0 are ghost-free on [0,4M_i].
+ - Sign-changing cutoffs ghost-free on [0,4M_1] at M_1 = 1, as the referee brief asks:
+   e^-u cos2u: min pi_f = +1.55e-2, D_fact = +0.2252
+   20bump(.1,.14) - bump(.425,.17): +9.28e-2, +1.519
+   (1-u/3)^3_+ - .35bump(1,.6): +0.1107, +0.2836
+   A's R108 cutoff: +3.50e-3, +0.0396
+ - Step 2 checked directly on 24-vectors, with mu_24 built from (m_SM, m') and not family by family. The tail-dominated
+   m' are m'_fact, 2 random per-family shapes and 3 random tail-dominated m' with NO block structure, each x 4
+   cutoffs. The identity holds to 2.2e-7 and min mu_24 >= +1.8e-3. For the non-tail-dominated controls mu_24 goes
+   negative (-4.2e-3, -0.128, -8.1e-3), as it must.
+ - Threshold scans: 5 one-parameter families (e^-u cos(au); step - lam bump; e^-3u - lam e^-u; bump/k - bump;
+   e^-u cos(au+.5) + .3e^-2u) x M_1 in {.1, .3, 1}. 0 order violations: D_fact < 0 never precedes the first ghost.
+   For example, e^-u cos(au) at M_1 = 1 has a ghost from a = 2.1, D_fact < 0 only from a = 5.5, and
+   D_fact(a_g) = +0.218.
+
+1.3 A3c at the seesaw [C] ref_a3c.py -> ref_a3c_output.txt (166 s)
+ - (B) fixed per-family norms: 14 named cutoffs x 5 scales x 3 families = 210 one-family DP problems (N = 1200, then
+   polish). 183 are ghost-free on W1 = [0,4M_1], and none of them has a rank-one or tied minimum. In 0 ghost-free
+   (cutoff, scale) cases is m_SM the per-family minimum.
+   Control: e^-u cos30u at M_1 = 1 (ghost) has family 1 rank one, but families 2 and 3 are spread, so m_SM is still
+   not the minimum. That is the lightest-family clause of A2(c) at work.
+ - (T) fixed total norm: 70 cases, DP over 24 values (N = 2000), with W_3 = the minimum over <= 3 nonzero values kept
+   separately. The minimum equals m_SM in 0 cases. Of 61 W1-ghost-free cases, 0 have a minimum of rank <= 3; of 68
+   W2-ghost-free cases, 0 do. Every minimum is of rank 24 except one control: e^-u cos30u at M_1 = 1 (ghost on W1 and
+   W2) has the concentrated minimum (M_tot, 0^23), as A2(d) allows.
+   At M_1 = 1, e^-u cos2u gives V(m_SM) - min = 0.264 and W_3 - min = 0.126.
+ - (M) cross-check by multistart local search (16 cases, sign-changing cutoffs, M_1 = .3 and 1). All minima are of
+   rank 24. Their values sit at most 1.1e-6 below DP+polish, which is the DP grid and polish tolerance and changes
+   no structure.
+
+=== 2. A2 LINE BY LINE (task 2) ===
+Step 0 (three-family density): correct. lem:density's proof [R] big.tex l.3506-3511 needs only
+  D^2 = D_M^2 (x) 1 + 1 (x) D_F^2, which holds for any constant Hermitian D_F. At phi = 0, D_F^2 = diag(MR^dag MR,
+  MR MR^dag) on (pR, aR) and 0 on (pL, aL) [C] 1.2. V is symmetric in the 24 values, hence invariant under
+  H -> W H W^T for W in U(24); this U(24) is accidental (the gauge sector breaks it) but exact for V.
+Step 1 (D5 spectrum): correct [C].
+Step 2 (lock lemma for any top): correct. Checked claim by claim [A]:
+  - F(m) = c1 - c0 m + Ft(m) needs int (1+u)|f| < inf. V(t) - V(m') = sum Ft(t) - sum Ft(m') needs equal sums AND
+    equal numbers of entries, since the zero entries carry F(0) != 0. A states both.
+  - K = alpha - beta u piecewise. K is continuous, so R = 2K/u is too. R is constant below the smallest positive entry
+    (alpha = 0 there). Tail domination gives max m' <= max t, so K = 0 for u >= max t and R(max t) = 0.
+  - R' = -2 alpha/u^2 <= 0. omega(s) = -(1/pi) int_s R'(u) (u-s)^{-1/2} du >= 0 solves the Abel equation
+    (Fubini and int_u^v (v-s)^{-1/2}(s-u)^{-1/2} ds = pi). mu = s^{3/2} omega. k_4s(u) = (u/2) s^{-3/2}(s-u)^{-1/2}
+    matches BIG l.3599. Fubini gives V(t) - V(m') = int mu pi_f(4s) ds.
+  - Nothing uses admissibility. f admissible enters only through lem:formfactor, to read pi_f < 0 as a gauge ghost.
+  MINOR-1: "tail domination (alpha >= 0) is what the lock needs" overstates. Tail domination is what this proof uses;
+  the sharp condition for mu >= 0 is omega(s) = (2/pi) int_s alpha(u) u^{-2}(u-s)^{-1/2} du >= 0 for all s, which is
+  a weaker, weighted condition. No conclusion changes: every failure still needs mu < 0 somewhere, hence alpha < 0
+  somewhere.
+Step 3 (per-family norms imply tail domination; decomposition): correct. Every entry of block i is <= M_i, so
+  T_m'(u) <= sum_{M_i > u} M_i = T_mSM(u). The decomposition into three one-family lock differences holds with
+  mu = sum_i mu_i (mu is linear in K) [C] 4.7e-15.
+Corollary (a), the strong form: correct.
+Corollary (b), the weak form in the tail-dominated class: correct. A ghost lies on [0, 4M_1], i.e. p <= 2 m_R,max.
+Corollary (c), the minimum of the per-family class: correct.
+  - For the uniform spread, alpha = M_i on (M_i/8, M_i), so omega > 0 on (0, M_i).
+  - Abel injectivity: pi_f = 0 on [0,4M_i] implies f = 0 on [0,M_i].
+  - The lightest family alone forces the ghost below 2 m_R,min.
+  [A] It extends to LOCAL minima. Spreading a small delta out of family i changes V by -delta int_0^{M_i} f + O(delta^2).
+  The infinitesimal-spread kernel is K = 1 on (0, M_i), with Abel weight
+    mu_inf(s) = s^{3/2} [(2/pi) int_s^{M_i} u^{-2}(u-s)^{-1/2} du + (2/(pi M_i))(M_i-s)^{-1/2}] > 0,
+  so int_0^{M_i} f = int mu_inf pi_f(4s) ds.
+  A cutoff that is ghost-free on [0,4M_3] therefore has int_0^{M_3} f > 0 unless f = 0 on [0,M_3], and D5 is then
+  not even a local minimum. [C] ref_r3_r108_output.txt (LOC): every W1-ghost-free case has int_0^{M_i} f > 0 for all
+  three families, and the finite difference equals -int f.
+Corollary (d), a total-norm minimum of rank <= 3: correct on the minimiser's OWN window [0, 4 a_1] (W2), which is
+  thm:lock's own convention (the window is set by the Majorana mass of the vacuum that is preferred) [R] big.tex
+  l.3582-3585.
+Hypotheses as A lists them; to be complete, add BIG's "one Dirac-type sector" (one cutoff for all sectors)
+  [R] big.tex l.3621-3623, which A lists under item 7.
+IS IT A PROOF? Yes. It is complete and elementary: real analysis, the Abel inversion BIG already uses, and Fubini. I
+  reproduced every step numerically with independent code, including the 24-vector form of Step 2, which is negative
+  where it must be.
+EXACT SCOPE.
+ (1) Setting: flat Euclidean R^4, constant finite fields, phi = 0, gauge form factor at quadratic order in the
+     symmetric background with Hermitian field strengths, one Dirac-type sector, f admissible for the ghost reading
+     and int (1+u)|f| < inf for the identity.
+ (2) Class: comparison spectra of the same length and sum that the vacuum's spectrum tail-dominates. Contained:
+     every within-family spread at fixed heavy-neutrino masses M_Ni = f_i w [R] big.tex l.4438-4441, in Takagi terms
+     every refinement of (M_1,M_2,M_3) into three groups of at most 8. Not contained: merges, concentration into
+     fewer families, and redistributions of F's spectrum.
+ (3) Windows:
+     - weak preference: a ghost below 2 max_i m_R,i;
+     - D5 a minimum, even a local one, of the per-family class: a ghost below 2 min_i m_R,i, unless f = 0 on
+       [0, M_3] (then f(0) = 0: no gauge kinetic term at zero momentum);
+     - a total-norm minimum of rank <= 3: a ghost below twice ITS OWN heaviest Majorana mass.
+ (4) It needs neither a diagonal F, nor any hierarchy, nor three families.
+
+=== 3. R3 AND R108 (task 3) ===
+[C] REF/ref_r3_r108.py -> ref_r3_r108_output.txt (3 s), quasi-degenerate F, M_1 = 1, (M_i) = (1, .81, .64).
+R3, built explicitly:
+ - H_R3 = sum_a sqrt(m_a) (z_a z_a^T) (x) (g_a g_a^T), with three orthonormal slots and real unit g_a from an
+   orthostochastic frame (Horn; it exists because m is majorised by M).
+ - Takagi m = (0.92115, 0.78558, 0.74328). Its family marginal tr_slot(H^dag H) has spectrum (1, .81, .64), equal to
+   D5's. Its slot marginal has rank 3; D5's has rank 1.
+ - V(m_SM) - V(R3) = -4.980730e-4 for e^-u cos2u, with min pi_f = +1.5503e-2 on [0,4] (= A).
+Reading. At phi = 0, V depends only on the 24 Takagi values (U(24)-invariant, a fortiori invariant under family
+ rotations).
+ - zz^T (x) F' with F' = diag(sqrt m_a) has the same Takagi values as H_R3 (6.7e-16). So V(R3) = V(D5 with F')
+   EXACTLY, for every cutoff, and "D5 preferred over R3" is literally "F preferred over F'". It is a ranking of family
+   spectra, not of the within-family rank.
+ - The democratisation scan m(lam) = (1-lam)M + lam M_bar gives V(m_SM) - V(m(lam)) < 0 for every lam in [.05, 1]:
+   this cutoff prefers the hierarchical F among rank-one-per-family configurations. None of those is a minimum, by
+   (c) and (d) and [C] 1.3, so this ranks non-vacua and selects nothing.
+ - R3 also puts Majorana masses in three different slots, i.e. a different orientation. V is blind to orientation,
+   and the record declares it separately [R] big.tex l.3474-3478.
+What "per-family norm" means invariantly.
+ - For D5 every reading agrees: M_i = Takagi values of wF squared = eigenvalues of the family marginal = the heavy
+   masses squared (over Lambda^2).
+ - For a comparison H, the only V-visible datum is its Takagi spectrum. The V-relevant, basis-free meaning of "same
+   per-family norms" is therefore "a refinement of (M_1,M_2,M_3)". That is the block reading, and it needs no basis
+   once stated this way. The block reading in F's Takagi basis co-rotates with F under H -> (1 (x) U)H(1 (x) U)^T,
+   F -> UFU^T.
+ - The family-marginal reading is a coarser class whose extra members are V-identical to D5 with ANOTHER F: R3
+   democratised, R1/R2 concentrated or merged.
+ - Answer: the basis-independent reading does not matter physically at phi = 0. Its extra weak-form failures are all
+   comparisons of F with F'. At phi != 0 the Yukawas break the family rotations, but only at O(eps^2) ~ 1e-24 (sec. 4).
+ - The selection statements hold in every reading. H_fact = (w/sqrt 8) 1_8 (x) F is defined without a basis, lies in
+   the marginal class (marginal spectrum (1, .81, .64) [C]) and beats D5 for every ghost-free, non-degenerate cutoff
+   (+0.5233 here). D5 is not the minimum of the marginal class either.
+   [A] The same slot-doubling also spreads R3 and R1 inside the marginal class (copies on unused slots, at most 6 of
+   the 8 slots). That spectrum is tail-dominated by theirs, so neither is that class's minimum for cutoffs ghost-free
+   on their own windows.
+R108 (A's rounded parameters):
+ - V(conc) - V(m_SM) = -0.12777; V(m_SM) - V(m'_fact) = +0.1060; V(conc) - V((M_tot/8)^8, 0^16) = -0.0950.
+ - min pi_f on [0,4] = +3.50e-3 at q = 4. On [0, 4M_tot] = [0, 9.8] it is -0.1908 at q = 5.7255 (p = 2.393 Lambda).
+ - pi_f < 0 for q in [4.785, 9.8], so the ghost sets in at p = 2.187 Lambda: above 2 m_R,max(D5) = 2 Lambda and below
+   2 m_R(conc) = 3.130 Lambda.
+ - The DP minimum is (2.45, 0^23). The per-family class minimum is 0.0960 < V(m_SM) = 0.2020.
+ - MINOR-2: A quotes the ghost "at 2.39 Lambda"; that is where pi_f is smallest. The ghost sets in at 2.19 Lambda.
+ - Reading. R108 is V-identical to "D5 with rank-one F'", the inter-family distribution again. It is ghostly on its
+   own window, exactly as A2(d) demands. It is also not "rank-one within every family" in the literal sense (two
+   families empty), so it does not contradict the HOLDS clause even on W1.
+ - At the seesaw M_tot = 1.0101 M_1, so W1 and W2 nearly coincide. The window question is moot there, and my seesaw
+   A3c finds no rank <= 3 ghost-free minimum on either window.
+Do R3 and R108 bear on input (i)? No. (i) is "a single state per family" [R] big.tex l.3183-3186. Both cases change the
+ heavy-neutrino spectrum, i.e. F, which is declared ("F in Sym^2(C^n) the declared Majorana couplings", "relates none
+ of the three heavy masses") [R] big.tex l.4438-4442. Neither makes D5, or any configuration rank-one in every family,
+ the minimum of any class containing its own within-family spread without a ghost below twice that configuration's
+ Majorana masses.
+
+=== 4. A4 BIDOUBLET (task 4) ===
+[C] REF/ref_a4.py -> ref_a4_output.txt (4 s), ref_a4_sign.py -> ref_a4_sign_output.txt.
+Setup: my own 96 x 96 D_F (pL, pR, aL, aR) x (colour, weak, family), with
+ K = 1_colour (x) eps sqrt(M_1) phi_hat (x) Y_hat, MR = D5 or fact, equal norms, colour blocks of 24, seesaw F,
+ 5 cutoffs x M_1 in {.01, .1, 1} x phi_hat in {1_2, random real} x Y_hat in {aligned, anti-aligned, rotated}
+ = 90 configurations.
+ - delta/D0 = c eps^2: the fitted power is 2.000 in all 90, and c agrees between eps = 1e-3 and 1e-4 to 8.6e-3.
+   max |c| = 15.18, for 20bump-bump at M_1 = 1, phi_hat = 1_2, aligned; this is A's 15.2 for the same case.
+ - 50 digits (mpmath eigsy, e^-u, M_1 = .1):
+   aligned: delta/D0 = -1.99979e-9, -1.99979e-17, -1.99979e-25 at eps = 1e-4, 1e-8, 1e-12 (c constant to 6 digits);
+   anti-aligned: c = -2.02075e-5, so delta/D0 = -2.0e-29 at eps = 1e-12 (= A).
+ - At the physical hierarchy v/w ~ 1e-12 [R] big.tex l.3204, l.5100: |delta/D0| <~ 15 x 1e-24, i.e. about 1e-23.
+   With the largest Dirac mass on the lightest seesaw family, m_D/m_R,3 <= 100 eps = 1e-10, so that family's own
+   term (which drives A2(c)) moves by O(1e-20) of itself. A's estimate is confirmed.
+ - Caveat, which A states correctly: c ~ 1/D0 grows for cutoffs near a ghost. A reversal needs pi_f tuned to zero on
+   the window at relative O(eps^2), or f concentrated at the Dirac scale.
+ - MINOR-3: "for positive cutoffs c < 0 (the bidoublet pushes towards rank one)" is not general. For phi_hat = 1_2,
+   c < 0; for the random real phi_hat, positive cutoffs give c > 0 in 16 of 18 configurations (e.g. e^-u, M_1 = .01,
+   aligned: c = +1.50). The bidoublet can push either way; only the size matters.
+ - MINOR-4: A4's 50-digit sentence lists three values (-0.200, -0.579, -0.615) against four eps values. They appear
+   to be three cutoffs; reword.
+
+=== 5. RULE AND RECORD LINES (task 5) ===
+Rule (BRIEF sec. 5): LOCK3-HOLDS, met clause by clause.
+ - The corollary is proved (sec. 2).
+ - A3a: no ghost-free case with V(m_SM) < V(m'_fact) [C] 1.2, and A's 0 of 656.
+ - A3c: the ghost-free minimum is never rank-one within every family. Per family: 0 of 183 here, 0 of 1623 in A.
+   Total norm: 0 rank <= 3 here, on both windows. A's R108 is rank one in one family with two families empty, is
+   ghostly on its own window, and concerns F.
+ - A3b: the weak-form failures all change the per-family distribution or concentrate the norm. This holds in the
+   block reading, which is the brief's frame (BRIEF l.46-51), and in V's own variables. The marginal-reading case R3
+   is V-identical to a change of F (sec. 3).
+FAILS is not met in any reading: m'_fact lies in every candidate class and beats D5 for every ghost-free,
+non-degenerate cutoff. UNCLEAR is not needed: the threshold scans and A's certified LP show no near-pi_f = 0 ambiguity,
+and the identity settles it exactly.
+Consequence: (i) stays declared at three families. The open item closes, better RESTATED (as A says) than called
+"irrelevant": the weak sense DOES carry over within the per-family class, and fails only for F-changing comparisons.
+
+Proposed record lines:
+ R-1 [MUST] BIG rem:lockscope, big.tex l.3636-3637. Replace
+   "with three families the identity holds family by family, but the weak sense of ``prefers'' does not carry
+    over~\cite{Record}."
+   by
+   "with three families the identity holds family by family, and the weak sense of ``prefers'' carries over against
+    every configuration with the same heavy-neutrino masses \(M_{N_i}\), each spread within its family: a cutoff that
+    prefers the vacuum over one of them has a ghost below \(2\max_iM_{N_i}\), and one that makes the vacuum a minimum
+    among them, even a local one, has a ghost below \(2\min_iM_{N_i}\) unless \(f=0\) on
+    \([0,\min_iM_{N_i}^2/\Lambda^2]\). It fails only against configurations that change the heavy masses, which the
+    declared couplings \(F\) fix (Section~\ref{decl:sub:neutrinos})~\cite{Record}."
+   (If "even a local one" is not wanted, drop it. The global statement is A2(c); the local one is sec. 2 [A] + [C].)
+ R-2 [MUST] BIG sup:sub:open, big.tex l.4886-4888. Delete ", and, with three families, in the weak sense of preference
+   (Remark~\ref{rem:lockscope})", so that the passage reads
+   "... for Lorentzian spectral actions beyond the one-sided class, and for healthy cutoffs that are not completely
+    monotone on curved backgrounds; and a trace over the total space ..."
+ R-3 [SHOULD] Make the same two edits in crux_paper/crux.tex l.2497-2498 and l.3703, if the crux is still maintained
+   beside BIG.
+ R-4 [SHOULD] standalone_papers/S3_lock/S3.tex l.501-503. Replace the item with, in substance:
+   "With three families the identity holds family by family and, with a weight mu >= 0, against every spectrum the
+    vacuum's tail-dominates (sum_{m'_k>u} m'_k <= sum_{t_k>u} t_k for all u), which contains every within-family
+    spread; so the weak sense carries over there. It fails only against spectra the top does not tail-dominate: the
+    ghost-free reversal of item A4 is such a pair, and every positive cutoff prefers the vacuum to the configuration
+    concentrated in one family. Both change the heavy-neutrino masses."
+ R-5 [SHOULD] requirements_audit_2026-11-13/working/REPORT_C.txt item 17 (l.641-646). It says "closed by inference
+   only"; annotate "now CLOSED by Test L3F (proof in tail-domination form, numerics; refereed 14 Nov)". The
+   F-changing failures go either way (positive cutoffs favour a less concentrated F; some ghost-free sign-changing
+   cutoffs favour a more hierarchical F, as with R3 and A3b's democratised cases), so "it favours a full-rank F" is
+   only part of it.
+
+=== 6. FINDINGS ===
+MUST
+ M1 (record, not A's work) BIG rem:lockscope's three-family sentence now understates the result for exactly the
+    comparisons that matter for (i), and BIG lists as open an item this test closes. Apply R-1 and R-2.
+SHOULD
+ S1 Any record line that cites the closure must state the class ("same heavy-neutrino masses, each spread within its
+    family", i.e. refinements of the vacuum's Takagi spectrum, or the tail-dominated class). It must also state the
+    windows: 2 m_R,max for the weak form; 2 m_R,min for minima; the minimiser's own mass for total-norm minima of rank
+    <= 3. Without this the marginal-reading and R108 caveats come back.
+ S2 The NOTE for this test should record, rather than leave as caveats:
+    - V(R3) = V(zz^T (x) F') exactly, so the marginal reading changes F, not the within-family rank;
+    - H_fact lies in the marginal class, so the selection statements are reading-independent;
+    - at the seesaw, W1 and W2 coincide to 1 %.
+ S3 Parallel lines: R-3 (crux), R-4 (S3), R-5 (REPORT_C item 17).
+ S4 Optional strengthening for the record: "minimum" can be "local minimum" (sec. 2, [A] + [C] LOC). Ghost-free on the
+    lightest window implies int_0^{M_3} f > 0 unless f = 0 there, so D5 is then a saddle of V inside the per-family
+    class.
+MINOR
+ m1 (A2 Step 2) Tail domination is sufficient, not necessary, for mu >= 0. The sharp condition is the Abel-weighted
+    omega >= 0.
+ m2 (R108) The ghost sets in at p = 2.19 Lambda (q = 4.785). 2.39 Lambda is where pi_f is smallest.
+ m3 (A4) The sign of c for positive cutoffs depends on the configuration (c up to +1.50 with a non-unitary phi_hat).
+    Drop "the bidoublet pushes towards rank one" or qualify it with "for phi_hat proportional to a unitary".
+ m4 (A4) The 50-digit sentence pairs three values with four eps values; reword.
+ m5 (referee's own) My lock-integral cross-check is quadrature-limited at 1e-6 (one family) and 2e-7 (24-vectors).
+    The Ft-vs-kernel identity is at 1e-15; A's closed-form weight reaches 4.5e-12.
+
+=== 7. FILES (working/REF/) ===
+ref_lib.py (library), ref_cutoffs.py (cutoff set),
+ref_a1.py -> ref_a1_output.txt,
+ref_a3a.py -> ref_a3a_output.txt (+ ref_a3a_log.txt),
+ref_a3c.py -> ref_a3c_output.txt (+ log),
+ref_r3_r108.py -> ref_r3_r108_output.txt,
+ref_a4.py -> ref_a4_output.txt (+ log), ref_a4_sign.py -> ref_a4_sign_output.txt.
+Runtimes: 15 s, 235 s, 166 s, 3 s, 4 s, 10 s.

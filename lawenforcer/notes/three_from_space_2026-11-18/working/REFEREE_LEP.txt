@@ -1,0 +1,278 @@
+REFEREE REPORT: NOTE.md section 10, "Part 6: the ring texture in the lepton sector" (Scoping TFS)
+19 Nov 2026. Independent referee. Scripts and outputs: working/referee_lep/ (list at the end).
+Marks: [C] computed by my own script, output kept; [H] by hand; [S] read at source today; [M] from memory, not read.
+
+VERDICT: MINOR. Every number in section 10 reproduces. Nothing in it is wrong. It is incomplete in five places
+(MUST items below). The fit is real, it is unusual among comparable textures, and it is in 2.3 to 2.9 sigma tension
+with the measured CP phase. It is not evidence for the ring structure.
+
+------------------------------------------------------------------------------------------------------------------
+1. REPRODUCTION [C: ref_core.py, ref_stats.py]
+------------------------------------------------------------------------------------------------------------------
+Method, different from the author's. The texture is solved in closed form from its signed eigenvalues:
+    e1 = a2 + a0,  e2 = a2 a0 - a1^2 - a0^2,  det = -a0^3,
+so a0 = -cbrt(det), a2 = e1 - a0, a1^2 = a2 a0 - a0^2 - e2. Given signed eigenvalues the texture is unique up to
+the sign of a1, and that sign is the conjugation by diag(1,-1,1) [H]. The author used multi-start least squares.
+
+Lemma (seesaw of ring textures is a ring texture): CONFIRMED [H, C]. T(a) = P L(a), L(a) multiplication by a in
+R[p]/(p^3), P the pairing. T symmetric gives L^T = P L P^-1, so T(d) T(R)^-1 T(d)^T = P L(d) L(R)^-1 L(d) = T(d^2/R).
+It needs R0 != 0 (R invertible in the ring). 200 random complex cases agree. It also holds with different left and
+right Dirac factors.
+
+Charged sector: CONFIRMED and now PROVED COMPLETE [H, C]. Four sign patterns of (m_e, m_mu, m_tau) up to an overall
+sign; each gives one a0, a2 and a1^2. Two have a1^2 < 0. The other two are the author's branches:
+    signs (+,-,+): a = (0.027731, +-0.311046, 1);   signs (-,-,+): a = (-0.026289, +-0.190528, 1).
+So exactly 2 inequivalent charged branches. No search is involved.
+
+Neutrino sector: CONFIRMED [C]. For each of 4 sign patterns and 2 signs of c1 the texture is a one-parameter curve
+(the lightest mass, r held), and s12^2 = target is a one-dimensional root search. Scan: 44,000 points in m1/m3 from
+1e-7 to 0.99999 on each of the 16 curves per ordering, then bisection. Result: 3 solutions per charged branch, 6 in
+all, the author's six to every printed digit:
+    s13^2 0.01795 / s23^2 0.0793;   0.04234 / 0.5091;   0.07502 / 0.0593       (branch a0 > 0)
+    s13^2 0.02169 / s23^2 0.4544;   0.03772 / 0.1125;   0.16521 / 0.5658       (branch a0 < 0)
+Completeness holds up to this caveat: two roots closer than 2.5e-5 in m1/m3 would be missed, and m1/m3 > 0.99999
+(masses above 7 eV) is not scanned. A second, generic pipeline (ref_family.py: grid on the sphere of directions
+plus Newton) finds the same six and no others.
+
+Conventions checked [H, C]. U = U_e^dagger U_nu = O_e^T O_nu times Majorana signs; rows by ascending charged mass;
+columns by ascending neutrino mass in normal ordering. The author's code does the same. No error found.
+
+The surviving solution (author's inputs): a = (-0.026289, 0.190528, 1), c = (0.3245, -0.7279, 1); masses 2.74, 9.04,
+50.17 meV, sum 62.0 meV; m_bb 0.265 meV (two ways); Majorana parities (+,-,+). CONFIRMED. Added: m_beta = 9.2 meV.
+
+Sign of cos(delta): CONFIRMED, delta = 0, three ways [C]: from |U_mu1|^2, from |U_tau1|^2, and by rephasing to the
+standard form (U_e1, U_e2, U_mu3, U_tau3, U_mu2 > 0) and reading the sign of U_e3. |U_mu1| = 0.493; the standard
+parametrisation gives 0.493 for delta = 0 and 0.326 for delta = pi. It is the wrong one of the two CP-conserving
+values: the fits sit near 180 degrees (section 3 below).
+
+Inverted ordering: CONFIRMED, and there is a reason [H, C]. The electron is 99.3 to 99.7 per cent the basis vector
+p^2, where the texture has its zero block. So m_ee = 0.028 c0 + 0.002 c1 + 0.0001 c2 (branch a0 < 0; 0.037 c0 for
+the other), at most 0.03 to 0.04 of the heaviest mass. Inverted ordering with the measured s12 and s13 needs
+|m_ee| / m_heaviest >= c13^2 (c12^2 m1/m2 - s12^2) - s13^2 >= 0.34, for any phases and any m3. Impossible by a factor
+of ten. Exact solutions of (r, s12^2) do exist in inverted ordering (8 of them) but all have "s13^2" above 0.94.
+With complex parameters the bound on |m_ee| is 0.040 over a 24 x 24 grid of charged phases (ref_io_complex.py), so
+the obstruction holds there too (grid, not a proof). The same bound gives m_bb <= 2 meV for every solution of this
+texture in normal ordering.
+
+------------------------------------------------------------------------------------------------------------------
+2. INPUTS AT SOURCE
+------------------------------------------------------------------------------------------------------------------
+Read today [S]:
+- NuFIT 6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380v2, Table 1, HTML version). Normal ordering.
+    IC24 with SK-atm:    s12^2 0.308 +0.012 -0.011 [0.275, 0.345];  s23^2 0.470 +0.017 -0.013 [0.435, 0.585];
+                         s13^2 0.02215 +0.00056 -0.00058 [0.02030, 0.02388];  delta 212 +26 -41 deg [124, 364];
+                         dm21 7.49 +-0.19 e-5;  dm31 2.513 +0.021 -0.019 e-3.  Inverted ordering: Delta chi^2 = 6.1.
+    IC19 without SK-atm: s12^2 0.307;  s23^2 0.561 +0.012 -0.015 [0.430, 0.596];  s13^2 0.02195 +0.00054 -0.00058
+                         [0.02023, 0.02376];  delta 177 +19 -20 deg [96, 422];  dm31 2.534 +0.025 -0.023 e-3.
+                         Here inverted ordering is the best fit by Delta chi^2 = 0.6.
+    Text: for normal ordering the fit is consistent with CP conservation within one sigma (that is delta = 180);
+    the theta23 octant degeneracy is present with Delta chi^2 < 4; local minima near s23^2 = 0.47 and 0.56.
+- NuFIT 6.1 (nu-fit.org, data to November 2025; no paper). I could read the page text and the one-dimensional
+  Delta chi^2 FIGURE only. The parameter table is a PDF and the chi^2 tables are data files; I did not download
+  them (a download needs the user's permission). So NuFIT 6.1 numbers below are read by eye from the figure, +-1 unit.
+- arXiv:2601.09791 (Esteban et al., "Lessons from the first JUNO results"), through an automated page summary:
+  JUNO + NuFIT 6.1: s12^2 0.3096 +0.0057 -0.0073, dm21 7.530 +-0.097 e-5; dm31 2.519 +0.017 -0.020 e-3 (with SK-atm).
+- DESI DR2 BAO + CMB, LCDM: sum of masses < 0.064 eV at 95% (arXiv:2503.14744; search-result summary only).
+- T2K + NOvA joint analysis (Nature 646 (2025) 818; search-result summary only): normal ordering, 3-sigma interval
+  of delta [-1.38 pi, 0.30 pi], which contains both CP-conserving values.
+- Frampton, Glashow, Marfatia, hep-ph/0201008 (ar5iv HTML, automated summary): definitions and class A relations.
+NOT read at source: the charged-lepton running masses at M_Z. I used 0.48657, 102.718, 1746.24 MeV [M: Xing, Zhang,
+Zhou, arXiv:0712.1419; the PDF could not be parsed]. The result does not depend on it: pole masses instead move
+s13^2 by less than 1e-5 and s23^2 from 0.4558 to 0.4567 [C: ref_extra.py].
+
+The comparison redone [C]. With NuFIT 6.0 inputs (s12^2 0.308, r 0.02981) the surviving solution predicts
+    s13^2 = 0.02211,  s23^2 = 0.4558      (author, older inputs: 0.0217, 0.454).
+With the JUNO-updated inputs (s12^2 0.3096, r 0.02989): s13^2 = 0.02228, s23^2 = 0.4564. The fit improves.
+
+NEW, and the note lacks it: the predictions carry the errors of the inputs.
+    d s13^2 / d s12^2 = 0.084,  d s13^2 / d r = 0.38;  d s23^2 / d s12^2 = 0.15,  d s23^2 / d r = 3.3.
+    NuFIT 6.0:          s13^2 = 0.0221 +- 0.0010 (almost all from s12^2),  s23^2 = 0.456 +- 0.003.
+    with JUNO s12^2:    s13^2 = 0.0221 +- 0.0006,                          s23^2 = 0.456 +- 0.002.
+So with NuFIT 6.0 the prediction of s13^2 is LESS precise than its measurement (+-0.0006). "0.0217 against
+0.0222 +- 0.0007" overstates the sharpness: the texture gives a relation between s13^2 and s12^2, tested at 5 per
+cent today.
+
+Chi^2 of the texture, 4 parameters for 6 observables, delta not included [C]:
+    NuFIT 6.0 with SK-atm:            chi^2 = 1.14 for 2 dof (s23^2 pull -1.05, the rest below 0.2).
+    same with JUNO s12^2 and dm21:    chi^2 = 1.14.
+    NuFIT 6.0 without SK-atm:         s23^2 = 0.456 is inside the 3-sigma range and in the secondary (lower-octant)
+                                      minimum, Delta chi^2 < 4 by the paper's statement. I cannot give a number
+                                      without the chi^2 table. (A Gaussian around 0.561 would give 49; not valid.)
+
+------------------------------------------------------------------------------------------------------------------
+3. IS delta = 0 EXCLUDED? NO. TENSION OF THE ONE SOLUTION WITH DATA
+------------------------------------------------------------------------------------------------------------------
+- delta = 0 (= 360 deg), normal ordering.
+    NuFIT 6.0 [S]: inside the 3-sigma range in both variants: [96, 422] without SK-atm, [124, 364] with SK-atm. With
+    SK-atm it is 4 degrees from the edge, so about 2.9 sigma. Without SK-atm it is below 3 sigma; no number given.
+    NuFIT 6.1 figure, by eye: Delta chi^2 about 5 to 6 without SK-atm (2.2 to 2.4 sigma), about 7 to 8 with SK-atm
+    (2.6 to 2.8 sigma).
+    T2K + NOvA joint [S, summary]: delta = 0 inside the 3-sigma interval for normal ordering.
+    So: DISFAVOURED AT 2.3 TO 2.9 SIGMA, NOT EXCLUDED. The note's "may already exclude" is answered: it does not.
+    The fits like CP conservation in normal ordering, but at delta = 180, not 0.
+- Octant: lower, s23^2 = 0.456. About 1 sigma low with SK-atm; in the secondary minimum without. No tension.
+- s13^2: pull +0.1. Ordering: normal, as the data with SK-atm prefer (Delta chi^2 6.1 in NuFIT 6.0).
+- Sum of masses 62.1 meV. The minimum for normal ordering is 58.8 meV [C], so the texture adds 3 meV. The DESI + CMB
+  LCDM bound (64 meV, 95%) presses on every normal-ordering spectrum equally. No separate tension.
+- m_bb = 0.27 meV and m_beta = 9.3 meV: far below any present or planned sensitivity [M: KamLAND-Zen 28 to 122 meV,
+  KATRIN 0.45 eV]. These are not tests in practice. "No neutrinoless double beta decay signal" is the prediction.
+- Not done: the joint Delta chi^2 at the predicted point (s23^2 0.456, delta 0 together) from the public NuFIT
+  tables. The octant and delta are correlated in the long-baseline data, so the one-dimensional numbers above may
+  understate or overstate the tension. This is the first check to make (section 8).
+
+------------------------------------------------------------------------------------------------------------------
+4. LOOK-ELSEWHERE
+------------------------------------------------------------------------------------------------------------------
+(a) Within the texture, six solutions [C: ref_lookelse.py]. Total error on s13^2 0.00117 (measurement and
+    prediction), s23^2 as published. The answer depends on the prior for where a solution lands:
+      prior                                                   any in 3-sigma box   best chi^2 < 5.99   as close as seen
+      s13^2 log-uniform [0.01, 0.25], s23^2 uniform [0, 0.7]        12 %                3.9 %              0.8 %
+      s13^2 uniform     [0.01, 0.25], same                           3.7 %               1.2 %              0.2 %
+      4 hierarchical solutions, s13^2 uniform [0.014, 0.045]        18 %                5.9 %              1.2 %
+    The last row is the fair one, for a reason the note does not give: the texture is close to the known texture A1
+    (section 7), for which r of order s13^2 is automatic, so s13^2 between 0.014 and 0.045 is what four of the six
+    solutions give. The author's "6 per cent at three sigma, 2 per cent at one sigma" is the right size. I would
+    say 4 to 18 per cent to pass at three sigma, about 1 per cent to land as close as it did.
+
+(b) Against comparable textures [C: ref_family.py, ref_family2.py, ref_family_check.py, ref_rate.py]. Same
+    procedure for each texture, applied in BOTH sectors in one family basis, real, 3 parameters: charged ratios
+    exact, r and s12^2 exact, then s13^2 and s23^2 against the NuFIT 6.0 three-sigma ranges (normal ordering).
+      F: two zeros and one equality up to sign   180 textures, 22 classes (the ring texture is one)
+      G: three zeros                              20 textures,  6 classes
+      H: one zero and two equalities up to sign  600 textures, 47 classes
+    Classes are under permutations of the family basis and sign changes. Result:
+      classes     no charged   block-     with a normal-    strict hit     loose hit (s13^2 0.015-0.030,
+                  solution     diagonal   ordering solution                 s23^2 0.35-0.65)
+      F   22         6            5            10           1 (the ring)        3
+      G    6         3            2             1           0                   0
+      H   47        20            0            26           0                   3
+      all 75        29            7            37           1                   6
+    (Two classes have charged solutions but no normal-ordering solution, so the columns add to 73.)
+    ONE class in 75 fits, and it is the ring texture. Among 1118 exact normal-ordering solutions, one lies in the
+    strict window. From the two marginal rates 2.6 would be expected, so one hit somewhere in the family is no
+    surprise; that it is the texture chosen beforehand has a chance of 0.5 to 1.4 per cent by these counts.
+    In inverted ordering no texture of family F or G has a hit (H not run).
+    Placements: ring texture for the charged leptons and the ring texture with the family basis permuted for the
+    neutrinos (6 placements): only the identity placement fits; the other five have no solution even in the loose
+    window.
+    ANSWER TO THE QUESTION: no, real three-parameter textures do not generally fit the lepton data. This one is
+    special within the families tried. That is a statement about rarity, not about truth: p of about 1 to 5 per
+    cent, before counting that the quark sector was tried first and failed.
+    Limits of 4(b), stated plainly. (i) The search is multi-start plus grid, not a proof; it reproduces the closed
+    form on the ring texture, and the 29 "no charged solution" classes are confirmed by a separate global minimiser
+    that passes a control on six solvable textures. (ii) One class of H stayed capped (incomplete). (iii) Classes
+    under permutations and signs are not all inequivalent: two classes related by a rotation showed identical
+    solutions (F class 6 and H class 11), so the counts have some duplication. (iv) The family is my choice;
+    textures with no zero, or different textures in the two sectors, were not run. (v) Exact solve at central
+    values, windows without the propagated input error.
+
+------------------------------------------------------------------------------------------------------------------
+5. STABILITY [C: ref_stats.py section 5]
+------------------------------------------------------------------------------------------------------------------
+(i) Running. Hierarchical spectrum with opposite parities of states 1 and 2, so no enhancement. Standard Model from
+    2e16 GeV to M_Z (tau Yukawa only, estimate): shifts below 1e-5 in every quantity. MSSM-like, tan(beta) = 10:
+    s23^2 0.4558 -> 0.4566. tan(beta) = 50: s13^2 0.0221 -> 0.0214, s23^2 0.456 -> 0.475, still inside the ranges.
+    SURVIVES. Not included: thresholds and neutrino Yukawa effects above the seesaw scale (model dependent).
+(ii) Phases. With complex parameters there are 3 physical phases. CP-even quantities move at second order, delta at
+    first order. A phase on c1 of 0.05 / 0.1 / 0.2 rad gives delta = 9 / 17 / 37 deg and s13^2 = 0.0222 / 0.0226 /
+    0.0244 (the last is outside three sigma). Phases on a0, a1 matter ten times less. So the two angle predictions
+    survive phases up to about 0.1 rad; delta = 0 is exactly as good as the declaration that the parameters are
+    real. The complex texture has 7 parameters for 7 observables and predicts nothing (the author's chi^2 = 0).
+    Whether a complex point with delta near 180 to 210 keeps both angles was NOT tested.
+(iii) Hodge normalisation. N T N with N = diag(V^-1/2, 1, V^1/2) keeps the form, and one fibre means one N for both
+    sectors, so the fitted matrices are the normalised ones. FIT UNCHANGED. But the "geometric hierarchy from a
+    small volume" of section 8B does not carry over: a0/a2 = -0.026 (charged) against c0/c2 = +0.33 (neutrino), a
+    factor 12 apart with one volume, and a1^2/(a0 a2) = -1.38 against +1.62. The coefficients are plain parameters.
+
+------------------------------------------------------------------------------------------------------------------
+6. THE QUARK CONFLICT [H, no computation]
+------------------------------------------------------------------------------------------------------------------
+Numerically the lepton fit does NOT inherit the quark failure. The texture is linear, so with the two Pati-Salam
+channels the record already needs, (1,2,2) and (15,2,2), M_d = T(x) + T(y) and M_e = T(x) - 3 T(y) are ring
+textures with independent elements. The charged-lepton parameters are not tied to the down-quark ones.
+At the level of the premise it DOES inherit it. "Every Yukawa-type matrix is a ring element" makes M_u and M_d ring
+textures in one basis, and that fails (dispositions: |V_ub| >= 0.014 with the masses held). For the leptons to obey
+the texture and the quarks not, all of the following would have to be declared:
+  D1. The light-neutrino matrix comes from a channel separate from the Dirac Yukawa couplings (a direct, type II
+      term, itself a ring element). Otherwise M_nuD = u1 - 3 u15 shares its channels with M_u = u1 + u15, and a
+      non-ring M_u gives a non-ring seesaw unless the non-ring parts cancel in u1 - 3 u15 (a tuning).
+  D2. The channels feeding M_d and M_e are ring elements while those feeding M_u are not. In Pati-Salam the same
+      Yukawa matrices feed up and down through the two bidoublet vacuum values, so this needs an alignment that
+      separates them. Nothing in the record supplies it.
+  D3. The lepton parameters are real while the quark sector has a CP phase.
+That is three declarations to protect one coincidence. The note's "needs a reason" is right; I add that no channel
+structure in Pati-Salam gives a quark-only correction at the renormalisable level (the weights are 1 and -3).
+
+------------------------------------------------------------------------------------------------------------------
+7. LITERATURE AND NOVELTY
+------------------------------------------------------------------------------------------------------------------
+- Frampton, Glashow, Marfatia 2002 [S, summary]: A1 is m_ee = m_emu = 0 with DIAGONAL charged leptons. Class A:
+  normal hierarchy, m_ee = 0 so no double beta decay signal, delta unconstrained, and
+  R = dm21/dm31 = s13^2 tan^2(th23) |tan^2(th12) - cot^2(th12)| at leading order.
+- The ring texture is NOT A1. In the basis p^2, p, 1 it has zeros (1,1), (1,2) and the equality (1,3) = (2,2), but
+  that is the texture basis, and the charged leptons are not diagonal there (e-mu rotation 0.08). In the flavour
+  basis the surviving solution has m_ee/m3 = 0.005, m_emu/m3 = -0.021, m_etau/m3 = -0.183, m_mumu/m3 = 0.403 [C:
+  ref_extra.py]. It is A1-like, and has the A1 mass pattern: m1/m3 = +0.056, m2/m3 = -0.181 against +0.060, -0.183
+  for exact real A1.
+- Exact real A1 with delta = 0 and the measured r, s12^2, s23^2 = 0.456 requires s13^2 = 0.0145; with delta = pi,
+  0.0355 [C]. Both are excluded. So the hit at 0.0221 is NOT the known A1 success; it needs the charged-lepton
+  rotation that the masses fix. But the A1 relation is why s13^2 comes out of the right order in four of the six
+  solutions, and why ordering, small m_bb and the hierarchy come out as they do. Those are class A properties, known
+  since 2002, and should not be counted as separate successes of the ring structure.
+- The equality (1,3) = (2,2) with two zeros is a "two zeros plus one equality" or hybrid texture [M: hybrid
+  textures, Kaneko, Sawanaka, Tanimoto 2005; two-zero updates by Fritzsch, Xing, Zhou 2011; Meloni, Meroni, Peinado
+  2014; Alcaide, Salvado, Santamaria 2018]. I did not find, and did not search systematically for, this matrix
+  (an anti-triangular Hankel matrix in both sectors, real) with these predictions. NOVELTY: NOT ESTABLISHED EITHER
+  WAY. [M]: A1 is known to prefer the lower octant, as here.
+
+------------------------------------------------------------------------------------------------------------------
+8. JUDGEMENT
+------------------------------------------------------------------------------------------------------------------
+MUST corrections to section 10 (corrected statements):
+M1. Inputs. Replace "from memory" by NuFIT 6.0 (values in section 2). The solution is then s13^2 = 0.0221,
+    s23^2 = 0.456, masses 2.8 / 9.1 / 50.2 meV, sum 62.1 meV, m_bb = 0.27 meV, m_beta = 9.3 meV.
+M2. Error on the prediction. State "s13^2 = 0.0221 +- 0.0010 (from the error of s12^2; +- 0.0006 with the JUNO
+    value), s23^2 = 0.456 +- 0.003". The prediction is the relation d s13^2 = 0.084 d s12^2 + 0.38 d r, not a
+    number sharper than the data. chi^2 = 1.1 for 2 dof without delta.
+M3. Against-it item 2. Replace by: "delta = 0 is inside the three-sigma range for normal ordering in NuFIT 6.0
+    (both variants) and in the T2K + NOvA joint analysis; it is disfavoured at 2.3 to 2.9 sigma, not excluded. The
+    fits prefer the other CP-conserving value, 180 degrees." And add: delta = 0 follows from declaring the
+    parameters real; a phase of 0.1 rad on c1 gives delta = 17 degrees with both angles still inside.
+M4. Chance. Replace the last bullet of the results and against-it item 5 by the two results of section 4: within
+    the texture 4 to 18 per cent to pass at three sigma (about 1 per cent to land this close); among 75 classes of
+    comparable real three-parameter textures the ring texture is the only one that fits, chance about 1 per cent
+    for a texture named beforehand. State the limits of that search.
+M5. Against-it item 3. Replace by: "the texture is A1-like but not A1 (charged leptons not diagonal); normal
+    ordering, m_bb below 2 meV and s13^2 of order r follow from that known class; exact real A1 gives s13^2 = 0.0145
+    or 0.0355 and is excluded, so the hit depends on the charged-lepton rotation. Novelty not established."
+M6. Inverted ordering. Add the reason: |m_ee| <= 0.04 m_heaviest for this texture against >= 0.34 needed.
+M7. Against-it item 1. Add the three declarations D1 to D3 of section 6, and that the lepton parameters are
+    numerically independent of the down-quark ones once two channels are present.
+SHOULD: say that the charged enumeration is exact (closed form) and the neutrino one is a one-dimensional scan;
+drop "sharp predictions" for m_bb and the sum of masses (untestable or shared by all normal-ordering spectra); note
+that the dispositions' closure "the ring as a Yukawa texture: do not re-offer" was written before this section and
+needs an explicit line saying whether the lepton result reopens it (my view: it does not).
+
+Is this worth anything? As evidence for the three-from-the-fibre idea: no. The foundation is a declaration (T1, T3),
+the same premise fails for quarks, and the leptons can be exempted only by three further declarations. As a
+phenomenological observation it is real and not common: a real four-parameter description of six lepton
+observables, the only one of 75 comparable classes that works, at a chance level of a few per cent, with a sign of
+the CP phase that the data disfavour at 2.3 to 2.9 sigma. A coincidence of that size after one failed sector is
+unremarkable. I would record it as an observation with a kill condition and add nothing to any paper.
+
+The single most decisive further check: evaluate the published NuFIT 6.1 Delta chi^2 tables (nu-fit.org, three-
+dimensional projections) at the predicted point, s23^2 = 0.456 with delta = 0 and normal ordering, and repeat the
+complex-parameter fit with delta included. If the joint Delta chi^2 exceeds 9 the solution is dead now; if the best
+complex point needs a phase above about 0.2 rad it is dead as a prediction. The decisive experimental test is delta
+(0 against 180 or 270 degrees), and next the relation s13^2 = 0.0221 + 0.084 (s12^2 - 0.308) once JUNO fixes s12^2 to
+half a per cent: then the prediction error falls below 0.0002 [H: 0.084 x 0.0015], well inside the measurement error.
+
+NOT VERIFIED: charged-lepton masses at source; NuFIT 6.1 numbers other than by eye from a figure; the joint
+(octant, delta) tension; the DESI, T2K + NOvA, JUNO and FGM statements beyond automated summaries of the source
+pages; completeness of the family search; the [M] literature; any model realising D1 to D3.
+
+FILES (working/referee_lep/): ref_core.py (closed-form enumeration, four input sets, both orderings);
+ref_stats.py (error propagation, chi^2, delta, inverted-ordering bound, stability); ref_extra.py (A1 comparison,
+charged input); ref_io_complex.py; ref_lookelse.py; ref_family.py (families F, G, placements); ref_family2.py
+(capped reruns, family H); ref_family_check.py and ref_family_check2.py (no-solution check and its control);
+ref_rate.py. Each has its *_output.txt. No existing file was edited; nothing committed.

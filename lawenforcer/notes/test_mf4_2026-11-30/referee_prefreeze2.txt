@@ -1,0 +1,159 @@
+TEST MF4 -- SECOND (FOCUSED) PRE-FREEZE REFEREE READ (30 Nov 2026)
+Reviewed: the working-tree diff against git HEAD of RESULTS_2026-11-30_testMF4_modular_weight4.md, scripts/mf_common.py,
+mf_controls.py and mf_run.py, against the first report (referee_prefreeze.txt).
+Blindness: ModelMF was never fitted to ty_common.data_at output. data_at was used only as mf_controls uses it (relative
+errors, and as the template for synthetic_target). mf_controls.py and mf_run.py were not run. No existing file was
+edited. Scratch scripts (r2a-r2e, about 3 min in total, single process) are not in the record.
+
+VERDICT: REVISE
+The fixes are local, so a third read can be a diff check. But two of them change what the test means:
+- One revised control is now broken by construction (MUST-1). K-MF3 cannot pass, so every FAIL would read
+  SEARCH-LIMITED.
+- The physics premise behind the θ̄ revision is false, and the first report shares the error (MUST-2). The
+  conclusion "a pass needs a tuned θ̄" survives, but only for a different reason, which must be stated.
+
+======================================================================================================================
+MEASURED (scratch, primary W4 model, random start() points)
+======================================================================================================================
+- slogdet sign against np.linalg.det phase: they agree to 4e-16. For complex matrices the slogdet sign is the unit
+  phase, so the θ̄ evaluation is correct.
+- θ̄ over generic points, on (-π, π]: median |θ̄| = 1.18. The protocol's "≈ 1.2 rad" is right. The first report's 0.23
+  was taken mod π.
+- Re τ = 0: θ̄ is exactly 0 at 61 % of points and exactly π at 39 %; nothing else. |sin δ_CKM| has median 0.36, and
+  55 % of points have |sin δ_CKM| > 0.3.
+- Re τ = ±½: θ̄ ∈ {0, π} (62 % / 38 %). |sin δ_CKM| has median 0.46. The same diagonal rephasing V makes V M V^T
+  Hermitian for all four Dirac matrices (residual 1.6e-13).
+- |τ| = 1: θ̄ is generic (median 1.56, none at 0 or π). |sin δ_CKM| has median 0.35.
+- Random plants: 9101 has θ̄ = -1.46 at τ = -0.329 + 2.09i; 9201 has θ̄ = -1.83. Dry-mode plants: 777 has θ̄ = -2.25,
+  778 has θ̄ = +2.49. None is admissible under |θ̄| ≤ 1e-3.
+- 16 short local fits (nfev 300) to a synthetic target (not real data): 7 of 16 drift to Re τ ≈ 0 or ±0.49-0.50. The
+  θ̄ residual (1e4 per rad) dominates the early cost, and these loci satisfy it for free.
+
+======================================================================================================================
+MUST
+======================================================================================================================
+MUST-1. The K-MF3 random plants cannot be recovered under the θ̄ constraint. (mf_controls.py plant(), l.79-99;
+        K3_PLANTS 9101/9201; protocol §5.)
+  - plant() draws start() points with Re τ uniform. It checks viol, Takagi, Δm² and distinct masses, but not θ̄.
+    Both protocol random plants have |θ̄| ≈ 1.5-1.8 rad.
+  - Recovery runs M.search on the primary model, whose admissible() requires |θ̄| ≤ 1e-3. The plant point is
+    therefore inadmissible. Its observables are matched to χ² < 0.1 only by another point that has θ̄ = 0, which
+    generically does not exist: the mirror point has -θ̄.
+  - So both random plants are constructed but NOT RECOVERED. K-MF3 then fails deterministically ("every constructed
+    plant recovered"), and any FAIL reads SEARCH-LIMITED.
+  Fix, either:
+    (a) project the random plant onto θ̄ = 0 (e.g. least_squares on the θ̄ residual alone from the random point,
+        then re-check viol, Takagi and the other cuts), or
+    (b) require |θ̄| ≤ TH_MAX in plant() by rejection. Rejection is cheap on Re τ = 0 or ±½, so restrict to
+        off-locus points or the plant set will be biased to the P loci (see SHOULD-3).
+  The same fix is needed for dry mode: mf_run.get_data uses C.plant 777/778 (θ̄ = -2.25, +2.49), so a dry run of the
+  primary cannot reach χ² ≈ 0. Any dry validation of the revised scripts would be misleading.
+
+MUST-2. The CP-conserving-locus premise is false in this model. (Protocol §0.2 l.36-41; §1.2 l.83; §1.3 l.92-94;
+        §7 l.184-185.)
+  - At Re τ = 0 the modular forms are real, so M_S(Y_3) is real symmetric and i b M_A(Y_3) is imaginary
+    antisymmetric. The Dirac matrices are Hermitian but complex: P is unbroken, CP is broken by b. δ_CKM is generic
+    there (measured above), and θ̄_tree ∈ {0, π} exactly. This is the standard parity solution (Hermitian Yukawas,
+    real vevs). At Re τ = ±½ the same holds up to a common diagonal rephasing (P combined with T; det ρ(T) = 1).
+  - At |τ| = 1 neither θ̄ nor δ_CKM is protected. The S automorphy factor (-τ)^4 is an anomalous chiral rephasing,
+    so this locus is not CP-conserving for these observables.
+  - Hence these statements are wrong:
+      "CP is conserved on Re τ = 0, Re τ = ±½ and |τ| = 1" (l.83);
+      "it vanishes on the CP-conserving loci (...), where the CKM phase cannot be produced" (l.38-39);
+      "Re τ ≠ 0 breaks P and CP spontaneously" (l.83): Re τ ≠ 0 breaks P; CP is already broken by b.
+    My first-round counterpart's M1 and S4 made the same error ("δ_CKM is 0 or π" on those loci).
+  - The right statement, which is also why "a pass needs a tuned θ̄" still holds:
+      - On the P loci (Re τ = 0, ±½), θ̄_tree = 0 or π follows from P alone. θ = 0 versus π is a discrete
+        det-sign choice, and θ̄ = π is excluded. But all three Dirac matrices are then Hermitian in one common
+        basis, so SR0's eigenvalue no-go applies, as §1.3 itself implies.
+      - Off the loci, SR0 can be escaped but θ̄ = 0 is a tuning.
+      - So a natural θ̄ and the escape from SR0 are mutually exclusive in this model. Say this in §0.2 and §1.3.
+        In §1.3, also add that b ≠ 0 alone does not open the e–μ tension: Re τ must be off the P loci as well.
+  - Required in the code: record |Re τ| and |Re τ| - ½ (or a locus flag) for every reported fit and plant. A good
+    fit ON a P locus would contradict SR0 and must be flagged, not read as a pass with natural θ̄.
+  - §7 "conditional on the tuned θ̄_tree = 0" then holds for off-locus passes. State it that way.
+
+MUST-3. The count is wrong. (§1.4 l.99: "18 observables and the condition θ̄_tree = 0: 3 spare".)
+  - A constraint removes a free direction; it does not consume an observable. 19 conditions on 14 parameters (or 18
+    observables on 13 effective parameters) leave 5 spare, not 3.
+  - The error originates in the first report's M1(a) ("3 spare instead of 4"). §6's "θ̄ = 0 removes one more
+    degree of freedom" is correct as worded.
+  - No decision threshold depends on the count (GOOD/ACCEPTABLE are fixed χ² values), so this is a text fix.
+
+======================================================================================================================
+SHOULD
+======================================================================================================================
+SHOULD-1. M3 is only partly applied, but §0.4 says it is applied. (mf_controls.py plant_fit l.120-126.)
+  - CKM angles: the first report required them within a factor 2 of the target. That is not implemented. With 30 %
+    linear errors an angle at 0 costs at most 11.1 χ², so all three can be about 0. |sin δ_CKM| > 0.3 is then vacuous
+    (δ is undefined as J → 0). Add the factor-2 angle check, or a Jarlskog bound |J| > 0.3 |J_target|.
+  - Heaviest masses (m_t, m_b, m_τ) and inter-sector ratios: these are bounded only through log-χ² < 200 with
+    σ_ln = ln 2. A whole up sector at 1/20 of target costs about 56 and is accepted. Add the heaviest masses within a
+    factor 3.
+  - σ_ln = ln 2 is looser than the suggested 0.15 dex (0.35 in ln). That is acceptable, but say it.
+  The precheck script prints only intra-sector ratios. Have it print each heaviest mass against its target, and
+  Re τ.
+
+SHOULD-2. θ̄ is not recorded in job() output, although §1.5 says "θ̄ is recorded for every fit" and the first report
+  asked for the column. (mf_run.py job() l.55-79.)
+  - Add b['thbar'] and b['th_ok'] to info, and to the say line, together with the locus flag of MUST-2.
+  - This matters most for THF-NO/IO, whose whole purpose is the θ̄ value at the unconstrained optimum.
+  - Add the same to the controls log for every plant.
+
+SHOULD-3. The P loci attract the search. (mf_common residuals l.249-250; search.)
+  - The θ̄ residual is zero for free at Re τ = 0 or ±½ (when det > 0). 7 of 16 short synthetic fits drifted there.
+  - The fit-built plants' |sin δ_CKM| > 0.3 does not keep plants off these loci, since δ_CKM is generic there.
+  - A K-MF3 built from on-locus plants would therefore test re-finding the easy basin, not the tuned off-locus
+    surface the real data need, if SR0 holds.
+  - Require fit-built plants to be off-locus (e.g. min(|Re τ|, ½ - |Re τ|) > 0.02), or at least record Re τ and
+    require that ≥ 2 of the fit-built plants are off-locus.
+
+======================================================================================================================
+MINOR
+======================================================================================================================
+m1. Wrap at ±π (mf_common l.220-222):
+    - Correct. θ̄ = π gives a residual of 3.1e4 and is inadmissible, as it should be: π is CP-conserving but
+      excluded.
+    - It is not a trap: |θ̄| is maximal there, so least_squares descends away from it. The cut only spoils
+      finite-difference columns within about 1e-8 of it. My short fits that ended at |θ̄| ≈ 3 were not converged
+      (nfev 300), not trapped.
+    - A det-sign flip on a P locus is a jump between 0 and π that a local fit cannot cross without leaving the locus.
+      This is harmless; note it.
+m2. If slogdet returns sign 0 (exactly singular M_u or M_d), θ̄ evaluates to 0 and passes. This is unreachable with
+    fitted masses. A guard (sign == 0 → θ̄ = nan → inadmissible) costs one line.
+m3. Verification starts (mf_run l.138-141): `own` takes every allowed point of the verified profile in every allowed
+    cell, not only the edges. The logic is correct (cut[cc] is defined for every cc in allowed), but the cost can
+    grow to about 5x the previous verification. Note it in §3, or restrict to the edge points plus the 2 nearest.
+m4. §0.2 l.41 "(under P, F and F^c carry equal weights)". If this is meant as the reason the FST cancellation is
+    unavailable, say so explicitly. As written it is a bare aside.
+m5. §0.4 says S2 (the full controls dry run) is "replaced by a dry construction of two plants". Under MUST-1 the
+    random-plant half of K-MF3 is untested by that precheck. Rerun it, or extend it, after the MUST-1 fix.
+
+======================================================================================================================
+FIRST-REPORT ITEMS -- STATUS
+======================================================================================================================
+M1 θ̄: IMPLEMENTED, CORRECTLY CODED.
+   - Residual θ̄/1e-4 is outside χ² (evaluate takes r[:NOBS]) but inside 'total'.
+   - Admissibility |θ̄| ≤ 1e-3 via th_ok. admissible() includes it, and the failure rec sets th_ok=False.
+   - FAIL_RES length = NOBS + 1 + thbar0 + target, consistent in every branch, including the profile target (the
+     target residual is appended after θ̄; r[:NOBS] is unaffected).
+   - The sign convention is irrelevant to the constraint: arg det is invariant under transpose, and conjugation only
+     flips the sign.
+   - θ_QCD = 0 by P is right (G G~ is P-odd).
+   - No other coloured fermions at tree level: Φ, Σ and Δ are scalars, ν^c is colourless, and Σ's quark entries are
+     already inside M_u and M_d. This assumes real vevs (H_LIGHT is real, declared).
+   - The rationale text is wrong: MUST-2, MUST-3. The random plants were not adapted: MUST-1.
+M2 δ symmetry: FIXED. No leftover statement in the protocol or scripts. The l.99-100 replacement is correct.
+M3 plants: PARTLY. The log-space mass residual is correctly indexed: R[:9] are the masses u..τ, and obs within a
+   sector are ascending (argsort of singular values), so obs[i+2] is the heaviest. The ratio test is correctly
+   defined, and admissible() (with th_ok) is checked. CKM angles and heaviest masses are unbounded (SHOULD-1). The
+   disclosure sentence has been added.
+S1: ADDED. It needs the locus qualifier (MUST-2).
+S2: REPLACED by the precheck (now running). See m5.
+S3: DONE (m3).
+S4: APPLIED, but the content is wrong (MUST-2).
+S5: DONE. The H_LIGHT assert at atol 1e-5 matches §0.2.
+Minors m1/m4/m5: done. m2, m3, m6, m7: not visible in this diff (not rechecked).
+THF variants: cfg = dict(PRIMARY, thbar0=False, sII=...). ModelMF.cfg carries thbar0, and fit_one rebuilds
+ModelMF(**cfg) in the workers, so the variant really runs unconstrained. Power controls and verification use PRIMARY,
+which defaults to thbar0=True. Correct.

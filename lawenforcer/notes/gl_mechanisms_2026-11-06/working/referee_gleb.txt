@@ -1,0 +1,492 @@
+INDEPENDENT REFEREE READ OF TEST GL-EB (8 Nov 2026)
+
+Status: complete (started 8 Nov 01:05 UTC, finished 02:16 UTC).
+
+Referee: independent; I did not run GL-EB. Brief: working/BRIEF_REFEREE_GLEB.txt (house rules working/BRIEF_COMMON.txt).
+Times are UTC (local time is UTC+1). Own code and outputs: working/referee_gleb/ (rb_*.py, each with its
+*_run<N>_output.txt and a .json/.jsonl). Failed runs are kept and named: rb1_hstar_P1_run1 (log 0 in a variant of mine),
+rb1_hstar_P2_run1 (an empty fermion set in my code), rb2b_fullparts_*_run1 (a basis bug of mine: 25 light columns
+instead of 14).
+Record code reused (read-only, no bytecode written): the 191 basis and its structure constants (gleb/vendor_glhe/
+basis_191.pkl, m191/gls_fit_sigma.npz), loaded through GL-S's GLS class; W1's Basis (val, grad, hess), Content
+(generators, mass2) and Yukawa structures; W1's Yukawa beta (through GLS.beta_gy); GL-S's FastVS evaluator,
+orbit_info_S and is_D5_S (ORDER only); GL-H's two-loop SM (sm_run, lam_crit); GL-T's glt_tau.npy (the sphere traces of
+the 83 neutral invariants, verified exactly by GL-T's referee). Written here and used for every checked number: the
+quartic beta assembly; the up- and down-run integrator calls (DOP853, rtol 1e-11); the GW crossing and the CW
+coefficients; the light block and light state; the Yukawa fit; the plane couplings; the tree exchange; the heavy
+one-loop pieces (dl_1loop, and the one-loop cubic dK1, also by an exact second-derivative formula); the radial
+stiffness with the tuned spectrum; the fixed-point and amplitude solver; (iv); a0; the screens; the ORDER multistart
+(own starts and minimiser). No chain function of gleb_lib or glhs_lib was used for a checked number. Nothing was
+imported from glhe/. Nothing outside working/referee_gleb.txt and working/referee_gleb/ was written; no git. The other
+session's processes (GL-SQ's glsq_run.py) were not touched; at most two python processes of mine ran at once.
+"H*" = P1's H record: (0.4, D) L_c, Lambda_b 1.8991e15 GeV, branch -, b (84, 85, 86, 93) = (-6.447e-4, -2.938e-5,
++0.13610, -0.03888), (y, s) = (0.750080, 0.019753). "Window" = M_h in [122.2, 128.2] GeV, 0.0194 wide in lambda(m_R)
+(GL-T's referee, A2). "(a)" = the one-loop cubic dK1 added to the matching; "(b)" = the stiffness with the tuned spectrum.
+
+=====================================================================================================================
+SUMMARY
+=====================================================================================================================
+- Counts: MUST-FIX 2, SHOULD-FIX 6, MINOR 6 (section B).
+- The most important finding (item 2, MUST-FIX 1). The matching formula GL-EB inherits from GL-HS omits the one-loop
+  correction dK1 to the dilaton-h^2 cubic. In the GW reading it is a same-order term. At H*, dK1 = +0.00535 (+19 % of
+  K; converged in the step; an exact second-derivative formula and the fit agree; heavy-light mixing changes it by
+  1e-3 of itself). It adds -0.0394 to lambda(m_R), two window widths: M_h 125.13 -> 110.78 GeV; with (b) as well,
+  109.44 GeV. GL-HS's formula is not scale-stable: matched at mu = m_R/2 ... 2 m_R it gives M_h 138.0 ... 77.7 GeV at
+  H* (138.5 ... 66.9 at P2's H record), against 109.3-113.5 GeV (120.3-124.2) with (a) and (b); K + dK1 varies by
+  7 % (10 % at P2) while K alone changes by a factor 2.1-2.2. Of the 23 C1-C3 records only P1's grid record at target
+  tan b 0.998 (|E(m_R)| 0.0388) stays in the window, at 122.55 GeV ((a) + (b); 123.09 with (a) alone), 0.35 GeV above
+  the lower edge; with the tuned stiffness taken at mu* instead of m_R it falls to 122.17 GeV, just outside. P2 has no
+  window record at the central scale (its best is 120.9 GeV at |E| 0.0364), but it lies within the scale spread.
+- Second finding (item 9, MUST-FIX 2). GL-HS's iv_at, used in GL-EB's full_record, takes lam_col from the Hermitian
+  sector blocks only. At P1 the PQ-charged couplings (the RR~SS-type b93 and its running) give the coloured Sigma states
+  a holomorphic mass block (max 0.011-0.019 at mu*). With it the lowest coloured state is 0.0114-0.0193 lower. At H*
+  Delta_iv (CW) is +0.0031, not +0.0180, and the tree value is -0.0016. At P1's grid record 0.9965 the CW value turns
+  negative (-0.0004). P2 is unaffected (b93 = 0; the block is <= 3e-9).
+- The verdicts.
+  - SURVIVES-TUNED stands as the literal output of the frozen rules (they fix GL-HS's formula). In substance it does
+    not survive as stated: with (a) and (b), H* is not feasible, 11 of the 12 feasible records drop out, and the one
+    survivor sits at the window's lower edge, inside the formula's residual theory error (about +-2 GeV). "Fix 2 works
+    as a construction at both corner points" is wrong; at most, the P1 corner reaches the window at |E(m_R)| ~ 0.039-0.043
+    (ESTIMATE), at the edge of what one loop controls.
+  - CONVERGED stands (also with (a): 110.785 / 110.781 / 110.778 GeV at lambda_N 1e3 / 1e4 / 1e5). The A1 group theory
+    is right (THEOREM; checked: eigenvalues 24 x104 and 528 x4).
+  - NO-ATTRACTOR stands (rank-8 response, reproduced exactly; own single responses agree to 3e-9).
+  - PQ count 4 stands as the rule's count and as "no feasible one-number record". But E-3 (c)'s coarse screen and D4's
+    filter missed an in-domain sign change along invariant 86 (SHOULD-FIX 2).
+  - (iv) RIGHT stands as the word over the 12 feasible records (all positive with the holomorphic block, +0.0025 to
+    +0.0260), and MIXED over the C1-C3 records stands; but the numbers are wrong at P1 by a factor 5-7, and the P1 tree
+    values are negative (MUST-FIX 2).
+  - R5 NOT MET stands.
+  - ORDER at H* is confirmed by 68 starts (16 of them mixed Delta_R-Phi-Sigma starts); a mixed direction falls below D5
+    only when the charged couplings are scaled by 5 (not at x2 or x3).
+- Item 2 at H* in one line: M_h 125.13 (frozen formula) -> 110.78 ((a)) -> 109.44 GeV ((a) + (b)), long-lived; at P2's
+  H record 125.20 -> 121.21 -> 120.26 GeV.
+
+=====================================================================================================================
+A. THE CHECKS, BY BRIEF ITEM
+=====================================================================================================================
+
+A1 THE HEADLINE RECORD (brief item 1). rb1_hstar.py (P1, run 2), rb3_records.py, rb3b_e4.py, rb_fp.py,
+rb5_b84b85.py. COMPUTER-ASSISTED.
+- H* rerun from the recorded b at Lambda_b and (y, s), with my beta assembly and my integrator call (DOP853, rtol 1e-11;
+  the record used RK45, rtol 1e-9). From my own c(m_R) (191 coefficients): V_4''(n_D5), M4 = [[M_u, E], [E^T, M_d]],
+  the lowest state, the fit. Against the record (relative differences): lam_h 3.5e-9; M4 eigenvalues 6.5e-9; tan b
+  6.6e-9 (0.994351); |E| 2.0e-9 (0.029899); phi_u 3.9e-10; Lam_h 4.6e-9 (0.019751; its charged part +0.0010404, 2.2e-9);
+  K 3.5e-9 (0.028304; K/(lam_h/2) = 1 - 1e-10); lD 5.2e-9; GW point mu* 4.2e-9, A 8.2e-10, B 7.0e-10 (0.0083977), v
+  4.4e-9, M_WR/m_R 4.5e-9 (1.427571); dl_mf 3.1e-8; dl_1loop 1.3e-8; lambda(m_R) 1.6e-8 (-0.0087698); M_h 3.4e-10
+  (125.132299 GeV); largest charged coupling at m_R 0.118210 (1.3e-9). The plane has no odd terms (a^3 b, a b^3 below
+  1e-17). P2's H record likewise (rb3_records.py): M_h 125.2010 GeV.
+- Over all 24 controlled records with an M_h (11 E-2, 11 E-4, 2 E-3 a), my M_h equals the record's to <= 6.7e-7 GeV.
+- S3. My own fixed-point solver (rb_fp, Broyden) at H*'s amplitude a_H closes with R_G = -4.6e-7. With my more accurate
+  integrator the recorded (y, s) is closed only to |f(x) - x|_1 = 1.08e-6, just above S3's 1e-6: the closure tolerance
+  sits at the ODE tolerance of the record's run (MINOR 1; no physics effect: M_h moves by < 1e-6 GeV). The plain
+  iteration against Broyden: A10.
+- The band: M_WR 1.4276 m_R (in [0.6, 1.7]). ORDER: A4.
+
+A2 THE MATCHING FORMULA (brief item 2). rb1_hstar.py, rb2_dk1diag.py, rb2b_fullparts.py (runs 2), rb3_records.py,
+rb3b_e4.py, rb4_scale.py. NUMERICAL unless stated.
+The formula. With phi = v (a n + b r), the tree potential on the plane is lD a^4 + K a^2 b^2 + Lam_h b^4 (K = lam_h/2),
+the tuning is -(lam_h/2) b^2, the heavy one-loop potential is W(a, b) = w0(a) + w2(a) b^2 + w4(a) b^4 + ..., and the
+radial curvature is 8 B v^2. Minimising over the radial shift a = 1 + d gives d = -2 (K + dK1) b^2/(8 B) and
+  lambda(m_R) = 4 [Lam_h - (K + dK1)^2/(4 B)] + dl_mf + dl_1loop,   dK1 = w2'(1)/(2 v^4),  dl_1loop = 4 w4(1)/v^4
+(ARGUED; it is GL-T's frozen formula of s.2.6 in the GW limit). GL-HS's formula sets dK1 = 0. In the GW reading B is
+one loop, so 2 K dK1 / B is of the size of Lam_h; its relative size against the exchange is 2 dK1/K.
+(a) dK1.
+- H*: dK1 = +0.0053474 = +0.189 K. Central differences in a with steps 4e-3, 2e-3, 1e-3, 5e-4: 0.00534741, 0.00534738,
+  0.00534738, 0.00534738 (converged to 1e-8 relative). w2(1)/v^4 = -3.179419e-3 both by my exact second-derivative
+  (Daleckii-Krein) formula and by GL-HS's polynomial fit; the a-derivative of the fit gives 0.0053474 as well. GL-T's
+  RC3 problem (steps crossing a zero-mass log) is absent here: the lightest tuned heavy doublet is at 0.0258 v^2 at
+  a = 1 and reaches zero only at a ~ 0.83.
+- Its parts (GL-HS's projected heavy subspaces): heavy scalars +0.00263 (coloured Sigma +0.00135, Delta_L +0.00112,
+  Delta_R +0.00034, the tuned doublets -0.00018), heavy vectors +0.00273, heavy fermions -0.000005. Exact heavy
+  eigenvalues (heavy-light mixing kept, light-light pairs dropped): +0.0053435 (scalar mixing +1.3e-6; the seesaw
+  mixing doubles the tiny fermion part). So the projection is not the issue.
+- In lambda(m_R): -(2 K dK1 + dK1^2)/B = -0.0394 (2.0 window widths): M_h 125.13 -> 110.78 GeV, still long-lived.
+  The strict first-order truncation gives 112.2 GeV ((a) alone) and 111.3 GeV ((a) + (b)).
+- P2's H record (the other feasible record asked for): dK1 = +0.0018152 = +0.065 K (exact eigenvalues +0.0018154);
+  -0.0123 in lambda; M_h 125.20 -> 121.21 GeV.
+- Scale test (rb4_scale.py, P1): the full-theory couplings run to mu (continued below m_R for mu < m_R), the light
+  state recomputed at mu, the tuning re-set there, every log at mu, v and B held, the SM side matched at mu:
+    mu/m_R      K        dK1       K + dK1   M_h: GL-HS formula   (a)      (a) + (b)
+    0.500    0.019128  +0.014518  0.033646        137.98         109.71    109.59
+    0.707    0.023513  +0.010286  0.033799        133.10         109.86    109.27
+    1.000    0.028304  +0.005347  0.033651        125.13         110.78    109.44
+    1.414    0.033681  -0.000695  0.032986        110.65         112.97    110.62
+    2.000    0.039901  -0.008474  0.031426         77.69         117.00    113.53
+  GL-HS's formula moves by 60 GeV over a factor 4 in mu, because K runs fast and enters the 1/loop-enhanced exchange.
+  The corrected formula moves by 4-7 GeV. So the correction is not optional: the frozen formula's 125.13 GeV at H* is
+  a choice of matching scale. P2's H record, the same test:
+    mu/m_R      K        dK1       K + dK1   M_h: GL-HS formula   (a)      (a) + (b)
+    0.500    0.018113  +0.011317  0.029430        138.50         121.20    121.08
+    0.707    0.022704  +0.007070  0.029774        133.60         120.79    120.36
+    1.000    0.027844  +0.001815  0.029659        125.20         121.21    120.26
+    1.414    0.033750  -0.004976  0.028774        108.89         122.93    121.31
+    2.000    0.040740  -0.014172  0.026568         66.87         126.43    124.16
+  Here too the frozen formula spans 72 GeV and the corrected one 4-6 GeV. At P2 the corrected M_h (120.3 GeV at m_R)
+  lies 2 GeV below the window, inside this residual scale dependence: P2 is excluded at the central scale, not robustly.
+(b) The spectrum behind B.
+- B (GL-S's cw_AB at mu*) has the 16 colour-singlet doublet fields untuned and the light state in; the doublets are
+  2.3 % of it. With the tuned spectrum (masses mu_i phi^2 - lam_h v^2; the four light-doublet states out; the
+  vacuum shift included to first order): B_t = 0.008210 at m_R (-2.24 %) and 0.008110 at mu* (-3.42 %). Alone: M_h
+  125.13 -> 124.45 GeV (-0.7). With (a): 110.78 -> 109.44 GeV (m_R) or 108.70 GeV (mu*). At P2's H record: -2.6 %,
+  M_h -0.8 GeV alone, 121.21 -> 120.26 with (a). So the effect is real but small here. In GL-T's P1 stiffness the
+  same kind of shift doubled a small one-loop part of a tree-sized B_rad; the GW B is all one loop, but it is
+  dominated by the heavy vectors (46 %) and the heavy scalars, and the doublets are only 2.3 % of it.
+- The GW vacuum condition. At tree level the tuning does not enter it: the tuning is quadratic in the doublet fields,
+  which vanish on the D5 ray, so V_4(n_D5; mu*) = 0 and mu* are unchanged (THEOREM). At one loop it does: the tuned
+  doublet loops shift V'(v) by +1.43e-4 v^3, which moves the GW vacuum by d ln v = -2.1e-3 (M_WR/m_R 1.4276 ->
+  1.4246, ESTIMATE to first order; P2: -4.3e-3). Negligible for the band.
+Along the corner, with (a) and (b) (rb3_records.py, rb3b_e4.py):
+    record (target tan b)   |E(m_R)|   M_h: frozen   (a)      (a) + (b)   strict   dK1/K    dB/B
+    P1 0.9965                0.0229     115.99      96.47     93.65      96.26   +0.161   -0.029   short-lived
+    P1 0.997                 0.0266     121.15     104.64    102.74     104.91   +0.175   -0.025   short-lived
+    P1 0.99735 (H*)          0.0299     125.13     110.78    109.44     111.32   +0.189   -0.022
+    P1 0.9975                0.0316     126.93     113.52    112.40     114.16   +0.197   -0.021
+    P1 0.998                 0.0388     133.34     123.09    122.55     123.97   +0.237   -0.016   long-lived
+    P2 0.965                 0.0253     110.88     104.89    102.24     102.74   +0.049   -0.036   short-lived
+    P2 0.970                 0.0291     116.74     111.58    109.75     110.14   +0.054   -0.032
+    P2 0.9725                0.0312     119.72     114.98    113.50     113.84   +0.058   -0.030
+    P2 0.975                 0.0337     122.72     118.39    117.22     117.52   +0.061   -0.028
+    P2 0.9775                0.0364     125.72     121.79    120.89     121.15   +0.066   -0.025
+    P2 0.97707 (H)           0.0359     125.20     121.21    120.26     120.53   +0.065   -0.026
+  The E-4 records around H* move by -9 to -35 GeV ((a) + (b): 67.1-112.2 GeV; the seven feasible ones 106.7-112.2),
+  and the far root b85 -0.001 (|E| 0.083, K small) stays at 146.7 GeV. The lambda_N records stay at 110.78 GeV ((a)). So with (a), or with (a) and (b), exactly one of the 23 C1-C3 records is feasible: P1
+  0.998 (|E| 0.0388, tan b 0.99393, M_WR 1.444 m_R, long-lived). With B_t taken at mu* it is 122.17 GeV and none is.
+- Where along the corner? P1's corrected M_h rises by about 1330-1400 GeV per unit |E| between |E| 0.032 and 0.039, so
+  the window is crossed at |E(m_R)| ~ 0.0386-0.043 (ESTIMATE, by extrapolation beyond the last record). P2 would reach
+  122.2 GeV at |E| ~ 0.037-0.038 (ESTIMATE), beyond its last controlled record. No controlled record exists there.
+- Is SURVIVES-TUNED still right in substance? Only weakly. A window crossing still exists along the P1 corner, so the
+  word would survive under a corrected rule (the widths at the new headline were not computed; the b84/b85 structure
+  of A3 is unchanged, so TUNED, ESTIMATE). But H* is not feasible; the 12-record range 122.72-126.93 GeV and the
+  "P2 at 125.20 GeV" record do not survive; and the one surviving record sits 0.35-0.9 GeV above the lower edge, which
+  is inside the corrected formula's own scale dependence (109.3-113.5 GeV at H* over a factor 4 in mu) and inside the
+  two-loop proxy below. ARGUED.
+- What else of the same order is missing (ARGUED unless stated).
+  - The two-loop part of B. In the GW reading it corrects K^2/(4B) at relative one-loop order, as dK1 does. Proxy: B
+    computed with c(m_R) instead of c(mu*) is 5.2 % lower (0.007964 against 0.008398); that shifts lambda by -0.0050
+    (-1.6 GeV at H*) (NUMERICAL proxy, ESTIMATE as an error).
+  - The scale at which the tuned stiffness is evaluated (m_R or mu*): 0.7 GeV at H*, enough to remove the last
+    feasible record (above).
+  - The residual matching-scale dependence of the corrected formula: +-2 GeV at H* (table).
+  - The dilaton's own loops (its mass is one loop) and two-loop running from Lambda_b (GL-C) are higher order.
+- Record-level note (SHOULD-FIX 6): every GW-reading record that uses GL-HS's formula omits dK1 (GL-HS, GL-HR, GL-HE).
+  GL-T's R12 found -0.005 and +0.017 at GL-HS's two bulk record points; at the corner it is -0.039 (P1) and -0.012
+  (P2). GL-HE's 126.2 GeV at lambda_N = 1 has not been checked.
+
+A3 THE TUNING READING (brief item 3). rb5_b84b85.py (own solver). NUMERICAL.
+- The word. gleb_analyze.py implements s.4.2 with s.3.4 (c) literally: b84 and b85 have no feasible pair at +-0.01 or
+  +-0.001 of max|b|, so their widths are the bounds w < 1e-3, and SURVIVES-TUNED follows. Correct as the rule's output.
+- b84 = b85 = 0 exactly (b86, b93 along H*'s direction, amplitude scanned at a = 0.96, 1.5, 2.5, 4, 6): no controlled
+  fit at any of them. The fit needs y = 3.2-7 (outside the domain, or the up-run blows up before Lambda_b). So b84 and
+  b85 are not negligible small entries: they are required. b84 alone sources the light state's phi_d admixture
+  (E_phi_u-phi_d), which fixes y through the b/tau fit; y is then pinned by the top fit.
+- b85 = 0 alone (b84, b86, b93 along H*'s direction): R_G = +0.0020 at a = 0.864 and +0.0166 at a = 1.104, no root
+  on [0.9, 1.15] a_H; by extrapolation the root moves to a ~ 0.83, |E| ~ 0.026, M_h ~ 120 GeV with the frozen formula
+  (ESTIMATE). So b85 also matters at the few-GeV level along H*'s direction (re-tuning b84 was not tried).
+- So the tuning is not a hierarchy (small entries that could be dropped) but a tuning of two required small entries.
+  Against their own sizes: b84's window is narrower than the FINE step (21 % of |b84|); the R_G slopes give about +-2 %
+  of |b84| for the 6 GeV window (ESTIMATE, linearised). b85's FINE step (4.6 |b85|) does not resolve its own-size
+  width. GL-HE's referee found the same structure at lambda_N = 1 (b84 ~ 0.2 of itself).
+- The COARSE cut (D4) is allowed by s.8, but its stated reason is incomplete: "it can only raise a width that MAIN or
+  FINE already decide". For b84 and b85 MAIN and FINE decided only bounds; a feasible +-0.1 pair would have set
+  w >= 0.2 by s.3.4 (c) and could have changed the word. Given no fit at b84 = b85 = 0 and none at +-21 % of b84, such a
+  pair is implausible (ARGUED). SHOULD-FIX 3.
+
+A4 ORDER (brief item 4). rb8_order.py. NUMERICAL.
+- At H*'s GW coefficients c_e = c(mu*) from my own down-run (V_4(n_D5) = 1.7e-17; largest charged coupling 0.1155,
+  largest neutral 0.265): my multistart, 68 starts (W1's 11 special and GL-S's 9 Sigma starts, 32 Gaussian starts seed
+  2029, 16 mixed starts n_D5 + t x with x random in Phi + Sigma, in Phi + Sigma + Delta_L, or in all fields, t = 0.3-1),
+  my L-BFGS-B on V_4(p/|p|) + (|p|^2 - 1)^2: minimum +1.7e-17 at the D5 orbit (53 of 68 starts end there); the lowest
+  other minimum is 0.01075 (a rank-2 Delta_R direction). No mixed Delta_R-Phi-Sigma direction lies below D5.
+- Stress test (the charged part of c_e scaled; not a physics point; 48 starts each): x2: D5, the next minimum 0.01075
+  (the same Delta_R direction); x3: D5, the next minimum 0.01004, now a Sigma-dominated direction (the charged couplings
+  pull it down); x5: ORDER FAILS: a mixed Delta_R + Phi_dn + Sigma direction (norms 0.61 / 0.22 / 0.28, stabiliser 9)
+  reaches V_4 = -3.37e-3, below D5 (7 of 48 starts end at D5). So mixed Delta_R-Phi-Sigma directions do open, but only
+  when the charged couplings are 3-5 times larger than at H* (GL-HE's A point failed already at x3). ORDER at H* holds
+  with a factor 3-5 of margin in the charged couplings.
+
+A5 A1 AND THE STRONG LIMIT (brief item 5). rb7_checks.py. THEOREM and COMPUTER-ASSISTED.
+- Own derivation (THEOREM). For V = (lambda/4)(phi.phi)^2 + b Q, 16 pi^2 dV/dt = (1/2) tr (V'')^2 at one loop. Linear in
+  b: lambda b [phi^2 Lap Q + 2 phi.Q''.phi] = lambda b [phi^2 Lap Q + 24 Q]. Harmonic Q ([4]): 24 lambda b. Q = phi^2 X with
+  X a traceless quadratic form ([2]): Lap Q = (2N + 8) X, so 2(N + 16) lambda b = 528 lambda b. The singlet: 2(N + 8)
+  lambda^2 = 512 lambda^2. Hence d ln b_[4]/d ln lambda = 24/512 = 3/64 and d ln b_[2]/d ln lambda = 528/512 = 33/32.
+  The linearised flow at lambda cN commutes with O(248), so by Schur's lemma it multiplies each irreducible component
+  by one number: the pole region rescales every [4] direction by the same factor and selects none.
+- Checked on the structure constants: the charged block of sum_k Gm[m, k, l] cN_k (and its symmetrised form) has
+  eigenvalues 24 (x104) and 528 (x4) to 4e-12, no others (imaginary parts <= 7e-13; off-blocks 2.8e-11);
+  Gm(cN, cN) = 1024 cN (residual 5e-14).
+- CONVERGED is the rule's literal output (|Delta M_h| 0.0025 GeV, |Delta|E||/|E| 6e-5, flags unchanged) and is right in
+  substance: the m_R record is fixed by the IR value of the singlet coupling. With (a) as well: 110.785, 110.781,
+  110.778 GeV at lambda_N 1e3, 1e4, 1e5 (NUMERICAL). b has no limit (lambda_N^(3/64)), as stated.
+
+A6 NO-ATTRACTOR (brief item 6). rb7_checks.py. COMPUTER-ASSISTED and ARGUED.
+- From out/E3_ATT.json: my SVD of the real 8 x 108 response equals the record's (0.618414 ... 0.116030; rank 8); my
+  overlap minimum over the 52-direction set is 6.858e-7 (record 6.858e-7), median 0.516, 43 feeding singles. My own
+  down-runs reproduce the single responses of 84, 147 and 125 to 1.6e-9, 2.6e-9 and 7.5e-10.
+- The measure and the basis. The overlap minimum and the medians depend on the basis normalisation and on the random-
+  direction measure (the basis is not orthonormal), and pairs of single invariants feeding different E entries are
+  orthogonal by construction, so the 0.99 rule is easy to fail. But the rank is basis-independent: a rank-8 linear map
+  cannot send every boundary direction to one pattern. So NO-ATTRACTOR, and "(iii) does not reduce to one amplitude",
+  follow (ARGUED). The lambda_N-independence of each direction's pattern (overlaps 1 - 1e-9) is what A1 predicts.
+
+A7 E-3 (c), THE ONE-NUMBER SCREEN (brief item 7). rb6_one.py, rb6b_j86.py. NUMERICAL.
+- The 12 sign changes of the 40-point screen (out/E3_ONE.jsonl), read point by point: 10 are not poles. For 84 (both
+  signs) the fit has y 0.0026, s ~ 194-213 on both sides; for 90 and 93 y ~ 590-700; for 94 y ~ 110-140 and ~ 940-1600.
+  y and s are finite and continuous across them: these are genuine sign changes of R_G at non-perturbative Yukawas
+  (outside the fit domain), not poles. Excluding them is right; calling them "poles" is not.
+- The two of 86 are not state jumps. My 4000-point screen (same construction: c_m linear in b at H*'s (y, s), D_j from
+  my own down-runs) shows the light state rotating fast but continuously (eigenvector overlap > 0.5 between neighbours),
+  through a pole of the fit (y -> infinity near a ~ 0.0225), and an in-domain sign change at a = +-0.02317: y 0.641 ->
+  0.674, s 0.0198, R_G -3.8e-3 -> +2.0e-2, |E| 0.0044. The 40-point screen stepped over it, and D4's filter then
+  dropped it (one end was outside the domain on the coarse grid).
+- Self-consistently (own solver, b = a e_86, sign + only): the fixed point exists only in a window narrower than 1e-3
+  in a; at
+  a = 0.0232, R_G = +0.074 (y 0.7499, tan b 0.993, |E| 0.0044); 0.0215, 0.0225, 0.0229, 0.0235, 0.0240, 0.0270 are out of
+  the fit domain, 0.0250 is inadmissible (S4). A self-consistent root was not located; finer steps were not run.
+- Consequence. Any root there has |E| ~ 0.004, where K ~ 0.04 and the scalon exchange is about twice Lam_h: no
+  electroweak vacuum (ESTIMATE). So "no feasible one-number record" and the PQ count 4 stand. But R6's "No single
+  PQ-charged invariant gives a controlled fit" and the report's "all screen sign changes were poles or state jumps" are
+  not established. SHOULD-FIX 2.
+
+A8 THE CONTROLS AND THE COPY (brief item 8). rb10_c2_r7.py. COMPUTER-ASSISTED.
+- The copy: all 17 vendored files and the 6 read-only libraries match gleb/vendor_glhe/SHA256SUMS.txt (23/23), and the
+  copies' hashes equal those in protocol s.0.4.
+- C1 was not redone with my code; my reproduction of all 24 controlled records (A1) is the stronger check of the
+  pipeline. C2 (my integrator on GL-S's own 83 model and on the 191 model with zero charged couplings, at H*'s (y, s)
+  and Lambda_b): boundary neutral parts 1.9e-13, c(m_R) neutral 1.09e-8 (relative), doublet blocks 8.9e-10
+  (absolute); the charged couplings stay at 3.3e-10 (my beta keeps the charge-violating fit-noise blocks that GL-EB's
+  BlockBeta drops; GL-EB: 2e-15). PASS, as recorded. C4 not redone (GL-HE's referee reproduced the A point; GL-EB's C4
+  reproduces it on the copy).
+- GL-HE's referee (working/referee_glhe.txt) found nothing wrong in the machinery GL-EB copied: the 191 running checked
+  independently, the A point reproduced, ORDER at A with 16-52 random starts. Two of its findings bear on GL-EB: its
+  stress test (charged couplings x3) failed ORDER at A (minV -9.7e-4); and its next-order caveat (2-3 GeV). Neither it
+  nor GL-HE's machinery covers dK1 (A2) or the holomorphic coloured block in (iv) (A9).
+- R7 (the O(b^2) back-reaction), at H* with my code: the neutral part of c(m_R) moves by up to 1.05e-3 at b_H and by
+  a quarter of that at b_H/2 (ratio 4.010): exactly quadratic. The doublet blocks shift by +3.0e-4 (M_u sigma-sigma),
+  -7e-5 (M_u phi-phi), +2.2e-4 and +1.9e-4 (M_d diagonal) v^2. With the b = 0 blocks and E(b_H) the light fit gives
+  tan b 0.99783 and R_G -2.1e-3, against 0.99435 and 0 with the full blocks. R7's reading is reproduced (NUMERICAL).
+
+A9 (iv) AT H* AND THE OTHER RECORDS (brief item 9). rb7_checks.py, rb7b_iv.py, rb7c_iv_e4.py. NUMERICAL.
+- My code: lam_light = the lowest M4 state at mu* (E from c_e), lam_col = the lowest coloured Sigma state, the CW parts by
+  second derivatives of the full untuned one-loop potential at v n (units mu* = 1, Richardson over 0.02 and 0.01 v).
+- Reproduction: with lam_col from the Hermitian sector blocks only (GL-HS's iv_at), every record's tree and CW numbers
+  are reproduced (H*: tree +0.013332, CW +0.018017 against +0.013332, +0.018016).
+- The issue. At P1 the PQ-charged couplings give the coloured Sigma states a holomorphic mass block (z z terms; allowed
+  once PQ is broken by Sigma Sigma-type couplings, here b93 = RR~SS and its running): max |M_hol| 0.0114-0.0193 at mu*.
+  It splits each coloured level, and the full real coloured Hessian has its lowest state 0.0114-0.0193 below the
+  Hermitian-only one. At P2, where b93 = 0, the block is <= 3e-9 and nothing changes.
+    record          lam_col: Hermitian / full   Delta_iv tree: record / full   Delta_iv CW: record / full
+    P1 0.9965         0.076621 / 0.065179          +0.00644 / -0.00500           +0.01110 / -0.00039
+    P1 0.997          0.076799 / 0.063547          +0.01005 / -0.00320           +0.01472 / +0.00142
+    P1 H*             0.076983 / 0.062091          +0.01333 / -0.00156           +0.01802 / +0.00306
+    P1 0.9975         0.077084 / 0.061362          +0.01499 / -0.00073           +0.01968 / +0.00390
+    P1 0.998          0.077576 / 0.058307          +0.02211 / +0.00284           +0.02683 / +0.00748
+    P2 (all six)      unchanged (block <= 3e-9)    +0.0099 ... +0.0212           +0.0147 ... +0.0260
+    E-4, 7 feasible   0.0769-0.0771 / 0.0613-0.0628  +0.0119 ... +0.0149 /       +0.0166 ... +0.0196 /
+                                                   -0.0022 ... -0.0009           +0.0025 ... +0.0037
+    E-4, 5 others     b84 +0.01: -0.00320 / -0.00753; b84 +0.001: +0.00389 / -0.00396; b85 +0.001: +0.00586 / -0.00298;
+      (CW record/full) Lambda_b LO: +0.01559 / +0.00185; b85 -0.001 (|E| 0.083, block 0.041): +0.07092 / +0.02978
+- So at P1 the (iv) margins are a factor 5-7 smaller, the tree value is negative at all nine feasible P1 records
+  (-0.0022 to -0.0007) and at four of the five P1 grid records, and the CW value is negative at four C1-C3 records
+  (P1 0.9965, b84 +0.01, b84 +0.001, b85 +0.001). By s.4.4 the word stays RIGHT over the 12 feasible records (CW
+  +0.0025 to +0.0260, all positive) and MIXED over the 23 C1-C3 records (-0.0075 to +0.0298). With the corrected
+  matching (A2) the one feasible record, P1 0.998, has +0.0075 (tree +0.0028): RIGHT. MUST-FIX 2 (the numbers and the
+  P1 tree sign). The same Hermitian-only lam_col sits in GL-HE's machinery (record-level, SHOULD-FIX 6).
+
+A10 PROCEDURE (brief item 10). COMPUTER-ASSISTED (hashes, file times) and ARGUED.
+- The prefix: sha256 over the bytes up to and including the marker text = beda10406a07748b...acaf (GL-HS's convention;
+  the witness; no CR bytes; one marker). Every decisive script (gleb_e1-e4.py, gleb_analyze.py) calls assert_frozen().
+  gleb_diag_backreaction.py does not; it produces only R7, a reading (MINOR 2).
+- File times (UTC): controls and smoke files 17:59-18:24:53; witness 18:25:46; first decisive outputs E1_P2/P1 18:49:58 /
+  18:50:58. gleb_e1.py 18:04:28 and gleb_e2.py 18:05:51 are older than the freeze and unchanged since. gleb_check_D1.py
+  19:00, its output 19:03:55, D1 written 19:04. gleb_e3.py 21:15:46, gleb_e4.py 21:16:31, gleb_lib.py 21:16:44 (after
+  E3_ATT 20:41:51 and E3_LN 21:08:42, while the two E-4 MAIN workers started 20:42 and 21:09 ran on the code they had
+  loaded); D4 written 21:18; gleb_analyze.py 22:04:41.
+- The post-freeze code. No diff is possible (gleb/ is untracked). The final gleb_lib.py contains D1's Broyden fixed
+  point (with the plain iteration kept), D2's AMP_XTOL_D2 and the memo, D4's ONE filter and the WIDE_MH / WIDE_NMAX
+  constants, and nothing else I could see that touches a rule: every rule constant equals the frozen text (E2_MH
+  114-136, H_STEPS 3, the brackets (0.7, 1.3), (0.4, 1.8) and the scan (0.2, 3, 15), PQ steps 0.01 / 0.001 / 0.1,
+  Lambda_b steps 0.01 / 0.001, WIDTH_MIN 1e-2, DM_WINDOW 6, the attractor constants 0.99 / 8 / 2026 / 1e-2, LN_SET, S3's
+  1e-4 and 1e-6, ORDER's 6 starts, seed 77 and -1e-9, SM_HIGGS 122.2-128.2). gleb_analyze.py implements s.4 literally.
+- D1-D5. D1 (Broyden) followed two seen amplitude values (a bracket) and changes the numerics only. My own check at
+  H* (rb9_fp_plain.py; same perturbed start y_H x 1.03, s_H x 0.97; tolerance 1e-10): GL-HE's plain iteration takes 49
+  evaluations (contraction 0.67 per step, not D1's ~0.4-0.5), Broyden 3 new ones; the two fixed points agree to 4.5e-11
+  in y and 3e-13 in s, and both lie 6.4e-7 in y from the record's (the integrator difference, A1). So D1 changes no
+  record quantity. D2 (xtol 1e-7 in E-3/E-4): R_G's slope is ~0.06 per unit a, so |R_G| <~ 6e-9 at
+  the root; harmless. D3: order of runs; a 60 s three-process overlap (disclosed; MINOR 3). D4: the COARSE cut (A3)
+  and the ONE filter (A7) both mattered in kind, though neither changes a frozen verdict word on the evidence; D4 was
+  written after one E-4 MAIN record (b84 +0.01 failing) was known, which did not yet decide COARSE's relevance. D5:
+  the controlled widening cut; it cannot change the main word (the widths are at H*).
+- The unread smoke records (prefreeze_smoke.jsonl, prefreeze_smoke2.json): at NE (Lambda_b 3e15 GeV, (0.2, H), (y, s) =
+  (0.6, 0.01)) nothing is self-consistent (fit y 254, R_G -0.45), M_WR is 2.34 m_R and M_h 93 GeV. Nothing decisive and
+  nothing like the outcome, unlike GL-T's smoke records.
+- The verdict words are the literal outputs of gleb_analyze.py against s.4 (checked line by line).
+
+A11 WORDING, R5 AND a0 (brief item 11). rb7_checks.py. ARGUED; a0 COMPUTER-ASSISTED.
+- "the corner survives the controlled treatment" (R2 iii) and "Fix 2 works as a construction ... at both corner
+  points" (report s.1): not with the corrected matching (A2). MUST-FIX 1.
+- "a boundary PQ breaking of relative size 1e-5 becomes an O(1) one at m_R": the ratio 1e-5 compares b with the singlet
+  norm coupling lambda_N at Lambda_b. The [4] charged couplings are O(0.1) at Lambda_b and O(0.1) at m_R (the strong
+  region multiplies them by (lambda/lambda_N)^(3/64) ~ 0.6); what changes is the singlet, from 1e4 to O(0.1). Nothing
+  is amplified. SHOULD-FIX 4.
+- a0 = c.tau/(16 pi N) at H* (tau of the 83 neutral invariants from glt/glt_tau.npy; the first 83 entries of the 191
+  basis are GL-S's basis exactly; a0(cN) = 250/(16 pi) = 4.973592 reproduced): 0.480 at m_R, 0.509 at mu*, 0.543 at
+  7.2e13 GeV, 0.626 at 1.15e14, 0.741 at 1.84e14 (~ v), 0.910 at 2.9e14, 1.19 at 4.7e14, 3.39 at 1.2e15 GeV. So H* is
+  inside the strict bound |a0| <= 1/2 at m_R by 0.02, outside it at mu* and at v, and outside the lenient bound 1 above
+  4.7e14 GeV. The PQ-charged couplings do not change a0: their sphere traces vanish (tau_m = (1/2) Lap^2 I_m is a
+  constant of the invariant's PQ charge, hence zero for a charged invariant; THEOREM). They can change the largest
+  coupled-channel eigenvalue only at second order, through the charged PS-singlet pair states (Phi Phi, Sigma Sigma):
+  of order (0.12/(32 pi))^2/0.47 ~ 3e-6 (ESTIMATE). SHOULD-FIX 5 (say so in the report).
+- R5: NOT MET is right: B1 kept, (iii) as 4 boundary numbers, generic one-loop field theory, nothing from the DeWitt
+  metric.
+
+=====================================================================================================================
+B. CORRECTIONS (OLD -> NEW). Report = gleb/GLEB_REPORT.txt; protocol = the text below the marker of
+   working/GLEB_PROTOCOL.txt (never above it; a REFEREE CORRECTIONS block, as for GL-T, keeps the prefix hash).
+=====================================================================================================================
+MUST-FIX 1 (A2; the matching formula omits the one-loop cubic). NUMERICAL.
+- Report s.1. OLD "- Main verdict: SURVIVES-TUNED. NUMERICAL.
+    - The headline H* (s.3.3) is feasible."
+  NEW "- Main verdict: SURVIVES-TUNED. NUMERICAL. This is the literal output of the frozen rules, whose matching formula
+    (GL-HS's) omits the one-loop correction dK1 to the dilaton-h^2 cubic, a same-order term in the GW reading
+    (referee). With it (dK1 = +0.19 K at H*), H* is not feasible (M_h 110.8 GeV; 109.4 GeV with the tuned stiffness),
+    and of the 23 C1-C3 records only P1's grid record at target tan b 0.998 (|E(m_R)| 0.0388) is feasible: 123.1 GeV
+    (122.6 GeV with the tuned stiffness), at the window's lower edge and inside the formula's theory error.
+    - With GL-HS's formula, the headline H* (s.3.3) is feasible."
+- Report s.1. OLD "C1-C3): M_h 122.72-126.93 GeV, |E(m_R)| 0.0285-0.0364."
+  NEW "C1-C3): M_h 122.72-126.93 GeV, |E(m_R)| 0.0285-0.0364, with GL-HS's formula. With dK1 one of them remains (P1
+    0.998, |E(m_R)| 0.0388, 122.6-123.1 GeV); P2 has none (its best is 120.9-121.8 GeV)."
+- Report, Reading. OLD "- Fix 2 works as a construction. With (iii) as boundary couplings run with everything else, GL-HS's tan b -> 1 corner
+    keeps a light Higgs at 125 GeV with every frozen condition met, at both corner points (P1 and P2)."
+  NEW "- Fix 2 works as a construction only with GL-HS's matching formula. With it, with (iii) as boundary couplings run
+    with everything else, GL-HS's tan b -> 1 corner keeps a light Higgs at 125 GeV with every frozen condition met, at
+    both corner points (P1 and P2). With the one-loop cubic dK1 that the formula omits (referee), M_h is 10-19 GeV lower
+    at P1 and 4-6 GeV lower at P2; the window is then reached only on the P1 corner, at |E(m_R)| ~ 0.039-0.043, by one
+    controlled record at its lower edge. The corrected formula is scale-stable (109-114 GeV at H* for mu = m_R/2 to
+    2 m_R); GL-HS's is not (138-78 GeV)."
+- Protocol R2 (iii). OLD "(iii) So the corner survives the
+    controlled treatment: M_h passes 125.2 GeV at |E(m_R)| = 0.030 (P1) and 0.036 (P2),"
+  NEW "(iii) So, with GL-HS's matching formula, the corner survives the controlled treatment: M_h passes 125.2 GeV at
+    |E(m_R)| = 0.030 (P1) and 0.036 (P2) [referee: with the one-loop cubic dK1, which that formula omits, H* gives
+    110.8 GeV and only P1's 0.998 record (|E| 0.0388) stays in the window],"
+- Protocol R9. OLD "12 feasible (M_h 122.72-126.93 GeV, |E(m_R)| 0.0285-0.0364). H* = P1's H record, feasible."
+  NEW "12 feasible (M_h 122.72-126.93 GeV, |E(m_R)| 0.0285-0.0364). H* = P1's H record, feasible. [Referee: all with
+    GL-HS's formula; with dK1, one feasible (P1 0.998), H* at 110.8 GeV.]"
+- NOTE.md and any summary: state M_h at H* as "125.1 GeV with GL-HS's formula; 109-111 GeV with the one-loop cubic"
+  and the needed |E(m_R)| as "~0.039-0.043 (P1 only)".
+
+MUST-FIX 2 (A9; (iv) misses the holomorphic coloured block at P1). NUMERICAL.
+- Report s.1. OLD "vacuum (tunnelling margin +0.043); Delta_iv (CW) +0.018."
+  NEW "vacuum (tunnelling margin +0.043); Delta_iv (CW) +0.0031 (tree -0.0016; GL-HS's iv_at, which reads only the
+    Hermitian blocks, gives +0.018)."
+- Report s.1. OLD "- (iv): RIGHT over the feasible records: Delta_iv (CW) +0.0166 to +0.0260 at all 12. NUMERICAL. Over all 23 C1-C3
+    records the word is MIXED: one C1-C3 record without an electroweak vacuum (the far root of b84 +0.01, a = 0.29) has
+    -0.0032; the others are +0.0039 to +0.071."
+  NEW "- (iv): RIGHT over the feasible records: Delta_iv (CW) +0.0025 to +0.0260 at all 12 (P1 +0.0025 to +0.0039; P2
+    +0.023 to +0.026). NUMERICAL. At P1 the PQ-charged couplings (b93 and its running) give the coloured Sigma states a
+    holomorphic mass block (0.011-0.019 at mu*) that lowers the lowest coloured state by 0.011-0.019; the tree value is
+    negative at all nine feasible P1 records (-0.0022 to -0.0007) (referee). Over all 23 C1-C3 records the word is MIXED:
+    -0.0075 to +0.0298, negative at P1 0.9965, b84 +0.01, b84 +0.001 and b85 +0.001."
+- Protocol R2, H* line. OLD "Delta_iv tree +0.0133, CW +0.0180. FEASIBLE."
+  NEW "Delta_iv tree +0.0133, CW +0.0180 (Hermitian blocks only; with the coloured holomorphic block, tree -0.0016,
+    CW +0.0031: referee). FEASIBLE."
+- Protocol R9. OLD "(iv) (s.4.4): RIGHT over the 12 feasible records (Delta_iv CW +0.0166 to +0.0260); MIXED over the 23 C1-C3 records
+    (-0.0032 to +0.0709)."
+  NEW "(iv) (s.4.4): RIGHT over the 12 feasible records (Delta_iv CW +0.0025 to +0.0260 with the coloured holomorphic
+    block, referee; +0.0166 to +0.0260 without); MIXED over the 23 C1-C3 records (-0.0075 to +0.0298; without the
+    block -0.0032 to +0.0709)."
+
+SHOULD-FIX 1 (A2 b; the tuned spectrum in B and the GW vacuum). NUMERICAL.
+- Report s.5. OLD "- Two-loop running, heavy-light mixing in the thresholds, a 248-field minimisation of the tuned one-loop potential;"
+  NEW "- The one-loop dilaton-h^2 cubic dK1 and the tuned spectrum in the stiffness B, both absent from GL-HS's formula
+    (referee: -14.4 GeV and -0.7 GeV at H*; B with the tuned doublets 2.2-3.4 % lower; the GW vacuum unchanged at tree
+    level and moved by d ln v = -2.1e-3 at one loop). Two-loop running (the two-loop part of B: ~1.6 GeV by a scale
+    proxy, referee), heavy-light mixing in the thresholds (referee: < 0.2 GeV), a 248-field minimisation of the tuned
+    one-loop potential;"
+
+SHOULD-FIX 2 (A7; the one-number screen). NUMERICAL.
+- Report s.1. OLD "No single PQ-charged invariant
+    gives a controlled fit (E-3 c, screen level): the count does not drop to 1."
+  NEW "No single PQ-charged invariant gives a feasible record (E-3 c, screen level; a root candidate along 86 at
+    |E| 0.0044 was not refined, and would have no electroweak vacuum: referee): the count does not drop to 1."
+- Report s.3.3. OLD "One-number screen: 12 sign changes, none in the fit domain."
+  NEW "One-number screen: 12 sign changes on the 40-point screen, none with both ends in the fit domain: 10 at
+    non-perturbative fits (s ~ 200 for 84, y ~ 110-1600 for 90, 93, 94), 2 along 86 across a fast continuous rotation
+    of the light state, inside which a 4000-point screen finds an in-domain sign change at |E| 0.0044 (referee)."
+- Report s.5. OLD "- E-3 (c)'s exact refinements: the D4 filter left none to refine (all screen sign changes were poles or state jumps);
+    roots the linear screen misses are not searched."
+  NEW "- E-3 (c)'s exact refinements: the D4 filter left none to refine on the 40-point screen. Its sign changes are not
+    poles: ten lie at non-perturbative fits; along 86 the coarse screen stepped over an in-domain sign change (|E|
+    0.0044; referee), which was not solved self-consistently. Roots the linear screen misses are not searched."
+- Protocol R6. OLD "No single PQ-charged
+    invariant gives a controlled fit at H*'s point: the lowest one-number count is not reached"
+  NEW "No sign change of the 40-point screen has both ends in the fit domain (along 86 a 4000-point screen finds one at
+    |E| 0.0044, not refined: referee), and no single PQ-charged invariant gives a feasible record at H*'s point: the
+    lowest one-number count is not reached"
+
+SHOULD-FIX 3 (A3; the tuning reading and the COARSE cut). NUMERICAL and ARGUED.
+- Report, Reading. OLD "Relative to b84 itself the step that destroys the
+    solution is 21 %."
+  NEW "Relative to b84 itself the step that destroys the solution is 21 %. With b84 = b85 = 0 there is no controlled
+    fit at any amplitude tried (0.96-6 a_H), and with b85 = 0 alone the root moves to a ~ 0.83 (M_h ~ 120 GeV)
+    (referee): the two small entries are required, not negligible, and b84's window is about +-2 % of b84 itself
+    (ESTIMATE, referee). The tuning is a tuning of required small entries, not a hierarchy."
+- Protocol D4 (by a corrections block). OLD "  - E-4 COARSE (+-0.1, GL-HE's base step) is cut, as s.8 allows: by s.3.4 (a) it can only raise a width that MAIN
+    or FINE already decide."
+  NEW (appended) "[Referee: for b84 and b85 MAIN and FINE decide only bounds; a feasible +-0.1 pair would have set
+    w >= 0.2 by s.3.4 (c) and could have changed the word. The cut is allowed by s.8, but not neutral in logic. Such a
+    pair is implausible: b84 = b85 = 0 and b84 +-21 % have no feasible root.]"
+
+SHOULD-FIX 4 (A11; "a 1e-5 breaking becomes an O(1) one"). ARGUED.
+- Report, Reading. OLD "At m_R the largest charged
+    coupling (0.09-0.17) is as large as the neutral quartics: a 1e-5 boundary breaking becomes an O(1) one because
+    the strong running shrinks the neutral couplings by ~1e5 and the [4] charged ones only by ~0.6."
+  NEW "At m_R the largest charged coupling (0.09-0.17) is as large as the neutral quartics. The ratio 1e-5 at Lambda_b
+    compares b with the singlet norm coupling lambda_N: the [4] charged couplings are O(0.1) at Lambda_b and at m_R
+    (the pole region multiplies them by ~0.6), while the singlet falls from 1e4 to O(0.1). Nothing is amplified."
+- Protocol R2. OLD "so a boundary PQ breaking of relative size
+    1e-5 becomes an O(1) one at m_R."
+  NEW "so the charged couplings, O(0.1) at Lambda_b, are still O(0.1) at m_R, while the singlet norm coupling falls
+    from 1e4 to O(0.1)."
+
+SHOULD-FIX 5 (A11; a0 at H*). COMPUTER-ASSISTED.
+- Report s.1, after the CONVERGED bullet, NEW "- Control (referee): the O(N)-singlet s-wave amplitude at H* is a0 = 0.480
+    at m_R, 0.509 at mu*, 0.74 near v and > 1 above 4.7e14 GeV: H* is inside the strict tree-unitarity bound
+    |a0| <= 1/2 at the matching scale only (by 0.02). The PQ-charged couplings leave a0 unchanged (their sphere traces
+    vanish, THEOREM) and the largest coupled-channel eigenvalue changes only at second order (~3e-6, ESTIMATE)."
+
+SHOULD-FIX 6 (record-level, for NOTE.md; not GL-EB's text alone). ARGUED from A2 and A9.
+- GL-HS's matching formula omits dK1 in every record that uses it in the GW reading (GL-HS, GL-HR, GL-HE, GL-EB). At
+  the corner it is -0.039 (P1) and -0.012 (P2) in lambda(m_R); GL-T's R12 found -0.005 and +0.017 at GL-HS's two bulk
+  records. GL-HE's 126.2 GeV at lambda_N = 1 has not been checked.
+- GL-HS's iv_at reads lam_col from the Hermitian blocks only; that is exact only without PQ-charged couplings (true in
+  GL-HS, GL-HR). With Sigma Sigma-type charged couplings (GL-HE, GL-EB) the coloured holomorphic block must be included.
+
+MINOR
+- m1 (A1). S3's closure tolerance 1e-6 sits at the record's ODE tolerance: with my integrator H*'s recorded (y, s)
+  closes to 1.08e-6. No physics effect (M_h < 1e-6 GeV). Say "closed to < 1e-6 at the integrator's tolerance".
+- m2 (A10). gleb_diag_backreaction.py does not assert the prefix hash (it produces only R7, a reading). Say so.
+- m3 (A10). D3's 60 s three-process overlap is disclosed; fine.
+- m4 (A4). Report s.5 "ORDER used GL-S's multistart with 6 random starts per record; no larger-start check was run."
+  -> add "The referee's 68-start multistart (32 Gaussian and 16 mixed Delta_R-Phi-Sigma starts) at H*'s c_e confirms
+  D5 (next minimum 0.0107 above), also with the charged couplings doubled or tripled; with them x5 a mixed
+  Delta_R-Phi-Sigma direction lies below D5 (-3.4e-3)."
+- m5 (A8). C2's "the charged couplings stay zero (2e-15)" holds with BlockBeta, which drops the charge-violating fit
+  noise; with the full structure constants they stay at 3e-10. Harmless.
+- m6 (A3). At P2 the solved direction has b93 = -3.8e-9: three numbers in substance (b84, b85, b86). The PQ count 4 is
+  the rule's count; say "4 (3 at P2 in substance)".
+
+=====================================================================================================================
+C. THE VERDICTS
+=====================================================================================================================
+- Main verdict SURVIVES-TUNED: STANDS as the literal output of the frozen rules (s.4.2 with s.3.4 c and GL-HS's frozen
+  matching formula). In substance: with the one-loop cubic (MUST-FIX 1) H* is not feasible (110.8 GeV; 109.4 with the
+  tuned stiffness), one of 23 C1-C3 records remains in the window (P1 0.998, |E(m_R)| 0.0388, 122.6-123.1 GeV) at the
+  lower edge and inside the theory error, and the P2 corner has none at the central scale. The report's headline
+  numbers and its "fix 2 works ... at both corner points" must be restated.
+- E-3 (a) CONVERGED: STANDS (also with the corrected matching).
+- E-3 (b) NO-ATTRACTOR: STANDS.
+- PQ count 4: STANDS (no feasible one-number record); R6's "no controlled fit" wording does not (SHOULD-FIX 2).
+- (iv) RIGHT over the feasible records: STANDS as a word; the P1 numbers are wrong by a factor 5-7 and the P1 tree
+  values are negative (MUST-FIX 2). MIXED over the C1-C3 records stands.
+- R5 NOT MET: STANDS.

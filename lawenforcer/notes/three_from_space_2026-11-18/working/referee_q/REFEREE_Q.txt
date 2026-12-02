@@ -1,0 +1,264 @@
+REFEREE REPORT Q: NOTE.md sections 10 (last two blocks), 11, 12, 13; REPORT_Q1..Q4; DISPOSITIONS_LEP A1-A8
+19 Nov 2026. Independent referee (one agent). Folder: working/referee_q/. Nothing outside it was edited; nothing
+committed. All scripts here are mine (rq_*.py), written from the formulas in the reports, not from the agents' code.
+Tags: [C] computed here (script, output named); [H] by hand; [R] read only; [W] abstract page read on arXiv.
+
+=======================================================================================================================
+0. GRADES
+=======================================================================================================================
+OVERALL: MINOR. No verdict changes. Four statements are wrong as written and must be corrected (section 1).
+
+  item                                              grade    one line
+  ---------------------------------------------------------------------------------------------------------------
+  1  Q4 / section 13 / A8  (TIED-FIT-FAILS)         MINOR    verdict SURVIVES an independent fitter; one table entry
+                                                             wrong (a at M_Z), one lower bound false (3.22)
+  2  Q3 / section 12 / A6  (ABSORBS)                MINOR    V2c, V1g, count, null rate, lepton table all reproduce;
+                                                             "complex V2 leaves 3.2 at 2e16 GeV" is WRONG (it fits
+                                                             exactly)
+  3  section 10 additions / A1, A2, A7              MINOR    all numbers reproduce; A7's second sentence is WRONG;
+                                                             A1 needs its conditions stated
+  4  section 11 / A3                                ACCEPT   correct (two wording points)
+     Q1 / A4  (FOUND-BUT-CHARGED)                   MINOR    argued by a list plus a partial structural argument, not
+                                                             a proof; "every" must be "every one examined"
+  5  Q2 / A5  (CLOSE VARIANTS ONLY)                 ACCEPT   the three identifications agree with the abstract pages
+                                                             as far as an abstract can show
+
+=======================================================================================================================
+1. MUST CORRECTIONS
+=======================================================================================================================
+M1  REPORT_Q3 (sections 0, 3, table row V2), NOTE section 12 ("and at 2x10^16 GeV still chi^2 = 3.2"), REPORT_Q4
+    (prediction G0, section 5.5): the statement that the complex extended texture (V2, 12 parameters) cannot fit the
+    ten quark observables at 2e16 GeV, "carries an inequality there, in 1.8 sigma tension", is WRONG.
+    It fits EXACTLY. Evidence [C]: rq_v2_exact.py -> out_v2_exact.txt: 5 of 40 starts reach chi^2 < 1e-15; an
+    explicit solution is printed with all ten observables on target, and re-evaluated by SVD (a second method).
+    18 of the 40 starts stop at 3.225 to 3.236: the agent's value is a LOCAL-minimum family (the hierarchical
+    branch); the exact fits are on the non-hierarchical branch (|a0|, |a1|, |a2| comparable). Also
+    out_quarks_V2_2e16.txt (444 starts, ten lowest all 0.0000) and the "chi2_q 0.000" lines of out_cont_a_2e16_*.txt.
+    Consequences: (i) table row V2: 3.22 -> 0.00, "predictions left 0" at both scales; (ii) the bound "every tied
+    sub-case has chi^2(2e16) >= 3.22" (Q4 G0, 5.5) has a false premise; the bound from the record is 0. G0 should
+    be scored "premise false", not "held"; (iii) Q3's verdict ABSORBS is unchanged (strengthened).
+M2  REPORT_Q4 table, NOTE section 13 table, A8 ("even 16 complex parameters leave 13.7 / 5.9"): the M_Z value of
+    sub-case a is not 5.89. Basin hopping from the agent's own best point reaches 3.41 [C: rq_seed.py ->
+    out_seed_a_M_Z.txt; pulls: m_s -1.3, |V_ub| +1.1, rest below 0.5]; continuation from untied quark fits gives
+    3.79 and 3.87 [C: out_cont_a_M_Z_403.txt, _503.txt]. Replace by "<= 3.4 at M_Z" and describe a as: FAILS at
+    2e16 GeV (13.71, confirmed, see 2.1), fits weakly at M_Z. The 2e16 number and the verdict for the sub-cases
+    with relations do not change.
+M3  DISPOSITIONS_LEP A7, second sentence, and NOTE section 12 (aside), REPORT_Q3 5.5 (aside): "The theta13-theta12
+    relation belongs to the real texture, or to the complex one with s23^2 given" is WRONG in its second half.
+    With s23^2 PINNED (0.44, 0.47 or 0.50) and delta free, the complex base texture reaches every s13^2 from about
+    0.018 (0.021 at s23^2 = 0.50) up to at least 0.040 with chi^2 = 0.00 at the observed s12^2
+    [C: rq_lep.py s13b -> out_lep_s13b.txt]. What the complex texture gives is a LOWER BOUND on s13^2 (about 0.017
+    for any s23^2; 0.015 costs 8.1, 0.010 costs 64, as Q3 found), not a relation. A relation needs delta given as
+    well (count: 7 physical parameters, 7 observables: two mass ratios, r, three angles, delta).
+    Replace by: "... belongs to the real texture. The complex texture gives only s13^2 >~ 0.017 to 0.021 (rising
+    with s23^2); a relation needs both s23^2 and delta given."
+M4  DISPOSITIONS_LEP A1 and NOTE section 10 ("fits only for |delta| up to about 40 degrees and the lower octant";
+    "|delta| <~ 40 degrees is a consequence"): true only with two conditions that are not stated: s13^2 at its
+    measured value AND s23^2 >= 0.44. As an unconditional statement it is false: delta = 60 degrees fits with
+    chi^2 = 0.00 at s23^2 = 0.40 and delta = 50 at s23^2 = 0.42; with the five observables fitted and nothing
+    pinned, |delta| up to 88 degrees is reached at s23^2 < 0.40 [C: rq_lep.py grid, free -> out_lep_grid.txt,
+    out_lep_free.txt]. The lower octant (s23^2 < 0.50; nothing found above 0.498 in 1324 fits) and "delta = 180
+    impossible" stand. Inside the NuFIT 6.1 three-sigma range of s23^2 the bound of about 40 degrees stands, so
+    A2 is unaffected. Add the conditions.
+
+=======================================================================================================================
+2. ITEM 1: Q4, TIED-FIT-FAILS
+=======================================================================================================================
+2.1 Does "fails" survive? YES, for both sub-cases I was asked to attack, at 2e16 GeV.
+    My fitter (rq_q4.py, rq_cont_a.py, rq_seed.py) uses a different chart: M_d = X, M_e = Y, M_u = e^m (X + xi Y)
+    (derived in the header of rq_q4.py from the agent's form; for d: X, Y real, xi complex, 11 coordinates).
+    Sub-case d (11 parameters, 13 observables), 2e16 GeV [C]:
+      - four independent multi-start runs, 1889 converged starts in all (exact-mass starts, homotopy in the weight
+        of the lepton masses, wide starts), each followed by basin hopping on its five best: 38.6125, 38.6123,
+        38.6124, 38.6124 (out_q4_d_2e16_101..104.txt). The basins found, in order: 38.61, 52.78, 55.52, 57.88,
+        60.46, 62.83, 68.14, 73.39, 78.05. Nothing below 38.61.
+      - the agent's best point evaluated in my code: 38.613871 (its figure to all digits); 450 hops from it at
+        three kick sizes: 38.612288, no lower basin (out_seed_d_2e16.txt). Same pulls as reported (m_u +3.1,
+        m_d -4.2, |V_ub| +1.9, |V_cb| +1.8, J -1.3).
+      - caveat, plainly: my multi-start reached the 38.61 basin DIRECTLY only once in 1889 starts; the other
+        three runs reached it by hopping out of the 52.8, 62.8 and 68.1 basins. The basin is narrow, so a still
+        narrower and lower one cannot be excluded by either search. "Not shown global" stays; what is new is that
+        two unrelated codes and about 3000 starts between them agree on the same lowest value.
+      - M_Z: the agent's point is 19.892589 in my code; 180 hops give no improvement (out_seed_d_M_Z.txt). I did
+        not run a multi-start at M_Z.
+    Sub-case a (16 parameters, 13 observables), 2e16 GeV [C]:
+      - continuation from the UNTIED quark fit, as the brief suggested: M_e = g (M_u - al M_d) with al, g complex
+        is the tie; for each of 42 + 32 distinct untied quark fits (several of them EXACT, chi^2_q = 0, see M1) al
+        is solved for the lepton mass ratios and everything is then polished: lowest 13.7086, and the fifteen
+        lowest all lie in 13.709 to 13.712 (out_cont_a_2e16_601.txt, _402.txt). The best point is rebuilt from
+        A, B, r, rho and gives the same chi^2 (check that it is in the family).
+      - the agent's point: 13.710312 in my code; hops: 13.7086 (out_seed_a_2e16.txt, _b.txt).
+      - same defect as reported: m_d at 0.61 of its value (pull -3.3), m_s +1.0, m_c +0.9.
+      So 13.71 at 2e16 GeV is confirmed by three routes, and it is NOT explained by a floor in the quark sector
+      (there is none, M1): the 16-parameter tied form has a genuine inequality at 2e16 GeV.
+      At M_Z the agent's 5.89 is not the minimum (M2).
+2.2 The form and the Clebsch factors [H]. Correct. For F F^c Phi(1,2,2) and F F^c Sigma(15,2,2) with one Yukawa
+    matrix each, M_u = k_u Y1 + s_u Y15, M_d = k_d Y1 + s_d Y15, M_e = k_d Y1 - 3 s_d Y15, M_nuD = k_u Y1 - 3 s_u
+    Y15, which is M_u = A + B, M_d = r(A + rho B), M_e = r(A - 3 rho B), M_nuD = A - 3B with |r|, |rho|, arg rho
+    free. Equivalent statement used in my code: M_e lies in the complex span of M_u and M_d.
+    Conjugate couplings: I agree with the agent. If the complex bidoublets also couple through tau2 Phi* tau2 with
+    independent matrices, then M_u = P + Q, M_d = P' + Q', M_e = P' - 3Q', M_nuD = P - 3Q with P, Q, P', Q'
+    independent members of the span: M_u, M_d, M_e are three independent matrices and there is NO tie at stage 1.
+    The same holds if only one of the two channels has the conjugate coupling. So "tied" REQUIRES one coupling per
+    channel, i.e. holomorphy (supersymmetry) or a Peccei-Quinn-type U(1). That is a declared premise, and the
+    verdict is for that reading only. The report says this in section 1; A8 and the note do not (S1).
+    A real bidoublet would force |r| = |rho| = 1 and is rightly set aside.
+2.3 Parameter count: 16 for a is right as a count of the tied model; on the 13 stage-1 observables alone one of
+    the 16 (the relative phase of M_d and M_e) is invisible, so 15 act. Immaterial (rank 13 either way).
+2.4 Not checked by me: the null test (ranks 26/49, 38/49, 17/25), sub-cases b, b2, r0, c, cb2, all of stage 2
+    (neutrinos), the charged-lepton masses at 2e16 GeV at source (they agree with my memory of the same table,
+    which is not a check).
+
+=======================================================================================================================
+3. ITEM 2: Q3, ABSORBS
+=======================================================================================================================
+Reproduced [C: rq_quarks.py -> out_quarks_*.txt], with my own observable code and closed-form starts:
+    B0 (base, complex)          114.7026 (M_Z), 149.9092 (2e16)        as refereed
+    V2c (real + one phase)      0.009364 (M_Z; ten lowest of 751 starts identical), 3.500448 (2e16; ten lowest of
+                                763 identical). Jacobian: 9 non-zero singular values of 9 (smallest 2.8, 3.0):
+                                nine parameters, one relation. CONFIRMED.
+    V2r (all real)              1.1312 at M_Z on nine CP-even observables (report: 1.13)
+    V1g (SO(3,C), 11 par.)      47.9495 (M_Z), 79.5742 (2e16); ten lowest of 357 / 333 starts identical; pulls
+                                m_u +3.8, m_d -5.0 (M_Z). My search finds NO fit. "Fails although 11 > 10" stands.
+    V2 (complex, 12 par.)       0.0000 at M_Z (as reported) and 0.0000 at 2e16 GeV: the report's 3.22 is WRONG (M1).
+Null test of V2c, independent draws [C: rq_null.py -> out_null_31..33.txt], 30 fake sets, 120 starts each:
+    as good as the data (<= 0.0094): 3 (10 per cent); below 1: 15 (50 per cent); below 4: 19 (63 per cent).
+    The report has 10 / 36 / 60 per cent from 42 sets. Same conclusion; the rate below 1 is, if anything,
+    UNDERSTATED (it is a lower bound, as the report says). "Not a test" stands.
+Lepton table, real a3 in both matrices [C: rq_lep_v2.py -> out_lep_v2.txt; closed-form families, so the charged
+    masses and r hold exactly and three unknowns meet three angles]: (s13^2 0.010, 0.030 at s23^2 0.47), the upper
+    octant (0.56) and cos(delta) = -1 are all reached exactly, with both signs of cos(delta) for most targets. By
+    count it could not be otherwise. CONFIRMED: theta13, the octant and delta (0 or 180) are all free.
+Not rechecked: V1d, V1e, V1e2, V5b, V2d*, V3*, V4*, the drop-one table of 5.3, "a3 in M_e only".
+Wording: section 2.3 calls the base texture the sub-case "trace-free / de Donder". Only "trace-free" is right: all
+    three directions l(.)xi satisfy the de Donder condition at a null l (the section-11 script prints zero for all
+    three).
+
+=======================================================================================================================
+4. ITEM 3: SECTION 10 ADDITIONS, A1, A2, A7
+=======================================================================================================================
+Complex texture with delta [C: rq_lep.py; my own PMNS convention, which differs from the note's by a -> a*]:
+    the note's grid reproduces entry by entry where they overlap (delta 40: 0.00 / 0.90 / 17.2 / 433 at s23^2 0.44 /
+    0.47 / 0.50 / 0.56; delta 60: 16.4 / 36.3 / 134 / 743). Finer grid: at s23^2 = 0.46 to 0.48 chi^2 is 0.5 to 1.9
+    at 40 degrees, 2.4 to 6.3 at 45, 6.3 to 15 at 50. Upper octant: 34 or more at s23^2 = 0.52, 320 or more at 0.56.
+    The two missing conditions are in M4.
+NuFIT 6.1 tables [C: rq_nufit.py, run with -P, paths as arguments -> out_nufit.txt; my own loader]:
+    best fits and one-dimensional values as in the note (delta = 0: 8.05 / 5.25; 180: 0.82 / 1.03).
+    Real texture, (s23^2, delta) projection at (0.455, 0): 10.21 / 6.75 (nearest grid point, as the note);
+    bilinear interpolation at 0.456: 9.99 / 6.58. The quoted 10.2 / 6.9 are right (6.9 = 6.75 + 0.11).
+    Complex texture region: 3.69 at (0.465, -40) / 3.16 at (0.465, -35). Right. Widening the region to 45 degrees
+    gives 3.51 / 3.16: no material change. Sigma conversions for two parameters (2.7, 2.1, 1.4) are right.
+    Small points: the "0.03 to 0.11" of the angle relation is at s12^2 re-optimised to 0.310; at the best-fit s12^2
+    it is 0.23 to 0.26 (interpolated). The reading "TByes = with atmospheric tables" is not confirmed by the file
+    headers; I could not verify it either.
+Q3's aside (s23^2 free: s13^2 = 0.030, 0.040 reached; 0.010, 0.015 not) reproduces exactly: 64.4 and 8.1.
+    But the solutions that reach 0.030, 0.040 with everything free sit at s23^2 = 0.40, 0.36; with s23^2 pinned
+    they are reached all the same (M3).
+Mutual consistency of A1, A2, A7: A1 and A7 are consistent once A1 is read "at the measured s13^2 and s23^2 >= 0.44"
+    (M4); A2 follows from A1 so read; A7's second sentence contradicts the computation (M3).
+UNDERSTATED: the actual content of the complex texture is an inequality, s13^2 >= f(s12^2, s23^2) with f about
+    0.018 at s23^2 0.44 to 0.47 and 0.021 at 0.50. The measured s13^2 sits just above the bound, and the bound
+    crossing the measured value near s23^2 = 0.50 IS the octant prediction. This is a cleaner statement than
+    "delta is not free" and should replace it.
+
+=======================================================================================================================
+5. ITEM 4: SECTION 11 AND Q1
+=======================================================================================================================
+Section 11 [H]: correct. g anti-diagonal has signature (2,1); l = e1 is null, m = e2 unit and orthogonal to l;
+    T(a) = a0 g + a1 (l m + m l) + a2 l l entry by entry; l(.)n is the trace-carrying direction. One qualification:
+    "a single Jordan block" needs a1 != 0 (for a1 = 0 the blocks are 2 + 1). m is fixed only up to m -> m + c l,
+    which shifts a2 by 2 c a1; harmless.
+Q1: the verdict is plausible but it is NOT a proof that "every natural three-dimensional space with (g, [l]) is
+    charged". What is computed: six listed candidates, and the joint commutant of Lorentz and K on V and on the 16
+    (scalars). The commutant result is a proof only for multiplicity spaces inside V and inside one 16. The general
+    "structural reason" (a null direction built from k has non-zero boost weight) is by hand and covers spaces
+    built from (T*, eta, k) only. A4 and section 12 should say "every one of those examined".
+    Candidates not examined (the first two are admitted in the report's own limits):
+      (a) multiplicity spaces Hom(W, V(x)V), Hom(W, 16 (x) 16-bar), Hom(W, Lambda^k V): blind to both groups by
+          construction, and they inherit forms from the invariant forms, which are indefinite here, so a (2,1)
+          signature is possible. A null line would still need a distinguished element. This is the one class
+          where a short computation (multiplicities and signatures) could actually be run;
+      (b) the 2-jets of a scalar parameter, R[t]/(t^3) (mentioned, set aside without examination);
+      (c) deformations of the cohomology ring (p^3 = q instead of p^3 = 0): the ring becomes semisimple and the
+          texture a circulant-like form; still a cohomological object, so I expect it to fall under T1/T3, but it
+          is not the same closure;
+      (d) on H*(CP^2) the Lefschetz sl(2) supplies the conjugate null direction n canonically, so the "mirror flag"
+          and the trace direction l(.)n are as natural there as l itself. This bears on Q3's reading of l(.)n as
+          the "missing" direction: in the one blind realisation nothing singles out xi orthogonal to l.
+    None of these reopens the line by itself; "DO NOT RE-OFFER" for the listed spaces is fine.
+
+=======================================================================================================================
+6. ITEM 5: Q2
+=======================================================================================================================
+Abstract pages read [W]:
+    arXiv:2006.12019  Dev, Raj, "New Hybrid Textures for Neutrino Mass Matrices", NPB 957 (2020) 115081: two zeros
+                      plus one equality, 42 textures, eight viable at three sigma (six normal, two inverted).
+                      Agrees with the report. That the texture is A1^II and is not among the eight rests on the
+                      paper's Table I, which an abstract cannot confirm: NOT verified by me.
+    arXiv:1009.5501   Dev, Gupta, Gautam, "Parallel hybrid textures of lepton mass matrices", PRD 82, 073015: 60
+                      structures in 12 classes, same structure in both lepton matrices, five classes ruled out.
+                      Agrees.
+    hep-ph/0005178    Inoue, Yamashita, "Mass Hierarchy from SU(1,1) Horizontal Symmetry", PTP 104 (2000) 677.
+                      Agrees. "Dependence on i + j without the zeros" is from the body, not verified.
+Is the extended texture (zeros at (2,3), (3,3) of a symmetric matrix in both sectors) a known quark texture?
+    As a zero pattern, yes in the sense that it lies inside a completely surveyed class: Ludl and Grimus,
+    "A complete survey of texture zeros in general and symmetric quark mass matrices", arXiv:1501.04942 [W: abstract
+    confirms the scope, symmetric matrices included, fifteen maximally restrictive symmetric textures]. Whether this
+    particular pair is listed there as viable I did not verify. Its up-type form is, from memory (mine and the
+    agent's), the up matrix of Ramond-Roberts-Ross solution 5 (hep-ph/9303320 [W: abstract only]).
+    One correction of emphasis: the report's "no viable solution has zeros at (1,1) and (1,2) in both sectors"
+    refers to the Ramond-Roberts-Ross list of five- and six-zero pairs. The extended pair has four zeros and is
+    outside that list, so the remark says nothing about it; and it IS viable (it fits exactly at both scales, M1).
+    Ludl-Grimus should be added to the must-cite list for any statement about the quark texture.
+
+=======================================================================================================================
+7. SHOULD CORRECTIONS
+=======================================================================================================================
+S1  A8 and NOTE section 13: say that the tie exists only with ONE Yukawa coupling per channel (supersymmetry or a
+    Peccei-Quinn-type U(1)); with conjugate couplings in either channel there is no tie (section 2.2). [H]
+S2  REPORT_Q4 section 8 and A8: add that an independent fitter confirms 38.61 (d) and 13.71 (a) at 2e16 GeV, and
+    that the 38.61 basin is narrow (one direct hit in 1889 starts), so the null-test rates, which had fewer starts
+    per fake set, are soft lower bounds. [C: out_q4_d_2e16_*.txt]
+S3  REPORT_Q3 2.3: "trace-free / de Donder" -> "trace-free". NOTE section 11: "one Jordan block" needs a1 != 0. [H]
+S4  A4, NOTE section 12 Q1: "every one" -> "every one examined"; list (a) to (d) of section 5 as not examined. [H]
+S5  REPORT_Q2 5.1/5.3 and A5: the Ramond-Roberts-Ross remark does not cover the four-zero extended pair; add
+    Ludl-Grimus arXiv:1501.04942; mark the A1^II identification as resting on Table I. [W]
+S6  NOTE section 10 / A2: "0.03 to 0.11" is at s12^2 = 0.310 (0.23 to 0.26 at the best-fit s12^2); the TByes label
+    is unverified. [C: out_nufit.txt]
+S7  REPORT_Q3 5.4, A6: quote the null rate as "36 to 50 per cent below chi^2 = 1". [C: out_null_*.txt]
+S8  NOTE section 10, A1: state the complex texture's content as the lower bound on s13^2 (section 4). [C]
+S9  REPORT_Q4 section 2: on the 13 stage-1 observables 15 of the 16 parameters of sub-case a act. [H]
+
+=======================================================================================================================
+8. WHAT WAS REPRODUCED, WHAT WAS ONLY READ, WHAT COULD NOT BE VERIFIED
+=======================================================================================================================
+Reproduced independently [C]: B0 at both scales; V2c at both scales, its rank, its null rate; V2r at M_Z; V1g at
+    both scales; V2 complex at both scales (with the correction M1); real extended lepton textures reach
+    everything; Q4 sub-case d at 2e16 (multi-start) and at M_Z (from the agent's point only); Q4 sub-case a at 2e16
+    (continuation and from the agent's point) and at M_Z (lower value found); the complex lepton grid in delta
+    and s23^2; the s13^2 scan with s23^2 free and with s23^2 pinned; all quoted NuFIT 6.1 numbers.
+    The agents' best points for a and d, read as data from their json files, give their quoted chi^2 in my code to
+    all printed digits, so the two observable codes agree.
+By hand [H]: the Pati-Salam form and Clebsch factors, the conjugate-coupling argument, the invariant form of
+    section 11, the parameter counts.
+Read only [R]: REPORT_Q1's computations (commutants, Jordan types, signatures: none rerun); REPORT_Q2 beyond the
+    three abstracts; Q3's other variants and its drop-one table; all of Q4's stage 2, its null test and its other
+    sub-cases.
+Could not verify: that any minimum is global (38.61 for d above all: narrow basin); the Q4 null-test ranks; the
+    charged-lepton masses at 2e16 GeV at source; the "TByes" label; Table I of arXiv:2006.12019; the Ludl-Grimus
+    tables; Ramond-Roberts-Ross solution 5 at source.
+Machine note: background Python processes here ran at a few per cent of full speed until their priority was raised
+    (the same problem REPORT_Q4 records). Several of my runs were cut short for it: the wide multi-start for
+    sub-case a was dropped (the continuation run replaces it) and one continuation run at M_Z stopped on an
+    eigenvalue error after its first checkpoints (its values are quoted from the log). No number above depends on
+    an unfinished run except where a value is given as an upper bound.
+
+FILES (all in working/referee_q/)
+    rq_core.py                     observables, closed-form real families, multi-start, polish, basin hopping
+    rq_quarks.py, out_quarks_*     item 2 fits            rq_v2_exact.py, out_v2_exact.txt     M1
+    rq_null.py, out_null_3*.txt    V2c null test          rq_lep_v2.py, out_lep_v2.txt         lepton table
+    rq_q4.py, out_q4_d_*, best_d_*, ckpt_d_*              sub-case d multi-start
+    rq_cont_a.py, out_cont_a_*, best_cont_a_*, ckpt_cont_a_*   sub-case a by continuation
+    rq_seed.py, out_seed_*         the agents' points in my code, then hopping
+    rq_lep.py, out_lep_grid.txt, out_lep_s13.txt, out_lep_s13b.txt, out_lep_free.txt     item 3
+    rq_nufit.py, out_nufit.txt     NuFIT 6.1 tables

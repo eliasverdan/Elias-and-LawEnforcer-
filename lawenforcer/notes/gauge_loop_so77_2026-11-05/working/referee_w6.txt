@@ -1,0 +1,312 @@
+REFEREE REPORT - WORKSTREAM 6 (tree-level unitarity of scenario A's boosts, against W5's window)
+Independent referee, 6 Nov 2026 (11:25-12:30). My own code and outputs are in working\referee_w6\, listed at the end.
+Nothing outside working\referee_w6\ and this file was written. w6/w6_unitarity.py was read, not imported or run. No
+background process is left running (tasklist checked after the one stopped run).
+
+Versions refereed
+- working/W6_PROTOCOL.txt. The frozen prefix (5114 bytes up to and including the marker line and its newline, 0 CRLF)
+  has sha256 781fa9b1...0690, equal to W6_FREEZE_WITNESS.txt. Below the marker: R1-R5. Whole file sha256 d1b1d677...7a62.
+- w6/w6_unitarity.py (sha256 a25253fd...bef2) and w6_unitarity_run1_output.txt (0a2f9dc0...4c14).
+- Context: W3_PROTOCOL (m1), w3/w3_blocks.py l.65-72; W4_PROTOCOL; w4/w4_scales_run1_output.txt l.4-5;
+  W5_PROTOCOL; w5/W5_NOTE.md; w5/w5_table_output.txt; w5/w5_window_output.json (read only).
+- working/referee_w5.txt (W5's referee report, 11:34) appeared while this referee was running. It bears on W6 through
+  its M1 (the threshold behind S3) and its S1, which asks W6 to include the pi pi -> A A channel. Both are taken up
+  below (items 3 and 5). W5C (another session) is computing the class-N threshold; not used here.
+
+SUMMARY (claim: verdict)
+ 1  R2 normalisation: L_2 = (f^2/2) dpi.dpi, F = f, same f as m_b = g f/sqrt2           CONFIRMED (absolute check)
+ 2  R2 coupled-channel spectra J = 0 and J = 1, multiplicities                            CONFIRMED (three routes, 1e-16)
+ 3  R2 singlet = Ric/(32 pi), Ric = -8 = -(n-2); K = -1 on planes sharing an index         CONFIRMED
+ 4  R2 Cayley map; compact dual = minus the spectrum                                       dual CONFIRMED; Cayley not rerun
+                                                                                           (a third parametrisation agrees)
+ 5  R1 O(N+1)/O(N), SO(N,1)/SO(N) controls                                                 CONFIRMED (MINOR: relative only)
+ 6  R2 c_max = 1/(4 pi), Lambda_U = sqrt(2 pi) f (soft sqrt(4 pi) f)                       CONFIRMED for the 24 Goldstones;
+                                                                                           CORRECTED as the boost sector's
+                                                                                           scale: 1.357 f (soft 1.919 f)
+ 7  R2 "coincides with the large-N estimate"                                               CORRECTED (numerical coincidence)
+ 8  R3 GeV numbers at S3 and S1                                                            CONFIRMED
+ 9  R3 neglected terms: M_b^2/s = 0.025                                                    CONFIRMED
+    R3 neglected terms: O(g^2) "~ g^2/(16 pi), 1 % of the limit"                           CORRECTED (4.9 %, plus an IR log)
+10  R3 verdict W5-EXCLUDED (frozen rule)                                                   CONFIRMED, robust
+11  R4 "completion must appear by Lambda_U"; "S2 and S4 already fail"                      CORRECTED (qualify; cite S3's map)
+12  R4 ways out                                                                            INCOMPLETE (SHOULD-FIX)
+13  R4 UV gap 757                                                                          CORRECTED (589 self-consistent;
+                                                                                           ~990 with item 6)
+14  R4 ledger "the route ... closes"; "no other route to (i) is open in the record"        CORRECTED (restore the frozen
+                                                                                           "as W5 states it"; 2nd not shown)
+15  R5 "a shift of the window by less than a factor 3 does not change the verdict"        CORRECTED (factor 2.2)
+
+======================================================================================================================
+1. THE AMPLITUDES AND SPECTRA - CONFIRMED
+======================================================================================================================
+Methods (ref_w6_pw.py, run 2; run 1 stopped at an over-tight tolerance for the finite-difference route, no number
+changed; log kept as ref_w6_pw_run1_CRASHED_tolerance_output.txt):
+- Route B, a third parametrisation (neither exponential nor Cayley). V+ is the graph of a 4x6 matrix Z,
+  theta = 2 B (B^T eta B)^-1 B^T eta - 1 with B = [1_6; Z]. W3's L = -(f^2/16) tr(d theta d theta) is evaluated exactly
+  (derivative of the inverse). The metric has the closed form g(V,V) = tr[(1 - Z^T Z)^-1 V^T (1 - Z Z^T)^-1 V]
+  (checked at random finite Z to 2e-13); its quartic part was also taken by Richardson finite differences (1.2e-7).
+  The amplitude is evaluated at explicit CM four-momenta, projected by Gauss-Legendre quadrature. The channel
+  matrices are built on physical states {ab} (a <= b for even J, a < b for odd J), with 1/(32 pi) and 1/sqrt2 per
+  identical pair. This is a different bookkeeping from W6's ordered pairs with 1/(64 pi); the two are equivalent.
+- Route A, curvature. With L_4 = -(1/6) R_acbd phi^c phi^d dphi^a.dphi^b (sign fixed by the sphere, R_abab = +1/F^2)
+  the on-shell partial waves are
+    T_0({ab},{cd}) = N_ab N_cd (R_acbd + R_adbc)/(32 pi),    T_1({ab},{cd}) = R_abcd/(96 pi)    (units s/F^2).
+  R is computed (A1) from Lie brackets, R(X,Y)Z = -[[X,Y],Z], with W3's metric -(1/8) tr([A,th0][B,th0]), and (A2)
+  from second derivatives of the graph-coordinate metric at Z = 0, with no Lie algebra. In the matched basis
+  (Z[alpha,i] = pi^(i,6+alpha)) the two Riemann tensors agree to 4e-7, the finite-difference precision.
+- Absolute controls (C0). O(N+1)/O(N) and SO(N,1)/SO(N), N = 3, 6, 10, in the textbook n-field form
+  L = (F^2/2) dn.dn. They give singlet (N-1) s/(32 pi F^2), symmetric traceless -s/(32 pi F^2) and antisymmetric J = 1
+  s/(96 pi F^2), with the opposite sign for the non-compact case, to 6e-17. The same models as the q = 1 case of the
+  graph code in W3's normalisation give the textbook values with F = f (2e-17), and so do both curvature routes
+  (Lie brackets in W3's normalisation 3e-17; finite differences 4e-8). This closes the gap noted in MINOR m1: W6's
+  control ran at kappa = 1 (w6_unitarity.py l.140) and compared to "textbook x K", a relative check.
+Results (ref_w6_pw_run2_output.txt, C1-C3):
+- J = 0, units s/(32 pi f^2): -8 (x1), -4 (x9), -2 (x110), +2 (x180). J = 1, units s/(96 pi f^2): -6 (x6), -4 (x15),
+  0 (x255). These are W6's R2 numbers to 1.5e-16, and all three routes agree (B against A1: 1.4e-16).
+- The singlet state sum_a |aa>/sqrt24 is an exact eigenvector with -8 s/(32 pi f^2) = Ric/(32 pi). Ric = -8 x 1. The
+  basis planes have K = -1 if they share an index and 0 otherwise. The plane (Z11 + Z22, Z12 - Z21) has K = -2, the
+  most negative value (the range is [-2, 0]).
+- Compact dual (graph coordinates, healthy sign flipped): the spectra are minus those of class N, to 1.4e-16.
+- Group theory (C3), with SO(6), SU(2)_L and SU(2)_R Casimirs on each eigenspace:
+    J = 0: -8 (1;1,1); -4 (1;3,3); -2 (20';1,1) + (15;3,1) + (15;1,3); +2 (20';3,3).
+    J = 1: -6 (1;3,1) + (1;1,3); -4 (15;1,1); 0 (20';3,1) + (20';1,3) + (15;3,3).
+  Every eigenvalue obeys the closed form
+    a_J(R) = -c_J [C2(V) - C2(R)/2] s/f^2,    c_0 = 1/(16 pi),  c_1 = 1/(48 pi),  C2(V) = C2(6) + C2(4) = 5/2 + 3/2 = 4,
+  in canonical normalisation, with the + sign for the compact dual. The O(N) results are the q = 1 case. The reason:
+  for a symmetric space the contact operator is the isotropy charge operator sum_i t_i (x) t_i, here
+  T_0 = -(1/16 pi) sum_i t_i (x) t_i on the symmetric channels (checked to 3.5e-18). So c_max = C2(V)/(16 pi) = 1/(4 pi).
+  Recommended for R2 as the analytic check (MINOR m8).
+
+======================================================================================================================
+2. THE NORMALISATION CHAIN - CONFIRMED (no sqrt2 error)
+======================================================================================================================
+- L_2. -(f^2/16) tr([X,th0]^2) = (f^2/2) for X = gen(i,j), both by hand and numerically (g(0) = 1 exactly in graph
+  coordinates). Canonical phi = f pi, and the curvature is O(1/f^2). The q = 1 case of the same Lagrangian is the
+  textbook hyperbolic O(N) model with F = f (item 1), so F = f with no sqrt2 ambiguity.
+- The gauge normalisation, checked independently on the spinor 4 of so(6) = su(4) built from Cl(6) (C4): gen(A,B) has
+  tr_6 = 2 and tr_4 = 1. So the canonical generator (T(4) = 1/2) is gen/sqrt2 (T(6) = 1), A = (g/sqrt2) W^X gen_X,
+  and kappa = 2/g^2 along gen(A,B), as W4's referee found.
+- The boost mass from the same L: -(f^2/16) tr([A,th0]^2) with A = (g/sqrt2) W^X X_X gives m_b^2 = g^2 f^2/2 for all
+  24 (spread 0), so m_b = g f/sqrt2 (W3 m1 confirmed). The mixing (f^2/2)(dpi + (g/sqrt2) W)^2 = (1/2)(dphi + m_b W)^2
+  shows that the eaten field is the same canonical phi.
+- Hence, in physical units, Lambda_U = sqrt(2 pi) f = sqrt(4 pi) M_b/g (soft sqrt(8 pi) M_b/g). At S3 this gives
+  3.219e15 GeV either way. As a condition on M_b alone, the frozen rule gives W5-EXCLUDED at any scenario-A point with
+  M_b < 1.11e15 GeV (soft), against the 1.0e16 edge. Every point in the record has M_b <= M_U = 8.63e14.
+
+======================================================================================================================
+3. THE CHANNELS W6 LEFT OUT - MUST-FIX (scale too high by 1.85; verdict strengthened)
+======================================================================================================================
+The frozen setup (W6_PROTOCOL l.28-29) says: "The growth O(s/F^2) comes from the Goldstone contact term alone." That
+holds for a compact parent with an invariant gauge metric. It fails for class N. There the gauge kinetic term is
+majorant-dependent: in scenario A, L_YM = -(1/4g^2) K_theta(F,F) with K_theta(X,Y) = -tr(X theta Y theta) and
+theta = e^Pi theta0 e^-Pi (W3 R1). With canonical fields, L = -(1/4) Kc_IJ(pi) Ft^I.Ft^J with
+Kc_IJ = -tr(T_I theta T_J theta), and g drops out. The expansion (ref_w6_amom.py, checked against expm) gives:
+- O(pi): L_3 = -(sqrt2/f) t_i[c,a] phi^a Ft_b^c.Ft^i. This is one compact and one boost field strength coupled to a
+  Goldstone with an O(1)/f coefficient: the Stueckelberg form of the boosts' anomalous moment (gyromagnetic ratio 0,
+  W5 referee 1b). The hand result is reproduced exactly.
+- O(pi^2): L = -(1/f^2) (t_i^T t_j)_ab phi^a phi^b Ft^i.Ft^j, i.e. +2 tr([pi,F]^2) in K_theta. This is W2's operator,
+  with the coefficient W5's referee found (ref_dbeta (d)).
+For a compact parent both vanish. In class N they make further J = 0 two-body channels grow like s/f^2. I computed
+the full O(s/f^2) J = 0 matrix over pi pi (300 states) and transverse vector pairs (45 x 46/2 pairs, helicity ++ and
+--), at sqrt(s) >> M_b, m_R (ref_w6_amom_run3_output.txt):
+- pi pi -> A_T A_T (same helicity, J = 0): the contact (W2's operator) and the t/u-channel exchange of a transverse
+  vector between two L_3 vertices cancel identically. Per unit (t_i^T t_j)_ab the contact gives +4 and the exchange -4,
+  for every angle; by hand, kc = 1 and kt = ku = -1/2 after integration. So W5's referee's S1 estimate from the contact
+  operator alone does not survive in this channel.
+- A_T A_T -> A_T A_T by Goldstone exchange does grow. The parity-odd sector (one compact and one boost vector) has its
+  strongest eigenvalue at -0.271441 s/f^2 = -3.41 s/(4 pi f^2), multiplicity 24 (the dimension of the Goldstone
+  multiplet exchanged in the s-channel; irreps not checked); the s-channel alone gives -1/pi. The parity-even vector block (hh <-> bb) gives +-0.086718. Hermiticity is exact, and
+  the parity sectors decouple (0).
+- Independent cross-check (ref_w6_amom_check.py). From hand-derived integrals (s-channel 1/2 for all helicities;
+  u-channel -1/4 for opposite in/out helicities, derived explicitly; t-channel absent) and the t_i matrices alone, the
+  check reproduces -0.271441 (x24), +0.028578 and +-0.086718 exactly.
+- Consequence. c_max rises from 1/(4 pi) = 0.0796 to 0.2714 (x3.41). The boost sector's tree-level scale is
+  1.357 f (soft 1.919 f), about 3.5 M_b. At S3 that is 1.74e15 GeV (soft 2.46e15); at S1 2.98e15 (4.22e15). By Cauchy
+  interlacing W6's Goldstone-only Lambda_U is an upper bound, so the verdict W5-EXCLUDED only gets stronger.
+- Caveats: J = 0 only (J >= 1 could only lower the scale further); massless kinematics at sqrt(s) ~ 3.5 M_b, so the
+  O(M_b^2/s) corrections are ~8 %; O(g^2) dropped as in W6.
+Required: R2-R4 must present sqrt(2 pi) f as the scale of the longitudinal (Goldstone) channels and an upper bound.
+Two statements must be corrected or qualified: R4's "where scenario A's boost sector stops being perturbative", and the
+frozen premise l.28-29 (as a deviation note). The mandate (section 0) asks where "the boost sector itself", i.e. the 24
+heavy vectors, becomes strongly coupled. Including the transverse modes, class N's answer is about 1.4 f (soft 1.9 f).
+This is also the answer to W5's referee S1, and it bears on W5C: perturbative running of the boost sector above
+~3.5 M_b is not under control.
+
+======================================================================================================================
+4. THE NEGLECTED TERMS - MUST-FIX (numbers); verdict unaffected
+======================================================================================================================
+- M_b^2/s at s = Lambda_U^2: 0.0245 (S3), 0.0246 (S1). CONFIRMED. (With item 3's scale it is ~0.08.)
+- O(g^2) (W6 R3 l.97-98; w6_unitarity.py l.202, g^2/(16 pi)/(1/2) = 1.23 %) is wrong. The O(g^2) part of the
+  Goldstone amplitude is t- and u-channel exchange of the 21 compact vectors, with vertex g Ft_i (t_i)_AB phi^B dphi^A.
+  In channel R it carries the same operator as the contact term, Q(R) = C2(V) - C2(R)/2 (= 4 for the singlet):
+    a_0^gauge(R) = (g^2 Q(R)/32 pi) I(2 m_V^2/s),  I(e) = (4+e) ln((2+e)/e) - 2 = 4 ln(s/m_V^2) - 2 + O(m_V^2/s)
+  (the integral was checked by quadrature to 1e-8). It has two parts:
+  * Hard part: -g^2 Q/(16 pi) = -0.0245 for the singlet at S3, i.e. 4.9 % of the limit, with the same sign as the
+    non-compact contact term. W6's g^2/(16 pi) omits the Casimir C2(V) = 4.
+  * Coulomb part: +g^2 Q ln(s/m_V^2)/(8 pi), of the opposite sign in every J = 0 channel. It is IR-sensitive (divergent
+    for the massless SM vectors) and conventionally excluded from unitarity bounds. With m_V = m_R it is +0.39 at
+    Lambda_U(S3), 79 % of the contact term (89 % at S1).
+  * Even keeping the full Coulomb log, Lambda_U(S3) rises only to 3.41 f = 4.38e15 GeV (soft 5.47e15). With the hard
+    part only, it falls to 2.44 f = 3.14e15.
+  R3's "small: 1 % of the limit" must become "hard O(g^2) 5 %; an IR-sensitive Coulomb log of opposite sign (excluded
+  as usual) cannot move Lambda_U above 4.4e15 (soft 5.5e15)".
+
+======================================================================================================================
+5. GeV NUMBERS, W5's WINDOW, VERDICT LOGIC
+======================================================================================================================
+- Arithmetic, CONFIRMED (C5): S3 3.219e15 (soft 4.552e15), ratios to 1.0e16 of 0.322 and 0.455; S1 5.507e15 (7.788e15);
+  Mbar/Lambda_U 757 and 442.
+- W5's own numbers (w5_window_output.json, C3 grid at S3's M_b = 5.0417e14; ref_w6_pw C6):
+  * for the five representative cases, there is no D5 crossing above m_R at Lambda_b = 3.0, 4.0, 5.33, 7.11 and
+    9.49e15;
+  * the first crossing is at 1.265e16, with M_WR/m_R = 1.01-1.26.
+  So at S3's M_b the lower edge lies in (9.49e15, 1.265e16]. "1.0e16" is W5's rounded summary, and conservative for
+  W6. Scales of 3-5e15 GeV do give no crossing above m_R at S3's own M_b, for those five cases; the 27-case evidence
+  at such scales exists only at S2 and S4, which have other M_b (MINOR m4).
+- Verdict logic, CONFIRMED: 3.22e15 < 1.0e16 and 4.55e15 < 1.0e16, so the frozen words give W5-EXCLUDED.
+- Self-consistency, SHOULD-FIX S1. S3 is W4's point with the involutive relation imposed at 4 pi f. A completion at
+  Lambda_U requires re-matching there. The self-consistency condition is linear in logs near M_U:
+  ln(M_b/M_U) = -kappa ln(c sqrt2/g), with kappa = 0.15513 from S3 and 0.15511 from S4 (two-loop W4 points; one-loop
+  value 0.16). This reproduces S3 and S4 to 1e-4 (ref_w6_scales_run2_output.txt). With the relation at sqrt(2 pi) f:
+  M_b = 6.47e14, f = 1.65e15, Lambda_U = 4.13e15 (soft criterion: 5.54e15). That is W5's S4 to 2 %, which W5 ran
+  directly: no crossing in 27/27. The gap is then 589, not 757 (~990 with item 3).
+- W5's referee, SHOULD-FIX S3. M1 of referee_w5.txt shows two things: W5's in-band result and the existence of S3 rest
+  on the compact-parent (SO(10)) threshold; and with a class-N coefficient c <= 2.75, every point misses and S3 may not
+  exist. Then either W6 is decisive only for the compact-parent analogue, or W5 already fails for class N on its own.
+  The route "as W5 states it" closes in both cases. R5 should say this rather than "W5's referee had not reported".
+- R5's tolerance, MINOR m5. EXCLUDED needs both scales below the lower edge. A downward shift of the edge by less than
+  a factor 2.2 (= 1.0e16/4.55e15) keeps EXCLUDED. A shift by 2.2-3.1 gives W5-MARGINAL, and beyond 3.1 W5-ALLOWED.
+  "Less than a factor 3" is wrong.
+
+======================================================================================================================
+6. THE PHYSICS READING
+======================================================================================================================
+(a) Is tree-level partial-wave unitarity the right criterion? It is the standard one, as in Lee-Quigg-Thacker,
+    Chanowitz-Gaillard and the coupled-channel practice used for Grassmannian cosets (item 7). It marks where
+    perturbation theory fails, not where new states must sit. Three qualifications belong in R4 (SHOULD-FIX S2):
+    - The strongest Goldstone channel, the singlet, is repulsive (a_0 < 0). Unitarising a repulsive channel needs no
+      resonance. The only attractive Goldstone channel, (20';3,3), saturates at sqrt(8 pi) f = 5.01 f (soft
+      sqrt(16 pi) f = 7.09 f): 6.44e15 (soft 9.10e15) at S3. After the self-consistent re-matching, the soft value is
+      9.95e15, at the window's edge. So within W6's own scope, the stacked "attractive only + soft" reading is
+      marginal.
+    - Item 3 removes that margin. With the transverse channels the strongest attractive eigenvalue is +0.0867
+      (2.40 f; soft 3.40 f): 4.36e15 at S3, 5.34e15 self-consistently. With item 3, every unitarity reading stays at
+      or below 5.4e15 after re-matching; the NDA count with the coset's own N gives 6.4e15
+      (ref_w6_scales_run2_output.txt).
+    - Aydemir, Anber and Donoghue (2012) argue that the onset of new physics is parametrically independent of
+      tree-unitarity violation, the EFT "self-healing" in between. A completion at ~4 pi f is therefore not excluded
+      by tree unitarity as such. It would leave the boost sector strongly coupled from ~2-3e15 GeV up to Lambda_*.
+      That contradicts W5's premises P3-P4 (perturbative boosts with a one-loop step up to Lambda_*). So the frozen
+      consequence holds "as W5 states it", but R4's "must appear by Lambda_U" is an expectation, not a theorem.
+    - QCD as a calibration (standard values, not re-checked here): F_pi ~ 92 MeV gives
+      sqrt(8 pi) F_pi ~ 0.46 GeV for I = 0. The broad f0(500) sits there, the rho(770) at ~1.7 times it, and
+      4 pi F_pi ~ 2.5 times it. The window needs 3.1 times (soft 2.2) the Goldstone-only scale, and ~5.7 times item 3's.
+(b) Can loops or the non-compact structure raise the scale by 3? Not perturbatively. At Lambda_U the one-loop terms
+    are by construction as large as the tree, and the O(p^4) constants are free. The non-compact coset has the same
+    |a| as its compact dual, with the signs flipped. The NDA count with the coset's own large-N factor (Ric + 1 = 9,
+    4 pi f/3 = 4.19 f, 5.4e15 at S3) is also below the window. Negative curvature constrains the completion rather
+    than delaying it. By the sum-rule logic of Falkowski-Rychkov-Urbano, a positive-norm singlet (Higgs-like) state
+    cannot cancel a negative singlet coefficient, so weakly coupled unitarisation needs states in non-singlet channels
+    (their I = 2 analogue). This is consistent with doors H8 and H9.
+(c) Ways out (R4), SHOULD-FIX S4. "Two sectors" is fairly stated. Missing:
+    - a self-healing strongly coupled boost sector between Lambda_U and Lambda_* (outside W5's premises);
+    - weakly coupled non-singlet states that unitarise the boosts (these must sit below ~1.4-2.5 f, so this is "two
+      sectors" again);
+    - a change of W5's own premises (finite lambda_N, a strong Majorana Yukawa, composites), which W5's map makes
+      unlikely to gain a factor 3 (M_WR ~ Lambda_*^0.8).
+    "A linear (Higgs-like) completion is ruled out by H8 and H9" is right for a singlet completion. Whether H8/H9 also
+    cover the non-singlet weakly coupled option should be said.
+(d) Overstatement, MUST-FIX M3. The frozen meaning (l.61-62) is "closes the route to input (i) through scenario A's
+    completion as W5 states it". The ledger line (l.112) drops "as W5 states it". It also adds "No other route to (i)
+    is open in the record", which W6 does not show and I did not check. Restore the qualifier and source or drop the
+    added sentence.
+
+======================================================================================================================
+7. LITERATURE (item 5 of the brief)
+======================================================================================================================
+Opened (abstract pages; PDF where stated):
+- Chivukula, Dugan, Golden, PRD 47 (1993) 2930, hep-ph/9206222: the chiral expansion breaks down at or below
+  ~4 pi f/sqrt N, N the number of flavours, which they tie to new states. Here N is a group-theory factor, not the
+  number of Goldstones (cf. MINOR m2).
+- Aydemir, Anber, Donoghue, PRD 86 (2012) 014025, arXiv:1203.5153: the onset of new physics is parametrically
+  independent of tree-unitarity violation (self-healing); used in 6(a).
+- Alonso, Jenkins, Manohar, "Sigma models with negative curvature", PLB (2016), arXiv:1602.00706: HEFT on H^n with a
+  non-compact O(n,1); unitary when a compact subgroup is gauged; the curvature sign is testable in W_L scattering.
+  Also "A geometric formulation of HEFT", arXiv:1511.00724, and "Geometry of the scalar sector", JHEP 08 (2016) 101,
+  arXiv:1605.03602, whose abstract gives the curvature in terms of structure constants for general G/H. I did not
+  open the latter's formulas.
+- Falkowski, Rychkov, Urbano, JHEP 1204 (2012) 073, arXiv:1202.1532: a sum rule linking the hVV coupling to
+  W_L W_L cross sections in I = 0, 1, 2. An enhanced coupling (the negatively curved case) needs enhanced I = 2
+  scattering, e.g. an isospin-2 multiplet.
+- De Curtis, Moretti, Yagyu, Yildirim, PRD 94 (2016) 055017, arXiv:1602.06437 (PDF pp. 1-6, 11-16): coupled-channel
+  S-wave unitarity for the compact Grassmannian SO(6)/(SO(4) x SO(2)) (composite 2HDM), criterion |Re x_i| <= 1/2.
+  It uses an explicit potential and O(xi s) terms, and gives no pure-Goldstone bound in units of f.
+- Cohen, Craig, Lu, Sutherland, JHEP 12 (2021) 003, arXiv:2108.03240: unitarity violation tied to scalar-manifold
+  geometry in HEFT, below 4 pi v.
+- Low, Rattazzi, Vichi, JHEP 1004 (2010) 126, arXiv:0907.5413, and Espriu, Mescia, PRD 90 (2014) 015035,
+  arXiv:1403.7386: their abstracts do not confirm the sum-rule or coset content; not used.
+Not opened (no arXiv version reached): Lee-Quigg-Thacker 1977; Chanowitz-Gaillard 1985; Chanowitz-Golden-Georgi 1987.
+I found no published tree-unitarity bound for the non-compact Grassmannian SO(p,q)/(SO(p) x SO(q)) or its compact dual
+in units of f. The closed form of item 1 follows from the symmetric-space structure. I did not find it stated for
+Grassmannians, and claim no novelty either way.
+
+======================================================================================================================
+8. LIST OF ITEMS
+======================================================================================================================
+MUST-FIX
+M1 (R3 l.97-98; script l.202). The O(g^2) estimate omits the Casimir C2(V) = 4: the hard part is 4.9 %, not 1.2 %. An
+   IR-sensitive Coulomb log of the opposite sign (79-89 % at m_V = m_R) is missing. Even with it, Lambda_U(S3) <= 4.4e15
+   (soft 5.5e15). Correct the numbers and the word "small"; the verdict is unaffected.
+M2 (premise l.28-29; R2; R4 l.101-103). In class N the majorant kinetic term gives the boosts an O(1)/f anomalous
+   moment, so the transverse J = 0 channels grow like s/f^2 (A_T A_T by Goldstone exchange; pi pi -> A_T A_T cancels).
+   The boost sector's tree scale is 1.357 f (soft 1.919 f), not sqrt(2 pi) f (soft sqrt(4 pi) f): 1.74e15 (2.46e15)
+   at S3. State sqrt(2 pi) f as the Goldstone-channel scale and an upper bound, record the deviation from l.28-29, and
+   pass the result to W5's referee (S1) and W5C. The verdict is strengthened.
+M3 (R4 ledger l.112-114). Restore the frozen "as W5 states it". Qualify the closure: it holds for the identification
+   Lambda_* = strong-coupling scale with perturbative boosts (W5's P2-P4). Source or drop "No other route to (i) is
+   open in the record".
+SHOULD-FIX
+S1 (R3/R4, S3). Re-match the involutive relation at the completion scale: the self-consistent point is S4 to 2 %
+   (Lambda_U 4.13e15, soft 5.54e15; W5 ran S4: 0/27). The gap is 589 (~990 with M2), not 757.
+S2 (R4 l.101). "Must appear by Lambda_U" is an expectation. State that the singlet is repulsive and give the
+   attractive-channel scales. Note the Aydemir-Anber-Donoghue caveat and why it falls outside W5's premises. Give the
+   robustness table: Goldstone-only, only the stacked "attractive + soft + re-matched" reading reaches the edge
+   (9.95e15); with M2 every reading stays at or below 5.4e15.
+S3 (R5). Take in W5's referee M1: W5's window and S3 rest on the compact-parent threshold. For class N, W5 may fail on
+   its own. Say what W6's verdict then refers to.
+S4 (R4 l.104-109). Ways out: add self-healing strong coupling, non-singlet weakly coupled states and W5's own
+   premises. Say whether H8/H9 cover the non-singlet option.
+MINOR
+m1 (R1). The control is relative (kappa = 1, "textbook x K"). An absolute control in W3's normalisation is immediate:
+   the q = 1 case is the textbook O(N) model with F = f (item 1).
+m2 (R2 l.90-92). sqrt(2 pi) = 2.507 against 4 pi/sqrt24 = 2.565 is a numerical coincidence. The large-N factor of this
+   coset is Ric = 8, not N = 24 (CDG: N counts flavours, not Goldstones); NDA with it gives 4 pi f/3 = 4.19 f.
+m3 (R2 l.87-88). "Off shell they differ at O(1)". The (alpha, beta, gamma) triples are defined only up to a common
+   shift (s + t + u = 0); say "the coefficient triples differ by a common shift".
+m4 (R4 l.102-103). Cite W5's C3 map at S3's M_b: no crossing at 3.0-9.49e15 for 5 of 27 cases. S2 and S4 have other
+   M_b; S4 is the self-consistent point (S1).
+m5 (R5). Factor 2.2, not 3 (item 5).
+m6 (R3). The lower edge at S3's M_b lies in (9.49e15, 1.265e16]; using 1.0e16 is conservative, say so.
+m7 (script). sing_vec (l.183) is unused. g = 0.5555 (l.195) against the 0.5553 implied by W4's f is immaterial.
+m8 (R2). Add the closed form a_J(R) = -c_J [C2(V) - C2(R)/2] s/f^2 (item 1). It makes the spectrum and the sign
+   pattern transparent, and shows that the contact and gauge-exchange terms share one operator (item 4).
+
+Verdict as frozen: W5-EXCLUDED, confirmed and robust. The Goldstone-channel numbers are right. As the boost sector's
+scale, Lambda_U is about 1.85 times too high. The conclusion holds "as W5 states it" and is stronger with M2.
+
+======================================================================================================================
+FILES (working\referee_w6\)
+======================================================================================================================
+ref_w6_pw.py -> ref_w6_pw_run2_output.txt, ref_w6_pw_output.json: absolute controls; graph-coordinate Feynman rule;
+   curvature routes (Lie and finite differences); compact dual; Casimirs; spinor check of the normalisation; boost
+   mass; gauge-exchange estimate; W5 C3 map; frozen rule. Run 1 stopped at an over-tight finite-difference tolerance:
+   ref_w6_pw_run1_CRASHED_tolerance_output.txt.
+ref_w6_scales.py -> ref_w6_scales_run1_output.txt, run 2 (adds the item-3 readings) ref_w6_scales_run2_output.txt,
+   ref_w6_scales_output.json: self-consistent re-matching for each reading.
+ref_w6_amom.py -> ref_w6_amom_run3_output.txt, ref_w6_amom_output.json: the transverse-vector channels.
+   - Run 1 (unoptimised einsum) was stopped after 180 s. Its log held only the first line and was deleted.
+   - Run 2 (ref_w6_amom_run2_output_superseded.txt) has the same numbers.
+   - Run 3 adds the sector extrema.
+ref_w6_amom_check.py -> ref_w6_amom_check_run1_output.txt, ref_w6_amom_check_output.json: hand-formula cross-check of
+   the transverse sectors.
+Compute: all runs under 10 s each, except the stopped one.

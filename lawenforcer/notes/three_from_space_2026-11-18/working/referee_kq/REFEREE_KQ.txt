@@ -1,0 +1,358 @@
+REFEREE REPORT KQ: REPORT_KINDEX (K-equivariant index on Gr_2(V_+)) and REPORT_EVENFORM (even-form fermions)
+20 Nov 2026. Independent referee, one pass. Internal. Nothing committed; nothing outside this folder edited.
+
+========================================================================================================================
+0. HEADER
+========================================================================================================================
+Read in full: working/kindex/REPORT_KINDEX.txt, kindex_lib.py, kindex_main.py, kindex_hhat.py and their outputs;
+working/evenform/REPORT_EVENFORM.txt, ef_ring.py, ef_chirality.py, ef_deformed.py and their outputs;
+DISPOSITIONS_TFS.txt; DISPOSITIONS_Q.txt; NOTE.md sections 6-8 and 11-13; REFEREE_TFS.txt sections 4-5.
+
+Reruns of the reports' own scripts (py -3.11 -B, outputs in this folder, prefix rerun_): kindex_main.py,
+kindex_hhat.py, ef_ring.py, ef_chirality.py reproduce their stored outputs BYTE FOR BYTE. ef_deformed.py, control row
+B0 at M_Z (20 starts, seed 7): chi^2 = 114.702609, as stored (the sign of J differs; a branch, chi^2 identical).
+The DQr / DQc1 / DQc rows were not rerun.
+
+My own code (this folder; each header carries my prediction, written before its first run):
+  rk_lib.py     an index engine written from scratch in a DIFFERENT picture: SU(4) and H0 = S(U(2)xU(2)) (not SO(6)),
+                GL4 weights scaled to sum zero, SU(4) characters from Gelfand-Tsetlin patterns, U(2)xU(2) branching by
+                greedy peeling, and NO use of Bott's closed formula. The index is computed only from Frobenius
+                reciprocity, mult(V) = dim Hom_H0(V, E (x) S+) - dim Hom_H0(V, E (x) S-), which is exact for every
+                invariant operator (each isotypic piece is a map between finite-dimensional spaces).
+  rk_frob.py    the KINDEX table, the multiplets, irreducible twists, KINDEX scan 2, and reducible counterexamples.
+  rk_parth.py   KERNELS (not only indices) from Parthasarathy's formula D^2 = |lam+rho_G|^2 - |mu+rho_H|^2 plus Frobenius.
+  rk_hrr.py     the integer indices by Hirzebruch-Riemann-Roch on the quadric (hyperplane class h only; no torus
+                weights, no characters), the Pontryagin numbers of X, and an almost-complex obstruction.
+  rk_ring.py    invariant forms (untwisted and det(gamma)-twisted), self-duality, Hodge star versus Poincare pairing,
+                and Clifford products versus wedge products of the harmonic classes.
+Procedural disclosure: twice I used a `py -3.11 -c` one-liner for trivial things (a package-version print; the two
+ratios 149.909/73.619 = 2.036 and 114.703/70.647 = 1.624). No result of this report rests on them.
+
+========================================================================================================================
+1. GRADES
+========================================================================================================================
+REPORT_KINDEX    MINOR.  Every computed number and character reproduces with an independent engine and, for the
+                 integers, with a method sharing nothing with either engine. The halving rule is right (two proofs).
+                 Two MUST items: the headline "no index gives three" and the unrestricted "3 x 16 only for de Rham"
+                 are false as written (indices are additive; a repeated summand gives 3W of one chirality), and
+                 section 5's "a higher-dimensional Weyl condition ties chirality to the Hodge grading" is not general.
+                 The physics conclusion survives in corrected form: three needs a declared multiplicity or the
+                 form-parity grading; no irreducible, K-induced or classical twist gives it.
+REPORT_EVENFORM  MINOR.  The ring, pairing, texture, Hodge-norm and chirality algebra reproduce; the two zero-mode
+                 counts (2 + 1 with one mirror; three left-handed 16 with the graded content) reproduce at the level
+                 of KERNELS. One MUST of substance ("three 16s of one chirality NEED a graded twist" is false as
+                 written: same additivity point) and two small ones. The declaration count is fair in substance but
+                 "independent" is overstated. Its correction of T1 (2.3) is RIGHT and should be adopted.
+
+========================================================================================================================
+2. PER-CLAIM TABLES
+========================================================================================================================
+Verdicts: REPRODUCED / WRONG (as written) / INCOMPLETE / UNVERIFIED. "Hand" = my own argument, written below.
+
+2A. REPORT_KINDEX
+ id   claim                                                    verdict      how checked
+ K1   X = SO(6)/S(O(2)xO(4)), double cover Q4 = Gr_2(C^4),    REPRODUCED   hand; deck map A -> A-perp acts on the torus
+      deck map A -> A-perp, free, orientation-preserving                    as the even block swap; rk_lib uses it
+ K2   X orientable and spin; two spin structures, both       REPRODUCED   hand: w2 from T + gamma(x)gamma = 6 gamma;
+      homogeneous; Q4 spin                                                  lift of the outer element U0 (four gammas)
+                                                                            has U0^2 = 1 = L(-1); H^1(X;Z2) = Z2
+ K3   homogeneous bundles = H^-modules (pairs U + U^sigma,   REPRODUCED   rk_frob R1 (4|, 4bar| one H^-irreducible each;
+      or extensions of self-conjugate U); 6| = gamma+perp                   6| = gamma + gamma-perp; S- = T as H0-modules)
+ K4   no K-invariant almost complex structure                REPRODUCED,  rk_hrr H3: X carries NO almost complex
+                                                              STRONGER     structure at all (section 5, C5)
+ K5   table part B, 36 rows incl. W-induced (W=4,4bar,6,15)  REPRODUCED   rk_frob R3: identical K-characters, both
+                                                                            columns; rk_hrr: all 20 integer rows on X
+ K6   Euler 6/3, signature 2/1, A-hat 0/0, Todd 1, chi_y,    REPRODUCED   rk_frob R2 (all with trivial K-character);
+      D x T = -1 on X                                                       rk_hrr: p1(TX)^2 = 4, p2(TX) = 7 on X
+ K7   F3: index_X = (1/2) index_Q4 as K-characters; same     REPRODUCED   (i) KINDEX's argument re-derived by hand;
+      for both spin structures and for the det(gamma) twist                (ii) independent Lefschetz argument (C3)
+ K8   multiplets: six H0-members per V, each +-1, Q4 signs   REPRODUCED   rk_frob R4: ALL 35 modules with l1 <= 4 by
+      ++++--, sigma pairs them with equal signs, X signs                    brute-force Frobenius (no Bott formula);
+      (+,+,-), ranks 2,6,8 (V=1) and 4,8,12 (V=4)                           ranks agree
+ K9   irreducible twist: index 0 or +-(one irreducible);     REPRODUCED,  rk_frob R5 (225 twists: 85 zero, 140 single,
+      self-conjugate twists: 0                                STRONGER     0 other); rk_parth: the KERNEL equals the
+                                                                            index, one chirality, 0 positivity violations
+ K10  Proposition: mult(V) = n1 + n2 - n3; corollaries       REPRODUCED   follows from K8/K9 by additivity; R7 checks
+      (a), (c), (d)                                                         (d) is correctly restricted as written
+ K11  corollary (b): the ways to get 3                       INCOMPLETE   misses repeated irreducible summands other
+                                                                            than "E1 three times" (S+ + Sym^2 gamma etc.)
+                                                                            and the conjugate-module assignment
+ K12  scan 2: 219 twists, 29 with a +-3, none pure           REPRODUCED   rk_frob R6, exactly; uninformative about pure
+                                                                            3W, which direct sums give trivially
+ K13  headline: "No K-equivariant index on Gr_2(V_+) gives   WRONG        rk_frob R7, rk_parth K4: D x (S+ + Sym^2
+      three copies of one K-module with net chirality three"                gamma) = +3.1 on X, all zero modes (+)
+ K14  "3 x 16 appears for the de Rham operator only" (in     WRONG        (S+ + Sym^2 gamma) x 16|: index 3.16, Dirac
+      section 5 and in the DISPOSITIONS_Q summary)            (as         grading, three zero modes of one chirality.
+                                                              unrestricted) True only for W-induced classical twists
+ K15  section 5: the grading a higher-dimensional Weyl       WRONG        rk_parth K4: with (S+ x 4|) + (S- x 4bar|)
+      condition ties to 4D chirality is the Hodge one, so     (as         the zero modes are 2 x 4 (+) and 1 x 4bar (-)
+      the answer is one 16                                    general)    = three left-handed 4 after CPT
+ K16  section 6, Lorentz                                     agree, hand  not computed (nothing to compute)
+ K17  F2: twist by W| multiplies the index by W              REPRODUCED   rk_frob R3 (W = 4, 4bar, 6, 15)
+
+2B. REPORT_EVENFORM  (E1-E5 as labelled in DISPOSITIONS_Q)
+ E1a  H*(X;R) = R[p]/(p^3), p = p1(gamma), degree 4         REPRODUCED   rk_ring G1 (fixed forms of random group
+                                                                            elements: 1,0,0,0,1,0,0,0,1; Q4 1,0,1,0,2,..)
+                                                                            and rk_hrr (p = h^2 on the quadric)
+ E1b  int_X p^2 = 1; p generates H^4 mod torsion; p fixed    REPRODUCED   rk_hrr (int_Q4 h^4 = 2, halved); hand:
+      with scale and sign                                                   unimodularity of the pairing mod torsion
+ E1c  pairing antidiag(1,1,1), signature (2,1)              REPRODUCED   trivial; reruns identical
+ E1d  cubic form contracted with a gives T(a); l, m, n,      REPRODUCED   trivial; ef_ring rerun identical
+      null vector p^2; L self-adjoint, L^3 = 0
+ E1e  Hodge norms (Vol, 1, 1/Vol) keep the base texture;     REPRODUCED   rk_ring G2: p = F^F/2 invariant, *p = +p,
+      reason |1||p^2| = |p|^2, *p = +p                                      p^p = 6 vol; G4
+ E1f  "the Hodge grading on the three classes IS g"         REPRODUCED   rk_ring G4: star = h^-1 g; same matrix as g
+                                                              (wording)   only in a Hodge-orthonormal basis (SHOULD)
+ E1g  the Higgs must be class-valued; a0,a1,a2 stay free     agree, hand  a 12D scalar Higgs has only the class 1 as a
+                                                                            zero mode, giving T = a0 g (equal masses)
+ E2a  G x 1 = Hodge grading, G x G = form parity; both       REPRODUCED   ef_chirality rerun identical; standard
+      anticommute with the symbol of d + d*
+ E2b  ungraded S x 16: two left, one right (one mirror)     REPRODUCED   rk_parth K4: kernel 2 (+), 1 (-) (not only
+                                                                            the index)
+ E2c  graded (S+ x 16) + (S- x 16bar): three left-handed     REPRODUCED   rk_parth K4 with 4|, 4bar|: kernel 2 x 4 (+),
+      16, no mirror                                                         1 x 4bar (-); b_odd = 0
+ E2d  three 16s of one chirality NEED a graded twist         WRONG        rk_parth K4: ungraded (S+ + Sym^2 gamma) x 4|
+                                                                            has kernel 3 x 4, all (+), no mirror
+ E2e  K-natural; neither forced nor forbidden                agree, hand
+ E2f  Kaehler-Dirac on the whole total space gives no        agree, hand  not computed
+      form-parity chirality
+ E2g  (8s,16) + (8c,16bar) = one half-spinor of Spin(18)     REPRODUCED   standard branching S+(18) = S+(8)S+(10) +
+                                                                            S-(8)S-(10); hand
+ E3a  at least five declarations, E1-E5 independent          FAIR, but    E3 presupposes E2; hidden sub-choices not
+                                                              overstated  listed; none of the five is automatic (C7)
+ E3b  sum of ring textures is a ring texture, so the quark   REPRODUCED   linearity of T in a; the record's fit family
+      failure holds for any number of cup-product channels                 is exactly two independent complex ring
+                                                                            textures; B0 control rerun 114.702609
+ E3c  Lefschetz sl(2): wedge rule gives the base texture,    REPRODUCED   trivial; ef_ring rerun identical
+      degree counting the extended one (dimension 4)
+ E4a  Hom(V,V^3), Hom(1,V^4): definite Gram matrices         REPRODUCED   hand: <t12,t12> = n^2, <t12,t13> = n with
+                                                                            n = 10 (only the trace enters); eigenvalues
+                                                                            120, 90, 90 and 12, 9, 9
+ E4b  deformed ring p^3 = q: no source on X                  REPRODUCED   hand: q has degree 12 > 8; b2 = 0, so X is
+                                                                            not symplectic
+ E4c  deformed ring: no quark fit found                      UNVERIFIED   soft as the report says; "less than a factor
+                                                                            of two" is false at 2e16 GeV (2.04)
+ E5   Lorentz-blind: all of O(6,4) acts trivially on H;      REPRODUCED   hand: g*gamma = gamma fixes p1(gamma); the
+      observer-free definition via positive two-planes                      projection of a positive plane to V_+ is a
+                                                                            fibration with convex (contractible) fibres
+ lit  2.4: Witten 1983, "the Dirac (and Rarita-Schwinger)    WRONG        the RS index is rigid (a K-singlet), not zero:
+      index vanishes"                                         (minor)     on X it is -1 (K6)
+
+========================================================================================================================
+3. MUST ITEMS (statements wrong as written, with the correct statement)
+========================================================================================================================
+KINDEX MUST-1. The headline (VERDICT, first sentence), the unrestricted "3 x 16 appears for the de Rham operator
+  only" (section 5: "three copies of the 16 with K-trivial multiplicity appear only as the Euler-graded count"), and
+  the DISPOSITIONS_Q summary "'3 x 16' occurs only for the de Rham (form-parity) grading" are FALSE. The index is
+  additive. Explicit counterexamples (rk_frob R7, rk_hrr, rk_parth K4), all ungraded, Dirac chirality grading, on X:
+      D x (S+ + Sym^2 gamma) = +3.1,  D x (S+ + Lambda^2 T) = +3.1,  D x (S+ + Lambda^2 gamma-perp) = +3.1,
+      D x (S+ + Sym^2 gamma) x 4| = +3.4;  hence (S+ + Sym^2 gamma) x 16| gives 3.16.
+  The kernels are three copies of one chirality, with no mirror (rk_parth: kernel 3 (+), 0 (-)). Each such twist
+  contains a REPEATED irreducible summand (S+ + Sym^2 gamma = 2 Sym^2_0 gamma + Lambda^2 gamma-perp + R).
+  Also: for a complex K-module W the physical count is mult(W) - mult(Wbar) (a right-handed Wbar is a left-handed W);
+  the multiplicity-free twist (S+ x W|) + (S- x Wbar|) has index 2W - 1.Wbar, i.e. three left-handed W.
+  Correct statement: "For any homogeneous bundle E the multiplicity of V in the index of D x E is n1 + n2 - n3. An
+  irreducible twist gives at most one copy, a multiplicity-free twist at most two; three copies of one chirality need
+  a repeated irreducible summand (a declared multiplicity) or a grading in which the minus member is odd (de Rham
+  operator; equivalently the conjugate module on it). Among the twists induced from a K-module W, the Dirac,
+  signature, de Rham and Dirac-times-tangent operators give 0, W, 3W, -W: 3W only for the de Rham grading."
+  Corollary (b) should list the repeated-summand and conjugate-module routes explicitly.
+
+KINDEX MUST-2. Section 5: "with the grading that a higher-dimensional Weyl condition would tie to four-dimensional
+  chirality (Hodge, [R: T1]) the answer is one 16." Not a general statement. A twelve-dimensional Weyl condition ties
+  4D chirality to the chirality of the first fibre-spinor factor; which grading that induces on the count of 16s
+  depends on the field content. For S(X) x 16 it is the Hodge grading (one net 16, one mirror); for
+  (S+(X) x 16) + (S-(X) x 16bar) it is form parity (three left-handed 16, no mirror; rk_parth K4). Correct: "for the
+  ungraded content S(X) x 16 the answer is one 16; other K-natural contents give three, at the cost of declaring
+  them." This is the same correction REPORT_EVENFORM 2.3 makes to T1, and it is right (section 6, C2).
+
+EVENFORM MUST-1. Q-B, 2.3 and DISPOSITIONS_Q E2: "Three 16s of one chirality need a GRADED twist." FALSE as written:
+  the ungraded twist (S+ + Sym^2 gamma) x 16 gives three 16s of one chirality and no mirror (kernel computed). Correct:
+  "Without a repeated summand, three left-handed 16 and no mirror arise only if the minus-sign member of the multiplet
+  carries the conjugate module, i.e. the graded content (S+ x 16) + (S- x 16bar); with a repeated summand an ungraded
+  twist also gives three. Either way it is a declaration; neither is forced by K-naturality."
+
+EVENFORM MUST-2 (minor, literature). 2.4: "with a continuous isometry group the character-valued index of the Dirac
+  (and Rarita-Schwinger) operator vanishes (Atiyah-Hirzebruch)". The Dirac index vanishes (Atiyah-Hirzebruch); the
+  Rarita-Schwinger index is RIGID (constant character, Witten's conjecture proved by Taubes / Bott-Taubes), not zero:
+  on X it is -1 times the trivial module (KINDEX table, K6). The physics point (no K-charged chiral fermions from
+  either) is unchanged.
+
+EVENFORM MUST-3 (trivial). 3.6: "q improves on the base ring by less than a factor of two". At 2e16 GeV with complex q
+  the stored values give 149.91 -> 73.62, a factor 2.04. Read "by about a factor of 1.6 (M_Z) and 2.0 (2e16 GeV),
+  soft".
+
+========================================================================================================================
+4. SHOULD ITEMS
+========================================================================================================================
+KINDEX
+ KS1  Scope. By the equivariant Thom isomorphism (K_G(T*X) = K_H^(m) = R(H^) times the Dirac symbol, since the isotropy
+      representation lifts to Spin(8)) every K-invariant elliptic operator on X has the index of D x (E+ - E-) for a
+      virtual homogeneous bundle. So the Proposition covers ALL K-invariant elliptic operators; the caveat "operators
+      that are not Dirac-type ... not examined" can be narrowed to non-invariant operators. [L, from memory.]
+ KS2  Say that for irreducible twists the KERNEL, not only the index, is 0 or one irreducible module of one chirality
+      (rk_parth, 225 twists; known for equal-rank G/H: Landweber 2000, Kostant 1999, from memory). This removes any
+      worry about cancelling mirror pairs and makes corollary (c) a statement about zero modes.
+ KS3  Cite the multiplet structure as known (Bott 1965; Gross-Kostant-Ramond-Sternberg 1998; Kostant 1999) and
+      present the result as an application to Spin(6)/(Spin(2)xSpin(4)) plus the Z2 quotient, not as new.
+ KS4  The "accidents" scan over tensor products says nothing about pure 3W (direct sums give it trivially). Drop it or
+      say so.
+ KS5  Replace "X is NOT complex or almost complex in a K-invariant way (... b2 = 0)" by the stronger statement of C5
+      or keep the weak one without "b2 = 0" (b2 = 0 excludes Kaehler structures, not almost complex ones).
+ KS6  P3 of the pre-registration should be scored "held within the classical W-induced twists", not "held".
+EVENFORM
+ ES1  Declarations. E3 presupposes E2, so "E1 to E5 are independent" is not right; an honest minimum is four (space;
+      field content including the grading; class-valued Higgs; cup-product rule), or five with the nesting stated.
+      Unlisted sub-choices raise the count: unoriented planes (oriented planes, Q4, give six classes); the untwisted
+      local system (forms valued in det(gamma) give three MORE even classes, degrees 2, 4, 6, rk_ring G1, whose middle
+      class is self-dual, so they also split 2 + 1 under the Hodge grading and give three under form parity); the
+      assignment 16 to S+ and 16bar to S-. None of the five is automatic (ES2). The comparison with "N = 3" stands.
+ ES2  E5 is not merely a choice among equals: it conflicts with the spinor origin of E3. Spinor bilinears pair forms by
+      CLIFFORD multiplication, and the harmonic classes do not multiply as the cup product: rk_ring G3 gives
+      phat.phat = 1 - (4/sqrt 6) phat + vol, and the Clifford cubic form differs from the cup product in 5 of its 11
+      non-zero entries ((phat,phat,phat) = -1.633 against 0; (vol,vol,vol) = 1 against 0; ...). With a Clifford
+      coupling the class-vol Higgs gives three equal masses (identity) instead of rank one, and the class-phat Higgs
+      fills the (1,1), (1,2), (2,1) entries. Moreover, in content (c) two families come from S+ x 16 and the third
+      from the conjugate of S- x 16bar; a Majorana-type bilinear pairs zero modes of equal 4D chirality, so the
+      couplings between the S+ families and the third family cannot come from the same twelve-dimensional term as
+      those among the S+ families (hand argument, not computed). The uniform cup-product texture on all of H is
+      therefore an extra imposition across two different operators. This strengthens Q-C.
+ ES3  1.6 and DISPOSITIONS_Q E1: write "the Hodge star on H is h^-1 g (g(u,v) = <u, *v>); its matrix equals that of g in
+      any Hodge-orthonormal basis". In the texture basis 1, p, p^2 the star is [[0,0,1/Vol],[0,1,0],[Vol,0,0]] and the
+      mirror class is 1 - Vol p^2; "the negative direction of g" is not defined without the Hodge norm (a form has no
+      eigenvectors). The conclusion "signature of g = signature of X = net chirality one" is unaffected.
+ ES4  "It imports an so(8) the programme does not contain" holds in the Spin(18) reading. In the bundle reading the
+      twist is by the fibre's own spinor bundle with its Levi-Civita connection: no new gauge field, but a second
+      fibre-spinor index (Kaehler-Dirac on the fibre). Say both.
+ ES5  Label the deformed-ring fits soft everywhere (they are), and correct MUST-3.
+
+========================================================================================================================
+5. ANYTHING MISSED (section C)
+========================================================================================================================
+C1  Additivity (both reports; WEAKENS the negative claims as written, not the conclusion). Any twist that repeats an
+    irreducible member of a multiplet gives 3W of one chirality with no mirror (MUST-1). Since repeating a summand is
+    declaring a multiplicity, the physics verdict "no natural three" survives; the sentences must say "declared".
+C2  T1 of DISPOSITIONS_TFS is too strong, and REPORT_EVENFORM 2.3 is right (WEAKENS a refereed negative claim). The
+    refereed T1 ends: "So even granted fermions on the fibre, the count is not three chiral families." With the
+    K-natural content (S+ x 16) + (S- x 16bar) the zero modes are three left-handed 16 and no mirror (computed as
+    kernels, rk_parth K4). T1 is correct for the content S(X) x 16 (one net 16, one mirror). Recommendation: narrow T1
+    to that content and record that three chiral 16s on Gr_2(V_+) are available at the price of declaring the graded
+    content (or a repeated summand). No closure is reopened: the construction stays declared, and its texture
+    variant stays falsified (E3b).
+C3  Halving rule, second proof (STRENGTHENS KINDEX F3). The deck map is equivariant for the maximal torus T and is a
+    local isometry, so in the Atiyah-Bott-Lefschetz formula at a generic t in T the six fixed points of Q4 pair off
+    over the three of X with identical local contributions; hence index_X(t) = (1/2) index_Q4(t) for generic t, so
+    as characters. The integers agree with HRR on X (rk_hrr). F3 is right.
+C4  Scope (STRENGTHENS KINDEX): KS1 (all invariant elliptic operators) and KS2 (kernels concentrated in one chirality).
+C5  X = Gr_2(R^6) admits NO almost complex structure at all (STRENGTHENS a hand statement). If J existed, c1 = c3 = 0
+    rationally (H^2 = H^6 = 0 over Q), so p1 = -2 c2 and p2 = c2^2 + 2 c4 with int c4 = 3 in J's orientation. In the
+    orientation descended from the quadric (int p1^2 = 4, int p2 = 7, sigma = 1) the Pontryagin numbers are consistent
+    but chi - sigma = 2 is not divisible by 4, which the chi_y genus of an almost complex 8-manifold requires
+    (chi - sigma = -4 chi^1). In the reversed orientation int p2 would have to be 5 but is -7. (rk_hrr H3; the chi_y
+    symmetry for almost complex manifolds is quoted from memory; not checked in the literature.)
+C6  Local system (hidden declaration in E1/E2): forms valued in the flat line bundle det(gamma) give three even
+    harmonic classes in degrees 2, 4, 6 (rk_ring G1), with a self-dual middle class (G2), and the same indices for
+    every twist (F3). A "three from even forms" construction must also declare the untwisted local system; with both
+    (equivalently on Q4) the count is six.
+C7  Clifford versus wedge (ES2): the natural spinor coupling does not give the ring texture.
+C8  No natural operator found that gives three chiral copies on Gr_2(V_+) beyond the form-parity grading: none among
+    irreducible twists (at most one), multiplicity-free twists without conjugate modules (at most two), W-induced
+    classical twists (0, 1, 3 only for de Rham, -1), the det(gamma) twists and second spin structure (same indices),
+    spin^c twists (line bundles on X are only R and det(gamma)), Lambda^even T (4.1 + 20) and Lambda^odd T (-6.1 + 2.15)
+    (rk_frob R7). Not examined: non-invariant operators; non-homogeneous K-spaces (T4).
+C9  Literature, from memory, none read at source. KINDEX's results are applications of known theorems: Bott (1965,
+    homogeneous index); Parthasarathy (1972, Dirac operator on symmetric spaces); Atiyah-Hirzebruch (1970, A-hat
+    vanishing for circle actions); Gross-Kostant-Ramond-Sternberg (PNAS 1998, multiplets of size |W_G/W_H|); Kostant
+    (Duke 1999, cubic Dirac operator and Euler-number multiplets); Landweber (Represent. Theory 2000, harmonic spinors
+    on equal-rank homogeneous spaces: zero or one irreducible). The disconnected-stabiliser halving is elementary; I
+    know no specific reference. EVENFORM's ring and pairing are standard (Borel; the signature operator). "Families
+    from spinors" with SO(18): Wilczek-Zee (1982), Bagger-Dimopoulos (1984). Generations as an Euler number via a
+    spin-connection embedding: Candelas-Horowitz-Strominger-Witten (1985, |chi|/2 for Calabi-Yau threefolds). The
+    nearest known "three from an Euler-number multiplet": chi(F4/Spin(9)) = 3 (Pengpan-Ramond; GKRS). I do not
+    recall a paper using the Euler number of an eight-dimensional fibre with an SO(8) spin-connection embedding.
+
+========================================================================================================================
+6. SECTION D: CITABLE SENTENCES AND THE NOT-TO-CITE LIST
+========================================================================================================================
+REPORT_KINDEX, citable (true as written; cite the known theorems of C9 after checking them at source):
+ (K-i)   "On X = Gr_2(R^6) = SO(6)/S(O(2) x O(4)), with either of its two Spin(6)-homogeneous spin structures, the
+         Spin(6)-equivariant index of the Dirac operator twisted by an irreducible homogeneous vector bundle is either
+         zero or +-V for a single irreducible module V; each V arises from exactly three irreducible bundles, with
+         signs (+, +, -) in the orientation induced from the complex quadric, and the kernel itself is that V in a
+         single chirality."
+ (K-ii)  "Consequently, for any homogeneous bundle E the multiplicity of V in the index is n1 + n2 - n3, where n_i is
+         the multiplicity in E of the i-th of these three bundles; a multiplicity-free twist gives at most two copies
+         of V, and three copies require a repeated summand or a Z2-graded twist in which the third bundle is odd."
+ (K-iii) "For a twist induced from a module W of K = Spin(6) x Spin(4) the Dirac, signature, de Rham and
+         Dirac-times-tangent operators give 0, W, 3W and -W; 3W occurs among them only for the de Rham operator, i.e.
+         for the grading by form-degree parity, and its three-dimensional multiplicity space is K-trivial and splits
+         2 + 1 under the Hodge grading."
+REPORT_KINDEX, NOT to cite:
+  - the headline "No K-equivariant index on Gr_2(V_+) gives three copies of one K-module with net chirality three";
+  - "'3 x 16' appears for the de Rham operator only" / "only as the Euler-graded count" without the W-induced,
+    classical-operator restriction; the DISPOSITIONS_Q summary sentence of the same content;
+  - section 5's "the grading that a higher-dimensional Weyl condition ties to 4D chirality is the Hodge grading";
+  - the accident scan (scan 2) as evidence of anything; the Lorentz paragraph (hand); the pre-registration score;
+  - "not almost complex in a K-invariant way (b2 = 0)" in that form; my stronger C5 only after a literature check;
+  - any literature attribution in the report (from memory).
+
+REPORT_EVENFORM, citable:
+ (E-i)   "H*(Gr_2(R^6); R) = R[p]/(p^3), with p the first Pontryagin class of the tautological plane bundle and
+         int p^2 = 1 in the orientation induced from the quadric; the Poincare pairing on span{1, p, p^2} is
+         antidiag(1,1,1), of signature (2,1), and contracting the cubic form (u,v,w) -> int uvw with
+         a = a0 + a1 p + a2 p^2 gives the matrix [[a2, a1, a0], [a1, a0, 0], [a0, 0, 0]]."
+ (E-ii)  "Since g(u,v) = <u, *v> for the Hodge inner product, the Hodge star on these classes has the matrix of g in a
+         Hodge-orthonormal basis; its eigenvalues +1, +1, -1 are the 2 + 1 split of the zero modes under the
+         signature-operator grading."
+ (E-iii) "A twelve-dimensional Weyl fermion on M^4 x Gr_2(R^6) twisted by S(X) (x) 16 has as zero modes two
+         left-handed and one right-handed 16; twisted by (S+(X) (x) 16) + (S-(X) (x) 16bar) it has three left-handed
+         16 (a right-handed 16bar counted as a left-handed 16) and no mirror. Both contents are K-natural; choosing
+         the second is a declaration."
+ (E-iv)  "Because the cup-product texture is linear in the Higgs class, any number of cup-product Higgs channels gives
+         up- and down-type mass matrices of the same form, so the tree-level failure of that texture for the quarks
+         does not depend on the Higgs content."  [(E-iv) rests on the record's refereed fits (DISPOSITIONS_TFS).]
+REPORT_EVENFORM, NOT to cite:
+  - "three 16s of one chirality NEED a graded twist" (MUST-1);
+  - "at least five independent declarations" as a count (bookkeeping-dependent; ES1); "nothing in the programme
+    selects (c)" as more than the report's survey;
+  - "the Hodge grading IS the matrix g" in that wording (use E-ii);
+  - the deformed-ring chi^2 values (soft) and "less than a factor of two";
+  - the Witten 1983 sentence; the Spin(18) / Wilczek-Zee / Bagger-Dimopoulos / CHSW / Banks-Dothan-Horn attributions
+    and any novelty statement (from memory);
+  - the Kaehler-Dirac (2.2 d) and Lorentz (Q-D) paragraphs as theorems (hand arguments; fine as remarks).
+Suggested replacement for the two unrefereed DISPOSITIONS_Q entries:
+  K-EQUIVARIANT INDEX: "... an irreducible twist gives 0 or one copy; each K-module comes from exactly three
+  irreducible twists with signs (+,+,-); three copies of one chirality need a declared multiplicity (repeated summand)
+  or the form-parity grading (de Rham operator, or the conjugate module on the minus member); among twists induced
+  from a K-module only the de Rham operator gives 3 x 16."
+  E2: "... Three 16s of one chirality without a repeated summand need the graded content (S+ x 16) + (S- x 16bar);
+  with a repeated summand an ungraded twist also gives three. K-natural, neither forced nor forbidden. T1 holds for
+  the content S(X) x 16 only (referee KQ endorses 2.3)."
+
+========================================================================================================================
+7. WHAT I DID NOT VERIFY
+========================================================================================================================
+- Parthasarathy's formula and the equivariant Thom isomorphism are quoted from memory. The formula passed a stringent
+  internal test (no positivity violation in 225 twists x 165 modules, and kernel = index in every case).
+- Kernels on X are taken as the deck-invariant part of kernels on Q4 (hand). C3 (Lefschetz halving) is a hand proof.
+- C5 relies on the chi_y symmetry chi^p = chi^(4-p) for almost complex 8-manifolds (from memory).
+- All brute-force scans are finite boxes (modules with l1 <= 8; H0-weights in boxes); completeness for all weights
+  rests on Bott / Gross-Kostant-Ramond-Sternberg (from memory), as in KINDEX.
+- Content (c): no twelve-dimensional action, reality conditions, anomaly cancellation, or (6,4) signature
+  bookkeeping; the (1,11) conjugation rule is from memory. The cross-sector coupling remark in ES2 is a hand argument.
+- The deformed-ring fits (DQr, DQc1, DQc) were not rerun; only the B0 control. The record's quark fits are taken as
+  refereed. The multiplicity-space Grams were checked by hand only.
+- Spin(4) was treated as a spectator (it acts trivially on X); not put through the scripts.
+- No literature was read; no web request was made.
+
+========================================================================================================================
+8. MY PRE-REGISTRATIONS, SCORED
+========================================================================================================================
+rk_frob  R1-R7 all held (table 36/36 rows identical; 35/35 multiplets; 225 irreducible twists 0-or-single;
+         scan 2 = 219/29/0; counterexamples exactly 3.1 and 3.4).
+rk_parth K1, K2, K4 held. K3 held qualitatively (no harmonic spinors); my guessed minimum (|rho_G|^2 - |rho_H|^2)
+         was wrong: the trivial module does not occur in the spinors, so the minimum over occurring modules is
+         larger (192 against 64 in my units).
+rk_hrr   H1-H3 held (all 20 integers; p1^2 = 4, p2 = 7, int p^2 = 1; no almost complex structure).
+rk_ring  G1-G4 held (Betti numbers, twisted classes self-dual, c4 = -4/sqrt 6, star = h^-1 g).
+No script crashed. The peeling routine in rk_lib.py was rewritten for speed before any script had been run.

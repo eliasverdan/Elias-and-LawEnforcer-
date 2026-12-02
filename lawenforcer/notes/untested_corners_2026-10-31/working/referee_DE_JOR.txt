@@ -1,0 +1,347 @@
+REFEREE REPORT -- TESTS DE AND JOR (untested corners, 31 Oct 2026)
+(Adversarial referee. Written incrementally; the status line is updated as parts finish. My scripts and their saved
+outputs are in working/referee_checks/DE_JOR/ (written "rc/" below); every claim cites one of them or a file:line.
+Paths of test files are relative to untested_corners_2026-10-31/.)
+
+STATUS: FINAL (31 Oct 2026). DE: MUST-FIX 0, SHOULD-FIX 4, MINOR 5 -- agree with "CLOSED (theorem + tested) with
+deviation D1" once the verdict line names the as-registered outcome (no branch met). JOR: MUST-FIX 1, SHOULD-FIX 3,
+MINOR 3 -- agree with "NOT-DEFINED (literal); CLOSED (tested) under the natural completion" after rewording.
+
+=====================================================================================================================
+0. INTEGRITY (both tests)
+=====================================================================================================================
+- sha256 recomputed 31 Oct (Bash sha256sum) for COMMON.txt, DE/PROTOCOL.txt, JOR/PROTOCOL.txt and
+  working/survey_2026-10-30.txt: all four equal FREEZE.txt l.4, 5, 9, 10. The frozen files are unchanged.
+- Both REPORTs list their deviations (DE/REPORT.txt l.134-143; JOR/REPORT.txt l.197-213). The JOR-2 script is
+  deterministic: my rerun (python -B, so nothing was written into JOR/) reproduces JOR/jor2_conditions_output.txt
+  byte for byte apart from the timing lines (rc/rerun_jor2_conditions_stdout.txt).
+
+=====================================================================================================================
+1. TEST DE (finite Dirac ensembles, door H17)
+=====================================================================================================================
+Counts: MUST-FIX 0, SHOULD-FIX 4, MINOR 5.
+
+1.0 What I checked independently (different constructions or methods; scripts in rc/)
+ (1) DE-1, the Takagi pushforward (r_de1_takagi.py -> r_de1_takagi_output.txt).
+     (a) The Jacobian of (sigma, K) -> U0 e^{iK} diag(sigma) e^{iK}^T U0^T at K = 0 (exponential coordinates on U(n),
+         where Haar is flat), as a real n(n+1) x n(n+1) determinant: |det J| = 2^n prod_k sigma_k
+         prod_{j<k} |sigma_j^2 - sigma_k^2| to a log-spread of 3e-15 (n = 2), 6e-15 (n = 3), 5e-14 (n = 8) over random
+         (sigma, U0); an extra factor prod sigma_k gives a spread of 2.8-4.0. Analytically the factors are: 1 for
+         Re H_kk, 2 sigma_k for Im H_kk, |sigma_j - sigma_k| and sigma_j + sigma_k for the two real directions of
+         H_jk. With dx_k = 2 sigma_k dsigma_k the density in x is prod_{i<j}|x_i - x_j|, no power of x. CONFIRMED.
+     (b) n = 2 in explicit Euler coordinates of U(2) (sympy derivatives; r_de1b_euler_ratio.py ->
+         r_de1b_euler_ratio_output.txt): det J / [s1 s2 (s1^2 - s2^2) sin(theta) cos(theta)] = -8.000000000000 at 8
+         random points (sin theta cos theta is the Haar density in these coordinates). The symbolic factorisation at
+         two exact angle sets (r_de1_takagi_output.txt (b)) gives the same, up to 30-digit rounding in its print.
+     (c) Sampling with a different construction: the Takagi x's of (A + A^T)/2, A complex Ginibre, against the
+         eigenvalues of X^T X, X an (n+1) x n real Gaussian matrix (Laguerre beta = 1, exponent (m-n-1)/2 = 0).
+         Two-sample KS p-values 0.09-0.96 on sum x, min x, max x, p and x_(2)/x_(1) at n = 2, 3, 8; the alternative
+         m = n + 2 (an extra prod x^(1/2)) is rejected at p < 1e-27 everywhere; n = 2 against the exact CDF
+         P(x_min/x_max <= t) = 4t/(1+t)^2: KS p = 0.975. The DE-1 law is thus the real-Wishart (n+1) x n law, which
+         I use below as an exact sampler.
+ (2) DE-3 and D1 (r_de3_exponent.py -> r_de3_exponent_output.txt). D1's formula with the x_1 expectation done in
+     closed form, (1 + eps sum y)^-(k+n), evaluated by deterministic Gauss-Legendre quadrature on the ordered simplex
+     (60 vs 90 nodes agree to 7e-15); n = 2 in closed form, P_2 = 4 eps/(1+eps)^2.
+     - The exact P agrees with my Wishart sampler (|z| <= 1.46, 2e6 samples) and with the test's sampled values at
+       every registered eps (de_output.txt l.81-83; de_fix_output.txt l.2-6).
+     - The registered 3-point log-log fit evaluated on the EXACT probabilities gives 0.908, 2.360, 3.407: identical
+       to the test's 0.91, 2.36, 3.40. So the registered DE-3 check fails at n = 4 for ANY sample size: the failure
+       is a property of the eps grid (pre-asymptotic), not of the sampling or of the claim.
+     - Closed-form limits C_n = n Gamma(k+n) S_(n-1)(1,1,1/2)/Z_n: 4, 80, 10752 (n = 2, 3, 4), approached by the exact
+       P/eps^k (3.99999, 79.9994, 10751.8 at eps = 1e-6); local slopes 0.9998, 2.9993, 5.9984 at eps = 1e-4.
+       n = 8: C_8 = 4.18e22, so P_8 ~ 4.18e22 eps^28: the exponent 28 is exact. The local slope reaches 0.9 k only
+       at eps ~ 0.04 (n = 3, 4), where P_4 ~ 2e-5: the registered n = 4 grid (0.15-0.35) could not have passed.
+ (3) DE-2 / MEASURE (r_de2_measure.py -> r_de2_measure_output.txt; r_de_misc.py -> r_de_misc_output.txt).
+     - An exact sampler with no Markov chain: for W1 the single-value weight is a Gaussian N(-g/2, 1/(4 beta)) on
+       u >= 0, so the Vandermonde ensemble is a shifted, scaled 8 x 8 GOE spectrum conditioned on x >= 0 (rejection);
+       independent values are truncated normals. At the 16 of the 42 rule points where the acceptance is >= 0.01
+       (g = -4 and g = -2 at all six beta >= 1; g = -1 at beta = 10, 30, 100, 1000) the exact <p> with the
+       Vandermonde agrees with the test chain to |z| <= 1.6 (e.g. g = -4, beta = 1: 0.157833(2e-5) vs 0.157843;
+       g = -1, beta = 10: 0.168921(2e-5) vs 0.168869), the independent values agree within the (approximate) errors,
+       and p_vand > p_indep at all 16. The test's random-walk chain is validated where an exact sampler exists.
+     - Large-beta asymptotics (Gaussian well): <p> - 1/8 ~ (1/64) sum (d_k - dbar)^2, and E sum (lambda - lbar)^2 is
+       (n - 1 + n(n-1)/2) s^2 = 35 s^2 for GOE against 7 s^2 for independent values, so the excess is 5 times larger
+       with the Vandermonde. The test's values give (p_vand - 1/8)/(p_indep - 1/8) = 5.003, 5.000, 4.998, 4.990 (W1)
+       and 4.974, 4.979 (W2) at beta = 100-1000 (output part (2)): the ordering at large beta is analytic, not a Monte
+       Carlo accident.
+     - de_results.json: p_vand > p_indep at 56 of 56 points; the smallest (p_vand - p_indep)/se over beta >= 1 is
+       181 (r_de_misc_output.txt). The MEASURE outcome REPULSION-UNEQUALISES is robust.
+ (4) DE-4 (r_de45_checks.py -> r_de45_checks_output.txt). A block model built here (sectors L, R, Rb, Lb; Y = 1_4 x
+     phi; D[Rb,R] = H; J-real), not the test's Clifford module.
+     - Premise: over 300 random rank-one w (whole orbit, not only the D5 -> E path) and three random phi, S = -Tr D^2 +
+       Tr D^4 is affine in the Bloch vector of rho_B: max residual 8.5e-14 to 1.4e-12 against ranges 9.7-40.6.
+       Tr D^6 is not: residuals 3.8, 7.1, 70 (ranges 88-1530). The theorem's hypothesis and its stated scope (W1
+       only; higher weights excluded) are both right.
+     - Classical (beta -> infinity) numbers: min_phi S(S8) - min_phi S(D5) = 5/7 of the phi = 0 gap and min_phi S(E)
+       - min_phi S(D5) = 2/7 of |gap| exactly (ratios 0.714286 and 0.285714 at s = 0.5, 1, 2 s*): 0.125 at s* and
+       2.000 at 2 s*, the large-beta limits of the test's eta_ens (0.129(8.5e-3), 1.994(3.4e-3) at beta = 100), and
+       the test's D2 classical column (-0.019531, -0.3125, -5.0). CONFIRMED in an independent construction.
+     - The theorem itself: for fixed phi, beta S is affine in rho_B; exp of an affine function is log-affine; a
+       positive integral (sum) of log-convex functions is log-convex (Hoelder); so log Z is convex and W = -(1/beta)
+       log Z concave on the Bloch ball; its minimum over the ball is on the boundary (pure rho_B = product w), and all
+       pure marginals are equivalent under SU(2)_R (which also acts on phi with an invariant measure), so W(E) >=
+       W(D5) at every beta. Correct, with one implicit step (the SU(2)_R equivalence; MINOR m4).
+ (5) DE-5 (r_de45_checks.py). Random positive spectra with multiplicities and zero modes, random S_0(X), 1-9
+     geometries per ensemble, majorisation pairs y = Q x with Q a random doubly stochastic matrix (a different
+     generator from the test's T-transforms), 1500 pairs per cutoff:
+       CM e^-u 0, CM (1+u)^-2 0, convex non-CM (1-u)_+^2 0, (2-u)_+ 0, e^-u + 0.3(u-1)^2 (convex, increasing at large
+       u) 0 violations; non-convex smooth step 737, bump 434 violations.
+     The theorem needs only convexity of f on [0, inf) (each h_X(x) = sum_mu mult f(mu + x) is convex; Karamata;
+     the order survives the positive integral over X). CONFIRMED, including the extension the test's own check did
+     not test (MINOR m3).
+
+1.1 MUST-FIX
+ None.
+
+1.2 SHOULD-FIX
+ S1. The verdict line must name the as-registered outcome, and the record should cite both tiers.
+     Evidence: DE/REPORT.txt l.8-16 says the CLOSED branch "is NOT met" as registered and then "With D1 the CLOSED
+     branch holds: CLOSED (theorem + tested)", but never names what the frozen rule returns. With LI-QUANTUM failing
+     (de_output.txt l.77) neither PASS-CANDIDATE nor MODEL-BUILDING (PROTOCOL l.53-54) applies, so as registered NO
+     branch is met; in COMMON's vocabulary (l.103-104) the nearest label is INCONCLUSIVE, "say exactly what failed".
+     Suggested verdict line: "As registered: no branch of the rule is met, only because DE-3's pre-run numerical
+     check failed (n = 4 fit 3.40 vs 6). With deviation D1 (declared, post hoc): CLOSED (theorem + tested)."
+     Two facts the report should add, both from rc/r_de3_exponent_output.txt: (i) the registered fit evaluated on
+     exact probabilities gives the same 3.407, so the check could not pass at any sample size and its failure says
+     nothing about the claim; (ii) the eps grid and the tolerance 0.35 k + 0.3 were choices made in de_run.py
+     (l.292-293, l.307), not in the frozen text, which (PROTOCOL l.28-30) asks only to "check the exponent
+     numerically for one weight" -- something D1 does. Both strengthen the report's own sentence "The failure is in the
+     check, not the claim" (l.12), which as written rests on local slopes that appear in no saved output (MINOR m2).
+     The report is honest about the failure: it is stated first (l.8-10), kept as "registered check FAIL" in the DE-3
+     section with the failing numbers (l.65-69), and D1 is labelled "after the run" (l.136-138).
+     On point (2) of the brief: D1 is legitimate. It tests the same claim (the exponent n(n-1)/2, hence 28 at n = 8)
+     by an exact substitution whose correctness I re-derived and evaluated by quadrature, and its finite-eps
+     agreement with sampling (|z| <= 0.95) is real evidence. Its eps -> 0 "convergence" adds nothing beyond the
+     substitution (the eps^k factor is explicit and the rest converges by dominated convergence); the report should
+     say that the exponent is analytic and the numerics validate the formula.
+ S2. MEASURE: the observable is fair for the literal wording of BP's [S], but the report's reading of the result
+     overstates the correction.
+     Evidence: DE/REPORT.txt l.20-22 ("This contradicts the wording of BP's [S] ... Its conclusion stands, for a
+     different reason: ... the measure vanishes on the rank-one stratum to order eps^28"). In COMMON l.34 "the spread"
+     is S8, so "repulsion favours the spread" literally claims that repulsion moves spectra toward equal values; the
+     mean of p with and without the Vandermonde tests exactly that, and the answer (less equal; robust, item 1.0(3))
+     contradicts it. But the [S]'s inference ("so the expected sign is wrong") is about the rank-one stratum, and
+     there the Vandermonde acts in the [S]'s direction: of the 28 powers in DE-3, 21 come from the Vandermonde among
+     the seven small values; independent values give eps^7 (rc/r_de2_measure_output.txt part (3); r_de3: C_8 eps^28
+     vs 40320 eps^7). On the bare measure (DE-1 law, sampled exactly as Wishart eigenvalues, 4e5 samples) the
+     Vandermonde raises <p> (0.2432 vs 0.2222 for independent Exp(1) values) while it lowers the weight near the
+     rank-one stratum: P(r > 0.5) 0.0113 vs 0.0628; P(r > 0.6) 1.2e-4 vs 1.3e-2; P(x_(2) <= 0.3 x_(1)) 1.5e-3 vs
+     4.7e-2; P(x_(2) <= 0.2 x_(1)) 5.0e-6 vs 1.0e-2 (part (3) of the same output). Which way "repulsion pushes"
+     therefore depends on the observable: toward unequal values in the bulk, away from rank one in the tail that
+     the Li sign needs. So "for a different reason" is wrong in part: the eps^28 suppression the report invokes is
+     itself eigenvalue repulsion. Suggested wording: "Repulsion spreads the Takagi values apart: it makes typical
+     spectra LESS equal than independent values (contradicting the literal 'favours the spread', i.e. S8), and it
+     suppresses the rank-one stratum (eps^28 instead of eps^7), which is the part of the [S] that bears on the Li
+     sign. The [S]'s conclusion holds; its stated mechanism is half right." The rule's mapping (PROTOCOL l.46-48) is
+     applied correctly; the issue is the interpretation the record will carry.
+ S3. DE-1 is a "theorem with a check" (PROTOCOL l.14), and DE-3's theorem rests on it, but the report gives a claim,
+     a degree count and a numerical check (DE/REPORT.txt l.43-49), no derivation. The degree count alone does not fix
+     the power of x: |Delta(x)|^2 prod x^(-7/2) has the same degree 36 at n = 8. Add the two-line Jacobian derivation
+     (item 1.0(1)(a): factors 1, 2 sigma_k, |sigma_j - sigma_k|, sigma_j + sigma_k) or the standard reference
+     (radial part of the Cartan motion group of Sp(2n,R)/U(n): root system C_n with unit multiplicities).
+ S4. D1's constants are reported as limits but are Monte Carlo estimates: "-> 79.95" and "-> 10747" (l.73-74;
+     de_fix_output.txt l.5, 7, "limit" = n Gamma(k+n) <|Delta(y)|>_MC / Z). The exact limits are 80 and 10752, in
+     closed form (Selberg), and 4.18e22 at n = 8 (rc/r_de3_exponent_output.txt). Since the verdict now rests on D1,
+     give the closed forms, and say that the exponent is analytic while the numerics validate the formula (S1).
+
+1.3 MINOR
+ m1. "the rule needed the 40 with beta >= 1" (l.20) and "the 40 with beta >= 1" (l.143): the grid has 42 such points
+     (7 weights x 6 betas; rc/r_de_misc_output.txt). The outcome is the same.
+ m2. The local slopes "n = 2: 0.87 -> 0.94; n = 3: 2.17 -> 2.55" (l.12-13) are in no saved output (COMMON l.117);
+     recomputed from the registered counts they are 0.8649 -> 0.9360 and 2.1680 -> 2.5524 (rc/r_de_misc_output.txt):
+     the first rounds to 0.86, not 0.87.
+ m3. DE-5's check (de_run.py l.451, l.491-499) uses only CM cutoffs, so it does not test the report's stronger statement
+     that convexity suffices (l.105-106). My check does (item 1.0(5)); the report could add one convex non-CM cutoff.
+     Brief point (4): the theorem needs only convexity of f; the registered check tests its CM special case.
+ m4. DE-4's premise was checked only along the D5 -> E path (de_output.txt l.89); the theorem needs it on the whole
+     rank-one orbit (checked here, item 1.0(4)). The step "minimum at a pure marginal, D5's orbit" also uses that all
+     pure marginals give the same W (SU(2)_R invariance of the phi measure and of spec D); say so.
+ m5. D2 (supplementary): at beta = 100 the effective sample size is ~70 of 400 000 directions
+     (de_fix2_output.txt l.4, 7, 10), so 10-batch errors of a log-mean-exp dominated by ~70 directions are not
+     reliable, and "no reversal is resolved anywhere" (l.130-131) is weaker than it reads at beta = 100, small norm.
+     The beta -> infinity limit (exactly 5/7 of the gap, item 1.0(4)) does not reverse. No verdict impact.
+
+1.4 Controls and traceability (brief items 2-3)
+ - Controls: Fact 1 (i) |S(E) - S(D5)| = 7.8e-16 and NAS l.73-74 (ii) 9.8e-15 are in de_output.txt l.88; the
+   control's logic (Z(H) invariant under Y -> Y W^T, a measure-preserving change of variables) is exact. DE-1's
+   alternative-hypothesis control (sum x = 43.99 with an extra prod x_k) is in l.9.
+ - Spot checks against saved outputs (all match unless noted): sum x 35.98(2)/35.99(1) (de_output l.4); W1 g = -1
+   beta = 1: 0.1964/0.1686 (l.34); beta = 10: 0.1689/0.1362 (l.36); W2 eps = 0.1 beta = 3: 0.1818/0.1445 (l.71);
+   p 0.2065-0.2067 for g = 0 (l.41-48); 0.2427 at beta = 1000 (l.57); fits 0.91, 2.36, 3.40 (l.81-83); the DE-4
+   table (l.91-105); 328 of 600 (l.110); D1 numbers (de_fix_output l.2-7); D2 tables (de_fix_output l.12-17,
+   de_fix2_output l.2-10). Not traceable: the local slopes (m2); wrong: 40 (m1).
+
+1.5 Verdict under the frozen rule (brief item 5)
+ - LI-QUANTUM fails (P(r > 0.9) = 0 at all 56 points); DE-5 holds (theorem correct; checks pass, mine included);
+   eta_ens > 0 at all 15 points, which is BT's sign, and the theorem guarantees eta_ens >= 0 for W1 at every beta;
+   both Fact-1 controls vanish. DE-3's claim is true (exact exponent 28), but its registered check failed.
+ - Literal: no branch met as registered (S1). With the declared deviation D1, CLOSED (theorem + tested).
+ - I AGREE with "CLOSED (theorem + tested), with deviation D1", provided the verdict line states the as-registered
+   outcome (S1). The failure was a design error of the check that I have shown could not have passed at any sample
+   size; D1 checks the same claim correctly; no number that decides the verdict depends on D1 except DE-3's.
+ - MEASURE: REPULSION-UNEQUALISES, as the rule maps it: I agree with the outcome; the interpretation needs S2.
+ - Scope words: "for the constructions tested" is present (l.16-19). No claim about nature. W2's eps term is
+   declared (PROTOCOL l.21-22) and LI-QUANTUM fails there anyway, so no MODEL-BUILDING branch arises.
+
+=====================================================================================================================
+2. TEST JOR (Boyle-Farnsworth Jordan geometry)
+=====================================================================================================================
+Counts: MUST-FIX 1, SHOULD-FIX 3, MINOR 3.
+
+2.0 What I checked independently
+ (1) The paper. I read arXiv:1910.11888v3 pp.1-15 in full (arxiv.org PDF, through the WebFetch tool's saved copy,
+     read page by page). Every attribution in JOR/REPORT.txt and JOR/lit/bf_1910.11888v3_relied_passages.txt is
+     correct, with the right equation and page numbers:
+     eq. (2)-(4) Barrett's representation and spinor, J psi = psi^dag (p.6); eq. (5) product triple and inner
+     automorphisms by commutators, footnote 4 on the anomalous u(1) (p.7); eq. (8) grading; covariance D -> D_A in
+     prose only, with finite connection terms said to transform like the Higgs doublet, and no formula (p.8);
+     eq. (9) S_fermionic (p.8); the spectral action suspected incorrect, with Jordan forms (App. A) offered as a hope
+     for a better bosonic action (p.9); Hermiticity J psi = psi on the product space (p.9); eq. (10)-(12) and
+     conditions (i)-(iii) on A_F and its representation only (p.10); inner automorphisms generated by associators
+     (p.10, no equation number); eq. (13)-(14) charges (p.11); eq. (15)-(17) the PS algebra, its representation, the
+     stated automorphism group SU(2)_L x SU(2)_R x SU(4) and the spinor content (p.12); App. A eqs. (18a)-(22e),
+     relations only, citing a derivation-based calculus [38] (p.13-15).
+     Absent, as the report says: any condition on D or D_F (no Jordan order zero or first order), any formula for
+     fluctuations in either the NCG or the Jordan case, any bosonic action or potential, any D_F, Yukawa or
+     Majorana block for Pati-Salam (sec. 4 has none; sec. 3 mentions a B-L-charged scalar in words only).
+     Brief item (1): CONFIRMED, no misattribution found.
+ (2) Commutants, in Boyle-Farnsworth's own 8 x 8 picture (r_jor_matrix_model.py -> r_jor_matrix_model_output.txt):
+     H_F = block-off-diagonal Psi = [[0, P], [Q, 0]], algebra diag(cL, cR | c4) acting by (A Psi + Psi A)/2,
+     J Psi = Psi^dag, grading of BF eq. (8), A_PS by left multiplication; no code or basis taken from the test.
+       Jordan commutant: D5 16, E 13, S8 17, Sinv_dec 17, random rank one 11.
+       Associative commutant: D5 24, E 13, S8 5, Sinv_dec 23, random rank one 13.
+     All equal the report's (JOR/REPORT.txt l.46-47, l.147-148; jor2_conditions_output.txt l.9-18). The kernel
+     element (1_2, 1_2 | -1_4) acts as 0 (|L| = 0.0). The complex commutant of the 24 Jordan operators has dim 4 and
+     contains the four sector projectors (residual 6.7e-16; r_jor_isotypic.py -> r_jor_isotypic_output.txt), as in
+     the report's C5: L, R, Lb, Rb are the isotypic pieces. Two values have a two-line analytic reason: at S8 the
+     Majorana map is Psi_R -> Psi_R^T, and L(a) commutes with it iff c4 and cR are real symmetric: 10 + 3 + 4 (cL
+     free) = 17; at D5, L(a) must preserve the nu_R line: cR diagonal (-2) and c4 e_4 ~ e_4 (-6): 24 - 8 = 16.
+     Brief item (2): CONFIRMED.
+ (3) Linear conditions on the 80-direction menu (same script): K1 (first order wrt A_PS) Majorana 0 of 72,
+     bidoublet 8 of 8; K2 (Grothendieck order one wrt the Jordan action) 0 of 80; K2s 0 of 80. Fluctuations at the
+     nu_R seed: F2 span 30 of 72 (decuplet 24, sextet 6, symmetric, no remainder off the Majorana block); its PS
+     closure F3 reaches 72 after one round and stays there; the PS orbit span F1 is 60. All equal the report's
+     (l.48-50, l.142-144, l.163-166). Brief item (3): CONFIRMED.
+     In addition: K2 implies, by the Jacobi identity [[D,La],Lb] - [[D,Lb],La] = [D,[La,Lb]], that D commutes with
+     every [La, Lb], i.e. with the 21-dim PS Lie algebra (real span 21 here); the menu has no PS-singlet direction
+     (0 of 80). So "0 of 80" is forced by structure, not by any property of D5 (SHOULD-FIX S1).
+ (4) arXiv:2003.01708 (Farnsworth, "The geometry of physical observables", J. Math. Phys. 61, 101702; v2 27 Mar
+     2020): I read pp.1-3, 5-8, 12-26 (arxiv.org PDF, same route). The supplementary check
+     (working/jor_supp_farnsworth_2003.01708.txt) is accurate in substance:
+     (a) D appears only in sec. 3.2's review of Connes' distance formula, eqs. (17)-(23), as a generalised Dirac
+         operator with unspecified properties, citing Connes (p.13); D_F is described loosely as the mass matrix
+         (p.14). No condition on D.
+     (b) No fluctuation or discrete connection: sec. 4 lists discrete connections (where Higgs fields would arise,
+         connecting the chiral sectors) and a discrete calculus as next steps, the latter with no general
+         construction yet for Jordan algebras (p.22-23).
+     (c) No action: the spectral action is called an effective description and the setting of the incorrect Higgs
+         mass prediction, and the paper's calculus "a necessary step towards" a more direct construction of
+         dynamics (p.22); a Clifford representation of forms is a further step (p.23).
+     (d) No Majorana block and no PS D_F; Pati-Salam appears only as a target of the next steps and in the NCG
+         review (p.22, ref. [3]).
+     What the paper does define, and the supplement should mention (MINOR m1): the Jordan inner derivations
+     delta_ab = [L_a, L_b] (eq. (30), p.16; App. B, p.24-25), as generators of the symmetries (automorphisms) -- the
+     object the protocol names as a fluctuation candidate (PROTOCOL l.31-32). They act on the algebra and on H as
+     gauge transformations; the paper builds no D -> D_A from them. The conclusion stands.
+     Brief item (4): CONFIRMED, with the citation problem in S2.
+
+2.1 MUST-FIX
+ M1. Numbers in JOR/REPORT.txt that are in no saved output (COMMON l.117: "Every number in REPORT.txt must come from
+     a script output saved in your folder").
+     - l.106-107: residuals 81.3446 (nu_R e_R), 39.4103 (u_R nu_R), 28.9460 (u_R e_R). The saved output
+       (jor2_conditions_output.txt l.52-54) has 174.5501, 47.4441, 92.7762.
+     - l.113-114: residuals D5 1408.7139, E 1315.9148, S8 1199.9148 with A_PS. The saved output (l.58) has
+       2681.4830, 2370.1642, 2254.1642.
+     The script is seeded and deterministic: my rerun reproduces the saved output exactly
+     (rc/rerun_jor2_conditions_stdout.txt), and grep finds the report's values nowhere in the folder. They must come
+     from an earlier version of the script (different random draws). Replace them with the saved values. Verdict
+     unaffected: only "nonzero" is used, and the ordering of the three residuals is not.
+
+2.2 SHOULD-FIX
+ S1. "Under the completion, the rule's SPECTRAL-CLOSED branch holds: the conditions leave the full menu" (l.41) is
+     not what was computed. Of the completion's candidate conditions, K2 and K2s leave only D_F = 0 (l.28-29, 143-144),
+     QJ and QBF were evaluated at reference points only (deviation 3, l.205-206), and K3 is a maximality datum that
+     peaks off D5. What leaves the full menu is Boyle-Farnsworth's actual content: no condition on D at all. Reword,
+     e.g.: "BF impose no condition on D_F, so the menu is the full linear field (and the natural fluctuations F3
+     reach all of it); no candidate Jordan condition both keeps a nonzero D_F and selects D5; the candidate action is
+     a function of spec D_F, in thm:lock's and Fact 1's class." Also state why K2 and K2s are empty (item 2.0(3)):
+     K2 forces D to commute with the PS Lie algebra, so it would forbid every Higgs field; it is a degenerate
+     candidate, not evidence about D5. (The report's remark that neither "can be a physical Jordan first-order
+     condition", l.144, is right; the reason should be given.)
+ S2. The supplementary check of 2003.01708 cites "line numbers ... of that extraction", a pdftotext file "kept in the
+     session scratchpad only, not in the repo" (working/jor_supp_farnsworth_2003.01708.txt l.9-10, 13-27). Nobody
+     can check those citations from the record. Replace them with the paper's sections, pages and equation numbers
+     (item 2.0(4) gives them: sec. 3.2 eqs. (17)-(23), p.12-14; eq. (30), p.16; sec. 4, p.21-23; App. B, p.24-25).
+ S3. JOR/REPORT.txt still calls 2003.01708 "the main open item" (l.218-220). After the supplement it is closed; the
+     report should point to the supplement (with the page citations of S2), so that the record does not carry an
+     open item that has been resolved.
+
+2.3 MINOR
+ m1. The supplement should mention that 2003.01708 defines the Jordan inner derivations delta_ab = [L_a, L_b]
+     (eq. (30); App. B) as symmetry generators, and say why that is not a fluctuation formula (item 2.0(4)).
+ m2. The maximum 17 of the Jordan commutant rests on a scan (l.226-228, stated honestly as not a proof). The values
+     at S8 (17) and D5 (16) have two-line proofs (item 2.0(2)); adding them would make the K3 conclusion "D5 is not
+     the maximum" a theorem rather than a scan result, which is all the rule needs.
+ m3. "The natural completion, computed here (every candidate below is my choice, not BF's)" (l.24) is followed by
+     the Jordan action Lj, which is BF's own (anticommutator action, p.9-10 and eq. (15); the report itself says
+     so in l.83-84 and l.119-120). Say that the action on H_F is BF's and the agent's choices are the conditions
+     (K2, K2s, K3, QJ, QBF), the fluctuations (F1-F3) and the PS Majorana block taken from the record's menu.
+
+2.4 Controls and traceability
+ - Controls C0-C6 (jor0_controls_output.txt, 7/7) and the record numbers they reproduce: thm:commutant (24 at D5,
+   23 at Sinv_dec, 13 at E) -- reproduced again in my independent model; first order wrt A_SM 16 (RS l.2072-2075);
+   photon kernel 2. Fine.
+ - Record citations opened: RS l.2072-2083 (the 16-dimensional A_SM space; BF's four branches, "but they start from
+   the Standard Model algebra"), RS thm:commutant at l.1984 (dim <= 24, equality iff a square of a product vector),
+   bf_1401.5083.txt l.123-134 and l.205-213 (order zero/one as associators; branches (i)-(iv), with (ii)-(iv)
+   needing vanishing Yukawa entries, which is why a generic phi leaves branch (i) only). All as the report says.
+ - The transcription in JOR/lit/ is accurate (item 2.0(1)); it summarises rather than quotes.
+ - Spot checks (match unless noted): Jordan/associative commutants (jor2 output l.9-18); QJ D5 2.5000, E 2.8750,
+   S8 0.3750, Sinv_dec 1.5000, sextet 4.7500, random 1.1139 (l.33-40); QBF 176/152/36 (l.33-35); F1 60, F2 30
+   (24 + 6), F3 72 (l.45-47); with phi = 1_2: 12/13/13/9 (l.28); the shape table and pi_f minimum 0.356050
+   (jor3_action_output.txt l.5-27, l.41); C2 deviations 1.1e-14 / 65.84 (jor0 l.3). Not traceable: M1.
+
+2.5 Verdict under the frozen rule (brief item 5)
+ - KINEMATIC: not met. Boyle-Farnsworth define no Jordan condition on D_F, and no natural candidate selects D5
+   (K2/K2s select nothing nonzero; K3 peaks at 17 off D5's orbit; QJ, QBF fail at D5) -- all reproduced here.
+ - NOT-DEFINED: met literally. The four missing objects (conditions on D, fluctuations, an action, a PS D_F) are
+   absent from 1910.11888 (verified against the full text), and also from 2003.01708 (verified), so the rule's
+   "say exactly what is missing, and what the natural completion would be" (PROTOCOL l.54-55) is what the report
+   does.
+ - SPECTRAL-CLOSED under the completion: its second clause (the action is a function of spec D_F, in thm:lock's and
+   Fact 1's class) holds -- U(8)-invariance 1.4e-16, Li fails at every M, eta = 0 (jor3_action_output.txt); its first
+   clause holds only in the sense that no condition is imposed (S1).
+ - I AGREE with "NOT-DEFINED (literal); CLOSED (tested) under the natural completion", after S1's rewording. The two
+   branches are not mutually exclusive as written (the protocol itself registered the candidate action, PROTOCOL
+   l.39-41), and the report's choice to lead with NOT-DEFINED is the conservative reading. Scope words are present
+   (l.8). The completion's candidates are labelled as the agent's choices, which is what MODEL-BUILDING would
+   otherwise require; no selection was found, so MODEL-BUILDING does not arise.
+
+=====================================================================================================================
+3. WHAT I DID NOT DO
+=====================================================================================================================
+- DE: I did not rerun the test's chains, DE-4's direction averages or D2. 26 of the 42 rule points of DE-2 (W1 g = -1
+  at beta = 1, 3; W1 g = 0 and g = +1; both W2 weights) are wall-dominated or non-Gaussian and not reachable by my
+  rejection sampler; for them I rely on the >= 181-sigma margins (rc/r_de_misc_output.txt) and, at large beta, the
+  analytic factor 5. I did not compute eta_ens at finite beta in my own model (its sign is fixed by the theorem,
+  which I checked).
+- JOR: I did not recompute Der(J) itself (only the span of the [L_a, L_b] on H_F, 21 = the PS Lie algebra), the
+  bimodule identity (C2), QJ/QBF or JOR-3's multi-starts (the shapes are closed-form functions of the Takagi values:
+  V_red/M^2 = 0.498337 at D5 and 0.062474 at S8 for M = 1e-2, f = e^-u, as reported; rc/r_jor_misc_output.txt).
+- 2003.01708: pages 4 and 9-11 not read (sec. 1 end, sec. 3.1 topology).
+
+=====================================================================================================================
+4. FILES (working/referee_checks/DE_JOR/; every script writes the output named beside it; run with python -B)
+=====================================================================================================================
+ r_de1_takagi.py          -> r_de1_takagi_output.txt         DE-1: Jacobian (n = 2, 3, 8), sympy n = 2, KS vs Wishart
+ r_de1b_euler_ratio.py    -> r_de1b_euler_ratio_output.txt   DE-1: n = 2 Euler-coordinate ratio (-8, constant)
+ r_de3_exponent.py        -> r_de3_exponent_output.txt       DE-3/D1: exact P_n(eps), registered fit on exact P, C_n
+ r_de2_measure.py         -> r_de2_measure_output.txt        MEASURE: exact GOE-rejection sampler, factor 5, bare
+                                                             measure bulk vs tail (stdout copy r_de2_measure_stdout.txt)
+ r_de45_checks.py         -> r_de45_checks_output.txt        DE-4 affinity / Tr D^6 / classical 2/7, 5/7; DE-5 Schur
+ r_de_misc.py             -> r_de_misc_output.txt            local slopes, 42 grid points, margins
+ r_jor_matrix_model.py    -> r_jor_matrix_model_output.txt   JOR: commutants, K1/K2/K2s, Jacobi, F1-F3 (BF 8x8 picture)
+ r_jor_isotypic.py        -> r_jor_isotypic_output.txt       JOR C5: complex commutant 4 = sector projectors
+ r_jor_misc.py            -> r_jor_misc_output.txt           JOR-3 closed-form shape values
+ rerun_jor2_conditions_stdout.txt                            the test's jor2_conditions.py rerun (python -B), for M1
+ Nothing was written in DE/ or JOR/ (scripts run with -B; the JOR folder listing is unchanged).

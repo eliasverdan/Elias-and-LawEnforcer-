@@ -1,0 +1,307 @@
+REFEREE REPORT -- proton_decay_audit_2026-10-29/NOTE.md (adversarial; 29 Oct 2026)
+Referee checks: working/referee_checks/ (rc1-rc3 with *_output.txt; reruns/ with COMPARISON.txt). Nothing else edited.
+
+SUMMARY
+1. Reproduction holds: all eight audit scripts and both record copies rerun identically, line for line (Python 3.11.9, numpy 2.3.3, scipy 1.16.2); the copies differ from the originals only in the import lines, and the record-copy logs match the record's run-1 logs apart from hash lines.
+2. The rate error is real and correctly sized: an explicit Cl(10) computation (rc1) gives lattice-basis C(e^c) = C(e) = (g^2/M_X^2)(1+|V_ud|^2) (Fierz factor 2; the two SU(2) terms and the X' term add constructively); the spinor-level width reproduces Aoki 2017 eq. (1); Nath-Fileviez Perez sec. 3.2 has m_p/(16 pi f_pi^2) where the record has 32 pi; my own running factors give M_* = 5.13-6.02e15 GeV (2022 W0) and 5.54-6.50e15 (2017), within 0.2 % of the note.
+3. Lattice inputs and channels are right (Yoo 2022 Table VIII: pi+ RL element -0.159(15)(20)(25) GeV^2, so pi0 = -0.112 by their eq. (10); Aoki 2017 Table 4: pi0 RL -0.131(4)(13)); the record's 0.2511 GeV^2 is the pi+ LO-ChPT amplitude. Restoring the factor 2 alone gives x1.19 on M_*, i.e. almost the whole correction.
+4. The c' point is sound but incomplete and oversold: sign(Phi) is local, SO(10)-covariant, D-even, smooth and healthy on the sector, and leaves g_L = g_R and m_R intact; but the note misses the independent X-vector and X-fermion couplings (so "a bound on c'" is wrong), the record already grades this sub-door MODEL-BUILDING via CCWZ, and the "dimension-4" term equals Tr(F Phi F)/M with M ~ 2e17 GeV at the vacuum.
+5. Thresholds and Check L reverify, but the 54-scale corners ignore L3's sum rule (the x1.65 corner needs a 1-in-~600 tuning; generic potentials give x0.80-1.25), and L3's "lenient end" is contradicted by the note's own zero at mu = 1.18 M_X. Counts: 1 MUST-FIX, 6 SHOULD-FIX, 9 MINOR.
+
+======================================================================================================================
+MUST-FIX
+======================================================================================================================
+
+M1. The "general soldered theory" is given one matching parameter; it has at least three.
+  Where: §0 item 4; table row 3.3; §4 "The allowed term", "Effect", "Reading" ("the proton-decay bound becomes a bound
+  on c'"); §7 option 1; §8; i7_kinetic_function.py docstring ("The most general SO(10)-, Lorentz- and D-invariant term
+  is -(1/(4 g0^2)) Tr[F f(Phi) F]").
+  Problem.
+  - Tr[F f(Phi) F] is not the most general form. Once non-analytic functions of Phi are admitted, the D-even,
+    PS-invariant quadratic forms on so(10) at the vacuum have three independent coefficients: f6 (so(6)), f4 (so(4)) and
+    fX (the 24 (6,2,2) generators). rc3 B tabulates them, relative to tr(F^T F) on (so(6), so(4), X):
+    - tr(F^T S F), the note's term: (+1, -1, 0);
+    - tr(F^T S F S), with S = sign Phi: (+1, +1, -1);
+    - tr(F^T Phi^-1 F Phi), the transported DeWitt structure: (+1, +1, -(a/b + b/a)/2).
+  - So fX is free. At fixed M_X the four-fermion coefficient is g^2/(fX M_X^2), and tau scales as (fX/fbar)^2. Even at
+    c' = 0, M_U = M_* needs fX/fbar = (M_*/M_U)^2 (rc3 D), and every such value is inside health:
+
+    | content | fX/fbar needed (2022 W0) | (2017 W0) |
+    |---|---|---|
+    | K0 | 15.1 | 17.5 |
+    | K1 | 38.6 | 44.4 |
+    | K2 | 17.4 | 20.3 |
+    | K3 | 30.9 | 35.9 |
+    | K2 + X3 | 3.1 | 3.6 |
+
+    For example, alpha tr(F^T F) + beta tr(F^T S F S) with beta/alpha = -0.89 gives fX/fbar = 17.
+  - The X-fermion coupling is free as well. psi^+ sbar^mu Gamma([S, D_mu S]) psi is SO(10)-covariant and of degree 0 in
+    Phi. In unitary gauge [S, D_mu S] = 4 i g A^X_mu exactly (rc3 E), so it is a pure shift of the X-fermion coupling.
+    This is the CCWZ statement: once sign Phi is allowed, any PS x D-invariant coupling can be dressed.
+  - Hence:
+    - "the X, Y vectors ... couple with g0" holds only for the one-term family;
+    - "the proton-decay bound becomes a bound on c'" is false for the general soldered theory.
+  Fix.
+  - Replace "most general" with the three-coefficient form, citing rc3 B or adding the table.
+  - Restate §0 item 4 and §8: on the sector SO(10) is realised non-linearly. g4 and gL = gR (by D), fX, and the
+    X-fermion couplings are then independent, so the theory predicts neither M_U nor tau_p at given M_U.
+  - Change "a bound on c'" to "a bound on a combination of c', fX and the X-fermion couplings".
+  - Keep c' = 0.018-0.031 as the matching-only lever, and add the fX column above.
+
+======================================================================================================================
+SHOULD-FIX
+======================================================================================================================
+
+S1. The "decisive unexamined assumption" was already examined, and graded, in the record.
+  Where: §0 item 4; row 3.3 (grade UNEXAMINED); §7 option 1.
+  Problem. The record already states the freedom, for the coset realisation, next to the soldering:
+  - minimal_rep_2026-10/NOTE.md §1.3, l.70-73: "By CCWZ ... su(4), su(2)_L = su(2)_R and the (6,2,2) part get
+    independent kinetic coefficients. 'g4 = gL = gR' holds only if the minimal Tr(FMFM) is also chosen";
+  - dynamics_blueprint_2026-10/NOTE.md H8, l.569, with the soldering as the next bullet;
+  - obstruction_audit_2026-10-28/NOTE.md l.79, row "H8, majorant reduction (coset, soldering)": MODEL-BUILDING, "The
+    coset's couplings are declared by CCWZ".
+  The assumption is unexamined in 14D §B and SOL §6, but not in the record.
+  Fix.
+  - Cite the three passages.
+  - Say that the audit supplies the soldered-sector mechanism (sign Phi, from L7's retraction) and the sizes (c', c),
+    consistent with OA's MODEL-BUILDING grade.
+  - Drop "decisive", or qualify it as "decisive for 14D §B's verdict".
+
+S2. "Unforbidden" and "its own sector gives no reason" are too strong, and the cost of admitting sign Phi is not
+    priced.
+  Where: §0 item 4; §4 "The allowed term" ("L5's health argument (Trap 1) does not exclude it"); §7 option 1 (the
+  75 % prior); §8, last bullet.
+  Problems.
+  (a) L5 is worded as a rule. SOL l.236-237: "gravity's indefinite form may set the sector, but it may not enter a
+      kinetic term". sign Phi is exactly the signature involution of the transported DeWitt form. So the term escapes
+      L5's health argument but not L5 as worded.
+  (b) A transport premise gives a reason. Gauge kinetic forms that are sigma-transports of fixed O(V,G)-invariant
+      forms on gl(V) (tr(AB), tr(G^-1 A^T G B)) give f6 = f4 exactly; rc3 B, rows 1 and 4. That is c' = 0. The
+      lemma that these are the only invariant forms is from the 29 Oct scoping note, C1; the f6 = f4 part is
+      re-checked here.
+  (c) Admitting non-analytic dependence on Phi is not selective. It also opens:
+      - the potential: L3's FORCED selection assumes a polynomial V of degree <= 4, and SOL §3.3's barrier already
+        drops general potentials to 89 % PS;
+      - the X couplings (M1);
+      - via CCWZ, every coupling to fermions.
+  Fix.
+  - Say: not excluded by L5's health argument; excluded if L5's wording is read as a rule; fixed at c' = 0 by a
+    transport premise.
+  - Replace "its own sector gives no reason for that" accordingly.
+  - Attach the 75 % prior to admitting the whole non-linear (CCWZ) operator set, and say that the selection result
+    must then be re-examined.
+
+S3. "Dimension 4" hides a scale.
+  Where: §0 item 4; row 3.3; §4 "Reading" ("its natural suppression is the soldering scale, not Mbar_Pl").
+  Problem.
+  - sign Phi has degree 0 but is non-analytic. In unitary gauge it equals S0 exactly: finite block-diagonal
+    fluctuations (the 20', (1,3,3) and singlets) leave it unchanged (rc3 A). In a renormalisable gauge it carries
+    Goldstone couplings: d sign Phi = 2 dPhi_off/(a+b) (rc3 A), i.e. vertices of strength 2 c' g/M_X.
+  - So it is a HEFT-type, power-counting non-renormalisable operator. Its X-X-PS and X^4 couplings depart from
+    Yang-Mills at O(c'), and the radial modes cannot compensate, since sign Phi does not see them.
+  - At the vacuum it is identical to (c/M) Tr(F Phi F) with c/M = 2 c' g/M_X. So c' = 0.024 (K2) is
+    M = M_X/(2 g c') = 2.0e17 GeV = Mbar_Pl/12 at c = 1, and c' = 0.0175 (K0) is 2.8e17 GeV (rc3 D).
+  - This is exactly the note's own D1 (c = 8.7-16 at Mbar_Pl). "Dimension 4, natural" and "dimension 5 at ~2e17 GeV"
+    are the same statement.
+  - A rough tree-unitarity estimate puts the breakdown of the c' != 0 theory at E ~ M_X (8 pi/(g^2 c'))^(1/2), about
+    50 M_X. This is an order of magnitude only and is not computed here.
+  Fix.
+  - Call it a "degree-0, non-linearly realised operator, equivalent at the vacuum to Tr(F Phi F)/M with
+    M = M_X/(2 g c') ~ 2e17 GeV".
+  - Either drop "its natural suppression is the soldering scale" or argue for physics at ~1e17 GeV.
+  - Note that the EFT with c' != 0 needs a completion below Mbar_Pl. The matching argument itself is unaffected.
+
+S4. The 54-scale thresholds ignore the L3/L4 sum rule.
+  Where: §0 item 5; rows 3.1 ("the 54's masses P'(a), P'(-b) are free") and 2.5; §4 "Thresholds at the 54 scale";
+  §7 option 2.
+  Problem.
+  - L3's cubic is P(phi) = 4 c4 (phi - a)(phi - r2)(phi + b). It gives:
+    - m^2(20') + m^2(1,3,3) = 4 c4 (a+b)^2 = 4 c4 M_X^2/g^2, in the note's canonical normalisation M_X = g(a+b);
+    - m^2(20')/m^2(1,3,3) = (a - r2)/(b + r2).
+  - The favourable corner (20' at M_X/5, (1,3,3) at 5 M_X) therefore needs:
+    - x = (a - r2)/(a + b) = 1/626;
+    - c4 = 2.1, i.e. lambda = 4 c4 = 8.4, two-thirds of the note's own ceiling.
+  - Generic potentials (rc3 C: x uniform on (0,1), c4 log-uniform on [0.05, pi], L3 floors added) give the M_X factor
+    0.80 / 0.98 / 1.25 at 5 / 50 / 95 %, with P(>= 1.5) = 0.2 %.
+  - So the independent draws (0.70-1.39) and the corners (x1.65-1.87) overstate the natural spread. Option 2's
+    "x3.77 x 1.65 ~ x6" stacks two tuned corners.
+  Fix.
+  - State the sum rule, and label the 54 corner TUNED (about 1 in 600, with c4 near the ceiling), or redo T3 with
+    draws in (c4, r2).
+  - Lower option 2's 10 % prior, or say that it needs two tunings.
+  - In §0 item 5, quote ±20-25 % at the 54 scale for generic potentials, and per content at m_R (kappa = 3): K1
+    -20/+24 %, K2 -29/+42 %.
+
+S5. L3's "floor": the "lenient end" claim fails, and a sign is dropped.
+  Where: §0 item 6; row 5.3; §6 L3.
+  Problem.
+  - The note's own L3b gives the fixed-mu one-loop 20' mass^2 as 12 g^2 M_X^2/16pi^2 x (1 + 3 ln(M_X^2/mu^2)). This
+    vanishes at mu = e^(1/6) M_X = 1.18 M_X. Across mu in [M_X/2, 2 M_X] it spans +5.2 to -3.2 floors.
+  - So "1 in 90 is the most lenient reasonable measure" is not true: the fixed-mu value is not a floor at all.
+  - The scale-independent quantity is the running, dm^2/d ln mu = -6 floors per e-fold. Measured that way the
+    tuning is about 6 times worse: about 1 in 540 at the record's rate, about 1 in 2400 at the audit's.
+  - "36 times the record's value" at mu = Mbar_Pl is tachyonic (i5 prints "sign negative"). Flat tree quartics at
+    Mbar_Pl destabilise the PS vacuum; the note gives only |m_20'| ~ 1.7 g M_X.
+  Fix.
+  - Replace the passage with: the fixed-mu CW value is a convention (zero at 1.18 M_X); the scale-independent measure,
+    6 floors per e-fold, strengthens TUNED.
+  - Give the sign, and its consequence, for the Mbar_Pl statement.
+
+S6. The headline bookkeeping of the rate correction is inconsistent with §5.
+  Where: §0 item 2, the first two sub-bullets.
+  Problem.
+  - Bullet 1 compares with the chiral-Lagrangian formula, m_p/(16 pi f_pi^2). That formula already contains the pi0
+    factor 1/2 and the Fierz factor 4, so the net factor is x2.
+  - Bullet 2 then "offsets" it by (0.1124/0.2511)^2 = 0.20, the ratio of the direct pi0 W0 to the pi+ chiral
+    amplitude. That ratio contains the pi0 factor 1/2 a second time.
+  - Read together, the two bullets give x0.40, not §5's correct x0.80 (= 4 x 0.2005).
+  - The true offsets relative to bullet 1 are:
+    - chiral pi0 to direct pi0, x0.53-0.55 (ChPT/direct = 1.35-1.37 with each paper's own inputs);
+    - the alpha update 0.0144 -> 0.01257, x0.76 (2022 only);
+    - phase space, x0.96.
+  - Restoring the factor 2 alone moves M_* by 2^(1/4) = x1.19 (rc2: 6.045e15 for K2 + X6, against the audit's
+    6.023e15). The other four corrections together give x0.84-0.99 in the rate.
+  Fix.
+  - Rewrite the bullets in one convention: either "Fierz x4, pi0 x1/2, chiral to direct x0.40 (2022) / x0.54 (2017)",
+    or "net x2 relative to Nath-FP, then direct W0 x0.40 / x0.54".
+  - Add that the factor 2 alone is essentially the whole correction.
+
+======================================================================================================================
+MINOR
+======================================================================================================================
+
+m1. §5 table, "Fierz and SU(2) contraction: 4". Relative to the record the SU(2) term is not a correction: the
+    record's (1 + V_ud^2) already contains it. Relabel the factor "Fierz factor squared".
+    i6 checks only the Fierz identity. The constructive sign of the two SU(2) terms, and of the X' term in the e
+    channel, is argued in its docstring, not computed. rc1 computes both in units of g^2/M^2:
+    - C(e^c) terms: -1, -1;
+    - C(e) terms: -1 from X,Y and -1 from X',Y';
+    - before Fierz, the vector-form coefficient is 1/2 = k1^2.
+    Cite rc1, or add an equivalent check.
+
+m2. §5 cross-check and row 4.3, citations.
+    - The Nath-Fileviez Perez formula is now confirmed: hep-ph/0601023 sec. 3.2 gives
+      Gamma(p -> pi0 e+) = m_p/(16 pi f_pi^2) A_L^2 |alpha|^2 (1+D+F)^2 {|c(e, d^c)|^2 + |c(e^c, d)|^2}, with
+      k1 = g/(sqrt2 M_X) multiplying the vector-form operators. Replace "recalled, not re-read".
+    - N-FP's quoted f_pi is 139 MeV (their sec. 4.1); the lattice convention is 130-131 MeV. This is irrelevant once
+      the direct W0 is used.
+    - The pi0 ChPT form alpha(1+D+F)/(sqrt2 f) is Aoki 2017 app. A, eq. (26). Yoo 2022 app. B gives the pi+ forms,
+      without sqrt2.
+    - "ChPT overestimates by 1.36-1.38" uses the record's f = 0.130 and D+F = 1.267. With each paper's own inputs it
+      is 1.35 (2017) and 1.37 (2022). Say which.
+
+m3. Rows 4.4 and 4.5 are graded ERROR. The record's B0 explicitly reserved "the factor 2 ... for SO(10)'s extra X'
+    vectors, matrix elements and thresholds", and called the formula a one-operator-pair estimate. Grade these two
+    "approximation, now computed", and keep ERROR for the Fierz factor and the pi+ amplitude.
+
+m4. §0 item 1, row 1.1 and §2: the "independent two-loop SM RGE" takes the engine's Buttazzo couplings as input
+    (E.buttazzo_couplings in i2). It is independent in the RGE only.
+    - A run from PDG MS-bar inputs at M_Z (rc2) gives m_R = 4.40e13 GeV, 2.6 % low. That is inside the note's ±5 %.
+    - The ±5 % from M_W is the Buttazzo fit's g_Y sensitivity. With sin^2 theta-hat(M_Z) as the input, the
+      electroweak part is about ±0.4 %.
+    Say so.
+
+m5. Row 4.8 and option 4, "at most about x1.8 on M_*": "at most" is unsupported. For special V2, V3 the e+ pi0 channel
+    can be suppressed further, and mu+ pi0, pi+ nubar and K0 e+ then set the bound. Write "for |V^11|^2 ~ 0.1".
+    Also cite the record's flavour closure: flavour_scoping_2026-10-10 (route closed) and
+    RESULTS_2026-10-11_testY_declared_yukawa.md (PASS-BROAD, predicts nothing). Option 4 is at best ACCOMMODATING.
+
+m6. A contribution is missed. In K2, and in K2 + X6, the two (6,1,1)s at m_R contain colour-triplet scalars
+    (3,1)_{-1/3} with diquark and leptoquark Yukawa couplings from the 10 and the 126.
+    - That is scalar-mediated d = 6 decay at M_T ~ m_R = 4.5e13 GeV.
+    - It matches the gauge amplitude at K2 + X6 when the product of first-family triplet couplings reaches
+      y_eff^2 ~ 2e-5 (y_eff ~ 4e-3). With SM-sized first-family Yukawas it is negligible.
+    - It adds to the rate for exactly the contents the note keeps alive, and it bears on row 2.6's "nothing forbids"
+      K2's (6,1,1)s at m_R.
+    One line in rows 2.6 and 4.8.
+
+m7. §7 option 2's target, x4.17, is the gap at K2's own alpha_U and A_PS. Raising M_U lengthens the PS running and
+    raises A_PS (K2 1.121 against K2 + X6 1.187, about +3 % on M_*), so the needed factor is somewhat larger.
+
+m8. "SO(10) is never restored" (§0 item 4, row 3.3, §4) is right only as "no point of the sector has SO(10)
+    stabiliser". The operative point is that analyticity at Phi = 0 cannot be demanded. With c' = 0, tree-level
+    unification holds whatever the field space. Rephrase.
+
+m9. §5 provenance. Add that the 28 Sep drafting aid had already carried an "O(1) operator normalisation (Clebsch,
+    Fierz, sqrt2 conventions) taken as a factor 2 in amplitude" as an uncertainty (orch_b4_direct.py l.37-39). The
+    ambiguity was known and unresolved, which supports the note's account.
+
+======================================================================================================================
+WHAT WAS CHECKED (and stands)
+======================================================================================================================
+- Reruns: all eight i-scripts and both record copies from their folders with python 3.11, without scripts/_deps.
+  Logs are in referee_checks/reruns/; the comparison is in reruns/COMPARISON.txt.
+  - All identical to the audit's logs.
+  - Record copies identical to the record's run-1 logs apart from the sha256 lines.
+  - Hashes 726a5fa3..., 8a558e39..., 63e1ef07... confirmed; the diffs touch only the import lines.
+- rc1_so10_operator_coefficients.py (independent; nothing imported from the audit or the record).
+  - Cl(10) gamma matrices, the 16, the canonical generators (Tr_10 = 1, Tr_16 = 2) and the SM labels from the weights.
+  - The (6,2,2) split by hypercharge: 12 + 12.
+  - Tree-level exchange with the Fierz identity from sigma-matrix completeness.
+  - Results, in units of g^2/M^2 at V = 1:
+    - vector-form coefficient 0.5 = k1^2, which matches Nath-FP's operator normalisation;
+    - lattice C(e^c) = 2 and C(e) = 2 (SO(10)), or 2 and 1 (X,Y only);
+    - colour structure eps_ijk;
+    - X' factor 1.583 at |V_ud| = 0.97367.
+  - The record's implicit lattice coefficient is half of this in amplitude.
+- rc2_rate_and_mstar.py.
+  - The explicit-spinor width equals m_p/(32 pi)(1 - m_pi^2/m_p^2)^2 |C W0|^2 to 1e-6, for both lepton chiralities.
+  - The chiral form with C = 2c reproduces Nath-FP's 1/(16 pi); the record's 1/(32 pi) is half.
+  - A_L = 1.2418 (1.2487 with two-loop gamma).
+  - A_SD = 2.218 (e^c) and 2.106 (e), from my own two-loop SM run from PDG inputs.
+  - A_PS = 1.099-1.182 at one loop, with fresh b's.
+  - M_* for K0-K3, K2 + X3 and K2 + X6 agree with the audit to <= 0.2 %. K2 + X6 sits at M_U/M_* = 1.030 (2022) and
+    0.954 (2017); without X' it is 1.146.
+  - The anomalous dimensions (23/10 | 11/10, 9/2, 4) below m_R and (15/2, 9/2, 9/2) above it were re-derived by hand
+    from gamma = -6 x (sum over same-bilinear pairs of T_i.T_j). This reproduces 2/7, 27/38, 23/82 and 11/82.
+- rc3_sign_phi_and_54_sum_rule.py: SO(10) covariance and D-invariance of sign Phi; the block-diagonal blindness and
+  the Goldstone coupling; the forms table (M1, S2); the eps_abcd su(2)_L/su(2)_R split is D-odd; the sum rule and
+  generic-potential thresholds (S4); fX needed (M1); the equivalent dimension-5 scale (S3); the X-fermion operator
+  (M1).
+- Literature (read, not recalled).
+  - Yoo et al., PRD 105 (2022) 074501, arXiv:2111.01608 (HTML), from Table VIII:
+    - <pi+|(ud)_L d_R|p> = -0.159(15)(20)(25) GeV^2 (continuum, Q^2 = 0, MS-bar at 2 GeV, LR and RL averaged);
+    - eq. (10), <pi0|(ud)_chi u_L|p> = <pi+|(ud)_chi d_L|p>/sqrt2;
+    - Table IX, alpha = -0.01257(111) GeV^3;
+    - eq. (2), the width.
+  - Aoki et al., PRD 96 (2017) 014506, arXiv:1705.01338 (PDF):
+    - eq. (1), the width;
+    - eq. (12), isospin;
+    - Table 4, <pi0|(ud)_R u_L|p> = -0.131(4)(13) GeV^2 and <pi+|(du)_R d_L|p> = -0.186(6)(18);
+    - eq. (23), alpha = -0.0144(3)(21);
+    - eq. (26), the pi0 ChPT form, with f = 0.131 GeV, D = 0.80 and F = 0.47.
+  - Nath and Fileviez Perez, hep-ph/0601023 (ar5iv): sec. 3.2 rates; k1 and k2 definitions.
+  - Super-K: the 2020 limit of 2.4e34 yr is still the latest found by a web search today.
+- Hand spot-checks.
+  - T3 by one-loop slope: x1.67 (K2) and x1.90 (K1), against x1.65 and x1.87.
+  - One T2 component, (10,3,1)'s (3,3) heavy x3: x1.161 by hand, against x1.162.
+  - L1: one-loop r_max ~ 1.08, against 1.068.
+  - L3a: the analytic Hessian 4K g^2 M_X^2 (1 + 3 ln(M_X^2/mu^2)) gives exactly 12 and 18 in g^2 M_X^2/16 pi^2.
+  - L2: Lambda^2 V = (1,1)+(1,0)+(0,1)+(2,1)+(1,2), dimension 45, no singlet.
+- Provenance (§5) verified against orch_b4_direct.py (28 Sep) and screen_quick_checks.py (7 Oct, l.92-100).
+
+ANSWERS TO THE BRIEF'S c' QUESTIONS
+- Is sign Phi a legitimate local, gauge-covariant operator on the soldered sector? Yes.
+  - It is a pointwise, real-analytic function of Phi wherever det Phi != 0, which holds throughout the open sector.
+  - It is SO(10)-covariant (to 5e-15, rc3 A) and depends on sigma only through the redundancy-invariant Phi.
+- Is the term healthy and unforbidden?
+  - Healthy at tree level for |c'| < 1 everywhere on the sector: 1 + c' sign Phi has eigenvalues 1 ± c'.
+  - No symmetry of the record forbids it. It is excluded only by L5's wording read as a rule, by a transport premise,
+    or by renormalisability.
+  - It is non-renormalisable (S3).
+- Is it consistent with calling the theory a gauged SO(10)? Formally yes. Physically, SO(10) is then realised
+  non-linearly: by CCWZ it no longer relates g4, gL, the X couplings or the X-fermion couplings (M1). It is a gauged
+  SO(10) in name only, as far as matching is concerned.
+- Does it change the D-parity or LR-parity premises behind m_R? No.
+  - The term is SO(10)-invariant, hence D-invariant, and gives (1+c', 1-c', 1) on (so(6), so(4), X). So gL = gR.
+  - An L/R split needs the 4-plane orientation, which D flips (rc3 B). The m_R matching is untouched.
+- Is "SO(10) is never restored" right? As a field-space statement, yes. The relevant fact is the absence of an
+  analyticity requirement at Phi = 0 (m8).
+
+OUTSIDE THE NOTE'S SCOPE (for the author; not edited)
+- The 29 Oct scoping note (soldering_numbers_scoping_2026-10-29, C2) quotes the sum rule as (2 c4/g^2) M_X^2, using
+  P4(c)'s non-canonical normalisation, M_X^2 = 2 g^2 (a+b)^2, but inserts the canonical g = 0.574.
+- In the audit's canonical normalisation (M_X = g(a+b), as in i5 L3a) the sum is 4 c4 M_X^2/g^2, and the corner needs
+  c4 ~ 2.1, not ~4. Worth reconciling before either note is recorded.
+- WebFetch cached a copy of the arXiv:1705.01338 PDF in this session's tool-results folder, outside the repository. It
+  was read to verify the Aoki 2017 values.

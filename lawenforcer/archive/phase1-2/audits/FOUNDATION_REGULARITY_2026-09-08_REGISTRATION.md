@@ -1,0 +1,9 @@
+# Moving spatial regularity and nonlinear approximation registration
+
+Date: 2026-09-08. Foundation step 8, continuing [the smooth pass](FOUNDATION_SMOOTH_2026-09-08.md). The selected leading two-derivative action S2, physical graph, independent boundary sigma field, units and matching data remain the objects under examination.
+
+This pass addresses the actual augmented elliptic estimate, all-order complementary Gauss and reduced-mass maps, and their use in promoting smooth-in-time form evolution to spatially smooth forced tangent evolution. The spaces must be ordinary bulk and independent-boundary Sobolev spaces; defining a graph norm to make the desired estimate true is insufficient. Natural conormal rows, finite residual gauge constraints, gravitational initial constraints and source identities remain explicit.
+
+The nonlinear audit will examine compatible smoothing, coefficient dependence and the inverse needed at intermediate fields which are not solutions. A tangent theorem on an exact solution is not automatically an off-shell Newton inverse. Existence of a Borel extension for one compatible datum does not imply that an extension can be chosen as a continuous linear or smooth tame function of unrestricted jets.
+
+Deliverables are companion proofs, a synthesis, finite algebraic checks, an artifact validation manifest, updated current canon and a rebuilt monolith. Finite checks support named identities and negative controls; they do not certify the PDE theorems. Earlier audit proofs, validation manifests, build records and frozen deposits will be preserved. An unrestricted smooth nonlinear theorem will be claimed only if its approximation and convergence argument is completed. Quantum gravity, geometric action selection, observed parameter matching and total PQ quality retain their existing open status.

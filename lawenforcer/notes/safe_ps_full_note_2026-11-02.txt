@@ -1,0 +1,472 @@
+TEST SPS-F: GAUGE-YUKAWA ASYMPTOTIC SAFETY WITH STRICT K2'S FULL PATI-SALAM CONTENT             REPORT, 2-3 Nov 2026
+(Protocol: PROTOCOL.txt, frozen 2 Nov 05:48 before any test computation; sha256 af2905e7...30da in FREEZE.txt.
+Refereed twice (referee.txt; all items accepted, sec. 12). First pass: 2 MUST-FIX, 7 SHOULD-FIX and 10 MINOR items.
+Second pass, on the final numbers (3 Nov): 0 MUST-FIX, 1 SHOULD-FIX and 9 MINOR items.
+Abbreviations as the protocol: FD = notes/framework_design_2026-10-26/NOTE.md; OA = notes/obstruction_audit_2026-10-28/
+NOTE.md; NC = notes/necessary_conditions_2026-10-28/NOTE.md; SPS-0 = RESULTS_2026-10-26_test_sps0.md; B0, BSr, BSc
+the bases; V1-V6 the vector-like classes; NAF the non-asymptotically-free factors; N_UV and L_a as PROTOCOL 2.3.)
+
+0. SHORT ANSWER
+- Registered outcome: SPS-F-DEAD with residue.
+  - No candidate was found (Part A4: 0 solutions satisfy N_UV), and every content of K_A1 is excluded except a residue
+    of three UNDECIDED contents.
+  - The residue is the all-six-classes mixtures at N = 2 on each base, where the democratic ansatz does not close at
+    rho = 2 (sec. 4.2).
+- Controls K1-K7 all pass, identically in runs 1, 3, 4 and 5 (sec. 2).
+- Part A1 certifies 61 of the 225 contents for every Yukawa tensor. This is exactly the pattern predicted in
+  PROTOCOL sec. 4.
+  - B0 has z* = -3557/42 = -84.6905, equal to the hand prediction.
+  - A1 also certifies B0 + any single class V1-V5 at each registered multiplicity, N in {1, 2, 3, 4, 6, 8, ..., 64},
+    with z* at or below B0's (3.1). The referee's exact rational certificates extend this to every N from 1 to 64.
+  - The other 164 contents have unbounded LPs: the (15,2,2) bases and all their extensions, B0 with V6, and the
+    all-six mixtures.
+- Part A2 searches the 3 bases and the 162 uncertified extensions in the democratic ansatz.
+  - 162 contents are EXCLUDED-T, and 3 are UNDECIDED.
+  - No fixed point found satisfies N_UV.
+  - The closest any content comes is B0's best min L = -89.02; A1's certified bound for B0 is -84.69.
+  - Every other content found stays at or below -115.47.
+  - In V6 contents, one SU(2) factor alone can satisfy its condition, at a corner of the coupling simplex. The other
+    then fails by more than 500 (sec. 7).
+- Part A3 searches the bases with general 3x3 flavour matrices and finds no N_UV solution either. Its best min L are
+  -96.58 (B0), -124.08 (BSr) and -148.96 (BSc).
+  - These lie below A2's optima. Those optima are also fixed points of A3's general system, so A3's starts missed them
+    (sec. 7, X4).
+- Reading (sec. 9). Scope is narrow.
+  - At two-loop gauge, one-loop Yukawa order, the weakly coupled, fixed-order (Litim-Sannino-type) branch of FD
+    sec. 9.2 row 6 has no fixed point that can be the ultraviolet limit of strict K2's Pati-Salam content, for the
+    class K:
+    - certified, for every Yukawa tensor, for B0 and B0 + any single class V1-V5;
+    - tested, no candidate found in the registered ansatz and searches, for the rest;
+    - UNDECIDED for the residue.
+  - The cause is the triplet carrier. It makes both SU(2) factors non-asymptotically-free (NC sec. 2.1).
+    - At every solution found, some SU(2) factor's two-loop gauge terms outweigh its Yukawa shift.
+    - At the V6 corners only one SU(2) coupling is nonzero, and it is that factor which fails. Its terms come from
+      its triplet and the V6 fermions (sec. 7).
+  - The large-N_F branch (Molinaro-Sannino-Wang's "Safe Pati-Salam") is not tested here. No declared input moves.
+
+1. THE RUN
+- Files in working/:
+  - code: spsf_common.py, spsf_groups.py, spsf_engine.py, spsf_rge.py, spsf_run.py;
+  - logs: spsf_run_output.txt (run 5, complete) and the partial logs of runs 1-4;
+  - spsf_results.json; checkpoints spsf_a2_checkpoint.jsonl and spsf_a3_checkpoint.jsonl;
+  - dev/ (the development checks).
+- Runtime: system Python 3.11.9, numpy 2.3.3, scipy 1.16.2. One BLAS thread per process; Parts A2 and A3 use 10
+  worker processes.
+- Module hashes, identical in every run: spsf_common 7bc54b94..., spsf_groups 2965398b..., spsf_engine 88530a9d...,
+  spsf_rge 8df033b4.... spsf_run.py differs by run: 4d4d25e6... (runs 1-2), 45242155... (runs 3-4), a9e7f10c...
+  (run 5).
+- Five runs. Every one passed the frozen-protocol hash check.
+  - Run 1 (07:22). The host session ended at 08:14 and killed it. Controls had passed (1418 s), A1 was complete, and
+    A2 had done 148 of 165 contents.
+  - Run 2 (11:20, detached). Stopped by hand at 12:25, because the machine was running about three times slower than
+    in run 1. Its 25 control lines are identical to run 1's.
+  - Before run 3, spsf_run.py gained JSON-lines checkpoints for A2 and A3, so an interrupted run resumes without
+    recomputing finished tasks. Every task is deterministic (fixed seeds).
+  - Run 3 (12:36). The session ended at 13:53 and killed it.
+    - All control lines and the A1 section are identical to run 1's.
+    - A2 checkpointed 62 contents. The 61 that run 1 also reached have identical result lines.
+  - Run 4 (13:55, detached). Controls and A1 are identical again. A2 resumed and reached 152 of 165. Then the run was
+    stopped by hand at 16:32, because MINPACK had crashed in its workers (sec. 11, D4) and the lost tasks would have
+    hung the pool.
+  - Run 5 (16:35, detached). The complete run: controls, A1, A2 resumed (152 from the checkpoint, 13 computed), A3,
+    cross-checks.
+    - It finished 3 Nov 10:41:38 (65173 s wall). The machine slept overnight.
+    - The last two A2 contents, the all-six mixtures on BSc at N = 1 and 2, ran across the sleep. Their logged times
+      (57547 s and 56774 s) include it.
+    - Its control lines and A1 section are identical to run 1's. No process crashed (Windows Application log).
+- Development before run 1 (working/dev/, disclosed). None of it read a test-set result:
+  - machinery checks on the bases and K4's contents;
+  - the A1/A2/A3 code paths on a content outside K ('DEV' = B0 without Delta_L);
+  - the controls K1-K7;
+  - timing.
+
+2. CONTROLS (identical in runs 1, 3, 4 and 5)
+- K1, the Standard Model with the explicit engine:
+  - b0 = (-41/10, 19/6, 7), deviation 0;
+  - -b1 = Machacek-Vaughn's matrix, deviation 7e-15;
+  - the top's two-loop gauge coefficients (17/10, 3/2, 2), deviation 1e-15;
+  - beta_yt, relative 6e-16.
+  A reported extra check of the vertex term (top and bottom together, 9/2 y^2 + 3/2 y'^2) agrees to 1e-14.
+- K2, SPS-0 reproduced:
+  - b0 = -1/3 and -1; b1(22) = -256.5;
+  - "both" denominators -214.2837 and -231.2449, against the log's -214.28 and -231.24;
+  - A1's bound equals the fixed-point shift to 1e-14: 25.13298 at N_F = 21 and 25.25510 at N_F = 22. SPS-0's rounded
+    log gives 25.137 and 25.260. The relaxation is tight for a vertex-free, democratic coupling.
+- K3: NC's b0 table (four rows) and the b1 values of PROTOCOL 0.4, exact.
+- K4, six contents, five random gauge-invariant tensors each:
+  - the contraction identity behind Lemma P holds to 4e-14;
+  - no bound is violated beyond 3e-17 (relative);
+  - V_sigma,tau off the link sets is at most 2.3e-19 of Tr;
+  - linked pairs are nonvacuous.
+- K5: the family-matrix RGEs agree with the explicit engine to 6e-15. The democratic reduced form closes to 7e-16 on
+  K4's contents (which have no mixed I/J chains; see 4.2).
+- K6:
+  - the pair rules agree with the Clebsch null-space dimensions in all 855 (multiplet, type pair) cases;
+  - the invariance residual is 2e-15, and the smallest kept/dropped singular ratio is 4.6e14;
+  - every numerically nonzero V_sigma,tau lies in the rule link set, and no rule pair is superfluous.
+- K7: the toy LP returns 14/5. For certification, see 3.1.
+- The logs show 30 [PASS] lines and two information lines. Every registered control passes.
+
+3. PART A1 (identical in runs 1, 3, 4 and 5)
+3.1 Certified contents (61).
+- HiGHS optimum z* < -1e-6, with the primal-dual objective check. The referee notes (item 9) that this check holds
+  for any basis. The certification of record is therefore the referee's exact rational dual certificate for each of
+  the 61 contents (referee_checks/rc6_dual_out.txt): every reduced cost is checked >= 0 in exact arithmetic, and each
+  certificate proves z* <= z_cert < 0. B0's is exactly -3557/42.
+- B0: z* = -84.6905 = -3557/42, at alpha = (0, 1/2, 1/2). The hand prediction holds exactly.
+- B0 + V1: z* runs from -92.67 (N = 1) to -1103.2 (N = 64), falling with N.
+- B0 + V2: z* = -84.6905 at every N, the same as B0. V2 has no Yukawa coupling, and the optimum sits at alpha_4 = 0,
+  where V2's SU(4)-only charges enter neither L_L nor L_R.
+- B0 + V3, V4, V5: z* rises from N = 1 to N = 2, because their antisymmetric Delta couplings open only at N >= 2.
+  After that it falls.
+  - V3: -123.36, -91.40, ..., -2220.4;
+  - V4: -170.0, -134.1, ..., -4371.6;
+  - V5: -436.7, -85.27, ..., -10991.5. V5 x 2 comes closest to B0.
+- No certified extension raises z* above B0's -3557/42 (referee rc8: every N from 1 to 64, all five classes).
+- Every certified content also excludes alpha = 0: the LP forces T = 0 there.
+3.2 What does the work in B0. The Delta_R constraint reads T_DR (1/60 + 1/24) <= 6 ch_R.
+- The 1/60 is (B1), the scalar wave function of Delta_R's 60 real components.
+- The 1/24 is (B2), the fermion wave function of the 24 Weyl components of psi_R^c.
+- They supply 2/7 and 5/7 of the cap. (B1) alone still certifies B0 (z* = -60.6), while (B2) alone leaves the LP
+  unbounded through Phi (referee rc2).
+3.3 Not certified (164): every LP is unbounded (HiGHS status 3).
+- The (15,2,2) bases: Sigma is in its own link set, and n_Sigma = 60 (or 120) exceeds 16.
+- V6: Phi links F+ and F- of both Delta's.
+- The all-six mixtures contain V6.
+- This is the set predicted in PROTOCOL 4.3.
+
+4. PART A2 (democratic ansatz; the 3 bases and the 162 uncertified extensions)
+4.1 Results (run 5's log; the per-content table is spsf_run_output.txt, PART A2).
+- Bases, best min L per rho (rho = 1, 2, 3), with the number of distinct solutions found:
+  - B0: -94.83, -91.63, -89.02 (151, 153, 161 solutions);
+  - BSr: -121.83, -118.49, -115.47 (224, 252, 247);
+  - BSc: -149.33, -145.86, -142.52 (246, 267, 268).
+  - The best point is alphahat = (0, 1/2, 1/2) in all three.
+- Extensions: 159 close. None has a solution satisfying N_UV. Their best min L run from -115.47 (BSr + V2 x N, which
+  repeats BSr) down to -12446.7 (B0 + V6 x 64).
+- Lemma P and the bounds hold at every solution (X2).
+4.2 The residue: UNDECIDED (PROTOCOL 2.5).
+- The three contents and their closure residuals at rho = 2:
+  - B0 + (V1..V6) x 2: 2.2e-2;
+  - BSr + (V1..V6) x 2: 3.2e-2;
+  - BSc + (V1..V6) x 2: 2.9e-2.
+- At rho = 1 and 3 these contents close, and no N_UV solution was found there. Their best min L are -1309.2 (B0),
+  -1232.3 (BSr) and -1256.1 (BSc). No claim is made for them.
+- The reason: PROTOCOL 2.5's sentence "the ansatz is the fixed set of O(rho) acting on the active copies, so the beta
+  functions close on it" is false when antisymmetric structures (J_rho) are present.
+  - J_rho is invariant only under O(rho) intersected with Sp(rho), which is U(rho/2).
+  - An off-diagonal structure carrying 1_rho that shares a type with an antisymmetric diagonal structure carrying
+    J_rho generates a J component through the vertex chain. That component lies outside the ansatz.
+  - Closure therefore rests on the numerical check, as the protocol also requires, and that check decided the
+    residue. (Referee item 1. The fixed set of U(rho/2) would close; see sec. 13.)
+4.3 Coverage. The search is not exhaustive (referee item 5).
+- The referee's independent re-solve (64 random starts per point, its own engine) reproduces B0's and BSr's best min
+  L per rho to 1e-6.
+- But at 3 to 10 of the 28 grid points per rho the best values differ, in both directions. Example: B0, rho 3,
+  alphahat (1,0,0): referee -333.41, run -372.86.
+- The misses lie far from N_UV, and at the dominant point (0, 1/2, 1/2) the two searches agree. The statement is
+  "no fixed point found satisfies N_UV".
+- A2's own lists are also mirror-incomplete (referee rc9, second pass). Per base and rho, 13 to 59 of the 151 to 268
+  solutions have no L <-> R image among those found. This supports the coverage reading of X3 (sec. 7).
+- The ansatz has one rho for all types (referee item 6). Configurations with different multiplicities across types
+  lie outside it. Example: Delta_R democratic on three families together with a Phi coupling to a single V6 copy.
+  - For the extensions, "CLOSED (tested)" means within this ansatz.
+  - A3's general matrices cover only the bases.
+
+5. PART A3 (general 3x3 flavour matrices on the bases; padded residual, sec. 11 D4)
+- 28 grid points with 32 random starts each. Distinct solutions, best min L and N_UV solutions:
+  - B0: 234 solutions, best min L -96.58, 0 N_UV;
+  - BSr: 255, -124.08, 0 N_UV;
+  - BSc: 305, -148.96, 0 N_UV.
+- Bound violations at most 4.4e-17; Lemma P residual at most 5.3e-14.
+- The best point is alphahat = (0, 1/2, 1/2) on each base, as in A2. The largest S_R/two-loop ratios are 0.750,
+  0.192 and 0.114, all at (0, 1, 0) (sec. 7).
+- A3's best values lie below A2's democratic optima. The post-run check (dev/post_x4_check.py; outside the
+  registered run) re-solves those optima and embeds them as general 3x3 matrices. They are fixed points of A3's
+  system (residual at most 1.9e-15) with the same min L.
+  - So the best fixed points found in the general-matrix space are A2's: -89.02, -115.47 and -142.52.
+  - Their couplings are stored in dev/post_x4_check.json (referee item 18).
+
+6. PART A4, PART B, PART C: not reached. A4 found 0 solutions satisfying N_UV.
+
+7. CROSS-CHECKS
+- These were evaluated by hand as well as by the script. The script's automatic VERDICT line does not read them
+  (referee item 8).
+- X1 PASS. B0's z* is -84.6904761905 = -3557/42. The link sets and the certification pattern are exactly as
+  predicted (0 mismatches).
+- X2 PASS. Over every A2 and A3 solution, the largest violation of (B1)-(B4) and (R_sigma) is 1.1e-16 (relative), and
+  Lemma P's residual is at most 6.6e-13 (A2; A3 5.3e-14). On B0 every solution has min L below z* (best -89.02
+  against -84.69).
+- PROTOCOL sec. 6: "a disagreement voids the affected result until resolved". X3 and X4 disagree. Each item below
+  says what it voids and how it is resolved.
+- X3 FAIL, as coverage. Among A3's solutions, 84 of 234 (B0), 95 of 255 (BSr) and 134 of 305 (BSc) have no L <-> R
+  image among the solutions found.
+  - Voided: the completeness of A3's solution lists.
+  - Resolution:
+    - The contents are exactly left-right symmetric under L <-> R with 4 <-> 4bar, an automorphism of the gauge group.
+      It maps each base onto itself: psi_L <-> psi_R^c and Delta_R <-> Delta_L, with Phi and Sigma mapped to
+      themselves. A1's L and R rows are mirror images.
+    - So the beta functions commute with the mirror, and the image of every fixed point is a fixed point at the
+      mirrored alphahat. The random search did not find them all.
+    - Tested: the referee's rc10 finds the code's family RGE exactly mirror-covariant on all three bases, to 5e-16
+      at fresh random points, with S_L <-> S_R (referee_checks/rc10_mirror_out.txt).
+    - An image has the same min L and the same N_UV status: L_L and L_R exchange, and L_4 is unchanged.
+    - So A3's best min L and its N_UV count stand. Its solution counts are lower bounds.
+- X4 FAIL, as coverage. A3's best min L lies below A2's at rho = 3, by 7.57 (B0), 8.62 (BSr) and 6.43 (BSc).
+  - Voided: A3's best min L as the maximum over the general-matrix space.
+  - Resolution, by the post-run check of sec. 5:
+    - A2's optima are fixed points of A3's system, so the general-matrix space contains them, and A3's 32 random
+      starts per point missed them.
+    - A3's values are lower bounds. The best general-matrix fixed points known are A2's.
+  - What remains: A3's starts can miss fixed points.
+    - At the dominant point (0, 1/2, 1/2) A3 found only 11 (B0), 9 (BSr) and 19 (BSc) distinct solutions, and
+      missed the democratic optimum there.
+    - On B0 this does not matter, because A1 certifies B0 for every Yukawa tensor.
+    - On BSr and BSc, A3 adds little evidence beyond A2's. Their "tested" grade carries this coverage limit (4.3,
+      sec. 13).
+- X5 PASS. The SPS-0 limit (K2) holds exactly.
+- The registered margin, the largest S_R / (-sum_b b1_Rb alphahat_b) over all solutions:
+  - On the bases it peaks at alphahat = (0, 1, 0) in both searches:
+    - A2 (rho 3): 0.643 (B0), 0.328 (BSr), 0.205 (BSc);
+    - A3: 0.750, 0.192, 0.114.
+    - There the R two-loop term is only b1_RL (-3, -25.5, -48), and it is L_L that fails. A3's B0 maximum has
+      L_R = -0.75 and L_L = -192.4.
+    - At the dominant point (0, 1/2, 1/2) the ratios are 0.101, 0.086 and 0.079 (referee rc5).
+  - Over the A2 contents it exceeds 1 in six (content, rho) cases. All contain V6, and all have rho = N, so every V6
+    copy is active:
+    - B0 + V6 x 1 (1.151, the largest), BSr + V6 x 1 (1.147), BSr + V6 x 2 (1.100), BSc + V6 x 1 (1.126),
+      BSc + V6 x 2 (1.038), BSc + V6 x 3 (1.032).
+    - These are 15 solutions with L_R > 0, up to +21.7 (BSr + V6 x 2), all at alphahat = (0, 1, 0).
+  - The mirror kind: 13 solutions with L_L > 0, all at (0, 0, 1), in five (content, rho) cases.
+    - The largest is +42.6 (BSc + V6 x 4, rho 4; S_L ratio 1.099).
+    - They are not the images of the 15. BSc + V6 x 4 has a solution with L_L > 0 and none with L_R > 0; BSc + V6 x 3
+      and BSr + V6 x 1 are the other way round.
+    - By the mirror symmetry (X3) each kind's images exist, and the lists differ only by search coverage. Counting
+      images does not raise the margin above 1.151.
+  - No solution found has L_L > 0 and L_R > 0 together. In A3 even the largest single L_L and L_R are negative on
+    every base.
+    - At all 28 of these solutions the other SU(2)'s L lies between -532 and -1330, and L_4 between -76 and -131.
+    - So in the solutions found, one SU(2) condition alone can be met, at a corner of the coupling simplex in V6
+      contents, but never both. N_UV fails, and the joint condition is what excludes these contents.
+
+8. PROOFS (PROTOCOL 2.4 says REPORT gives them; the referee re-derived each line)
+Notation as PROTOCOL 2.1 and 2.4. All statements hold for any gauge-invariant Yukawa tensor. Lemma P's equality needs
+a one-loop Yukawa fixed point at fixed alpha.
+8.1 Lemma P. Contract the one-loop Yukawa beta function with Yh^a+ and sum over a in sigma. Term by term:
+  - Wave function: 1/2 Tr(Yh^a+ Yh2^T Yh^a) + 1/2 Tr(Yh^a+ Yh^a Yh2). Each Yh^a is symmetric, so
+    Yh^a Yh^a+ = (Yh^a+ Yh^a)^T, and both halves equal Tr(Yh^a+ Yh^a Yh2). Summed over a in sigma: Tr(Yh2^(sigma) Yh2).
+  - Vertex: 2 sum_b Tr(Yh^a+ Yh^b Yh^a+ Yh^b), summed over a in sigma, is V_sigma.
+  - Scalar wave function: sum_b Y2S_ab Tr(Yh^a+ Yh^b).
+    - Y2S is a real symmetric invariant form on the scalar space. By Schur it is block-diagonal over the pairwise
+      inequivalent isotypic components (complex-type Delta's; Phi and complex Sigma as two real copies of a real
+      irrep; real Sigma).
+    - Only b in sigma survives. The imaginary part of Tr(Yh^a+ Yh^b) is antisymmetric in (a, b) and drops.
+    - What remains is ||Y2S restricted to sigma||^2.
+  - Gauge: -3 Tr(Yh^a+ (Ch^T Yh^a + Yh^a Ch)) = -6 Tr(Ch Yh^a+ Yh^a). Summed: -6 sum_r ch_r t_r^(sigma).
+  - So sum_{a in sigma} Tr(Yh^a+ dYh^a/dt) = Tr(Yh2 Yh2^(sigma)) + V_sigma + ||Y2S|_sigma||^2 - 6 sum_r ch_r
+    t_r^(sigma) for every tensor (K4 checks this), and at a Yukawa fixed point the left side vanishes.
+  - V_sigma is then real, since every other term is. The individual V_sigma,tau need not be real; the LP bounds only
+    their real parts.
+8.2 The bounds.
+  - (B1) Y2S restricted to sigma is an n_sigma x n_sigma real matrix with trace T_sigma. Cauchy-Schwarz on its
+    entries gives ||.||^2 >= T_sigma^2/n_sigma.
+  - Schur on the fermion side. Yh2^(sigma) commutes with the gauge action, so on type r (an irrep of dimension d_r
+    with multiplicity N_r) it is M_r^(sigma) (x) 1_{d_r}, with M_r^(sigma) >= 0. Hence t_r^(sigma) = d_r Tr M_r^(sigma).
+  - (B2) Yh2 >= Yh2^(sigma) >= 0. So Tr(Yh2 Yh2^(sigma)) >= Tr((Yh2^(sigma))^2) >= sum_r (t_r^(sigma))^2/(d_r N_r).
+  - (B3) For positive semidefinite A, B, Tr(AB) <= Tr(A) Tr(B). So Tr(Yh2^(tau) Yh2^(sigma)) <= sum_r t_r^(tau)
+    t_r^(sigma)/d_r.
+  - (B4) |Tr(K K)| <= ||K||_F^2 with K = Yh^a+ Yh^b, and sum_{a in sigma, b in tau} ||Yh^a+ Yh^b||_F^2 =
+    Tr(Yh2^(tau) Yh2^(sigma)).
+8.3 The link rules are necessary conditions.
+  - V_sigma,tau needs a closed path of nonzero blocks alternating sigma- and tau-couplings.
+  - For a complex-type sigma, the sum over each pair (a_alpha, b_alpha) of Yh^a+ X Yh^a+ is
+    y^alpha+ X y~^alpha+ + y~^alpha+ X y^alpha+. y lives on F+ x F+ and y~ on F- x F-, so the path needs a coupling from
+    F+ to F-. The same holds with sigma and tau exchanged.
+  - The referee found no pair the rules miss, including on certified contents K4 did not cover.
+8.4 The relaxation.
+  - Lemma P at a fixed point, with V_sigma,tau = 0 off the link set and Re V_sigma,tau >= -2 Tr(Yh2^(sigma)
+    Yh2^(tau)) on it.
+  - Keep tau = sigma among the unlinked terms and use (B2) there. Bound the linked terms by (B3). This gives
+    (R_sigma).
+  - Divide by T_sigma, with fractions f_r := t_r^(sigma)/T_sigma in [0, phi_r,sigma] summing to 1 (an off-diagonal
+    pair counts twice in T_sigma).
+  - Three bounds give the LP constraint:
+    - sum_r ch_r f_r <= sum_b alpha_b K_sigma^b (the max of a sum is at most the sum of the maxima, with alpha >= 0);
+    - sum_r t_r^(tau) f_r/d_r <= sum_{r in R_sigma} phi_r,sigma t_r^(tau)/d_r;
+    - Cauchy-Schwarz across r, with D_sigma.
+  - The Yukawa fixed-point condition at fixed alpha is invariant under (alpha, Yh) -> (lambda alpha, sqrt(lambda) Yh),
+    so normalising |alpha|_1 = 1 loses nothing. (The 2-1 gauge condition is not invariant, because of b0. Only the
+    Yukawa condition is used.)
+8.5 alpha = 0. The LP constraints are homogeneous there. If they force T = 0, every Yukawa fixed point at alpha = 0
+  has Yh2 = 0, so B_a = b0_a < 0 on NAF.
+8.6 N_UV.
+  - With |alpha*| > 0, B_a = b0_a + |alpha*| L_a. alpha_a* > 0 needs B_a = 0.
+  - alpha_a* = 0 with g_a nonzero in the infrared needs B_a >= 0. Otherwise alpha_a cannot reach 0 in the
+    ultraviolet.
+  - On NAF either way L_a >= -b0_a/|alpha*| > 0, the case B_a = 0 included.
+  - The edge cases are conservative (referee item 14):
+    - a factor with b0_a = 0 (BSr + V2 x 3 has b0_4 = 0) gets no condition;
+    - an asymptotically free factor gets none either, although alpha_a* > 0 would force L_a < 0.
+    Neither can hide a candidate.
+
+9. READING
+9.1 What is closed, and at what grade.
+- At two-loop gauge, one-loop Yukawa order, the weakly coupled, fixed-order (Litim-Sannino-type) branch of FD
+  sec. 9.2 row 6 has no fixed point that can be the ultraviolet limit of strict K2's Pati-Salam content, for the
+  class K:
+  - certified (exact LP bound, every Yukawa tensor) for B0 and for B0 + any single class V1-V5;
+  - tested (no N_UV fixed point found in the registered ansatz and searches) for the (15,2,2) bases, B0 + V6, and the
+    other extensions;
+  - UNDECIDED for the residue of 4.2.
+- K-a trips for every content that is not in the residue.
+- The mechanism is the triplet carrier.
+  - It makes both SU(2) factors non-asymptotically-free (NC sec. 2.1). A UV completion then needs each SU(2)'s Yukawa
+    shift to outweigh its two-loop gauge terms.
+  - The carrier supplies most of those terms: in B0 it contributes -186.7 of b1_RR = -194.7 and -360 of b1_R4 =
+    -382.5.
+  - Its Yukawa shift is capped by the wave-function terms of Lemma P. These are its own 60 real components (B1) and
+    the 24 Weyl components of psi_R^c it couples to (B2), which supply 2/7 and 5/7 of the cap (3.2).
+  - At B0's optimum the shift reaches at most 14 % of the two-loop gauge terms (14.1 against 98.8). The best fixed
+    point found reaches min L = -89.0.
+  - In V6 contents a single SU(2)'s shift can exceed its two-loop terms at a corner of the simplex (ratio up to
+    1.151). There the factor whose coupling is nonzero fails, through its triplet and the V6 fermions (sec. 7).
+- This makes SPS-0's [I] general. SPS-0 had SU(4) only, one 10 and a symmetric ansatz. Here it holds for the full
+  gauge group, the record's content and, in A1, every Yukawa tensor.
+9.2 What it means for the programme.
+- One more route to fewer inputs is closed. No declared input moves; (i)-(vii) and theta-bar stand.
+- OA sec. 5 item 4 closes for the fixed-order branch, with the residue noted.
+  - The OA gap sweep of 2 Nov (notes/oa_gap_sweep_2026-11-02/REPORT.txt, refereed) closed gaps 1, 2, 3 and 6.
+  - So five of OA's six gaps are now closed, none lowering the input count. They close with different grades:
+    - the sweep's four: gaps 1 and 3 COVERED (MODEL-BUILDING), gap 2 EXTRA-INPUT-REGION (MODEL-BUILDING), gap 6
+      NO-CHANGE;
+    - gap 4 only for the fixed-order branch, with the residue.
+  - Gap 5, the twisted-sector G_3221 heterotic variant, was open when this report was drafted. 3 Nov: its own test
+    closed it (GAP5-DEAD; notes/gap5_twisted_g3221_2026-11-03/REPORT.txt, refereed). So all six of OA's gaps are now
+    closed, none lowering the input count.
+- Within weakly coupled, fixed-order 4D gauge-Yukawa theory with strict K2's declared content, both perturbative
+  kinds of ultraviolet fixed point are now closed, for class K and with the residue of 4.2:
+  - the Gaussian one (total asymptotic freedom), by the triplet carrier (NC sec. 2.1);
+  - the interacting fixed-order one (this branch of gauge-Yukawa asymptotic safety), here.
+- With the record's closures, this covers most of FD's survey:
+  - supersymmetry and finiteness, by K2 (rows 1 and 8);
+  - the spectral action, Kac-Moody structures and the quasi-fixed-point top (rows 3, 4 and 7);
+  - gravitational asymptotic safety and criticality: closed as tested, otherwise generic (row 5).
+- Still not closed:
+  - strings (row 2, open but empty);
+  - reduction of couplings beyond the top (row 7 says "other relations not examined");
+  - the bootstrap and positivity bounds (row 12, untested, low prior);
+  - strong coupling, the large-N_F branch of row 6, and the outer theory.
+- The large-N_F branch (Molinaro-Sannino-Wang) was set aside in FD sec. 9.5 on Pinoy-Vatani's scheme dependence. It is
+  not closed here.
+  [10 Nov: scoped on the literature and refereed in ../large_nf_scoping_2026-11-10/ : CLOSED (literature). The
+  fixed point is disfavoured, not refuted; granted, it would be model building.]
+- A necessary condition for the outer theory (SPEC), stated with a computation behind it: strict K2's Pati-Salam
+  content is neither asymptotically free (NC) nor asymptotically safe at weak coupling and fixed order in the tested
+  class (here). A UV fixed point that fixes couplings therefore has to come from beyond weakly coupled, fixed-order 4D
+  gauge-Yukawa theory with this content.
+9.3 K-d (genericity).
+- The classic minimal left-right Pati-Salam model, (10,1,3) + (10bar,3,1) + (1,2,2), is B0 itself. So the obstruction
+  is a property of triplet breaking, which strict K2 forces, not of doublet (product-form) breaking.
+- The product form, with a (4bar,1,2) breaker, is asymptotically free in all three factors (NC sec. 2.1: b = 10, 7/3,
+  7/3) and needs no fixed point.
+
+10. SCOPE AND THE ASYMPTOTIC ESTIMATE (PROTOCOL sec. 7)
+- Not tested:
+  - strong coupling, orders beyond 2-1, and large-N_F resummed fixed points;
+  - new scalars;
+  - vector-like representations beyond 4 and 4bar with SU(2) spin at most 1;
+  - mixtures other than K_A1's;
+  - flavour structures outside the single-rho democratic ansatz, except on the bases (A3);
+  - gravity, and the spectral action's boundary relations.
+- The registered asymptotic estimate. It claims nothing (PROTOCOL sec. 7; referee item 7).
+  - Take one class (4,1,j) + conjugate at multiplicity N, coupled to Delta_R, in the SU(2)_R-only direction.
+  - Cap: S_R <= (c/3) 6c/(1/60 + 1/(2dN)), with c = j(j+1) and d = 4(2j+1). Two-loop terms: |b1_RR| = 584/3 +
+    (4dcN/3)(c + 10/3).
+  - Integer spins need N >= 2, because their spin-1 part of j x j is antisymmetric.
+  - The largest ratio cap/|b1_RR| over N is:
+    - 0.11 (spin 1/2) and 0.40 (spin 1), inside K;
+    - 0.77 at spin 3/2 and 0.78 at spin 2;
+    - 1.14, 1.18, 1.13 and 1.05 at spins 5/2, 7/2, 9/2 and 11/2 (N = 1);
+    - below 1 again from spin 13/2, falling like 11.25/j;
+    - for the integer spins 3, 4, 5 and 6, below 1 throughout (0.81, 0.75, 0.69, 0.62), since they need N >= 2.
+    - The referee's rc11_estimate_out.txt reproduces these numbers.
+  - Read with care: spins >= 5/2 in SU(2)_R are not excluded by this estimate. Their LPs would not certify, and they
+    are outside K and untested. The restriction to spin <= 1 is load-bearing for the certified claims.
+  - The estimate ignores Phi's couplings, which add to S_R, and the SU(4) and L conditions, which subtract.
+
+11. DEVIATIONS AND DISCLOSURES
+- D1 Development before run 1 (sec. 1). No test-set result was read before the controls passed.
+- D2 Code changes after the development control run, before run 1. None affects a registered quantity:
+  - the economy SVD in the null spaces;
+  - COO accumulation in the explicit vertex;
+  - one BLAS thread per process;
+  - a K6 diagnostic's initial value.
+- D3 Interruptions and resumption (sec. 1).
+  - The checkpoints were added before run 3.
+  - Identity across runs: controls (runs 1, 3, 4, 5), A1 (runs 1, 3, 4, 5), and the A2 lines common to runs 1 and 3.
+- D4 The MINPACK crash.
+  - In run 4, eleven processes died with an access violation in scipy 1.16.2's _minpack (fault offset 0x1c60,
+    Windows Application log, 14:52-15:43). The pool silently lost their tasks.
+  - Reproduced outside the run: least_squares(method='lm') segfaults on square systems with exactly singular
+    Jacobians (n = 16 with one null direction), and on n = 256. The democratic systems are singular along the rephasing
+    directions.
+  - The fix: one zero residual (and a zero Jacobian row) appended to every non-normalised A2 system and to A3, so the
+    system is never square. The least-squares problem is unchanged: the added row is zero in both residual and
+    Jacobian, so J^T J and J^T r are the same.
+    - In the tests, padding removed every crash.
+    - Evidence of record: two contents that run 1 computed unpadded, BSc + V3 x 4 and BSr + V5 x 48, come out in
+      run 5, padded, with the same best min L to all printed digits (-238.8226 and -8272.7013; referee, second
+      pass).
+    - An earlier interactive comparison on the content outside K also agreed. Its output was not saved, so it is not
+      evidence of record.
+  - Used for the 13 A2 contents computed in run 5, and for all of A3.
+  - The registered method, Levenberg-Marquardt via scipy.optimize.least_squares with the registered tolerances and
+    starts, is unchanged.
+- D5 PROTOCOL 2.5's closure argument is false for J structures (4.2). Closure was decided numerically, as the
+  protocol also required, and that produced the registered UNDECIDED residue.
+- D6 Seeds.
+  - A2: Sobol, seed 20261102, the same 32 starts at every (content, rho, point).
+  - A3: default_rng(20261103 + 1000 base_index + grid_index).
+  - K1: 20261102. K4 and K5: 20261104.
+- D7 Certification. spsf_run.py uses a relative primal-dual tolerance, 1e-9 max(1, |z|), where the protocol says
+  "within 1e-9". This is immaterial: the certification of record is the referee's exact certificates (3.1).
+- D8 The A2 checkpoint stores the invariants of each solution, not its couplings y (referee item 18).
+- D9 The automatic VERDICT line does not read X1-X5. They were checked by hand (sec. 7). X3 and X4 fail as coverage;
+  X4 is resolved by the post-run check.
+- D10 Two post-run checks, outside the registered run, each with its output in dev/:
+  - post_x4_check.py, with its json (sec. 5, X4);
+  - post_margin_check.py. It reads run 5's checkpoints and locates the margin maxima and the single-SU(2) solutions
+    (sec. 7), computing only b1 at the corner points.
+- D11 Run 5's wall time includes an overnight sleep of the machine (sec. 1). Results do not depend on timing.
+
+12. REFEREE DISPOSITIONS (referee.txt; all accepted)
+- MUST 1 (closure with J structures; the residue): 4.2, sec. 0, 9.1, D5.
+- MUST 2 (overclaim): sec. 0 and 9 rewritten to say exactly what is closed; large-N_F named as untested.
+- SHOULD 3 (z* not monotone in N): 3.1.
+- SHOULD 4 (attribution of the cap): 3.2 and 9.1.
+- SHOULD 5 (non-exhaustive search): 4.3; wording is now "found".
+- SHOULD 6 (single-rho ansatz): 4.3 and sec. 10.
+- SHOULD 7 (the asymptotic estimate): sec. 10.
+- SHOULD 8 (cross-checks outside the verdict): sec. 7, D9.
+- SHOULD 9 (exact certificates): 3.1, D7.
+- MINOR 10 (homogeneity): 8.4. MINOR 11 (margin location): sec. 7. MINOR 12 (2.3e-19): sec. 2.
+- MINOR 13 (registered N): sec. 0 and 3.1. MINOR 14 (N_UV edge cases): 8.6. MINOR 15 (Lemma P in X2): sec. 7.
+- MINOR 16 (K-d wording): 9.3. MINOR 17 (a structure-resolved vertex bound might certify the Sigma bases): sec. 13.
+- MINOR 18: D8. MINOR 19: D7 and sec. 2.
+- Second pass (referee.txt, "SECOND PASS (3 Nov 2026)"): 0 MUST-FIX, 1 SHOULD-FIX and 9 MINOR items, all accepted.
+  None changes a number, a grade or the verdict.
+  - P2-1 (RECORD_EDITS_PROPOSED.txt said more than REPORT): its qualifiers now copy REPORT's.
+  - P2-2 (margin wording): sec. 7. P2-3 (X3 evidence): sec. 7 cites rc10; 4.3 adds A2's mirror coverage.
+  - P2-4 (A3 at the dominant point): sec. 7, X4. P2-5 (unsupported statements): sec. 1 and D4.
+  - P2-6 (gap grades): 9.2. P2-7 (row 5): 9.2 and RECORD_EDITS A4.
+  - P2-8 (wording and rounding): sec. 0 and sec. 10. P2-9 (the mechanism against the V6 corners): sec. 0 and 9.1.
+  - P2-10 (completeness of the proposed edits): RECORD_EDITS A4 and D1.
+
+13. WHAT COULD STILL BE DONE (none of it run)
+- The residue: the U(rho/2)-invariant ansatz (a 1 + b J on off-diagonal pairs) closes by symmetry. A disclosed
+  addendum could test the residue contents with it.
+- Coverage:
+  - a polynomial-system solve, or many more starts, at the dominant grid point of the bases;
+  - an A3-type general search on small extensions such as B0 + V6 x 1 and BSr + V1 x 1.
+- Certifying the (15,2,2) bases: a structure-resolved vertex bound. The referee finds the exact Sigma self-vertex
+  factor is +1/15, against the worst case of -2 (rc7).

@@ -1,0 +1,416 @@
+REFEREE REPORT: CHECK VC (the vacuum caveats of the light-Higgs benchmark GL-JN4 K1), 23 Nov 2026
+Independent referee (Claude). Judged from the files, not from NOTE.md.
+
+Read: PROTOCOL_VC.txt, FREEZE_WITNESS_VC.txt, freeze_witness_vc.py, DEVIATIONS_VC.txt, NOTE.md,
+working/RECORD_SURVEY_VC.txt, every working/*.py, every working/*_output.txt, every working/out/*.json. Context (read
+only): ../benchmark_check_bv_2026-11-22/ (NOTE.md, DISPOSITIONS_BV.txt, working/bv_lib.py, working/out/bv_run_K1.json),
+../rg_improved_matching_ri_2026-11-23/ (working/ri_common.py, DISPOSITIONS_RI.txt), ../topology_cosmology_2026-09-29/
+SCOPING.md (l.105-117, l.368-392), ../gl_joint_nt4_2026-11-11/gljn4/GLJN4_REPORT.txt, ../gl_mechanisms_2026-11-06/
+working/GLNT_PROTOCOL.txt and NOTE.md, the engine's betacore/fields modules.
+
+Referee's own work (working/referee_vc/; nothing else was written): ref_common.py (helpers), ref_vc_x1_T.py (Part T at
+x = 1, convention H; its F pass was stopped at the tuning to save time and replaced by ref_vc_x1_F.py), ref_vc_x1_F.py
+(x = 1, F), ref_vc_x1_H.py (D3, its effect on lambda, Part H, one-dimensional extras; run in two parts, part 1 kept as
+ref_vc_x1_H_part1_output.txt and out_ref/ref_vc_x1_H_part1.*), ref_vc_xother.py (x = 0.5 and 2, on the check's own
+tuning, re-evaluated), ref_inspect_json.py (a reader of the check's JSONs), ref_syntax_check.py; stdout in
+*_output.txt, running logs in out_ref/*.log, results in out_ref/*.json. vc_common.py is
+imported read-only for the potential on X (V, its gradient, the spectra); every quantity that decides a referee
+statement is computed independently: the vacuum and the tuning with the doublet block from second differences of V
+(Richardson, no gradients); lambda~ minimised with an unconstrained parametrisation y = y_fv + (0.05 + t^2) z/|z|
+(BFGS, no penalty); V minimised on spheres |y - y_fv| = rho from rho = 0.001 to 50 m_R with several starts per radius;
+new T1 starts (BFGS); the one-loop potential at arbitrary points of the 248-field space (engine B.val/B.hess, C.mass2,
+Yukawa blocks) for off-X tests; an exactly sampled small-sigma profile for T3; second-difference Hessians for D3, for
+the light doublet during inflation and at finite T; the D5 vev alone during inflation and at finite T.
+Runs: a first launch (17:31) was lost when the session was interrupted while the processes were rebuilding the
+Hessian cache (the couplings of a fresh process hash differently, in the last bits, from the cached runs). The rerun
+(18:31) loads the check's newest cached G for each x after verifying six of its bilinear blocks against fresh engine
+Hessians (ref_common.SubR; the worst relative difference is printed in each log).
+
+=====================================================================================================================
+VERDICT
+=====================================================================================================================
+MAJOR REVISION OF THE READING. Both frozen labels are confirmed: VC-T-SAFE and VC-H-VIOLATED.
+
+- The pre-registration is sound (freeze verified; D1-D6 written before the runs they affect as far as file times
+  show, each justified; D6 was adopted after run 1 had produced an artifact that would have scored differently, which
+  the NOTE should say, finding 7). The implementation follows PROTOCOL s.1-s.4, and vc_score applies the frozen rules
+  exactly.
+- The referee reproduced, with independent code paths: the joint vacuum and tuning at x = 1 in both conventions; D3
+  (lowest doublet level -1.5114e-3 m_R^2 at BV's tuning, rotation 0.052 rad); Check BV's plane coefficients exactly;
+  the X-restricted lambda~ landscape at x = 1 (global minimum -0.01083 at rho 3.16 from rho = 0.002 to 50, and from 12
+  new unconstrained starts); the deepest point (3.791 V_fv, Phi-only, a local minimum on X, stable off X at one loop
+  along the softest directions); the inflationary light-doublet mass (-0.443 H^2, K/2B = 1.221) and the thermal
+  mechanism; Delta V_M; T_max. In F at x = 1 and in both conventions at x = 0.5 the valley scans reproduce the
+  check's lambda~ minima and find nothing materially lower (at x = 0.5, H a relative 1.1e-4 lower, immaterial).
+- The T2 lower bound is a valid theorem-level bound for multi-field configurations confined to X, including a
+  massless light direction; the check's minimisation of lambda~ is adequate (nothing materially lower anywhere on X
+  from rho = 0.002 to 50 m_R; lambda~ turns positive between 6 and 20 m_R).
+- What must change is the reading: (1) K1's recorded history fixes m_phi = 1.35e10 GeV, which for plateau or
+  quadratic inflatons means H ~ 7e9 GeV, well above the NOTE's own ~1e9 GeV safety estimate, so VC-H-VIOLATED bites on
+  K1's recorded history unless the inflaton is small-field (finding 1); (2) (C2)'s "no walls" is conditional on that
+  (finding 5); (3) "bound, not an estimate" needs its conditions (finding 2); (4) "local minimum in all 248 directions
+  at tree level" is wrong as stated (finding 3); (5) the D5-mirror crossing statement holds only along d = 0
+  (finding 4); (6) D3's effect on M_h can be estimated from the check's own numbers: about +0.25 GeV at m_R and
+  +1.4 GeV at 2 m_R in BV's one-loop matching, which matters for the record's M_h margins
+  (finding 6). Smaller items: findings 7-17.
+
+=====================================================================================================================
+WHAT HOLDS
+=====================================================================================================================
+- Freeze. sha256 of the protocol prefix recomputed: b78dec9e6afb28d86f8d0216dd70872227bbbcec761c69034a9b1cbf657afb95,
+  equal to FREEZE_WITNESS_VC.txt; no CR bytes; PROTOCOL_VC.txt last modified 14:51:08, witness 14:51:53. vc_score.py
+  (the label rules) was written at 14:51:45 and not modified since. The runs listed as known before the freeze
+  (feasibility 14:26/14:32, debug 14:49) precede it.
+- Order of events (file times, local): controls run 1 15:07:23; vc_c3_diag 15:11:33; controls run 2 15:17:58 (crash at
+  x = 2, F); vc_x2_debug 15:20:42; controls run 3 15:23:26; vc_t run 1 15:24-16:18 (caches rebuilt 15:40); vc_common.py
+  16:19:29; DEVIATIONS_VC.txt 16:19:57 (last edit); vc_controls.py 16:20:13; controls run 4 16:26:36; vc_t run 2
+  16:51-16:55; vc_h 16:57; vc_h_diag 17:01; vc_score 17:02:49; NOTE 17:05. vc_common.py's current sha256 (42aa55e7...)
+  equals the one recorded in every run-2 JSON, in vc_controls.json and in vc_h.json, so the shared code did not
+  change after those runs. Every deviation is consistent with being written before the runs it affects, as far as
+  file times can show (DEVIATIONS has only its last mtime; internal evidence: controls run 2's traceback shows the D2
+  implementation, run 3's C5 passes with the D4 code, D6's text cites run-1 outputs and precedes run 4 and run 2).
+- Deviations D1, D2, D4, D5 are justified and do not change what a frozen label measures. D1 changes only a
+  diagnostic measure of C3 (threshold kept; C3 fails either way). D2 is required: T2 needs a stationary false vacuum
+  and BV's s0 is not stationary in F (|dV_F/ds| 1.4e-3, 8.0e-4, 2.7e-2). D4 fixes a genuine bug that C5 caught
+  (linear interpolation of Delta V near the false vacuum, so U's u-tail diverged). D5 is a solver fallback. D6 is
+  required and correct (finding 7 below on its timing).
+- Controls: runs 1-4 reproduce each other where unchanged (C1 1.6e-15 and 5.5e-14, C2 <= 2.8e-10 and <= 3.1e-16, C4
+  <= 2.1e-13, C5 1.2e-7 after D4). C3 fails as written in every run and is reported as failed, not rewritten.
+- Part T run 1 versus run 2: where the false vacuum was nearly stationary in run 1 the numbers agree (x = 1 H:
+  lambda~_min -0.01082919 vs -0.01083004; x = 1 F: -0.01033607 vs -0.01033755). Where it was not, run 1's minima sat
+  on the rho = 0.05 boundary (x = 0.5 H: -0.0229, S_lower 1148; x = 0.5 F: -0.0168, 1562) or were produced by the
+  boundary rule on a linear term (x = 2 F: lambda~ = -5.06 at rho 0.02 and -46.25 at 0.01, scaling as rho^-3, i.e. a
+  linear term; out/vc_t_x2_F_run1.json "boundary"). Run 2 has no boundary minimum anywhere.
+- Implementation against s.1-s.4 (code read line by line): X (E = [n, n_L, 16 DOUB unit vectors], asserted
+  orthonormal; n.n_L = 0, n_L has no doublet part, vc_feasibility outputs); V0 from the polarised Hessian bilinears
+  (T4/12 contraction; C1 against c.B.val); scalar mass matrix y.G.y + m_t^2 P_DOUB; vectors (C.t phi)^T g and fermions
+  linear in phi (C2 against the engine); the CW sum (3/2 scalars and fermions, 5/6 and factor 3 for the 21 vectors,
+  -2 per eigenvalue of F F^dagger, mu^2 = x^2 in m_R units); BV's s0 and m_t^2 converted from units of mu = x m_R
+  correctly (x = 0.5: 6.32024 x 0.5 = 3.16012, -1.22777 x 0.25 = -0.30694); convention H's projections are Check RI's
+  FastPlane code (removing n, r(x), the D5 Goldstones and the electroweak Goldstones of r; vectors and fermions massive
+  at D5); convention F uses all 248 + 21 + 48 states; Hellmann-Feynman gradients (degenerate levels handled by the
+  basis-independent weight matrices); the thermal potential (J_B, J_F splines on y in [0, 900], J at max(m^2, 0),
+  T^4/2 pi^2 normalisation with the same multiplicities as V1); T1-T4, H2-H4 as frozen (with D2, D4, D6); vc_score.py
+  applies s.2.5 and s.3.5 exactly.
+- The T2 argument is valid, for a multi-field potential and for a false vacuum whose light direction is exactly
+  massless. Any finite-action stationary point obeys Derrick's identity T = -2U, so S_B = T^2/(4|U|). For any
+  configuration with U < 0, put rho(x) = |phi(x) - phi_fv|: |grad rho| <= |grad phi| almost everywhere, so
+  T[phi] >= T[rho]; and V - V_fv >= (lambda~_min/4) rho^4 pointwise on X, so 0 < -U[phi] <= (|lambda~_min|/4) int rho^4.
+  Hence T^2/(4|U|) >= (int |grad rho|^2)^2 / (4 |lambda~_min| int rho^4) >= S_4^2/(4|lambda~_min|)
+  = 8 pi^2/(3|lambda~_min|),
+  with S_4 = 8 pi/sqrt6 the sharp Sobolev constant of R^4 (attained by the Fubini profile). No mass term enters, so a
+  massless light direction is covered. Two conditions are part of the bound: the pointwise inequality must hold on all
+  of X that a configuration can visit (all rho, not only 0.05 <= rho <= 6), and the bound covers configurations that
+  stay in X (findings 2 and 3).
+- Independent reproduction at x = 1 (referee, second differences of V; ref_vc_x1_T_output.txt, ref_vc_x1_H_output.txt):
+  - Joint vacuum and tuning. H: s 2.9819348429 (check 2.9819348429), m_t^2 -0.2430549689 (check -0.2430549693),
+    shift +1.5068e-3, V_fv -0.31111542576 (check -0.31111542574), doublet levels 0 (x4), 0.14378, 0.39787, 0.55701.
+    F: s 2.9833755171 (check 2.9833755171), m_t^2 -0.2428280892 (check -0.2428280880). The 18 x 18 X-Hessian at the H
+    false vacuum has exactly four zero modes (|ev| <= 3.4e-11, the light multiplet) and no negative one.
+  - The X-restricted landscape (H): lambda~ on the valley (V minimised on spheres, several starts per radius) is
+    -0.009770 (rho 0.002), -0.009788 (0.005-0.05), -0.009790 (0.12), -0.009794 (0.2), -0.009826 (0.5), -0.009909 (1),
+    -0.009708 (2), -0.010761 (3), -0.010830 (3.16), -0.009278 (4), -0.001659 (6), +0.009541 (10), +0.020859 (20),
+    +0.029961 (50). The minimum is the check's (-0.01083004 at rho 3.157); nothing lower near the false vacuum (the
+    boundary is harmless at x = 1) or at large field (the fixed-coupling potential turns positive beyond the deep
+    point and stays so to 50 m_R). Twelve unconstrained lambda~ minimisations from new starts (BFGS, rho0 0.14-28)
+    end at -0.01083004 (rho 3.1574; nine runs) or at the check's local minimum -0.009938 (rho 1.3336; three runs).
+    T1 from 12 new BFGS starts ends only at the Phi-only point (V/V_fv 3.79088, a minimum on X: no negative
+    eigenvalue, three zero modes) or at the H mirror artifact (3.21472, s_L = +-4.43). The check's second point
+    (3.7033, "Phi_diag") has exactly one negative direction on X (-3.146e-3).
+  - D3, the plane coefficients and the D3 effect on lambda: finding 6.
+  - Part H mechanism: K/2B = 1.2210 (m_s^2 0.565658, dm_light^2/ds 0.231498: K 0.0193990, B 0.0079442), so the
+    linear prediction is m_light^2 = -0.4419 H^2; the doublet block of V_F + H^2 |y|^2 at the shifted vacuum gives
+    -0.4426, -0.4445, -0.4583 H^2 at H = 0.01, 0.02, 0.05 m_R (four-fold; the (s, s_L) block stays positive, 0.56 and
+    0.60; the D5 vev moves -1.1e-3, -4.2e-3, -2.7e-2). The conformal normalisation is right: H^2 sum_j y_j^2 adds
+    2H^2 = xi R (xi = 1/6, R = 12 H^2) to every real component's mass. The finite-T loss is the light doublet de-tuned
+    by the thermal fall of the D5 vev: at T = 0.30 m_R the light level is +3.46e-3 at s(T) = 2.9057, made of a
+    thermal mass of +2.01e-2 (level at fixed s0) and a zero-T de-tuning of -1.76e-2 (zero-T potential at s(T)). At
+    T = 0.335: -3.19e-5 = (+2.85e-2) + (-3.12e-2) roughly; at T = 0.34: -7.71e-4 (the check: -3.18e-5, -7.71e-4). The
+    NOTE's mechanism ("the thermal fall of the D5 vev de-tunes it faster than its thermal mass grows") is confirmed.
+  - The D5-mirror line: Delta V_M 0.284099 at |y| 1.671, H_M 0.4515 m_R (= the check). C.parity maps X into itself
+    (out-of-X part <= 3.5e-17) and leaves V_F unchanged (<= 2.5e-12); it maps the doublet point to a second,
+    degenerate doublet point 6.95 m_R away.
+  - The D5 vev alone (d = 0, s_L = 0; F): during inflation a minimum along s exists up to H = 0.22 m_R (grid 0.02),
+    within 5-15 % of GL-I's 0.78 sqrt(B) v = 0.209 m_R; at finite T up to T = 0.40 m_R (grid 0.02). So Pati-Salam
+    breaking itself is not lost at T_sp,D5 = 0.335 m_R or at small H: both losses of the "D5 branch" are the light
+    doublet, as vc_h_diag says.
+  - Rays to 50 m_R (fixed couplings): along the mirror direction V_F rises beyond the mirror point and lambda~ stays
+    >= 0 (+9.8e-7 at the mirror itself); in H the mirror ray has the artifact well (V/V_fv 3.215 at s_L 4.43, lambda~ >=
+    -0.0040) and then rises (V > 0 from s_L ~ 6), so V_H is bounded along it; along the Phi-only ray through the deep
+    point lambda~ >= -0.0070 (F) / -0.0072 (H) and positive from 6 m_R on.
+- Convention F at x = 1 and both conventions at x = 0.5 (ref_vc_x1_F_output.txt, ref_vc_xother_output.txt; the
+  check's tuning re-evaluated there: V_fv identical, light multiplet at 0, r weights 0.99714 / 0.99677 / 0.99674):
+  - x = 1, F: valley -0.00396 (rho 0.005), -0.00466 (0.02), -0.00561 (0.1), -0.00746 (0.5), -0.00854 (1),
+    -0.0103375 (3.15; the check's -0.0103375), -0.00110 (6), +0.00952 (10), +0.0227 (20), +0.0325 (50).
+  - x = 0.5, H: valley -0.017808 (0.005), -0.017853 (0.01), -0.0178634 (0.02), -0.0178652 (0.03), -0.0178656 (0.05),
+    -0.0178646 (0.08), -0.0178619 (0.12), -0.01778 (0.5), -0.01746 (1), -0.0157 (2), -0.0149 (3), -0.0125 (4), -0.0122
+    (6, the H mirror-artifact region), -0.0012 (10), +0.0179 (20), +0.0253 (50); values below rho = 0.005 are
+    round-off dominated. T1 from new starts ends at the Phi-only point (5.01409).
+  - x = 0.5, F: valley -0.0119 (0.005), -0.0124 (0.01), -0.0129 (0.02), -0.0136 (0.05), -0.01533 (0.5), -0.01566 (1;
+    the check's -0.015669 at 1.07), -0.0147 (2), -0.0141 (3), -0.0118 (4), -0.0034 (6), +0.0067 (10), +0.0196 (20),
+    +0.0275 (50); new unconstrained starts return -0.01566858 at rho 1.0705 (the check's value) or -0.014085 at
+    rho 2.93; T1 from new starts ends at the Phi-only point (4.55771).
+  - x = 1, F (ref_vc_x1_F_output.txt): four new unconstrained starts give -0.01033755 at rho 3.1537 (the check's value)
+    or a local -0.009023 at rho 1.776; four T1 starts all end at the Phi-only point (V/V_fv 3.52706).
+- Thermal functions and history arithmetic (ref_vc_x1_H_output.txt): J_B(0) = -pi^4/45 and J_F(0) = 7 pi^4/360 to
+  nine digits; J_B(1) and J_F(10) equal direct quadrature to 1e-15 and 6e-9. The T_max coefficient
+  (3/8)^(2/5) (40/pi^2)^(1/8) g*^(-1/8) = 0.4488 at g* = 106.75; T_max,bound = 1.100e12 GeV at H_e = 4.70e13 GeV
+  (= vc_h.json). GL-I's bound 0.78 sqrt(B) v = 0.2091 m_R = 9.45e12 GeV.
+- x = 2 (ref_vc_xother_output.txt; the check's tuning re-evaluated: V_fv identical, light multiplet at 0, r weights
+  0.97093 (H) / 0.96940 (F)). H: valley -0.001307 (rho 0.005), -0.001277 (0.01), -0.001271 (0.02), -0.0012697
+  (0.03-0.05), -0.001274 (0.12), -0.00162 (1), -0.00660 (4), +0.00658 (10), +0.0355 (50); three new starts return
+  -0.006627139 at rho 4.1107 (the check's value); T1 ends at the Phi-only point (2.58885) or at the H mirror artifact
+  (0.9472 V_fv at s_L 3.63, shallower than D5). F: valley positive below rho ~ 0.2 (+0.0016 at 0.005, +0.00068 at 0.12:
+  the top-quark logarithm), -0.00032 (1), -0.00602 (4), +0.00631 (10), +0.0382 (50); three new starts return
+  -0.006082975 at rho 4.1798 (the check's value); T1 ends at the Phi-only point (2.41176) or at the mirror (1.0000).
+
+=====================================================================================================================
+FINDINGS
+=====================================================================================================================
+1. (MAJOR, reading of VC-H-VIOLATED) K1's recorded history fixes the inflaton mass, and with it, for the usual
+   inflatons, the Hubble rate that NOTE s.5 treats as free.
+   - Evidence: GLJN4_REPORT.txt l.152 (K1's N5 row: BR 2.1814248e-2, T_RH 5.616988e8 GeV, m_phi 1.3494253e10 GeV;
+     again l.409, "H3's four: m_phi 1.3494e10 GeV ..."). GLNT_PROTOCOL.txt l.148-151 gives the record's own relations:
+     plateau inflatons m_phi = 2 H_plateau, quadratic minima m_phi = sqrt3 H_end, T-models lighter, "Small-field
+     hilltop inflatons can be heavier". The fit sits at the kinematic threshold m_phi = 2.002 M_p; at fixed yield BR
+     scales with m_phi, so m_phi <= about 6e11 GeV (BR <= 1).
+   - A plateau or quadratic inflaton therefore has H ~ 6.7e9-7.8e9 GeV at K1's m_phi (up to ~3e11 GeV at BR = 1),
+     against the NOTE's own ESTIMATE that the light Higgs survives only for H_inf below about 1e9 GeV (0.05-0.1
+     Lambda_I). With m^2 = -0.44 H^2 it would be driven to about 5 H ~ 3.4e10 GeV, above Lambda_I = 1.0-1.9e10 GeV
+     (vc_h_run1_output.txt l.20-22), where the SM quartic is negative.
+   - NOTE l.162 ("The record fixes no H_inf") and l.31-34 / l.211-213 ("a condition on the declared inflation
+     sector") understate this: as recorded, K1's history meets the new condition only with a small-field (hilltop-
+     type) inflaton with m_phi / H >~ 10, or with curvature couplings other than 1/6. (GL NOTE l.861 already
+     contemplates a small-field inflaton, for another reason.)
+   - Fix: state this in s.5, s.9 and the summary; carry it as the practical content of VC-H-VIOLATED (ESTIMATE).
+
+2. (MINOR, reading) "The lower limit is a bound, not an estimate" (NOTE l.19-20) needs its conditions. It is a
+   theorem-level bound (see WHAT HOLDS) for configurations that stay in X, for the one-loop potential at fixed
+   couplings, provided lambda~_min is the global minimum over all of X. The check searched rho >= 0.05 with random
+   starts up to rho = 6 and is silent beyond; T4 supports X only at tree level and only locally. The numerical part
+   is adequate: the referee's valley scan from rho = 0.002 to 50 and 12 unconstrained starts (H, x = 1) find nothing
+   below the check's -0.01083, and lambda~ turns positive between 6 and 10 m_R; at x = 0.5 (H) the minimum lies at
+   rho ~ 0.04-0.05, a relative 1.1e-4 below the check's value (-0.0178656 against -0.0178636; S_lower 1473.2 instead
+   of 1473.3), which is immaterial; in F (x = 1 and 0.5) the valley reproduces the check's minima, with lambda~ rising
+   towards the false vacuum (the top-quark logarithm) and positive from 10 m_R on. What the sentence lacks are its
+   conditions. Fix: "a bound for configurations that stay on X, for the one-loop potential at fixed couplings
+   (lambda~ minimised over all of X; it turns positive at large field); off X it is supported by T4 and the
+   referee's one-loop curvatures, not proved".
+
+3. (MINOR, reading) "At tree level it is a local minimum in all 248 directions" (NOTE l.15, l.111) is not what T4
+   shows. vc_t_x1_H.json, T4: grad_in_X = 0.2915 at the deepest point and 0.3806 at y*, so at tree level neither point
+   is even stationary inside X (they are one-loop minima on X). What T4 shows is that off X (224 and 218 directions,
+   gauge orbit removed) the tree gradient vanishes (1.3e-11, 5.0e-13, as symmetry requires) and the tree Hessian is
+   positive (lowest 0.703, 0.373). The referee added a one-loop test (V in the full 248-field space built from the
+   engine's B.val/B.hess, C.mass2 and Yukawa blocks; it equals V on X to 12 digits at both points): in H, at the
+   deepest point the one-loop curvature along the two softest tree directions off X is +0.567 (tree 0.703) and along
+   a random off-X direction +0.706 (tree 0.847), with first differences consistent with zero (<= 1.5e-6, the O(e^2)
+   cubic term); at y* it is +0.243 (tree 0.373), first differences 0; V rises over +-0.05 and +-0.1 in every case
+   (and in F, the physical convention, at the check's F points: +0.524 and +0.657 at the deepest point, tree 0.655 and
+   0.797; +0.234 and +0.351 at y*, tree 0.368 and 0.479; ref_vc_x1_F_output.txt). So both points remain stable off X
+   at one loop along the directions most likely to fail (not a
+   proof for all 230 directions). Fix: "a one-loop minimum on X; tree-level stationary and convex in the 224
+   directions off X, and convex at one loop along the softest of them".
+
+4. (MINOR, reading) "A D5-mirror crossing during inflation would need H of about 2e13 GeV" (NOTE l.26; also
+   l.152-153). Delta V_M is the minimum of V_F on the line s = s_L, d = 0 only (PROTOCOL s.3.3; vc_h.py l.190-199).
+   The hyperplane s = s_L separates D5 from its mirror in X and contains the doublet point itself (s = s_L = 0,
+   V - V_fv = -0.7867 m_R^4 at x = 1, F; ref_vc_x1_H_output.txt). The lowest D5 -> mirror route in X therefore
+   runs through the doublet basin, i.e. through the light-doublet instability, which has no barrier above V_fv in
+   this fixed-coupling potential. Fix: "along d = 0 a direct D5-mirror hop needs H >~ 2e13 GeV; a route through the
+   doublets is the light-Higgs problem itself".
+
+5. (MINOR, reading) (C2)'s answer is conditional on item 1. NOTE l.21-25 and l.208-209 ("(C2) is answered ... no
+   walls after inflation") hold only if the field is still at D5 when inflation ends. If the light Higgs leaves D5
+   during inflation (the VIOLATED item), the D5/mirror choice is remade afterwards (walls) or the universe ends in the
+   doublet basin. Fix: make (C2)'s answer conditional on the inflation item.
+
+6. (MAJOR for the record's M_h, not for VC's labels) D3 is confirmed independently, and its effect on the matched
+   quartic can be read off the check's own potential.
+   - Referee (ref_vc_x1_H_part1_output.txt; doublet block from second differences of V, no gradients), at Check BV's
+     (s0, m_t^2), H: levels -1.5114e-3 (x4), 0.14227, 0.39635, 0.55549 m_R^2; r's Rayleigh quotient -7.9e-10 (BV's
+     tuning reproduced along r); r's weight in the lowest multiplet 0.99728, i.e. a rotation of 0.0521 rad; the
+     off-diagonal norm |H r - (r.H.r) r| = 0.0290; second-order estimate -1.507e-3. F at BV's s0: -2.071e-3 (r weight
+     0.99713); F at D2's point: -1.744e-3 (0.99714). All as in vc_c3_diag_run1_output.txt and DEVIATIONS D3.
+   - The plane coefficients of Check BV are reproduced exactly by vc_common's H potential: B_eff 7.956954e-3,
+     K_eff 1.925033e-2, Lam_eff 8.996488e-3, 4 [Lam - K^2/4B] = -0.0105865 (bv_run_K1.json x = 1: two_field_b
+     -0.01058654; lam -0.01060087 with dl_mf). Along r with BV's m_t^2 the plane valley gives 4 dV/h^4 = -0.010576 at
+     h = 0.01.
+   - After the correct tuning (lowest doublet level zero) the valley quartic near D5 is -0.009788 (ref_vc_x1_T
+     small-rho scan: -0.009787 to -0.009790 for rho = 0.005-0.12; the check's light_0.05 gives -0.009782). So doing
+     BV's tuning correctly on X moves the matched quartic at m_R by about +0.0008. With the record's own slope
+     (lambda(m_R) -0.009984 -> 124.754 GeV, -0.010601 -> 124.561 GeV; 314 GeV per unit lambda) that is about +0.25 GeV
+     in M_h at one loop (ESTIMATE; ref_vc_x1_H_output.txt: valley after the referee's own correct tuning -0.009777,
+     -0.009785, -0.009787, -0.009788 at rho = 0.005, 0.01, 0.02, 0.05; difference to the plane value at 0.01:
+     +0.00079; dM_h ~ +0.25 GeV). It is of the size of Check RI's F1 effect (0.2-0.5 GeV for 0.03-0.1 rad).
+   - The same comparison at the other scales, from numbers the check already has: the near-D5 valley quartic after
+     the correct tuning is -0.017863 at 0.5 m_R and -0.001271 at 2 m_R (referee, ref_vc_xother_output.txt; the
+     check's own radial valley gives -0.017844 and -0.001262 at rho = 0.02, out/vc_t_x0.5_H.json, vc_t_x2_H.json),
+     against Check BV's two_field_b -0.018027 and -0.005887 (bv_run_K1.json). The shifts are +0.00016, +0.0008 and
+     +0.0046 at 0.5, 1 and 2 m_R: roughly +0.05, +0.25 and +1.4 GeV in BV's one-loop M_h (122.00, 124.56, 126.16 GeV),
+     widening its 0.5-2 m_R spread from 4.2 to about 5.6 GeV (ESTIMATE; same slope at every scale; VC's plane was
+     checked against BV's only at m_R). That is the size of BV's margins (lowest two-loop value 1.03 GeV inside the
+     window) and of the RI/BV spreads, so it matters for the record's M_h even though it does not touch VC's labels.
+   - Fix: replace "Its effect on M_h is not assessed" (NOTE l.39, l.216; DEVIATIONS D3) by these estimates, flagged
+     as such, and re-run the record's matching (BV's one- and two-loop extraction, RI's aligned plane) with the light
+     direction taken from the one-loop doublet block, as Check RI's F1 did for the tree direction between scales.
+
+7. (MINOR, pre-registration transparency) D6 was adopted after run 1 had produced label-relevant numbers, and its
+   own stopping rule was not met at x = 0.5.
+   - Run 1 gave S_lower(2, F) = 0.57 (lambda~ = -46.25 from the boundary rule at rho = 0.01) and boundary minima at
+     x = 0.5 (S_lower 1148 in H, 1562 in F). Scored, run 1 would not have been SAFE (x = 1 H's run 1 stopped before
+     T3, so OPEN vs FAILS was not decidable). DEVIATIONS D6 and NOTE s.3 say run 1 was superseded but not that it
+     would have scored differently.
+   - The cause is genuine and D6 is the right fix: re-tuning at a non-stationary point leaves a linear term in s and,
+     at the true stationary point, a tachyonic light mass. At x = 0.5 H: |grad| 1.4e-5, so ds* ~ -2.5e-5 (D6 itself
+     reports -2.49e-5) and m_light^2 ~ 4 K s0 ds* ~ -6e-6 m_R^2, which lowers lambda~(0.05) by about 2 m^2/rho^2 =
+     -0.005: run 1's -0.0229 against run 2's -0.0179. At x = 2 F the boundary values -5.06 (rho 0.02) and -46.25
+     (rho 0.01) scale as rho^-3, a pure linear term (|grad| 9.2e-4). D6 does not change what the label measures.
+   - D6's own criterion (|grad| <= 1e-11, |w| <= 1e-12) was not met at x = 0.5 in vc_t run 2: 25-iteration cap,
+     |grad| 2.5e-9 (H) and 2.1e-9 (F) (out/vc_t_x0.5_*.json "tuning"; also controls run 4: 2.3e-8 at x = 0.5 F).
+     Harmless: a linear term g along s (curvature m_s^2 ~ 0.57) lowers V by at most g^2/(2 m_s^2) ~ 5e-18.
+   - Fix: add to D6 and NOTE s.3 that run 1 would have scored differently, why that was an artifact, and that the
+     stopping rule was not met at x = 0.5 (harmless).
+
+8. (MINOR, record) DEVIATIONS_VC.txt l.20-21 quotes "+1.9e-3, +2.1e-3, +2.7e-2 (F, at D2's points)". These are
+   controls run 1's shifts at BV's s0 (vc_controls_run1_output.txt: +1.92e-3, +2.08e-3, +2.69e-2). At D2's points
+   (runs 2 and 3) they are +2.54e-3, +1.75e-3, +1.86e-2. Fix: correct the parenthesis.
+
+9. (MINOR, T3 numerics; label unaffected) The D4 small-sigma polynomial is spurious on every radial-valley path, so
+   S_upper is a valid but loose upper bound, and C5 cannot detect this.
+   - All six radial-valley fits have c2 > 0 (2.8e-5 to 5.1e-5) with residuals 0.9-2.6e-8, comparable to Delta V
+     itself on the fit window [0.02, 0.12] (e.g. x = 1 H: (lambda/4) sigma^4 = -1.5e-8 at sigma = 0.05)
+     (ref_inspect_json_output.txt; vc_t_x*_run2_output.txt). Near the false vacuum the valley has c2 = c3 = 0 (the
+     light direction is massless and odd terms vanish by symmetry); the c2 comes from the polyline, whose chords
+     between valley points lie above the valley (corner cutting), not from noise: the check's "noise-dominated, about
+     1e-13" (DEVIATIONS D4) is not borne out. The referee sampled Delta V exactly along a rebuilt valley path
+     (ref_vc_x1_T_output.txt, x = 1, H): +4.3e-12, +2.5e-11, +9.2e-11, +7.5e-11, -2.7e-10 at sigma = 1.0e-3, 2.6e-3,
+     7.0e-3, 1.1e-2, 1.8e-2 (round-off about 1e-15), and +3.3e-9, +9.6e-9 at 0.030 and 0.048 where the chord to the
+     second valley point cuts the corner. The first segment (false vacuum to the rho = 0.02 valley point) carries the
+     s-component of rho = 0.02, which makes Delta V positive below sigma ~ 0.015; the extrapolated polynomial gives
+     +3.0e-11 to +6.8e-9 there, 7-40 times the exact values (and of the opposite sign at 0.018).
+   - With c2 > 0 the u-tail of U for q <= 1 grows like c2 A^2 ln(u_max) (q = 1) or linearly (q = 0.75) until the cut
+     at sigma_tail, so every best trial is q = 1.5 and S_upper is inflated. Because the spurious term overestimates
+     Delta V, the computed S stays an upper bound (conservative), so the bracket [S_lower, S_upper] is valid but its
+     upper end is loose. On the referee's rebuilt path (length 7.3635 against the check's 7.3864: a different
+     realisation of the valley inside the four-fold light multiplet) the check's own profile code gives S = 2894
+     (q = 1.5) and the exactly sampled profile 2776 (q = 1.0, now the best). So at x = 1, H the X-restricted bounce
+     action lies in [2430, 2776], tighter than the NOTE's [2430, 3244], and the upper end depends on the path
+     realisation as much as on the trial family.
+   - C5 tests the integrator on an exact quartic along a straight line, where the fit is exact; it cannot see a
+     polyline effect.
+   - Fix: sample Delta V exactly at small sigma (ln-spaced, as the referee did) or fit only on the first segment; add a
+     control on a curved path; quote S_upper with this caveat.
+
+10. (NOTE) Convention H at x = 0.5: T1's "deepest" is the mirror artifact (s_L = 7.72, V/V_fv = 22.8), and T3's three
+   paths were built to it (straight path length 8.3414 = |(3.160, 0) - (0, 7.720)|; valley to rho = 10.0;
+   vc_t_x0.5_H_run2_output.txt l.110-114). S_upper(0.5, H) = 2362 therefore refers to paths aimed at an unphysical
+   point (still a valid upper bound for V_H). NOTE s.4's table lists 5.01 as the deepest beside S_upper 2362 without
+   saying so. Fix: say so in note [a], or take y_tv = the Phi-only point in H.
+
+11. (NOTE) T2's boundary rule (PROTOCOL l.61-62; vc_t.py l.192-197) evaluates lambda~ at rho = 0.02 and 0.01 along
+   the minimiser's fixed direction. The valley direction carries an s-component ds/rho ~ 2 K s0 rho / m_s^2 (about
+   0.01 at rho = 0.05), so at smaller rho a fixed direction is displaced in the massive s direction and lambda~
+   rises like m_s^2 c^2 / rho^2: the rule cannot reveal a lower small-rho limit even if there is one. It never fired
+   in run 2; in run 1 it fired only on the linear-term artifact (finding 7). The referee's valley scan settles the
+   question instead (WHAT HOLDS). Fix: define the small-rho check as the valley (V minimised on spheres).
+
+12. (NOTE) H4's H_e. The code takes H_e = 4.70e13 GeV because H_D5 is undefined (vc_h.py l.206). The protocol's own
+   logic (H_e <= H_D5, s.3.4) gives H_e < 0.02 m_R = 9.0e11 GeV, and K1's m_phi (finding 1) gives ~7e9 GeV for plateau
+   inflatons. T_max,bound is then 1.10e12, 4.1e11 or 1.2e11 GeV, all far below T_sp,D5 = 1.51e13 GeV. Conservative;
+   nothing changes. (Also: GL-NT's H3 assumes instantaneous reheating, GLNT_REPORT l.178-179, for which T_max = T_RH.)
+
+13. (NOTE) B_HM (PROTOCOL s.3.3) is defined with the record's +2H^2. At K1 the light doublet's inflationary mass is
+   -0.44 H^2, so along the light direction this potential has no barrier and the honest Hawking-Moss exponent is
+   about zero; the second VIOLATED clause would then fire as well. NOTE l.171 says the estimate assumed +2H^2; the
+   frozen 2430 should not be quoted as a pass. Label unchanged.
+
+14. (NOTE) TC l.117 (29 Sep, written for the SM-like Higgs before the gauge-loop benchmark existed): "The conformal
+   coupling gives the Higgs m_eff^2 = 2H^2 during inflation ... for any H above mu_inst". The check shows that this does
+   not carry over to K1: the portal de-tuning reverses the sign. "Violates" (NOTE l.150) is the label's word; for the
+   record the accurate line is the one NOTE l.213 already has ("does not hold here"), with the reason.
+
+15. (NOTE, traceability) (a) "one negative direction" (NOTE l.110) is in no output (T1 records only the lowest
+   eigenvalue). It is correct on X: the referee's 18 x 18 Hessian at the check's 3.7033 point has exactly one negative
+   eigenvalue (-3.146e-3) and three zero modes; the 3.7909 point has none negative (three zero modes, next 3.24e-3)
+   (ref_vc_x1_T_output.txt, x = 1, H). (b) NOTE l.65, "Each output records the sha256 of its driver and of
+   vc_common", is true of the JSONs, not of the diagnostic stdout files (vc_c3_diag, vc_h_diag, vc_x2_debug,
+   vc_debug). (c) vc_t.py and vc_h.py were edited after their runs (header results, the record's practice): current
+   sha256 a94fa96f... and 42f63629... against the recorded cb41e430... and d799144f...; their code cannot be
+   hash-verified, and the referee's reproduction stands in. (d) Rounding: C2's vector piece is 3.1e-16 at x = 2 against "<= 3e-16"; the
+   stationarity range is 1.7e-14 to 2.3e-8 against "1e-13 to 2e-8". (e) The rotation angles (0.05, 0.17 rad) are
+   arccos of the printed weights' square roots (0.99728, 0.97093): derivable, not printed. (f) Depth ratios are V/V_fv
+   with V's zero at V = 0, not at the origin (V_1 at the origin is about -4.4e-3 m_R^4 in F from the 16 soft-mass
+   doublets; with the origin as reference the x = 1 F ratio is 3.56 instead of 3.53), a 1 % difference from the
+   record's origin-referenced 2.30; no conclusion changes. (g) vc_t.py's header says "Q2, 65 %" where the frozen Q2a
+   is 60 %. Every other number in NOTE.md was traced to an output file (list below).
+
+16. (NOTE, Part H) The frozen "D5 branch" (s.3.2: s, s_L, d windows plus no negative X-Hessian eigenvalue) mixes
+   Pati-Salam breaking with the light doublet's stability. Both losses are the light doublet (vc_h_diag; confirmed).
+   The D5 vev alone (d = 0) keeps a minimum up to H = 0.22 m_R ~ 1.0e13 GeV during inflation, in line with GL-I's
+   0.209 m_R, and up to T = 0.40 m_R ~ 1.8e13 GeV at finite temperature (referee, grids of 0.02; the origin becomes
+   locally stable at 0.457, vc_h.json). The NOTE says this in words; it should give the two numbers, which are the
+   record's first computed values for "PS during inflation" and "PS restoration" at K1. Fix: add them to s.5.
+
+17. (NOTE, Part H limits) The finite-T loss at T_sp,D5 is a near-cancellation (at T = 0.335 m_R: thermal mass
+   +2.85e-2 against de-tuning -3.12e-2, referee), computed at one loop with J at max(m^2, 0), no daisy resummation, and
+   with the ten tree-level tachyons of convention F at m_R (radial mode and nine D5 Goldstones, BV NOTE l.103-111)
+   entering as massless in J. T_sp,D5 could move by O(10 %); the label is insensitive (K1's T_max <= 1.1e12 GeV against
+   1.5e13 GeV). "Above T_sp the universe would leave D5 for the doublet phase ... a catastrophe" (NOTE l.133-134) is a
+   reasonable expectation, not a computation. Fix: mark it ARGUED.
+
+=====================================================================================================================
+LABELS AND PREDICTIONS (scored by the referee under the frozen rules)
+=====================================================================================================================
+Label T (PROTOCOL s.2.5): VC-T-SAFE, confirmed. S_lower >= 638.7 at all six (x, convention): 1473 (0.5 H), 1680
+(0.5 F), 2430 (1 H), 2546 (1 F), 3971 (2 H), 4327 (2 F) (out/vc_score.json). The referee's independent lambda~
+searches find nothing more negative than the check's lambda~_min beyond a relative 1.1e-4 (x = 0.5, H: -0.0178656 at
+rho ~ 0.05, S_lower 1473.2): at x = 1 in both conventions (valley rho = 0.002-50; 12 + 4 new starts), at x = 0.5 in
+both (valley 0.001-50; 6 + 6 new starts) and at x = 2 (WHAT HOLDS). The smallest margin (x = 0.5, H, factor 2.3)
+is the near-D5 matched quartic at 0.5 m_R, i.e. the record's known one-loop matching-scale spread, not a feature of
+the two-field landscape.
+
+Label H (PROTOCOL s.3.5): VC-H-VIOLATED, confirmed as scored, through the fourth clause only (the D5 branch is lost at
+H = 0.02 m_R because the light doublet multiplet is tachyonic, m^2 = -0.44 H^2). The other three clauses pass as
+computed (T_max,bound / T_sp,D5 = 0.073; B_HM = 2430; S_3/T = 628), but B_HM rests on the +2H^2 premise that fails here
+(finding 13): honestly evaluated it would fire too. The label is robust to every variant the referee tried
+(the inflationary mass is -0.44 to -0.46 H^2 for H = 0.01-0.05 m_R, so the light doublet is tachyonic at the first
+grid point and below it; the D5 vev alone survives to H = 0.22 m_R, so the loss is the light doublet's, which the frozen
+criterion of s.3.2 counts as a loss of the branch).
+
+Predictions (PROTOCOL s.5), scored by the referee:
+- Q1 (controls pass, 85 %): FALSE (C3 fails as written in runs 1-4).
+- Q2a (deeper point on X at x = 1, H, with s < 0.05 s0, 60 %): TRUE (Phi-only point, s = 1.2e-9 m_R, V/V_fv 3.791).
+- Q2b (its V/V_fv > 2.30, 35 %): TRUE (3.791).
+- Q3a (lambda~_min(1, H) in [-0.03, -0.008], 60 %): TRUE (-0.01083; the referee finds the same, -0.01083004).
+- Q3b (S_lower(1, H) > 1000, 75 %): TRUE (2430).
+- Q4 (label T: SAFE 85 / OPEN 10 / FAILS 5 %): SAFE.
+- Q5 (S_upper(1, H) < 2636, 70 %): FALSE as computed (3244). Note: the check's S_upper is inflated by the spurious
+  small-sigma c2 term (finding 9); with the exactly sampled profile on its rebuilt path the referee gets 2776, still
+  above 2636: FALSE either way.
+- Q6 (T_sp,D5 in [0.1, 0.6] m_R, 60 %): TRUE (0.335).
+- Q7 (H_D5 within 30 % of GL-I's 0.209 m_R, 55 %): FALSE as frozen (H_D5 undefined: the branch is lost at the first
+  point, below 0.02 m_R). Under the reading the prediction intended (the D5 vev alone, d = 0) it would be TRUE: a
+  minimum along s survives up to H = 0.22 m_R (grid 0.02), within 5-15 % of 0.209 m_R.
+- Q8 (label H: MET 50 / CONDITIONAL 35 / VIOLATED 15 %): VIOLATED.
+- Q9 (nothing lowers the input count, 99 %): TRUE (the check adds a finding and a condition, removes no input).
+The NOTE's scoring (s.7) agrees with these.
+
+=====================================================================================================================
+TRACEABILITY OF NOTE.md (every number checked against an output; exceptions are in finding 15)
+=====================================================================================================================
+- Summary and s.4 (deepest ratios 3.79 / 3.53 / 2.4-5.0, |d| 4.0-4.6 m_R, lambda~_min and rho, S_lower, S_upper, m_t^2
+  shifts): out/vc_t_x*_*.json (T1 distinct, T2 best, T3 S_upper, tuning shift) and out/vc_score.json; at x = 0.5 H the
+  Phi-only value is distinct[1] (5.0141), distinct[0] being the artifact (finding 10). 2.30, 2636, 511: the record
+  (GLJN4_REPORT l.184-185) and S_crit. e^-960: 511 - 1473 = -962.
+- s.3 table: vc_controls_run4_output.txt (C1 1.6e-15 / 5.5e-14; C2 <= 2.75e-10 and 3.1e-16; C3 shifts and overlaps;
+  C4 <= 2.1e-13; C5 1.2e-7).
+- lambda~ near D5 -0.0098 (vc_t_x1_H_run2_output.txt l.50: -0.009782); BV -0.0106 and -0.0181 (bv_run_K1.json);
+  saddle 2 % shallower, -3e-3 (T1 distinct); T4 numbers (vc_t_x1_H.json T4).
+- Part H: T_sp,D5 0.3348, T_o 0.457, kappa 0.118, S_3/T 628, Delta V_M 0.284, H_M 2.04e13 GeV, T_max 1.10e12 GeV,
+  ratio 0.073, Lambda_I 1.43e10 / 1.04e10 / 1.90e10 GeV (out/vc_h.json); D5 vev 2.84 m_R at T_sp, ds -4.2e-3 at
+  H = 0.02, m^2 -1.1e-5 / -4.4e-5 / -1.8e-4 / -1.1e-3, K/2B 1.221 (vc_h_diag_run1_output.txt); GL-I 9.4e12 GeV
+  (H_GLI 0.20898 m_R in vc_h.json).
+- D3: -1.5e-3 m_R^2, 0.029, 0.9973 / 0.9709 (vc_c3_diag_run1_output.txt); 0.05 / 0.17 rad from the r weights
+  (vc_controls_run4_output.txt); 0.6 % = 1.5068e-3 / 0.24456.
+- ESTIMATES (H_inf ~ 1e9 GeV, h ~ 5 H) are arithmetic on these, labelled as such in the NOTE.

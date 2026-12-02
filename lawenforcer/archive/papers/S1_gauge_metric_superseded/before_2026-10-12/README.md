@@ -1,0 +1,85 @@
+# Which metric on the space of metrics?
+
+*Null gauge modes, the conformal sign and the volume element. Standalone paper, DRAFT, 10 October 2026, second
+version. Anonymous for this version (no author line). 11 pp.*
+
+The second version restructures the paper around its gravity-side content, following an outside review (summarised
+below). The first version, titled "A gauge characterisation of the DeWitt metric and its Pati–Salam type", put the
+weight on the Pati–Salam reading. That reading depends only on the sign of 1 + 4λ, not on the value the theorem fixes.
+
+## What it shows
+
+- **Theorem 3.2 (a).**
+  - Among all bilinear forms B on V = Sym²T*, the ones that vanish on the gauge planes N_k = {k⊙ξ} for every null k
+    are exactly the multiples of the DeWitt metric G_{−1/2}.
+  - B is not assumed symmetric or invariant.
+  - The base metric enters only through its light cone, any indefinite signature works, and an open set of null
+    directions suffices (n ≥ 3).
+- **Theorem 3.2 (b).**
+  - If B(k⊙ξ, k⊙η) = Φ(k)M(ξ, η), i.e. the ghost operator has a product symbol, then B = cG^M_{−1/2} and Φ = 2cM(k,k).
+  - No base metric is used: the form is the DeWitt form of the metric in its own gauge symbol.
+  - Within the DeWitt family this minimality was known (Giacchini–de Paula Netto–Shapiro 2020).
+- **Corollary 4.1, the conformal sign.**
+  - A form with null n-dimensional gauge planes needs n negative directions, and the traceless sector supplies only the
+    n − 1 shifts. So the conformal mode has the sign of the shifts, and is negative when the gravitons are positive.
+  - The dimension of the gauge planes fixes the sign of 1 + nλ; their position fixes the value −1/2.
+  - Remark 4.3: the conformal-factor problem is placed in the gauge sector (cf. Mazur–Mottola 1990).
+  - Remark 4.4: the Schur complement over the lapse maps −1/2 to −1 (Wheeler–DeWitt) and −1/4 to −1/3. This is derived
+    explicitly.
+- **Proposition 5.1 and Remark 5.2, the volume element.**
+  - The volume element is affine along every null gauge plane: it is a density of weight one, and the Jacobian of a
+    rank-one (plane-wave) shear is affine.
+  - So by the theorem its Hessian is a multiple of G_{−1/2}: one mechanism, not a shared number.
+  - In four dimensions only, the gothic map Γ is an involution, and the observer majorant Σh² follows.
+- **Proposition 6.1.** The harmonic gauge is N_k^⊥, and N_k^⊥/N_k holds the graviton polarisations.
+- **Section 7, a remark on the compact type.**
+  - (6,4) has Pati–Salam compact type, but this depends only on the sign.
+  - In the observer splitting the so(6) factor contains spatial rotations acting as 1 ⊕ 5, so no identification with
+    colour is made (Coleman–Mandula, graviton charge).
+- **Premise (Section 8).** The fibre metric is the graviton's field-space metric with null gauge modes. This trades λ
+  for the minimal gauge, equally conventional off shell; it does not remove a choice.
+
+## Files and build
+
+- `gauge_metric.tex`: the source; `gauge_metric.pdf`: the build.
+- Build: run `pdflatex gauge_metric.tex` (MiKTeX) twice. The log has no error, warning, overfull or underfull box.
+- `ancillary/gauge_metric_checks.py`: the paper's own checks (Appendix A).
+  - Self-contained: Python 3, NumPy, SymPy; no repository paths.
+  - 64/64 PASS in about 10 s; log in `ancillary/gauge_metric_checks_output.txt`.
+  - Uniqueness is exact: rank modulo 2^31 − 1 plus an exactly verified integer witness.
+  - Run: `python ancillary/gauge_metric_checks.py`. In this repository, set `PYTHONPATH` to
+    `spectral_route_2026-09/scripts/_deps` when using the Codex interpreter.
+- The restatement's Section 2 (`../restatement_paper/`, checks A27–A28) carries the same results.
+  - It has the general theorem, the conformal-sign corollary and the corrected Γ wording, revised on 10 Oct at the
+    author's request; it is 39 pp.
+  - Its row A28 cites this folder's ancillary script for the general form.
+
+## The outside review (10 Oct) and what was done
+
+| point | done |
+|---|---|
+| Recast around the gravity-side unification; PS only as a scoped remark | new title, abstract, introduction; Section 7 |
+| 1. PS needs only the sign of 1 + 4λ | stated in the abstract, introduction and Section 7 |
+| 2. "No invariance" needs care: g enters via the null cone in (a), via ⟨ξ,η⟩ in (b) | Remark 3.3; (b) now stated with an arbitrary M (metric-free) |
+| 3. The premise trades λ for the minimal gauge | introduction and Section 8; "from a choice to a characterisation" removed |
+| 4. PS is a type coincidence; so(6) contains spatial rotations (1 ⊕ 5) | Remark 5.3 and Section 7, checked (Casimir) |
+| 5. Separate common causes from shared numbers; drop Kac–Moody | Kac–Moody list removed; Remark 5.2 gives the mechanism |
+| Lemma holds for n = 2; n ≥ 3 is for nondegeneracy | Remark 3.3 |
+| Promote the generalisations into the theorem | Theorem 3.2: arbitrary B, any indefinite signature, open set; proof extended (Step 0) |
+| Γ is twice the differential, not the gradient | Proposition 5.1(iii) |
+| Derive the λ/(1+λ) map or cut it | derived (Remark 4.4); the Giulini–Kiefer wording checked against their abstract |
+| Companion drafts | the paper stands alone; one citation of the companion preprint remains, in Section 7 |
+| Austermann citation | verified against the local copy; DOI added |
+| Reproducibility | ancillary script with an exactness argument |
+| Repetition | the old Section 7 ("Why this matters") is folded into a short introduction paragraph |
+
+## Status
+
+- Committed on 10 Oct together with the restatement's second Section 2 revision (see `git log`).
+- Anonymous: `\author{}` and `pdfauthor={}` are empty.
+- Literature:
+  - Mazur–Mottola, Nucl. Phys. B 341 (1990) 187, was checked on INSPIRE.
+  - Giulini–Kiefer: the arXiv abstract was checked. Their critical α = 1/3 is in the momentum-metric parameter, so the
+    paper states the positive-definite criterion instead.
+  - Giacchini–de Paula Netto–Shapiro 2020 equations were checked by the earlier referee.
+  - Gupta, Nakanishi–Ojima, Landau–Lifshitz, Hořava, Coleman–Mandula and Hojman–Kuchař–Teitelboim are bibliographic only.

@@ -1,0 +1,579 @@
+REFEREE REPORT ON "Scoping TFS: three families from the three spatial directions?" (NOTE.md, sections 0-9)
+Independent adversarial referee, 19 Nov 2026. Scripts and outputs of this report: working\referee_tfs\.
+Nothing outside working\referee_tfs\ and this file was changed.
+
+=====================================================================================================
+0. SUMMARY
+=====================================================================================================
+
+Verdicts per part
+  Part 1 (sections 0-5, representation form)          MINOR
+  Part 2 (section 6, three as a count)                 MAJOR
+  Part 3 (section 7, fibre cohomology, Gr_2(R^6))      MAJOR  (the mathematics stands; the headline answer does not)
+  Part 4A (section 8A, what the two-planes are)        ACCEPT (minor additions)
+  Part 4B (section 8B, real ring texture)              MINOR
+  Part 5 (section 9, complex ring texture)             ACCEPT (result confirmed and sharpened)
+
+Nothing overturns the note's bottom line (no mechanism; the ring texture fails). Four things in it are wrong
+or overstated, and one of them matters:
+
+  E1 (section 6, matters). "Three harmonic forms, all of even degree, so three copies of one chirality" is
+     wrong in any realisation in which the copies are zero modes of an operator. Even/odd degree is the EULER
+     grading. The grading that an internal chirality operator induces on forms (spinor x spinor) is the
+     Hodge-type involution of the signature complex. Under it the three classes 1, p, p^2 split 2 + 1
+     (1 and p^2 are exchanged, giving one + and one -; p is self-dual). The net chiral count is the
+     SIGNATURE, which is 1 for CP^2 and +-1 for Gr_2(R^6), not 3. So wherever the three is produced by an
+     operator, it is one chiral family plus a vector-like pair. The three survives only as a bare declaration
+     ("tensor the 16 with a three-dimensional vector space"), which is what section 7 in fact does.
+  E2 (section 6). "Euler-type counts are the only counts of this kind that give identical copies" is wrong as
+     stated. The rigid (trivial-character) indices are: Euler, signature, the chi_y genus / each Hodge or Betti
+     number separately, the A-hat genus (identically zero on a spin manifold with a circle action:
+     Atiyah-Hirzebruch, which the note does not mention), and the Dirac operator twisted by the tangent bundle
+     (Witten rigidity). On Gr_2(R^6) these give 3, +-1, 0, -+1. The conclusion "only the Euler number gives
+     three" survives; the reasoning has to be replaced.
+  E3 (section 7). "Does the connection give Euler-type counts? Yes" should read "No". Because K is connected it
+     acts trivially on H^*(F), so the bundle of fibre cohomologies is trivial for EVERY principal K-bundle and
+     every connection; neither the bundle nor the connection enters. The construction is identical to declaring
+     a trivial rank-3 bundle. (Take F = three points with trivial K-action: same output.) K only restricts the
+     menu of spaces F, and the menu is not short: see E4.
+  E4 (section 7). The list of K-spaces with Euler number 3 is incomplete. Besides Gr_2(V_+) there are the
+     K-homogeneous spaces K/H with H_0 smaller and more components (for example K/(T.Q), T the maximal torus,
+     Q a Sylow 2-subgroup of the Weyl group, order 32), and unlimited non-homogeneous ones. What IS true, and
+     is stronger than the note says: every K-homogeneous space with Euler number 3 fibres K-equivariantly over
+     Gr_2(V_+) with a fibre of Euler number 1 (proof in 5.5). So Gr_2(V_+) is the minimal one.
+
+Smaller points: the Betti numbers and the ring Q[p]/(p^3) that the note quotes are CORRECT (derived here from
+invariant forms, not quoted); the fit minimum chi^2 = 114.70 at M_Z is the global minimum (confirmed with
+least_squares from wide random starts and with differential evolution, three seeds); the mass inputs agree
+with Xing-Zhang-Zhou 2008 to the digits quoted (read at source); |V_cb| = 0.0411 in the note is PDG's |V_ts|,
+PDG 2024 has |V_cb| = 0.04183 (1.7 per cent, immaterial). The failure of the texture has a one-line analytic
+reason which the note does not give (section 7.4 below): the texture ties the (1,3) entry to the light
+masses, |y0/y2| = (m_1 m_2/m_3^2)^(1/3), which is 0.027 for the down sector; with the observed masses |V_ub|
+cannot be brought below 0.014 (numerical floor; observed 0.0037). The sharp form of the result at M_Z: with
+m_u left free the other nine observables are fitted EXACTLY and the texture predicts m_u(M_Z) = 66 to 69
+times the observed value (about 85 MeV). The numbers "chi^2 = 115" and "17 times too heavy" depend on the
+note's tolerances (with the 2008 source table's own errors chi^2 is 37 and the damage sits on m_s); the
+verdict FAILS does not.
+
+The observation "the only Euler-type count that gives three is tied to colour lines / two-planes of the
+positive six" is one fact, not two, and it is the fact already in the record: 3 = (dimension of V_+)/2 =
+rank of so(6). chi(Gr_2(R^(2m))) = m and chi(CP^(m-1)) = m for the same reason (m torus-fixed points). I
+grade it as a restatement of "colour's three is half of six", not as independent evidence.
+
+=====================================================================================================
+1. REPRODUCTION AND CODE AUDIT
+=====================================================================================================
+
+1.1 Reruns (py -3.11, from working\). tfs_check.py, tfs_index.py, tfs_grass.py, tfs_planes.py: outputs
+    identical to the stored *_output.txt (diff, ignoring line endings). tfs_complex_quick.py: took 3 min 5 s,
+    output identical to the stored one. tfs_complex.py was not rerun (as instructed). Its output file
+    tfs_complex_output.txt EXISTS AND IS EMPTY (0 bytes, timestamp 00:28). Section 9 says "its output, if
+    present, supersedes": the file is present and says nothing. The note must say that the 400-start run
+    produced no output, not leave the conditional.
+
+1.2 tfs_check.py. The Clifford lift is right: lift(A) = (1/4) sum sg_c sg_d a_cd gam_c gam_d with
+    a = F^T Gram A F, and the script asserts [lift(A), c(v)] = c(A v) for the three rotations (the assertion
+    passes). The half-spin projector, the commutant routine (kron(I,o) - kron(o^T,I), null space by SVD) and the
+    centraliser routine (operators S a in the orthonormal basis) are right. I checked every number of section 1
+    by hand with weights (2.1 below); all agree. No error found.
+    One presentational point: the split into positive six and negative four used in part 4 of the script is the
+    one given by the eigenvectors of the Gram matrix in the coordinate basis. That is a CHOICE (see 6.3); the
+    script reports "mixing = 0", which shows the rotations preserve it, not that they determine it.
+
+1.3 tfs_index.py. Pure bookkeeping with |W_G|/|W_H|; all entries right (checked by hand: 1920/120 = 16,
+    1920/96 = 20, 24/6 = 4, 6/2 = 3, 96/1 = 96; rank deficits give 0). Note that "SO(10)/SO(6)xSO(4), 20" is
+    the ORIENTED Grassmannian; tfs_grass.py lists the unoriented one with 10. The note's two tables use both
+    without saying so.
+
+1.4 tfs_grass.py. The Euler numbers from Schubert cells are right. The Betti numbers are not computed: the
+    script prints gauss(3,1) = [1,1,1] twice and labels it once as Gr_2(R^6) and once as CP^2. That is a
+    formula evaluated, not a check. The last three printed lines contain an unresolved "= 32? check:" in the
+    output; the arithmetic behind it is fine (|W(SO(2)xSO(4))| = 4, times |W(Spin(4))| = 4, times c = 2 is 32).
+
+1.5 tfs_planes.py. The K-reduction (negative eigenspace of G relative to the Euclidean form tr(h h'), V_+ its
+    G-orthogonal complement) is a legitimate reduction and is the same one as in tfs_check.py on the scalars.
+    The intersection N^perp meet V_+ is computed correctly. The graph construction of random maximal null
+    subspaces is right. The real texture solver is right (determinant -y0^3, second invariant
+    y0 y2 - y1^2 - y0^2; I rederived both), the eigenvector ordering by |eigenvalue| is right, V = U_u^T U_d
+    is right for real symmetric matrices. Reproduced independently (ref_fit.py part 1): |V_us| 0.2262,
+    |V_cb| 0.1294, |V_ub| 0.0145 at M_Z; 0.2277, 0.1456, 0.0162 at 2e16 GeV. Same as the note.
+    Defect: the "sqrt test" (y1/y2)^2/(y0/y2) is printed for the FIRST admissible sign choice only. The value
+    is branch-dependent: in the real case it equals 1 +- r with r = (m_2^2/(m_1 m_3))^(1/3), i.e. -0.2 or 2.2
+    (up), 0.29 or 1.71 (down), -1.3 or 3.3 (leptons). The note quotes 0.2, 1.7, 1.4 with the signs dropped and
+    without saying a branch was picked. The statement "roughly of that shape" is just m_2^2 ~ m_1 m_3 within
+    factors 0.36 (down), 1.8 (up), 12 (leptons), which is the old empirical geometric hierarchy.
+
+1.6 tfs_complex_quick.py. Audited line by line.
+    - Left-handed rotation: eigh(Y Y^dagger) gives U_L for the convention psibar_L Y psi_R; V = U_u^dagger U_d.
+      With the other convention V -> V^*, J -> -J; the script fits |J|, so nothing depends on it. Right.
+    - eigh returns ascending eigenvalues, so columns are ordered (u,c,t) and (d,s,b). Right.
+    - J = Im(V_us V_cb V_ub^* V_cs^*) with V[0,1], V[1,2], V[0,2], V[1,1]. Right.
+    - Parameter count. 12 real parameters. Texture-preserving rephasings: psi_i -> exp(i(alpha + i beta)) psi_i
+      (the condition Y_02 = Y_11 forces phases linear in the grade), plus one overall phase per sector.
+      alpha is a combination of the two sector phases, so three phases are removable: 12 - 3 = 9. The script's
+      gauge (y2_u, y1_u, y2_d real) is a valid fixing. 9 parameters, 10 observables. Right.
+    - The sign of J is not fitted. Harmless: conjugating all three phases flips it.
+    - Nelder-Mead in nine dimensions with 40 starts is not a method I would trust. It nevertheless found the
+      global minimum (see 7.2).
+
+=====================================================================================================
+2. SECTION 1 (decompositions and commutants)   -- stands
+=====================================================================================================
+
+2.1 By hand. V = h_00 (spin 0) + h_0i (spin 1) + traceless h_ij (spin 2) + trace (spin 0). The DeWitt form is
+    negative on h_0i (0,3), positive on the traceless spatial part (5,0), and on the two scalars (a = h_00,
+    h_ij = b delta_ij) it is a^2/2 + 3ab - 3b^2/2, determinant negative: (1,1). Total (6,4). Agrees.
+    The 16: so(3) sits in so(6)+so(4) with 6 = 5+1, 4 = 3+1. Rotation angles of J_z: (2,1,0) on the six,
+    (1,0) on the four. Spinor weights (+-2 +-1 +-1)/2, the two zero-angle planes absorbing the parity
+    condition and giving multiplicity two: {2,1,1,0,0,-1,-1,-2} twice = 2 x (spin 2 + spin 1). Commutant
+    2^2 + 2^2 = 8. Agrees. (In su(4) language the 4 is the spin-3/2 module, the weak doublets are spin 1/2.)
+    Centraliser of the rotations in so(6,4) = invariants in Lambda^2(1+1+3+5) = Lambda^2 of the two scalars =
+    one generator, non-compact. Agrees.
+    No rotation-invariant complex structure on the six: the six is 5 + 1 with inequivalent real summands, so
+    the commutant is R + R and contains no J. Hence the rotations lie in no u(3); "in no colour su(3)" is
+    right. One axis: J_z has weights +-2, +-1, 0, 0 on the six, centraliser u(1)+u(1)+so(2): 3. Agrees.
+
+2.2 Overstatement in section 0. "The commutant is empty" should be "the commutant is the scalars". Minor.
+
+=====================================================================================================
+3. SECTION 2 (the four hand arguments)   -- stand, with gaps to close in the text
+=====================================================================================================
+
+Argument 1 (spin 3/2 + 1/2). Right, and it holds for the full Lorentz group too: (1/2,0) x (1,0) and
+    (1/2,0) x (1/2,1/2) each contain one spin-1/2 piece. The last sentence ("need a multiplicity space on which
+    the Lorentz group acts trivially") is a definition, not a result.
+    Gap: the argument covers threes that are REPRESENTATIONS of the connected rotation group. It does not
+    cover a three that is a finite SET (which a connected group cannot permute, so it is automatically
+    Lorentz-blind). Examples built from the same data: the three ways to split four objects into two pairs
+    (S_4 -> S_3; four spacetime indices, or the four of SU(4)); the three torus-fixed points of Gr_2(V_+).
+    These are exactly the "count" of sections 6-7, so the gap is closed later, but section 2 should say that
+    its scope is representations and that finite sets are deferred.
+Argument 2 (three inside the internal space). The statement about the shift three is right, but the argument
+    is incomplete: there ARE K-stable threes in the internal space, namely the self-dual and anti-self-dual
+    two-forms of the negative four, (1,3,1) and (1,1,3). They fail for a different and simpler reason, which
+    is the one that should be stated: any K-nontrivial three gives 16 x 3 = one copy of the 16-pieces plus
+    exotics ((4,2,1) x (1,3,1) = (4,4,1) + (4,2,1)), never three copies. A multiplicity space must be
+    K-trivial; no K-trivial three exists inside the tensor algebra of V other than by counting.
+Argument 3 (Clifford extension). Right: the multiplicity of the 16 in the spinors of V + W is the dimension of
+    a spinor module of W, a power of two. Not covered, and worth one sentence: threes that come from
+    3 x 3 matrix structures rather than from Clifford modules (the exceptional Jordan algebra J_3(O), triality;
+    Dubois-Violette and Todorov; Boyle 2020). There the three generations sit in the three off-diagonal slots,
+    and the three is not a spinor dimension. Known problem there: the three Spin(8) modules are 8_v, 8_s, 8_c,
+    not three identical modules of one group. I did not check the record for it (the old-ideas audit may have).
+Argument 4 (SO(3)_F soldered). Rests entirely on the record; not checked here.
+
+=====================================================================================================
+4. SECTION 6 (three as a count)   -- MAJOR
+=====================================================================================================
+
+4.1 The narrowing, corrected. What is true: a compact connected group G acting on a compact manifold M acts
+    trivially on H^*(M;R) (every element is homotopic to the identity), hence on harmonic forms of an
+    invariant metric. Consequently the G-equivariant index of ANY operator whose kernel and cokernel consist
+    of harmonic forms is a trivial character. That is not only the de Rham complex:
+      - the signature operator (same harmonic forms, graded by the Hodge involution instead of by degree);
+      - on a Kaehler manifold with a holomorphic isometric action, each Dolbeault complex with coefficients
+        in Lambda^p T^*: the chi_y genus, including the Todd genus (p = 0). So the note's sentence "an index of
+        a ... Dolbeault operator ... is a representation of that group" is true but for the UNTWISTED Dolbeault
+        operator the representation is trivial (Todd genus of CP^2 = 1, with trivial character). The modules
+        k+1 and Sym^k in the note come from the twist by O(k), which the note does not say.
+    And beyond harmonic forms:
+      - Atiyah-Hirzebruch (1970): on a compact spin manifold with a non-trivial circle action the equivariant
+        index of the Dirac operator vanishes identically. Relevant here and missing from the note: S^2, CP^3
+        and Gr_2(R^6) are spin (for Gr_2(R^6) I get w_1 = 0 and w_2 = 15 w_1^2 - w_1^2 = 0 from
+        T + gamma x gamma = 6 gamma), so the untwisted Dirac count on them is 0. This is the "identical copies,
+        zero of them" case and is Witten's 1983 obstruction to chiral fermions from a Riemannian internal space.
+      - Witten rigidity (proved by Taubes, Bott-Taubes): the Dirac operator twisted by the tangent bundle is
+        rigid. In dimension 8, index(D x T) = 24 A-hat - signature (my computation from the characteristic
+        polynomials), so on Gr_2(R^6) it is -+1.
+    Corrected statement: "the counts that give identical copies are the rigid indices: Euler number,
+    signature, chi_y, A-hat (zero), Rarita-Schwinger. On the spaces of the table only the Euler number gives
+    three." The table should carry a signature column: S^2 0, CP^2 1, CP^3 0, Gr_2(R^6) +-1.
+
+4.2 "Three harmonic forms, all of even degree, so three copies of one chirality" (item 1 of "why it is not a
+    mechanism"). WRONG; this is error E1 of the summary. On an even-dimensional spin manifold the bundle of
+    forms is S x S and d + delta is the Dirac operator twisted by S. There are two gradings: chirality on both
+    factors (= parity of the degree; index = Euler number) and chirality on the first factor only (= the
+    Hodge involution tau; index = signature). If a higher-dimensional Weyl condition ties four-dimensional
+    chirality to internal chirality, it is the second one that counts. tau exchanges H^0 and H^top (one +1,
+    one -1) and acts as +1 on the self-dual middle class. For CP^2 and for Gr_2(R^6) alike: 2 + 1, net 1.
+    If instead the whole thing is a Kaehler-Dirac field on the total space, the four-dimensional fields are
+    Kaehler-Dirac fields too, i.e. vector-like. In no operator realisation does one get three chiral copies.
+    This strengthens the note's own conclusion ("not a mechanism") and should replace the parenthesis.
+
+4.3 "Three occurs once". Withdrawn by the note itself in section 7. The withdrawal is right but still
+    incomplete (see 5.5).
+
+4.4 "The only count of this kind that gives three says the family number equals the number of colours equals
+    the number of spatial directions." Overstated. chi(CP^(N-1)) = N for every N; CP^2 as "complex directions
+    of three-space" and CP^2 as "colour lines" are two different CP^2s with two different group actions (the
+    first is not homogeneous under the rotations, the second needs the reduction to SU(3)). Nothing identifies
+    them. The sentence should be cut to "chi(CP^2) = 3".
+
+4.5 Correct and fine: odd dimension gives zero; defect zero modes count a declared winding number; B - L fixed
+    points on CP^3 are a point and a CP^2; the three-three-one statement (anomaly cancellation forces the
+    family number to be a multiple of the colour number, families not identical) is right as I remember the
+    Pisano-Pleitez and Frampton papers (not re-read). A second known mechanism of the same type that the note
+    should name: Dobrescu-Poppitz, hep-ph/0102010, global SU(2) anomaly in six dimensions forces the number of
+    generations to be 0 mod 3 (abstract and reviews read, not the paper).
+
+=====================================================================================================
+5. SECTION 7 (fibre cohomology; Gr_2(R^6))   -- mathematics stands, headline does not
+=====================================================================================================
+
+5.1 Euler number 3: right (alternating sum over the 15 Schubert cells; also 24/(4.2); also three
+    torus-fixed points, the coordinate planes e1^e2, e3^e4, e5^e6).
+
+5.2 Betti numbers and ring, DERIVED (ref_betti.py). Gr_2(R^6) = SO(6)/S(O(2)xO(4)) is a compact symmetric
+    space, so by Cartan's theorem its real cohomology is the space of invariant forms on m = R^2 x R^4. I
+    computed the SO(2)xSO(4)-invariants in Lambda^k(m) numerically and then the action of the extra component.
+        oriented Grassmannian (connected stabiliser): 1,0,1,0,2,0,1,0,1   Euler 6   (the quadric Q_4: right)
+        Gr_2(R^6):                                    1,0,0,0,1,0,0,0,1   Euler 3
+        anti-invariant part (twisted coefficients):   0,0,1,0,1,0,1,0,0   Euler 3
+    p ^ p = 1.000 x (top class), non-zero. So H^*(Gr_2(R^6);R) = R[p]/(p^3), p of degree 4. The note's quoted
+    statement is correct. The top form is invariant under the extra component: orientable (also: Gr_k(R^n) is
+    orientable iff n is even). The literature form (Poincare polynomial = Gaussian binomial in t^4) I saw only
+    through search summaries of arXiv:1309.5520 and 1011.2134; the derivation above does not depend on it.
+    Three caveats the note should carry:
+      (a) "three" is the count with REAL coefficients and the TRIVIAL local system. With Z/2 coefficients the
+          total is 15. With the flat real line bundle det(gamma) (forms that change sign with the orientation
+          of the plane) there are three MORE classes, in degrees 2, 4, 6. Which of 3, 3', 6 one takes is a
+          further declaration.
+      (b) signature +-1 (H^4 is one-dimensional and p.p is non-zero).
+      (c) p^3 = 0 holds on a fibre. On the total space of the associated bundle the relation is
+          p(gamma) p(gamma-perp) = p(V_+), so p^3 = p_1(V_+) p^2 - ...: the "nilpotent raising map" is not
+          nilpotent globally when the K-bundle has Pontryagin classes. (Hand argument, Leray-Hirsch; not
+          computed.)
+
+5.3 "K acts trivially on the fibre cohomology, so the bundle is canonically trivial and K-neutral". Right. And
+    that is the problem, not the result (error E3). The bundle P x_K H^*(F) is X x H^*(F) for every P. The
+    principal bundle, the reduction and the connection do not enter the count; the answer to the author's
+    question "if we assume the connection, wouldn't it give Euler-type counts?" is no. The connection gives
+    nothing; the choice of F gives a number; K only says which F are allowed, and allows too many. The note
+    half-says this ("strictly this needs only the structure group") and then keeps "Yes" as the headline.
+    Also the sentence "the connection enters when the copies are to be told apart" is not supported by
+    anything computed: on a fibre, p is represented by the curvature of the tautological plane bundle of the
+    FIBRE, which needs no spacetime connection.
+
+5.4 "For K-homogeneous spaces with connected stabiliser three is impossible." Right (ref_weyl.py): the
+    reflection subgroups of W_K = S_4 x Z_2 x Z_2 have orders 1, 2, 4, 6, 8, 12, 16, 24, 48, 96; 32 does not
+    occur (S_4 has no reflection subgroup of order 8). Euler numbers with connected stabiliser:
+    1, 2, 4, 6, 8, 12, 16, 24, 48, 96.
+
+5.5 Spaces the note missed (error E4), and the stronger true statement.
+    With stabiliser H = H_0 . (c components), chi(K/H) = 96/(|W(H_0)| c). Three needs |W(H_0)| c = 32, i.e.
+    the image of N_H(T) in W_K is a Sylow 2-subgroup Q (order 32). ref_weyl.py lists the reflection subgroups
+    W_0 normal in such a Q: orders 1, 2, 4, 8, 16. Each gives a K-homogeneous space with Euler number 3
+    (H = H_0 . preimage of Q in N(T); this is a closed subgroup). Examples: K/(T.Q) (flags modulo a 2-group);
+    stabilisers with H_0 = T^3 x Spin(4), SO(2)xSO(2)xSO(2) x ..., and the note's SO(2)xSO(4)xSpin(4) with
+    c = 2. So Gr_2(V_+) is not the only one.
+    But: Q is conjugate to the Weyl image of S(O(2)xO(4)).Spin(4) (which has order 16 . 2 = 32), the roots of
+    H_0 are roots whose reflections lie in Q, hence roots of SO(2)xSO(4)xSpin(4), and N_H(T) maps into Q. So
+    H lies in a conjugate of the stabiliser of a two-plane. Therefore EVERY K-homogeneous space with Euler
+    number 3 fibres K-equivariantly over Gr_2(V_+), with fibre of Euler number 1. (Hand proof, mine, checked
+    only at the level of Weyl groups by the script.) This is the correct replacement for "three occurs twice".
+    Non-homogeneous K-spaces are unconstrained: any manifold with trivial K-action (CP^2 itself, three
+    points), products with Euler-number-1 factors (RP^2 x RP^2 = SO(4)/(T.Z_2^2)), and so on.
+    Also: K acts on Gr_2(V_+) through SO(6) only; Spin(4) acts trivially. Nothing on the weak side gives 3.
+
+5.6 "CP^2 needs the structure group already reduced to colour": right.
+
+5.7 The observation is one fact (judgement iii). chi(Gr_2(R^(2m))) = m = chi(CP^(m-1)) = rank so(2m). For
+    m = 3 this is "half of six", the same count as the colour three. In su(4) language the three fixed points
+    are the three ways to split the four (three colours and lepton number) into two unordered pairs; the Weyl
+    group S_4 permutes them through S_4 -> S_3. That is a nice way to say it and it is not new information.
+    In d spatial dimensions the positive part of the DeWitt form has dimension d(d+1)/2 and
+    chi(Gr_2) = floor(d(d+1)/4): 1, 3, 5, 7, 10, 14 for d = 2..7 (ref_betti.py). It equals d only at d = 3.
+    One can read that as "special to three dimensions" or as "a coincidence that fails everywhere else"; with
+    one data point the two readings cannot be told apart. That is the definition of numerology risk.
+
+=====================================================================================================
+6. SECTION 8A (what the two-planes are)   -- ACCEPT
+=====================================================================================================
+
+6.1 Maximal null subspaces of a (6,4) form are exactly the graphs of isometric embeddings of (V_-, -G) into
+    V_+; N^perp meet V_+ is the orthogonal complement in V_+ of the image, a two-plane; every two-plane arises.
+    Right. (The space of maximal null subspaces is O(6)/O(2), dimension 14; Gr_2(V_+) is its quotient by O(4).)
+    The identification depends on the K-reduction: intrinsically the physical plane is N^perp/N; its
+    representative inside V_+ exists only after V_+ is chosen. The note should say so.
+6.2 Gauge planes of covectors: N_k is totally null (G(k.xi, k.xi') = 2 k^2 (xi.xi') = 0), N_k^perp meet V_+ is
+    the transverse-traceless plane, the same for n and -n, injective on axes: an RP^2, Euler number 1. Right.
+    Two additions: (a) with the helicity orientation the planes form an S^2 inside the oriented Grassmannian
+    (Euler numbers 2 inside 6); (b) the classes p and p^2 have degree 4 and 8 and therefore restrict to ZERO
+    on this RP^2. The "family" classes are invisible on the locus of actual gravitons. This is a sharper way to
+    say "the gravitons alone give one".
+6.3 "An observer's rotations fix the K-reduction only up to one parameter." Right: the rotations fix the spin-2
+    five in V_+ and the spin-1 three in V_-, and leave free the choice of the positive line in the (1,1)
+    plane of the two scalars; that is the one non-compact generator found in section 1. Harmless for the tests
+    of 8A: the transverse-traceless plane lies in the spin-2 five for every choice, and N_k^perp meet V_+ is
+    two-dimensional, so it is that plane for every choice. Harmless for 8B and 9 (they do not use it).
+    Not harmless for the wording elsewhere: "the observer's reduction" is not defined by the observer; the
+    script picks one member of the family (the Euclidean form tr(h h')) without a reason.
+6.4 "u (.) covectors has signature (1,3)": right (h_00 alone has positive norm).
+
+=====================================================================================================
+7. SECTIONS 8B AND 9 (the ring texture)
+=====================================================================================================
+
+7.1 Texture and normalisation. With int p^2 = 1, Y_ij = coefficient of p^2 in p^(i+j) a = y_(2-i-j):
+    Y = [[y2,y1,y0],[y1,y0,0],[y0,0,0]]. Right. Hodge norms: |1|^2 = Vol, |p|^2 = int p ^ *p = 1 (p is
+    self-dual and int p^2 = 1), |p^2|^2 = 1/Vol. Rescaling keeps the form with y2 -> y2/Vol,
+    y1 -> y1/sqrt(Vol), y0 fixed. Right. Hierarchy 1/Vol : 1 : Vol for generic a. Right.
+    The premise itself (Yukawa couplings = Frobenius pairing of the cohomology ring against a fixed element)
+    is the known topological form of Yukawa couplings in Calabi-Yau compactification (cup product on
+    H^(1,1), Strominger 1985; Strominger-Witten 1985), where it is derived; here it is declared. The note
+    should say this is a borrowed structure.
+
+7.2 Is the minimum real? Yes. ref_fit.py (independent code, scipy least_squares, trust-region, half the starts
+    scattered over fourteen e-folds in every magnitude, half hierarchical):
+        M_Z, 10 observables:  chi^2 = 114.703, reached from 15 of 36 converged starts; the five lowest values
+                              all 114.703. Same point as the note (m_u x 16.78, m_d x 0.755, m_s x 0.662).
+        differential evolution (population 360, three seeds): 114.703 each; 2e16 GeV: 149.909 each, and
+                              149.909 / 148.667 from least_squares (10.3 a).
+        J dropped (9 = 9):    chi^2 = 110.122 from 19 of 36 starts. Same as the note.
+    The conclusion "fails" is not an artefact of the 40 Nelder-Mead starts.
+
+7.3 The sharp form of the failure (new, ref_fit.py and ref_fit3.py). Drop m_u instead of J: nine conditions,
+    nine parameters, and the system is solved EXACTLY (chi^2 = 0.000). The texture then predicts m_u. At M_Z
+    the exact solutions found (27 of 160 starts) give m_u = 66.1 or 69.5 times the observed value, i.e.
+    m_u(M_Z) about 84 to 88 MeV instead of 1.27 MeV. That is the texture's one prediction, and it is wrong by
+    a factor of about 70. The "17 to 24 times too heavy" of the note is the compromise the chi^2 strikes with
+    the note's tolerances; the tolerance-free statement is the factor 66 to 69.
+    At 2e16 GeV there is no exact solution even with m_u free: best chi^2 = 4.35 (m_d 22 per cent low) with
+    m_u 79 times too large (10.3 b).
+
+7.4 Why (hand derivation, checked against the numbers). Write Y = y2 [[1,e,d],[e,d,0],[d,0,0]] with
+    |d| << |e| << 1. Then
+        m_3 = |y2|,   m_2/m_3 = |d - e^2|,   m_1/m_3 = |d|^3/|d - e^2|,
+    so |d| = (m_1 m_2/m_3^2)^(1/3) is FIXED by the masses of the sector: d_u = 0.0030, d_d = 0.0267 at M_Z.
+    The heaviest state is (1, e, d), the lightest is (d^2/(e^2 - d), -e d/(e^2 - d), 1), so the 1-2 angle of a
+    sector is theta = e d/(d - e^2), and
+        V_cb = e_d - e_u (+ small),      V_ub = (d_d - d_u) + theta_u (e_d - e_u) (+ small), up to phases.
+    With the masses in place |theta_u| <= 0.081 x 0.0030/0.0036 = 0.07, so
+        |V_ub| >= 0.0267 - 0.0030 - 0.07 x |V_cb|,
+    which is about 0.021 at |V_cb| = 0.04 and about 0.012 to 0.014 if |V_cb| is allowed to be 0.13 to 0.17
+    (observed |V_ub|: 0.0037). The (1,3) entry of the texture is tied to the determinant, hence to the light
+    masses, and the down sector alone makes it seven times too large; phases cannot remove it because the up
+    sector's d_u is nine times smaller. The fit escapes by raising d_u, i.e. m_u proportional to d_u^3:
+    (0.0076/0.0030)^3 = 16.7, which is the factor the note found, and by lowering m_d m_s. So the failure is
+    structural: it does not depend on the optimiser, and it survives any reasonable change of inputs (one
+    would need (m_d m_s/m_b^2)^(1/3) to drop from 0.027 to about 0.006, a factor 90 in m_d m_s).
+    Numerical check (10.3 c): with the masses held, the floor found is |V_ub| = 0.0141 (M_Z), 0.0157
+    (2e16 GeV), reached at |V_cb| = 0.13 to 0.17. That agrees with the second form of the estimate. The first
+    form (0.021 at the observed V_cb) is a hand estimate only.
+
+7.5 Inputs against sources.
+    - Masses: Xing, Zhang, Zhou, "Updated values of running quark and lepton masses", arXiv:0712.1419
+      (Phys. Rev. D 77, 113016), read at source (PDF text, Tables II-IV). At M_Z: m_u 1.27 (+0.50 -0.42) MeV,
+      m_d 2.90 (+1.24 -1.19) MeV, m_s 55 (+16 -15) MeV, m_c 0.619 +- 0.084 GeV, m_b 2.89 +- 0.09 GeV,
+      m_t 171.7 +- 3.0 GeV; leptons 0.48657, 102.718, 1746.24 MeV. At 2e16 GeV (SM, m_H = 140 GeV): 0.48 MeV,
+      1.14 MeV, 22 MeV, 0.235 GeV, 1.00 GeV, 74.0 GeV; leptons 0.46965, 99.147, 1685.58 MeV.
+      The note's values agree with these to every digit it quotes (leptons at the high scale rounded to
+      0.47, 99.3, 1690: 0.2 per cent). So "quoted from memory" was accurate; the source is 2008 and assumes a
+      140 GeV Higgs. Later tables (arXiv:1112.3112; Antusch-Maurer arXiv:1306.6879; arXiv:2009.04851) move
+      the light masses by 5 to 10 per cent and shrink their errors to a few per cent; I did not read their
+      numbers at source and they cannot matter against a factor of 70.
+    - Tolerances: the note's 30, 5, 3, 15, 10, 3 per cent are looser than today's lattice errors and TIGHTER
+      than the source table's for m_d (42 per cent there), m_s (28) and m_c (14). chi^2 = 115 therefore has no
+      absolute meaning. With the source's own errors chi^2 is 37 (M_Z) and 51 (2e16 GeV), and the damage
+      moves from m_u (3 times too heavy) onto m_s (3 to 4 times too light): 10.3 d. Still a failure.
+    - Mixing: PDG 2024 CKM review, read at source (PDF text, eq. 12.27): |V_us| 0.22501 +- 0.00068,
+      |V_cb| 0.04183 (+0.00079 -0.00069), |V_ub| 0.003732 (+0.000090 -0.000085), J = 3.12 (+0.13 -0.12) e-5.
+      The note has |V_cb| = 0.0411, which is PDG's |V_ts|; 1.7 per cent low, inside its own 4 per cent
+      tolerance. The high-scale values 0.0360, 0.00325, 2.4e-5 were not checked at source; they are the usual
+      Standard Model scaling (about 0.88 on V_cb and V_ub).
+
+7.6 Limits the note states correctly: one bidoublet gives equal up and down textures; two channels per sector
+    double the parameters. One it does not state: with complex parameters and J dropped the count is 9 = 9 and
+    the note reads chi^2 = 110 as "cannot reach the moduli"; the precise statement is 7.3 (it can reach
+    everything except m_u).
+
+=====================================================================================================
+8. NOVELTY AND LITERATURE
+=====================================================================================================
+
+Read at source for this report: arXiv:0712.1419 (tables), PDG 2024 CKM review (fit values). Everything else
+below is from memory or from search summaries and abstracts, marked [M] or [S]; none of it was read in full.
+
+  - Generations from the Euler number of the internal space: Candelas, Horowitz, Strominger, Witten 1985,
+    N_gen = |chi|/2 on a Calabi-Yau with the standard embedding; families ARE cohomology classes (H^(1,1),
+    H^(2,1)); Yukawa couplings are the cubic form of the cohomology ring (Strominger, Phys. Rev. Lett. 55
+    (1985) 2547; Strominger-Witten, Commun. Math. Phys. 101 (1985) 341) [M, S]. The note's sections 7-8B are
+    this structure with the supersymmetry and the internal space removed and the result declared.
+  - Fermions as differential forms: Kaehler 1962; Graf 1978; Banks, Dothan, Horn, "Geometric fermions",
+    Phys. Lett. B 117 (1982) 413, who tried to read the 2^(d/2) Dirac components of a Kaehler-Dirac field as
+    generations [S]; Benn and Tucker 1983 [M]. Known outcome: four flavours in four dimensions, vector-like.
+  - Why the Euler number is the wrong index for chirality: Witten, "Fermion quantum numbers in Kaluza-Klein
+    theory" (Shelter Island II, 1983) [M]; Atiyah-Hirzebruch, "Spin manifolds and group actions" (1970) [S];
+    Witten rigidity, Taubes, Bott-Taubes (J. AMS 1989) [S]; Hirzebruch-Slodowy 1990 for homogeneous spin
+    manifolds [M].
+  - "Euler number multiplets": Gross, Kostant, Ramond, Sternberg, arXiv:math/9808133 (PNAS 95 (1998) 8441);
+    Kostant, Duke Math. J. 100 (1999) 447 (cubic Dirac operator); Pengpan-Ramond hep-th/9808190;
+    Brink-Ramond-Xiong hep-th/0207253 [S, abstracts]. For an equal-rank pair H in G every G-module comes with
+    chi(G/H) H-modules, the kernel of Kostant's Dirac operator on G/H. The famous case is chi(F_4/Spin(9)) = 3
+    (the Cayley plane), the "Euler triplets" of eleven-dimensional supergravity. This is the closest thing in
+    the literature to "three from the Euler number of a coset" and the note does not mention it. Two lessons
+    from it: the chi(G/H) members of a multiplet are DIFFERENT H-modules, not identical copies; and the three
+    there needs F_4, which the framework does not have. For K itself the multiplets have sizes
+    1, 2, 4, 6, ... (5.4), never 3.
+  - Coset-space dimensional reduction: Forgacs-Manton 1980 [M]; Kapetanakis-Zoupanos, Phys. Rep. 219 (1992) 1
+    [S]. The record's O14. Not the same construction, as the note says.
+  - Chiral fermions and generations from CP^2 and Grassmannians by index theorems with spin^c twists:
+    Dolan and Nash, hep-th/0207007 (JHEP 2002) and hep-th/0207078 [S, abstracts]: one generation from CP^2,
+    "varying multiplicities" from U(5)/(U(3)xU(2)); the generation question left open there.
+  - Family number from anomalies: three-three-one models (Pisano-Pleitez 1992, Frampton 1992) [M];
+    Dobrescu-Poppitz hep-ph/0102010 [S].
+  - The texture: a symmetric matrix with zeros at (2,3), (3,2), (3,3) and Y_13 = Y_22 (a Hankel matrix). I
+    found no paper on exactly this form in one search. The general lesson is standard in the texture
+    literature (e.g. hep-ph/9907314, 0910.5127 [S]): viable hierarchical textures put a ZERO at (1,3) and
+    generate V_ub from V_cb times the up-sector 1-2 angle; a (1,3) entry tied to the light masses is the
+    wrong place for it.
+
+Novelty: none in the count or in the construction. The identification of Gr_2(V_+) with the physical planes
+of maximal null subspaces, and the statement that all Euler-number-3 K-homogeneous spaces fibre over it, are
+(as far as I know) specific to this framework and trivial as mathematics.
+
+=====================================================================================================
+9. JUDGEMENT
+=====================================================================================================
+
+(i) Stand: all of section 1; the four arguments of section 2 (with the scope and the completeness fixes of
+    section 3 above); the Euler numbers of both tables; the Betti numbers and ring of Gr_2(R^6); orientability;
+    impossibility of three with connected stabiliser; all of 8A including the one-parameter remark; the
+    texture matrix; the Hodge normalisation; the parameter count 9 against 10; the fit minima; "FAILS".
+
+(ii) Wrong or overstated, with the corrected statement:
+    - section 0, "the commutant is empty" -> "the commutant is the scalars".
+    - section 6, "Euler-type counts are the only counts of this kind that give identical copies" -> 4.1.
+    - section 6, "three copies of one chirality" -> "2 + 1 under the chirality grading; net count = signature
+      = 1" (4.2).
+    - section 6, "family number = number of colours = number of spatial directions" -> "chi(CP^2) = 3" (4.4).
+    - section 7, headline "Yes" -> "No: the bundle of fibre cohomologies is trivial for every K-bundle and
+      connection; the count is a property of the declared F alone" (5.3).
+    - section 7, "three occurs ... there is a second" -> "all K-homogeneous spaces with Euler number three
+      fibre over Gr_2(V_+) with Euler-number-one fibre; non-homogeneous ones are unconstrained" (5.5).
+    - section 7, "the connection enters when the copies are to be told apart" -> delete, or support.
+    - section 8B, "0.2, 1.7, 1.4" -> branch-dependent values; say m_2^2 ~ m_1 m_3 within 0.36 to 12 (1.5).
+    - section 8, grade: "the count is real and K-natural" -> "the count is real; K-naturality restricts the
+      menu and does nothing else".
+    - section 9, "17 to 24 times too heavy" -> add "with m_u free the fit is exact and predicts
+      m_u = 66 to 69 times the observed value at M_Z"; add the analytic bound of 7.4.
+    - section 9, "its output, if present, supersedes" -> "the 400-start run produced no output".
+
+(iii) Is the observation worth anything? As evidence, no. It is the statement 3 = dim(V_+)/2 = rank so(6),
+    already in the record as "colour is half of six", seen through chi(Gr_2(R^(2m))) = m. It is tied to
+    colour because both are that one number, not because of a second coincidence. It is not a mechanism:
+    K acts trivially on the classes, an operator realisation gives net 1, and the only structure that could
+    have given it content (the ring as a Yukawa texture) fails by a factor of 70 in m_u.
+    What would tell: a count is not numerology when it is the index of an operator the theory already
+    contains. The test is therefore not another table of Euler numbers but: is there a field equation in the
+    framework (S8's operators, the gauge-plane constraint) whose solution space AT A POINT is H^*(Gr_2(V_+))
+    or an Euler multiplet of K-modules? I see no candidate, and 4.2 says the natural candidates give 1.
+
+(iv) Single most useful next computation, if any. One cheap, decisive check that would let the line be closed
+    with a theorem instead of a prediction: compute the K-equivariant index of the homogeneous Dirac operators
+    on Gr_2(V_+) (Bott's formula / the Gross-Kostant-Ramond-Sternberg multiplets for SO(2)xSO(4) in SO(6),
+    then the Z_2 quotient) and tabulate which virtual K-modules occur with multiplicity three. My expectation
+    from 4.1-4.2 and the multiplet structure: multiplicity three of the SAME K-module never occurs for an
+    irreducible twist; it occurs only for the form bundle (Euler) with the non-chiral grading. If that is what
+    comes out, record "no K-equivariant operator on Gr_2(V_+) yields three chiral copies" and stop. I would
+    not spend more on textures.
+
+(v) Verdicts: Part 1 MINOR; Part 2 MAJOR; Part 3 MAJOR; Part 4A ACCEPT; Part 4B MINOR; Part 5 ACCEPT.
+    Overall grade of the scoping: NO MECHANISM, as the note predicts, and more firmly than the note says.
+
+=====================================================================================================
+10. WHAT WAS VERIFIED, AND HOW
+=====================================================================================================
+
+10.1 By rerunning the note's scripts: all five stored outputs reproduce exactly (tfs_complex.py not rerun; its
+     output file is empty).
+10.2 By my own scripts (working\referee_tfs\):
+     ref_betti.py  -> ref_betti_output.txt   Betti numbers of Gr_2(R^6) and its double cover from invariant
+                                             forms; p^2 != 0; orientability; twisted classes; chi versus d.
+     ref_weyl.py   -> ref_weyl_output.txt    reflection subgroups of W_K; no order 32; candidates with
+                                             disconnected stabiliser. (The labels printed in the last block
+                                             are clumsy; only the orders are used.)
+     ref_fit.py    -> ref_fit_small_output.txt  real texture rerun; analytic deltas; complex fit by
+                                             least_squares, 40 starts per case, and differential evolution.
+                                             A 300-start run of the same script was started and STOPPED for
+                                             time; it left no output and its file was removed.
+     ref_fit2.py   -> ref_fit2_small_output.txt  smallest |V_ub| with the masses held; refit with source
+                                             errors. 30 starts; a 200-start run was likewise stopped.
+     ref_fit3.py   -> ref_fit3_output.txt    exact solutions with m_u dropped and the m_u they predict.
+     rerun_*.txt                             the reruns of the note's scripts.
+10.3 Addendum: numbers that arrived after the text above was written.
+     (a) Differential evolution, all three seeds, both scales: 114.703 (M_Z) and 149.909 (2e16 GeV). The
+         least_squares minima at 2e16 GeV: 149.909 (10 observables, 14 of 34 starts), 148.667 (J dropped).
+         Identical to the note. Both of the note's minima are global.
+     (b) m_u dropped. M_Z: exact, m_u predicted 66.1 or 69.5 times too large (ref_fit3: 27 of 160 starts,
+         two distinct solutions). With J dropped as well (8 conditions, 9 parameters) a one-parameter family
+         of exact solutions exists; the member found has m_u 53.5 times too large. 2e16 GeV: NO exact solution
+         even without m_u (0 of 160 starts); best chi^2 = 4.35 with m_d x 0.775 and m_u 79 times too large.
+     (c) Floor on |V_ub| with the six masses held at their central values (ref_fit2, 30 starts, masses held
+         to about 2 per cent because of the weights I chose): |V_ub| >= 0.0141 at M_Z and 0.0157 at 2e16 GeV,
+         whatever |V_us| and |V_cb| are; at the floor |V_cb| is 0.13 to 0.17. The hand estimate 0.021 of 7.4
+         is the floor at |V_cb| = 0.04; the run that was meant to hold |V_cb| did not hold it (my weights let
+         it drift to 0.13), so 0.021 is NOT separately confirmed. The confirmed statement is: with the
+         observed masses the texture cannot bring |V_ub| below 0.014, 3.8 times the observed value, and that
+         only with |V_cb| three times too large. This matches the real-texture numbers of 8B (0.0145).
+     (d) Refit with the source table's own (2008) uncertainties, symmetrised: 36, 14, 1.7, 42, 28, 3.1 per
+         cent on u, c, t, d, s, b; mixing tolerances as in the note (ref_fit2, 30 starts only):
+             M_Z, note mixing values       chi^2 = 36.9   m_u x 3.2 (+3.2 sigma), m_d x 0.40 (-2.2), m_s x 0.29 (-4.4)
+             M_Z, PDG 2024 mixing values   chi^2 = 36.3   the same pattern
+             2e16 GeV                      chi^2 = 51.3   m_u x 3.8, m_d x 0.32, m_s x 0.23
+         So with the generous 2008 errors the texture still fails (chi^2 of 36 to 51 for one degree of
+         freedom), but the number 115 and the "17 times" are tolerance-dependent: with loose light-quark
+         errors the fit moves the damage from m_u onto m_s and m_d. With today's light-quark errors (a few per
+         cent) it would be far worse than 115. The tolerance-free statements are (b) and (c).
+     (e) The switch from PDG's |V_ts| value to |V_cb| = 0.04183 changes chi^2 by 0.6. Immaterial.
+     Caveat on my own runs: 30 to 40 starts per case, like the note's. The agreement of three methods
+     (Nelder-Mead in the note, trust-region least squares, differential evolution) is what I rely on.
+10.4 By hand (no script): all of section 1 by weights; the DeWitt signature; parameter count; texture and
+     Hodge normalisation; the analytic bound of 7.4; w_2 of Gr_2(R^6); index(D x T) = 24 A-hat - signature in
+     dimension 8; the 2 + 1 split under the Hodge involution; the fibration statement of 5.5; nullness of N_k.
+     These are hand arguments of a referee and carry the same warning as the author's.
+10.5 Read at source: arXiv:0712.1419 tables; PDG 2024 CKM review fit values. Through summaries only: the
+     Gaussian-binomial form of the Poincare polynomial; all other literature in section 8.
+10.6 Not checked: the record citations of the note (closures of 27 Sep, 9-29 Oct, 13 Nov, O14); the high-scale
+     mixing values; the lepton sector (not fitted in the note either); the three-three-one statement at source.
+
+=====================================================================================================
+11. MUST AND SHOULD
+=====================================================================================================
+
+MUST
+ 1. Section 6: replace "three copies of one chirality" by the 2 + 1 statement (net = signature = 1), or state
+    explicitly that no operator is intended and the copies are declared.
+ 2. Section 6: replace the "only Euler-type counts" sentence by the list of rigid indices; cite
+    Atiyah-Hirzebruch for the vanishing of the Dirac count and say that S^2, CP^3 and Gr_2(R^6) are spin.
+ 3. Section 7: change the headline answer to the author's question from "Yes" to "No, the connection plays no
+    role; the count is a property of a declared fibre"; delete or support "the connection enters when the
+    copies are to be told apart".
+ 4. Section 7: replace the correction paragraph by "every K-homogeneous space with Euler number three fibres
+    over Gr_2(V_+); non-homogeneous K-spaces are unconstrained"; mark the Betti numbers and ring as derived
+    (ref_betti.py) and add the caveats on coefficients (15 mod 2; three more twisted classes).
+ 5. Section 9: state that tfs_complex.py produced no output; add the exact-fit result (m_u predicted 66 to 69
+    times too large at M_Z) and the analytic bound on V_ub; say the minimum was confirmed by a second
+    optimiser.
+ 6. Sections 6-8: say once, plainly, that the three is dim(V_+)/2 = rank so(6), the same number as the colour
+    count, and not a second coincidence.
+ 7. Section 8 "Limits": replace "quoted from memory" by the source (arXiv:0712.1419; PDG 2024) and correct
+    |V_cb| to 0.0418 (or say 0.0411 is used and is 1.7 per cent low).
+
+SHOULD
+ 8. Section 0: "commutant is empty" -> "scalars only".
+ 9. Section 2: state the scope (representations, not finite sets); add the K-stable threes (1,3,1), (1,1,3)
+    and the general reason (a multiplicity space must be K-trivial); one sentence on the J_3(O)/triality route.
+10. Section 6: cut "equals the number of spatial directions"; add a signature column; name Dobrescu-Poppitz
+    next to the three-three-one models.
+11. Section 6-7: say which Grassmannian (oriented, 20; unoriented, 10) each table entry is.
+12. Section 8A: add that p and p^2 restrict to zero on the RP^2 of graviton planes; add that the
+    representative of N^perp/N in V_+ depends on the K-reduction, and that the script's reduction is one member
+    of a one-parameter family chosen without reason.
+13. Section 8B: give the sqrt-test values per branch or drop them; say the Frobenius-pairing premise is the
+    Calabi-Yau cup-product form, declared here.
+14. Cite the Euler-multiplet literature (Gross-Kostant-Ramond-Sternberg; chi(F_4/Spin(9)) = 3) as the known
+    "three from the Euler number of a coset", and note that its members are not identical copies.
+15. Clean tfs_grass.py's last three print lines (an unresolved "? check:" is in the stored output) and stop
+    printing a formula value as if it were a computed Betti number.
+16. If one more computation is wanted, do (iv) of section 9 and then close the line.

@@ -1,0 +1,285 @@
+REFEREE REPORT: NOTE section 8 ("A naturality characterisation"), 29 Oct 2026
+==============================================================================
+
+Scope: NOTE.md section 8 only, read against 6.1 (one-family criterion, nonblock_embeddings.py) and the section 3
+post-referee note (parity rule). Also read: naturality_check.py with its output, naturality_literature.txt, the KMS
+text (13.5-13.6, 13.12-13.15, 14.1, 14.3, 14.6, 14.8, 20.7-20.8, 22.1, 34.1-34.2), restatement.tex (prop:inertia,
+thm:gauge, prop:gaugestructure, cor:conformalsign, rem:volume, prop:parity), and SPEC.md K1 (16 Oct note).
+
+Independent scripts and outputs (outside the repo):
+  <home>\AppData\Local\Temp\claude\<project>\<session>\scratchpad\referee_nat\
+    r1_gl_count.py        GL(n) irreducibles by the hook-content formula, cross-checked against the A3 Dynkin formula,
+                          both real and complex type, n = 1..14
+    r2_P_density.py       (P) on densitised metrics and inverse metrics: symbol DERIVED from the transformation law,
+                          symbolic in s; exact ranks at 32 weights; unimodular case; closed forms; volume Hessian;
+                          block determinants. 16 PASS / 0 FAIL
+    r3_brackets.py        sl(4)-equivariant bracket maps, exact over Q, for all four realisations T/T*, L2T/L2T*
+    r4_spherical.py       which GL(4) irreducibles contain an O(1,3)-invariant vector (Haar averages over O(4))
+    r5_net_chirality.py   power sums of Y over one family; check of the proposed lemma at N = 10
+    r6_rank30_forms.py    O(1,3)-invariant symmetric forms on the rank-30 complex-type module: a 6-dimensional space,
+                          with nondegenerate signatures (18,12), (15,15) and (12,18)
+    note_script_rerun.txt naturality_check.py rerun: identical to the stored output (11/11)
+
+VERDICT
+-------
+The core mathematics of section 8 is sound:
+- the Engel reduction (irreducible natural vector bundles are first order);
+- the rank-10 GL(4) count;
+- the (P) step for every density weight;
+- the non-naturality of the so(1,4)/so(2,3) brackets.
+
+But the stated scope is wrong as written. "Rank below 50" fails at rank 30, because the one-family filter leaves out
+complex-type real irreducibles, which the NOTE itself admits at rank 10. One line fixes it (real density weights).
+A better fix is a short lemma, proposed below and checked here: for every rank and every embedding, the net chiral
+content of one family forces N = 10. That makes the characterisation rank-free.
+
+The unimodular-weight bullet needs correcting. There (P) has no nondegenerate solution at all. That is K1's
+"Diff x Weyl" case, not its TDiff case. A few wordings overclaim.
+
+Counts: 1 MUST-FIX, 6 SHOULD-FIX, 11 MINOR.
+
+
+MUST-FIX
+--------
+M1. The one-family filter omits complex-type real irreducibles; rank 30 is a counterexample to "below rank 50".
+  Where: 8.2 "The GL(4) count" and "The one-family filter"; 8.1 "for rank E below 50"; 8.4 Scope; 8.5; script 2a.
+  Reason:
+  - A real irreducible GL(4,R)-module is of one of two types:
+    - real type: V_lambda (x) |det|^s (x) sgn^e with s real, of dimension dim V_lambda;
+    - complex type: the realification of V_lambda (x) |det|^(a+ib) with b != 0, of dimension 2 dim V_lambda.
+    There is no quaternionic type (r1_gl_count.py header).
+  - The complex-type ones are smooth first-order natural vector bundles in KMS's sense: tensor bundles twisted by a
+    complex density, realified.
+  - The NOTE counts them at rank 10 ("would need a 5-dimensional GL(4)-module"). The filter then lists only real-type
+    modules (dims4 in the script).
+  - The complex-type ranks below 50 are 2, 8, 12, 20, 30 and 40 (r1). Rank 30 is 2 mod 4: the realified trace-free
+    endomorphisms sl(TX), tensored with |Lambda^4 T*X|^(a+ib).
+    - Its spinor is not self-conjugate, and its rank is above 8.
+    - It carries nondegenerate symmetric forms built from the metric, e.g. of signature (18,12), (15,15) or
+      (12,18). The density factor is trivial on O(1,3), and the O(1,3)-content is 2 x (Sym^2_0 + Lambda^2).
+    - So nothing in section 8 excludes it.
+  - The sentence "GL(4,R) is split, so every complex irreducible has a real form of the same dimension" is false for
+    complex density weights. Splitness concerns the semisimple part; the centre R_{>0} has complex characters
+    t -> t^(a+ib).
+  Fix (either one):
+  (a) Preferred: adopt the net-chirality reading of (N2) and the lemma in S2. Then N = 10 for every rank and every
+      embedding. The rank bound disappears; at rank 10 there is no complex type (no 5-dimensional irreducible). The
+      first-exception remarks (rank 50 or 30) can then go.
+  (b) Minimal: put "with real density weight" into (N1). Equivalently, the fibre is absolutely irreducible, or the
+      scalings t.id act by real scalars. Then "below rank 50" is correct: the first real-type module of dimension
+      2 mod 4 above 10 is (3,3,0,0), of dimension 50 (r1 confirms the NOTE's list 1, 4, 6, 10, 15, 20, 35, 36, 45, 50).
+      Or lower the bound to "rank below 30".
+  In both cases, also correct the "split" sentence and the literature file's parenthesis.
+
+
+SHOULD-FIX
+----------
+S1. The unimodular weight: (P) has NO nondegenerate solution; the cross-reference to K1 points at the wrong case.
+  Where: 8.1 item 2, first sub-bullet ("(P) does not fix the form (the solution space is 19-dimensional) ... This
+  matches K1's 16 Oct note on unimodular gravity").
+  Reason (r2 part c, exact, both kinds):
+  - The 19-dimensional solution space consists of the forms tr (x) alpha + beta (x) tr + gamma tr (x) tr.
+  - Every solution has rank <= 2, and every solution vanishes on the traceless 9-plane: the restrictions span 0
+    dimensions.
+  - So no nondegenerate form satisfies (P), and (N1) + (N3) exclude the unimodular weight outright. The form is not
+    merely "unfixed".
+  - Structurally, the symbol planes at |g|^{-1/4} g are the traceless projections of N_k. That is Diff x Weyl acting on
+    conformal classes, for which K1's note says "Diff x Weyl has no solution".
+  - K1's TDiff (unimodular gravity) case is the opposite: (P) is vacuous there, with 26 dimensions of solutions on V0.
+    "Matches K1's note on unimodular gravity" reads as the TDiff case.
+  Fix: "At the unimodular weight (P) has no nondegenerate solution: its 19-dimensional solution space consists of forms
+  of rank at most 2 that vanish on the traceless 9-plane [C]. This is K1's Diff x Weyl case (16 Oct: no solution), not
+  the TDiff case, where (P) is vacuous. So (N1) and (N3) exclude the unimodular weight." Add the rank and restriction
+  check to the script. The conclusion then reads: E is Sym^2T* or Sym^2T at a non-unimodular weight, with the image of
+  G_{-1/2}.
+
+S2. (N2) is not precise, and the scope depends on it. A rank-free lemma is available.
+  Reason: "carries one chiral SM family without mirrors" has three readings.
+  (i) Strict: S+ restricted to the SM is exactly one family. Then dim S+ = 2^{N/2-1} = 16 forces N = 10 by dimension,
+      and no rank bound or GL(4) count above rank 10 is needed.
+  (ii) Net: the net chiral content is one family, S+ = F + R + conj(R). This is the physically standard reading, since
+      vector-like matter can be massive.
+  (iii) Loose: S+ contains F and no conj(F), with chiral exotics allowed.
+  6.1's "Not examined: N = 14, 18, ..." shows the NOTE is not using (i). Under (ii) the open cases close, as follows.
+  Proposed lemma [A, checked in r5]:
+    Let a compact algebra containing su(3)+su(2)+u(1)_Y act on a real quadratic space of dimension N through a compact
+    subalgebra of so(p,q). If the net chiral content of a (half-)spin module is one family F (the 16, or the 15), then
+    N = 10.
+  Proof:
+  - N odd or N = 0 mod 4: S+ is self-conjugate, so its net content is 0.
+  - N = 2m with m odd: on a compact subalgebra S- = conj(S+). On the hypercharge line exp(iyY),
+      chi(S+) - chi(S-) = prod_{j=1..m} 2i sin(y w_j/2),
+    with w_j the hypercharges of a polarisation of the fibre (x) C. This vanishes identically, or to order exactly m.
+  - The family side is 2i sum_{mu in F} sin(y Y_mu). It vanishes to order exactly 5, because tr_F Y = tr_F Y^3 = 0
+    (anomaly freedom) but tr_F Y^5 = 5/9 != 0 (r5).
+  - Hence m = 5 and N = 10.
+  Consistency at N = 10, the E1 embedding of 6.1: both leading coefficients are i y^5 / 108 (r5).
+  Fix:
+  - State (N2) in reading (ii) and add the lemma. Then 8.1's conclusion holds for every rank, and M1 is resolved.
+  - Outside section 8, and the author's decision: the lemma also settles 6.1's open N = 14, 18, ... (non-block)
+    cases, and lets 7.1/7.3's "N <= 13" be dropped, under reading (ii).
+  - Novelty is not checked: the ingredients (spinor character, odd power sums of Y) are elementary. Tag it [A].
+
+S3. (N3) presupposes that the metric is a section of E; say so, and say when (N3) is applied.
+  Reason:
+  - "The symbol planes of the diffeomorphism action" need a background section sigma(g) of E. For Sym^2T* (x)
+    |Lambda|^{2s} it is |g|^s g; for Sym^2T it is |g|^s g^{-1}.
+  - For a general irreducible E there may be none. A nonzero O(1,3)-invariant vector exists only in the "spherical"
+    modules (lambda with all entries even; classical, Cartan-Helgason; checked in r4). The adjoint (the rank-30 case),
+    (3,3,0,0), Lambda^2 and T have none.
+  - The NOTE applies (N3) only after (N1) + (N2) have produced Sym^2, which is fine, but the premise list reads as if
+    the three were independent.
+  - Orientation twist: Sym^2T* (x) o has no O(1,3)-invariant vector (r4: 0.001). The metric section g (x) or needs an
+    orientation, and a spacetime reflection maps it to its negative.
+    - The parity reading is unaffected: rho(P) = -Sym^2(P) is still an isometry of the (P)-fixed form, with
+      (det6, det4) = (+1,-1) (r2 g1), and it preserves the symbol planes.
+    - But on this bundle P is not a stabiliser of the metric section.
+    - The NOTE should say this, since "possibly by the orientation character" is otherwise silent on it.
+  Fix: in (N3), add "at the section of E defined by the metric, which exists once (N1) and (N2) have identified E".
+  Note in one line that reading (N3) as also requiring such a section would itself exclude the rank-30 and rank-50
+  modules (they are not spherical). Do not rely on that, since it moves the selection into (N3)'s presupposition.
+
+S4. The reparametrisation for the contravariant bundle is misstated, and the script does not check it.
+  Where: 8.1 item 2, "carried over by the reparametrisation h -> h + s tr(g^{-1}h) g".
+  Reason:
+  - That map is the derivative of g -> |g|^s g, the covariant case only.
+  - For Sym^2T the map is Psi_s(h) = -g^{-1} h g^{-1} + s tr(g^{-1}h) g^{-1}, with det Psi_s proportional to
+    (4s - 1). The contravariant weight s behaves like covariant weight -s.
+  - r2 e1-e3: the Psi_s pushforward is the exact contravariant solution; the NOTE's map does not give it.
+  - Script 3d checks only covariant s = 1/2, -1/2 and 1.
+  Fix: state both maps. Optionally give the closed forms (r2 d1, e1, symbolic):
+    covariant:     image of G_{-1/2} = G_lam with lam(s) = -1/4 - 1/(4(1+4s)^2)  (w.r.t. g);
+    contravariant: G^g_lam on u = |g|^s g^{-1}, lam(s) = -1/4 - 1/(4(1-4s)^2).
+  So lam < -1/4 at every non-unimodular weight. That is the "lambda sign" claim in one line: (6,4) always, and
+  lam = -1/2 exactly at s = 0 and at s = -1/2 (covariant).
+
+S5. Overclaims in the wording (the record must stay at "the constructions tested").
+  - 8.1: "the identification ... follows ... It need not be chosen." The identification follows from (N1)-(N3) (and,
+    until M1 is fixed, only below the rank actually covered). The premises themselves are chosen.
+    Suggest: "Given (N1)-(N3), the identification follows; it is not an extra premise beyond them."
+  - 8.4: "(N2) is data." (N2) is the observed family read through the framework's premise that the fermions are the
+    half-spin module of the fibre (section 1). Suggest: "(N2) is the observed family, in the framework's reading."
+  - 8.4: "the space of metrics and its DeWitt metric follow, and with them the lambda sign". Add that this does not
+    change the record's status of lambda: (N3) is thm:gauge's characterising condition taken as a premise, so lambda
+    stays "characterised, not derived" (7.1 item 5) in the record's sense.
+
+S6. The proposed restatement sentence (8.5) is not accurate yet.
+  Reason:
+  - It inherits M1 ("rank below fifty" fails at 30 unless the weights are real), S1 (the unimodular weight is
+    excluded, not merely unfixed) and S2 ("can carry one chiral family" is undefined in the paper).
+  - It omits the orientation character.
+  - "The condition of Theorem thm:gauge" is stated there for N_k inside Sym^2T* in the variables g; for other
+    variables it is the analogue on their own gauge planes.
+  - "Fixes their form" holds up to a positive factor, given graviton positivity.
+  - The paper has no definition of, or citation for, "natural vector bundle" (KMS 1993; Terng 1978), nor the
+    first-order reduction.
+  Suggested text (with the S2 lemma, so rank-free):
+  > Among irreducible natural vector bundles of a four-manifold [KMS], those whose half-spin modules carry the net
+  > chiral content of one family, for some nondegenerate Lorentz-invariant form and some embedding of
+  > su(3)+su(2)+u(1) in a compact subalgebra, are exactly the bundles of symmetric two-tensors, Sym^2 T*X or
+  > Sym^2 TX, up to a density weight and the orientation character. On each, the condition of
+  > Theorem~\ref{thm:gauge}(a), imposed on its own gauge planes, has a nondegenerate solution only away from the
+  > unimodular weight, and there it fixes the form, up to a positive factor, to the image of G_{-1/2}, of signature
+  > (6,4).
+  Without the lemma, insert "of rank below fifty and real density weight", and keep the "every embedding" proof.
+
+
+MINOR
+-----
+m1. The Engel reduction (8.2, "Irreducible means first order") is correct; some wording to tighten.
+  - [E, X] = -r X holds for homogeneous X in g_r (KMS 13.6: Ad(t.id) = t^{-r} on g_r). For general X in b_1, rho(X)
+    strictly lowers the real part of the rho(E)-eigenvalue filtration rather than "shifting" it; nilpotency follows.
+  - Add that B_1 is connected (KMS 13.12: connected and simply connected), so b_1 acting trivially gives B_1 acting
+    trivially, and V is then an irreducible GL(m)-module.
+  - Cite 13.5-13.6 for the grading; 13.13 only uses it.
+  - Optional simplification: the generalised eigenspace of rho(E) with smallest real part is already killed by b_1,
+    and its b_1-killed span is G^r_m-invariant, so Engel is not needed.
+  - Novelty: KMS 34.1 itself notes that GL(n) has non-completely-reducible modules (Boerner), so the step does real
+    work. It is plausibly in Terng 1978 (cited by KMS 13.12 for "a step towards" the extension problem; not read);
+    hedge "[A]; presumably known".
+m2. The order bound (r <= 3 for rank 10) is never used; only finiteness matters. Harmless; one clause could say so.
+m3. "Other base dimensions". The set {2, 3, 4, 5, 10} is right for all n and both types (n >= 11: none; r1).
+  - The module list misses the complex-type rank-10 modules: n = 2, realified Sym^4 (x) |det|^(a+ib); n = 5,
+    realified V (x) |det|^(a+ib).
+  - The script checks only n <= 12.
+m4. The evidence for "that is, as P-type" is incomplete. 4a checks only the total determinant -1, but P-type needs the
+  block determinants (+1,-1); (-1,+1) is the colour-conjugation class (section 3 note). The claim is true for every
+  twist, cov and con, s = 0, 1/2, -1/2, 2, with and without the orientation character, with PT = (+1,+1) (r2 g1).
+  Add the block check.
+m5. Notation. "Twisted by a density |g|^s" conflates the bundle with the metric's section. Write
+  E = Sym^2T* (x) |Lambda^4 T*|^{2s} (x) o^e, with metric section |g|^s g, and likewise for Sym^2T.
+m6. 8.3 "Reducible".
+  - "T + Lambda^2 T, or its dual" leaves out the mixed realisations. There are four (T or T*, Lambda^2 T or
+    Lambda^2 T*), and r3 shows the two brackets fail in all four, for any twist.
+  - The script checks only T and Lambda^2 T. Cite the sl(4) reason: 6 (x) 6 = 1 + 15 + 20' has no 6, and
+    6 (x) 4 = 4bar + 20 has no 4.
+  - The Majorana bilinears are not a natural bundle of the bare manifold at all (spin structure and metric). Their
+    identification with T + Lambda^2 T uses the metric (Fierz).
+m7. 8.3 Weyl tensors. Defining them needs only a conformal structure (the pair symmetry of C^a_bcd, or the
+  trace-freeness of C_abcd), not the full metric. A stronger statement is available: no natural vector bundle of
+  rank 10, irreducible or not, has Lorentz content (2,0)+(0,2). The composition factors of a rank-10 natural bundle
+  have dimensions 1, 2c, 4, 6, 8c or 10, with contents (0,0), 2(0,0), (1/2,1/2), (1,0)+(0,1), 2(1/2,1/2) and
+  (1,1)+(0,0).
+m8. 8.3 "[T,T] -> Lambda^2 is natural; its normalisation ... is the de Sitter scale". Fair (r3: one map in every
+  realisation, up to a twist for mixed variance). Add that its sign distinguishes so(1,4) from so(2,3), that zero
+  gives Poincare, and that the magnitude is meaningful only once the soldering fixes a length scale.
+m9. Terminology.
+  - "(KMS's bundle functors on m-manifolds)": the notion used is vector bundle functors (KMS 14.8).
+  - "thm:gauge's condition (P)": the restatement calls it condition (a); (P) is the record's name.
+m10. (N1). Put "built from the metric = O(1,3)-invariant at g, extended GL(4)-equivariantly" into (N1) itself; at
+  present it appears only in the 8.4 Scope bullet.
+m11. The volume-Hessian contrast (8.1 item 2) is fair and checked (r2 f1).
+  - In g^{-1} the volume Hessian is G_{+1/2}, (7,3), as rem:volume says.
+  - In |g|^s g it is proportional to G_{-1/(2(1+4s))}, so it is (7,3)-class for s > 1/4 and for s < -1/4. (P) is
+    (6,4) in every non-unimodular variable.
+  - One clause could give the reason: (P) involves only the linearisation, while a Hessian at a non-critical point
+    picks up the second derivative of the reparametrisation.
+
+
+ANSWERS TO THE SIX QUESTIONS
+----------------------------
+1. Reduction to first order.
+  - Correct. 14.8 (order-r natural vector bundles <-> G^r_m-modules), 22.1 (finite order on Mf_m, via 20.8), 13.12
+    and 13.15 are used accurately.
+  - The Engel step is right: grading by the Euler element; nilpotency of rho(X); a common kernel; invariance, since
+    b_1 is an ideal; B_1 connected.
+  - KMS natural vector bundles are real and finite-dimensional. Their morphisms are all local diffeomorphisms, so all
+    of GL(4), reflections included, acts. They include densities of any real weight, the orientation character and
+    complex densities (realified).
+  - The count includes the |det|^s and sgn twists. It misses the complex-type real irreducibles; they are harmless at
+    rank 10 but give rank 30 (M1).
+2. GL(4) count.
+  - Independently confirmed (hook-content formula, cross-checked against the A3 Dynkin formula). The 10-dimensional
+    irreducibles are Sym^2 V and Sym^2 V* (x) det^2, up to twists.
+  - The real-type dimensions below 50 are 1, 4, 6, 10, 15, 20, 35, 36, 45; the first that is 2 mod 4 is 50 = (3,3,0,0).
+  - The rank-10 table for n = 2..12 is confirmed for real type. Complex type adds modules at n = 2 and n = 5 (m3) and
+    rank 30 at n = 4 (M1).
+3. One-family filter.
+  - For real-type modules, "below 50 only rank 10" holds for every embedding: rank < 8, or N odd or 0 mod 4, so the
+    spinor is self-conjugate and its restriction to any compact subalgebra is vector-like.
+  - It fails at the complex-type rank 30.
+  - With the net-chirality lemma (S2) the statement holds at every rank and for every embedding.
+4. (P) for densities.
+  - The symbol was derived independently from the transformation law, symbolically (r2 a1, a2).
+  - The solution space is 1-dimensional for every s except s = -1/4 (covariant) and s = +1/4 (contravariant).
+    Proof: B -> Phi_s^T B Phi_s is a bijection of the solution spaces when det Phi_s = 1 + 4s != 0 (resp.
+    det Psi_s = 4s - 1). Checked exactly at 32 weights, including -1/4 +- 1/1000 and +-1000.
+  - The solution is the image of G_{-1/2}, of signature (6,4), with a positive graviton quotient.
+  - At the unimodular weights: 19 dimensions, all degenerate (S1).
+  - The volume-Hessian contrast is right (m11).
+5. Section 8.3.
+  - [L2,L2]->L2 and [L2,T]->T have no GL(4)-equivariant version with any density or orientation twist, in all four
+    realisations (r3; the sl(4) Hom spaces vanish). [T,T]->L2 is natural.
+  - "The de Sitter scale" is fair (m8).
+  - The Weyl-tensor statement is fair, and can be strengthened (m7).
+6. Logic and wording.
+  - Scope ("rank below 50", "natural in KMS's sense") is stated, but the rank scope is wrong as written (M1).
+  - (N2) and (N3) need sharpening (S2, S3).
+  - "It need not be chosen" and "(N2) is data" overclaim (S5).
+  - The novelty statement is suitably hedged. Add "presumably known" for the Engel step (m1) and "[A], novelty
+    unchecked" for the S2 lemma.
+  - The 8.5 sentence needs the revisions in S6.
+  - Nothing in section 8 is phrased as a claim about nature beyond these.
+
+Most important item: M1, with the S2 lemma as its fix. The lemma removes the rank bound, closes the rank-30 gap and
+also settles 6.1's open N = 14, 18, ... cases.

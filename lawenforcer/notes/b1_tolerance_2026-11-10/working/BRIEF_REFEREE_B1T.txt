@@ -1,0 +1,114 @@
+BRIEF: INDEPENDENT REFEREE READ OF TEST B1T (10 Nov 2026)
+
+You are the independent referee. You did not do this work: a separate agent designed and ran Test B1T on 10 Nov
+under a frozen protocol. The author asked for it to be refereed ("Referee both", 10 Nov). Check it with your own
+code and reasoning. Try to break it. Do not take the verdict or the readings as given.
+
+N = <repo>\spectral_route_2026-09\notes\ . The test's folder is
+N/b1_tolerance_2026-11-10/ ("T" below).
+
+The question the test asks
+The record's gauge-loop line starts the 37 quartic couplings of the Pati-Salam scalar sector (Delta_R, Delta_L, Phi)
+at lambda_N times the square of the total norm ("B1", the shape-neutral start; coefficient vector cN) at
+Lambda_b = 1e16 GeV, and finds that the rank-one Majorana vacuum D5 is the first Gildener-Weinberg exit. B1T asks how
+exactly B1 must hold for that: start at c0 = lambda_N (cN + eps |cN|_M e) and find, per direction e, the largest eps
+for which D5 still comes first.
+
+What to read
+- The work:
+  - T/working/B1T_PROTOCOL.txt: the frozen prefix (sha256
+    acb7e82bcaf2ce6ecda077a712323c361ab43fc014b2511ea9fa93da14dd5605, through the marker line), then D1-D3, R1-R6,
+    VERDICT, READING; T/working/B1T_FREEZE_WITNESS.txt;
+  - the code and outputs in T/b1t/: b1t_lib.py, b1t_run.py, b1t_summary.py, b1t_worstdir.py, run_phase.sh;
+    controls.json, tol_<set>_w<k>.jsonl (one record per direction, with the scan trail and the failing direction),
+    kfull_W.json, mono_W.json, worstdir_W.json, metric_and_directions.npz and every *_output.txt.
+- Background (targeted; read-only):
+  - W1's engine: N/gauge_loop_so77_2026-11-05/w1/ (w1_rg.py: W1, beta_c, run_up; betacore.py; fastv2.py) and its
+    REPORT.md;
+  - Test IRU's library, which B1T imports: N/ir_universality_2026-11-09/iru/ (iru_lib.py, iru_partB.py), and IRU's
+    result and referee corrections (N/ir_universality_2026-11-09/FRAMEWORK.md s.5; working/DISPOSITIONS_IRU.txt);
+  - the record statements B1T compares itself with: N/b1_origin_scoping_2026-11-08/BRIEF.txt l.20-30 (the "about
+    1e-6" figure and its parenthetical); the GL-HS and GL-EB material under N/gl_mechanisms_2026-11-06/ (NOTE.md s.6,
+    s.7; search "1e-6", "shape", "A1", "attractor"); N/outside_dynamics_brief_2026-11-08/BRIEF.md s.4 and s.6.
+- Tests IRU and QFP have their own referees. Do not referee them; do not touch them.
+
+The claims to check
+- Controls (R1): the metric M (M.Gm totally symmetric, unique up to scale, positive definite); the spectrum of the
+  linearised scalar flow at cN in the parity-even space E (24/272 x 18, 288/272 x 2, 2 x 1); K-0: D5 first at eps = 0
+  at every ladder point.
+- R-main at W (lambda_N = 1, Majorana pattern (0.5, D)): eps_min = 3.2e-3 over 64 directions, median 1.8e-2, 50 of 64
+  at or above 1e-2. VERDICT B1T-NARROW by the frozen rule (1e-4 <= eps_min < 1e-2).
+- R3: the fast outcome test agrees with IRU's full labelled exit search in 12 of 12 cases; the passing set is an
+  interval for the six tightest directions.
+- R4, R5 (the ladder): lambda_N eps_min = 2.4e-3 to 5.6e-3 from lambda_N = 0.1 to 1e4; slope -0.925 against the
+  linearised -0.912; at 1e4, eps_min = 5.6e-7 "reproduces GL-HS's about 1e-6"; the second Majorana pattern agrees.
+- R6 (added after the freeze): along the normal estimated from the basis results the measured tolerance is 3.4e-3,
+  not tighter; "the boundary is curved, not a half-space".
+- The READING, items 1 to 6: no word lowers the count; the record's 1e-6 is the strong-limit relative figure; the
+  absolute departure is what is nearly independent of lambda_N, "because the size of the quartics at the exit is
+  set by the gauge and Yukawa sources"; the requirement on an outside theory ("non-neutral part below about 3e-3
+  |cN|_M whatever lambda_N is"; "the bidoublet's own quartic within 0.7 %"); the scale statement (item 5,
+  corrected once already by the main session); the limits.
+
+What to check (priorities first)
+1. The outcome test, which carries every number. b1t_lib.outcome calls a start D5-FIRST when the D5 quartic first
+   reaches zero at x_D5 and a REDUCED search (8 library starts, 8 random, up to 12 carried; deviation D1) finds no
+   negative direction at 0.999 x_D5 and at 0.9 x_D5. A missed negative direction is a false pass and inflates eps*.
+   (a) With your own, larger search (or IRU's full exit search), test points just below eps* (say 0.5 eps* and
+   0.9 eps*) for a spread of directions beyond the six of K-full: tight ones, median ones, loose ones, and some at
+   other lambda_N. Count false passes. (b) Is "no negative direction at 0.999 x_D5 and 0.9 x_D5" the right
+   definition of "D5 comes first" (could another direction go negative and come back, or go negative between the
+   two points; is D5_L versus D5_R handled)? (c) NO-EXIT and UNBOUNDED-START are counted as failures: right? (d) The
+   flow's direction, stopping cap and tolerances.
+2. The minimum over directions, which carries the verdict's word. eps_min is over 64 directions (68 with R6) on a
+   20-dimensional sphere. Try to find a tighter direction with your own search: a local descent on eps*(e) from the
+   tightest directions, combinations with opposite signs to R6's, directions aimed at lowering the bidoublet
+   quartics directly, anything else you can think of. Report the smallest eps* you can find at W and whether
+   B1T-NARROW could become B1T-RAY (needs below 1e-4). Also: parity-odd departures are excluded by construction;
+   say whether that is justified by the record's premises or is a gap, and test a few if cheap.
+3. The metric and the normalisation. Rederive M from the engine's Gm yourself. Is eps |cN|_M e a sensible unit?
+   Would the Euclidean norm, or a norm on the potential, change the word? (The summaries print V changes and the
+   Euclidean size for the minimum direction.) Is the basis inside the degenerate eigenspaces arbitrary, and does
+   that matter for anything claimed about "-e17" or "the bidoublet direction"?
+4. The scaling and its explanation. Recompute the slope. Is READING item 3's reason correct, or is there a simpler
+   or different one (the scaling identity of the pure scalar flow; where the exit sits; what the sources do)? Is
+   "nearly independent of lambda_N" fair for a factor 2.4 over five decades, and does it hold for the median as
+   well as for the minimum?
+5. The comparison with the record. Read b1_origin BRIEF l.20-30 and trace the 1e-6 figure to its source (GL-HS, GL-EB,
+   wherever it was computed). Is it the same quantity (same family of departures, same criterion "D5 first", same
+   lambda_N, same Lambda_b)? Does B1T "reproduce" it or merely land near it? Does the record already contain a
+   statement about the tolerance of B1 at the window that B1T missed or contradicts (search the gauge-loop notes, the
+   IRU and QFP notes, the outside-dynamics brief)? Test IRU's referee found exactly this kind of miss.
+6. The readings. Does item 4's "what an outside theory has to supply" follow, given priority 2 and the limits?
+   Is "the bidoublet sets the limit" supported by the failure labels and the V changes (33 of 64 directions fail to
+   the bidoublet first; -0.7 % on Phi_diag)? Is item 5 now stated correctly (the factor 138 is one direction, -e9,
+   an unbounded start along D5)? Is "no word lowers the count" right, or does a region instead of a ray change
+   what an outside theory must explain?
+7. Procedure. From file modification times: was the freeze (2026-11-10T10:28:09Z) before every decisive output; was
+   D1 (scan from 1e-4, three bisections, reduced search) written before any tolerance was computed; is D3/R6
+   labelled as added after the results; is the verdict stated from the frozen rule alone? Re-hash the prefix.
+   The crash and restart (D2): do the restarted workers' records differ in any way that matters?
+8. Wording: labels, overclaiming, the priors, the limits (one loop at couplings near the Landau pole; one Lambda_b;
+   content without the (15,2,2)).
+
+Output
+- T/working/referee_b1t.txt (plain text). Number every item and grade each MUST-FIX, SHOULD-FIX or MINOR. Give exact
+  OLD -> NEW wording for corrections to the text below the protocol's marker. Put your own scripts and outputs in
+  T/working/referee_b1t/.
+- Create referee_b1t.txt early, with a heading and "in progress", and update it as you go.
+- Do not edit B1T's files, IRU's, W1's or anything else. No git.
+- Computing:
+  - python: <home>/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe with
+    PYTHONPATH = <repo>\spectral_route_2026-09\scripts\_deps .
+  - At most two python processes at once, each with OMP_NUM_THREADS = OPENBLAS_NUM_THREADS = MKL_NUM_THREADS = 1. The
+    machine is short of memory: start the second process at least 75 seconds after the first (two processes loading
+    at once have crashed with out-of-memory errors). Run long jobs in the background and write their output to files.
+  - One outcome test costs about 20 to 27 seconds; one tolerance scan about 3 to 4 minutes. Budget accordingly: aim
+    for a total of one to two hours of computing, spent mostly on priorities 1 and 2.
+  - Use sys.dont_write_bytecode = True when importing code from T/b1t/, IRU's iru/ or W1, so nothing is written
+    there. Importing b1t_lib or iru_lib asserts the protocol hashes and needs iru/iru_cache.npz (present).
+  - Never stop a process you did not start.
+- Write in plain, short sentences. Label every claim (THEOREM / COMPUTER-ASSISTED / NUMERICAL / ESTIMATE / ARGUED).
+- Final message: at most 250 words, with the counts of MUST/SHOULD/MINOR, the most important finding, the smallest
+  tolerance you found at W, and whether the verdict stands (B1T-NARROW; the scaling; the comparison with the record;
+  the reading that no input moves).

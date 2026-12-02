@@ -1,0 +1,471 @@
+TEST SPS-F -- REFEREE REPORT                                                                              2 Nov 2026
+Independent, adversarial referee (Claude Opus 5.5, run as a subagent). Read: REFEREE_BRIEF.txt; PROTOCOL.txt (sha256
+af2905e7...30da, re-verified) and FREEZE.txt (all six pre-freeze hashes re-verified); REPORT.txt (draft of 14:16);
+working/spsf_*.py; the logs of runs 1-3; the A2 checkpoint; the live run-4 log. At the time of writing run 4 had
+checkpointed 150 of the 165 A2 contents and had not started A3, so the [[PENDING]] parts are not reviewed.
+Nothing in working/ or in the frozen files was edited (this Python writes no __pycache__; checked).
+Scripts and outputs: referee_checks/. rc_lib.py is the referee's own group theory (random unitary basis per factor
+irrep and per field), Clebsch tensors (factor-by-factor null spaces) and Machacek-Vaughn engine; it imports nothing
+from working/. Only rc1_engine.py imports the project modules, to compare against them.
+
+====================================================================================================================
+OVERALL ASSESSMENT
+====================================================================================================================
+- I found no error in the mathematics of Part A1, and it now stands as an exact result.
+  - Lemma P, (B1)-(B4), (R_sigma), the LP and the alpha = 0 treatment are valid.
+  - The link rules are necessary conditions, and N_UV is a necessary condition.
+  - Rebuilt from scratch, the LP reproduces all 225 A1 lines, and B0's z* is exactly -3557/42.
+  - Exact rational dual certificates prove z* < 0 for all 61 certified contents. They also prove it for all 320
+    contents B0 + Vk x N, N = 1..64, k = 1..5.
+- The engine is right. My own MV implementation agrees with the project's family RGE and explicit engine on B0
+  (three families, random point) to 1e-15. The b0 and b1 values agree exactly.
+- My independent engine reproduces A2's best values for B0 and BSr at rho = 1, 2, 3, to 1e-6.
+- Two issues must be fixed before the REPORT is final:
+  - Run 4 has already marked two contents UNDECIDED, because PROTOCOL 2.5's closure argument is false for J
+    structures. The registered outcome is therefore at best SPS-F-DEAD with residue.
+  - The reading claims more than was tested.
+- The searches are non-exhaustive (both the run's and mine miss fixed points at some grid points). Several statements
+  in sec. 9 are wrong as written.
+- What the record can say, as I read the evidence:
+  - CLOSED (certified, exact). At 2-1 order, no Yukawa fixed point (any tensor, any alpha) satisfies N_UV for:
+    - B0 (z* = -3557/42);
+    - B0 + N pairs of any single class V1-V5. The registered N are {1, 2, 3, 4, 6, 8, ..., 64}; every N = 1..64
+      holds by rc8.
+  - CLOSED (tested). No N_UV point was found in the registered ansatz and searches for:
+    - the (15,2,2) bases (democratic ansatz; A3 pending);
+    - the remaining contents of K_A1 (democratic single-rho ansatz only).
+    The best min L of every uncertified content checkpointed so far (150 of 165) is at most -115.47 (BSr, and
+    BSr + V2 x N).
+  - UNDECIDED: B0 + all six classes x 2 and BSr + all six classes x 2 (closure fails at rho = 2, item 1). The BSc
+    analogue is likely to follow (pending).
+  - NOT TESTED (PROTOCOL 7):
+    - large-N_F resummed fixed points, i.e. Molinaro-Sannino-Wang's "Safe Pati-Salam", the example FD sec. 9.2 row 6
+      cites;
+    - strong coupling and higher orders;
+    - vector-like fermions in other representations or with spin above 1, and other mixtures;
+    - non-democratic flavour on the extensions;
+    - new scalars and gravity.
+
+Checks by brief item (no change needed unless an item below says so)
+1. Formulas and engine (rc1_engine_out.txt).
+   - The SM control is exact: b0, the -b1 matrix, beta_yt and the top's two-loop coefficients (17/10, 3/2, 2).
+   - The exact b0 and b1 of B0, BSr, BSc, 'no LR partner' and the product form, from my own Casimir table, agree with
+     PROTOCOL 0.4 and NC sec. 2.1 (l.10-17).
+   - b0 and b1 from my randomised-basis generators agree with the exact values to 3e-13 (l.20-22).
+   - B0's Yukawa beta, from my own Clebsches and MV formula at a random complex point, agrees with the project's
+     FamilyRGE to 9.8e-16 and with its explicit engine to 1.1e-15. beta closes on the four structures to 3.5e-15
+     (l.35). S_a agrees (l.36).
+2. Lemma P and (B1)-(B4) are correct. I re-derived each line of REPORT 8.1-8.2.
+   - Scalar side (Lemma P). Y2S is block-diagonal because the four isotypic components are pairwise inequivalent. This
+     holds for Delta_R and Delta_L (complex type), for Phi and complex Sigma (two copies of a real irrep), and for real
+     Sigma.
+   - (B1) needs no Schur at all: it is Cauchy-Schwarz on the n_sigma x n_sigma block. It is an equality for Delta and
+     real Sigma, and as tight as Schur allows for Phi and complex Sigma (M x 1 with M 2 x 2).
+   - Fermion side (B2, B3). Yh2^(sigma) is gauge invariant (sigma is an invariant subspace), so it is M_r x 1_{d_r}.
+     I verified this numerically to 5e-16 (rc1:39-41).
+   - V_sigma is real at a fixed point. The individual V_sigma,tau need not be, and the LP correctly bounds only their
+     real parts.
+   - On my own tensors the Lemma P identity holds to 1.8e-15, and no bound is violated.
+3. The link rules are necessary.
+   - Complex sigma: the (Re, Im) pair sum gives y+ X y~+ + y~+ X y+, so a tau block from F+ to F- is needed.
+   - Real sigma and real tau: an alternating four-chain is needed. Real sigma and complex tau follows by symmetry.
+   - Numerically there is no miss (rc3_links_out.txt, rc3b_v6_out.txt):
+     - on B0 + V4x2 and B0 + V5x2 (certified contents that K4 did not cover);
+     - on B0 + V3x2 and B0 + V6x1.
+     Off-rule |V|/Tr is at most 3e-18, and every linked pair is nonvacuous.
+   - I could not construct a pair the rules miss.
+4. The LP is a valid relaxation.
+   - I re-derived the fraction bound f_r <= phi_r (off-diagonal pairs count twice in T), K (max of a sum <= sum of
+     maxima, alpha >= 0), Cauchy-Schwarz with D_sigma, delta, and the alpha = 0 problem (homogeneous; T = 0 forced).
+   - Rebuilt independently, it agrees with run 3 on all 225 contents in NAF, status, z* (to 1e-3), certification and
+     link sets (rc2_lp_out.txt:228).
+   - B0 in exact arithmetic: z* = -3557/42 at alpha = (0, 1/2, 1/2) (l.235). The certificate is in item 9.
+5. N_UV is necessary.
+   - With |alpha*| > 0, B_a = b0_a + |alpha*| L_a, and b0_a < 0 on NAF.
+   - alpha_a* > 0 needs B_a = 0.
+   - alpha_a* = 0 with g_a nonzero in the infrared needs B_a >= 0. Otherwise beta(alpha_a) = -2 alpha_a^2 B_a > 0 near
+     the point, and alpha_a cannot reach 0 in the UV.
+   - Either way L_a >= -b0_a/|alpha*| > 0. B_a = 0 exactly is included. With alpha_a* = 0 and b1_aa < 0, the next
+     term would even push alpha_a away.
+   - alpha* = 0: the alpha = 0 Yukawa system is homogeneous, so "S_a > 0 on NAF" is the right test (as coded,
+     spsf_run.py:619).
+   - Edge cases: item 14.
+6. A2 and A3: items 1, 5, 6, 8.
+   - My re-solve shows that the run's reported optima are genuine fixed points with correctly computed L_a.
+   - Run 1 vs run 3: all control and A1 lines are identical, and 61 of run 3's 62 A2 lines are identical to run 1's
+     (BSr + V3x8 is new).
+7. The reading: items 2, 3, 4, 13 and 16.
+
+====================================================================================================================
+ITEMS
+====================================================================================================================
+1. MUST-FIX. The democratic ansatz is not closed when J structures are present. Run 4 already has two UNDECIDED
+   contents, and the REPORT must report the residue.
+   Evidence:
+   - PROTOCOL.txt:192 says "The ansatz is the fixed set of O(rho) acting on the active copies, so the beta functions
+     close on it."
+     - But J_rho is not O(rho)-invariant: O^T J O = J only on U(rho/2) = O(rho) cap Sp(rho).
+     - When an off-diagonal structure carrying 1_rho shares a type with an antisymmetric diagonal structure carrying
+       J_rho, the vertex chain gives a J component that lies outside the ansatz.
+   - Run 4 (working/spsf_a2_checkpoint.jsonl and spsf_run_output.txt):
+     - 'B0 + V1x2 + V2x2 + V3x2 + V4x2 + V5x2 + V6x2' has rho = 2 closure 2.2e-2 and "undecided True";
+     - 'BSr + V1x2 + ... + V6x2' has rho = 2 closure 3.2e-2 and "undecided True".
+   - Yet REPORT.txt:9 expects SPS-F-DEAD, and REPORT.txt:182 and 228 count "the listed mixtures" as closed (tested).
+   Fix:
+   - Apply PROTOCOL sec. 5. If any content stays UNDECIDED, the outcome is "SPS-F-DEAD with residue". List each such
+     content with its reason, make no claim for it, and take it out of the CLOSED (tested) lists in 9.1 and 9.4.
+   - Correct the closure sentence: closure rests on the numerical check, not on the symmetry claim.
+   - Optional (a disclosed, post-registration addendum): the fixed set of U(rho/2) closes by symmetry. It is a 1 + b J
+     on off-diagonal pairs, a 1 on symmetric diagonal pairs and b J on antisymmetric ones.
+
+2. MUST-FIX. The reading claims more than was tested.
+   Evidence:
+   - REPORT.txt:21-25, 177-178, 200-218, for example:
+     - l.204 "Gauge-Yukawa asymptotic safety is excluded here";
+     - l.213 "the last named one inside 4D weakly coupled field theory";
+     - l.214 "no ultraviolet completion as a weakly coupled 4D gauge-Yukawa theory";
+     - l.217 "any rigidity has to come from beyond 4D field theory".
+   - PROTOCOL.txt:339-348 leaves untested:
+     - strong coupling and orders beyond 2-1;
+     - large-N_F resummed fixed points, "Molinaro-Sannino-Wang's technique". That is the "Safe Pati-Salam" FD sec. 9.2
+       row 6 itself names, so "excluded here" closes a different branch from the one row 6 cites;
+     - other vector-like representations and spins, and other mixtures.
+   - The tested grades rest on a restricted ansatz and non-exhaustive searches (items 5, 6), and two contents are
+     UNDECIDED (item 1).
+   - Part of this is inherited from the pre-registered reading (ii) (PROTOCOL.txt:315-316). A qualification does not
+     change the registered verdict.
+   Fix: say exactly what is closed:
+   - "At 2-1 order, the weakly coupled, fixed-order (Litim-Sannino-type) branch of FD row 6 is closed for the class K:
+     - certified for B0 and for B0 + any single class V1-V5 (N <= 64);
+     - tested (no N_UV point found in the registered ansatz and searches) for the (15,2,2) bases and the other
+       contents;
+     - UNDECIDED for [list].
+     The large-N_F branch (MSW) lies outside this test. It is set aside on Pinoy-Vatani's scheme dependence, not closed
+     here."
+   - Replace "beyond 4D field theory" by "beyond weakly coupled, fixed-order 4D gauge-Yukawa theory with K2's declared
+     content".
+
+3. SHOULD-FIX. Two statements in 9.1 about the vector-like classes are false.
+   Evidence:
+   - REPORT.txt:193 says "each class raises the two-loop terms faster than it raises the attainable shift", and l.194
+     says "z* becomes more negative with N in every certified class".
+   - The A1 table says otherwise (REPORT.txt:92-94; run-3 log):
+     - V3: -123.36 at N = 1, -91.40 at N = 2;
+     - V4: -170.0, then -134.1;
+     - V5: -436.7, then -85.27.
+   - rc8_allN_out.txt: z*(N+1) > z*(N) for V3, V4 and V5 at N = 1, and for no other N or class.
+   Fix: "No certified extension raises z* above B0's (-3557/42). z* falls with N for N >= 2 in every class, and for
+   all N in V1. V3-V5 rise from N = 1 to N = 2, where their antisymmetric Delta couplings open."
+
+4. SHOULD-FIX. The mechanism is misattributed.
+   Evidence:
+   - REPORT.txt:189 says "Its own Yukawa shift is capped by its 60 real components, through the scalar wave-function
+     term".
+   - In B0's LP the Delta_R cap is T_DR (1/60 + 1/24) <= 6 ch_R:
+     - 1/60 is (B1), the scalar wave function (60 real components);
+     - 1/24 is (B2), the fermion wave function (D = 24 Weyl components of psi_R^c).
+     Their shares of the cap are 2/7 and 5/7 (rc2_lp_out.txt:239).
+   - Dropping (B2) gives z* = -60.58, still certified. Dropping (B1) makes the LP unbounded, through Phi
+     (rc2_lp_out.txt:237-238).
+   - The 14 % at l.190 uses both terms.
+   Fix: "capped by the wave-function terms of Lemma P: its own 60 real components (B1) and the 24 Weyl components of
+   psi_R^c it couples to (B2). The fermion term is the larger part (5/7). (B1) alone already certifies B0
+   (z* = -60.6)."
+
+5. SHOULD-FIX. A2 is a non-exhaustive search. "No fixed point satisfies N_UV" and "the actual fixed points" overstate
+   it.
+   Evidence:
+   - referee_checks/rc4_a2.py re-solves A2 for B0 and BSr with my own engine and 64 random starts per grid point.
+     - The best min L per rho agrees with the run to 1e-6 (rc4_a2_B0_out.txt:10-12; rc4_a2_BSr_out.txt:11-12;
+       rc4_a2_BSr_rho3_out.txt:11).
+     - But at 3 to 10 of the 28 grid points per rho the best min L differs, in both directions. Example: B0, rho 3,
+       alphahat (1,0,0): referee -333.41, run -372.86.
+     - Example the other way: B0, rho 3, (0, 2/3, 1/3): run -117.62, referee -117.75.
+     - Both searches miss fixed points.
+   - Neither miss threatens the verdict: the misses lie far from N_UV, and at the dominant point (0, 1/2, 1/2) the two
+     searches agree.
+   - A continuous SLSQP search over alphahat, started from the best grid solutions of B0 and BSr, found nothing better
+     between nodes. This is weak evidence (a local method).
+   - REPORT.txt:17 says "No fixed point satisfies N_UV", and l.191 "The actual fixed points come no closer than ...".
+   Fix:
+   - Write "no fixed point found satisfies N_UV" and "the fixed points found".
+   - Report the per-point incompleteness.
+   - Optionally, settle completeness at the dominant grid point of the bases by a polynomial-system solve or by many
+     more starts.
+
+6. SHOULD-FIX. The single-rho democratic ansatz covers the 162 extensions thinly. The REPORT should say so.
+   Evidence (PROTOCOL.txt:187-191; spsf_run.py:556-564):
+   - One rho serves all types. F_k = y_k 1_rho on the first rho copies, and a structure is active only if all its types
+     have N >= rho.
+   - Take a coupling between a base type (three or more copies) and a type that only a class with N_k = 1 or 2
+     supplies. It is searched only at rho <= N_k, i.e. with one or two base families active in every structure.
+   - Example: Delta_R democratic on all three families (y 1_3), together with a Phi coupling of one family to the
+     single (4,2,3) copy of B0 + V6x1. That configuration lies outside the registered ansatz. A 3 x N block invariant
+     under O(3) x O(N) must vanish, so a single-rho symmetric ansatz cannot reach it.
+   - A3 (general matrices) runs only on the bases.
+   - The registered grade "CLOSED (tested), within the ansatz" is correct, but REPORT.txt:182-183 and 9.4 do not state
+     the limitation.
+   Fix: state it. Optionally, run an A3-type general search on a few small extensions, for example B0 + V6x1 and
+   BSr + V1x1.
+
+7. SHOULD-FIX. A registered deliverable is missing.
+   Evidence: PROTOCOL.txt:345-346 says "REPORT gives an asymptotic estimate and claims nothing" (vector-like
+   representations beyond 4 and 4bar, spin above 1, other mixtures). REPORT.txt:231-233 lists the scope only.
+   Fix: add the estimate, or list its omission under Deviations.
+
+8. SHOULD-FIX. The cross-checks do not feed the verdict, and X3 and X4 test search coverage, not logic.
+   Evidence:
+   - PROTOCOL.txt:331: "a disagreement voids the affected result until resolved". But spsf_run.py:851-888 only prints
+     X1-X5, and the verdict at l.896-904 ignores them.
+   - X3 requires the random A3 search to have found each solution's L <-> R image.
+   - X4 requires A3's 32 random starts to reach the democratic optimum.
+   - Item 5 shows that such searches miss solutions.
+   Fix:
+   - Check X1-X5 before quoting the automatic VERDICT line.
+   - For X3: apply L <-> R to each solution, verify the image is a fixed point with mirrored L (a symmetry test of the
+     code), and report coverage separately.
+   - For X4: also seed A3 with the democratic solution, or report the difference as coverage.
+
+9. SHOULD-FIX. The registered certification test does not establish optimality. Exact certificates now exist.
+   Evidence:
+   - PROTOCOL.txt:164-165, spsf_run.py:139-141, REPORT.txt:84.
+   - For any basic solution the multipliers y = c_B B^-1 give y.b = c.x. Here every right-hand side is 0 except
+     sum(alpha) = 1, so |fun - marginal| <= 1e-9 holds whether or not the basis is optimal.
+   - Certification needs an upper bound on z*, i.e. dual feasibility (reduced costs >= 0). The code does not check
+     that; HiGHS's status 0 asserts it only within its tolerances.
+   - referee_checks/rc6_dual.py builds exact dual certificates: rational multipliers on the exact LP data, with every
+     reduced cost >= 0 checked in Fractions. Each proves z* <= z_cert < 0 exactly for all 61 certified contents.
+     B0's is exactly -3557/42 (rc6_dual_out.txt:3, 64).
+   - rc8_allN.py does the same for all 320 contents B0 + Vk x N, N = 1..64.
+   Fix: cite exact certificates as the certification (or reproduce them), and keep the primal-dual comparison as a
+   solver diagnostic.
+
+10. MINOR. REPORT.txt:170 (homogeneity).
+    - Only the one-loop Yukawa fixed-point condition at fixed alpha is invariant under (lambda alpha, sqrt(lambda) Yh).
+      The 2-1 gauge condition is not, because of b0.
+    - The argument needs only the former. Write "Yukawa fixed point".
+
+11. MINOR. The registered margin (PROTOCOL.txt:329) peaks at alphahat = (0,1,0) (rc5_margin_out.txt).
+    - There the R two-loop term is only -b1_RL (3, 25.5, 48), and L_L is the condition that fails.
+    - The peak values are 0.643 (B0), 0.328 (BSr) and 0.205 (BSc). At (0, 1/2, 1/2) the ratios are 0.101, 0.086 and
+      0.079.
+    - Without this note, 0.643 seems to contradict "at most 14 %" (REPORT.txt:190).
+    - Fix: give the location and say which L fails there.
+
+12. MINOR. REPORT.txt:76 says "at most 6e-20 of Tr". The logs give 2.3e-19 (K4, B0 + V3x2). Correct the number.
+
+13. MINOR. REPORT.txt:14 and 181 say "every multiplicity from 1 to 64".
+    - The registered set is {1,2,3,4,6,8,12,16,24,32,48,64}.
+    - The claim is true for every N = 1..64 (rc8_allN_out.txt, exact certificates), but the registered run does not
+      show it.
+    - Restrict the wording, or cite rc8 as a referee extension.
+
+14. MINOR. N_UV's edge cases are all conservative. State them in one sentence.
+    - b0_a = 0 occurs: BSr + V2x3 has b0_4 = 2 - 2N/3 = 0, and the A1 log gives NAF = LR. The true condition there
+      would be L_4 >= 0, or L_4 = 0 if alpha_4* > 0.
+    - A factor that is asymptotically free at the Gaussian point gets no condition, although alpha_a* > 0 would force
+      L_a < 0.
+    - Neither can hide a candidate.
+
+15. MINOR. X2 (spsf_run.py:866-867) passes on the bound violations only.
+    - The Lemma P residual (lemP) is printed per rho but is not part of the criterion, although the line says "obeys
+      Lemma P".
+    - Include it.
+
+16. MINOR. K-d (REPORT.txt:220-224).
+    - The classic minimal left-right PS model, (10,1,3) + (10bar,3,1) + (1,2,2), is B0 itself.
+    - Say "a property of triplet breaking, which strict K2 forces, not of doublet (product-form) breaking".
+
+17. MINOR (suggestion). There may be an upgrade path for the Sigma bases.
+    - The LP's (B4) allows V = -2 Tr(Yh2 Yh2) on every link.
+    - The exact group factors are much smaller (rc7_vertex_out.txt):
+      - in the bases (one real-Sigma structure on (psi_L, psi_R^c)), real Sigma's self-vertex is
+        V_SS = +(1/15) Tr((Yh2^S)^2) for every flavour matrix (16 nu = 1/15 > 0);
+      - the Phi-Sigma cross factor is |nu| = 1/16 between Phi's holo and anti structures. Through Cauchy-Schwarz this
+        gives |V_Phi,S| <= 2 x (psi_L block of Tr(Yh2^Phi Yh2^S)), against (B4)'s 2 x (both blocks): a factor 2 for
+        democratic flavour;
+      - Phi's holo+anti self-vertex reached -0.98 Tr in random draws.
+    - A hand estimate: with a proven Phi bound of -1, BSr's LP becomes bounded.
+    - A structure-resolved vertex bound might therefore certify the Sigma bases.
+
+18. MINOR. The A2 checkpoint stores only invariants per solution (grid, min L, L_a, sum |y|^2), not y.
+    - Nobody can re-verify a reported fixed point directly.
+    - Store y for at least the best solution per (content, rho).
+
+19. MINOR. Bookkeeping.
+    - spsf_run.py:141 uses a relative tolerance, 1e-9 max(1, |z|), where PROTOCOL.txt:164-165 says "within 1e-9".
+      This is immaterial (item 9); declare it.
+    - REPORT.txt:43 counts "32 control lines". The logs have 30 [PASS] lines plus two information lines.
+
+Counts: 2 MUST-FIX (items 1, 2), 7 SHOULD-FIX (items 3-9), 10 MINOR (items 10-19).
+
+Referee's process note. My first attempt at rc1 (started 14:55) built the real-Sigma structure on the full 60 x 60
+Kronecker space. It reached 9 GB and ran on one core alongside run 4; it was still alive at 15:07 and had exited by
+15:33. It produced no output (rc1_engine_output.txt says so). The permission system refused my two attempts to stop
+it. Every later script runs as a single process with one BLAS thread, and each finishes within about 10 minutes.
+
+Files in referee_checks/ (script -> output):
+- rc_lib.py: the referee's group theory, Clebsch tensors and MV engine (library; no output).
+- rc1_engine.py -> rc1_engine_out.txt: SM control, exact and explicit b0/b1, B0 beta versus the project, Lemma P.
+- rc2_lp.py -> rc2_lp_out.txt: own pair rules, links and LP for all 225 contents; B0 exactly; variants.
+- rc3_links.py -> rc3_links_out.txt (its fourth case was stopped by a timeout); rc3b_v6.py -> rc3b_v6_out.txt: link
+  rules against numerical V_sigma,tau.
+- rc4_a2.py -> rc4_a2_B0_out.txt, rc4_a2_BSr_out.txt (rho 1, 2), rc4_a2_BSr_rho3_out.txt: A2 re-solved for B0 and
+  BSr.
+- rc5_margin.py -> rc5_margin_out.txt: the registered margin and where it occurs.
+- rc6_dual.py -> rc6_dual_out.txt: exact dual certificates for the 61 certified contents.
+- rc7_vertex.py -> rc7_vertex_out.txt: exact vertex group factors in the (psi_L, psi_R^c) sector.
+- rc8_allN.py -> rc8_allN_out.txt: B0 + Vk x N for every N = 1..64, with exact certificates.
+
+====================================================================================================================
+SECOND PASS (3 Nov 2026)
+====================================================================================================================
+Scope. I read the following:
+- REPORT.txt as of 3 Nov 10:55, sec. 9 included after its edit;
+- run 5's log (working/spsf_run_output.txt) and the partial logs of runs 1-4;
+- both checkpoints (165 A2 contents, 84 A3 tasks);
+- dev/post_x4_check* and dev/post_margin_check*;
+- RECORD_EDITS_PROPOSED.txt.
+Nothing was edited, and spsf_run.py was not rerun. The new read-only scripts are in referee_checks/:
+- rc9_pass2.py recomputes the numbers from the checkpoints;
+- rc10_mirror.py tests the mirror covariance of the project's RGE (it imports spsf_groups and spsf_rge, with -B);
+- rc11_estimate.py recomputes sec. 10's estimate.
+They ran one at a time.
+
+Answers to the five questions
+1. Numbers. Every number I checked in sec. 0, 1, 4.1, 4.2, 5, 6, 7 and D4, D9-D11 agrees with the log, the
+   checkpoints or the post-run outputs. The exceptions are two trivial items (P2-5, P2-8).
+   - Runs and logs:
+     - the control and A1 lines (256 each, timings stripped) are identical in runs 1, 3, 4 and 5;
+     - run 4 reached 152 A2 contents; run 5 took 152 from the checkpoint and computed 13;
+     - the spsf_run.py hashes per run are as stated.
+   - A2 (rc9_pass2_out.txt):
+     - 165 records and 3 UNDECIDED, with rho = 2 closures 2.2e-2, 3.2e-2 and 2.9e-2;
+     - the UNDECIDED contents' best values over the closed rho are -1309.2, -1232.3 and -1256.1;
+     - the bases' per-rho bests and solution counts are as stated, all at (0, 1/2, 1/2);
+     - 159 extensions close, with best values from -115.47 (BSr + V2 x N) down to -12446.7 (B0 + V6 x 64);
+     - no N_UV solution anywhere.
+   - X2: the largest bound violation is 1.08e-16. The largest Lemma P residual is 6.6e-13 in A2 (BSc + V6x8, rho 3)
+     and 5.3e-14 in A3.
+   - A3:
+     - 234, 255 and 305 solutions with 0 N_UV;
+     - best values -96.58, -124.08 and -148.96, all at (0, 1/2, 1/2);
+     - largest ratios 0.750, 0.192 and 0.114, all at (0, 1, 0). The B0 one has L_R = -0.75 and L_L = -192.42.
+   - X3: 84, 95 and 134 solutions without an image. A 1e-6 tolerance gives the same counts as X3's 6-digit rounding.
+   - X4: the differences are 7.57, 8.62 and 6.43. In post_x4, the democratic optima are fixed points of the
+     general-matrix system (|dF/dt| <= 1.9e-15) with the same min L.
+   - Margin:
+     - the ratio exceeds 1 in exactly the six (content, rho) cases listed;
+     - 15 solutions have L_R > 0, all at (0, 1, 0);
+     - 13 have L_L > 0, all at (0, 0, 1), in five cases;
+     - over all 28, the other SU(2)'s L lies in [-1330.1, -532.0] and L_4 in [-130.8, -76.2];
+     - the registered margin over all A2 and A3 solutions is 1.1507 (B0 + V6x1).
+   - Windows Application log: there is no Application Error in run 5's window. Run 4's eleven crashes (14:52-15:43)
+     are all in _minpack.cp311-win_amd64.pyd at offset 0x1c60, in run 4's pool workers, as D4 says. None is the
+     referee's own process of 2 Nov.
+   - Supporting D4: two contents were computed unpadded in run 1 and padded in run 5. They give the same best min L
+     to all printed digits: BSc + V3x4 at -238.8226 and BSr + V5x48 at -8272.7013.
+   - Sec. 10: the formula for |b1_RR| matches the referee's exact b1, and the quoted ratios are reproduced
+     (rc11_estimate_out.txt).
+2. The verdict follows from PROTOCOL sec. 5. The results are:
+   - 61 contents certified by A1, now with exact certificates;
+   - 162 EXCLUDED-T by A2 (the three bases and 159 extensions);
+   - 3 UNDECIDED under 2.5's closure rule;
+   - 0 N_UV solutions in A3.
+   That is "SPS-F-DEAD with residue". The X3 and X4 failures do not void it. The verdict rule uses "A3 finds no N_UV
+   solution on the bases": X3's resolution preserves that count, since images share N_UV status, and X4 does not
+   touch it.
+3. X3 and X4.
+   - The X3 argument is sound.
+     - L <-> R with 4 <-> 4bar is an automorphism of SU(4) x SU(2) x SU(2). It maps each base onto itself:
+       psi_L <-> psi_R^c, Delta_R <-> Delta_L, and Phi and Sigma to themselves.
+     - So the 2-1 RGE commutes with it.
+     - The images lie in A3's parameter space: the two Delta matrices exchange, the Phi and Sigma matrices transpose,
+       and phases may change. The grid is mirror-symmetric.
+     - S_L and S_R exchange, S_4 is fixed and the b1 rows mirror, so min L and N_UV status are preserved, L_4
+       included where SU(4) is in NAF (BSc).
+     - rc10 confirms that the code's family RGE is exactly mirror-covariant on all three bases, to 5e-16 at fresh
+       random points, with S_L <-> S_R. The evidence the REPORT cites is a different test (P2-3).
+   - The post-run check resolves X4 as stated: A2's optima lie in A3's space, and A3 missed them. At the dominant
+     point A3 found 11, 9 and 19 solutions, none of them the democratic optimum (P2-4).
+4. Margin. Sec. 7 is correct.
+   - "No solution has L_L > 0 and L_R > 0 together" holds for every solution found. A2 has 0. In A3 the largest L_L
+     and the largest L_R are negative on every base: -0.75 and -0.75 (B0), -23.3 and -20.6 (BSr), -41.3 and -42.5
+     (BSc).
+   - Two wording points (P2-2). One fact is missing: A2's own lists are mirror-incomplete too (P2-3).
+5. Dispositions (sec. 12) are faithful for all 19 first-pass items. Two are only partial:
+   - item 5: the "found" wording did not reach sec. 7 or RECORD_EDITS_PROPOSED;
+   - item 8: the X3 resolution argues instead of testing, and rc10 now supplies the test.
+Sec. 9 after the 10:55 edit:
+- The OA claim matches the gap sweep's own summary ("This sweep closes four of them").
+- The FD rows match FD sec. 9.2's verdict column.
+- Two small points remain (P2-6, P2-7).
+RECORD_EDITS_PROPOSED.txt says more than REPORT in four places (P2-1).
+
+Items
+P2-1. SHOULD-FIX. RECORD_EDITS_PROPOSED.txt claims more than REPORT. Fix this before any edit is applied.
+   - A3 (l.17-18) says "no fixed point satisfies the UV condition", and A4 (l.38) says "No fixed point satisfies
+     N_UV". REPORT says "found" (sec. 0, 4.3), and A3 also omits the residue.
+   - A4 (l.41) says "No solution satisfies both". It should be "No solution found satisfies both".
+   - A2 (l.13) says "CLOSED for strict K2's content". REPORT 9.1 says "for the class K", at 2-1 order.
+   - A4 (l.49-51) says "both perturbative kinds of UV fixed point are closed". REPORT 9.2 adds "for class K and with
+     the residue of 4.2".
+   Fix: copy REPORT's qualifiers into each edit.
+
+P2-2. MINOR. REPORT sec. 7, l.228-233 (wording).
+   - l.228 "Their mirror images". The 13 solutions with L_L > 0 are the mirror kind, not images of the 15:
+     - BSc + V6x4 has a solution with L_L > 0 but none with L_R > 0;
+     - BSc + V6x3 and BSr + V6x1 are the other way round.
+   - l.231 "No solution has" and l.233 "never both". Add "found", as in sec. 0.
+
+P2-3. MINOR. REPORT sec. 7, l.200-201 (the X3 evidence).
+   - "the referee's independent engine agrees to 1e-15" refers to a comparison of B0's beta at a random point. It does
+     not test mirror covariance.
+   - Cite rc10_mirror_out.txt instead: exact covariance to 5e-16 on all three bases.
+   - Optionally add to 4.3 that A2's own lists are mirror-incomplete too. rc9 finds 13 to 59 of 151 to 268 solutions
+     without an image, per base and rho. That supports the coverage reading of X3.
+
+P2-4. MINOR. REPORT sec. 7, l.212-214 (X4, "What remains").
+   - Add that A3 found only 11 (B0), 9 (BSr) and 19 (BSc) distinct solutions at the dominant point, and missed the
+     democratic optimum there.
+   - So for BSr and BSc, A3 adds little evidence beyond A2's.
+
+P2-5. MINOR. REPORT sec. 1, l.70-71, and D4, l.389-390 (unsupported statements).
+   - "about 4000 CPU s each" appears in no saved file. Cite its source or drop it.
+   - The DEV padding check (A2 best -1.0714; A3 point 5 with 25 solutions, -31.0392) has no saved output, and
+     dev_pad_check.py does only an A2 checkpoint round trip. Save the check.
+   - Also cite the in-K evidence: BSc + V3x4 and BSr + V5x48 come out padded in run 5 exactly as unpadded in run 1.
+
+P2-6. MINOR. REPORT sec. 9.2, l.321, "five of OA's six gaps are now closed".
+   - Gap 4 closes only for the fixed-order branch, with a residue.
+   - The sweep's four closures have the grades COVERED / MODEL-BUILDING / EXTRA-INPUT-REGION / NO-CHANGE.
+   - Add a few words. RECORD_EDITS B4 (l.72) says the same.
+
+P2-7. MINOR. REPORT sec. 9.2, l.332, row 5 under "Still not closed".
+   - Row 5's FD verdict is "CLOSED (tested) / generic", and FD sec. 9.3 counts it as tested and closed, or generic.
+   - RECORD_EDITS A4 (l.52-53) leaves it out of its "still not closed" list.
+   - Make the two agree, for example "row 5: closed as tested, otherwise generic".
+
+P2-8. MINOR. Small wording and rounding points.
+   - Sec. 0, l.17-18: "So does B0 with any single class V1-V5" can be read as "also has z* = -3557/42" (only V2 does).
+     Write "A1 also certifies B0 + any single class V1-V5 ...".
+   - Sec. 10, l.363: spin 2 gives 0.776, which rounds to 0.78, not 0.77.
+   - For completeness: the integer spins 3, 4, 5 and 6 stay below 1 (0.81, 0.75, 0.69, 0.62), since they need N >= 2.
+
+P2-9. MINOR. Sec. 0, l.40-41 (and 9.1): the mechanism sentence against sec. 7.
+   - At the V6 corners, SU(2)_R's Yukawa shift exceeds its two-loop term, by a ratio of up to 1.151.
+   - The factor that fails there is the one whose coupling is nonzero, through its triplet and the V6 fermions.
+   - Qualify the sentence: "at every solution found, the SU(2) factor whose coupling is nonzero fails its condition".
+
+P2-10. MINOR. RECORD_EDITS_PROPOSED.txt, completeness against REPORT.
+   - A4's "Not tested" list (l.54-58) omits three items from REPORT sec. 10:
+     - vector-like representations beyond 4 and 4bar, and other mixtures;
+     - flavour structures beyond the single-rho ansatz;
+     - orders beyond 2-1.
+   - A4 l.33, "Both conditions together are N_UV": N_UV also includes SU(4) where it is not asymptotically free (BSc
+     and many extensions).
+   - A4 l.38, "The closest is B0": B0 is certified, not tested. The closest tested content is BSr, at -115.47.
+   - D1 l.85, "the other UV completion", implies there are only two. Strong coupling and large-N_F remain.
+
+Second-pass counts: 0 MUST-FIX, 1 SHOULD-FIX (P2-1), 9 MINOR (P2-2 to P2-10). None of them changes a number, a
+grade or the verdict.

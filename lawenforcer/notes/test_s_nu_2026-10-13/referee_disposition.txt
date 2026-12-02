@@ -1,0 +1,78 @@
+Test S-nu -- dispositions of the referee's findings (NOTES/referee_report.txt), 13 October 2026
+=============================================================================================
+
+The referee reviewed draft v2 (8abc6c0a...) and tsn_common 559e1a40..., tsn_run ed5cdc5f..., tsn_controls 176696dc...
+Verdict: FREEZE AFTER FIXES.  Every Major and Minor finding is adopted; the protocol text is draft v3
+(NOTES/protocol_draft_v3.txt, made by NOTES/make_draft_v3.py from v2).  Code changes are in tsn_common.py, tsn_run.py and
+tsn_controls.py; the dry runs of the final code are listed in the freeze record (protocol, below the marker).
+
+MAJOR
+-----
+M1  Search errors silently 'lost'.  ADOPTED, with the referee's alternative: fp_update gives status 'error' when the
+    worker result is not ok or the heavy masses are not finite; tsn_common.decide_head turns a decisive FAIL, EMPTY or
+    MARGINAL into "INCONCLUSIVE (search errors)" ("INCONCLUSIVE (grid short; search errors)" together with sec. 3.2),
+    OVERLAP and FULL standing; the errors are listed in the record and counted in the verdict line.  Rule 4 rewritten.
+    Exercised by S2N (k) (s15, s16) and end to end by synthetic dry run 15 (TSN_SYNTH_FP_ERROR=1, a new
+    development-only switch).
+
+M2  Missed in-range fixed points.  ADOPTED (a), (b), (c):
+    (a) a point that exists above the cap is a known point (its heavy masses steer the search); convergence needs an
+        accepted point;
+    (b) FP_SLOPE_MIN = 1e-3;
+    (c) one map fallback before an unbracketed exit.
+    EXTENDED by the orchestrator after measuring (a)-(c) on its own toy Monte Carlo (session scratchpad; 2500 maps per
+    family; power laws, a type-I floor plus a type-II part growing as M^2 or M^1.5, existence windows, near-linear):
+    with (a)-(c) the floor+II family still missed 8.1 % of its in-range roots (184 of 185 below 2.41e13 GeV) and the
+    window family 2.1 %; near-linear maps crawled ('not converged').  Three further steps:
+    - after an unbracketed exit at the top, a downward sweep from the lowest known point, a factor 4 per evaluation
+      (the referee's U-shape trace 2: the secant from the type-II side walks away from the lower root);
+    - when the chart point does not exist (at the start: after the mirror point, when there is one), at most three
+      halvings in a row back towards the newest known point (existence windows);
+    - when |dg/dlog M| < 1e-3, a factor-4 step towards the link mass instead of a crawl (the map step if that is
+      longer).
+    With all of these: 0 misses in every family, no false fixed point (no family's 'not converged' holds an in-range
+    root).  S2N (k) gains the referee's cases (s10-s16) and the start rule; s8 now leaves after 6 evaluations.
+
+M3  The grid-short rule.  ADOPTED, with one refinement: unresolved = (i) below the grid and not started, lost or not
+    converged; or (ii) a bottom exit whose line root (the line through the two lowest known points) lies between 1e8
+    GeV and the search's lowest evaluated W_R mass.  The upper bound is the refinement: a line root above the lowest
+    evaluated W_R mass places the root where the search saw no sign change (for instance a linear g whose root lies
+    above the range, after the downward sweep of M2), and is not taken as evidence of a root below.  Code:
+    tsn_common.unresolved_passes (replaces below_grid_unresolved), state_of_key passed from tsn_run; sec. 3.2, READINGS
+    and the verdict line count both kinds.
+
+M4  Untested final code.  ADOPTED: dry controls runs 11-15 and synthetic dry runs 14 (all eight grid points, primary
+    cap) and 15 (grid points 0, 4, 7 with TSN_SYNTH_FP_ERROR=1) on the exact files to be frozen except the EXPECTED_SHA
+    line; build report sec. 8 bis's script list is superseded (freeze record).  (Synthetic runs 10, 11 and 13 aborted
+    or were stopped before any computation: 10 and 11 at the control gate, 13 to correct the printed implementation
+    notes; their logs are kept.)
+
+MINOR
+-----
+S1  D2's rationale (ii) corrected; (v) added; sec. 0.3 wording; the recorded variant H2-FIXED (four cone cards in H2 at
+    T_RH = 1e12 GeV, grid points 1-4, cells only) and the flag D2-SENSITIVE added (Q4).  ADOPTED.
+S2  Fixed-point thresholds.  ADOPTED; recomputed by the orchestrator (builder_scratch/fp_thresholds.py): M_A 2.407371e13,
+    M_B 3.331708e13, M_C 2.968665e13, M_D 4.108553e13 GeV, equal to the referee's to the quoted digits; typed in
+    tsn_common.FP_THRESHOLDS and rechecked by R3 (x to 1e-9, band edges to 1e-9, x monotone).  Secs. 0.1, 1.6, 6.
+S3  Rule 4's R0 clause; sec. 3.5; sec. 4 S2N text; IMPLEMENTATION_CHOICES.  ADOPTED.
+S4  Disclosures: the orchestrator's search extensions and toy tests, control R1 (d), the referee.  ADOPTED (sec. 0.2).
+S5  Priors: R0 PASS 97 %, failure row 8 %, head labels renormalised, FIXED-POINT-CANDIDATES 35 %, D2-SENSITIVE 15 %.
+    ADOPTED (written before the hash).
+S6  Scope sentence, the search's limits, sec. 1.2 range and the tolerance in log M, sec. 1.3 cap bullet.  ADOPTED.
+S7  FULL with fixed points: the link-cap row (0, 0, sqrt(8) M*) at M* of every converged strict fixed point enters the
+    FULL condition (the symmetric fix; the fixed-point-only label is now FULL-capable too).  ADOPTED.
+S8  Budget.  ADOPTED (sec. 7: about 5-6 h wall with the variant).
+
+NOTES
+-----
+N1  Seeding the bracket with a chart point's other grid occurrences: NOT ADOPTED (recorded as 'also_at'; the search is
+    then the same whatever the duplicates).
+N2  Strictness at M* for every merged source: NOT ADOPTED (the first source's (card, history) is searched; recorded).
+N3  Harmless (mirror start for map points in [5.05e13, 5.65e13)).  NOTED.
+N4  A second fixed point is not looked for.  ADOPTED as a scope note (sec. 6, the search's limits).
+N5  Illinois verified.  NOTED.
+N6  Builder's inference vs w^2: ADOPTED (sec. 0.2 item 4, sec. 2.6 'Why').
+N7  Text slips: sigma > 4.448; header width; verdict_line docstring (sec. 3.5); 'CRASHED'.  ADOPTED.
+N8  EMPTY is search-limited: ADOPTED (sec. 6 and READINGS).
+N9  The status sentence: now "NOT FROZEN." in the draft, replaced at the freeze by freeze_tsn.py; this file exists.
+N10 D3 with the mirror start: NOTED.

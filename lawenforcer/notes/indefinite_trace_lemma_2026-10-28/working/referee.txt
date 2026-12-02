@@ -1,0 +1,385 @@
+REFEREE REPORT -- "The indefinite-trace lemma: Krein weights, indefinite spectra and the Y^14 trace" (NOTE.md, 28 Oct 2026)
+
+Referee: independent, adversarial pass (28 Oct 2026). Nothing in NOTE.md or the record was edited; no git operations.
+
+What I did
+- Read NOTE.md in full and every cited record passage: RS l.1172-1222 (prop:lorentzian and the remark after it),
+  l.1247-1273 (cor:separate), l.1605-1831 (sec:dynamics through rem:lockscope), l.1835-1866 (prop:shapes), l.2455-2486
+  (conclusion, open problems); NAS l.1-202 (all); BY l.1-212 (all); MONO l.4854-4890 (rem:spectral-scope),
+  l.12443-12560 (def:krein-structure, thm:krein-jtrace, rem:conformal-index-correction), l.15000-15200
+  (lem:shift-mode-slaving, lem:vacuum-factorisation, thm:seven-seven-vacuum-jtrace, rem:seven-seven-bridge-scope),
+  l.26795-26975 (eq:gamma-decomp, eq:Dirac-5terms, eq:gauge-D, terms (a)-(d)); LLR l.1-231 (all) and Job 2
+  (RESULTS_2026-09-26_lorentzian_spectral_action.md) for the definition of the reflected arena and Lemma W; BP
+  l.170-200, l.490-520, l.826-870; TARGET.md (all); fst_check2.py l.1-60, fst_check3.py l.1-45, dt_fin.py l.1-20,
+  jl_common.py l.700-735. Also, because the note's Part 1 and section 3.2 turned out to duplicate them: P1_ncg.md
+  l.55-99, SYNTHESIS.md l.225-235 (missing_ingredients_2026-09-22), and the partner-slope note l.1-120.
+- Reran working/itl_checks.py (python 3.11.9, numpy 2.3.3): 13/13 PASS, output byte-identical to
+  itl_checks_output.txt (seeded), 50 s on this machine.
+- Wrote three independent checks, in working/referee_checks/ with their outputs:
+  - rc1_independent_construction.py (9/9 PASS): a different Cl(6,4) representation (Jordan-Wigner, V- first, random
+    unitary conjugation), J found by solving the linear system C conj(G_a) = G_a C (unique up to phase; J^2 = +1), a
+    random non-tensor basis of R, the U(8) unitary V_W built explicitly, the Krein table recomputed with extra columns,
+    and C11 with a Dirac-representation base.
+  - rc2_effective_cutoff.py (6/6 PASS): part (d) end to end, with an actual extra factor (spectrum -0.7, -0.2, 0.5,
+    1.3), complex non-Hermitian operator-valued sector weights, a sign-changing admissible cutoff, the full 128-dim
+    weighted trace with the 4D momentum integral done exactly, the same trace's SU(2)_R coefficient, the massive-mode
+    form factor, and thm:lock's mu/pi identity with an independently coded Abel weight.
+  - rc3_escapes.py (4/4 PASS): counterexamples that bound the scope of (d) and of the B3 statement.
+
+Counts: 2 MUST-FIX, 7 SHOULD-FIX, 11 MINOR.
+
+=====================================================================================================================
+MUST-FIX
+=====================================================================================================================
+
+M1. The proposed grade claims more than the lemma proves: the vacuum bit's carriers are excluded by hypothesis.
+- Where: section 0 l.57-58 ("as a source of the vacuum bit, the Y^14 trace is CLOSED (theorem), given H7 and the
+  hypotheses of section 1"); section 4 l.218-220; section 0 l.52-53 ("the undefined trace adds nothing for the vacuum
+  bit").
+- Problem. On the linear arena the bit is eta_eff, a U(8)-breaking coefficient (TARGET l.68-71; NAS l.67-72). The
+  hypotheses of section 1 (S2: Dirac blocks off, constant fields, no PS gauge background) are exactly those under which
+  every functional is U(8)-invariant (NAS Fact 1). The note's own section 6 (l.237-239) says the record's U(8)-breaking
+  carriers, the bidoublet and the gauge tilts, live outside those hypotheses. So under section 1, "closed for the
+  vacuum bit" holds for any source whatever. It cannot tell whether the Y^14 trace supplies the bit through the
+  carriers that actually break U(8).
+- What the note's own machinery shows, and does not say. In horn 2, at constant fields and with ANY finite D_F
+  (Dirac blocks on included), Schur and Fubini give
+      Tr K f(A x 1 + 1 x D_F^2) = sum_s Tr_F[ P_s f_{rho_s}(D_F^2) ],   rho_s = Tr_X( K_s E_A ),
+  because A x 1 commutes with 1 x D_F^2 whatever D_F is. So a horn-2 Y^14 trace is a 4D sector-weighted spectral
+  action with one effective cutoff per sector. Its Dirac-block and gauge sectors are the record's 4D carriers with
+  f -> f_{rho_s}, generally different for L and R. The record studied those carriers with one cutoff common to all
+  sectors. The bidoublet tilt's sign holds "for every positive regulator", and its size is 1-7% of b
+  (bidoublet_tilt_2026-10 NOTE section 0); the gauge tilt's sign is regulator-dependent (NAS l.157). Sign-changing or
+  sector-dependent effective cutoffs are not covered.
+- Suggested fix. Scope the verdict, for example:
+  - Horn 1: CLOSED (theorem), given H7.
+  - Horn 2, tree level at phi = 0 (constant fields, no gauge background): CLOSED (theorem) on the strict-K2 linear
+    arena, however the trace is defined (parts (a)-(c)). This covers every functional of the operator data (D, the
+    PS-invariant weight, A, J, gamma_F) that is invariant under joint unitary conjugation. It does not cover
+    functionals that use the PS generators themselves, such as sum_a Tr(T_a D T_a D), which breaks U(8) (rc1 R6
+    control).
+  - On the cone: closed only within the section 1 class (see M2), B3 excepted (tachyonic).
+  - The one-loop U(8)-breaking carriers, with per-sector effective cutoffs, are not examined.
+  Either say so in the BP cell or supply the missing argument as [I]. One candidate: at small M the single-trace
+  coefficient b is proportional to f_rho(0), which is (3/2) pi_{f_rho}(0), the same trace's inverse SU(2)_R coupling,
+  so b cannot be made loop-small without strong SU(2)_R coupling. That holds only when the same trace induces the
+  SU(2)_R kinetic term. Add the per-sector reduction above to section 4. It makes the scope exact.
+
+M2. "However the (7,7) trace is eventually defined" is false for part (d), and section 4's applicability condition
+    is insufficient.
+- Where: section 0 l.48-49 ("the lemma applies at constant fields however the (7,7) trace is eventually defined");
+  section 4 l.202-203 ("The lemma applies to any definition of the trace that, at constant fields, is a PS-invariant
+  weighted trace of a function of that operator, or of its reflection (B3), with a finite effective cutoff"); section
+  0 l.52-53 and section 3.1 l.161-162 (the cone conclusion). These contradict section 6 l.241 ("Not covered:
+  Definitions of a Y^14 trace that do not reduce to section 1 at constant fields").
+- Parts (a)-(c) are robust. U(8) invariance needs only that the weight be PS-invariant and that everything except
+  D(H) commute with V_W (rc1 R5, R6). Part (d) needs three further things that a (7,7) definition does not guarantee:
+  - (i) The weight must act trivially on the 4D factor (S4).
+    - Counterexample (rc3 X2): K = g(-d^2) x 1, with g and f smooth non-negative steps on scale 1 and no tuning to M.
+      This IS "a PS-invariant weighted trace of a function of that operator" with every density finite.
+    - Its H-density is F_h(x) = int u g(u) f(u+x) du, with F_h''(0) = -0.61 < 0. At M = 3e-4,
+      V(rank one) - V(spread) = -2.4e-8, so rank one is preferred.
+    - Its SU(2)_R form factor (at D_F = 0 the trace is Tr (g f)(D_M[A]^2)) is pi_{gf} >= 0.002 > 0 at every q.
+    - So section 4's sentence fails, at the physical scale, with a healthy form factor.
+  - (ii) The regulator must be a function of the total D^2.
+    - MONO's own (7,7) J-trace formula eq:seven-seven-jtrace (MONO l.15101-15107) is a product of factor traces,
+      Tr_X f(D_X^2) * Tr_F f(D_F^2), for general f. That is an identity only for the heat kernel (rc3 X3: Gaussian
+      dev 0.20).
+    - Read as a definition and extended to a separate internal factor, it gives V = sum_k f(m_k), with no u-integral.
+      The shape is then set by f'' rather than f.
+    - A Gaussian f > 0 prefers rank one at M = 3e-4, 1e-2 and 0.3 (rc3 X3). The gauge term, if it is the base
+      factor's Tr_X f(D_X[A]^2), has pi_f > 0, so the link to a ghost is lost. For the heat kernel the product and
+      the sum forms coincide, and the lock holds.
+  - (iii) The extra factor's density must be finite.
+    - The bare flat (6,4) vertical operator's density of states per unit volume is infinite at every w. With a
+      fibre-momentum cutoff R it grows like R^8 (rc3 X4, exponent 8.000). For the curved fibre see MONO l.15160-15166
+      ("Plancherel density ~|lambda|^9 ... negative index diverges as Lambda^10 ... no trace-class heat semigroup").
+    - So the integrability hypothesis of (d) fails for every f until the fibre is regularised.
+    - Whether a given regularisation keeps forms (i) and (ii) is exactly the open question.
+- Suggested fix.
+  - Replace l.48-49 and l.202-203 with the precise class. Parts (a)-(c) hold for any functional of the horn-2
+    operator data that is invariant under joint unitary conjugation. Part (d) holds for traces of the form
+    Tr K f(A x 1 + 1 x D(H)^2), with K_s = 1_{4D} x k_s, after a regularisation of the fibre that leaves a finite
+    effective cutoff and keeps this one-variable form.
+  - State that momentum-split and multiplicative (product-of-factor-traces) regularisations are outside (d), and cite
+    rc3 X2 and X3.
+  - Then the cone conclusion (l.52-53, l.161-162) holds only within that class. Under strict K2 the cone is excluded
+    (NAS l.47-51), but the obstruction audit lists the cone's admissibility as an open premise question, so the
+    caveat matters.
+
+=====================================================================================================================
+SHOULD-FIX
+=====================================================================================================================
+
+S1. Complex weights: part (d) is ill-posed as stated, and the admissibility of f_rho is assumed without conditions.
+- Where: section 0 l.27 ("The measure rho is complex"); section 2(d) l.118-129; section 1 S3 l.76-78.
+- Problem.
+  - With complex rho, V_rho and pi_{f_rho} are complex. Neither "a rank-one preference" nor "pi_{f_rho} < 0" is
+    defined.
+  - RS's admissible class requires f real on u >= 0 (RS l.1699). So "if f_rho is admissible" silently excludes the
+    complex case the note advertises.
+  - When B has negative spectrum, f_rho(u) = int e^{-tau u} c(tau) dnu(tau) with c(tau) = int e^{-tau w} rho(dw).
+    Admissibility then needs nu to have exponential moments, int e^{w0 Re tau} (Re tau)^{-2} d|nu| < infinity, where
+    -w0 is the bottom of supp rho. This is automatic only for B >= 0.
+- Evidence. rc2 E5: the mu/pi identity holds separately for Re and Im with an actual extra factor and complex weights
+  (dev 1.7e-9). rc2 E6: under a real-part rule Re(e^{i theta} T), 152/300 cases prefer rank one, and all have
+  pi_{Re(e^{i theta} f_rho)} < 0 on [0, 4M].
+- Suggested fix. State a real-part rule, applied to the trace before comparing shapes (as LLR does with g_theta). (d)
+  then holds with Re(e^{i theta} f_rho), or Re(i e^{i theta} f_rho) in the Feynman class. Add the exponential-moment
+  condition.
+- Simpler alternative. Require J-compatible weights, as the record did: "J-parity forces w_pX = w_aX" (P1_ncg.md
+  l.58). A weight commuting with J has k_Rb = conj(k_R), so k_R + k_Rb = 2 Re k_R and rho is real. Note that gamma_F
+  and chi_+ are J-odd: J gamma_F J^-1 = -gamma_F and J chi_+ J^-1 = -chi_+.
+
+S2. B3: "empty at M = 3e-4" is a property of the scanned cutoffs, not of B3, and "reflected" needs its sign
+    convention.
+- Where: section 0 l.36-37; section 3.1 l.154 (row B3).
+- Problem 1. LLR's gap count is for the Dang-Wrochna families with f_0 = O(1). The record's own explanation, "There
+  the cutoff hardly varies over [-M, M]" (Job 2, RESULTS_2026-09-26_lorentzian_spectral_action.md l.423), is a
+  statement about generic cutoffs.
+- Evidence (rc3 X1).
+  - Take the admissible cutoff f = (1+eps) e^{-u} - e^{-2u}, with nu = (1+eps) delta_1 - delta_2. It is positive on
+    [0, infinity), so pi_f > 0 at every q.
+  - At M = 3e-4 the reflected arena prefers rank one for eps < 1.5e-4 (about M/3), against the spread, two-equal and
+    four-equal spectra.
+  - The price is f_0 = eps, that is g^2 = pi^2/(2 f_0) of order 5e5: strong coupling. Equivalently, the cutoff varies
+    at the Majorana scale.
+  - Generic cutoffs (heat, e^{-u} cos 2u, (1+u)^{-3}) prefer the spread (+2.25e-8).
+- Fix 1. Write "empty at M = 3e-4 in the LLR scans. Opening it there needs f_0 <~ M |f'(0)|, a strong gauge coupling
+  or a cutoff with structure at the Majorana scale". The tachyonic-neutrino objection is the structural one and
+  stands.
+- Problem 2. "A x 1 - 1 x D_E^2" is the reflection only in the Euclidean-reduced convention of (S4). In Lorentzian
+  form, the record's healthy composition is D_F = gamma_F D_E, whose square is -D_E^2 (RS l.1610-1612; prop:lorentzian
+  (iii)). Its D^2 has exactly the form "A x 1 - 1 x D_E^2", with A = D_M^2 Lorentzian.
+- Fix 2. Define B3 as the Majorana block entering with the opposite sign to the base momenta's mass shell. Say that
+  (S4)-(S5) use the Euclidean-reduced (Lemma W) convention.
+
+S3. Section 4's account of the (7,7) weights is incomplete in three respects.
+- Where: section 4 l.204-211; section 0 l.50-51.
+- (a) The fibre spinors. In horn 2 the two fundamental symmetries act trivially on H_F, but not on the fibre spinor
+  factor.
+  - If the base factor is replaced by the ordinary trace (the note's own escape clause, l.210-211), they enter part
+    (d) as k = chi_+^V or chi_-^V on H_V.
+  - chi_-^V is the fibre's own Krein form. It is a signed weight whose heat trace has vanishing leading term
+    (Tr chi_-^V = 0), so its sign is set by fibre curvature.
+  - That is a natural B1/B2 source. The lemma still covers it (ghost), but "On a separate internal factor they act
+    trivially. The internal weight is then the internal datum's own" hides it.
+- (b) The composed internal weight. Under the record's product rule the composed fundamental symmetry is
+  beta = beta_M x beta_F gamma_F (RS l.1176), not beta_M x beta_F.
+  - Its internal factor is gamma_F^2 = 1 for the healthy datum (beta_F = gamma_F), which gives weight 2 and the lock.
+  - For the literal datum (beta_F = chi_-) it is chi_- gamma_F = chi_+, which gives weight 0 and blindness.
+  - The map beta_F -> beta_F gamma_F permutes {1, gamma_F, chi_+, chi_-} as 1 <-> gamma_F, chi_+ <-> chi_- (rc1 R8,
+    last column). chi_- arises as a composed weight only from the unphysical beta_F = chi_+.
+  - Section 4's "beta_F = gamma_F ... has weight 0" and section 3.2's "the record's one natural weight that flips the
+    sign" (l.175) should say which reading they use. Neither reading yields a healthy Li sign, so the conclusion
+    stands.
+- (c) Two normalisation points.
+  - The product of the seven positive generators squares to -1 and is anti-Hermitian (rc1 R9). The fundamental
+    symmetry is i times it, gamma^0 x chi_+. "They equal -i gamma^0 x chi_+" (l.206) calls the bare product a
+    fundamental symmetry.
+  - "A J-trace with either fundamental symmetry vanishes" (l.210) uses "J-trace" for Tr(beta ...). MONO's Tr_J
+    (thm:krein-jtrace, l.12466; thm:seven-seven-vacuum-jtrace, l.15091) is something else. It uses J = 1 - 2P_- on
+    the DeWitt conformal mode, corrected to a GHP rotation of the whole conformal tower (rem:conformal-index-correction,
+    l.12523ff), and its base factor is the ordinary Euclidean trace. Distinguish the two.
+
+S4. Parts of section 2(a), the B1 route and the section 3.2 table are already in the record, uncited, and the table
+    omits what the record found.
+- Where: section 0 l.16-23, l.33, l.40-44; section 2(a) l.88-92; section 3.1 row B1; section 3.2 l.164-178; section 6
+  l.244.
+- The record already has:
+  - P1_ncg.md l.55-58 (22 Sep): "the commutant of the PS gauge action on the one-family H_F (32) has complex
+    dimension 4 = the four isotypic sectors".
+  - P1 l.79-87 (Finding 1.1): for every gauge-invariant sector weighting, Majorana quartic = (w_pR + w_aR)(1,-4,4)
+    = (1/8) SU(2)_R kinetic = the Majorana-field kinetic coefficient. This is B1 at a4, with the Majorana-field ghost.
+  - P1 l.89-99: the same four Krein forms. chi_- gives "-2(1,-4,4): Li sign | 0 | +16 | -16 (ghost) | -2 (ghost) |
+    no gluon kinetic term, SU(2)_R and Sigma ghosts".
+  - SYNTHESIS.md l.231. RS l.1789-1790: "gauge-invariant sector weights multiply both sides alike". RS l.2461: routes
+    closed include "sector-graded, Krein-weighted, family-graded and super traces". NAS A_record l.225 and l.494
+    (A24), BCR X41, SA T18.
+- What is genuinely new: operator-valued and complex weights on H_X, the effective-cutoff extension (d) beyond a4,
+  and the Y^14 dichotomy.
+- The section 3.2 table drops two of P1's findings and one further column. Recomputed independently (rc1 R8,
+  normalisation beta = 1 -> 2 for the Majorana kinetic, 4 for the bidoublet kinetic):
+  - Majorana kinetic weight: 2, 0, 0, -2. chi_- makes the Majorana field a ghost.
+  - Bidoublet kinetic weight: 4, 0, 0, 0. chi_- gives the Higgs bidoublet no kinetic term.
+  - Tr(beta)/32, the Einstein-Hilbert weight: 1, 0, 0, 0 (see S5).
+  The note's columns are confirmed: weights 2, 0, 0, -2; YM sums (120, 12, 12), 0, 0, (0, 12, -12).
+- Suggested fix. Cite P1, SYNTHESIS and rem:lockscope for (a), B1 and section 3.2. Add the three columns. Reword
+  section 6's "extend NAS Fact 1 to every PS-invariant weight" to what is new.
+
+S5. Gravity and same-trace scalar kinetic terms under negative weights (BP H0a, H14, H14'): not discussed.
+- Where: section 3.1 l.152 and l.156-158 (the "declared kinetic terms" bullet); section 3.2.
+- (a) For gamma_F, chi_+ and chi_- the finite trace of the weight vanishes. The weighted trace induces no
+  Einstein-Hilbert or cosmological term from H_F (rc1 R8), so it cannot be the trace that also supplies gravity (H14',
+  H23).
+- (b) H14 does not transfer to B1. H14 (elementary gauge fields, kinetic terms declared) is CLOSED (theorem) by the
+  partner-slope lemma (BP l.855; PSL NOTE l.22-30): at a rank-one point the six partner masses are 2g'(0), and
+  2g'(0) = -2 f_2 < 0 "whenever the trace's Einstein-Hilbert term is attractive".
+  - For a sector-weighted trace, g = F_rho (R sectors), so 2g'(0) = -2 int f_rho. The EH coefficient instead uses the
+    total weight over all sectors.
+  - Under B1 (rho < 0, f > 0) the partners are stable while gravity can stay attractive through L and Lb.
+  - So the declared-kinetic case of B1 is not closed by H14. The note's landing in H13 (MODEL-BUILDING, a declared
+    sign) is right, but the argument must say why: a negative R-sector weight is itself a declaration, not supplied
+    by any healthy datum (S3(b)).
+- (c) B1 also flips the Majorana field's own induced kinetic term (P1 Finding 1.1; rc1 R8: -2 for chi_-).
+  - In the heat-kernel case the whole H sector, kinetic and potential, is multiplied by c(tau). J maps R to Rb, so the
+    R and Rb heat traces are equal and the sector weights combine into c(tau).
+  - A c(tau) < 0 "preference for rank one" is therefore not a vacuum selection at all: the H field is a ghost. This
+    strengthens B1's closure, and it is the record's H0a (Krein-negative sectors, BP l.836).
+- Suggested fix. Add (a)-(c) to sections 3.1 and 3.2, and cite H0a, H14 and H14' explicitly.
+
+S6. The record's existing (7,7) construction is not placed in the dichotomy, and "No (7,7) trace is defined" needs
+    qualifying.
+- Where: section 4 l.187-191, l.192-198, l.212-217.
+- Evidence.
+  - MONO's Y^14 operator gauges so(6,4) on the fibre spinor module: "the so(6,4)-valued gauge connection ... acting
+    on the fibre spinor via Sigma^F_ab = (1/4)[gamma^a_F, gamma^b_F]" (MONO l.26877-26884, eq:gauge-D). That is horn
+    1, the identified reading the record excludes (BY l.66-67; RS cor:separate).
+  - A compactified, ultrastatic vacuum J-trace exists as a Layer-B object: MONO thm:seven-seven-vacuum-jtrace
+    (l.15091-15141); BY section 3(d) l.164-166, "the J-trace exists only on the compactified ultrastatic vacuum
+    sector".
+  - It sits at the PS vacuum, with no Majorana block. After the GHP rotation of the conformal tower its fibre factor
+    is a positive operator, so if transplanted to horn 2 it would give rho >= 0 and the plain lock.
+- Suggested fix. Change "No (7,7) trace is defined" to "No (7,7) trace is defined off the compactified PS vacuum
+  (S3-LOR). The record's one vacuum construction (MONO thm:seven-seven-vacuum-jtrace) is horn 1 and carries no
+  Majorana block." Note under MONO l.15101-15107 that the product formula holds only for the heat kernel (rc3 X3).
+
+S7. The note's checks do not exercise the new content of part (d).
+- Where: section 2(d) l.137-140 (C9a, C9b); section 5.
+- C9a checks thm:lock's kernel identity, which is algebraic and holds for any f. C9b reruns thm:lock for one family of
+  real cutoffs. Neither builds an extra factor, does the momentum integral with it, or checks that the SAME trace's
+  SU(2)_R coefficient is governed by the same rho. Those are the new claims (d)1 and (d)3.
+- rc2 supplies this end to end:
+  - E1: the 128-dim weighted trace equals c0 + sum F_rho(sigma_k^2) to 1e-15, with complex non-Hermitian K_s and
+    spectrum of both signs.
+  - E3: -sum_a Tr[K (f(B) x T_a^2)] = 6 f_rho(0) for SU(2)_R, and SU(2)_L uses the decoupled rho_L.
+  - E4: the massive-mode kernels sum to pi_{f_rho}(q), including w < 0.
+  - E5: T(rank one) - T(m') = int mu pi_{f_rho}(4s) ds, with an independently coded Abel weight, mu >= 0.
+- Suggested fix. Adopt something like rc2 E1, E3 and E5 as C9's replacement.
+
+=====================================================================================================================
+MINOR
+=====================================================================================================================
+
+m1. Section 4 l.189-190, a misquote. "In MONO's words ... 'an indefinite (7,7) spectral triple is not presently
+    available in the literature'". MONO l.4885-4890 says a reformulation as an indefinite spectral triple "would
+    require a signature-(7,7) construction not presently available in the literature". BY l.38-39 paraphrases and
+    quotes only "is not presently available in the literature". Quote MONO exactly, or drop the quotation marks.
+
+m2. Section 3.1 l.157-158, row labels. "(NAS rows A11a and A11b: declared)": A11a's verdict is "closed", only A11b
+    is "declared" (NAS l.139-140). Also, by prop:shapes a negative single trace alone, (-c1, 4c1, -4c1), already has
+    rank one as its strict fixed-norm minimum. The declared double trace is needed for boundedness, not for the
+    shape. Say so.
+
+m3. Section 1 S2 l.74, convention. "For H = l l^T this is fst_check3.majorana_on(l)". With l = sum c_a r_a,
+    majorana_on(l) = |Jl><l| + h.c. = D(conj(c c^T)). The statement is exact only for real coordinates, as in the
+    record's uses. It is harmless: Takagi values and U(8) orbits are unchanged.
+
+m4. Section 4 l.215-216, line numbers. The quoted phrase "the Dirac operator of the curved homogeneous DeWitt fibre"
+    is at MONO l.15061-15062, not l.15060-15061. MONO l.15050-15051 says terms (c)-(e) vanish, not only (d).
+
+m5. Section 2(b) l.107, C4. The "weighted log-determinant" uses np.linalg.slogdet(...)[1] = log|det|, so the phase is
+    untested. rc1 R6 tests the full complex determinant (dev 7e-14).
+
+m6. Section 3.3 l.182-183, three families.
+- With family-graded weights the reduction of (b) to Takagi values fails; only U(8) invariance survives. Say "the
+  U(8) invariance of (b), and (c), hold".
+- For (d) with family-universal weights but family-dependent Majorana Yukawas (H = H_8 x Y), the shape is governed by
+  f_eff(v) = sum_j y_j^4 f_rho(y_j^2 v). The window for pi_{f_rho} widens to [0, 4M y_max^2], so it is set by the
+  heaviest Majorana mass. State this or cite the record's family extension.
+
+m7. Section 1 S3 l.78 and section 2(d) l.118, formulation.
+- "An operator A that commutes with D(H)^2" is vacuous (A acts on H_X).
+- (d) needs no spectral measure. Define f_rho(v) := Tr_V[(k_R + k_Rb) f(v + B)] by the holomorphic calculus. That
+  covers Krein (non-normal) vertical operators with complex spectrum, which the real-spectrum wording excludes.
+- For a non-compact fibre, rho is per unit fibre volume. Say so.
+
+m8. Sections 0 and 2(d): negative eigenvalues of B are tachyonic 4D modes (p_E^2 + w with w < 0). An indefinite extra
+    factor is itself a pathology, independent of the bit. Worth one line (rc2 E4 includes such modes).
+
+m9. Section 0 l.25-26: "These are the fibre's directions, or any other factor that commutes with D_F". The fibre's
+    directions qualify only in horn 2. In horn 1 they share the module with D(H) (section 4).
+
+m10. Section 5 l.224: "about 20 s" -- 50 s here (machine-dependent; trivial).
+
+m11. Section 3.2 l.173-174: the McKean-Singer remark is correct for the finite factor. A cleaner and more general
+     reason: gamma_F and chi_+ are J-odd. For J-real D and real f, Tr(beta f(D^2)) is real and equals minus its own
+     complex conjugate, so it is zero. That holds with the Dirac blocks on as well.
+
+=====================================================================================================================
+Points checked and found correct (no action)
+=====================================================================================================================
+- Section 2(a), Schur.
+  - L = (4,2,1), R = (4,1,2), Lb = (4b,2,1) and Rb = (4b,1,2) are irreducible, pairwise inequivalent and multiplicity
+    one under su(4)+su(2)_L+su(2)_R.
+  - The commutant on C^32 is exactly 4-dimensional (complex). Independently confirmed with generators and with group
+    elements (rc1 R2). Controls: dropping su(2)_R gives 10; replacing so(6) by so(4)+so(2) gives 8.
+  - Tensoring with H_X gives the commutant B(H_X) x span{P_s}.
+- Section 2(b).
+  - The reduction formula, c0 and Phi are correct (rc1 R6, rc2 E1).
+  - V_W exists as stated: on R it is conj(W) in the r-basis, on Rb it is J (that) J^-1. It is unitary, gives
+    V_W D(H) V_W^dag = D(W H W^T), and commutes with J, gamma_F, chi_+-, every P_s and every PS-invariant weight (rc1
+    R5). The joint-conjugation claim therefore extends to functionals that also use J, gamma_F and chi_+-.
+  - It does not extend to functionals that use the PS generators. sum_a Tr(T_a D T_a D) separates the product line
+    (1.4529) from the isospectral entangled line (1.2300) (rc1 R6 control). That is consistent with section 6's
+    "extra non-spectral data".
+  - The PS action on H is H -> W H W^T, with W = conj(g|_R) in an 18-dimensional subgroup of U(8) (rc1 R4).
+- Section 2(c), the odd part: correct (rc1 R7, 2e-14).
+- Section 2(d), under its hypotheses.
+  - Fubini follows from the stated integrability, and that hypothesis also covers m > 0.
+  - thm:lock's proof uses only F'' = f and integrability; the linear terms cancel at fixed norm.
+  - lem:formfactor transfers whenever f_rho is admissible.
+  - The same trace's SU(2)_R form factor is pi_{f_rho}, because only R and Rb carry SU(2)_R, with equal Casimir
+    weight (6 and 6; rc2 E3).
+  - The heat-kernel remark is right for real c(tau); for complex c, see S1.
+- Section 3.1: within (d), {f_rho not >= 0 on [0, M]} is exactly B1 union B2, so the list is complete under section
+  1's hypotheses (B3 being excluded by S5). LLR line citations (l.193-194, l.219-220) and RS l.1221-1222 are accurate.
+- Section 3.2: the note's numbers are confirmed. Weights 2, 0, 0, -2. YM sums 120,12,12 / 0 / 0 / 0,12,-12 (by hand:
+  15 x 8, 3 x 4, 3 x 4; for chi_- the SU(4) term vanishes because Tr chi_4 = 0). Heat-kernel densities 30.369 /
+  28.953 / 1.631 / 3.047 (by hand).
+- Section 4.
+  - Cl(6,4) x C = M(32,C), so the commutant of the Gamma^a is the scalars. Any PS action on the fibre's own module
+    therefore rotates the vertical index. The dichotomy is exhaustive: every module is C^32 x C^n, and PS must act on
+    the multiplicity space or rotate V. Horn 1 is H6's second way (BP l.504-509).
+  - C11 is correct up to the phase noted in S3(c), confirmed with a Dirac-representation base (rc1 R9).
+  - The BY (O8) correction is right. MONO's lem:vacuum-factorisation is at epsilon = I, where terms (c)-(e) vanish,
+    and its D_F is the fibre Dirac operator, so the factorisation carries no Majorana block.
+- Record citations verified as accurate: RS l.1216-1218, l.1221-1222, l.1699-1707, l.2478-2480; NAS l.47-48,
+  l.57-63; BY l.39, l.132-135; MONO l.15048-15074, l.15050-15051, l.15064-15067; BP l.504-509; LLR l.193-194,
+  l.219-220; fst_check2 l.11-47; dt_fin l.5. Exceptions are listed in m1, m2 and m4.
+- itl_checks.py: no bug that voids a check. The controls (C5, the C7 generic weight) test what they claim. The
+  conventions match the record's scripts (PS generators copied faithfully from jl_common l.719-727). Weaknesses are
+  S7 and m5.
+
+=====================================================================================================================
+Overall assessment
+=====================================================================================================================
+- The mathematics of section 2 is correct under its hypotheses, and every check reproduces.
+- Parts (a)-(c) are robust. They hold for every functional of the operator data that is invariant under joint unitary
+  conjugation, with weights that are complex, non-Hermitian or operator-valued on H_X, and with any commuting extra
+  factor. Functionals that use the PS generators are excluded.
+- Part (d) is a correct and useful extension of thm:lock beyond a4 to extra spectral factors of either sign, through
+  one effective cutoff. It needs a real-part rule (S1). It holds only for base-trivial weights, a regulator that is a
+  function of the total D^2, and a finite effective cutoff (M2).
+- The horn-1/horn-2 dichotomy for a Y^14 Dirac operator is sound, and so is the correction to BY (O8).
+- Less of this is new than the note presents. The commutant and the Krein-weighted traces are in P1 and SYNTHESIS
+  from 22-23 September, and sector weights are in rem:lockscope (S4). The new content is the operator-valued and
+  complex weights, the effective cutoff, and the Y^14 application.
+
+The proposed grade
+- "As a source of the vacuum bit, the Y^14 trace is CLOSED (theorem), given H7 and the hypotheses of section 1" is
+  overstated in two ways.
+  - (M1) The hypotheses of section 1 switch off the only carriers that can produce eta_eff. Under them the closure
+    holds for every conceivable source, so it does not discriminate.
+  - (M2) The section 0 and section 4 claims that the lemma applies "however the trace is defined" are false for part
+    (d). The record's own (7,7) product formula and a momentum-split regulator both escape (d), at the physical scale,
+    with a healthy form factor.
+- The evidence supports a scoped label:
+  - Horn 1: CLOSED (theorem), given H7.
+  - Horn 2: CLOSED (theorem) at tree level on the strict-K2 linear arena (phi = 0, constant fields, no gauge
+    background), for every definition and every spectral-type functional. This is the robust part, and under strict
+    K2 it is the arena that matters.
+  - On the cone: CLOSED (theorem) only within the section 1 class, B3 excepted (tachyonic).
+  - The one-loop U(8)-breaking carriers, with the per-sector effective cutoffs of M1, are not examined.
+- With that scope written into the BP cell and START_HERE, CLOSED (theorem) fits BP's vocabulary ("the door leads into
+  another theorem"). Without it, the label would record a closure the note does not prove.

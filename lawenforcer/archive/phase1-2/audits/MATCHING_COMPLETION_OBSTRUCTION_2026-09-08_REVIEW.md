@@ -1,0 +1,13 @@
+# Independent review of the finite matching obstruction
+
+8 September 2026. Root review of [the derivation](MATCHING_COMPLETION_OBSTRUCTION_2026-09-08.md) and its [symbolic controls](MATCHING_COMPLETION_INDEPENDENT_2026-09-08_RESULT.json). Outcome: PASS within the stated local-action and formal one-loop scopes.
+
+The decisive check is variational, not numerical. A tangential curvature term h(b) F_mu nu F^mu nu contains no graph derivative of a varied gauge field. It produces no graph endpoint term and has no A_r variation. Leaving the mixed F_mu r coefficient and the independent sigma action fixed therefore preserves the nonlinear graph natural rows. This would not hold for a uniform rescaling of the full five-dimensional Yang--Mills action. The proposed term uses the full supplied gauge factors and invariant forms; it is not an isolated electromagnetic term before symmetry breaking.
+
+At the retained zero-field reference, h(1)=0 makes the first possible field monomial beta A^2. The entire quadratic action, including all interval modes and mixed scalar blocks, is unchanged. The physical photon embedding independently supplies Delta Z=(17/3)b h(b), so the value vanishes but its marked radius derivative is (17/3)h'(1). After photon and scalar normalization this gives the stated change (17/3)h'(1)v_i/Z_star in a transverse scalar--photon vertex. A nonzero radius component is essential, and the retained coupled light mode has one. The claim is a local normalized vertex, with the compact-space scattering limitation correctly stated.
+
+For every finite N the polynomials in tanh(log b) with sum |a_n|<1 keep the tangential gauge coefficient positive throughout b>0. Their independent Taylor jets establish unbounded finite-dimensional freedom without an unsupported convergence claim for an infinite series. Higher jets can preserve any given finite list of lower jets. The named earlier potential-only subclass is not silently enlarged.
+
+At formal one-loop order the comparison term must be multiplied by hbar. Its insertion in a further loop is then order hbar^2. Thus the proof preserves the listed one-loop lower observables while changing a one-loop mixed vertex. It does not preserve all quantum observables when treated as a new classical interaction, and it does not construct any ultraviolet realization. The roughly 92% required change in the reference photon coefficient is also not a validated small perturbative correction. A finite matching prescription must be supplied and its accuracy assessed separately.
+
+No amendment is required. The conclusion is underdetermination of the proposed completion from the supplied conditions, not impossibility of an eventual microscopic theory fixing the coefficient.

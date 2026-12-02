@@ -1,0 +1,265 @@
+REFEREE REPORT -- TEST TWR (relaxed-first-order twisted phase; untested corners, 31 Oct 2026)
+(Adversarial referee. Written incrementally. My scripts and their saved outputs are in working/referee_checks/TWR/; every
+claim below cites one of them or a file:line. My construction, r_common.py, is written from scratch: an explicit label
+basis for H_F = C^32 (not the Cl(6,4) module), Dirac-basis Euclidean gammas (gamma5 off-diagonal), J_M solved from linear
+conditions, R = gamma^4 (x) 1. A different semigroup parametrisation, quadrature, minimiser and kinetic-term method are
+used throughout.)
+
+STATUS: COMPLETE. Counts: MUST-FIX 0, SHOULD-FIX 2, MINOR 9. I AGREE with the verdict under the frozen rule (sec. 6).
+
+==================================================================================================================
+0. INTEGRITY, CONTROLS, TRACEABILITY
+==================================================================================================================
+- sha256 recomputed 31 Oct (Bash sha256sum) for COMMON.txt and TWR/PROTOCOL.txt: both equal FREEZE.txt l.4 and l.8
+  [r0_sha256_output.txt]. Frozen files unchanged.
+- Controls named in PROTOCOL.txt TWR-0 (l.26-30): (a) diagonal fixed algebra, (b) witness 2 and 8, (c) bounded twisted
+  symbol and the native 64. All match the record: VP l.129 (native weak swap, "squared principal-symbol norm 64 for each of
+  four gamma matrices"), VP l.135 (rho fixes the diagonal PS subalgebra; witness 2 and 8). TWR prints 2.000000, 8.000000,
+  64 x 4 [TWR/twr0_controls_output.txt l.8-11]. TW's +-8 shape metric and K = c4 tr[(dP)^2 - (dS)^2]: TW l.17, l.41; TWR
+  prints +8 x 6 / -8 x 6 [twr0_controls_output.txt l.18].
+- Deviation D1 (run-1 control failure, +-16 against +-8). I checked the repair against TW's convention, not against the
+  wanted number. TW l.11 normalises V = c4 tr D_F^4 - c2 tr D_F^2 on the untwisted slice, and TW l.41 defines K = (1/2) G.
+  The a4 potential is (1/2) tr_128 E^2 = 2 tr_F D_F^4, so a4 units have c4 = 2 and K_a4 = 2 K_TW(c4 = 1). Hence
+  G_TW = 2 K_TW = K_a4 = kin_form, which is run 2 (twr0_controls.py l.178-180). The repair is a real convention fix, and it
+  is listed with the failed output kept (REPORT l.195-199). No objection.
+- Traceability: I spot-checked 10 numbers against the outputs. |omega_(2)| 19.984/37.870/58.694 [twr1 out l.1-3]; rank 32,
+  gap 2.90e+00 | 1.60e-09 [twr1 out l.4]; V(D5) - V_min 3.375e-08 ... 2.415e-02 and ||Delta||/||H|| <= 4.30e-08 [twr3 out
+  l.4-14]; A2 growth 2.702e+04 ... 8.834e+10 [twr2 out l.8]; 1.7724538509 and 1.1780972446 [twr2 out l.9]; D5 -8.286760e-01
+  [twr2 out l.13]; A4 pow3 M = 0.3 D5 -6.388036e-02 [twr2 out l.21]; 5.3333 and -64.0000 [twr0 out l.19]. All are present.
+  One transcription is loose (MINOR m1).
+- Deviations section: D1-D7 cover what I found, except the gauge-sector coverage (MINOR m9).
+
+==================================================================================================================
+1. MUST-FIX
+==================================================================================================================
+None. No computation that decides the verdict is wrong, and no claim the verdict rests on fails my independent checks.
+
+==================================================================================================================
+2. SHOULD-FIX
+==================================================================================================================
+S1. "Ghost" says more than was computed, and the health statement needs its arena named.
+  Where: REPORT l.47 ("The twist fields are ghosts"), l.134 ("the twist scalar is a ghost in every phase"), l.188-190, and
+  l.18-19.
+  What was computed: the sign of the two-derivative a4 coefficient. I recomputed it by a different method: the exact
+  second variation of Tr f((D0 + eps V)^2) in momentum space for a plane wave, with no heat-kernel expansion
+  [r3_kinetic_exact.py / _output.txt]. The q -> 0 coefficients are +2.00000 (P), -2.00000 (S), +1.33333 (gauge) and
+  -1.33333 (X) for both cutoffs. So the report's numbers and their common normalisation are right (point 3, sec. 4).
+  The problem: the same exact form factors, at the symmetric point, stay POSITIVE at every q printed (0 to 4 Lambda) for
+  both S and X.
+  * The curvature is positive and at the cutoff scale: 16 pi^2 S2(0)/2 = +12 (S) and +8 (X) for e^-u, and +6 and +4 for
+    pow3.
+  * S2(q) falls toward zero but never crosses it [r3 output: S row "+1.458e-01 ... +2.290e-02"; X row "+9.720e-02 ...
+    +1.527e-02"].
+  * So neither field has a Euclidean zero (no spacelike pole, H0a) or a light pole.
+  * The zero of the two-derivative truncation sits at q^2 = 6 Lambda^2 (e^-u) or 3 Lambda^2 (pow3), where the truncation
+    is not valid.
+  The record words the same finding correctly: "A Euclidean sign failure is an obstruction to the proposed conventional
+  scalar effective theory, not a completed Lorentzian ghost theorem" (TW l.25; again TW l.67).
+  The health failure is also specific to the paper's selfadjoint pairing. In the record's Krein pairing the relative field
+  is kinetically healthy (KS l.94-97). The report says so in passing (l.225), but l.18-19 ("Health also fails
+  independently ... in every phase") reads as if it held for the whole twisted framework.
+  Fix:
+  * Replace "ghost" by "negative two-derivative (a4) kinetic coefficient".
+  * Keep "fails the protocol's kinetic-sign criterion". That is literally true: PROTOCOL l.53 asks for "every kinetic
+    coefficient positive".
+  * Add one sentence: at the symmetric point the exact form factors of S and X stay positive.
+  * Scope "every phase" to "every phase of the selfadjoint (omega = omega^*) arena".
+  The verdict does not depend on this, because selection fails for every defined action.
+
+S2. The MODEL-BUILDING clause is applied incompletely.
+  Where: REPORT l.35-37 and l.11 ("no MODEL-BUILDING route found"; "The declared choices tried (twist box B = 1, a contour
+  prescription for A2) give no selection").
+  On this arena the most natural declared choice is a cutoff SHAPE (ITL route B2), and it is not discussed. It matters
+  more here than on the linear arena. E is off the composite arena, so Li alone decides selection (REPORT l.119, D5). A
+  sign-changing f that prefers rank one at Delta = 0 would therefore "select D5" on the arena.
+  The route is closed, but the report's MB paragraph does not say why:
+  (i) thm:lock holds "for every nonnegative spectrum m' with sum m'_k = M" (restatement_paper/restatement.tex l.1733-1749), the cone spread
+      included. So a rank-one preference forces pi_f < 0 at some p <= 2 m_R, a gauge ghost.
+  (ii) Under A1 the twist scalar and the gauge field can never both have positive two-derivative coefficients, for any f.
+      Both coefficients are a4 terms proportional to f(0), with K_S/K_P = -1 and K_gauge = +(4/3) per -tr T^2
+      [r3 output, last two lines]. So if f(0) > 0, K_S < 0; if f(0) < 0, the gauge kinetic term is negative; if f(0) = 0,
+      both vanish.
+  (iii) The unscanned Lorentz-violating constant-X branch (REPORT l.36-37, l.228-229) cannot change the verdict. It is at
+      best MODEL-BUILDING (a declared vector), and under A1 it fails the kinetic-sign rule. It is also not even driven:
+      at H = 0 a constant X_1 = y costs V(y) proportional to +y^2, exactly and positively (r5: 7.896e-01 at y = 0.1 up to
+      1.974e+03 at y = 5 for e^-u, i.e. 79 y^2), and the constant-X curvature is S2_X(0) > 0 (r3).
+  Fix: add (i)-(iii) to the MB paragraph. "No MODEL-BUILDING route" then follows from the rule rather than from the short
+  list of choices tried.
+
+==================================================================================================================
+3. MINOR
+==================================================================================================================
+m1. REPORT l.149, "(TWR-1, 1e-15)": the printed selfadjointness maxima are 8.9e-16, 2.2e-15 and 2.2e-15 [twr1 out l.1-3].
+    Write "<= 2.2e-15".
+m2. A2 nuance (REPORT l.28-31, l.138-144). At Delta = 0, D^+ D is normal [r4_A2_A4_krein_output.txt l.1: "normal? True"].
+    So the spectral theorem for normal operators does define f(D^+ D) once f is extended to C. What fails is that the
+    holomorphic extensions of both registered cutoffs do not give a trace-class operator:
+    * e^-u: |tr f| = 32982 e^(k^2) exactly along a spatial momentum [r4 l.3].
+    * pow3: 1 + lambda = 5.5e-17 on the shell [r4 l.4].
+    "Not integrable" (l.143) should read "not absolutely integrable". Over annuli around the pole, |tr f| integrates to
+    5.07, 95.5 and 1002 as eps = 0.1, 0.01, 0.001, while the signed integral converges (+2.95e-02, +3.95e-02, +3.98e-02)
+    [r4 l.5-7]. A symmetric principal value therefore exists, but it is a declared prescription, as the xi_0 contour is.
+    NOT-DEFINED stands. DFMS themselves suggest that the trace may be the wrong state: they propose a different state
+    that selects positive frequencies (r4_dfms_sec4.2_extract.txt).
+m3. A4 and the twisted vector (REPORT l.19 "no twist-field dependence at all"; l.49 "loses xi_0 and the twist field
+    entirely"). This is right for the twist scalar S and at constant fields with X = 0. But the compression
+    K = P_-R R D P_R keeps the time component of the twisted vector (r5: "-i gamma^4 gamma5 X_4 ... True") and drops S,
+    xi_4 and the spatial X_k. This is DFMS (4.26), "f_0 replaces the time derivative". Say that X_0 enters A4 (the energy
+    reading; the LV branch).
+m4. The record's Krein pairing (REPORT l.150-151, l.224-225) is cited as closed by KS G3 at a4 only. The exact closure
+    takes two lines. With B = -A^dag, D^dag D = |xi|^2 + PS+ (x) A^dag A + PS- (x) A A^dag, with no first-order term
+    [r4 l.12: "True"]. So Tr f(D^dag D) is RS lem:density in the singular values of A, and prop:schur makes rank one the
+    fixed-norm MAXIMUM at every M for completely monotone f. Add it, so that the Krein sector is closed exactly, not only
+    at a4.
+m5. Scope line (REPORT l.12-13): name the D5 seed and the selfadjoint pairing. The arena depends on the seed. With a generic
+    symmetric seed the same fluctuations reach the full linear arena, real rank 144 = 72 + 72 [r1_fluctuations_output.txt
+    l.6]; an S8 seed gives non-composites [r1 l.7]. There the diagonal U(8) invariance gives eta = 0, so the conclusion
+    does not change, but the "composite cone" and "Li alone decides" statements are specific to the D5 seed.
+m6. REPORT l.108-110 presents the composite factorisation as "my reading of the numbers". A short proof exists. In
+    sum_{j,k} a_j hat-a_k D hat-b_k b_j on the R -> Rb block, the j-sum carries the colour of a_j on the Rb side and the weak
+    part of b_j on the R side; the k-sum carries the opposite. On H = (c (x) r)(c (x) r)^T this gives
+    H'_{(I,t),(J,s)} = X_{Is} Y_{Jt}, and J-reality (H' symmetric) forces Y proportional to X. The same computation shows
+    that a composite seed fluctuates to a composite, so the image is closed under the semigroup. With the Jacobian rank
+    this makes the TWR-1 image claim a theorem. Likewise for "rank one on the arena => D5 orbit": the reshuffle map is
+    linear, arena points have reshuffle rank <= 2, and an entangled ww^T has reshuffle rank 4 [r1 l.8-9].
+m7. A4's route label (REPORT l.160-162, "route B4 ... sign set by the regulator shape") is loose. The convexity argument,
+    F3''(m) = 4 pi int k^2 f''(k^2 + m) dk > 0, covers every completely monotone f, including the regularised fermion
+    determinant f = E_1. I checked: convex, rank one the MAX [r4 l.9-11; E_1 is l.11]. Say so; it makes D2's own-definition caveat
+    less consequential.
+m8. REPORT l.185-186 ("A nonzero twist field never lowers the potential") was computed only inside the box
+    ||Delta|| <= ||H||. My checks extend it:
+    * 240 arena points per (f, M) with ||Delta||/||H|| up to 41-53 [r2_A1_density_scan_output.txt l.19-23];
+    * rays Delta = eps H at the cone spread up to eps = 100 [r2 l.24-26];
+    * a 12-start minimisation with NO box [r2 l.28-29].
+    None finds a value below the cone spread with Delta = 0. Cite this, or state the box limitation.
+m9. TWR-3 asks for "the kinetic coefficients of the gauge fields" (PROTOCOL l.50). Only su(2)_R was checked
+    (twr0_controls.py l.184-185). The a4 coefficient +(4/3) per -tr_F T^2 does not depend on the generator, so SU(4),
+    SU(2)_L and U(1)_Y follow; say so, or list it under Deviations.
+
+==================================================================================================================
+4. INDEPENDENT CHECKS, POINT BY POINT
+==================================================================================================================
+Point 1 -- the fluctuation space.
+- Definitions, read on arxiv.org: 2103.15643v1 HTML, chars 100000 on, via WebFetch on 31 Oct.
+  * Def. 5.1: sum_j a_j sigma(b_j) = e.
+  * Prop. 5.2: Pert(A, sigma) is defined by that normalisation.
+  * Lemma 5.4(ii), eq. (5.5): (eta(sum a_j (x) b_j^o))^* = eta(sum b_j^* (x) (a_j^*)^o).
+  * The proof of Prop. 5.8 gives (mu(A), D) = sum_{j,i} a_j hat-a_i D hat-b_i b_j, with no sigma outside D; (5.29)
+    identifies it with D_omega.
+  * (3.72) takes omega = omega^*, and Sec. 4.3 assumes a selfadjoint D_omega.
+  * (3.76)-(3.78) are as in TWR's lit summary. The HTML's (3.77) writes hat-omega_(2) where (3.78) defines omega_(2); that
+    is a typo in the source.
+  twr1_fluctuations.py l.23-46 implements exactly these: the normalising term (1 - S, 1), the Lemma 5.4 partners
+  (0.5 b^dag, a^dag), and (5.29). Answer: YES, as stated.
+- Composite cone, rank 32, phi = 0, no constant X_mu: CONFIRMED with my construction and a different parametrisation
+  (weighted gauge-like pairs (w g, rho(g^-1)), sum w = 1, plus partners) [r1 output l.2-5].
+  * Normalisation and the (5.29) = (3.77) identity hold to <= 2.2e-15.
+  * omega = omega^*; |omega_(2)| = 15.5, 13.5 and 6.6, so first order fails.
+  * D_omega is selfadjoint, J-real and Gamma-odd. The free part is unchanged, so constant (a, b) give no X_mu.
+  * D_omega has the form PS+ (x) A + PS- (x) B, with nothing outside R <-> Rb, so phi = 0.
+  * H+ and H- are symmetric with reshuffle rank one.
+  * The Jacobian has real rank 32 (H+ rows 16, H- rows 16; gap 7.40e-02 | 5.19e-10).
+  A constant X_mu does arise from x-dependent (a, b) whose phases cancel (e.g. e^{-ik.x} c, e^{ik.x} d). That is the
+  protocol's LV side branch, which the report treats as such (l.113-115).
+- Rank-one points of the arena are in the D5 orbit, and E is off the arena: CONFIRMED by proof (m6) and numerically.
+  * 20/20 minimisations of (sigma_2^2 + ...)/|H|^2 over the arena reach rank one, and every endpoint is a product
+    (reshuffle 2nd/1st <= 1.3e-05) [r1 l.10].
+  * E's reshuffle spectrum is (0.5, 0.5, 0.5, 0.5) [r1 l.9].
+Point 2 -- A1 = A3, Laplace form, reductions, scan.
+- A1 = A3 is immediate on the selfadjoint arena.
+- E = 3S^2 - P^2 - gamma5{S,P}. I derived it by hand (omega_mu = i S gamma_mu, -omega.omega = 4 S^2, and the dS terms
+  cancel in E). The derivative part of E is -i gamma5 gamma^mu dP, as in TW T2 (TW l.17).
+- My 128-dim operator with adaptive quadrature equals the 16 x 16 reduction and RS lem:density at Delta = 0 to 1e-12 for
+  e^-u, at D5, the cone spread, S8 and E. It also equals the reduction at two arena points with Delta != 0 [r2 l.2-13].
+  For pow3 my exp-sinh rule truncates at k = 40 and loses about 2e-7 of the absolute V. That is a limitation of my check,
+  not of theirs, and it cancels in fixed-norm differences [r2 l.16-17].
+- V(D5) - V(cone spread), recomputed:
+  * exp, M = 0.3: 2.984428e-02, quadrature = closed form F(M) - 4F(M/4) + 3F(0) [r2 l.14];
+  * exp, M = 0.01: 3.734416e-05 [r2 l.15];
+  * pow3, M = 0.3: 2.415027e-02 [r2 l.16];
+  * pow3, M = 0.01: 3.703612e-05 [r2 l.17].
+  REPORT l.173-178: 2.984e-02, 3.734e-05, 2.415e-02, 3.704e-05. Agreement.
+- Global minimum at the cone spread with Delta -> 0, and no rank-one endpoint: CONFIRMED, also outside the box (m8). The
+  no-box multi-start ends at the cone spread in 12/12 starts, ||Delta||/||H|| = 6e-08 and 1.3e-06, and 0/12 starts end at
+  rank one [r2 l.28-29].
+- The reduction to KS G4 (a4 a single trace) and to lem:density/thm:lock at Delta = 0 is valid for the operator built.
+- Diagonal U(8) invariance: proof. Q -> diag(W, conj W) Q diag(W^T, W^dag) is a two-sided unitary map, so spec Q^dag Q is
+  invariant. TWR's numerical check (twr2 out l.3-4) tests the implementation.
+Point 3 -- health claims.
+- Both signs are physical within the registered arena.
+  * Twist scalar: K = 2 tr[(dP)^2 - (dS)^2] = 2 tr(dD(H+) dD(H-)), a split-signature form in (H+, H-), so no real field
+    redefinition makes it positive (Sylvester's law of inertia). The relative radial mode, ||X+|| against ||X-||, is
+    invariant under every algebra or gauge action, because these commute with gamma5 (x) 1 and preserve each spin block's
+    norm. It carries the negative sign, and TW l.41 reports that all 528 doubled-gauge pairings vanish.
+  * X_mu: it is Hermitian because omega = omega^*. A twisted gauge shift with u1 != u2 adds the anti-Hermitian
+    (u1 du1^* - u2 du2^*)/2, so it leaves the selfadjoint arena (2103.15643 Sec. 4.3, (4.32)-(4.34)). X is therefore not a
+    gauge artefact.
+- Normalisation: the same for all four fields. The exact ratios are K_S/K_P = -1.00000 and K_X/K_T = -1.00000, and the
+  constant-field curvature ratio S2_S(0)/S2_P(0) = -3.00000 matches tr E = 3 tr S^2 - tr P^2 [r3]. The gauge field is
+  massless (S2_T(0) = 0) and its form factor is positive for q <= 4 [r3].
+- Caveat: S1 (two-derivative sign, not a ghost).
+Point 4 -- A2.
+- Spectrum (xi_4 +- i sqrt(|xi_perp|^2 + d^2))^2 CONFIRMED with my basis and R = gamma^4 (mismatch 4.7e-14) [r4 l.1].
+- The trace does not exist for either registered cutoff: e^-D^+D grows exactly like e^(k^2) [r4 l.3], and pow3 has a pole
+  on the shell [r4 l.4]. Nuances in m2.
+- DFMS 2002.11700 Sec. 4.2, read from the arXiv PDF. My own-words summary is r4_dfms_sec4.2_extract.txt; one phrase
+  quoted.
+  * The options are called "work in progress".
+  * Option (4.29), Tr f((D_A)^dag D_A / Lambda^2), is stated to be well defined and gauge invariant.
+  * For (D_A)^+ D_A, gauge invariance is said to be not evident, and the cutoff not guaranteed by the spectral theorem.
+  * (4.30) gives D^+ D as the Minkowski wave operator plus a traceless term.
+  * For the cutoff the authors propose algebraic-QFT tools, e.g. a state other than the trace that selects positive
+    frequencies, and defer this to future work.
+  * A third option, a rho-adjoint Dirac operator from the start, is also deferred.
+  Conclusion: REPORT l.31 and l.144 are accurate. DFMS leave open both the cutoff and the state.
+Point 5 -- A4.
+- It is a reasonable reading. The twisted fermionic form on H_R only sees K = P_-R R D_A P_R, because J maps H_R to H_-R.
+  Tr f(K^dag K) with a completely monotone f is the standard regularisation of -log|Pf| up to positive factors. It is the
+  report's own definition (D2), and the result does not depend on which completely monotone f is used, including E_1 (m7).
+- Reduction CONFIRMED: K does not depend on xi_4 or Delta, and its singular values^2 are |xi_perp|^2 + d^2 [r4 l.8]. F3 is
+  convex, so rank one is the fixed-norm MAX [r4 l.9-11]. The per-unit-xi_0 normalisation is an H-independent positive
+  factor (the 4D trace is -infinity for every H != 0), so the ordering is unaffected.
+- X_0 caveat: m3.
+Theorems (brief check 6).
+- Composite image, rank-one => D5 orbit, A1 at Delta = 0 = lem:density, diagonal U(8), A2 spectrum, A4 compression and
+  convexity: I checked each step. The two TWR-1 statements are given as readings, but proofs exist (m6). The other steps
+  hold.
+- TWR's numerical checks test the implementation at sample points. The general statements rest on the algebra above, which
+  I verified.
+
+==================================================================================================================
+5. THE FROZEN RULE APPLIED; SCOPE WORDS
+==================================================================================================================
+- PASS-CANDIDATE (PROTOCOL l.53-54): NO.
+  * A1 = A3: Li fails at all six (f, M); the minimum is the cone spread with Delta = 0 (TWR, confirmed by r2, also without a
+    box).
+  * A4: rank one is the maximum (confirmed by r4).
+  * A2 has no density.
+  * Independently, the literal kinetic-sign criterion fails under A1 for every f (S2(ii)).
+- CLOSED (tested) (l.55-56): YES, for A1, A3 and A4, with the reductions stated and valid for the operator built.
+  * A1 and A3: G4 at a4; diagonal U(8), the general class of Fact 1; at Delta = 0, the slice where the minimum lies,
+    lem:density and thm:lock.
+  * A4: a function of spec D(H) (Fact 1) with a convex density.
+  * Each fails selection, and health per the protocol's literal criterion.
+- NOT-DEFINED (l.59-60) for A2: YES. What is missing: an extension of f to the complex spectrum, or a state other than the
+  trace, that gives a finite trace. DFMS defer exactly this.
+  The protocol's rule is written for the test as a whole. Splitting the verdict per action is the honest literal reading,
+  since A2 neither reduces nor fails.
+- MODEL-BUILDING (l.57-58): none. I agree, once S2's three arguments are added.
+- Scope words: "for the constructions and routes tested" is present (REPORT l.12), and there is no claim about nature.
+  Corrections needed: S1 ("ghost") and m5 (name the seed and the pairing).
+
+==================================================================================================================
+6. VERDICT AGREEMENT
+==================================================================================================================
+I AGREE with "CLOSED (tested) for A1, A3 and A4; A2 NOT-DEFINED; no PASS-CANDIDATE and no MODEL-BUILDING route" under the
+frozen rule, for the constructions tested: the D5 seed, the selfadjoint pairing, phi = 0, constant fields, flat Euclidean
+R^4.
+- Every number that decides the verdict reproduces with an independent construction and method: the composite cone and
+  rank 32; Li's failure at the cone spread with Delta -> 0, including outside the box; V(D5) - V_min; the kinetic signs
+  and normalisation; the A2 spectrum and divergence; the A4 compression and convexity.
+- The two SHOULD-FIX items are wording and completeness of the rule's application, not changes of outcome.
+
+Files (working/referee_checks/TWR/): r0_sha256_output.txt; r_common.py; r1_fluctuations.py / _output.txt;
+r2_A1_density_scan.py / _output.txt; r3_kinetic_exact.py / _output.txt; r4_A2_A4_krein.py / _output.txt;
+r4_dfms_sec4.2_extract.txt; r5_constant_twist_fields.py / _output.txt.

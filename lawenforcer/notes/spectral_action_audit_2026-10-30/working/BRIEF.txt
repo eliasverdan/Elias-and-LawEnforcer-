@@ -1,0 +1,272 @@
+SPECTRAL-ACTION AUDIT, 30 Oct 2026: SHARED BRIEF FOR EVERY AUDITOR
+=====================================================================
+
+Repository root: <repo>   (call it ROOT below)
+Route folder:    ROOT\spectral_route_2026-09                    (call it SR below)
+Audit folder:    SR\notes\spectral_action_audit_2026-10-30\working\<your ID>\
+
+1. GOAL
+-------
+The programme uses the Connes-Chamseddine spectral action, Tr f(D_A^2/Lambda^2), in many places.
+The author suspects a mistake may sit somewhere in that work. Your job is to FIND MISTAKES in your
+cluster (section 5): wrong signs, wrong factors or traces, wrong normalisations, wrong comparisons,
+steps asserted without proof, results applied outside their hypotheses, numerical bugs, and
+conventions that differ between places.
+
+Context, in one paragraph. The construction reconstructs a Pati-Salam almost-commutative geometry
+(of Chamseddine-Connes-van Suijlekom type, KO-dimension 6) from the fibre of Lorentzian metrics.
+Its Standard Model vacuum is a rank-one right-handed Majorana condensate (the record calls it D5:
+one superheavy right-handed Weyl state per family). The record's main negative claim is that the
+spectral action, with a positive cutoff function and no gauge ghost, prefers a spread Majorana
+condensate over the rank-one one, so the SM vacuum has to be declared. The record also runs
+spectral boundary conditions at a high scale down to low energy to test the top and Higgs masses.
+Errors that would flip or remove the negative claim, or move a prediction, matter most. Errors that
+change nothing still count: report them, graded by severity.
+
+Be independent. Re-derive each claim yourself (by hand, by an independent script, and against the
+published literature) BEFORE you read the record's own checks or earlier audits. Earlier audits exist
+(SR\AUDIT_2026-09-22_independent.md, SR\RESULTS_2026-09-22_independent_audit.md,
+SR\notes\obstruction_audit_2026-10-28\NOTE.md, and referee files under notes\*\working\). Do not
+take their conclusions as evidence. You may read them after forming your own view, and must then say
+where you agree or disagree with them.
+
+2. RULES
+--------
+- READ-ONLY on the record. Do not edit, move or delete ANY existing file in ROOT. Several RESULTS_*.md
+  files have frozen, hashed prefixes. Write only inside your own audit folder.
+- Reports must be .txt (subagents cannot write .md files). Scripts are .py; save each script's output
+  as <script>_output.txt next to it.
+- WRITE EARLY. This account's usage window is limited and long agents get cut off. Within your first
+  ~20 tool calls, create <ID>_report.txt containing the claim list of section 5 with status
+  "UNCHECKED" for each. Update the file after EVERY claim you finish, so partial results survive.
+  If you are cut off, the file on disk is all that remains.
+- Every numerical check must be able to fail: include a control (a deliberately wrong input, sign or
+  factor that the check rejects) and report that the control fails as it should.
+- Python 3.11 is `python` (do not use -I). Windows: use absolute paths. In Bash do not leave a `cd` in
+  place (the working directory persists); prefer absolute paths. Windows consoles mis-encode the
+  section sign: print "Sec." in scripts. Long runs (> 2 min) go to the background or are avoided.
+- Literature: you may fetch public papers from arxiv.org (WebFetch on https://arxiv.org/abs/<id>
+  or the PDF). Useful: Chamseddine-Connes-Marcolli hep-th/0610241 (CCM); Chamseddine-Connes-van
+  Suijlekom 1304.8050 and 1507.08161 (CCvS); Chamseddine-Connes 1004.0464 and 1208.1030 (the
+  sigma field / resilience); van den Dungen-van Suijlekom 1204.0328 (particle physics from almost-
+  commutative spacetimes); Vassilevich hep-th/0306138 (heat kernel coefficients); Iochum-Levy-
+  Vassilevich 1108.3749 (spectral action beyond the weak-field approximation); Dang-Wrochna
+  2004.00632 (Lorentzian/Feynman spectral action); Buttazzo et al. 1307.3536 (SM running to the
+  Planck scale). Cite equation numbers. Quote at most a line.
+- Do not propose new dynamics, new routes or new tests. The task is to check what was done.
+- If a claim is too large to check fully, check its load-bearing step and say what you did not check.
+
+3. SEVERITY SCALE (one per finding)
+-----------------------------------
+  ERROR-RESULT  a stated result is wrong, and a conclusion that uses it changes
+  ERROR-LOCAL   a wrong number, sign, factor or step whose conclusion survives (say why it survives)
+  GAP           a step asserted without proof, or a hypothesis not checked where the result is used
+  DRIFT         a citing line states more than its source supports
+  CONVENTION    a convention differs between places in a way that could mislead
+  OK            verified (say how: derivation, script, literature, or more than one)
+
+4. REPORT FORMAT (<ID>_report.txt)
+----------------------------------
+Header: your ID, date, what you read, what you ran.
+Then one block per claim:
+  CLAIM <id>: <the claim as the record states it>
+  WHERE: <file:line for the statement; file:line for the proof or computation>
+  DEPENDS ON: <inputs, conventions, earlier claims>
+  CHECK: <what you did; script names and their outputs>
+  VERDICT: <severity> <one or two lines>
+  CONSEQUENCE IF WRONG: <which conclusions, tests or papers use it (file:line)>
+End with a section "FINDINGS RANKED" (every non-OK item, most severe first) and a section
+"NOT CHECKED" (what you left, and why).
+Your final message to the orchestrator: at most 400 words, listing the non-OK findings with
+severities, plus the report path.
+
+5. CLUSTERS
+-----------
+Paths below are relative to SR unless they start with ROOT. "RS" = ROOT\restatement_paper\restatement.tex
+(line numbers as of today). "RA" = SR\paper_reading_A\ (Reading A, 82 pp). "LOCK" =
+SR\paper_reading_A_split_2026-10-22\lock\ (the lock paper, a cleaned split of RA). Scripts named
+below are in SR\scripts\ unless a path is given. Use grep to find further statements of the same claim.
+
+--- Cluster F: foundations (the triple, the expansion, the boundary relations) ---
+F1  The finite triple: H_F, A_F, D_F, J_F, gamma_F of the reconstructed Pati-Salam geometry
+    (RS thm:reconstruction l.997; RA sec3_triple.tex, sec6_dirac.tex), its order-one condition, the
+    inner fluctuations D_F -> D_F + A + J A J^-1, and the correlated fluctuation image (20 real
+    coordinates for the special seed, 40 for the general seed: RA sec3b_correlated.tex;
+    RESULTS_2026-09-21_correlated_fluctuations.md; scripts correlated_record.py and the scripts it
+    names).
+F2  The heat-kernel expansion of Tr f(D_A^2/Lambda^2) for the product M x F with this D_F: a0, a2, a4
+    (gauge kinetic terms, scalar kinetic terms, the potential, curvature terms), including the traces
+    over H_F, the particle/antiparticle (J) doubling, any fermion-doubling factor, and the moments
+    f0 = f(0), f2, f4. Where does the record state these (RA sec7_spectral.tex; RS around
+    l.1600-1700; AUDIT_2026-09-22_independent.md; RESULTS_2026-09-22_independent_audit.md)?
+F3  The boundary relations at Lambda for this representation (RESULTS_2026-09-22_independent_audit.md;
+    RA sec7_spectral.tex sec:rg): g_4^2 = g_L^2 = g_R^2 = pi^2/(2 f0) with C = 12; lambda = 8 g^2 rho
+    (lambda the scalar quartic); y_M^2 = 8 g^2 (stated equal to CC's y_sigma^2 = 4 g^2 in another
+    normalisation); y^2 = g^2/2; lambda_H = g^2/2; the tree cone potential
+    (g^2/8) w^2 + g^2 w z^2 + 8 g^2 (z^2 - 2d)^2; eta = -4 alpha at Lambda. Re-derive each from F2,
+    and compare with CCM (their sec. 4-5) and CCvS 1507.08161 where they overlap.
+F4  The exact (untruncated) flat-space spectral action for constant finite fields: RS lem:density
+    (l.1621) and prop:notree (l.1647): monotone along every ray; the a2/a4 stationary points sit at
+    D_F^2 = (f2/f0) Lambda^2 (scripts audit_exact_cutoff.py). Check the density formula (including
+    the dimension and spin factors) and the monotonicity proof.
+F5  The shapes on the composite cone (RS prop:shapes l.1835; SR\notes\missing_ingredients_2026-09-22\
+    SYNTHESIS.md sec. 2.2): (alpha, eta, kappa) = (1, -4, 4) single trace, (1, 0, 0) double trace,
+    (1, -2, 0) colour or weak partial trace. What are alpha, eta, kappa, w, z, d exactly, and are the
+    numbers right?
+F6  The 16 Sep reproduction of CCvS (SR\notes\step2_result.md: m_t ~ 186, m_H ~ 177;
+    SR\notes\potential_result.md: the exact spectral quartic; SR\notes\fst_result.md; scripts
+    potential.py, psl_model.py): does the model built match CCvS's, and are its spectral-action
+    coefficients right? (Leave the RG running itself to cluster P; check the boundary data.)
+F7  "a4 of any Laplace-type D^dagger D is a single trace" and the Krein-sector coefficients
+    (RESULTS_2026-09-22_krein_sector.md; scripts krein_sector.py): omega = 0, kinetic +c4 tr(dA^dag dA),
+    potential -c2 tr(A^dag A) + c4 tr[(A^dag A)^2], eta/alpha = -4.
+F8  (lower priority) The a6 fibre-curvature coupling C_R = -(27/16) 1_32
+    (RESULTS_2026-09-22_a6_curvature_splitting.md; scripts a6_curvature_splitting.py).
+
+--- Cluster L: the vacuum-selection theorems (the "wall" and the lock family) ---
+L1  RS prop:schur (l.1672): the single-trace functional is Schur-convex in the spectrum, so on the
+    composite cone the rank-one (SM-preserving) Majorana spectrum is the fixed-norm MAXIMUM. Check
+    the setting (variables, norm, cone), the convexity of the relevant one-variable function for the
+    record's class of cutoffs, and whether "fixed norm" is the right comparison for vacuum selection:
+    does "the spectral action prefers the spread" follow for the actual minimisation problem
+    (unconstrained norm, the correlated fluctuation image, the Dirac/Higgs blocks present)?
+L2  RS lem:formfactor (l.1709) and thm:lock (l.1730): for every cutoff f, E(rank one) - E(any
+    equal-norm spread) = an integral, with a non-negative weight mu, of the gauge vacuum-polarisation
+    form factor pi(q) = 4 int_0^1 xi(1-xi) F(xi(1-xi) q) dxi; hence a rank-one preference at total
+    scale M = (m_R/Lambda)^2 needs pi < 0 somewhere at p^2 <= 4 M Lambda^2 (a gauge ghost below ~2 m_R).
+    The proof: SR\notes\missing_ingredients_2026-09-22\working\P4_referee.md (R1-R12); spot check
+    orch_lock_check.py in the same folder; LOCK vacuum.tex. Check the derivation of pi(q) from the
+    spectral action, the weight mu >= 0, every hypothesis (flat, constant finite fields, ONE
+    Dirac-type sector, quadratic order in the gauge field, Euclidean), and whether the Majorana
+    sector (which is not Dirac-type) and the Dirac-Majorana mixing in D_F^2 are covered.
+L3  RS rem:lockscope (l.1787) and the extensions it cites: curved/compact backgrounds for completely
+    monotone cutoffs (RESULTS_2026-09-24_predictive_tests.md test B; scripts pt_B_lock_backgrounds.py);
+    flat-connection backgrounds, the "class-weighted lock" (SR\notes\topology_2026-09-25\
+    TOPOLOGY_AND_BEYOND.md sec. 2; RESULTS_2026-09-25_T1_topology_check.md); Lorentzian signature for
+    the Feynman spectral action of the one-sided Dang-Wrochna class (RESULTS_2026-09-26_lorentzian_
+    spectral_action.md Job 2; RESULTS_2026-09-26_lorentzian_lock_rerun.md; scripts
+    lsa_job2_lorentzian_lock.py, lsa_common.py).
+L4  The "f0 lock" (graded, Krein, family and super traces cannot flip the sign) and "split or product
+    regularisations escape thm:lock": SR\notes\missing_ingredients_2026-09-22\SYNTHESIS.md and
+    working\P*.md; SR\notes\indefinite_trace_lemma_2026-10-28\NOTE.md.
+L5  The partner-slope lemma (RESULTS_2026-10-25_partner_slope_lemma.md; SR\notes\partner_slope_lemma_
+    2026-10-25\NOTE.md): V = sum g(m_k); at a stationary rank-one point the six partner directions
+    have mass^2 proportional to g'(0) = -f2 Lambda^2 < 0.
+L6  NAS Fact 1 (SR\notes\nonadditive_spectral_2026-10\NOTE.md): any functional of spec D_F is
+    U(8)-invariant on the linear arena, so no eta_eff. Is spec D_F really U(8)-invariant there, with
+    the Dirac blocks present?
+L7  The indefinite-trace lemma (SR\notes\indefinite_trace_lemma_2026-10-28\NOTE.md): a Y^14 (7,7)
+    trace gives no tree-level D5 on the linear arena within the lemma's class (S4)-(S6).
+L8  The physical-hierarchy Hessian (RESULTS_2026-09-27_physical_hierarchy_hessian.md; scripts
+    phh_run.py, phh_common.py, vacuum_general_seed.py): at m_D/M_R ~ 1e-12 the SM vacuum is a saddle
+    with six shape tachyons at -2 c2 (1 - O(1e-23)); the shape mass m^2 = -2 c2 + 4 c4 (m(e_R)^2 +
+    m(u_R)^2); CCvS's point exactly marginal; a tachyonic Sigma direction.
+L9  (lower priority) RS rem:boundaries (l.1944), thm:commutant (l.1977), prop:dressing (l.2083),
+    cor:onebit (l.2116), rem:local (l.2157): where they use spectral-action input, is it used right?
+
+--- Cluster P: predictions that run spectral boundary data to low energy ---
+P1  The RG engines: scripts pt_engine.py, mp_common.py, pl_common.py, jl_common.py, pbm_common.py,
+    hfh_run.py, gut_rg.py, coupled_running.py, canonical_higgs_running.py (grep for others). Check the
+    beta functions (SM to the loop order used; PS and left-right stages), thresholds and matching,
+    the pole-mass conversion and the inputs, against a published benchmark (e.g. Buttazzo et al.
+    1307.3536 for SM couplings at high scales). Run a benchmark of your own.
+P2  The spectral boundary conditions as fed into each test, and whether they equal the relations
+    derived in the record (cluster F's F3; read F3's statement, not cluster F's verdict):
+    Test A, C1, C2 (RESULTS_2026-09-24_predictive_tests.md: M_t 181.7, DEAD); the Planck-scale tests
+    (RESULTS_2026-09-24_planck_scale_tests.md); Test M (RESULTS_2026-09-25_mpp_parity_top_mass.md:
+    M_t 173.53, PASS-SHARP at reduced Planck mass) and T2, T3B, T4 (RESULTS_2026-09-25_T*.md; T4
+    FAIL at M_Pl); the (k_tr, n) map (RESULTS_2026-09-27_planck_boundary_map.md); the finite-Higgs
+    hybrid (RESULTS_2026-09-27_finite_higgs_hybrid.md: M_t 186.2, DEAD); Test LD
+    (RESULTS_2026-09-27_testLD_covariant_majorana.md; RESULTS_2026-09-28_testLD_P_joint_continuation.md);
+    Test M-Sigma (RESULTS_2026-09-30_testMSigma_mpp_sigma_closure.md); the left-right parity value
+    m_R = 4.52e13 GeV (RESULTS_2026-09-24_adjoint_parity_tests.md); the PS portal running and the
+    canonical Higgs (RESULTS_2026-09-21_ps_portal_vacuum_running.md, RESULTS_2026-09-21_canonical_
+    higgs.md).
+P3  The 16 Sep reproduction of CCvS 2015 (SR\notes\step2_result.md: m_t ~ 186, m_H ~ 177): compare
+    with the numbers CCvS 1507.08161 publish, and with CCM's original m_t prediction, re-running if
+    needed.
+P4  Consistency: do all tests use the same boundary relations, scale conventions (M_Pl vs reduced
+    M_Pl, Lambda vs M_U) and input values? List every place they differ.
+
+--- Cluster K (wave 2): Lorentzian and Krein forms, and their propagation ---
+K1  The Lorentzian product as Reading A composes it (RA sec4_lorentzian.tex; RS prop:lorentzian
+    l.1172): D = D_M (x) 1 + chi_M (x) D_L with the adopted Grassmann J-bilinear; Job 1's finding that
+    every neutrino shell is non-real, and its stated cause (the nu_R Majorana block commutes with
+    chi_- while the Dirac blocks anticommute) (RESULTS_2026-09-26_lorentzian_spectral_action.md Job 1;
+    scripts lsa_job1_mass_shell.py, lsa_common.py, dt_fin.py, fst_check.py, jl_common.py).
+K2  The unique repair (RESULTS_2026-09-26_reading_A_lorentzian_repair.md; scripts rar_common.py,
+    rar_repair.py, fst_check2.py, fst_check3.py): (J_-, gamma_F) with D_F = chi_+ D_L ("equivalent to
+    Barrett's i D_E"); every shell physical with the Euclidean masses and seesaw; one of eight
+    candidate data with all four properties; the stated costs.
+K3  Propagation. Which finite operator did each later spectral-action computation use (the boundary
+    relations, the lock and its checks, the Hessian test, Tests M and LD, NAS, the partner slope)?
+    Does the repair change D_F^2, D_F^dagger D_F or the trace structure the (Euclidean) spectral
+    action sees? Flag any computation that used the pre-repair operator where it matters, or mixes
+    the two.
+K4  The Krein and Wick structure: RESULTS_2026-09-16_krein_triple.md (followonA_krein_triple.py),
+    RESULTS_2026-09-18_finite_wick_rotation.md (finite_wick_rotation.py), and the Krein sector's
+    "rho-adjoint pairing realises B = -A^dagger" (RESULTS_2026-09-22_krein_sector.md). Structure
+    only; its coefficients are F7.
+K5  The fermionic action (RESULTS_2026-09-17_fermionic_action.md; decisive_fermionic_action.py): the
+    Pfaffian of <J psi, D psi>, the factor 1/2, its sign, the fermion kinetic normalisation it
+    implies, and whether the bosonic and fermionic normalisations the record pairs (for the Yukawa
+    relations) are consistent.
+K6  (lower priority) The Connes-Lott/Elsner action (RESULTS_2026-09-17_connes_lott_elsner.md;
+    cle_action.py): "in both conventions, a ghost or exact degeneracy".
+
+--- Cluster Ua (wave 2): later uses in the notes and the one-loop vacuum tests ---
+Ua1 The one-loop vacuum tests that take spectral data as input (SR\notes\): bidoublet_tilt_2026-10,
+    rankone_orientation_2026-10, vacuum_e2e_2026-10, vacuum_e2e_3fam_2026-10, vacuum_gw_2026-10,
+    vacuum_gw_bidoublet_2026-10, vacuum_gw_fulldensity_2026-10, vacuum_su16_exchange_2026-10,
+    vacuum_su16_gw_race_2026-10 (another session's), vacuum_line_record_update_2026-10-21. For each:
+    which spectral-action input does it take (boundary relations, shapes, eta at the cutoff, the
+    "mass-independent reading", the regulator), and is it the input the record derives, with the same
+    conventions?
+Ua2 The vacuum-bit loop (SR\notes\vacuum_bit_loop_2026-10\). Its TARGET.md eta is the U(8)-breaking
+    sextet coefficient, a different eta from the single-trace eta = -4 alpha: check no file
+    confuses the two.
+Ua3 Notes that cite spectral-action results as reasons for closing a route (SR\notes\):
+    qg_bundle_scoping_2026-10, test_qg_i_2026-10, signature_transition_2026-10-13, test_s_2026-09-30,
+    kk_repair_2026-09-27, topology_cosmology_2026-09-29, declared_predictions_2026-09-28,
+    writeup_2026-09-28, dynamics_blueprint_2026-10 (sec. 9, the three obstructions),
+    obstruction_audit_2026-10-28, old_ideas_audit_2026-10-25, dynamics_options_2026-10-13,
+    gauge_bundle_mechanisms_2026-10-14, hls_scoping_2026-09-28, majorana_mechanisms_2026-09-27,
+    framework_design_2026-10-26, premise_audit_2026-10-25, outside_dynamics_2026-09-30,
+    dynamics_diagnosis_2026-09-25, dynamics_tests_2026-09-25, brainstorm_dynamics_2026-09-28,
+    door0_cfs_2026-10-16, door_h22_g_cs_parity_2026-10-15, cosmology_2026-10-10,
+    bundle_predictions_2026-10, creative_round_so10_2026-10-29, austermann_gauss_2026-09-26.
+    For each citing line: is the result used within its hypotheses (flat or curved, constant fields,
+    one Dirac-type sector, positive or completely monotone cutoffs, Euclidean or Lorentzian, tree or
+    one loop, the linear arena or the cone), with the right sign and numbers? Was any route closed by
+    a spectral-action result that does not apply to it?
+Ua4 RESULTS files after 27 Sep that use spectral-action inputs: RESULTS_2026-09-28_declared_input_
+    predictions.md (the NCG fermion-number U(1)), RESULTS_2026-09-30_testS_superselected_D5.md (the
+    spectral link), RESULTS_2026-09-30_testBAU-S_typeII_sign.md (the fermion-induced tadpole),
+    RESULTS_2026-09-28_hls_composite_gauge_fields.md, RESULTS_2026-09-27_cm_enlarged_tangent_group.md,
+    RESULTS_2026-09-27_hybrid_kk_finite.md, RESULTS_2026-09-27_sigma2_gauss_lead.md.
+Ua5 Trace each wave-1 finding listed in working\WAVE1_FINDINGS.txt through these files: where is the
+    affected result used, and what changes?
+
+--- Cluster Ub (wave 2): the papers, phase I-II and the summaries ---
+Ub1 The restatement (RS): every statement of a spectral-action result, at l.218-289, l.1424-1431,
+    l.1600-2250 (statements and hypotheses; the proofs are clusters F and L), l.2336, 2424, 2479 and
+    2729; and the submission copy ROOT\restatement_paper\submission_draft_2026-10-22\ (compare its
+    versions of these passages).
+Ub2 The lock paper (LOCK: intro.tex, vacuum.tex, sec3b_correlated.tex, appA_numerics.tex,
+    conclusion.tex, ABSTRACT_arxiv.txt), Reading A (RA sec7_spectral.tex, sec9_dynamics.tex,
+    appB_dynamics.tex, sec8_status.tex, sec11_quantum.tex) and the other splits (fg\ and record\ in
+    SR\paper_reading_A_split_2026-10-22\): is each theorem stated with its hypotheses, consistently
+    across the papers and with its proof?
+Ub3 The frozen phase I-II papers in ROOT\spectral_algebra_paper\: y14_dynamical_spectral_action.tex
+    (paper D, a vacuum-selection no-go for the minimal dynamical spectral action),
+    y14_activation_f2_note.tex (A2), y14_h15_threshold_note.tex (H), y14_cartan_spin_finite_algebra.tex
+    (C, thm:variational), and the superseded y14_spectral_algebra.tex and
+    y14_finite_geometry_extraction.tex (only to see whether an error there was carried into C, AP or
+    FM; AP and FM were deposited on 21 Aug). Check their spectral-action computations for the same
+    classes of error (traces, normalisations, signs, comparisons).
+Ub4 The monolith ROOT\paper\sm_from_lorentzian_metrics_standalone_clean.tex (495 pp; about 100 lines
+    mention the spectral action) and Paper I (ROOT\series\paper1_kinematic_core.tex): only the
+    passages the current record cites for spectral-action results.
+Ub5 One-line summaries of spectral-action results in ROOT\START_HERE.md, ROOT\PAPERS.md,
+    ROOT\context\*.md and SR\README.md: any drift?
+Ub6 Trace each wave-1 finding listed in working\WAVE1_FINDINGS.txt into the papers.

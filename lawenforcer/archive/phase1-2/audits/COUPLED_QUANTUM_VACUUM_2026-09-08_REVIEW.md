@@ -1,0 +1,31 @@
+# Independent review of the complete primitive-selector vacuum insertion
+
+8 September 2026. Reviewed the final [coupled quantum-vacuum note](COUPLED_QUANTUM_VACUUM_2026-09-08.md), its charged and full-real resolvents, checker/result, prior canonical selector Hessian and the actual gauge/sigma arrays. No earlier input or result is modified.
+
+**Verdict: accepted within its specified one-loop, fixed-action, subtraction and retained-sector scope.** The calculation now includes the charged and neutral massive primitive-selector insertion and the separate physical harmonic Wilson scalar. It gives a concrete stationarity equation, while retaining finite matching and the other physical determinants as unresolved inputs/calculations.
+
+## Joint resolvent and exact trace
+
+I independently checked the near row by writing u=d†(v,eta)=-v' in the bulk. The finite resolvent equation gives eta=C gamma v'/p². Substitution into the joint adjoint conormal row produces J†rho v=B_c a/p² with v'=Ja. The short zero-source solution then has v_s(0)=-tanh(p/4)J_s a/p. These signs reproduce M_p and the negative boundary correction in G_p. The finite sigma state is determined by its equation; it has not been discarded. Positivity of M_p follows from the actual bulk densities and positive sigma form.
+
+All four triangular hyperbolic integrals were evaluated independently in the reversed coordinate u=1-r and agree exactly with equation (7). The direct near-Neumann kernel gives the stated P and N terms. In the physical geometry tr(PK†)=0; the near response C_p is supported in the allowed junction plane, while K has its relevant column in the forbidden coset plane. Hence tr(C_p K†)=0 exactly, including its dependence on B_c. Replacing every I_ab by I_ab-1/(2p^4) is therefore valid and cancels all further algebraic terms. This proves the exponential remainder, rather than inferring ultraviolet behavior from the previously computed zero-momentum trace.
+
+The Loewner estimate C_p<=p I/tanh p follows from M_p>=tanh(p)J_l†J_l/p and remains true for rank-deficient J_l. Bounding the matrix trace by its dimension, the Hessian norm by one-half, and the elementary hyperbolic factors gives the displayed exponential integral tail. The eleven-dimensional full-real extension requires 44 in place of 12. Those bounds apply to the remaining exact momentum integral, not to matrix/quadrature rounding.
+
+## Neutral sector, harmonic projection and physical multiplicities
+
+The full-real construction uses the actual short X density 8/3, all fourteen junction coordinates and the real sigma form. I independently restricted its long Green function to the positive-charge eigenspace. It agrees with the previous complex charged Green function to 1.8e-14 across the reviewed momenta. This checks the neutral extension without assuming its spectrum is a charged duplicate.
+
+The constant unit M45 profile is the harmonic A1 kernel with no sigma component. Its K row and column couple only to itself; the kernel integrated on this profile is -cos(theta)/2. Independent integration of its Green function gives exactly the expected 1/p² pole to 3.6e-15. Removing that pole changes the full-real algebraic term from -2cos(theta)/p² to -3cos(theta)/(2p²), while leaving the subtracted finite remainder unchanged. The full-real massive vacuum weight is one-half, whereas the charged-complex weight is one. The neutral finite contribution is therefore the full real result minus twice the charged complex trace before applying these weights.
+
+For the remaining harmonic mode, differentiating the fixed-target off-shell Hessian gives m_h²=kappa sin²(theta)/L0² and (m_h²)'=3kappa sin(theta)cos(theta)/L0². The factor three is correct; differentiating along a moving selector target would be wrong. Combining this with the real Coleman--Weinberg derivative gives equation (15). The physical mass and canonical normalization use the corrected -Tr5 generator metric. The harmonic determinant is counted once and is not also retained as a massless factor in the massive insertion.
+
+## Renormalization and stationarity limits
+
+The power divergence is computed in the declared order: full graph trace first, then radial base-momentum cutoff. Its coefficient is not asserted universal under all regulators. The local-on-the-base Wilson potential counterterm has the correct opposite angular derivative, and its decomposition into kappa and target counterterms is algebraically correct. These are divergent jets; they do not select finite matching. The massless power subtraction is integrable at p=0, and the exponential remainder makes the finite integral well defined in that named prescription.
+
+The harmonic MS-bar contribution and the massive power-subtracted contribution can appear together when the renormalized local potential carries the corresponding finite scheme choices. Neither prescription fixes the independent total tadpole. The stated real-sector completion does not include neutral Real fermions, other scalar/PQ/metric interactions or finite-base images.
+
+I independently bracketed the minimum of the retained kappa function rather than using the author's Lambert-W implementation. It occurs at kappa=2.719501020231201 and has value approximately 0.103732339775267. The unique-minimum argument and the separate coefficient-box lower bound are correct. The note now correctly distinguishes the rigorous conditional box theorem from the exact S2 numerical claim: the inherited coefficients lack directed complete enclosures, so the latter remains a numerical exclusion diagnostic. It also retains the restriction to the named subtraction subclass and to a formal one-loop function; the result is not a nonperturbative or all-sector no-go theorem.
+
+Twenty independent controls pass in [the review checker](COUPLED_QUANTUM_VACUUM_2026-09-08_REVIEW_CHECKS.py) and [result](COUPLED_QUANTUM_VACUUM_2026-09-08_REVIEW_RESULT.json). These include exact scalar integrals and target jets, multi-angle projector/positivity checks, full-to-charged restriction, harmonic subtraction and an independently bracketed minimum. No further numerical or normalization repair was required after the earlier physical-generator correction had already been incorporated.

@@ -1,0 +1,297 @@
+REFEREE REPORT, Test RV (17 Nov 2026)
+=====================================
+Read: PROTOCOL_RV.txt, NOTE.md (re-read after sections 0, 3, 4, 5 were filled at 16:26), rv_check.py and output,
+rv_posthoc.py and both outputs, FREEZE_WITNESS_RV.txt (with run history), Test WN (NOTE, DISPOSITIONS_WN), S8.tex
+(sec:widen, fib:sub:status, premises A1-A5).
+Own checks: working/referee/ref_rv_exact.py (sympy, exact; 27 PASS, 0 FAIL; output ref_rv_exact_output.txt) and
+working/referee/ref_rv_numeric.py (20 PASS, 0 FAIL; output ref_rv_numeric_output.txt). The exact script builds
+Sym^2, the two-forms and the vectors from tensors, independently of wn_check.py. The numeric script reuses the WN
+generators and rv_check's cov_basis (definitions only, no search).
+
+VERDICT
+ Theorem RV is CORRECT AS STATED: every step of the proof holds, and I found no counterexample within its premises.
+ Lemma R1, Lemma R2, the weight table and Proposition R3 are correct.
+ The claims built on the theorem in NOTE sec. 0, 4 and 5 are overstated in three places (MUST-FIX 1-3). In short:
+  (a) the hypotheses as stated do not determine Pi or the theory: k^2 - Pi_deDonder also satisfies all of them;
+  (b) "(A3) is derived" is not fair: for the true gauge plane, nullness is EQUIVALENT to the constant-rank
+      premise (referee's Lemma L below), so (A3) is renamed, not removed;
+  (c) "consistency excludes the rivals" is not shown: Maxwell + Kalb-Ramond is a healthy free theory on
+      Lambda^1 + Lambda^2 whose Feynman-gauge form has signature (6,4). It is excluded by the premise that the gauge
+      plane is null (irreducible symmetry), not by any inconsistency.
+ Recommendation: MAJOR REVISION of the statement and of the wording; the mathematics stands and can be made stronger
+ and cleaner with Lemma L and the uniqueness result U below. 3 MUST-FIX, 6 SHOULD-FIX, 7 MINOR.
+
+-----------------------------------------------------------------------------------------------------------------
+1. "WHERE IT COMES FROM" (NOTE sec. 2)
+-----------------------------------------------------------------------------------------------------------------
+ The passage is correct. Proof, filling the one step the note skips. K + N = k^2 B and K = 0 on G_k = ker K give
+ N g = k^2 B g on G_k. So rank N >= dim G_k always, and the assumption "rank N = dim G_k" is minimality: im N = B G_k.
+ N symmetric gives ker N = (B G_k)^perp(Euclid) = G_k^perp(B). If g lies in G_k and in G_k^perp(B) then N g = 0 =
+ k^2 B g, so g = 0: G_k is B-nondegenerate (the note uses this without saying it), T = G_k + G_k^perp(B), and
+ N = k^2 B Proj. (F1)-(F3) follow, with (F1) needing a Lorentz-covariant gauge-fixing term (say so).
+ Is the rank assumption natural? Yes. For a Faddeev-Popov term N = F^T C F with as many gauge conditions as
+ independent gauge parameters, rank N <= dim G_k automatically. It does not smuggle in the conclusion. What it does
+ say, equivalently, is K = k^2 B (1 - Proj): the gauge-invariant operator is k^2 B on the B-orthogonal complement of
+ the gauge directions.
+ Checked explicitly (ref_rv_exact.py sec. 1): with F_mu = k^nu h_{mu nu} - (1/2) k_mu tr h, N = 2 F.F and
+ B = G_{-1/2}: N B^-1 N = k^2 N exactly; Pi = B^-1 N is h -> k (.) (h.k - (1/2) k tr h); K = k^2 B - N kills k (.) xi and
+ equals the Fierz-Pauli symbol entry by entry. For lambda = 0, -3/4, -1 no multiple of N satisfies the identity.
+ Maxwell: Pi = k k^T eta, checked. Kalb-Ramond: Pi b = k ^ (i_k b) satisfies (F1)-(F3) with the metric form, generic
+ rank 3, null rank 2; at null k the true gauge plane is k ^ V (dim 3) and im Pi(k) = k ^ k^perp (dim 2). The gauge
+ direction k ^ l (l the conjugate null vector) has norm -(k.l)^2: it is NOT null. See MUST-FIX 3.
+
+ Healthy free gauge theories whose Feynman gauge is NOT of this form. The premise is narrower than "a free local
+ gauge theory" in these ways, which should be listed in sec. 6:
+  (i)   Reducible symmetries (Kalb-Ramond; transverse diffeomorphisms): a Feynman structure may exist, but the rank
+        drops on shell and the on-shell gauge plane is not B-null (Lemma L). Their covariant quantisation needs
+        ghosts for ghosts and extra fields; B alone is not the whole inner product of the unphysical sector.
+  (ii)  WTDiff (unimodular) linearised gravity, the classical exception to the uniqueness of Fierz-Pauli
+        (Alvarez, Blas, Garriga, Verdaguer 2006): same field content Y (+ 1), healthy, two helicity-2 modes. It
+        has NO Feynman structure: on Y the covariant quadratics are alpha k^2 + beta D with D of eigenvalues
+        0 (x5), k^2 (x3), (3/2) k^2 (x1), so no projector of rank 3 exists (hand computation). It is therefore
+        excluded by the premise, not by the theorem. Since it is the best-known rival of linearised GR for the same
+        module, it must be named.
+  (iii) First-order formulations. First-order Maxwell has fields (A, F), i.e. the module V + L2 = Lambda^1 + Lambda^2
+        of rank 10: one of WN's rivals is literally the field content of a healthy free theory. Its kinetic
+        operator is not homogeneous of degree two and no ultralocal B is defined. Excluded by "second order".
+  (iv)  Massive / Stueckelberg systems: K + N = (k^2 + m^2) B is not homogeneous. "Homogeneous of degree two" means
+        massless with no dimensionful mixing; say so.
+  (v)   Gauges of other weights (xi != 1, de Donder with another trace coefficient): not of the form, but the same
+        theories have a Feynman gauge, so nothing is lost.
+  (vi)  Zeroth-order symmetries (shifts, Weyl rescaling): the gauge directions are whole fields absent from K. Then
+        Pi contains k^2 x (constant projector), which vanishes at null k: "gauge directions that disappear on
+        shell". Excluded by constant rank.
+
+-----------------------------------------------------------------------------------------------------------------
+2. LEMMAS R1, R2 AND THE WEIGHT TABLE
+-----------------------------------------------------------------------------------------------------------------
+ R1: correct. (B Pi)^T = B Pi gives Pi^T B Pi = B Pi^2 = k^2 B Pi.
+ R2: correct. Pi(e^t k) = e^{tH} Pi(k) e^{-tH} = e^{2t} Pi(k) gives [H, Pi(k)] = +2 Pi(k), so Pi(k) T_a lies in
+ T_{a+2}: the direction of the shift is right. J and the null rotations fix k, so they commute with Pi(k); H
+ normalises it; the ray stabiliser in Spin^+(1,3) is connected (its only extra element, -1, acts on End T
+ trivially). So im Pi(k) is invariant under the full stabiliser of the ray.
+ Table: all eleven rows recomputed (ref_rv_numeric.py A): W 6, Y+1 4, S3+1+1 4, L2+V 3, L2+M 2, L2+4x1 2, V+V+2x1 2,
+ V+M+2x1 1, V+6x1 1, M+M+2x1 0, M+6x1 0. All agree.
+ Independent of the search, I computed the maximal rank at null k over the WHOLE linear space of covariant
+ quadratics (random coefficients, no projector condition): W 0, Y+1 4, S3+1+1 0, L2+V 3, L2+M 2, L2+4x1 2,
+ V+V+2x1 2, V+M+2x1 1, V+6x1 1, M+M+2x1 0, M+6x1 0. So the bound is attained except on W and S3+1+1, where every
+ covariant quadratic VANISHES at null k: (1,1) x (2,0) contains neither (2,0) nor (0,2), so on W Pi = k^2 A; the same
+ for (3/2,0). The helicity-refined bound sum_{a,h} min(dim T_{a,h}, dim T_{a+2,h}) (Pi commutes with J) gives W 2 and
+ S3+1+1 0. Either remark removes the need to quote WN's Theorem A for W (MINOR m1).
+
+-----------------------------------------------------------------------------------------------------------------
+3. THEOREM RV, STEP BY STEP
+-----------------------------------------------------------------------------------------------------------------
+ dim P_k = 4: correct. R1 gives nullness; (N3b+) and Lemma why:lem:index give signature (10 - d, d); (N2) allows
+ d in {0, 4, 6, 10}; d = 6, 10 leave a quotient of negative dimension; d = 0 is a definite form, on which L acts
+ trivially, against (N0). Note that (N2) is doing real work: without it Maxwell + six scalars (d = 1, signature
+ (9,1), eight physical modes) is a healthy theory satisfying everything else. Say so (SHOULD-FIX S4).
+ Module list: complete (L is semisimple, so T is completely reducible; real irreducibles of dimension <= 10 are
+ 1, V, M, L2, S3, Y, W).
+ Exclusion of W and S3+1+1: correct (and see above for a shorter argument).
+ On Y+1: im Pi(k) = Pi(T_{-2}) + Pi(T_{-1}) + Pi(T_0) lies in T_0 + T_1 + T_2, so P_a = 0 for a < 0; Lemma A1(ii)
+ (which needs (N3b+)) gives P_a = T_a for a > 0, three dimensions; so dim P_0 = 1 and P_0 = Pi(k) T_{-2}. T_{-2}
+ has helicity 0 and Pi commutes with J, so P_0 lies in span(u, s). u is not null (T_0 of Y is B-nondegenerate and u
+ is orthogonal to the helicity +-2 plane); s is not null (Y is orthogonal to 1 by Schur). Correct.
+ Existence of E: Hom_L(Sym^2 V, Y+1) is two-dimensional, E_{a,b} as stated; k(.)k is traceless of weight 2;
+ k(.)x, k(.)y are traceless of weight 1; k(.)l has trace 2 k.l != 0 and a nonzero traceless part along u. Correct. Both
+ null lines of the (1,1) plane span(u, s) are reached (b/a of either sign); the conclusion is the same for both.
+ B o E = c G_{-1/2}: Schur plus (fib:star) (2a' + 4b' = 0). Correct. c > 0 and (6,4) from (N3b+). Correct.
+ So the theorem is correct as stated.
+
+ What the stated hypotheses do NOT give (ref_rv_exact.py sec. 2, exact):
+ For k^2 != 0, Pi/k^2 commutes with the stabiliser of k, so on Sym^2 it is a scalar a on spin 2 (5 dims), a scalar
+ b on spin 1 (3 dims) and a 2x2 matrix C on the spin-0 plane span(eta, kk/k^2). In the basis
+ O1 = k^2 h, O2 = k^2 eta tr h, O3 = kk tr h, O4 = eta (k.h.k), O5 = k (.) (h.k), with Pi = sum c_i O_i:
+     a = c1,  b = c1 + c5,  C = [[c1 + 4c2 + c4, c2 + c4], [4c3 + 2c5, c1 + c3 + 2c5]].
+ Pi^2 = k^2 Pi iff a, b in {0,1} and C^2 = C; generic rank = 5a + 3b + rank C.
+ RESULT U (uniqueness). Generic rank 4 iff a = 0, b = 1, rank C = 1, i.e. c1 = 0, c5 = 1, c2 = c3 c4 / 2,
+ c4 = -(1 + c3)/(1 + 2 c3). This one-parameter family is exactly { E_b Pi_dD E_b^-1 : b != 0 }, E_b = (traceless
+ part) + b (trace part), b = -1/(1 + 2 c3) (verified symbolically). So on Y+1 every structure of generic rank 4 is
+ the de Donder structure up to the automorphisms of the module; all have constant rank 4; and G_lambda Pi_dD is
+ symmetric iff lambda = -1/2, so (F3) ALONE fixes B o E = c G_{-1/2}, without nullness. This closes the item "a hand
+ proof that no rank-dropping structure exists on Y+1 is not written" and proves that K is Fierz-Pauli.
+ COMPLEMENT. Pi' = k^2 - Pi_dD satisfies (F1)-(F3) with the same B, has generic rank 6, and at null k
+ Pi'(k) = -Pi_dD(k): rank 4, image k(.)V, null, positive quotient. It satisfies EVERY hypothesis of Theorem RV as
+ stated. Its "gauge-invariant operator" is K' = B Pi_dD, the de Donder gauge-fixing term itself, with a
+ six-dimensional gauge symmetry and ghosts; it is not linearised gravity. In general Pi -> k^2 - Pi maps Feynman
+ structures to Feynman structures with the same image at null k. The structures on Y+1 with null rank 4 are exactly
+ the de Donder family (generic rank 4) and its complements (generic rank 6); ranks 5 and 7 are impossible.
+ The protocol's (F4) had "rank 4 at every null k AND at generic k"; the NOTE's theorem dropped the generic half.
+ The script never sees the complement because it imposes tr Pi = 4 k^2. See MUST-FIX 1.
+
+-----------------------------------------------------------------------------------------------------------------
+4. PROPOSITION R3 (THE REDUCIBLE LOOPHOLE)
+-----------------------------------------------------------------------------------------------------------------
+ All five cases are correct, and the classifications used are complete:
+  - No degree-two covariant maps V <-> 1, L2 <-> 1, L2 <-> V, M <-> 1 ((1,1) x (1/2,1/2) has no (0,0); (1,1) x (1,0)
+    = (2,1) + (1,1) + (0,1); (1,1) x (1/2,0) = (3/2,1) + (1/2,1)). Basis dimensions agree with the script: V 2,
+    L2 4, V+6x1 2 + 36, V+V+2x1 8 + 4, L2+V 4 + 2, L2+4x1 4 + 16, M+M+2x1 12 (all k^2 A).
+  - V (x) R^2: the general covariant quadratic is kk^T eta (x) X + (k^2 - kk^T eta) (x) Y with X, Y arbitrary 2x2;
+    projector iff X, Y projectors. Rank = rank X + 3 rank Y + rank(scalar part); rank 4 is (1,1,0), (0,1,1) or
+    (2,0,2). The note's sentence covers (1,1,0) and "with a scalar part" covers the other two. Note p_L and p_T may
+    project onto different lines; the argument only uses the line of p_T, so it is fine.
+  - L2: End_{SO(3)} of R^3 (x) R^2 is M_2(R), all four polynomial, so the invariant 3-planes for timelike k are
+    R^3 (x) (a line) = R_theta(k ^ V): complete. Invariant forms: rho <., R_phi .>, since * is self-adjoint for the
+    metric form: complete. On R_theta(k^V) the form is rho cos(phi + 2 theta)(k^2 xi.xi' - (k.xi)(k.xi')) because
+    (k ^ xi) ^ (k ^ xi') = 0: correct. (For spacelike k the stabiliser is SO(1,2) and the same list holds.)
+  - Rank bookkeeping for L2+V ((3,1) or (0,4)) and L2+4x1 ((3, scalar 1) or scalars 4): complete.
+ But the case analysis is unnecessary. The following is general, covers Y+1 and W as well, and is a three-line proof.
+
+ LEMMA L (referee). Let Pi be a Feynman structure, k null, t a covector with k.t != 0, and let r be the rank of
+ Pi(k + eps t) for small eps != 0. Let G = lim_{eps -> 0} im Pi(k + eps t) (it exists: a rational family of
+ subspaces in one variable extends). If G is totally B-null, then rank Pi(k) = r and im Pi(k) = G.
+ Proof. Take g(eps), n x r, analytic, of rank r at eps = 0, spanning im Pi(k + eps t). With k'^2 = eps(2 k.t + eps t^2)
+ and M = g^T B g (invertible for eps != 0, because Pi/k'^2 is a B-orthogonal projector), Pi = k'^2 g M^-1 g^T B. So
+ S := k'^2 M^-1 = g^+ Pi B^-1 (g^+)^T is analytic at 0, and M S = k'^2. Nullness gives M = eps M_1 + O(eps^2), hence
+ M_1 S(0) = 2 k.t != 0 and S(0) is invertible. Then Pi(k) = g(0) S(0) g(0)^T B has rank r and image G.  QED
+ With R1 as the converse: THE ON-SHELL GAUGE PLANE IS NULL IF AND ONLY IF THE RANK DOES NOT DROP.
+ Consequences: (1) R3 for all eleven modules at once; (2) the remark "On Y+1 without (F4)" is settled (also by U);
+ (3) (F4) and (A3)-for-the-true-gauge-plane are the same premise, see MUST-FIX 2. Checked numerically on de Donder
+ (null, constant), on the complement, on Kalb-Ramond and on Maxwell + KR (not null, rank drops)
+ (ref_rv_numeric.py D). The post-hoc output agrees: every rank-dropping structure reports "limit plane not null".
+ Is "on Y+1 a hand proof is not written" an important gap? For Theorem RV as stated, no. For the statement the
+ paper wants (sec. 5: "the gauge symmetry is that of linearised gravity"), yes; U and L fill it.
+
+-----------------------------------------------------------------------------------------------------------------
+5. ATTEMPTED COUNTEREXAMPLES
+-----------------------------------------------------------------------------------------------------------------
+ Within the premises: none exists. The exclusion of the ten other modules rests on R2 (and on the linear-space rank
+ test above, which does not depend on any search). On Y+1 the conclusion is forced.
+ Just outside the premises, things that pass or nearly pass:
+  (a) k^2 - Pi_dD on Y+1 (sec. 3 above): passes the theorem's hypotheses; not gravity. Conclusion of the theorem
+      still true for it.
+  (b) Maxwell + Kalb-Ramond on L2 + V: Pi = kk^T eta (+) k ^ i_k, B = eta^-1 (+) (metric form on 2-forms). (F1)-(F3)
+      hold; B has signature (3,1) + (3,3) = (6,4), so (N0) and (N2) hold; generic rank 4; null rank 3. The physical
+      modes are two photon helicities and the one Kalb-Ramond scalar e1 ^ e2, all of positive norm. With
+      P_k = im Pi(k) (dim 3) the quotient has signature (3,1): the extra negative direction is k ^ l, which is a
+      gauge direction of the reducible symmetry, not a physical ghost. So the theorem excludes this healthy theory
+      only by counting a reducible gauge mode as physical. It has three physical modes, not two, and its on-shell
+      gauge plane is four-dimensional but not null.
+  (c) Without (N2): Maxwell + 6 scalars, signature (9,1); passes everything else.
+ Relaxations (limits, not errors):
+  - Degree four (higher-derivative, Pi^2 = k^4 Pi): Pi shifts the weight by 4; the bound is at most 2 on every
+    module (W 2, Y+1 1, others 0), so nothing has rank 4. But on-shell analysis of k^4 operators is different
+    (double poles), so the literal definition is not the right test there.
+  - Degree one or mixed degree (first-order actions): weight shift 1; the helicity-refined bound is 6 on L2+V and
+    4 on V+V+2x1, V+M+2x1 and M+M+2x1 (ref_rv_numeric.py E). This is where WN's stage-C symbols live, and first-order
+    Maxwell (A, F) on L2+V is a real theory. No analogue of (F2) was formulated; the theorem says nothing here.
+  - Grassmann-odd T: B antisymmetric on spinors, first-order kinetic operator; outside. The bosonic reading of
+    M+M+2x1 is excluded trivially (Pi = k^2 A vanishes on shell).
+
+-----------------------------------------------------------------------------------------------------------------
+6. THE SCRIPTS
+-----------------------------------------------------------------------------------------------------------------
+ - rv_check.py tests what the protocol says: (F2) with tr Pi = 4k^2 by least squares over the covariant basis, then
+   ranks, then (F3) and (F5) for constant-rank-4 groups only. The covariant bases have the right dimensions.
+ - It can miss solutions. The solution set is a union of components (one per distribution of the rank over the
+   blocks, each an orbit family under the commutant); 27-42 % convergence and two rank types per module do not
+   show that every component was sampled. E.g. on V+6x1 the hand list has four types and the run shows two rank
+   signatures. This does not matter for the theorem, which rests on R2; but "FAILS (search)" alone would not have
+   been evidence of absence. The linear-space rank test (my A) is the right numerical check: it is exhaustive.
+ - The trace constraint hides the complement structures (generic rank 6, null rank 4) on Y+1.
+ - The 8 % Maxwell rate is a two-parameter problem with four isolated solutions and one of them of trace 1; the
+   low rate is local minima of the least-squares objective, not a bug. Harmless.
+ - Tolerances. f5() in rv_check.py has the same weakness that produced the post-hoc artefact: signature(Bc)[2] with
+   an absolute 1e-8 and nullness < 1e-7 absolute, on unnormalised random combinations of forms. In run 1 f5 was
+   called only on Y+1 (two forms, lambda read off exactly, residuals 1e-14), so it did not bite. The post-hoc fix
+   (normalise, reject condition number > 1e6) is right; apply the same to f5 if the script is re-run.
+ - "lambda values [-0.5]" on Y+1: these are 40 members of the family E_b Pi_dD E_b^-1, identified through their
+   null plane. Correct, and consistent with U; but "all 108 are the de Donder one" should read "de Donder up to
+   the automorphisms of Y+1".
+ - Freeze: the protocol hashes and the run history are in order; the post-hoc work is labelled as such.
+
+-----------------------------------------------------------------------------------------------------------------
+7. OVERCLAIMS AND NOVELTY
+-----------------------------------------------------------------------------------------------------------------
+ "The gauge symmetry is that of linearised gravity" (sec. 5): not proved in the note (only the null plane is), and
+ false under the stated hypotheses (the complement). True with generic rank 4 added, by U.
+ "(A3) is derived" (sec. 0, 5): R1 derives nullness of im Pi(k). The physical gauge plane is the limit plane, and by
+ Lemma L it is null iff the rank is constant. So taking P_k = im Pi(k) to BE the gauge plane is equivalent to
+ assuming (A3) for the true gauge plane. Moreover (F3) is the identification of B with the Feynman-gauge inner
+ product, which S8 fib:sub:status already states is what (P) amounts to. (A3) is relocated into (F3) + (F4).
+ "Consistency premise / consistency condition" (title, sec. 0, 5): the premise is structural (second order,
+ massless, ultralocal Feynman form, irreducible symmetry). Healthy theories violate it (1(i)-(iii), 5(b)).
+ "The rivals are excluded whether or not the gauge symmetry is reducible" (sec. 4): true only in the sense that no
+ rival has a NULL on-shell gauge plane. Reducible theories never do (Lemma L), healthy or not.
+ "No second-order local action has that" (sec. 4, last sentence on L2+V): shown only within Feynman structures.
+ Novelty (from memory, no search). Known: uniqueness of the ghost-free massless spin-2 Lagrangian for a symmetric
+ tensor (van Nieuwenhuizen 1973, by the Barnes-Rivers spin projectors; result U is that computation restricted to
+ polynomial projectors, and Pi_dD/k^2 = P^1 + a rank-one spin-0 projector is standard); the exception WTDiff
+ (Alvarez et al. 2006); the de Donder identity N B^-1 N = k^2 N (implicit in 't Hooft-Veltman); Weinberg 1964-65:
+ a field of type (A,B) carries helicity B - A, potentials need gauge invariance - Lemma R2 is a weight argument of
+ that kind applied to the gauge-fixing symbol. I do not know a statement of: (i) R2 as a rank bound on Feynman-gauge
+ symbols; (ii) the classification over all rank-10 modules; (iii) Lemma L. So the result is not van Nieuwenhuizen
+ restated (he fixes the field; here the module is the unknown), but on the module Y+1 it adds nothing to him, and
+ the new part is elementary. Present it as a short classification with standard ingredients, and cite vN, Alvarez
+ et al., Weinberg, and Barnes-Rivers.
+
+=================================================================================================================
+MUST-FIX
+=================================================================================================================
+M1. Theorem RV does not determine Pi or the theory; sec. 5's "the gauge symmetry is that of linearised gravity" is
+    unproved and, as stated, false (k^2 - Pi_dD passes). FIX: restore the protocol's (F4) in the theorem (rank 4 at
+    generic k as well, or: the on-shell gauge plane lim im Pi(k') is P_k), and add to the conclusion: "Pi =
+    E Pi_dD E^-1 and K = k^2 B - B Pi is the Fierz-Pauli operator transported by E". Proof: result U (sec. 3 above;
+    ref_rv_exact.py sec. 2). Without (F4), state the conclusion as "Pi is E Pi_dD E^-1 or k^2 - E Pi_dD E^-1".
+M2. "(A3) is derived" must be withdrawn or qualified in sec. 0 and sec. 5 and in the proposed paper statement.
+    FIX: state Lemma L and say: "given a Feynman structure, the on-shell gauge plane is null if and only if the
+    rank of Pi does not drop on shell (the symmetry is irreducible and no field is absent from the action). So
+    (A3) is equivalent to that premise; it follows from (F2)-(F3) and constant rank, where (F3) is the
+    identification of B with the Feynman-gauge inner product (S8 fib:sub:status)". Proposed paper wording:
+    "Suppose the gauge directions of T are those of a free, massless, second-order local gauge theory with an
+    irreducible gauge symmetry, in a Feynman gauge whose kinetic form is B. Then ... T is the space of metric
+    variations, B = c G_{-1/2}, and the theory is linearised gravity (Fierz-Pauli in de Donder gauge)."
+M3. The note must not say or imply that consistency excludes the rivals. FIX: in sec. 0, 4, 5 and 6 replace
+    "consistency premise" by a neutral name (e.g. "Feynman-gauge premise"), delete "So the rivals are excluded
+    whether or not the gauge symmetry is reducible", and add: "Maxwell plus a Kalb-Ramond two-form is a healthy
+    free theory on Lambda^1 + Lambda^2 whose Feynman-gauge form has signature (6,4); it has three physical modes, its
+    symmetry is reducible, and its on-shell gauge plane is four-dimensional but not null (k ^ l has negative norm).
+    It is excluded by the nullness/irreducibility premise, not by unitarity." Also name WTDiff gravity (no
+    Feynman structure) and first-order Maxwell on Lambda^1 + Lambda^2 (not second order) as healthy theories outside
+    the premise. The answer to the S8 reviewer's question is then honest: "the rivals are excluded within
+    irreducible second-order Feynman-gauge theories; a reducible one, Maxwell + two-form, survives as a consistent
+    theory with the same quadratic space".
+
+SHOULD-FIX
+S1. Replace Proposition R3's case analysis by Lemma L (keep the cases as an illustration if wished). It also
+    settles "On Y+1 without (F4)".
+S2. Sec. 2: add the missing step (G_k is B-nondegenerate because N g = k^2 B g), say that N must be Lorentz
+    covariant, and that the converse gives a gauge symmetry generated by Pi itself (a redundant parametrisation;
+    for de Donder it factors through the first-order generator k (.) xi).
+S3. Sec. 6, limits: list (i)-(vi) of sec. 1 above; in particular "homogeneous of degree two" = massless, no
+    Stueckelberg mixing, no first-order formulation.
+S4. State where (N2) is used and that it is needed: without it Maxwell + six scalars (signature (9,1)) satisfies
+    all other premises. The count "ten fields, four gauge parameters, two physical modes" comes from (N2).
+S5. Sec. 0: "on Y+1 all 108 structures found are the de Donder one" -> "are conjugates of the de Donder structure
+    by the automorphisms of Y+1 (a one-parameter family; result U shows there is nothing else at generic rank
+    4)". Add that the search imposes tr Pi = 4k^2 and so cannot see structures of other generic rank.
+S6. Novelty paragraph: cite van Nieuwenhuizen 1973 and Barnes-Rivers for U, Alvarez-Blas-Garriga-Verdaguer 2006
+    for WTDiff, Weinberg 1964 for the weight argument; say that on Y+1 the result is classical and that what is
+    new is the classification over modules (R2), and Lemma L if no reference is found. A literature search is
+    still owed before the paper claims novelty.
+
+MINOR
+m1. W and S3+1+1: every covariant quadratic vanishes at null k (no (1,1) channel), so they fail without WN's
+    Theorem A. The table's "6" for W is a correct bound but far from sharp; add the helicity-refined bound (W 2,
+    S3+1+1 0) or the remark.
+m2. Lemma R2: say that Pi(k) commutes with J, so the bound refines by helicity; the proof on Y+1 uses this
+    (T_{-2} has helicity 0).
+m3. Theorem RV proof: "the helicity-0 plane of T_0 spanned by u and s" has signature (1,1), so there are two
+    null lines; both are reached by E_{a,b} (the sign of b/a). Say so.
+m4. (F3) alone gives lambda = -1/2 on Y+1 at generic rank 4 (G_lambda Pi_dD symmetric iff lambda = -1/2); nullness
+    is then a consequence twice over. Worth a sentence.
+m5. rv_check.py f5(): absolute tolerances on unnormalised forms (the artefact class already found in the
+    post-hoc). Did not bite in run 1. Normalise if re-run.
+m6. Sec. 4, last paragraph on L2+V: "no second-order local action has that" -> "no Feynman structure has that".
+m7. Sec. 3, closing paragraph: "which only spin-two content has" -> "which among the rank-10 modules with a
+    symmetric form only Y has (W has weight -2 vectors, but of helicity +-2, and no covariant quadratic map)".
+
+SUMMARY OF OWN CHECKS
+ ref_rv_exact.py: de Donder identity, Pi_dD formula, K = Fierz-Pauli; block form (a, b, C) of all covariant
+ quadratics on Sym^2; the generic-rank-4 solution set is exactly the Aut-orbit of de Donder; (F3) forces
+ lambda = -1/2; complement structure; Maxwell; Kalb-Ramond (rank 3 -> 2, k ^ l of norm -4, e1 ^ e2 of norm +1);
+ Maxwell + KR signature (6,4), ranks (4, 3).  27 PASS, 0 FAIL.
+ ref_rv_numeric.py: weight table; helicity-refined bounds; maximal null rank over the full linear space for all
+ eleven modules; complement; Lemma L on four structures; Maxwell + KR quotient (3,1); bounds for degrees 1, 3, 4.
+ 20 PASS, 0 FAIL.

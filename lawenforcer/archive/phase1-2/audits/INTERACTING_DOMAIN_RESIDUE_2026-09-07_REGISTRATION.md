@@ -1,0 +1,13 @@
+# Interacting boundary gauge completion and residue: registration
+
+7 September 2026. New unnumbered successor construction, registered before computation. Frozen Cards, engines and all preceding audit artifacts remain read-only.
+
+Construct a genuine interacting gauge/boundary/ghost completion for the actual positive transverse Robin/shear operator if its coefficients admit one. First eliminate redundant boundary coordinates and identify the exact physical boundary mass form, its kernel and its symmetry. Test whether a compact gauged homogeneous sigma model reproduces this form in unitary gauge and supplies precisely the missing Goldstone/gauge directions. Derive its BRST action and a closed positive gauge-fixed Hilbert complex, including boundary domains. Distinguish the interacting local action from a free spectral Stueckelberg tower.
+
+Then prove the strongest tractable inserted heat/relative-residue estimates in this supplied completion, keeping counterterms, reference matching, ultraviolet remainders and light modes explicit. Primary literature supports external facts; the new algebra and operator arguments must establish the actual matching. Finite tests check transcription and retain negative controls; sampled meshes or momentum tails will not be presented as continuum proofs.
+
+New files are restricted to audits/INTERACTING_DOMAIN_RESIDUE_2026-09-07*. Required outputs are an analytic note, executable checker, result JSON and this registration. No physical pole or parent-theory selection will be claimed without the necessary derivation.
+
+Completion: the same-prefix note, checker and JSON are supplied. Twenty-one exact or finite transcription checks pass. The analytic result includes the compact sigma completion, physical quotient measure, closed first-order complex, index/light modes, quantitative active gap, finite-cutoff inserted control and a fixed-s ordinary scalar/ghost reference-subtraction theorem with an inverse-cutoff remainder. The full hybrid vector–Goldstone differentiated ultraviolet estimate, its numerical residue and the full physical pole remain open. The Card's literal common normalization is retained; a separate overall action rescaling is explicitly identified as a successor rematching choice.
+
+Independent review confirmed the domain/gap factors and the local subtraction argument. The note additionally records the all-finite-order local-cancellation corollary: any fixed inverse-power ultraviolet remainder is available, with order-dependent finite constants at fixed s. This does not extend the theorem to A1 or supply a uniform family constant.

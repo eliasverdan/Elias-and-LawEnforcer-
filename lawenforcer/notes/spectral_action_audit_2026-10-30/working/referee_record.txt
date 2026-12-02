@@ -1,0 +1,292 @@
+REFEREE REPORT -- record-file corrections of the spectral-action audit (30 Oct 2026)
+Referee: independent (Claude), 31 October 2026
+Scope: the RECORD-FILE corrections only (not the papers): START_HERE.md, PAPERS.md,
+context/*.md, restatement_paper/README.md, spectral_route_2026-09/README.md, the eleven
+RESULTS/AUDIT/MANUSCRIPT_UPDATE errata, the dated notes in 19 note files; NOTE.md sections 4 and 7.
+Inputs: working/apply/diff_record.txt; working/apply/apply_results_errata.py, apply_notes.py,
+apply_summaries.py; working/V1/V1_report.txt, working/V2/V2_report.txt, working/Ub/Ub_report.txt,
+working/Ua/Ua_report.txt; NOTE.md.
+Grades: MUST = wrong number/statement, misstated finding, a frozen part or pin broken;
+        SHOULD = unclear, incomplete, inaccurate count; MINOR = style.
+Format of each finding: [ID] GRADE -- file:line -- what is wrong -- fix.
+Findings are appended as they are found (in the order found, not by grade).
+
+==========================================================================================
+FINDINGS
+==========================================================================================
+
+[R1] MUST -- spectral_route_2026-09/notes/declared_predictions_2026-09-28/protocol_v3.txt l.584 and l.686
+  (and, as its generator input, protocol_v2.txt l.565 and l.667).
+  What is wrong: protocol_v3.txt is not an ordinary note. Its title line reads "-- frozen protocol (28 September
+  2026)" and l.9 "Everything above the marker line is frozen"; its marker is its LAST line (l.1264). At HEAD its bytes
+  up to and including the marker are IDENTICAL to the frozen prefix of RESULTS_2026-09-28_declared_input_predictions.md
+  (sha256 0dcfbbcf9d1f52ce94903341338ac9c3414f5bcfddb13b24fd2ea6fff7741c72, the hash that RESULTS file records at
+  l.1298 and l.1470; checked with python: HEAD v3 is a prefix of the RESULTS file, first differing byte: none).
+  The audit's two in-line notes sit ABOVE that marker, so the working copy's prefix sha256 is now
+  9761e5a03bcb9de249efe868d9d6c5347b3381e88582cd4d77caf58a6c5f2f97: the file is no longer the frozen text.
+  The provenance chain is broken too: the RESULTS file's rule 9 says "The text was produced from NOTES/protocol_v2.txt
+  by NOTES/orch_make_v3.py". I reran a copy of orch_make_v3.py in a scratch folder: on HEAD's protocol_v2.txt it
+  reproduces HEAD's protocol_v3.txt byte for byte; on the edited protocol_v2.txt it does not (first difference at
+  l.584). No script checks these files (so NOTE.md section 4's "None of these files is hash-pinned" is literally true),
+  but the record's own rule, quoted in NOTE.md section 4 ("Files with frozen prefixes ... take dated notes or errata,
+  never edits"), covers protocol_v3.txt, which has a frozen prefix.
+  Fix: restore protocol_v3.txt and protocol_v2.txt to HEAD (git checkout -- the two files), and either (a) append a
+  short dated erratum after each file's marker line (end of file), as was done for the RESULTS files, naming
+  l.584/l.686 (v3) and l.565/l.667 (v2); or (b) leave both untouched and let the RESULTS_2026-09-28 erratum cover them.
+  Then update the RESULTS_2026-09-28 erratum's bullet "The copies in notes/declared_predictions_2026-09-28/
+  (inventory, design, protocols v2 and v3) ... carry dated notes", the counts in NOTE.md section 4 and START_HERE
+  ("30 dated notes in 19 files/notes": 26 in 17 under (a) or (b), plus two appended errata under (a)), and
+  apply_notes.py's list. design.txt ("DRAFT FROZEN PROTOCOL ... NOTHING HAS BEEN RUN") and inventory.txt are drafts
+  whose prefix nothing reproduces; their in-line notes are acceptable.
+  Grade split: protocol_v3.txt is MUST (a byte copy of a frozen, hash-recorded prefix, edited above its marker);
+  protocol_v2.txt on its own would be SHOULD (a superseded draft, but the stated generator input of the frozen text).
+  Counted below as one MUST and one SHOULD (R1, R1b).
+
+[R2] MUST -- spectral_route_2026-09/RESULTS_2026-09-24_predictive_tests.md l.466-467 (the new erratum), and the same
+  claim in NOTE.md section 4, "Scripts (optional)", l.412 ("as its own docstring (l.609) says").
+  What is wrong: the erratum says "the engine's docstring, l.609, says "at mu = M_t"". pt_engine.py l.609 reads in full
+  "(M_h, M_t from the inverse Buttazzo formulas at mu = M_t input)", and the code under it reads at
+  cfg['Mt_in'] = INPUTS['Mt'] = 172.57 GeV (default_cfg l.413). "M_t input" is Mt_in, so l.609 describes the
+  fixed-scale read-out the erratum corrects; the truncated quote turns it into support for the other reading. The
+  finding itself is right: it rests on the fit's definition, which the engine documents at l.77
+  (buttazzo_couplings: "MS-bar couplings at mu = M_t (pole)") and l.87 (invert_pole: "given MS-bar (lambda, y_t) at
+  mu = M_t, return (M_h, M_t) pole").
+  Fix (before commit: this text becomes part of a frozen file's permanent erratum): replace the parenthesis with
+  "(the inversion it calls, invert_pole, l.87, takes "(lambda, y_t) at mu = M_t"; results/pt_AC_report.txt
+  l.102-103 flags the read-out)"; in NOTE.md l.412 write "as invert_pole's docstring (l.87) requires".
+
+[R3] MUST -- NOTE.md section 7.1, l.488 ("Stale extension lines (U2-d). sec7 l.685-691 and sec8 l.455-457 predate
+  Test B (24 Sep) and T1 (25 Sep).")
+  What is wrong: this misstates the verified finding. V2 item 5 (snapshots and mtimes) found the sentence absent on
+  23 Sep, present on 26 Sep, and rewritten on 26-28 Sep, i.e. "edited on 26-28 Sep, after the 24-25 Sep results,
+  without recording them"; NOTE.md section 3 (l.202-204) says the same. V2 regraded the item to DRIFT precisely
+  because the lines do NOT predate the results.
+  Fix: "sec7 l.685-691 and sec8 l.455-457 are stale: they were edited on 26-28 Sep, after Test B (24 Sep) and T1
+  (25 Sep), without recording either."
+
+[R4] SHOULD -- spectral_route_2026-09/notes/dynamics_diagnosis_2026-09-25/DIAGNOSIS.md l.167 (apply_notes.py l.50-51).
+  What is wrong: the edit "class-weighted lock (completely monotone cutoffs)" carries no date or audit marker. It is
+  the only one of the 30 edited note lines without "30 Oct, spectral-action audit" (checked by script over all 19
+  files), yet NOTE.md section 4 and START_HERE count it among "30 dated notes".
+  Fix: "class-weighted lock (completely monotone cutoffs; 30 Oct audit)", or count it separately.
+
+[R5] SHOULD -- the terse Ua-1 notes "[30 Oct, spectral-action audit: 8, not 16]": notes/declared_predictions_2026-09-28/
+  design.txt l.409 and l.473, inventory.txt l.667 (and protocol_v2.txt l.565, l.667, protocol_v3.txt l.584, l.686,
+  if they are kept; see R1).
+  What is wrong: each sentence derives 16 correctly in the conventions it states ("with the composite conventions
+  M_WR = gR w/2, M_Ni = (y_Mi/sqrt2) w gives ... = 16"; V2 item 7's control reproduces exactly 16 for that pairing).
+  The error is the pairing, not the arithmetic, so a bare "8, not 16" reads as contradicting a true line.
+  inventory.txt l.667 is the clearest case: "= 16 at Lambda in Test A's composite convention", and in Test A's
+  composite convention it IS 16 (V2 item 7: Test A's M_N/M_WR = 2f/g_R = 4 at Lambda). inventory.txt l.271 and
+  S2 l.50 already say it properly.
+  Fix: use the l.271 wording on each, e.g. "[30 Oct, spectral-action audit, Ua-1: these conventions pair the doublet
+  W_R with the triplet Majorana normalisation; the spectral single-carrier value is 8]".
+
+[R6] SHOULD -- spectral_route_2026-09/notes/vacuum_e2e_2026-10/NOTE.md l.108 (the Ua-8 note).
+  What is wrong: "At the consistent w the total is 0.095-0.104 b" names a quantity this note never defines (the word
+  "total" does not occur elsewhere in it). It is the rank-one orientation note's total one-loop tilt of eta_eff
+  (rankone_orientation_2026-10/NOTE.md l.1, l.230: 0.089-0.097 b at w = M_N; Ua report P-6 trace; V2 item 9).
+  Fix: "the rank-one orientation note's total one-loop tilt is 0.095-0.104 b there (0.089-0.097 b at w = M_N)", or
+  drop the clause and keep the band-edge sentence, which is this note's business.
+
+[R7] SHOULD -- NOTE.md section 7.1 l.494-495 (P-4; also section 3 l.237-238).
+  What is wrong: "the leading-QCD proxy reads 1.8-2.0 GeV below the NNLO pole mass" is the bias in the engine's
+  fixed-scale read-out, the read-out P-1 corrects. V1 (item 5, P-4) gives both: 186 -> 187.77 fixed / 187.01
+  self-consistent; 176 -> 177.93 / 177.66; 173.537 -> 175.51 / 175.36, i.e. 1.8-2.0 GeV fixed, 1.0-1.8 GeV with
+  y_t read at mu = M_t (V1 DISPOSITIONS: "1.8-2.0 GeV in the fixed convention, 1.0-1.8 self-consistently").
+  Fix: "reads 1.0-1.8 GeV below the NNLO pole mass with y_t read at mu = M_t (1.8-2.0 GeV in the engine's fixed-scale
+  read-out)".
+
+[R8] SHOULD -- context/current_state.md l.52 (the new entry).
+  What is wrong: "and fixed three frozen papers' numbers". The frozen papers were not edited (they are hash-pinned;
+  their errata are NOTE.md section 7.3), and for D no number moves (U3-b: definition only; U3-c: a truncation caveat).
+  A newcomer reading the pack could take it that frozen papers were changed.
+  Fix: "and gave dated errata for three frozen phase I-II papers (A2's and H's numbers, D's moment and truncation
+  caveat), which stay unchanged".
+
+[R9] SHOULD -- PAPERS.md, the RS row (l.30 of the file).
+  What is wrong: (a) the cell still ends with the 22 Oct item's "(...; committed 95becf1); `restatement.tex` is
+  unchanged", which now reads as current although restatement.tex was changed on 30 Oct; (b) the new "30 Oct:" item
+  is put at the start of a history that otherwise runs in date order (24 Sep ... 22 Oct). (In the R, R-fg, R-lock
+  and R-rec rows the newest-first order is consistent.)
+  Fix: move the 30 Oct item to the end of the RS cell, and change the 22 Oct clause to "`restatement.tex` was not
+  changed by it".
+
+[R10] MINOR -- notes/dynamics_options_2026-10-13/OPTIONS.md l.61 ("as the 28 Oct obstruction audit found (its §0 item
+  1 and item 5)") and working/A_spectral_action.txt l.88 ("(obstruction audit 28 Oct, item 5)").
+  What is wrong: the obstruction audit's "To all orders" item is its section 3 item 5 (NOTE.md l.292, which names
+  OPT l.60 and ASA l.87); its section 0 item 5 (l.123) is the three premise questions. "item 5" without a section
+  points at the wrong item. Content is right: it matches section 0 item 1 (l.54-63) and BP l.317.
+  Fix: "§0 item 1 and §3 item 5" / "(obstruction audit 28 Oct, §3 item 5)".
+
+[R11] MINOR -- notes/dynamics_options_2026-10-13/OPTIONS.md l.86.
+  What is wrong: the note restricts "every background" to Riemannian backgrounds with gravity and SU(2)_L fields, and
+  flat connections class by class, but omits the rest of rem:lockscope (i)'s scope, constant finite fields and
+  phi = 0 (V2 item 10(3)), which is the audit's main scope finding (L-2).
+  Fix: add "with constant finite fields and the bidoublet off (phi = 0)".
+
+[R12] SHOULD -- restatement_paper/README.md l.49-51.
+  What is wrong: ", for completely monotone cutoffs (part (i)'s other half is a scan)" is attached to a sentence that
+  lists "curved, compact and flat gauge backgrounds and ... Lorentzian signature". RS rem:lockscope (iii) (RS l.1813-
+  1821) proves the Lorentzian reduction for the one-sided Dang-Wrochna class (profile vanishing to second order),
+  not for completely monotone cutoffs; (ii), the flat gauge backgrounds, holds class by class. So the new qualifier
+  is wrong for the Lorentzian item and incomplete for (ii).
+  Fix: "... are stated in Remark 7.6 and proved in the full draft: curved and compact backgrounds for completely
+  monotone cutoffs (a scan for other admissible cutoffs), flat gauge backgrounds class by class for completely
+  monotone cutoffs, and Lorentzian signature for the one-sided cutoff class whose profile vanishes to second order."
+
+[R13] SHOULD -- START_HERE.md, the block "The record to 27 September" (from l.1058), against its own l.39 ("The record
+  under 'The record to 27 September' below is as it stood on 27 Sep").
+  What is wrong: the audit edits that block, and seven of its edits carry no date: new l.1170 (F-3 qualifier),
+  l.1180 (phi = 0), l.1182 (admissible), l.1276 (K units), l.1632 (176.9 -> 176.7, a silent digit change), l.1727
+  (A 181.7 -> 181.3, C.1 176.9 -> 176.7, silent) and l.1800 (K-units). Only l.1189, l.1527 and l.1630 say "30 Oct
+  audit". The block's earlier post-27-Sep changes are all labelled (git blame at HEAD: "*Banner, 16 Oct.*",
+  "*Note added 21 Oct.*", "*Later on 21 Oct:*"), and the 28 Oct obstruction audit put its START_HERE corrections in
+  the "Since 27 September" block as dated notes. After this commit the block is no longer "as it stood on 27 Sep",
+  and seven of the changes say nothing.
+  Fix: add "(30 Oct audit)" to the seven undated edits, or amend l.39: "... as it stood on 27 Sep, apart from the
+  30 Oct spectral-action audit's corrections (its NOTE.md section 4)". The edits outside the block (l.778, l.2178,
+  l.2276) are in living sections and need no date.
+
+[R14] MINOR -- START_HERE.md l.1052-1053 (the new entry, "Applied").
+  What is wrong: (a) "30 dated notes in 19 notes": the 19 are files, several of them protocols, READMEs and working
+  files, and one of the 30 is undated (R4); (b) the list "this file, PAPERS.md and the packs" omits
+  spectral_route_2026-09/README.md and restatement_paper/README.md, which NOTE.md section 4 lists and the diff changes.
+  Fix: "30 dated notes in 19 note files" (adjusted for R1 and R4); "this file, PAPERS.md, the packs and the two
+  READMEs".
+
+[R15] MINOR -- context/spectral_route.md l.268 (the new entry).
+  What is wrong: "errata for Reading A and the frozen papers in §7" omits section 7.2, the erratum for Test S's pinned
+  Hessian RESULTS file, which is the one RESULTS file whose correction lives only in the note. Style: "≈185.6" lacks
+  the space used elsewhere (also l.92).
+  Fix: "errata for Reading A, the pinned Hessian RESULTS file and the frozen papers in §7".
+
+[R16] MINOR -- spectral_route_2026-09/RESULTS_2026-09-27_finite_higgs_hybrid.md l.249 (new erratum).
+  What is wrong: "The restatement, its submission copy and the record split printed 186.2 GeV; all were corrected on
+  30 Oct." Reading A also prints it (appA_numerics.tex l.912-913, sec8_status.tex l.208) and stays uncorrected, with
+  its erratum in NOTE.md section 7.1; a reader of this frozen file would not learn that. Also, unlike the other
+  errata, neither this one nor the predictive-tests erratum names the result lines it corrects (proposal: l.137,
+  l.235 here; l.354, l.357 there).
+  Fix: add "Reading A keeps 186.20 (appA l.912-913, sec8 l.208); its erratum is the audit note's §7.1", and name the
+  lines.
+
+[R17] MINOR -- NOTE.md section 7.1 l.476-477 (F-1).
+  What is wrong: "'No cutoff function supports a finite tree vacuum' holds for f >= 0 only." Auditor F (F_report l.303)
+  found it false as worded for compactly supported f >= 0 (degenerate minima beyond the support), so the qualifier is
+  "for f >= 0, below the cutoff", as NOTE.md section 3 (F-1) says. The preceding sentence supplies "below the cutoff",
+  but "only" reads as sufficient.
+  Fix: "holds for f >= 0 only, and then below the cutoff".
+
+[R18] MINOR (outside the strict scope, but the START_HERE and RESULTS texts rest on it) -- NOTE.md section 3 l.132.
+  What is wrong: "Test A misses by about 8.7 GeV against a 1.14 GeV allowance": 181.33 - 172.57 = 8.76, i.e. about
+  8.8 GeV, which is what the RESULTS erratum (l.473, "8.8 GeV (A)") and V1 (8.76) say.
+  Fix: "about 8.8 GeV".
+
+[R19] MINOR -- NOTE.md section 7.3 l.512 ("None of the three is cited by a current paper, START_HERE entry or context
+  pack").
+  What is wrong: after this commit START_HERE's new entry (l.1046-1047) and the spectral_route pack (l.268) name A2, H
+  and D, as erratum subjects. Section 3 (l.169) has the needed qualifier, "for these results"; section 7.3 does not.
+  Fix: add "for these results".
+
+[R20] MINOR -- copies the proposal lists do not cover, with no disposition in NOTE.md section 4 (item 7 of the brief
+  asks only about the lists; recorded so the gap is visible):
+  - Ub's U5-d, START_HERE l.1835-1836 ("A fermion-induced or otherwise Schur-convex functional cannot supply the sign
+    without a gauge ghost"): DRIFT-minor in Ub's report (holds only in the lock's setting; fails at |phi| ~ 0.3 m_R),
+    not in section 4's START_HERE list, neither applied nor declined. (U5-e, l.82, Ub judged acceptable.)
+  - Ub item 15 also lists START_HERE l.1153-1155 for "one family" (L-3); only phi = 0 was added (new l.1180).
+  - Ua5's digit copies in notes (BRAINSTORM l.174 "M_t 181.7, 176.9 and 186.2", framework_design NOTE l.375, the
+    blueprint, last-round, premise-audit and kk_repair notes); the second "-2c2 = -2M_eff^2" copy
+    (vacuum_bit_loop E_record_check_iter02.txt l.49, Ua item 10); V2 item 7's superseded test_s_2026-09-30/
+    design_brief.txt l.41 "16"; DIP's stale prop:doublet citation (DIP l.84; NOTE.md section 3, "Smaller items").
+  Fix: one sentence in NOTE.md section 4 (e.g. "Notes that quote the frozen runs' digits, and the superseded copies
+  listed by Ua and V2, are left as historical quotes; the RESULTS errata are their pointers"), and either apply U5-d
+  (add "in the lock's setting") or decline it there.
+
+[R21] MINOR (style) -- the eleven errata headers and source lines.
+  - The fixed header "not part of the frozen protocol or of the run" is also put on AUDIT_2026-09-22_independent.md
+    (an audit report) and MANUSCRIPT_UPDATE_2026-09-22.md (a manuscript change log), which have no protocol or run.
+  - "each finding confirmed by a verifier" stands where only one finding is cited (nine of the eleven).
+  - The 18 Oct erratum in the DIP file ends with "Hash check. The frozen prefix's sha256 is unchanged by this append";
+    the 30 Oct errata do not (I recomputed DIP's prefix: still 2ac9f5c7...0690).
+  - One line of the predictive-tests erratum (Ua-1 bullet, "M_N = 4 M_WR, which pairs ... (the 28 Sep") runs to
+    about 160 characters, against the file's wrap of about 120.
+  Fix (optional): "not part of the original record" for the two 22 Sep records; "confirmed by a verifier" when one
+  finding is cited; a hash-check line where the file has a recorded prefix hash; rewrap.
+
+[N1] Not a finding (commit hygiene). git status shows other sessions' untracked folders beside the audit's own:
+  notes/auxiliary_moment_map_screen_2026-10-30, classicality_screen_2026-10-30, gu_audit_2026-10-26,
+  joint_emergence_scoping_2026-10-29, kappa_group_theory_2026-10-29, positivity_vacuum_scoping_2026-10-29. Stage
+  paths explicitly. The errata cite notes/spectral_action_audit_2026-10-30/NOTE.md and working/V1/V1_report.txt,
+  which are untracked, so the audit folder must go into the same commit.
+
+==========================================================================================
+SUMMARY
+==========================================================================================
+Counts: MUST 3 (R1, R2, R3); SHOULD 9 (R1b, R4, R5, R6, R7, R8, R9, R12, R13); MINOR 10 (R10, R11, R14-R21).
+Verdict: NOT READY to commit. Fix the three MUSTs first; each is a short text change:
+  R1 (restore protocol_v3.txt and protocol_v2.txt; append dated errata after their markers instead),
+  R2 (the docstring citation in the predictive-tests erratum and NOTE.md l.412),
+  R3 (NOTE.md section 7.1's "predate").
+  After that it is ready, ideally with R4, R5, R8, R12 and R13 too (all one-line edits). No finding changes a
+  verdict, label or grade, and nothing in the corrections states that the dynamics search is reopened or makes a
+  claim about nature.
+
+VERIFIED AS CORRECT
+ 1. diff_record.txt is byte-identical to the current `git diff` of the record files (regenerated and compared).
+ 2. Item 1, the eleven errata: for each file the HEAD bytes are an exact prefix of the working file; the tail starts
+    "\n## Erratum (30 October 2026, spectral-action audit; ...)", occurs once, keeps LF endings, ends with a newline;
+    no erratum line repeats any line of its file (so no marker is duplicated). The DIP prefix sha256 is still
+    2ac9f5c7...0690. Content against V1/V2 and the run outputs: A 181.33 (pt_A_run_run2_output l.86, X_sc 181.331),
+    C1 176.70 (pt_C_run_run2_output l.72), A-N 0.0704 eV, misses 8.76 and 4.13 against 1.14 and 1.34 (the frozen
+    rows say 9.17 and 4.28), combined 9.2 -> 8.8 and 4.3 -> 4.1; hybrid 185.51 at the run's n*, ~185.62 refitted,
+    miss ~13.0; J 182.120 -> ~181.7, J.4 miss 9.55 -> ~9.1, the J variants all 182.12-182.15 (so "the same amount"
+    holds), LR 182.190 -> ~181.8, LR0 181.861 -> ~181.45; Ua-1 16 -> 8, and the sqrt8 rerun: M_t 181.740
+    unchanged, M_N 1.4845e14 -> 1.05e14 GeV, M_N/m_R 3.885 -> 2.75 (Test A's own m_R = 3.82e13), m_nu3^min
+    0.0707 -> 0.101 eV, V3 shift -0.220 -> -0.187. Every line the errata cite exists and says what they quote
+    (pt_engine l.613-619, pt_AC_report l.102-103, IA l.24-25 and l.35-36, AUDIT l.22, MU l.27, cone l.13, rerun
+    l.138-139 and l.205-206, repair l.440 and l.444, sigma2 l.30-31, adjoint l.719-722, l.726, l.765-766, DIP
+    l.582-586 and l.685-687). The one exception is the docstring quote (R2).
+ 3. Item 2: RESULTS_2026-09-27_physical_hierarchy_hessian.md is unchanged (no git diff); its sha256 is 0f01eeaa16d1...
+    fe249, equal to scripts/tss_common.py l.155. All 17 Test S INPUT_PINS still match.
+ 4. Item 3: 30 changed lines in 19 note files, each hunk one line for one line, line counts unchanged, LF endings
+    kept; cross-references still resolve (ITL l.343 -> l.70, OPTIONS l.61 -> blueprint l.317, A_record -> MIS
+    l.27-29). Content matches NOTE.md section 3, V2 item 10 and the obstruction audit (section 0 item 1, section 3
+    item 5), except for R4-R6, R10 and R11. No hash pins: I searched the HEAD sha256 prefixes of all 36 edited record
+    files in SR/scripts/*.py, SR/*.md, restatement_paper/checks/*.py, every notes/**/*.py and every notes file named
+    *frozen*, *pins* or *manifest*, and found none. The one exception is protocol_v3.txt's prefix identity (R1).
+ 5. Item 4: START_HERE.md (2291 lines) and PAPERS.md (493 lines): every line ends CRLF and there is no stray CR. The
+    other summaries are LF as before. START_HERE gains 27 lines (3 status, 23 entry, 1 re-wrapped line). The new
+    entry follows the SO(10) entry (l.969 dynamics closed, l.1001 SO(10), l.1032 audit, l.1055 housekeeping), as
+    the status line says. "Seven local errors" = P-1, F-1, Ua-1, U3-a, U3-b, U3-c, U3-d. "Eleven" is right. "30 ...
+    in 19" is right as a count of lines and files (but see R4, R14). Every digit in the entry matches NOTE.md
+    section 3 and V1/V2 (181.3/181.7, 176.7/176.9, 185.6/186.2, 181.8, 181.7, 8 vs 16, 1.14e18, 0.524, 1,200 from
+    L's S3 scan, C = 12, 2c4). PAPERS.md: pages RS 42, RSsub 41, fg 29, lock 22, record 39 (LaTeX logs); every PDF
+    is newer than its newest .tex (30 Oct 22:50-22:56), so "yes (30 Oct)" holds; the pointers R -> section 7.1 and
+    D/H/A2 -> section 7.3 are right; SPLIT.md section 13 exists.
+ 6. Item 5 (NOTE.md section 4): apply_rs.py has 17 edits, one of them RS-only (17 in RS, 16 in RSsub);
+    apply_lock_new_text.py has 7 edits; the lock's arXiv abstract is 1,915 characters; there are eleven errata; L-4
+    was refuted, so the Job 2 file needs no note; the rank-one pointer was not added; Reading A's last commit is
+    55b63e4 and it has no diff; pt_engine.py is unchanged. Section 7 against V2: A2 (24 pi^2, 2.64e7, 2.36e6,
+    1.3e36, 1.14e18, 8.3/7.7/3.2 and 16.6 orders, abstract 2.4e6 and 1.1e18, +0.15 orders); H (n 0.524, 91 %,
+    s 1.91, 8g^2/3 = 1.18, 2g^2 = 0.882, +0.401/-0.431, bracket [-0.070, +0.401], fork (1, 1.91), 0.0884
+    stands); D (the int f moment; truncation minima at (F2/F0) Lambda^2). Section 7.1 against F/Ub/V1: F-2 (209/4,
+    4*99, -2, 145/4), L-2 (-1.31e-2), L-9 (16, 34, 40, M = 0.3), the L-6 line list (= Ub item 14). Spot-checked
+    Reading A pointers: sec7 l.672-675, l.685-691, l.695; sec8 l.208, l.455-457; appA l.907-913. Section 7.2 against
+    the file's l.42-44 and V1's -2M_R^2.
+ 7. Item 6: canon/, gates/, ledger/, scripts/ (root), spectral_algebra_paper/ and SR/paper_reading_A/ have no diff,
+    nothing staged and no untracked files. SR/scripts and SR/results are unchanged, and nothing is staged anywhere.
+ 8. Item 7: every entry in section 4's lists for summaries, frozen RESULTS, notes and frozen papers was either
+    applied or explicitly declined (Hessian -> section 7.2; Job 2 l.173 -> L-4 refuted; rank-one pointer -> not
+    added; pt_engine -> unchanged; frozen papers and their scripts/gates/ledger -> section 7.3). The gaps outside
+    the lists are R20.
+
+NOT CHECKED
+ - The papers (RS, RSsub, the split papers and their frozen copies): their diffs, builds, warnings and freeze checks;
+   SPLIT.md section 13's contents. Only page counts and PDF dates were checked.
+ - The physics itself. I took the numbers' correctness from the V1/V2/F/L/Ua/Ub reports and checked the record
+   against those reports, the run outputs and the engine code. I re-derived nothing.
+ - The hash pins of canon/gates/root scripts (I checked only that those files are unchanged).
+ - Tables in the RESULTS files beyond the lines the errata cite (e.g. the hybrid's 1/b branch, 188.08).
+ - Every note line in full context: I read each edited line with its neighbours and the cited sources, not the whole
+   notes.
+ - The other sessions' untracked folders (N1).

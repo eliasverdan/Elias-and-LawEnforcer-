@@ -1,0 +1,133 @@
+BRIEF: TEST GL-JN3 -- the point-A neutrino test on a parity-invariant boundary (11 Nov 2026)
+
+Author's request (11 Nov): "Yes, rerun it", in answer to "Rerun the benchmark test on a parity-symmetric boundary,
+pre-registered and refereed?". Written by the main session. You build, freeze, run and report; an independent
+referee reads it afterwards.
+SR = <repo>\spectral_route_2026-09\ ; N = SR/notes/ ;
+GL = N/gl_mechanisms_2026-11-06/ ; J1 = N/gl_joint_nt_2026-11-10/ (Test GL-JN) ; J2 = N/gl_joint_nt2_2026-11-11/
+(Test GL-JN2) ; PP = N/parity_partner_check_2026-11-11/ (Check PP) ; TB = N/theta_bar_scoping_2026-11-11/ .
+All of these are READ-ONLY for you. Your folder (new, yours alone): N/gl_joint_nt3_2026-11-11/ with working/
+(protocol, witness) and gljn3/ (code, jobs, outputs). This brief is working/BRIEF_GLJN3.txt.
+
+1. Why
+Tests GL-JN and GL-JN2 asked whether one point on GL-HE's point-A boundary holds the vacuum, the Higgs, the signs
+and a non-thermal neutrino fit together (requirements N1-N6; J1/working/GLJN_PROTOCOL.txt s.1 and s.3.5-3.7, with
+J2/working/GLJN2_PROTOCOL.txt's changes). GL-JN2's refereed verdict was GLJN2-JOINT-ROOM (re-tuned 1), with the
+Higgs mass at 124.92 GeV at its candidate K1 (J2/working/DISPOSITIONS_GLJN2.txt takes precedence).
+Check PP (PP/REPORT.txt, PP/MAIN_CHECK.txt; today; unrefereed) then found a defect in the boundary itself. The
+benchmark assumes exact left-right parity above m_R, but point A's four PQ-charged couplings (basis indices 84, 85,
+86, 93) are set for the right-handed triplet only. Their parity images are other basis elements, zero as stored:
+    I_84 o P = 0.5 I_125,   I_85 o P = I_127 - I_128,   I_86 o P = I_127,   I_93 o P = I_136.
+With the partners added (0.5 b84 on 125, b85 + b86 on 127, -b85 on 128, b93 on 136) and the third-family fit
+re-solved, the amplitude of the four couplings falls by 38 % and the Higgs mass falls to 115.65 GeV at K1 (115.89
+at point A), outside the window 122.2-128.2. So the refereed verdicts hold for a parity-breaking boundary only.
+The question now: does the joint point exist on a parity-invariant boundary, and at what price in re-tuned numbers?
+
+2. What is NOT blind (say this in the protocol, in your own words, with the numbers)
+- Everything in Check PP at K1 and at point A: the "as is" and re-solved records above; ORDER from 83 starts at the
+  re-solved K1 point (D5 and its mirror image lowest and degenerate); N5 and N6 there.
+- Check PP's post-hoc probe: at K1 with sAF moved from 1 to 0.978968 and the fit re-solved (a 0.698142), M_h is
+  126.235 / 125.196 GeV with dK1, with k 1.13693, (iv) +0.03237, the lifetime flag, the Hessian check, N1, N3 and N4
+  holding. No vacuum-order search and no neutrino side were run there.
+- GL-JN2's whole record (the pool, K1 and K2, the trend of M_h with f_3).
+What IS blind: ORDER and the local minimum at a re-tuned point (sAF different from 1 with the partners); the
+neutrino side and the closure there; iteration 1; K2 on the completed boundary; the variations V0-V7 and the scale
+rows at a parity-invariant point; how finely sAF must be set.
+My prior, before any new number: JOINT 78 % (re-tuned 2: the amplitude and sAF), ORDER 8 %, NEUTRINO 8 %, HIGGS 5 %,
+NOWINDOW or a failed control 1 %. Give your own in the protocol.
+
+3. Design (fix the details in the protocol before any decisive number)
+The boundary. Point A's five L1 numbers and its direction b_hat for the four PQ-charged couplings, COMPLETED with
+  the parity partners at tied coefficients, times one amplitude a. Lambda_b = 1.5e15 GeV. Nothing else is added.
+  The boundary is CP-even by declaration (TB/SCOPING_REPORT.txt: parity does not force it); say so, and leave the
+  strong-CP angle out of this test.
+Candidates (fixed now). GL-JN2's two candidates, K1 and K2, as stored fits (J2/gljn2/out/S1_candidates_run1.json):
+  their heavy masses in GeV and their chart points. No new neutrino search. They were found in the stored point
+  A's frame; here they are inputs, and N5 is evaluated in each candidate's own frame as before.
+The solver. GL-HE's bracketing solve of the third-family fit returns 'noconv' on the completed boundary (its
+  fixed-point iteration is too slow for its cap; PP/REPORT.txt). Use a Newton solve on (a, y, s) for the same three
+  equations (PP/working/pp_lib.py has one), and confirm every solution with the engine's own fixed point and its
+  own closure flag. Controls for it below.
+The chain, per candidate, as in GL-JN and GL-JN2 with these changes:
+  - S2a solved: the amplitude and (y, s) solved on the completed boundary at sAF = 1. (Expected from Check PP: N1
+    and the Hessian hold, N3 fails.)
+  - S2b, if N1 and N2's Hessian part hold and N3 fails: sAF alone is moved to bring M_h with dK1 to 125 GeV, with
+    a and (y, s) re-solved at every trial, by GL-JN's rule (J1/working/GLJN_PROTOCOL.txt s.3.5: secant from the
+    base value, then its grid; accepted at |M_h(dK1) - 125| <= 1 GeV with the fit closed). If sAF alone fails,
+    b84 as well, by the same rule. No other number is touched. Count every re-tuned number: a, sAF, b84.
+  - The parity control at every record: V o P = V for the boundary used, at random field points, to 1e-12.
+  - Closure: iteration 1 for every candidate with a frame, starting from iteration 0's final boundary (its sAF
+    included), with the Majorana couplings the fit needs in the iteration-0 frame; S2b again only if N3 fails
+    there. Iteration 2 only if N1-N5 hold at iteration 1 and N6 alone fails.
+  - N2 at the last iteration: the Hessian with its zero modes counted against the gauge orbit (ten expected), and
+    ORDER from at least 44 starts with a seed of your own, plus mirror-image and mixed starts as Check PP used
+    (both triplets non-zero, with and without a doublet). With a parity-invariant quartic D5 and its mirror image
+    are degenerate; either counts as D5, and the report says which was returned.
+  - N3: the window is 122.2 to 128.2 GeV with dK1, with GL-H's lifetime criterion.
+  - N5, N6 in the candidate's own frame, as GL-JN2 (its vt rule; the residual of N6 at the stored vt, at the
+    window's lower edge, at its geometric mean and at its upper edge; N5 also with the engine's own type-II
+    coefficient).
+Controls (before the freeze):
+  C1  The stored K1 record of GL-JN2 reproduced with the stored (parity-breaking) boundary, to 1e-5 GeV.
+  C2  Check PP's re-solved K1 record reproduced (a 0.6038048133, M_h 117.355640 / 115.650206 GeV, k 1.1417500433).
+      It is a stored record of a candidate, listed above as not blind.
+  C3  The parity relations and the invariance of the completed boundary, with the engine's own parity map.
+  C4  The Newton solve returns the stored (a, y, s) on the stored boundary, and the same root from three starts on
+      the completed one.
+  C5  One stored neutrino row reproduced (K1's: BR 2.18142e-2).
+  Do NOT recompute Check PP's post-hoc sAF point before the freeze.
+
+4. Also computed at the deciding candidate's last iteration (reported; fix the list in the protocol)
+- GL-JN2's variations of the Higgs mass: V0 frozen convention; V1 the engine's other convention; V2 exact heavy
+  spectra; V3 both; V4, V5 M_t +- 0.30 GeV; V6, V7 alpha_s +- 0.0009 (the fit re-solved), and the two scale rows
+  (0.5 to 2 m_R, B held and B recomputed). Check PP found the exact-spectra variant unusable at its re-solved point
+  (a second doublet close to the light one); report whether it is usable here and the second doublet's level.
+- How finely sAF must be set: d M_h / d sAF at the accepted point, and the interval of sAF over which M_h with dK1
+  stays in the window with the fit re-solved (two extra solves either side are enough).
+- GL-JN2's N3R ("with room": V0-V3 in [123.2, 127.2], V4-V7 in [122.2, 128.2]) is REPORTED, not part of the word:
+  S2b aims at 125 GeV, so a central value near 125 is by construction.
+
+5. Verdict words (the main session's; propose exact rules in the protocol)
+  GLJN3-JOINT      a candidate with N1-N6 at its last iteration (iteration 1 or 2) on the completed boundary.
+                   Sub-label "(re-tuned n)", n = the number of re-tuned boundary numbers (a, sAF, b84).
+  GLJN3-HIGGS      no JOINT candidate; the best candidate has N1, N2 and no admissible Higgs within S2b's two
+                   numbers, or fails N4.
+  GLJN3-ORDER      no JOINT candidate; the best candidate has N1 and fails N2 (at the accepted point).
+  GLJN3-NEUTRINO   no JOINT candidate; the best candidate has N1-N4 and fails N5 or N6 after the closure.
+  GLJN3-NOWINDOW   no candidate has N1.
+  The best candidate decides (farthest along the chain; then the smaller re-tuned set; then K1 before K2). A failed
+  control: no verdict; stop and report.
+R5 (fixed now): no outcome lowers the count. JOINT means that the accommodating benchmark exists on a
+  parity-invariant boundary, at the price of the re-tuned numbers counted in the sub-label. List the benchmark's
+  declared numbers as GL-JN2's report s.7 does after its corrections, with "CP-even boundary" and "which admitted
+  fit" in the list.
+
+6. Rules
+- Pre-registration: write working/GLJN3_PROTOCOL.txt; after the controls and before any decisive number, freeze it:
+  a line "----- marker: everything above this line is frozen -----", the sha256 of the bytes through that line
+  (without its newline) in working/GLJN3_FREEZE_WITNESS.txt with the UTC time and the pins of your code and of the
+  read-only sources. Deviations (D1, ...) and results (R1, ...) go below the marker. Never edit above it.
+- Label every statement THEOREM / COMPUTER-ASSISTED / NUMERICAL / ESTIMATE / ARGUED. A multistart search is
+  NUMERICAL, not a proof.
+- Code you may build on, read-only (import, or copy with the source's sha256 recorded): J2/gljn2/ (the engine
+  wrappers, the chain, ORDER, the Hessian check, the margin, the neutrino side); PP/working/pp_lib.py, pp_diag.py,
+  pp_nu.py (the completed boundary, the Newton solve, the sAF step, the mirror and mixed starts);
+  J2/working/referee_gljn2/rg2_lib.py (the referee's independent read-outs). Several of these assert their own
+  test's freeze: use thin wrappers or copies in your folder.
+- Do not edit any file outside your folder. No git commands that change anything. No network.
+- Engine side: "<home>/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe" -B with
+  PYTHONPATH="<repo>\\spectral_route_2026-09\\scripts\\_deps" and
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1. Neutrino side: python 3.11 without _deps.
+- The machine is busy (Test M-J holds twelve low-priority processes). At most TWO of your python processes at a
+  time, started at least 75 s apart; the engine load takes about two minutes and several GB. Check PP's timings: a
+  record 4 minutes, a re-solve a few minutes, a 44-start search about 27 minutes per worker. Aim to finish in
+  under five hours; say what you cut.
+- A Windows update restarted this machine last night. Write outputs as you go, never overwrite, and make every
+  stage restartable from its stored outputs (a rerun after a kill is a recorded deviation).
+- Bash heredocs only for plain text; use the Write tool for files with backslashes or quotes.
+- Keep every output (failed runs renamed, not deleted). Text reports as .txt, lines up to 118 characters, LF only.
+- Deliver: working/GLJN3_PROTOCOL.txt (results below the marker), gljn3/GLJN3_REPORT.txt (the verdict first; a
+  table per candidate with each of N1-N6, the re-tuned numbers, M_h in V0-V7 and the scale rows, the sAF interval,
+  BR, T_RH, the N6 residuals; a before/after line against GL-JN2's K1; controls; deviations; what was not done;
+  what a referee should check first; files), and a short hand-back message with the verdict and the numbers that
+  carry it, separating what you computed from what you inferred. Report failures as failures.

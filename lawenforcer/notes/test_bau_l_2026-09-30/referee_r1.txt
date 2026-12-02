@@ -1,0 +1,436 @@
+TEST BAU-L -- REFEREE REPORT, ROUND 1 (independent referee, 30 September 2026)
+
+Protocol reviewed: SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md (not frozen; identical to
+NOTES/protocol_draft_v2.txt apart from the rewritten header). SR = spectral_route_2026-09/,
+NOTES = SR/notes/test_bau_l_2026-09-30/.
+
+==================================================================================================================
+VERDICT: READY AFTER FIXES
+==================================================================================================================
+
+- One CRITICAL finding (1). The sign vt < 0 depends on two discrete properties of the parity that the protocol treats
+  as conventions. The construction fixes the fermion one, and that one supports the protocol. It does not fix the one
+  for the precursors X, which is an undeclared input. With the other choice the doublet card is V-sgn, not L-II.
+  - Fix: declarations, the scope list, the readings, and one control.
+  - No redesign is needed; the scripts already compute V-sgn.
+- Three MAJOR findings:
+  - (2) option 1's triplet content makes vt complex at the renormalisable level;
+  - (3) the search is driven to the chart ceiling, so FINE-TUNED-ONLY and RV-YT1's "yt" are not certified outcomes;
+  - (4) a PASS that rests on ceiling points is near-non-perturbative and needs a large trilinear, and nothing flags it.
+- Fourteen MINOR findings (5-18).
+- The code implements the protocol as written. I found no state leak and no bug that changes a label; two small
+  record bugs are listed (6, 8). The controls cover the plumbing well, but they cannot test the physics of
+  finding 1, because C1 builds c_L = c_R^* in by hand.
+- I recommend a short second round on finding 1's text.
+
+What I did:
+- I read the protocol and design_brief.txt, derivations.txt, deriv_checks.py and its run-2 log, build_report.txt,
+  baul_common.py, baul_controls.py and baul_run.py, and the dry logs (run 3).
+- I read Test BAU's protocol and Results, Test BAU-S's protocol, and the relevant parts of bau_common.py
+  (charts, reconstruct_mp, eps_parts, f_ak, eps_total, fast_eval, exact_from_mhat, run_card, passes, label_of,
+  diagnostics), bau_run.py and bau_controls.py.
+- I read Test LR (D6, D7, LR.1-LR.4), S1 (secs. A2, B1, D1), S2 (secs. A5, C2, D1), and p3_parity_lr.py and
+  fst_check2.py (the construction's Clifford and Pin conventions).
+
+Scratch: NOTES/referee_scratch/ref1_checks.py, with its log ref1_checks_output.txt.
+- Everything in it is synthetic or unit-free.
+- Nothing is computed at T0 inputs under the doublet rules: no asymmetry, efficiency, R value, reconstruction or
+  card F-L.
+- The recorded vt < 0 strict passes were not classified.
+- No existing file was edited, and no git command was used.
+- Suggested inventory line for sec. 0.3: "NOTES/referee_scratch/ref1_checks.py (+ _output.txt): four-component
+  parity identities, synthetic holomorphic 6 x 6 matrices, the p3 Clifford Pin lift, the vt < 0 cancellation
+  measure on synthetic sigma, indicative Yukawa running; no T0 input."
+
+==================================================================================================================
+WHAT I RE-DERIVED AND AGREE WITH (independently, before comparing)
+==================================================================================================================
+
+- The block algebra: m_L = rho M_R^* and vt = -w_BAU rho, for the P relation c_L = c_R^* e^{2 i beta}.
+  - The barred relation carries (w_L/w_d)^2, not its conjugate (correction C-1 is right).
+  - Nothing depends on beta. The common lepton rephasing, common flavour rotations and conjugation keep rho.
+- The tadpole: w_L/w_d = -(mu_1 kappa + mu_2 kappa'^*)/m_chi^2, with mu_i e^{-i beta} real under the declared
+  parity.
+  - With theta-bar = 0, rho is the square of a real number.
+  - So the second bidoublet vev, the relative sign of kappa and kappa', the signs of mu_1 and mu_2, and a phase in
+    Phi -> e^{i gamma} Phi^dag (equivalent to rephasing Phi) cannot flip the sign.
+  - Only the two discrete properties of finding 1, or a complex shift of mu (sec. 1.3 and finding 2), can change it.
+- The normalisations and numbers:
+  - w_d = 2 M_WR/g_R = sqrt2 w_BAU; w_L is normalised the same way; v = sqrt2 x 174 GeV;
+  - vt_EW = 174^2/w_BAU = 2.5623822e-10 GeV and sin^2 theta = |vt|/vt_EW;
+  - y_t^PS = m_t(m_R)/(174 cos theta);
+  - the ceiling sin^2 = 0.98325251 with vt_ceil = 2.5194687e-10 GeV;
+  - the RV-YT1 threshold 0.78954478 with |vt| <= 2.0231e-10 GeV;
+  - Lambda = c x 1.49e14 GeV at the cap.
+- "What does not change": h = m_D/v (cos theta cancels); the Weinberg coefficient m_L/v^2 with v = 246 GeV,
+  equivalently mhat^II with v = 174 GeV in Test BAU's eps^II; M_WR, T_g, the histories and the gauge dilution
+  (the physical g_R is kept).
+- The EFT vertex f = 1 for non-tail producers. With mediators at >= 1.5e14 GeV and M_i <= m_R/3, |f - 1| <= 0.7 %;
+  for H2 producers (1e12-3e12 GeV) it is <= 3e-4. The (l, H') cut through the heavy X_L doublet is closed below
+  m_chi.
+- Its implementation is faithful:
+  - M_Delta enters only through eps_total's MDelta argument (lines 380, 782-783, 1561, 1616-1618);
+  - the fast path's IN['mR'] is ignored by the wrapper;
+  - exact_from_mhat builds eps_by over M_DELTA = (m_R,) and reads the central key;
+  - DL2, the dilution and T_g never see M_Delta.
+- Sec. 1.7:
+  - B is Hermitian, B A^-1 = Omega = y^* y^-1 and B A^-1 B^T = A^*, so the eps^2 piece cancels for three singlets;
+  - the GL(3,R) redundancy leaves 15 combinations, so Omega carries three parameters given A;
+  - S1's card is the C-type Omega = 1;
+  - c_M is Hermitian under P.
+- Sec. 1.3's lam1 structure: P maps O_1 = (X_L^dag Phi X_R)(X_R^dag X_R) onto e^{-2i beta} O_2, not onto O_1^dag,
+  so lam1 is complex and free.
+- The code:
+  - install() and restore() work inside each worker, in try/finally;
+  - the class filter picks the eight classes of the card's sign;
+  - VT_HI is read by vt_chart and _vt_mp, so the fast and the exact charts agree;
+  - V6-L's chart is capped at vt_ceil;
+  - the doublet records, the seed formula and the seed check are right;
+  - card F-L reproduces through the mpmath route (M, m_1 and |vt| do not depend on the vertex);
+  - no module-level cache in bau_common carries state between jobs;
+  - importing bau_controls has no side effects.
+
+==================================================================================================================
+FINDINGS
+==================================================================================================================
+
+------------------------------------------------------------------------------------------------------------------
+1. [CRITICAL] The sign rests on two discrete properties of the parity, not on conventions. The construction fixes
+   one of them and leaves the other to a declaration the protocol never makes.
+------------------------------------------------------------------------------------------------------------------
+Where:
+- sec. 0.2 ("vt < 0 at every point, in every phase convention");
+- sec. 1.1 (P-type parity; "a general phase convention ... to show that nothing depends on it");
+- sec. 1.2 ("P maps the first term onto the conjugate of the second, so c_L = c_R^* e^{2 i beta}"; "Convention
+  independence"; "The sign is physical");
+- sec. 1.3 (mu e^{-i beta} real);
+- sec. 0.1 (the scope list); sec. 2 (V-sgn: "no label on the decisive item"); sec. 6 (the L-II FAIL reading);
+- derivations.txt secs. 2.1-2.5; control C1.
+
+Derivation.
+
+(a) The intrinsic parity of the fermions.
+- Take psi(t,x) -> eta gamma^0 psi(t,-x). The Dirac bilinear maps as psibar_L psi_R -> |eta|^2 psibar_R psi_L,
+  so m_D = m_D^dag for every eta.
+- The Majorana bilinear maps as psi_L^T C psi_L -> -eta^2 psi_R^T C psi_R, because gamma^0T C gamma^0 = -C.
+- In Test BAU's barred dictionary, a = m_L^* multiplies psi_L^T C psi_L and b = M_R multiplies psi_R^T C psi_R.
+  P-invariance then gives M_R = -eta^2 m_L^*, i.e. m_L = -eta^2 M_R^* at the P point.
+- The protocol's c_L = c_R^* e^{2 i beta} is Test BAU's four-component f_L = f_R carried over to
+  Delta^eff ~ X^* X^*. That is eta = +-i, i.e. P^2 = -1 on fermions.
+- With eta = +-1 (P^2 = +1), c_L = -c_R^* e^{2 i beta}.
+
+(b) The parity of the precursors.
+- The protocol's family X_L -> e^{i beta} X_R, X_R -> e^{-i beta} X_L has P^2 = +1 on X.
+- The family X_L -> e^{i beta} X_R, X_R -> -e^{-i beta} X_L is P o Z2^L. It has P^2 = -1 on X; there P^2 is the
+  SU(4) centre element, a gauge transformation.
+- Under it, the relation between the Majorana operators is unchanged (the sign squares away).
+- But P o Z2^L maps mu X_L^dag Phi X_R onto -mu e^{-2i beta} (X_L^dag Phi X_R)^dag. So mu e^{-i beta} is
+  imaginary, e^{-i beta} w_L is imaginary, and e^{-2i beta} w_L^2 < 0.
+
+(c) Combined: for P-aligned vevs and S_u = +1,
+      vt = (P^2 on fermions) x (P^2 on X) x w_BAU |w_L/w_d|^2.
+- The protocol's vt < 0 is (-1) x (+1).
+- The product survives every field redefinition that keeps m_D Hermitian positive:
+  - rephasing X_L by i moves the sign from mu's reality into c_L's relation;
+  - composing P with the U(1) of fermion number plus X number changes both P^2 together.
+- The two cases are physically distinct. For one flavour at the P point, the masses are M +- d in one case and a
+  degenerate pair sqrt(M^2 + d^2) in the other.
+
+Numerical checks (referee scratch; synthetic):
+- A: the identities hold exactly in the Dirac and Weyl representations.
+- B (holomorphic 6 x 6):
+  - eta = 1 needs vt = +w (w_L/w_d)^2: max deviation 1.5e-4 (seesaw corrections); the other sign misses by
+    >= 5 %.
+  - eta = i needs vt = -w (w_L/w_d)^2, again to 1.5e-4.
+- B2 (eta = i):
+  - with the X-parity P, vt < 0 matches to 2e-3; the other sign misses by >= 10 %;
+  - with P o Z2^L, vt > 0 matches to 2.5e-4; the other sign misses by >= 8 %.
+
+What the construction fixes:
+
+- (a): yes, and it supports the protocol.
+  - Scratch C, the construction of p3_parity_lr.py: in Cl(1,3) (x) Cl(6,4), the Pin lift of the LR parity is the
+    product of the three base spatial and the three fibre shift gammas.
+  - It squares to -1 on spinors.
+  - It commutes with the total chirality and with the total real structure (J^2 = +1, J commuting with Gamma):
+    the Majorana-Weyl content.
+  - Its spacetime factor is i gamma^0.
+  - The result is the same with every sign flipped. With only the base flipped, P^2 = +1, but then there is no real
+    structure (J^2 = -1).
+  - Test LR's fibre-only lift Gamma6 Gamma7 Gamma8 squares to +1. Paired with a real spacetime factor it would give
+    the opposite sign.
+  - So the construction's fermion parity is the imaginary one, and c_L = +c_R^* follows. Neither the protocol nor
+    derivations.txt says or checks this.
+- (b): no.
+  - The cone package is exactly invariant under Z2^L (S2 sec. D1: X_L enters only through composite(X_L), and the
+    Majorana operators are quadratic).
+  - So P and P o Z2^L are both P-type parities of everything the construction fixes: the fermions, D_F (by
+    conjugation) and J. They differ only on the declared soft term mu_Phi.
+  - Test LR's "X_L <-> X_R", with D7's real mu_Phi, is exactly that declaration. Test LR itself recorded the doublet
+    type II "with a free relative phase" (D7, R1).
+  - In option 1's content there is no Z2^L, but the same discrete choice sits in the phase of mu_Phi and of every
+    X_L-odd coupling (finding 2).
+
+Consequence:
+- L-II's sign is right for the declared P, but the doublet does not force it.
+- With P o Z2^L, which is equally minimal, the doublet card is exactly V-sgn: vt > 0,
+  |vt| <= min(vt_ceil, w sigma_1^2/4), f = 1, Test BAU's cap, primary sizes.
+- Sec. 6's L-II FAIL reading ("a clean negative for T0 in the minimal doublet content"; "Test BAU's pass then needs
+  the triplet content") would then be wrong if V-sgn passes (prior 85 %).
+- V-sgn's "no label on the decisive item" hides the alternative.
+
+Fix:
+- (1) Sec. 1.1 and the declared content in sec. 0.1: state both properties.
+  - Fermions: the construction's Majorana-Weyl Pin lift, with P^2 = -1 (a derived fact). Cite the check in sec. 1.8.
+  - Precursors: P^2 = +1 on X (Test LR's X_L <-> X_R; mu_Phi real in the canonical convention), as a declaration of
+    the minimal doublet content.
+- (2) Replace "in every phase convention" and "The sign is physical" by the sign rule of (c), and say which
+  transformations are conventions (beta, rephasings, conjugation) and which are not.
+- (3) Scope (sec. 0.1): a FAIL does not cover the X-parity P o Z2^L (mu_Phi imaginary in the canonical convention),
+  under which the doublet card is V-sgn.
+- (4) Secs. 2, 3 and 6: make V-sgn "the decisive card under P o Z2^L", and print it in the verdict line as such.
+  - Rewrite the FAIL reading: "L-II FAIL with V-sgn PASS: the doublet content passes only under the other X-parity
+    declaration", instead of "needs the triplet content".
+  - The author may instead declare both as co-decisive and record which parity passes.
+- (5) Add control C1 (d):
+  - the gamma-matrix identities for eta = 1 and eta = i;
+  - P_total^2 = -1 and [P_total, Gamma] = [P_total, J] = 0 in the p3 basis;
+  - the operator route recorded for eta = 1 and for P o Z2^L (vt > 0), to document the dependence.
+  - The scratch script can be adapted.
+
+------------------------------------------------------------------------------------------------------------------
+2. [MAJOR] Option 1's content has renormalisable, P-allowed couplings that make vt complex. The declared minimal
+   content does not exclude them.
+------------------------------------------------------------------------------------------------------------------
+Where:
+- sec. 0.1 (the declared minimal content; "option 1's content has no such symmetry");
+- sec. 1.3, first bullet ("The terms linear in X_L of the renormalisable potential are mu_1 ... + mu_2 ...");
+- the definition and reading of V6-L in secs. 2 and 6.
+
+Reasoning:
+- Test M's content (S1 A2: LRT = Phi + X_R + X_L + T_R + T_L) contains Test LR's (1,1,3) and (1,3,1).
+- With them the following term is renormalisable and invariant under PS x U(1)_X:
+      kappa Tr(X_L^dag X_R T_R Phi^dag) + kappa' Tr(X_L^dag X_R Phi^dag T_L) + h.c.
+- P maps the first operator onto the conjugate of the second. So kappa' = kappa^*, with kappa complex and free:
+  the same structure as lam1, but with no 1/Lambda.
+- In the one-sided vacuum T_R carries the induced vev <T_R> ~ -mu_T (X_R^dag X_R)_0/m_T^2 = O(w_d) (Test LR and
+  Test J: heavy-triplet exchange regime).
+- So mu_eff = mu_Phi + kappa c <T_R^0>, and arg vt - pi = 2 arg(mu_eff) = O(1) at the renormalisable level.
+- Equivalently, integrating out T_R gives sec. 1.3's lam1 operator with Lambda_eff ~ m_T^2/mu_T ~ w_d, not
+  1.9e15 GeV or Mbar_Pl. Sec. 1.3's "< 1e-3 rad at Mbar_Pl" therefore does not apply to this content.
+- Z2^L x Z2^R forbids the operator, and the cone has no triplets anyway.
+
+Fix:
+- Declare in sec. 0.1 that the minimal doublet content has no (1,1,3) or (1,3,1) (option 2's cone content), or else
+  kappa = 0.
+- Restrict sec. 1.3's first bullet to that content, and add the case to the scope list.
+- State in sec. 6 and in V6-L's definition:
+  - for option 1 with Test M's triplets, vt is generically complex with an O(1) phase, so V6-L is the relevant
+    (reported) card;
+  - L-II covers option 1 only with kappa = 0 declared.
+
+------------------------------------------------------------------------------------------------------------------
+3. [MAJOR] The search is driven to the chart ceiling, where TUNED, DL2 and y_t bind hardest. FINE-TUNED-ONLY and a
+   THEORY-LIMITED(yt) RV-YT1 label are therefore search outcomes without a certificate.
+------------------------------------------------------------------------------------------------------------------
+Where: sec. 0.3 (the builder's observation); sec. 2 (Test BAU's objectives inherited); sec. 3 (RV-YT1); sec. 6
+(the readings of FINE-TUNED-ONLY and of RV-YT1).
+
+Reasoning:
+- For vt < 0 the cancellation measure does not depend on the branch:
+      Delta = max_k sqrt(1 + 4|vt|/(w sigma_k^2)) = sqrt(1 + 4|vt|/(w sigma_1^2)).
+  (Referee scratch D, frozen roots_batch: 4.4e-16 on 16000 synthetic branch points.)
+  A strict pass therefore needs |vt| <= 24.75 w sigma_1^2.
+- The fast objectives J_pass and J_fail contain neither Delta, nor the DL2 factor, nor y_t. The type-II asymmetry
+  grows with |vt|, so the polish goes to vt_ceil:
+  - every synthetic vt < 0 job in the dry runs has exact points at 2.5194687e-10 GeV, and accepted sin^2 up to
+    0.98325250;
+  - at that point Delta, the Delta L = 2 integral and y_t^PS all take their largest values.
+- Dry run 3 (synthetic labels):
+  - L-II, V3-L, V-capG and V6-L are FINE-TUNED-ONLY;
+  - V3-L, V-capG and V6-L are PASS under RV-TUNE100;
+  - so TUNED is the binding cut.
+- No search diagnostic applies to FINE-TUNED-ONLY or to a THEORY-LIMITED(yt) RV-YT1 label; Test BAU's diagnostics
+  certify FAIL only.
+- So two readings in sec. 6 claim more than the search supports:
+  - FINE-TUNED-ONLY as "not a robust mechanism";
+  - "if RV-YT1 removes every strict pass, the pass needs a bidoublet top Yukawa between 1 and sqrt(4 pi)".
+
+Fix:
+- Preferred: add two sub-scans with Test BAU's scheme and new variant indices, whose exact points join L-II's union
+  (or are reported next to it):
+  - L-II-U, with the chart edge min(vt_ceil, 24.75 w sigma_1^2 (1 - 1e-9)): every point is untuned. It can be done
+    as a vt_chart/_vt_mp wrapper, like V-sgn's existence edge.
+  - L-II-Y, with the ceiling at the RV-YT1 threshold 2.0231e-10 GeV, so that RV-YT1 rests on a search of its own
+    region.
+  - Each costs about two variant-size jobs per history.
+- Minimum:
+  - qualify both readings in sec. 6 (no diagnostic applies, and the polish concentrates at the ceiling);
+  - report the best R_lo among the accepted untuned hierarchical points, and among the points with y_t^PS <= 1.
+
+------------------------------------------------------------------------------------------------------------------
+4. [MAJOR] A PASS that rests on ceiling points needs a near-non-perturbative top Yukawa and a trilinear several times
+   the heavy scale. The protocol neither flags it nor says so.
+------------------------------------------------------------------------------------------------------------------
+Where: sec. 1.4 (the decisive ceiling); sec. 3 (the reported quantities and EW-DOMINATED); sec. 6 (the L-II PASS
+reading: "Every pass has y_t^PS(m_R) <= sqrt(4 pi) by the ceiling").
+
+Reasoning:
+- (i) In synthetic dry run 3, V4-L H2 has strict passes at sin^2 = 0.9832525 with y_t^PS = 3.545: exactly the
+  ceiling.
+- (ii) y_t^PS(m_R) = sqrt(4 pi) is not "perturbative up to the cutoff". Indicative one-loop running (scratch E;
+  Yukawa coefficient 9/2 or 7, gauge terms frozen at m_R):
+  - the coupling reaches 4 pi below Lambda = 1.35e15 GeV for y(m_R) >~ 1.9-2.35;
+  - it reaches 4 pi below Mbar_Pl for y(m_R) >~ 1.2-1.5.
+  - Option 1 (MPP at ~1e17-1e18 GeV) therefore needs roughly y_t^PS <~ 1.2-1.5, close to RV-YT1.
+- (iii) The trilinear sets the X_L share: mu_Phi grows like kappa_L tan theta.
+  - In the builder's D4 normalisation it is 0.71, 1.37 and 5.4 kappa_L w_d at the EW-DOMINATED threshold, the RV-YT1
+    threshold and the ceiling.
+  - In D7's normalisation (w_L ~ 2 mu_Phi v/(kappa_L w)) the ceiling value is 3.8 kappa_L w_d.
+  - LR.2's one-sided vacuum was established with mu_Phi = 0. Its stability against charge- and colour-breaking
+    directions with such a trilinear has not been checked.
+
+Fix:
+- Report per point, and in the strict ranges, tan theta (equivalently mu_Phi/(kappa_L w_d) in a stated
+  normalisation).
+- Report the counts of strict passes in y_t^PS bins (<= 1, 1-2, > 2).
+- Add a sub-flag (for example CEILING) for the case where every strict pass of every PASS history has y_t^PS > 2, or
+  |vt| >= 0.9 vt_ceil.
+- In sec. 6, say that such a PASS has a one-loop Landau pole below Lambda and needs mu_Phi of a few kappa_L w_d, so
+  it does not support option 1 (for which RV-YT1 is the relevant label).
+- Add the vacuum stability of the one-sided vacuum with large mu_Phi to what a PASS does not establish.
+
+------------------------------------------------------------------------------------------------------------------
+5. [MINOR] The EW-DOMINATED reading suggests that shares below 1/2 leave Test M's matching intact.
+------------------------------------------------------------------------------------------------------------------
+Sec. 3 and sec. 6 say "for option 1 this breaks Test M's one-doublet matching".
+- S1 B1 says that shares of 0.13-0.57 already change that matching at or above its bound.
+- Fix: say that any sizeable X_L share changes the matching, and that the 1/2 threshold only marks "mostly X_L".
+
+------------------------------------------------------------------------------------------------------------------
+6. [MINOR] V6-L's records, and the reach of its phase.
+------------------------------------------------------------------------------------------------------------------
+- Record bug (baul_common.py lines 408 and 439): strict_ranges['vt'] and best_strict['vt'] are sgn x avt, which is 0
+  for the complex card.
+  - The run log would print "vt [0, 0]" for V6-L.
+  - Record |vt| and arg vt ('thvt') for kind C. The passing-point arg-vt range already exists in R.summarise.
+- V6-L's existence window closes at large |vt| (scratch F):
+  - at |vt| = 2.5e-10 GeV and w sigma_1^2 <= 1e-11 GeV, the window fraction is <= 0.064 (|arg vt - pi| <= 0.2 rad);
+  - so complex phases are reachable mainly at small |vt|, and V6-L near the ceiling is almost L-II.
+  - Say so in its reading.
+
+------------------------------------------------------------------------------------------------------------------
+7. [MINOR] The list of overridden names in sec. 0.4 is incomplete.
+------------------------------------------------------------------------------------------------------------------
+- RV-YT1 also swaps bau_common.passes during label_yt1; the code's IMPLEMENTATION_CHOICES says so.
+- Add it to sec. 0.4's list of run-time overrides.
+
+------------------------------------------------------------------------------------------------------------------
+8. [MINOR] The reason list of RV-YT1 can mix "yt" and "near-miss".
+------------------------------------------------------------------------------------------------------------------
+- In label_yt1 (baul_common.py line 360), 'yt' is prepended to B.theory_limited_reasons, which returns ['near-miss']
+  when no other reason applies. The result can be ['yt', 'near-miss'], although 'near-miss' is meant as "no other
+  reason".
+- Drop 'near-miss' when 'yt' is present, or say in sec. 3 that it can appear.
+
+------------------------------------------------------------------------------------------------------------------
+9. [MINOR] Blindness: the disclosure should be complete.
+------------------------------------------------------------------------------------------------------------------
+- (a) The synthetic dry runs write the recorded vt of the F-L rows:
+  - 'vt_recorded' for all seven rows in NOTES/dry/baul_run_run3.json (and runs 1 and 2);
+  - one row printed in baul_run_run3_output.txt ("recorded -5.0000e-10").
+  - Together with Test BAU's JSON, F-L's counts inside the EW edge and inside the L-II domain could therefore be read
+    off before the freeze. Only its f = 1 R values and pass flags are unknown.
+  - Say so in sec. 0.3; the counts are already declared "not blind".
+- (b) The author chose ceiling (b) (sqrt(4 pi)) over option (c) (y_t <= 1; build report I-13) while knowing that the
+  recorded class-2 passes start at sin^2 = 0.74 (y_t^PS = 0.90), so that (c) would keep at most the lowest of them.
+  Disclose this next to the existing sentence on the dry runs.
+
+------------------------------------------------------------------------------------------------------------------
+10. [MINOR] Reproducibility of the inventory.
+------------------------------------------------------------------------------------------------------------------
+- smoke_c12.py, smoke_c345.py, probe_9x9.py, probe_prec.py and smoke_v2.py are session-scratchpad files, so the
+  inventory cannot be checked against them.
+- Copy them into NOTES/ (with their console output if it was kept), or say that they are not retained.
+
+------------------------------------------------------------------------------------------------------------------
+11. [MINOR] The V-sgn reading in sec. 6 points to the wrong difference.
+------------------------------------------------------------------------------------------------------------------
+- Sec. 6 says V-sgn tells "whether the sign forced by the doublet is what fails (V-sgn PASS) or the ceiling as well".
+- For vt > 0 the ceiling is min(vt_ceil, w sigma_1^2/4), and it is almost always the existence edge: C3 (c) found
+  1997 of 2000 synthetic points with w sigma_1^2/4 < vt_ceil.
+- So V-sgn differs from Test BAU's vt > 0 half mainly by f = 1 and the seeds. A V-sgn non-PASS would point to the
+  vertex or to the search, not to the ceiling.
+- Reword this, together with finding 1's new role for V-sgn.
+
+------------------------------------------------------------------------------------------------------------------
+12. [MINOR] Sec. 1.6 justifies f = 1 for non-tail states, but the wrapper applies it to every state.
+------------------------------------------------------------------------------------------------------------------
+- Tail states count in R_hi and supply up to half of R_lo.
+- For M_i > m_chi the channel N -> l H' opens, with coupling Y tan-enhanced (Y_nu sin theta), and the EFT vertex does
+  not hold.
+- In practice such states are unstaged in H2 (M/T > 30) and Boltzmann-suppressed in H1.
+- Say this in sec. 1.6, or declare f = 1 for tail states as an idealisation covered by the tail rule.
+
+------------------------------------------------------------------------------------------------------------------
+13. [MINOR] Normalisations in the text.
+------------------------------------------------------------------------------------------------------------------
+- Sec. 1.5's "c sin^2 theta/Lambda = m_L/v^2" uses v = 246 GeV, while Test BAU's eps^II uses mhat^II with
+  v = 174 GeV. Both are consistent; say which v is meant, or write m_L/(2 x 174^2).
+- Sec. 1.1 gives kappa and kappa' without the normalisation that sec. 1.4's M_W formula needs (<phi^0> = kappa/sqrt2).
+- Sec. 1.3's tadpole formula and D4's numerical minimiser differ by a factor sqrt2 in mu. This does not matter for
+  the sign, but it does for finding 4's mu_Phi sizes.
+
+------------------------------------------------------------------------------------------------------------------
+14. [MINOR] The new label logic has no unit control.
+------------------------------------------------------------------------------------------------------------------
+- C5 checks only that the verdict line assembles.
+- Add C5 (b) with hand-made exact records covering:
+  - a PASS with every strict sin^2 > 1/2 (EW-DOMINATED true), and a mixed PASS (false);
+  - RV-YT1 with passes only at y_t^PS > 1 (THEORY-LIMITED with 'yt');
+  - the MARGINAL combination over two PASS histories;
+  - the F-L counts, including a non-reproduced row.
+
+------------------------------------------------------------------------------------------------------------------
+15. [MINOR] What C1 and C2 (d) actually test.
+------------------------------------------------------------------------------------------------------------------
+- C1 (a)-(c) check the block algebra and the tadpole formula, given c_L = c_R^* e^{2 i beta} and mu e^{-i beta}
+  real. They cannot detect finding 1; C1 (d) of finding 1 fills that gap.
+- C2 (d): K3 uses none of the overridden names (eps_total, M_DELTA, VT_HI, cap, S_SCAN), so running it "with the
+  overrides installed" checks nothing. Drop it, or say that it is a sanity run.
+
+------------------------------------------------------------------------------------------------------------------
+16. [MINOR] Rule 5 and the verdict-line format.
+------------------------------------------------------------------------------------------------------------------
+- Rule 5 raises if |vt| > vt_ceil; the code raises above vt_ceil (1 + 1e-12). State the tolerance.
+- verdict_line prints "(MARGINAL)" and "EW-DOMINATED" on the variants too, which the format in sec. 3 does not show.
+  This is harmless; align the text or the code.
+
+------------------------------------------------------------------------------------------------------------------
+17. [MINOR] Clarity of the cancellation statements.
+------------------------------------------------------------------------------------------------------------------
+- Secs. 0.2 and 1.2 say "Delta >= 1" and "c_k >= 1". Give the closed form: Delta = sqrt(1 + 4|vt|/(w sigma_1^2)) > 1,
+  so TUNED means |vt| > 24.75 w sigma_1^2 (see finding 3).
+- Sec. 6 says "The passing region fixes the X_L share ... to its strict-pass range". Write instead "the strict passes
+  found span ...": the range is shaped by the search and the ceiling, and it is not an allowed region.
+
+------------------------------------------------------------------------------------------------------------------
+18. [MINOR] Card F-L's "inside" reading, and the singlet's parity in sec. 1.7.
+------------------------------------------------------------------------------------------------------------------
+- I agree with the builder's reading, which the build report asks the author to confirm: F-L's L-II pass means
+  inside the L-II domain (|vt| <= vt_ceil) and passing.
+- Sec. 1.7's "M_S is real" also assumes the singlet's intrinsic parity is +-i. With +-1, M_S is i times a real
+  matrix. The count (15 combinations, three parameters given A) and the conclusion do not change; a footnote is
+  enough.
+
+==================================================================================================================
+PRIORITY FOR THE FREEZE
+==================================================================================================================
+
+- Before freezing:
+  - finding 1: the declarations, the sign rule, the scope, V-sgn's role and control C1 (d);
+  - finding 2: the declaration and scope;
+  - finding 3: at least the qualified readings; preferably L-II-U and L-II-Y;
+  - finding 4: the reports and the flag.
+- The minor items can be done in the same pass.
+- A second round only needs to check finding 1's text and the new control.

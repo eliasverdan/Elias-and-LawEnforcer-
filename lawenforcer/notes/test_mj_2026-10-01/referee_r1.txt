@@ -1,0 +1,298 @@
+TEST M-J -- INDEPENDENT REFEREE REPORT, ROUND 1 (2 October 2026; pre-freeze)
+SR = spectral_route_2026-09/ ; NOTES = SR/notes/test_mj_2026-10-01/
+
+Reviewed: SR/RESULTS_2026-10-01_testMJ_joint_option1.md (sha256 9c5cbc97..., byte-identical to NOTES/protocol_draft_v3.txt),
+NOTES/design_brief.txt, derivations.txt, deriv_checks.py (+ runs 1-2), k12_diag.py (+ run 1), build_report.txt (I-1 to
+I-16, secs. 3, 9, 10), the dry logs and records in NOTES/dry/ (runs 1-7), and the scripts SR/scripts/msj_common.py
+(f28ea97a...), msj_controls.py (f9757a2a...), msj_run.py (df246c12...) -- the hashes of build report sec. 10.5 -- together
+with the inherited code they rebind (pt_engine.py, pl_common.py, mp_common.py, pbm_common.py, msig_common.py,
+dt2_quartics.py) and the records they build on (M-Sigma's protocol and results, T2, BAU-L's protocol and
+results/baul_run_run1.json, Test LR D7, S1 secs. B1-B2).
+
+==========================================================================================================================
+VERDICT: NOT READY
+==========================================================================================================================
+The matching itself is right: I re-derived the two-doublet matching (field assignment, normalisations, y_t^SM =
+cos(theta) y_t^PS, the cos^2 in the seesaw target, the light-direction invariants, the generalised Schur complement with
+the mu_Phi sigma vertex) and found no error; an independent three-field toy confirms the formula to 2.4e-6. The code
+implements the protocol faithfully (R8-R13, the schedule, the labels, the census coverage), the controls cover the new
+code paths component by component, and the blindness record is clean.
+
+What is not ready is the coherence of the declared joint model with the BAU-L pass it is tested against, and the
+reading of the verdict. Three of the declared inputs are undetermined or mis-set relative to BAU-L's content, and each
+can move M_t at s_min by more than the 2-sigma window (0.58 GeV) in the Sigma-free proxies (the builder's dry runs plus
+six referee proxy fits on the same harness, which reproduces the builder's dry G3 anchor to all printed digits):
+  - kappa_H (the heavy-doublet mass): the declared kappa_H = 1 is kappa_L ~ 0.13 in BAU-L's/Test LR's normalisation,
+    whose records use kappa_L ~ 1-2 (kappa_H ~ 8-16); within the range BAU-L allows (kappa_H > 0.128) the proxy anchor
+    moves from inside W_exp (172.95 GeV at kappa_H = 0.128) to a robust miss (171.49 at kappa_H = 1) to no consistent
+    solution at all (kappa_H = 15.8, BAU-L's stated m_chi ~ w_d) (C1);
+  - the seesaw target is type I only, while the least-admixed pass has an O(50 %) type-II share; setting the target to
+    the pass's type-I share moves the proxy anchor by +0.42 to +0.74 GeV (into W_exp at 0.026 eV), 3-5x the caveat's
+    quoted 0.1-0.2 GeV (C2);
+  - f_L = 0 is a parity-breaking declaration whose stated justification does not hold, and it is the favourable one
+    by about 1.2 GeV (M1).
+The protocol has no frozen rule for reading a split between the primary label and the recorded variants (C3), so the
+label, as now designed, would largely measure the declarations. The fixes are design decisions for the author (the
+role of kappa_H, the target's type-I share, a frozen robustness qualifier), new variants and code, new dry controls and
+a short dry pass -- then a second round.
+
+==========================================================================================================================
+WHAT WAS CHECKED AND FOUND RIGHT (no finding)
+==========================================================================================================================
+P1. Fields. phi_u = Phi[:,0] carries T3R = -1/2 (U_R^dag acting from the right), Y = -1/2; chi = X_L[3,:]^dag is an
+    SU(2)_L doublet with (B-L)/2 = -1/2, Y = -1/2: the same quantum numbers. tr(Phi^dag X_L^dag X_R) at X_R = (r/sqrt2)
+    e_3 e_0^T is (r/sqrt2) phi_u^dag chi; the opposite orientation of the lepton row gives zero (h^T eps h = 0), as does
+    I_pi2L. sin^2(theta) is BAU-L's |w_L|^2/v^2 (its sec. 1.4, with v^2 = 2 x 174^2; the engine's V_EW = 246.22 GeV
+    differs by 0.1 %, immaterial because only sin^2 is used); the pass has w_L = 89.30 GeV, sin^2 = 0.13170,
+    tan(theta) = 0.38945 and mu/(kappa_L w_d) = tan(theta)/sqrt2 (checked in the record).
+P2. Yukawas. (4,2,1) has no renormalisable Yukawa (4 x 4 = 6 + 10, 4 x 4bar = 1 + 15), so y_t^SM = cos(theta) y_t^PS
+    and the Dirac coupling of h is cos(theta) y_nu^PS; n(m_R) = (y_nu/y_t)^2 is unchanged.
+P3. Seesaw target. pt_engine.diagnostics (lines 669-690) reads y_nu(M_N) on the PS trajectory (or y_nu^PS at mu_m if
+    M_N < mu_m) and runs the Weinberg operator with the SM trajectory below the matching scale, so R9's single factor
+    cos^2(theta) is not double-counted, and pl_common._finish feeds the scaled value to Q's residual (line 171).
+P4. Light-direction invariants (T2's 22): I_Phi1 = c^4|h|^4, I_tL = I_qL = s^4|h|^4, I_pi1L = I_pi2L = c^2 s^2|h|^4,
+    everything else zero (rank one, X_R and triplets zero); verified by hand and by K5.
+P5. Generalised Schur complement. With X_R[3,0] = (w + sigma)/sqrt2, the coefficient of sigma h^dag h is
+    A = n_h^dag (dM^2/dr) n_h = w[c^2(pi1R+pi2R) + s^2(rho+rhop)] + 2cs b'(w), b' = k b/w, b = -cs M_H^2, and
+    M_sigma^2 = 2 lambda_s w^2, so lambda_light = lambda_tree - (A/2w)^2/lambda_s with the -k c^2 s^2 M_H^2/w^2 vertex term;
+    M_H^2/w^2 = g_R^2/4 for M_H = m_R and the engine's w = 2 m_R/g_R (cW = 1/2). The heavy-doublet exchange starts at
+    O(h^6/M_H^2): no h-h-H cubic is gauge invariant (Y(h) = Y(H) = -1/2), and the sigma-h-H vertex feeds only h^6. My
+    three-field toy (referee_scratch/ref_check1.py, part A: direct minimisation over the heavy amplitude and r, six random
+    cases) agrees with the formula to 2.4e-6; dropping the vertex changes lambda by O(1). K5's 16-field minimisation is
+    the stronger check and passes.
+P6. Consistency. The engine's (c) is on the PS region only (mp_common.consistency, line 139); R10's (c) on c_Phi1 of the
+    full running is its direct analogue, and (b) adds |c_k| < 4 pi. Option (A) of I-16 does not bias the verdict: its
+    alternative (D) fails every point with sin^2(theta) > ~1e-5 whatever M_t (the dip scales as s^4; I re-derived the
+    estimate), so (A) is the only reading under which the test measures anything, and it is M-Sigma's own rule.
+P7. Code paths. R8 is pt_engine.down_run's non-v3 branch (lines 499-515, 576-584) line for line except the SM boundary
+    (K6 (a)-(c) exact). R13 acts through pl_common.residual's global run_point lookup; no caller passes point_fn (q_at ->
+    solve_Q_R7 -> ld_solve_Q -> solve). R10 reaches _scan_roots, point_record and the census through the M.consistency
+    attribute; R11's PR_LOG annotation matches item-2 roots exactly (n_target is the brentq root passed to _valid); R12
+    acts through S.CAP_HI at call time; gR_mR equals the engine's ps_state(tr, tR) value; the (d) pole guard uses the
+    full-running lambda_s.
+P8. Schedule and labels. smin_decision, bracket_of, quartiles_of, schedule, the stage-2 and round gating, the record
+    checks (prefix, mode, grid, switches, declared constants, round sin^2 mismatch), the census coverage over the anchor
+    and 15.25-19.50 and the M-Sigma label mapping implement secs. 1.3-1.5 and 3.1 as written; I traced the K9 cases and
+    the edge cases (code failure left out, non-monotone pattern, census-only target, top value) by hand. R12 (the cap of
+    4 over 18 instead of 13 points) is conservative: it can only turn a JOINT-FAIL into INCONCLUSIVE.
+P9. Blindness. Every dry log of msj_run.py ran with MSJ_NO_SIGMA=1; the controls report 0 Q down-runs with Sigma except
+    dry controls run 2 (337, all at theta = 0, enforced by the dry guard); K11's refusals are the only BLINDNESS lines.
+    No fit, Q solve, M_t or M_h with Sigma at theta > 0 exists in the inventory, and none was made by this referee.
+
+==========================================================================================================================
+REFEREE SCRATCH (for the inventory, sec. 0.5 item 11; NOTES/referee_scratch/; Codex 3.12 runtime, scripts/_deps)
+==========================================================================================================================
+- ref_check1.py (+ _output.txt): part A, the three-field toy (synthetic); part B, lambda_light(kappa_H) at FIXED couplings
+  at two recorded Sigma-free points (the builder's dry run 7 G3 anchor: LRT, s_min, f_L = 0; T2's f_L = 0 couplings at
+  Test M's point); part C, the phi_d diagonal mass^2 at the same points. No fit, no Q solve, no Sigma.
+- ref_check2.py, ref_check3.py (+ _output.txt): SIX SIGMA-FREE fits (content LRT, MSJ_DRY=1, MSJ_NO_SIGMA=1, the guard
+  armed; 0 Q down-runs with Sigma), at the anchor only, with the builder's code (msj_common R8-R13, M-Sigma's fit rule,
+  started from the dry G3/G0 anchor snapshots; no file written):
+    R0  s_min, kappa_H 1, target 0.050 eV (reproduction)   n* 1.274620  M_t 171.4944  consistent (dry run 7: identical)
+    R1  s_min, kappa_H 1, target 0.034 eV                  n* 1.202931  M_t 171.9122  consistent; lambda_s 0.195
+    R2  theta = 0, kappa_H 1, target 0.034 eV              n* 1.440681  M_t 173.7078  consistent (G0: 173.566)
+    R3  s_min, kappa_H 0.128 (m_chi = m_R/3), target 0.050  n* 1.158516  M_t 172.9456  consistent  [inside W_exp]
+    R4  s_min, kappa_H 1, target 0.026 eV                  n* 1.124877  M_t 172.2311  consistent  [inside W_exp]
+    R5  s_min, kappa_H 15.76 (m_chi = w_d), target 0.050   NO FIT: no genuine root, no consistent scan point (18 of
+                                                             the rule's scan points solved; 767 s)
+  These are disclosed proxies of the same kind as the builder's; they inform C1-C3 and do not touch Sigma.
+
+==========================================================================================================================
+FINDINGS
+==========================================================================================================================
+C1 [CRITICAL] The heavy-doublet mass (kappa_H) is a free parameter that decides the label, and the declared kappa_H = 1
+   is not the value used by the records the joint rests on.
+   Where: protocol sec. 0.3 "kappa_H = 1" (line 189), caveat C-k (lines 221-224), sec. 1.6 (VkHm, VkHp);
+   msj_common.py KAPPA_H (line 195), VARIANTS (lines 202-211); derivations sec. 4.2; build report I-2.
+   Reasoning.
+   - kappa_H = k M_H^2/m_R^2 multiplies the vertex term of lambda_hs^eff. In the normalisation of Test LR (D7: kappa_L
+     w^2/2 is the mass^2 of X_L's nu_L component, w = 2 m_R/g_R) and of Test BAU-L (sec. 1.3: m_chi^2 = kappa_L w_d^2/2),
+     m_chi^2 = c^2 M_H^2 gives kappa_H = 2 k kappa_L/(c^2 g_R(m_R)^2) = 7.9 k kappa_L at s_min (g_R = 0.541).
+       Test LR D7 evaluates with kappa_L = 1                     -> kappa_H = 7.9;
+       BAU-L's declared content: "the heavy X_L doublet (mass m_chi ~ w_d)" (its sec. 0.1) -> kappa_L ~ 2, kappa_H ~ 15.8;
+       BAU-L's hard requirement: m_chi above every non-tail producing state (M_i <= m_R/3) -> kappa_H > 1/(9c^2) = 0.128;
+       with option 1's kappa_T-induced mixing (C-k: k up to 3) the upper values triple.
+     The declared kappa_H = 1 is kappa_L = c^2 g_R^2/2 = 0.127 (m_chi = 0.93 m_R = 0.25 w_d). The protocol never relates
+     kappa_H to kappa_L or to these values; C-k discusses only k; "M_H = m_R (the single threshold)" is the engine's
+     convention, not a property of the pass. M_H is set by the soft D-parity splitting (declared input (a)) and is free.
+   - The dependence is strong and non-monotone because at s_min the vertex nearly cancels the portal part. At the
+     builder's own proxy point (dry run 7, G3 anchor, fixed couplings; ref_check1 B): portal part +0.0183, vertex 0.00836
+     per unit kappa_H, lambda_hs^eff = 0 at kappa_H = 2.19, and
+       kappa_H    0.128    1/3      1        2.19     3        5        10      15.8
+       lambda_l  -0.0107  -0.0082  -0.0017  +0.0028  +0.0007  -0.022   -0.19   -0.58
+     (theta = 0 at the same couplings: -0.0196). The span over BAU-L's allowed range (about 0.59) is some 30 times the
+     theta = 0 -> s_min change at the same couplings (+0.018), which is what the test is built to measure.
+   - Fits (Sigma-free, anchor): kappa_H = 0.128 -> M_t 172.946 GeV (inside W_exp, R3); 1/3 -> 172.439 (the builder's
+     VkHm, inside W_exp); 1 -> 171.494 (1.08 GeV below: outside even the kill window); 3 -> 170.987 (VkHp); 15.8 -> no
+     fit and no consistent scan point at all (R5). So inside BAU-L's allowed range the proxy anchor runs from a target
+     to a robust miss to no consistent solution, and the recorded variants (1/3, 3) reach neither BAU-L's lower limit
+     nor the record chain's kappa_H ~ 8-16.
+   Fix (before the freeze; the author decides):
+   (i)  sec. 0.3 and C-k: state kappa_H = 2 k kappa_L/(c^2 g_R^2), the values of Test LR (kappa_L = 1) and BAU-L
+        (m_chi ~ w_d; m_chi > m_R/3), and that M_H is undetermined;
+   (ii) choose one of: (a) M_H as a scanned free parameter at s_min on a frozen grid spanning BAU-L's range (e.g.
+        kappa_H = 0.128, 1/3, 1, 3, 7.9, 15.8), JOINT-PASS iff some kappa_H has a target (census at the primary;
+        curves elsewhere), JOINT-FAIL only if none has -- the existential question that a free parameter calls for; or
+        (b) keep kappa_H = 1 for the label, add recorded variants at kappa_H = 1/(9c^2) and at kappa_L = 1 (and/or 2),
+        and feed them into the frozen qualifier of C3;
+   (iii) state that for M_H != m_R the single-threshold matching at m_R omits the running between m_R and M_H (about
+        1.4 e-folds above m_R at m_chi = w_d, and 1 e-fold of two-doublet running below m_R at m_chi = m_R/3).
+
+C2 [CRITICAL] The seesaw target ignores the type-II share of the very pass the test is matched to; at s_min the effect
+   is label-sized, not the 0.1-0.2 GeV that C-II quotes.
+   Where: sec. 0.3 item 2 (line 154-156), caveat C-II (lines 225-228), sec. 0.1 ("what the test isolates"); derivations
+   sec. 2.4; build report I-5.
+   Reasoning.
+   - The test models half of the neutrino-mass consistency: the cos^2(theta) of the physical Dirac mass. In the proxies
+     that factor, with the refit of n, is a major lever of the theta-cost (it lowers M_N and f: from G0 to G3 at the
+     anchor f(k_tr) 0.865 -> 0.591 and lambda_s(m_R) 0.149 -> 0.022, so the Schur structure is pushed toward its pole).
+     The other half -- the pass's own type-II piece -- is left out, although the joint content has it by construction:
+     derivations 2.4 estimates m_II ~ 0.054 eV in the heavy direction at the least-admixed pass against its type-I
+     0.034 eV, and S1 B2
+     gives the type-I (3,3) share of m_3(m_R) = 65.3 meV at the cap as 34 meV at n = 1 (38-51 meV at n*). A smaller
+     type-I share needs a heavier M_N and a larger f, i.e. it acts on the same lever in the opposite direction.
+   - C-II's size comes from T4.P's W8 at theta = 0 (+16 % target -> -0.044 GeV). At s_min the sensitivity is 3-5x
+     larger (Sigma-free, anchor): target 0.050 -> 0.034 eV moves M_t by +0.14 GeV at theta = 0 (R2; W8-like) but by
+     +0.42 GeV at s_min (R1; lambda_s 0.022 -> 0.195); target 0.026 eV (= 0.050 x 34/65.3) moves it by +0.74 GeV (R4:
+     172.231, inside W_exp). In the Sigma content M-Sigma's window already has lambda_s(m_R) = 0.009-0.14 at theta = 0
+     (msig_curve_central_run1.json, 15.25-16.50), nearer the pole, where the sensitivity can only be larger.
+   - So the omitted piece can move the s_min curve by more than the 2-sigma window, in the direction of JOINT-PASS: as
+     designed the test can report JOINT-FAIL for a content that, with its own neutrino-mass split, fits.
+   Fix: derive, before the freeze, the least-admixed pass's type-I share of the heavy-direction light mass in the
+   engine's one-family reading (from the BAU-L record; at n = 1 and at the fitted n, S1 B2's 34 -> 38-51 of 65.3 meV)
+   and either use it as the primary target (0.050 eV recorded as a variant) or add a recorded variant VII at s_min with
+   that target and include it in C3's qualifier. Replace C-II's quoted size by the s_min proxy numbers above.
+
+C3 [CRITICAL] No pre-registered reading of the declared-input spread: the label is decided inside the spread of the
+   recorded variants, and the stated meaning of JOINT-FAIL would mislead.
+   Where: secs. 1.6, 3.2, 5 (JOINT-FAIL, lines 597-599); msj_run.py job_collect (variants printed "no label").
+   Reasoning. Sigma-free shifts of M_t at the s_min anchor against the primary (171.494 GeV), from the builder's dry run 7
+   and R1-R5: kappa_H -> 1/3: +0.95; -> 0.128: +1.45; -> 3: -0.51; -> 15.8: no consistent solution; f_L -> f: -1.21;
+   target -> 0.034/0.026 eV: +0.42/
+   +0.74; MPP on the light direction: +0.33; mixed matching: -0.02. The 2-sigma window is +-0.58 GeV, the kill window
+   +-0.961 GeV. In the proxy the primary is a robust miss while one recorded variant (VkHm) and two of the referee's
+   declarations sit inside W_exp. Sec. 5 reads JOINT-FAIL as "the least-admixed pass and the fit exclude each other in
+   this engine ... Option 1 then has the multiple-point magnitudes or the baryon asymmetry, not both, with the declared
+   inputs"; with a passing variant in the same declared model that reading is not supported, and any qualification
+   added after the run would be post hoc.
+   Fix: freeze in sec. 3.2 a declaration-robustness qualifier computed by collect from the s_min variants' curve
+   outcomes (the kappa_H set of C1, VfL, VII of C2, VMPP-light, Vmix): "JOINT-FAIL (robust across declarations)" only
+   if no variant has a curve target, otherwise "JOINT-FAIL (declaration-conditional: <variants with a target>)";
+   symmetrically "JOINT-PASS (declaration-conditional: <variants without a target>)" (the variants have no census, so a
+   variant without a target only qualifies, never certifies). Rewrite sec. 5 for the conditional cases. (Or make the
+   question existential over the declared ranges: C1 (ii)(a).)
+
+M1 [MAJOR] f_L = 0: the stated justification does not hold; the declaration is parity-breaking and favourable to the
+   fit by about 1.2 GeV.
+   Where: sec. 0.3 "f_L = 0" (lines 178-188), C-qL; build report I-1 reason (3); derivations sec. 3.2.
+   Reasoning. Reason (3) -- the heavy-mediator reading R1 has "no renormalisable X_L-lepton coupling below the mediator
+   scale ... the effective coupling d m_L/d w_L ~ 2 f w_L/w ~ 1e-12" -- evaluates the X_L-lepton coupling at the vacuum
+   value w_L. The quartic running from k_tr to m_R is field-independent and does not know w_L; the same evaluation on
+   the R side gives the stand-in's f at its vev, not zero. R1's operators are parity images with c_L = c_R (BAU-L's
+   m_L = M_R (w_L/w_d)^2 is exactly that). So either the renormalisable stand-in runs together with its P image
+   (f_L = f; T2: "Parity (f_L = f) is therefore what keeps the X_L direction bounded"), or neither side has a
+   log-running Majorana box (R1 proper; then lambda_s loses the box that keeps it positive and (d) fails, see M3).
+   f_L = 0 keeps the R box and drops the L box: a declared hybrid (R2-type running on the R side, R1 masses on the L
+   side), not "the truncation closest to BAU-L's content". It was adopted after the f_L = f proxies were seen
+   (170.29 GeV at s_min, dry runs 1 and 3), and it is the favourable choice: VfL gives 170.285/170.275 against
+   171.494/171.563 GeV (dry run 7). The other reason (I-15) concerns f(k_tr) ~ 1.9 at M-Sigma's anchor; in M-Sigma's
+   window the two settings agree to 2e-4 in lambda (k12_diag at 10^16.00).
+   Fix: restate f_L = 0 as a parity-breaking declaration chosen for the theta = 0 baseline at high k_tr, with its
+   direction and size (VfL proxy: -1.2 GeV); make VfL co-decisive (the builder's option (c) of I-1: both labels, the
+   joint established only if both pass) or put it in C3's qualifier.
+
+M2 [MAJOR] The theta = 0 baseline has no pre-registered role in the label: a JOINT-FAIL is attributed to the X_L share
+   even if the M-J model already lost the window at theta = 0.
+   Where: sec. 0.1 ("what the test isolates"), sec. 0.3 (MATCH = 'full'), sec. 1.6 (G0 recorded), sec. 3.1.
+   Reasoning. The cost of the X_L share is defined against the theta = 0 curve of the same model (full running, f_L = 0),
+   which is a model change from M-Sigma's (K12, I-15; at M-Sigma's anchor the full-running pieces differ by 25-30 %:
+   lambda_hs 0.156 vs 0.207, lambda_s 0.641 vs 0.891, k12_diag, although the Schur complement agrees). The label uses
+   G3 alone; G0 enters only the bracket of s_max. If G0 had no curve target, or a window shifted where G3 is tested, a
+   JOINT-FAIL would not measure the X_L share. (Likely small in the window: k12_diag agrees to 2e-4 at 10^16.00, and the
+   dry G0's full and engine lambda_s agree to 1 % at 10^16.50.)
+   Fix: pre-register that if G0 has no curve target the s_min label is reported as INCONCLUSIVE (baseline) (or
+   "JOINT-FAIL (baseline)"), and print G0's W_exp and M_t,min against M-Sigma's in the verdict line (compare_with_msigma
+   already computes the per-point shifts).
+
+M3 [MAJOR] Closures by (d) are stand-in-driven, and M-Sigma's stand-in qualification has been dropped.
+   Where: sec. 3.1 (M-Sigma's rules 1-8 only), sec. 3.2; msj_run.py summarise/job_collect (member_summary's stand_in
+   record is computed but not printed).
+   Reasoning. lambda_s = c_tR + c_qR at m_R is positive only through the R-side stand-in's Majorana box (-4 f^4 on q_R):
+   at M-Sigma's 10^16.00 point c_tR = -0.0196 against c_qR = +0.0809 (k12_diag). The cos^2 in the target lowers f at
+   s_min, and in every Sigma-free proxy at theta > 0 the 10^16.50 point has either no fit (G1, VMPP-light) or a root
+   failing (d) with lambda_s < 0 (G2, G3, VfL, Vmix, VkHm, VkHp; dry runs 5-7). M-Sigma's window (10^15.25-16.53,
+   lambda_s(m_R) = 0.009-0.14 at theta = 0) is exactly where (d) is likeliest to close at s_min. M-Sigma qualified a
+   closure as stand-in-limited when the kill-window roots failed only through f; that qualification is in its sec. 3.2
+   and is not inherited, and f_only_of does not cover (d) anyway.
+   Fix: print the kill-window roots with their failing conditions in the verdict line, and freeze a qualifier
+   "JOINT-FAIL (stand-in-limited)" when every genuine root within the kill window fails only through (d) and/or f's
+   range; say in sec. 5 that such a FAIL rests on the Majorana stand-in (and on C2's target).
+
+m1 [MINOR] Stage 2's branch for a census-only target. Where: sec. 1.3; msj_common.smin_decision/schedule. When s_min's
+   target comes only from the census or item 2 (G3's curve outcome False), the upward branch runs, yet the curve-based
+   s_max will then lie below s_min unless the pattern is non-monotone (K9's case gives the bracket [0, s_min]); the
+   upward curves are mostly wasted and s_max is bracketed by quartiles of [0, s_min] only. Fix: take the branch from
+   G3's curve outcome (curve_outcome), and print an explicit note when JOINT-PASS coexists with s_max < s_min (the
+   strict-pass count is then 0 although the least-admixed pass is compatible; I-11).
+
+m2 [MINOR] compare_with_msigma is untested. Where: msj_run.py lines 240-242. It runs only in a real G0 job (skipped under
+   MSJ_NO_SIGMA), after run_curve and before MJ.save: an exception there loses the G0 record. Fix: wrap it (record the
+   error), and/or exercise it in a control on M-Sigma's own run-1 curve (every difference 0).
+
+m3 [MINOR] A refused job burns its run number. Where: msj_run.py line 72 (startup opens the log before the schedule
+   check). An early launch writes msj_<job>_runN_output.txt, so the legitimate launch needs a new run number and hence a
+   new controls run (with K7b and K12's Sigma solves). Fix: run the schedule pre-check before startup(), as the builder
+   proposed (build report 9.5).
+
+m4 [MINOR] s_min is a sampled minimum. The least-admixed pass is a single H1 L-II+ point (next H1 pass 0.2523, H2's least
+   0.1802), and BAU-L's polish does not bound the minimal admixture. State in secs. 0.1 and 5 that JOINT-FAIL excludes
+   the least-admixed sampled pass; s_max with the strict-pass counts carries the rest.
+
+m5 [MINOR] The priors' basis uses a superseded number. Where: sec. 0.5 last bullet, sec. 4. "176.5 GeV less the LRT
+   proxy's -3.4 GeV" is the f_L = f shift; with the adopted f_L = 0 the proxy shift at the anchor is -2.07 GeV (dry run
+   7: G3 171.494 vs G0 173.566), which puts M-Sigma's anchor near 174.4 GeV, outside the kill window. Correct the
+   arithmetic (the priors themselves are the author's).
+
+m6 [MINOR] RV-c-light is uninformative for the primary (JOINT-FAIL by construction for every sin^2 > ~1e-5 with
+   f_L = 0) and may be read as a second failing label; it is informative only for VfL and VMPP-light. Either print it
+   for those variants only, or replace it for the primary by the light-direction dip relative to the X_L directions'
+   own minimum at the same point (which shows that the dip is C-qL's).
+
+m7 [MINOR] Windows above the Planck mass. The grid reaches 10^19.50 > M_Pl = 10^19.09; pre-state that a W_exp (or census
+   root) lying only above 10^19.09 is reported as such.
+
+m8 [MINOR] K9 has no member_summary-level case in which the s_min target comes only from a consistent item-2 root
+   (TARGET (census) without a census; census skipped; JOINT-PASS); the synthetic smin_has_target case does not exercise
+   that path. Add it.
+
+m9 [MINOR] Inventory item 11 (sec. 0.5): add the referee scratch listed above (ref_check1-3; six Sigma-free LRT fits at
+   the anchor, R0-R5, with their numbers).
+
+m10 [MINOR] Declared input (b) and kappa_H interact. In the declared PQ-symmetric potential the phi_d diagonal mass^2 is
+   s^2 M_H^2 - c_pi2R w^2/2: at the dry G3 point -0.30 m_R^2 at kappa_H = 1, positive only above kappa_H ~ 3.2
+   (ref_check1 C; at theta = 0 it is T2's DOWN-LIGHT). So (b) needs terms outside the declared potential at the primary
+   kappa_H; say so in sec. 0.4 (context for C1).
+
+m11 [MINOR] The script hashes at the freeze are not stated above the marker (the house style records them with the
+   results). Say in rule 0.2.1 that the three scripts' sha256 at the freeze are recorded with the results and that any
+   later change is a deviation.
+
+m12 [MINOR] Budget. If C1-C3 add variants, stage 1 grows beyond seven processes and, with the three census parts, beyond
+   the 12 cores; run the added variants after G3 (they feed only the qualifier) and revise sec. 6. Stage 2 waits for the
+   5-8 h census; starting the downward branch in parallel (launching the upward curves only if the census finds a
+   target) would save that time (optional).
+
+==========================================================================================================================
+ANSWERS TO THE BRIEF'S SIX QUESTIONS, IN ONE LINE EACH
+==========================================================================================================================
+1. Physics: the matching is correct (P1-P5); the declared inputs are not coherent with BAU-L's content (C1, C2, M1); the
+   test does not answer the joint question as stated without C3, and it cannot address C-T0 or the vacuum structure
+   (honestly scoped).
+2. Rules: the labels and the schedule are implemented as written; the gaps are the missing robustness, baseline and
+   stand-in readings (C3, M2, M3) and the census-only branch (m1); option (A) does not bias (P6); f_L = 0 does (M1).
+3. Code: no bug found in R8-R13, the light quartic, its minimum record, the s_min reading, the schedule, the labels or
+   the census coverage; two robustness issues (m2, m3).
+4. Controls: adequate for the components (K4-K6, K8, K13 cover every theta-dependent piece; K12 smoke-tests the Sigma
+   path at theta = 0); the theta > 0 code is content-independent, so the Sigma-specific risk is low; add m8 and m2's check.
+5. Blindness: clean (P9); disclose the direction of the f_L choice (M1) and add the referee scratch (m9).
+6. Clarity/budget: clear and reproducible; revise C-II's number (C2), the priors' arithmetic (m5) and the budget (m12).

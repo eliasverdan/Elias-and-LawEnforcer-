@@ -1,0 +1,550 @@
+REFEREE REPORT on NOTE.md sections 2, 4, 5 and 6 (the BRST / orthosymplectic line), 18 Nov 2026
+Target: spectral_route_2026-09/notes/referee_suggestions_2026-11-18/NOTE.md, with working/brst_check.py, brst_pure.py,
+brst_dig.py, osp_rivals.py, their outputs, and working/ANGLES_CHECK.txt.
+Referee scripts and outputs: working/referee_osp/ (osp_exact.py, audit_author.py, gauge_family.py, spinor_modules.py,
+claims_AB.py, feynman_link.py, each with *_output.txt; the four reruns as *_rerun_output.txt). Run with py -3.11;
+osp_exact.py takes about three minutes (argument skip1 skips Part 1). No existing file was edited.
+Grades used below: [C] computed by the referee; [X] computed exactly (integers and rationals; dimension counts of
+invariant spaces are pinned by explicit invariants from below and a rank modulo 2^31 - 1 from above); [P] proved by
+hand here; [S] read at source; [N] not checked.
+
+========================================================================================================================
+0. OVERALL VERDICT
+========================================================================================================================
+The computations are right. Every number in the four stored outputs is reproduced (the reruns are byte-identical), and
+the two central computed claims, (C) and the table of (E), are reproduced exactly by a different construction. The
+main claim (C) is TRUE and is proved below in general: on R^{n-1,1|2N} the invariant form on supertraceless
+graded-symmetric tensors, restricted to the sp(2N)-singlet even part and read on the even-even block h, is
+
+        tr hh' + lambda tr h tr h'      with      lambda = -1/(2N),
+
+independent of n and of the relative scale of the two blocks of the superspace metric. So -1/2 is the value for exactly
+one ghost-antighost pair of anticommuting directions (N = 1), in every dimension. The note does not say that it
+depends on N.
+
+The readings are where the note goes wrong, in five places:
+ 1. It is NOT new. It is Siegel's OSp construction, read at source: Introduction to String Field Theory
+    (hep-th/0107094) eqs. (4.1.15)-(4.1.17) have the supertraceless graded-symmetric tensor with the Sp(2) trace
+    slaved to the Lorentz trace ("h^alpha_alpha = -h^a_a"), and (4.4.3), (4.4.18) have the gauge-fixed kinetic
+    operator as box on the OSp tensor in a "generalized Fermi-Feynman gauge". The sentence with the words "DeWitt
+    form at -1/2" is not there; the content is. The note's "was not found" must go.
+ 2. The signature does NOT come without a positivity premise. The invariant form is unique up to a factor of either
+    sign; (4,6) is as invariant as (6,4). Section 6 of the note says this correctly; section 5.5 item 1 and the "Net"
+    of section 6 contradict it.
+ 3. The premise is the Feynman-de Donder gauge, exactly, not something weaker. The referee's symbolic check: an
+    ultralocal form is invariant under the BRST operator with gauge condition k.h - beta k tr h exactly when it is
+    G_(-beta) with the standard ghost pairing, and that operator is nilpotent on the null cone exactly when
+    beta = 1/2. Orthosymplectic invariance is the conjunction of the two. It is S8's own statement "(P) identifies the
+    field-space metric with the covariant inner product in the minimal gauge", extended to the ghosts. Nothing is
+    derived from less.
+ 4. One sentence of section 6 is false as written (the ghost-number-zero reading: the even part of the two-form
+    multiplet at ghost number zero has seven dimensions, not six), and one sentence of section 4 is false in
+    general (the boost limit 0.71 holds only for representatives aligned with the adapted basis; over the vacuum
+    class the limit overlap takes every value from 0 to 1, and 1 is attained).
+ 5. "Each of S8's rivals is either excluded or identified" overstates what was run; M + M + 2.1 was not examined. The
+    referee examined it: no finite-dimensional module of osp(3,1|2) has an even part made of one or two Majorana
+    spinors, so that rival has no ghost-extended version at all.
+
+Bearing on the paper: none of this touches premise (A2) or the existence of the gauge fields, and it does not answer
+the journal referee's objection; it restates the objection in its cleanest form. See section 8.
+
+Verdicts:   A  ACCEPT (already refereed; the corrections R1-R4 of DISPOSITIONS_RS.txt stand and are confirmed)
+            B  MINOR  (one false sentence; one identification to qualify)
+            C  MAJOR  (computation and main claim correct and now proved; novelty, signature, N-dependence and the
+                       status of the premise must be rewritten)
+            D  ACCEPT
+            E  MINOR  (table correct; one false sentence; the survivor needs two qualifications; the limits can be
+                       shortened because the referee closed two of them)
+
+========================================================================================================================
+1. TASK 1: RERUNS AND CODE AUDIT
+========================================================================================================================
+Reruns [C]: brst_check, brst_pure, brst_dig, osp_rivals all reproduce the stored outputs with no difference.
+
+Audit of brst_dig.py Part B and osp_rivals.py (audit_author.py, osp_exact.py):
+ - osp_basis. The condition coded is g(Xu,v) + (-1)^{|X||u|} g(u,Xv) = 0 with X e_a = sum_i X[i,a] e_i. Index placement
+   is right. The null space has dimensions 9|8, it is closed under the graded bracket XY - (-1)^{pq} YX, and it equals
+   the span of the 17 explicit generators X_AB e_C = e_A g_BC - (-1)^{|A||B|} e_B g_AC [C; with the explicit
+   generators: condition, independence, closure and the dimension of the full solution space all X, for n = 3..6 and
+   N = 1, 2, 3].
+ - Tensor square. rho(X,p) = X (x) 1 + sigma^p (x) X is the Koszul rule. The graded symmetriser is right, and the
+   assert in brst_dig.py checks that the subspace is invariant. Correct.
+ - Linear system for invariant forms. beta(X m_i, m_j) = sum_a R[a,i] beta[a,j] and the sign (-1)^{p |m_i|} on the
+   second term are right. The unknowns are all same-parity pairs with no symmetry imposed, so "two-dimensional" counts
+   all even invariant forms, not only graded-symmetric ones. Reproduced [X]: dimension 2 on Sym^2, 1 on each of U,
+   Sym^2_0, Lambda^2_gr; one invariant functional.
+ - Supertrace and restriction. Right. The identification with Sym^2(R^4) is "take the even-even block" (hpart). This
+   is the only place where a choice enters; see section 3 below.
+ - Ghost-number generator. diag(1,-1) on the anticommuting directions lies in sp(2) for eps = [[0,1],[-1,0]] and is
+   picked exactly. The Casimir normalisation (0 singlet, 8 triplet; 3 on the doublet) is right [C].
+ - odd_gen by least squares. The map from an odd generator to its (even row, odd column) block is a bijection
+   (8 x 8, rank 8, condition number 1), so the least-squares solution is exact and unique [C]. The result is
+   odd_gen(mu,1) = -X_(mu,theta_2), odd_gen(mu,2) = +X_(mu,theta_1): the intended generators. One labelling point:
+   the author's Q_1 LOWERS the eigenvalue of diag(1,-1) by one. Harmless (ghost and antighost are exchanged), and the
+   cohomology sits at zero either way.
+ - k enters Q with an upper index (Q theta = k^mu e_mu), and the tensor carries upper indices; the script says so.
+   Fine.
+ - Cohomology. Representatives are taken in ker Q, Euclid-orthogonal to im Q; the induced operators are then exact
+   because im Q is orthogonal to the representatives. The form is well defined on cohomology because
+   beta(ker Q, im Q) = 0. Helicity is read as |Im| of the eigenvalues of a real rotation generator: right. The
+   referee recomputed the cohomology exactly, by ghost number, with J^2 = -1, -4, 0 on it [X].
+ - Signatures. In brst_dig.py the sign is normalised by the coefficient of tr hh'. In osp_rivals.py it is NOT
+   normalised: the invariant form comes out of an SVD with an arbitrary sign, and the last line of the output adds
+   block signatures assuming the sign for which the cohomology came out positive. It did, in this run. SHOULD S6.
+ - The header of osp_rivals.py says the predictions were written before the first run. That cannot be checked.
+
+========================================================================================================================
+2. TASK 2: INDEPENDENT REPRODUCTION, AND lambda AS A FUNCTION OF n AND N
+========================================================================================================================
+osp_exact.py, Part 1 [X]. For each superspace: explicit generators; graded-symmetric tensors as monomials e_A e_B; the
+two invariants beta1(a(x)b, c(x)d) = (-1)^{|b||c|} g(a,c) g(b,d) and str; the vectors (h, phi(h)); exact fit.
+
+   superspace       osp      Sym^2_gr   invariant forms / functionals   lambda    signature on (h, phi(h))   G_lambda in dim n
+   R^{2,1|2}        6|6      7|6        2 / 1                           -1/2      (3,3)                      (3,3)
+   R^{3,1|2}        9|8      11|8       2 / 1                           -1/2      (6,4)                      (6,4)
+   R^{4,1|2}        13|10    16|10      2 / 1                           -1/2      (10,5)                     (10,5)
+   R^{5,1|2}        18|12    22|12      2 / 1                           -1/2      (15,6)                     (15,6)
+   R^{3,1|2}, odd metric 3 eps and -2 eps:                              -1/2      (6,4)                      (6,4)
+   R^{3,1|4}        16|16    16|16      2 / 1                           -1/4      (6,3) and one null         same (degenerate)
+   R^{5,1|4}        25|24    27|24      2 / 1                           -1/4      (15,6)                     (15,6)
+   R^{4,1|6}        31|30    30|30      2 / 1                           -1/6      (11,4)                     (11,4)
+   R^{3,1|0}        6|0      10|0       2 / 1                           none      traceless tensors: 9 dims, form tr hh', (6,3)
+
+GENERAL FORMULA:  lambda = -1/(2N)  for N >= 1, for every n and every scale of the odd metric. For N = 0 there is no
+lambda: the invariant subspace is the traceless tensors and the trace direction is absent. The signature is that of
+G_(-1/(2N)) in dimension n: the conformal direction is negative exactly when n > 2N, that is when the superdimension
+n - 2N is positive. At n = 2N the superdimension is zero, the metric itself is supertraceless, and the form is
+degenerate on it (R^{3,1|4} above): Sym^2_0 is then not irreducible. The inverse form is G*_mu with
+mu = -1/(n - 2N); for N = 1 this is the -1/(n-2) of S8 Theorem fib:thm:exchange. That is the Parisi-Sourlas rule
+(n|2 counts as n - 2) and Siegel's "add 2 + 2 dimensions to the light cone": the helicity sum over traceless tensors of
+SO(n-2) and the supertraceless projector of OSp(n-1,1|2) are the same projector.
+
+So the note's "the value does not depend on the dimension" is right, and what it omits is that the value is tied to
+exactly one pair of anticommuting directions. That is the natural number (one BRST and one anti-BRST operator, one
+sp(2)), but it is an input. MUST M1.
+
+For N >= 2 the even supertraceless part also contains the omega-traceless part of the odd-odd block (5 components for
+N = 2). It is orthogonal to the singlets [P, Schur; and by the block form of beta1].
+
+========================================================================================================================
+3. TASK 3: PROOF OF THE MAIN CLAIM
+========================================================================================================================
+Setting. U = R^{n|2N} with even graded-symmetric form g = eta (+) omega, eta nondegenerate symmetric on the even part,
+omega symplectic on the odd part. T in Sym^2_gr U has blocks h in Sym^2(R^n), C in R^n (x) R^{2N} (odd) and
+B in Lambda^2(R^{2N}) (even; graded symmetry on two odd indices is antisymmetry). Write pi = omega^{-1}.
+
+Lemma 1 (two invariants) [P; X]. s(T) = g_AB T^{AB} is an invariant functional and
+beta(T,T') = (-1)^{|B||C|} g_AC g_BD T^{AB} T'^{CD} an invariant even form. Invariance of s is the defining condition of
+osp, and beta is the form induced on the tensor square. On the even part
+        s(T) = tr(eta h) + omega_ab B^{ab},        beta(T,T') = tr(eta h eta h') - omega_ac omega_bd B^{ab} B'^{cd}.
+The minus sign is the Koszul sign of two odd indices passing each other.
+
+Lemma 2 (the singlets) [P]. The sp(2N)-invariant elements of Lambda^2(R^{2N}) are the multiples of pi. For
+B = phi pi: omega_ab pi^{ab} = -2N and omega_ac omega_bd pi^{ab} pi^{cd} = 2N (use omega_ac pi^{cd} = delta_a^d, then
+omega_ba pi^{ab} = tr(omega pi) = 2N). Hence on (h, phi pi):
+        s = tr h - 2N phi,                         beta = tr hh' - 2N phi phi'.
+
+Theorem [P]. Let N >= 1. The sp(2N)-singlet even part of the supertraceless tensors is {(h, phi(h) pi)} with
+phi(h) = tr h / (2N), and on it
+        beta = tr hh' - 2N (tr h / 2N)(tr h' / 2N) = tr hh' - (1/(2N)) tr h tr h'.
+Every invariant even form on Sym^2_gr U is a beta + b s (x) s (dimension two: Lemma 1 from below, the rank
+computation from above [X]; it is also the first fundamental theorem for OSp in degree four), and s vanishes on
+supertraceless tensors, so the form is unique there up to the factor a. For N = 1 the even part consists of singlets
+only and this is G_(-1/2). QED.
+
+Rescaling omega to c omega rescales pi to pi / c; s and beta on (h, phi pi) are unchanged. For c < 0 exchange the two
+anticommuting directions. So there is no freedom in the relative scale [P; X for c = 3 and c = -2]. The overall sign
+a is free.
+
+Is the identification canonical?
+ - The subspace is canonical: sp(2N)-singlets in the even supertraceless part.
+ - The map (h, phi(h) pi) -> h is the restriction of the projection of U onto its even part, which commutes with
+   so(n-1,1) + sp(2N). So it is Lorentz-equivariant, and it is a bijection onto Sym^2(R^n) for N >= 1 [P].
+ - It is NOT the only Lorentz-equivariant identification, and lambda is not invariant under the others. The
+   equivariant automorphisms of Sym^2(R^n) rescale the trace part by a factor c, and then
+   (1/n + lambda') = c^2 (1/n + lambda). In the coordinates (traceless part h_0, phi), which are just as natural, the
+   form is tr h_0 h_0' + (2N(2N - n)/n) phi phi': for n = 4, N = 1 it is tr h_0 h_0' - phi phi', with no lambda in it.
+   If one called phi itself "the trace" one would read lambda = -5/4. Only the sign of 1 + n lambda, hence the
+   signature, belongs to the abstract quadratic module.
+ - What fixes -1/2 is the block reading: h is the even-even block, the block on which Q acts as h -> k (.) c. That is
+   the same qualification S8 already makes (l.1176-1182: "the value lambda = -1/2 is not a property of the pair
+   (T,B). It is the parameter of B in the identification of T with Sym^2 V_1 that takes the gauge planes to the planes
+   k (.) V_1"). The note should carry it. SHOULD S1.
+ - Supertracelessness is essential. On the full 11|8 module the invariant forms are a beta + b s (x) s, and on the
+   block phi = 0, which is also Lorentz-invariant, this is a (tr hh' + (b/a) tr h tr h') with b/a arbitrary [X: the
+   signatures (7,3), (6,4) on that block and (7,4), (6,5), one degenerate case, on the 11 even directions]. The
+   justification for the supertraceless module is irreducibility of the osp module (and Siegel's rule that the
+   light-cone traceless tensor goes to the supertraceless one).
+
+========================================================================================================================
+4. TASK 4: "(P) FOLLOWS FROM THE ALGEBRA"
+========================================================================================================================
+(a) What Q is [P; X on random integer tensors]. With Q_1 = k^mu X_(mu,theta_1), on
+    T = (1/2) h^{mu nu} e_mu e_nu + C_1^mu e_mu theta_1 + C_2^mu e_mu theta_2 + phi theta_1 theta_2:
+        delta h = k (.) C_2,     delta C_2 = 0,     delta C_1 = -(h.k + phi k),     delta phi = -k.C_2,
+    and on supertraceless tensors phi = -(1/2) tr h, so delta C_1 = -(h.k - (1/2) tr h k), the de Donder condition.
+    This IS the linearised BRST operator of gravity in the de Donder gauge with Feynman weight after elimination of
+    the auxiliary field (s h = k (.) c, s c = 0, s cbar = b = the gauge condition), not merely an operator with the
+    same image on h. Q_2 is the anti-BRST operator (ghost and antighost exchanged). delta phi is consistent with
+    phi = -(1/2) tr h and carries no information.
+(b) Nilpotency [X]. {X_(mu a), X_(nu b)} = -eta_(mu nu) X_(ab) - eps_(ab) X_(mu nu), so
+        {Q_a(k), Q_b(k)} = -<k,k> X_(ab).
+    This uses the superspace metric (it defines the algebra) and NOT the form on the tensor module. On every module
+    where sp(2) acts nontrivially, Q_a^2 = 0 and {Q_1,Q_2} = 0 exactly when k is null. In components: Q_1^2 C_1 =
+    -<k,k> C_2, the familiar statement that after eliminating the auxiliary field BRST is nilpotent only on the ghost
+    equation of motion.
+(c) Nullness [P]. Let beta be invariant and Q^2 = 0. For x, y odd:
+        beta(Qx, Qy) = -(-1)^{|x|} beta(x, Q Q y) = 0.
+    So the image of Q on the odd part is totally null in the even part. With (a) that image, read on the even-even
+    block, is k (.) V. So (P) holds for the restricted form. This is S8 Lemma wn:lem:R1 in other words, and the
+    link is exact [X, feynman_link.py]: on the even part of Sym^2_0 U, for EVERY k,
+        Q_2 Q_1 = -Q_1 Q_2 = Pi_dD(k),     Pi_dD(k) h = k (.) (i_k h - (1/2) tr h k),
+    the de Donder Feynman structure of S8 Definition wn:def:feynman. Pi^2 = <k,k> Pi is the relation
+    {Q_1,Q_2} = -<k,k> X_12, and the symmetry of B Pi is the invariance of the form under Q_1 and Q_2. So the
+    orthosymplectic statement and the premise of Theorem wn:thm:feynman on Sym^2 V_1 are the same object.
+(d) The 11-dimensional even part [X]. The image of Q lies in the supertraceless subspace (s is invariant), so it is
+    null for every form a beta + b s (x) s; but its even-even block is k (.) V only together with the phi component
+    -k.C, and the form restricted to phi = 0 is a G_(b/a) with b/a free. On the 11 even directions (a > 0) the
+    signature is (7,4) or (6,5) according to the sign of a beta(g,g) + b s(g)^2 = 2a + 4b, the norm of the metric
+    direction, and the form is degenerate at b = -a/2. So off the supertraceless subspace there is no statement
+    about lambda.
+(e) What "follows from the algebra" is worth. The chain is: [the form is invariant under Q(k) for all k] and
+    [Q(k)^2 = 0 on the cone] imply [N_k null]. The referee checked what each half means for linearised gravity
+    (gauge_family.py, symbolic):
+      - Q_beta (gauge condition k.h - beta k tr h) is graded-skew for an ultralocal Lorentz-invariant form
+        u1 G_0 + u2 tr tr + u3 (ghost pairing) for all k exactly when u2 = -beta u1, u3 = -2 u1: the form is
+        G_(-beta). This is the statement "the gauge conditions are the form-duals of the gauge directions", which the
+        note has in section 2 and S8 has in Proposition prop:gaugestructure(ii).
+      - Q_beta^2 = 0 on the null cone exactly when beta = 1/2, and G_(-beta)(k(.)xi, k(.)zeta) - 2<k,k><xi,zeta> =
+        (2 - 4 beta) <k,xi><k,zeta>: nilpotency on the cone, minimality of the ghost operator and nullness of N_k are
+        one condition.
+    So orthosymplectic invariance = (duality) + (P). (P) "follows from the algebra" only because the algebra relation
+    {Q,Q} = -<k,k> X contains it. MUST M3.
+
+========================================================================================================================
+5. TASK 5: STATUS OF THE PREMISE, AND THE LITERATURE
+========================================================================================================================
+Status. For the field content (h; vector ghost and antighost) the statement "the extended field space carries an
+osp(n-1,1|2)-invariant form, with h the even-even block" is EQUIVALENT to choosing the Feynman-de Donder gauge
+(answer (i)), in this precise sense [C, symbolic]:
+ - In the two-parameter covariant family, Fierz-Pauli plus (1/alpha)(k.h - beta k tr h)^2, the symbol is <k,k> times a
+   k-independent form at exactly one point, alpha = 1, beta = 1/2, and the form is (1/2)(tr hh - (1/2)(tr h)^2); the
+   ghost operator is then <k,k> eta (x) eps. That pair of forms is the osp-invariant form. At every other point there
+   is no k-independent kinetic form to test (S8 fib:sub:status (c) says this), and the BRST-invariant ultralocal form
+   G_(-beta) is not the kinetic form.
+ - Conversely the osp-invariant form restricted to h is G_(-1/2) (section 3).
+As a sentence it is of a different kind (it names a symmetry and no action), which is its only merit: it is the
+symmetry characterisation of that gauge. It is not weaker. It is the same premise as S8's "(P) identifies (a) with
+(c)" and as the premise of Theorem wn:thm:feynman, extended to include the ghosts.
+
+Literature.
+ [S] W. Siegel, Introduction to String Field Theory, arXiv:hep-th/0107094 (PDF text extracted and read):
+     - sect. 2.6 (through the HTML rendering): the light-cone SO(D-2) metric is replaced by the graded OSp(D-1,1|2)
+       metric eta_ij = (eta_ab, C_alpha beta); for Yang-Mills the vector becomes the vector plus two anticommuting
+       scalars, the Faddeev-Popov ghosts.
+     - eq. (4.1.15)-(4.1.17): "For a massless traceless symmetric tensor we start with h_(ij] = (h_(ab), h_(a beta),
+       h_[alpha beta]) satisfying h^i_i = h^a_a + h^alpha_alpha = 0 ... and truncate to (h_(ab), h_[alpha beta]),
+       where h_[alpha beta] = (1/2) C_alpha beta eta^ab h_(ab), leaving just an unconstrained symmetric tensor ...
+       using the condition h^alpha_alpha = -h^a_a ... This is the linearized Einstein-Hilbert action for gravity."
+       That is the supertraceless module, the Sp(2) singlets, and phi(h) = (1/2) tr h.
+     - eq. (4.4.3), (4.4.7), (4.4.18): the gauge-fixed Lagrangian is (1/2) phi^dagger (box - M^2) phi on the OSp
+       tensor with inner product eta^ij (4.1.7), with ghosts; "we have chosen a generalized Fermi-Feynman gauge";
+       (4.4.17): the gauge-fixing function is "the usual Lorentz-gauge gauge-fixing function".
+     - eq. (4.4.20)-(4.4.21): the graviton's graded trace as the standard example.
+     Putting (4.1.15) into (4.4.3) gives (1/4)(h^ab box h_ab - (1/2) h box h) + ghosts, the note's 5.1. So the result
+     is in print IN SUBSTANCE. The words "DeWitt metric", "field-space metric" or "lambda = -1/2" do not occur in the
+     book; the observation that this is the DeWitt form at -1/2, and the formula -1/(2N), are a one-line reading.
+ [N] Parisi-Sourlas 1979; Delbourgo-Jarvis-Thompson 1982 (both papers); Siegel-Zwiebach 1987 (the original of the
+     above); Kellett-Morris 2020; Anastasiou et al. 2018. Not opened. DJT's local OSp(4|2) supermetric very likely
+     contains the same block structure; unchecked.
+Plainly: the result is a REPACKAGING of textbook-level known structure (Siegel 1987-88), with a correct and possibly
+unstated one-line corollary (the name of the form, and its dependence on N). It must not be described as new. What I
+could not check is whether that corollary is stated somewhere in so many words.
+
+One reformulation the note does not have, which is immediate from section 3 by homogeneity [P]: the statement is not
+only linear. On block-diagonal supermetrics G = g (+) phi eps with sdet G = det g / phi^2 = 1,
+str(G^-1 dG G^-1 dG) = tr(g^-1 dg g^-1 dg) - 2 (dphi/phi)^2 = tr(g^-1 dg g^-1 dg) - (1/2)(tr g^-1 dg)^2. So the space
+of metrics with G_(-1/2), at every g, is the even slice of the unimodular supermetrics SL(n|2)/OSp(n-1,1|2) with its
+invariant metric; the centre of GL(n), which makes lambda free on GL(n)/O(n-1,1), is removed by sdet = 1, and the
+conformal mode is negative because it is slaved to the symplectic block, which enters a supertrace with a minus sign.
+This is the same fact. I did not search the literature for it.
+
+========================================================================================================================
+6. TASK 6: SECTION 6
+========================================================================================================================
+The table [X, osp_exact.py Part 2].
+   U            4|2    form unique; even (3,1); Q nilpotent at null k; cohomology 2 at ghost number 0, even,
+                       helicity^2 = 1, form (2,0); im Q_1 = im Q_2 = R k, null.
+   Sym^2_0 U    10|8   form unique; even (6,4), all at ghost number 0; cohomology 2, even, helicity^2 = 4, (2,0);
+                       im Q_1 = im Q_2 = k (.) V, dimension 4, null.
+   Lambda^2_gr  9|8    form unique; even (5,4): two-form block (3,3), theta-theta block (2,1) at ghost numbers
+                       +2, 0, -2, no cross terms; cohomology 1, even, helicity 0, (1,0);
+                       im Q_1 and im Q_2 each of dimension 4 and null, but DIFFERENT: im Q_1 + im Q_2 has dimension 6
+                       and is not null.
+All entries of the note's table are confirmed. The module is also the adjoint, so task 6(a) "the adjoint" is the same
+row.
+
+Exclusions.
+ - Maxwell + two-form, 13 even: right.
+ - Maxwell + six scalars: scalars are trivial modules, their forms are free and Q vanishes on them, so every scalar
+   is cohomology. (9,1), or (6,4) with three negative physical scalars. Right. (In S8's row five the three negative
+   scalar directions are gauge directions of shift symmetries; here there is no module for those, next item.)
+ - Two Maxwell fields + two scalars: the invariant even forms on U (x) R^2 are g (x) A; graded symmetry forces A
+   symmetric [P]. A definite gives (6,2) or (2,6) on the vectors; A split gives (4,4), and (6,4) with two positive
+   scalars, but then the form on the four helicity-one cohomology classes is A (x) (positive) = (2,2). Right.
+ - Shift-symmetric scalars: a 1|2 module (scalar; doublet of scalar ghosts) would need a covariant map from
+   vector (x) scalar to a scalar. None exists, so Q = 0, so sp(2) acts trivially on the doublet, a contradiction.
+   Right [P]. Note what this means: the framework only contains gauge transformations with one derivative, so this
+   exclusion is a limit of the framework, not a physical exclusion.
+
+The survivor, Lambda^2_gr U + one scalar. Confirmed [X]: even part 9 + 1 = 10; with the sign that makes the
+cohomology positive, (3,3) + (2,1) + (1,0) = (6,4); two positive physical modes; P = im Q_1 is a null four-plane.
+Identification with S8 Theorem wn:thm:six row three: correct. Lorentz content Lambda^2 + 4.1; form (3,1) on the four
+scalars, as the row requires; the form on Lambda^2 is the metric one. The gauge plane is
+        im Q_1 = span( k^e_1, k^e_2 ;  k^l + s_0 ;  s_+ ),
+with s_+, s_0 the theta-theta scalars of ghost number +2 and 0. In S8 Lemma wn:lem:families(c) this is
+P = T_{>0} (+) P_0 with P_0 containing a nonzero scalar and no two-form: the second line of that module in the table
+of Appendix app:ue ("P_0 contains a scalar and no two-form"), and exactly S8 l.1272-1273: "a one-form parameter and a
+scalar shift along a null scalar direction". So the match is with one of the three families of that rival, not with
+the rival as such. Two qualifications the note must add:
+ (i)  The plane depends on the choice of Q_1 against Q_2. The anti-BRST operator gives a different null four-plane
+      (s_- in place of s_+), and the two together span six dimensions and are not null. For the graviton and for
+      Maxwell the two images coincide. So the two-form case has no sp(2)-invariant gauge plane. This is a sharper
+      form of "ghosts for ghosts", and it separates the graviton from the survivor without mentioning ghost number.
+ (ii) The physical modes are the transverse two-form component e_1^e_2 and the added scalar. S8's "two scalars" in
+      that row means helicity zero.
+
+The alternative reading (l.199-201) is WRONG as written [X]. The ghost-number-zero even part of Lambda^2_gr U has
+dimension 7, not 6: the six two-form components and the theta_1 theta_2 scalar, signature (4,3). Maxwell + two-form at
+ghost number zero is then 4 + 7 = 11 with signature (7,4). It does not pass. What passes is the sp(2)-SINGLET even
+part: 4 + 6 = 10, (3,1) + (3,3) = (6,4), three positive modes. The singlet reading is the meaningful one: it is
+Siegel's rule for the fields of the gauge-invariant action (ISFT (4.1.6), the projector onto Sp(2) singlets). With it
+the conclusion "irreducibility is restated, not removed" stands, and the passing theory is the Maxwell field with a
+two-form, the one S8 Remark wn:rem:feynman already names as healthy and excluded only by irreducibility. MUST M4.
+
+Extension (a): other small modules.
+ - Parity-reversed vector Pi U (2|4) [C: found by spinor_modules.py as a control; P]. Its invariant even form is
+   antisymmetric on the even part (the two anticommuting directions become commuting), so it defines no quadratic
+   space. Two copies carry g (x) (antisymmetric 2 x 2), graded-symmetric, with even part four Lorentz scalars of
+   signature (2,2) at ghost numbers +1, -1, and odd (wrong-statistics) cohomology. Completing to ten with scalars or
+   with U gives (6,4) only with negative physical scalars. Excluded by positivity; all Lorentz content is scalar apart
+   from U.
+ - Tensors of rank three and mixed symmetry: the smallest, Lambda^3_gr U, is 16|16. Too big [P, count].
+ - Spinorial modules [C, spinor_modules.py; argument P]. A real module whose even part is spinorial of real
+   dimension at most ten has complexification W + conj(W) with the even part of each irreducible factor of complex
+   dimension at most five, of Lorentz type (half-integer, integer); for spin 1/2 that is m copies of (Weyl, sp(2)
+   singlet) or one (Weyl, sp(2) doublet). For an irreducible even component the reachable odd components occur once
+   each and the relations {Q,Q} = even generators become LINEAR in the products of the up and down couplings. Result:
+   for (Weyl; singlet) the relation on each odd component, (Weyl'; doublet) and (Rarita-Schwinger; doublet), is
+   unsolvable; with multiplicities the same tensors appear, X_c Y_c (x) T_c = 1 (x) R_c with T_c not proportional to
+   R_c forces multiplicity zero, and then the even relation fails. For (Weyl; doublet) only (Weyl'; singlet) passes
+   its own relation and then the relation on the even part fails (residual 0.95). Controls: U and Pi U are found.
+   So no finite-dimensional module of osp(3,1|2) has even part M or M + M (with or without scalars), and S8's rival
+   M + M + 2.1 has no ghost-extended version in this framework. This agrees with Kac's condition for osp(4|2) as I
+   remember it (sp(2) label one forces equal so(4) labels) [N at source], and with the record's citation that the
+   osp spinor modules are infinite-dimensional.
+   Not covered: indecomposable modules with tensorial even part other than those built from U; spin-3/2 even parts
+   (S_3 carries no symmetric form in odd multiplicity, so it cannot enter a ten-dimensional quadratic module anyway).
+
+Extension (c): does "the even part has ghost number zero" leave only the graviton multiplet? Among everything
+examined (U, Pi U, Sym^2_0 U, Lambda^2_gr U, trivial modules, and their sums with a ten-dimensional even part): yes,
+together with positivity and the dimension ten. An equivalent and better premise: sp(2) acts trivially on the even
+part; or: the BRST and anti-BRST gauge planes coincide. But see the previous paragraph: with the singlet reading of
+"internal space" the premise is needed again, so nothing is gained either way. The note's conclusion is right.
+
+========================================================================================================================
+7. TASK 7: SECTIONS 2 AND 4
+========================================================================================================================
+Section 2 (A) [C, claims_AB.py, own Clifford construction]. N, N' null and dually paired, TT positive and orthogonal,
+V = N + N' + TT; N' not null at lambda = -0.45, -0.25, -1, 0; de Donder functional = G(h, k(.)xi)/2; Clifford
+relations; ghost-number spectrum on S+ 1, 4, 6, 4, 1; joint kernels 2 and 2; S+ = (3/2,1/2) + (1/2,3/2) (Casimirs
+0.75 and 3.75, eight each); ghost number commutes with the boost along k and the rotation about k and not with a null
+rotation fixing k (DISPOSITIONS R3). All confirmed. N' is not canonical: the gauge plane of l is null too and meets
+N_k in R k(.)l (R1). The body of section 2 still contains the sentences corrected by R1-R3; that is the
+note's stated convention. ACCEPT.
+
+Section 4 (B) [C; P for the stabiliser].
+ - Real index 4: W = N_C + C pol_+, conj(W) = N_C + C pol_-, intersection N_C [P]. Opposite chirality, weight 0.5 in
+   each doublet block, stabiliser 7 [C]. The stabiliser of the line is the stabiliser of N_k in Lie(K), so(4) + so(2)
+   [P: it must preserve W and conj(W), hence N; conversely so(4) + so(2) preserves N^perp = N + TT and acts on TT by
+   rotations; C: every element of the seven-dimensional algebra stabilises both lines]. So the "7" of section 4 and the
+   algebra of section 5.2 are the same; ANGLES_CHECK.txt l.281-282 left this open.
+ - Vacuum class: real index 0, one block, stabiliser 13 [C].
+ - Comparison with Scoping EMJ [S: NOTE.md there l.80, DISPOSITIONS S3]. The row reads "pure fibre spinors
+   psi (x) chi^3 mixing L and R; null in the Lorentzian region (real index 2 or 4)". The states here are the extremal
+   vectors of (3/2,1/2) and (1/2,3/2), i.e. the member of that row with psi the conjugate of chi; real index 4 is one
+   of the two values the row allows. So "the Weyl pair row" is right as "a special member of it"; say so. I did not
+   check which members of the row have real index 2. S3 is quoted correctly (majorant-commuting defines the class;
+   real index 0 follows).
+ - The boost sentence (l.96-97) is FALSE as a general statement [C]. The top boost weight is two-dimensional in each
+   half-spin module, and the limit of the boosted ray is the projection of the spinor onto it. For the 16 adapted
+   representatives of the right chirality the limit overlap is 0.7071. Over the vacuum class (3000 random K-rotations
+   of the same spinor) it ranges from 0.012 to 0.9998, and optimisation reaches 1.0000000000 and 0.0000004: for a
+   codimension-two family of vacuum-class spinors the boosted ray DOES tend to the null pure spinor. The orbits are
+   still different (real index, stabiliser, block weights are invariants), and the conclusion of section 4 stands;
+   but the null class lies in the closure of the boosted vacuum class, and the sentence must be corrected. MUST M5.
+
+Section 5.2 (D): the record lines RESULTS_2026-09-16_tests.md l.106-113 say what the note says (7 = so(4) + so(2),
+Casimir multiplicities 2, 8, 6, charges 8 + 8, "No physical conclusion is drawn") [S]; rerun identical [C]. ACCEPT.
+
+========================================================================================================================
+8. TASK 8: JUDGEMENT FOR THE AUTHOR
+========================================================================================================================
+Solidly established (computed exactly and proved):
+ - On the ghost-extended index space R^{n-1,1|2} the supertraceless graded-symmetric tensors are (h; ghost,
+   antighost), the invariant form is unique up to a factor, and on h it is G_(-1/2); with N pairs, G_(-1/(2N)).
+ - The odd generators contracted with k are the linearised BRST and anti-BRST operators of the Feynman-de Donder
+   gauge; {Q_a,Q_b} = -<k,k> X_ab; invariance plus nilpotency gives null gauge planes.
+ - The (6,4) decomposes as (2,0) + (4,4), and the (4,4) with the eight ghost components is the part of
+   superdimension zero: 10 - 8 = 2.
+ - The table of section 6, the survivor, and its identification with one family of S8's row three.
+ - No finite-dimensional osp(3,1|2) module has an even part M + M.
+Repackaging of known structure:
+ - All of 5.1 is Siegel's OSp(D-1,1|2) description of the gauge-fixed graviton. The (4,4)|8 cancellation is
+   Parisi-Sourlas / the Kugo-Ojima quartet. The two-form multiplet with three even scalars is the standard
+   ghost-for-ghost count of the Kalb-Ramond field.
+ - The premise is the Feynman-de Donder gauge, equivalently S8's (P) with the duality of Proposition
+   prop:gaugestructure(ii). It is a third wording of the premise of Theorems thm:gauge and fib:thm:exchange, not a
+   third independent support: the exchange coefficient -1/(n-2) is -1/superdimension, the same projector, and the
+   Feynman structure Pi_dD of Theorem wn:thm:feynman is Q_2 Q_1.
+Wrong or overclaimed: items M1-M5 below.
+
+Does it bear on
+ (i) the journal referee's objection (the (6,4) signature sits in the unphysical sector and comes from a gauge
+     choice)? It does not answer it. It confirms it in the sharpest available form: the four negative directions
+     are, with four positive ones and the eight ghosts, a set of quartets of superdimension zero, and the symmetry
+     that fixes the form exists at one point of the family of covariant gauges. What it adds is a name: that gauge is
+     the one in which the orthosymplectic symmetry inherited from the light cone is realised with a k-independent
+     metric. A referee who objects to a gauge choice will not accept a symmetry that is defined by that gauge choice.
+     The honest use is the one S8 already makes of (P): a premise, stated with its cost.
+ (ii) premise (A2), that the fermions are spinors of this space? No, and the line is now closed more firmly than
+     before. The orthosymplectic structure treats the ten directions as commuting variables. Its spinor modules are
+     oscillator modules of superdimension two (per ANGLES_CHECK.txt; not rechecked). There are no small
+     finite-dimensional spinorial modules. The Clifford algebra of (V, G) does not occur.
+ (iii) the existence of the gauge fields? No. so(6) + so(4) lies in so(6,4), the even part of the algebra of the
+     form on the 10|8 space, and does not commute with Q(k) for any k; its intersection with the stabiliser of a
+     gauge plane is so(4) + so(2), which is the record's 16 Sep result.
+
+A next computation? I think the line is exhausted as a route to the fermions or the gauge fields, for a structural
+reason: every object on it (ghost number, Q, the Fock structure, the stabiliser) depends on k, and every k-independent
+object on it (the form, the algebra osp(3,1|2)) is already in S8 as G_(-1/2) and the Lorentz group. The one
+well-posed check left is the one ANGLES_CHECK.txt describes: realise Q(k) in the Clifford-Weyl (oscillator) module of
+the algebra of the form on the 10|8 space, where the spinor module of (V, G) does appear as a tensor factor, and
+compute its cohomology with chirality and K-content. It would count FOR the author's intuition if a sixteen-
+dimensional, chiral, Q-closed subspace appeared that is stable under K or under a k-independent subalgebra. It would
+count AGAINST, and close the line, if the cohomology is the two-dimensional space (one line per helicity) times
+nothing. The operator is of Koszul type (Clifford creation times oscillator annihilation over the four null pairs),
+so the second outcome is what to expect, in agreement with the superdimension count; I would give the first outcome a
+very low prior and would not run it before the open item S8 itself names (Theorem B on Einstein backgrounds).
+What is worth keeping is presentational: one remark in S8, with Siegel cited (section 9), and possibly the supercoset
+sentence of section 5 above if a literature check finds it clean.
+
+========================================================================================================================
+9. TASK 9: DRAFT REMARK FOR S8 (after subsection fib:sub:source)
+========================================================================================================================
+Needs one new bibliography entry (Siegel, Introduction to String Field Theory, World Scientific 1988,
+arXiv:hep-th/0107094; key below Siegel1988). Macros: only ones S8.tex already uses.
+
+\begin{remark}[An orthosymplectic form of (P)]\label{fib:rem:osp}
+Let \(U\) be the superspace with \(n\) commuting and two anticommuting directions and metric
+\(g^{-1}\oplus\varepsilon\), with \(\varepsilon\) symplectic, and let \(S\) be the graded-symmetric two-tensors on
+\(U\) of vanishing supertrace. Its even part is \(V\), embedded by \(h\mapsto(h,\tfrac12\tr(g^{-1}h)\,\varepsilon^{-1})\),
+and its odd part is two copies of the covectors, a ghost and an antighost; this is Siegel's description of the
+gauge-fixed graviton~\cite[Sec.~4.1, 4.4]{Siegel1988}. Up to a factor \(S\) carries one form invariant under the
+orthosymplectic algebra of \(U\), and on \(V\) it is \(c\,G_{-1/2}\), for every \(n\ge3\). With \(N\) pairs of
+anticommuting directions the value is \(-1/(2N)\). The odd generators contracted with a covector \(k\) are the
+linearised BRST and anti-BRST operators of the Feynman--de~Donder gauge. Their anticommutators are multiples of
+\(\langle k,k\rangle\), and invariance of the form then makes their common image, \(N_k\), null for null \(k\). So
+(P) holds exactly when the internal form is the restriction of an orthosymplectic-invariant form on the field with
+its ghosts. This restates the premise and does not remove it: the symmetry is that of the gauge-fixed theory in this
+gauge and in no other gauge of the linear de~Donder family, and the sign of \(c\) still requires the gravitons to be
+positive. It also does not replace irreducibility: a two-form field with its ghosts for ghosts and one scalar gives
+a second ten-dimensional even part of signature \((6,4)\). Checked exactly for \(3\le n\le6\)~\cite{Record}.
+\end{remark}
+
+Recommendation: ADD, in this form or shorter, but only after the corrections M1-M4 are in the note. Reasons: it is
+the correct positive answer to the external referee's BRST question (the present Remark fib:rem:clifford only says
+what the BRST complex does not give); it costs twelve lines; it claims nothing new and cites the source. Do not
+present it as a third independent characterisation, and do not put it in the abstract or the introduction.
+(The convention g^{-1} (+) eps for the metric on U is for tensors with lower indices, as V is defined in S8; check
+it against Section 2 conventions when placing it.)
+
+========================================================================================================================
+10. MUST AND SHOULD
+========================================================================================================================
+MUST
+ M1 (l.110, l.118-120). "The value does not depend on the dimension" is right but incomplete. Corrected: "On
+    R^{n-1,1|2N} the value is -1/(2N), for every n and every scale of the odd metric. It is -1/2 exactly for one
+    pair of anticommuting directions. At n = 2N the form is degenerate on the metric direction; for N = 0 the trace
+    direction is absent." [P; X]
+ M2 (l.156-158; l.205). "The third also gives the signature without a positivity premise" and "the signature (6,4)
+    with its sign ... follow from the extended symmetry" are false. Corrected: "The invariant form is unique up to a
+    factor of either sign. The symmetry gives lambda and the split (2,0) + (4,4) up to that overall sign; (6,4) rather
+    than (4,6) is the positivity of the physical modes, as in S8." (l.177-179 already says this.)
+ M3 (l.110-111 "Not in the record", l.121-129, l.130-133, l.156-158). Novelty and status. Corrected: "This is
+    Siegel's OSp(D-1,1|2) form of the gauge-fixed graviton (ISFT eqs. (4.1.15)-(4.1.17), (4.4.3), (4.4.18)); the
+    reading of the invariant form as G_(-1/2) is a one-line corollary, not found stated in those words. The premise is
+    equivalent to the Feynman-de Donder gauge: an ultralocal form is invariant under the BRST operator of the gauge
+    condition k.h - beta k tr h exactly when it is G_(-beta), and that operator is nilpotent on the null cone exactly
+    when beta = 1/2. It is the premise (P) in another wording, not a third independent characterisation." Replace
+    "No nullness premise ... is used" by "the nullness premise is replaced by an equivalent one". Replace "the
+    statement ... was not found" by the citation.
+ M4 (l.199-201). "If instead the internal space is taken to be the ghost-number-zero even part, the Maxwell field
+    with a two-form passes again (6 + 4 = 10, (6,4), three positive modes)" is wrong: that part has 4 + 7 = 11
+    dimensions and signature (7,4). Corrected: "If the internal space is the sp(2)-singlet even part (Siegel's rule
+    for the gauge-invariant fields), the Maxwell field with a two-form passes: 4 + 6 = 10, (6,4), three positive
+    modes."
+ M5 (l.96-97). Corrected: "The limit of the boosted ray is the projection onto the top boost weight, which is
+    two-dimensional in each half-spin module. Its overlap with the null pure spinor depends on the representative: it
+    is 0.71 for the representatives adapted to the observer's basis and takes every value between 0 and 1 on the
+    vacuum class. So the null class lies in the closure of the boosted vacuum class; the two orbits are still
+    distinguished by real index, block weights and stabiliser."
+ M6 (l.204-206, "each of S8's rivals is either excluded or identified"). Not true of what the note ran. Corrected,
+    using the referee's result: "M + M + 2.1 has no ghost-extended version: no finite-dimensional module of
+    osp(3,1|2) has an even part made of one or two Majorana spinors (referee_osp/spinor_modules.py)." And the
+    exclusions of the scalar-shift cases are limits of the framework (only one-derivative gauge transformations
+    occur), not physical exclusions.
+
+SHOULD
+ S1 (l.116-117). Say what "restricted to the graviton part" means and that it is a choice: the even-even block.
+    Other Lorentz-equivariant identifications change lambda (only the sign of 1 + n lambda is intrinsic); in the
+    coordinates (h_0, phi) the form is tr h_0 h_0' - phi phi'. Cite S8 l.1176-1182, which says the same of (P).
+ S2 (l.112-115). Say why supertraceless: on the 11|8 module the block phi = 0 carries a G_(b/a) with b/a free.
+ S3 (l.121-123). State the mechanism: {Q_a,Q_b} = -<k,k> X_ab (no form used); beta(Qx,Qy) = -+ beta(x,QQy) = 0.
+    State that Q_1 is the BRST operator itself (components in section 4(a) above), not only an operator with the
+    right image; and that the script's Q_1 lowers the eigenvalue of diag(1,-1).
+ S4 (l.181-187, l.196-199). Add: the survivor's gauge plane is im Q_1 = span(k^e_1, k^e_2, k^l + s_0, s_+), the
+    family "P_0 contains a scalar and no two-form" of S8 Lemma wn:lem:families(c); im Q_2 is a different plane and
+    the two together are not null; for the graviton and Maxwell they coincide. The physical modes are one two-form
+    component and the scalar.
+ S5 (l.94-95). "It is a special member of the Weyl pair row (psi the conjugate of chi)", not "that is the row".
+ S6 (osp_rivals.py). Normalise the sign of each invariant form by the positivity of its cohomology before adding
+    block signatures; at present the last line of the output is right because the SVD happened to return that sign.
+ S7 (l.150-152). "Superdimension two" for the osp spinor module is quoted through ANGLES_CHECK.txt from one paper,
+    real forms unchecked. Keep the hedge. The finite-dimensional statement can now be made: no small spinorial
+    modules.
+ S8 (l.209-211). Limits can be updated: adjoint = Lambda^2_gr U; Pi U and its pairs excluded; rank-three tensors too
+    big; M + M + 2.1 has no extension. Still not done: a classification of indecomposable modules.
+ S9 (l.124-129). Add the count: (4,4)|8 has superdimension zero and 10 - 8 = 2; inverse form coefficient
+    -1/(n-2) = -1/superdimension, the link to S8 Theorem fib:thm:exchange. This is why the three "characterisations"
+    are one.
+
+========================================================================================================================
+11. WHAT WAS VERIFIED, AND HOW
+========================================================================================================================
+By computation, exact: sections 2, 3 (the theorem for n = 3..6, N = 1, 2, 3 and N = 0), 4(a)-(d), the table of
+ section 6, the images of Q_1 and Q_2, the 11-dimensional even part (osp_exact.py); Pi_dD = Q_2 Q_1 at four
+ covectors, null and not (feynman_link.py).
+By computation, floating point or symbolic: the audit of the author's generators (audit_author.py); the gauge family
+ and the Q_beta analysis, symbolic (gauge_family.py); spinorial modules (spinor_modules.py, residuals of order one
+ against 1e-15 for the controls); claims A, B and the boost limit (claims_AB.py).
+By proof: section 3 (theorem, scale independence, equivariance, non-uniqueness of the identification); section 4
+ (b)-(c); the stabiliser statement of section 7; the supercoset identity of section 5; the exclusions of section 6.
+By reading at source: S8.tex Section 2, Remark fib:rem:clifford, Section 4 (Theorem wn:thm:six, Lemma
+ wn:lem:families, Theorem wn:thm:feynman, Remark wn:rem:feynman), Appendix app:ue table; Scoping EMJ
+ DISPOSITIONS.txt and the E2 table; RESULTS_2026-09-16_tests.md l.106-113; ANGLES_CHECK.txt; Siegel ISFT sections
+ 4.1 and 4.4 (PDF text) and 2.6 (HTML rendering through a summarising tool).
+Not checked: Parisi-Sourlas; Delbourgo-Jarvis-Thompson; Siegel-Zwiebach; Kellett-Morris; Stoilova et al.; Kac's
+ finiteness condition at source; whether "-1/(2N)" or the supercoset sentence is stated anywhere; indecomposable
+ modules; that the predictions in osp_rivals.py predate its first run; the Lorentz reading of EMJ's row beyond its
+ one line.

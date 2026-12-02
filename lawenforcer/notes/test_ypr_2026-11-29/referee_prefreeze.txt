@@ -1,0 +1,154 @@
+Test Y-PR -- independent pre-freeze referee report (29 Nov 2026)
+Files reviewed: RESULTS_2026-11-29_testYPR_parity_yukawa.md (unfrozen), scripts/typr_common.py, typr_controls.py, typr_run.py,
+against frozen ty_common.py / ty_controls.py / ty_run.py / RESULTS_2026-10-11_testY_declared_yukawa.md / results/ty_run_run1_output.txt.
+Blindness kept: ModelPR was never fitted to T.data_at output. All my fits used planted (synthetic) data. My scripts live in the
+session scratchpad (ref1.py, ref2.py, ref3.py). Python as pinned, single-threaded BLAS, TY_DRY=1 where data/pools were touched.
+No existing file was edited.
+
+VERDICT: ACCEPT WITH CORRECTIONS
+The engine patch is correct: every mass matrix, the type-I term, the window/sum rule, summary(), heavy masses and M3 are right
+with signed H. Spawned workers do use ModelPR. The physics premises hold. Three protocol-level problems (M1-M3) must be fixed before
+the freeze, because they change what a FAIL or a LOW-POWER flag means.
+
+------------------------------------------------------------------------------------------------------------------------------
+What I verified (no action needed)
+------------------------------------------------------------------------------------------------------------------------------
+V1  Reality structure. Symmetric + Hermitian = real; antisymmetric + Hermitian = imaginary. With r, s, t_u, t_e, t_D real and
+    c_I, c_II real, M_d, M_u, M_e and M_D are Hermitian. "M Hermitian <=> M^T, M^*, M^dag Hermitian", so the claim is
+    convention-independent in Test Y's psi^T M chi form (protocol l.72-73). Under P, M_L ~ F^*. With F real this equals Test Y's
+    holomorphic M_L ~ F, and it is consistent with BAU-S's P-type relation v_t G^* (Test Y §1.2).
+V2  Basis freedom. A family transformation U keeps every Hermitian Y Hermitian under Y -> U^T Y U only if U = e^{i a} O, O real,
+    with e^{2ia} real. So U is O(3) times {1, i}. The relative signs of H_ii are physical. The overall sign (H,F,G) -> -(H,F,G)
+    (U = i 1) is not.
+    Numerical check (ref1.py, 200 random signed points): flipping all of (H,F,G) changes no observable; the one exception is a
+    single ill-conditioned point with Takagi residual 7.7e-9. Flipping H_11 alone changes the observables (median max relative
+    change 0.57). r -> -r flips M_u and M_D, which leaves the CKM, the masses and m_I ~ M_D F^-1 M_D^T unchanged. So the sign of
+    r is unobservable (and the code has r > 0 anyway).
+V3  Extra discrete point. c_I = v126/w > 0 is WLOG only because c_I -> -c_I equals s_II -> -s_II up to an overall sign of
+    m_light. So primary (s_II = -1) plus SP (+1) cover both physical relative-sign branches. This feeds M1.
+V4  BAU-S sign. Test Y §1.2 gives BAU-S's relation as m = v_t G^* + m_D (wG)^-1 m_D^T, i.e. same-sign type I and type II with
+    v_t > 0. Test Y's m = s_II(v_t/v126)F - c_I M_D F^-1 M_D^T with s_II = -1 has the same relative sign. So "s_II = -1 = the
+    BAU-S sign" holds, provided BAU-S's m_D and Test Y's M_D agree up to a real factor (I could not check bau_common's m_D phase
+    convention).
+V5  V1-PR is POOR analytically (ref1.py). With G = 0, delta_CKM is in {0, pi} to 0 and delta_PMNS to 6e-29. The pull at the
+    nearer value is min(1.147, pi-1.147)/0.05 = 22.9 sigma. "23 sigma" is correct.
+V6  Count. H 3 + F 6 + G 3 + r 1 + s 1 + t 3 + z_v, z_t 2 = 19. The 14 flat coordinates are Im F 6, Re G 3, arg r 1, Im s 1,
+    Im t 3, and 33 - 14 = 19. I found no further continuous redundancy: O(3) is used up by diagonal H, and the remaining
+    symmetries are discrete.
+V7  Code.
+    - Masks. IM_F = 4,6,...,14 and RE_G = 21,23,25 match ty_common's interleaved layout. Im s (18), Im t (28,30,32) and
+      arg r (16) are dropped by real_vev=True.
+    - Independent rebuild (ref1.py, 200 random signed points, my own formulas for M_d, M_u, M_e, M_D, the window/sum rule with
+      |H|, v126, v_t, c_I, c_II and m_light) against _matrices_signed_window: max relative difference 1.5e-15 (M_D),
+      1.7e-14 (m_light), 0 (v126).
+    - With H > 0 and masks zero, ModelPR equals base Model(real_vev=True) to 1.4e-16, which reproduces the claim at l.188-189.
+    - summary(): heavy masses use F/c_I and M3 = sF/c_I, both unchanged by the H sign; basis_stability and typeII_share use the
+      patched mm. No other ty_common routine reads mm['H'].
+    - Every x[0:3] use in ty_common:
+      * start_random and start_informed are patched.
+      * planted_hier is unused.
+      * perturb steps in the signed coordinate, which equals ln|H| + 23 for |H| >> 1e-10, so the moves are multiplicative as in
+        Test Y.
+      * The jacobian step 1e-6*max(1,|x|) is fine.
+      * The bounds are patched to +-X_H.
+      Nothing else assumes H > 0.
+    - Workers (ref2.py). A process spawned from a main module that imports typr_common at top level reports
+      ('ModelPR', '_matrices_signed_window', 'start_random_pr'). A serial fit and a worker fit are identical (|dx| = 0). The
+      cfg['pr'] tripwire would turn a base-Model rebuild into a TypeError.
+    - data_mod indices: 's' -> 4, 'mu' -> 7, 'e' -> 6, 's23sq' -> 15. They are applied after DEV_SYN, so a dry run never sees
+      real data.
+    - The LOW-POWER code matches §4.6 as written.
+    - Dry-run/output paths, the ty_pr_* names, and the prefix/code guards in typr_run are correct.
+V8  Test Y's variant R gives chi2 ~ 0 (results/ty_run_run1_output.txt: R-NO GOOD, Rp-NO GOOD), as l.29-30 says.
+
+------------------------------------------------------------------------------------------------------------------------------
+MUST (blocking)
+------------------------------------------------------------------------------------------------------------------------------
+M1  The s_II branch is physical, but the verdict reads only one branch. A FAIL is over-read.
+    Where: protocol §1.1 l.63-64, §4.4-4.5, §7 l.205-206 ("A FAIL closes the parity route to a predictive P-Y").
+    Problem: with real VEV ratios, s_II (equivalently sign(c_I) relative to s_II, V3) is a discrete physical choice inside P-Y-R.
+    The primary runs only s_II = -1, chosen by another test's sign (BAU-S, which ran a different, complex model). SP is a variant
+    and "cannot change the verdict". So the primary can FAIL while SP fits, and §7 would still say the parity route is closed.
+    Fix, either:
+      (a) treat s_II = +-1 like the two orderings: both get the primary budget and both seed sets, FAIL needs both branches
+          POOR, and profiles run on every passing branch; or
+      (b) keep s_II = -1 as a declared input, word FAIL as "FAIL for s_II = -1 (the BAU-S branch)", and remove the §7 sentence
+          or restrict it to that branch.
+    Also say in §1.1 that sign(c_I) is fixed WLOG only because it equals the s_II flip.
+
+M2  The power controls are biased toward not flagging LOW-POWER, and one of them is not wrong data.
+    Where: protocol §4.6 l.161-174; typr_run.py l.46-52, l.110, l.348-353.
+    (a) Budget asymmetry. The controls run at the variant budget (400 starts, rounds2 2) with one seed set. The primary has 800
+        starts, two or three seed sets, and the seed-C/"resolved" logic. One spurious POOR from search failure removes the
+        qualifier and makes an uninformative chi2 pass look informative. Test Y's own V1 was SEARCH-UNSTABLE at full budget, and
+        the dry K-3 shows the search can stall (S2). Fix: run the power controls at the primary budget. Or count a POOR as
+        removing LOW-POWER only if a second seed set (prescribe the seeds now) is also POOR and the two lie within SPREAD_C;
+        otherwise label the control INCONCLUSIVE and treat it as non-POOR for the qualifier.
+    (b) PW-oct is inside the data. sin^2 theta23 = 0.53 lies inside NuFIT 6.0's NO 3-sigma range (about 0.43-0.59), and the noSK
+        best fit is 0.561. It is a 4-sigma shift on the fit's own sigma, not "deliberately wrong data". §4.6 also defines
+        LOW-POWER as fitting "wrong charged-fermion data", which PW-oct is not.
+        Fix: drop PW-oct from the LOW-POWER condition and keep it as a reported octant-discrimination diagnostic. Or replace it
+        with a genuinely excluded value (e.g. 0.65). Then make the qualifier rule match the text, e.g. "all four charged-fermion
+        controls non-POOR".
+    (c) State plainly that no power control touches the neutrino or CKM inputs. LOW-POWER therefore speaks only to whether the
+        chi2 pass is informative, not to the neutrino predictions. The text at l.172-173 nearly says this; make it explicit.
+
+M3  The literature summary of Babu-Fong-Saad partly conflicts with its abstract.
+    Where: §7 l.213-218.
+    The arXiv abstract of 2508.14969 says CP is broken spontaneously by the CP-odd 54_H, and that ALL CP phases (Dirac, Majorana,
+    leptogenesis) come from a single complex parameter of the Higgs potential (title: "One Phase to Rule Them All"). That sits
+    badly with "its four VEV phases are free", which is the basis of the "different reality structure" contrast.
+    The abstract confirms: 19 Yukawa-sector parameters, normal ordering, delta_PMNS about (-38, +31) degrees, first octant.
+    It does not state: chi2 ~ 1.6, m_lightest ~ 0.1 meV, Sigma ~ 59 meV, m_bb ~ 1.2-2.3 meV, type II "not viable", or
+    M_int ~ 1e14 GeV. Its heavy-neutrino masses are about 1e5, 1e12 and 5e14 GeV.
+    Fix: re-check the four-phases statement in the body of the paper and give section/table locators for every number before
+    freezing.
+    DMM hep-ph/0406262: the abstract supports theta13 in 0.1-0.26, a near-maximal Dirac phase, type-II seesaw and a heavy 120.
+    It does not mention parity or Hermitian Yukawas. Give the equation number for "imposing parity makes h, f real symmetric and
+    h' imaginary antisymmetric", or soften it.
+
+------------------------------------------------------------------------------------------------------------------------------
+SHOULD
+------------------------------------------------------------------------------------------------------------------------------
+S1  Flat coordinates defeat distinct_best's de-duplication.
+    Where: ty_common l.1001-1012 (np.allclose over the full x), l.902-907 (perturb randomises all coordinates);
+    typr_common start_random_pr (keeps Test Y's random Im F, Re G, arg r, Im s, Im t).
+    The local fit never moves the 14+1 flat coordinates: max |dx| 4.3e-13 (ref2.py). Two fits from the same physical start that
+    differ only in flat coordinates converge to the same physical point (same chi2), and distinct_best keeps both ("2 of 2").
+    So S1/S2 pools can hold copies of one basin, which cuts S2 diversity. In ref3.py (synthetic plants, small budget) the final
+    top-10 lists held total values repeated three times (2.088e-6 x3; 1.098 x3). The practical effect seems modest, and K-3
+    measures the net reach.
+    Fix (cheap): in typr_common, set all flat coordinates (mask + 16, 18, 28, 30, 32) to 0 in start_random_pr and in a patched
+    perturb.
+S2  K-3 at full budget has not been tried. In the FAST dry run (notes/.../dry/ty_pr_controls_run2_output.txt) the fitter-built
+    plant 9621 was NOT RECOVERED (chi2 20.9, S2 stalled for 8 rounds). Run a full-budget dry K-3 before the freeze. If K-3 fails
+    in the real run, every FAIL becomes SEARCH-LIMITED and the test is wasted.
+S3  The pre-freeze consistency check (l.188-189) says "done, notes/test_ypr_2026-11-29/", but that folder holds only dry/. Deposit
+    the script and its output, or cite where they are. I reproduced the result independently (1.4e-16, 200 points, ref1.py).
+S4  State where P holds. Hermiticity is imposed at mu_m = m_R. That is exact only if P is unbroken down to m_R, or if running from
+    the P-breaking scale to m_R with a P-asymmetric spectrum is neglected. Say so in §1.1. MS3/MSd3 cover only part of it.
+S5  §6 l.193: Test Y's V1 has 21 REAL parameters, not "21 complex parameters". Test Y recorded it as SEARCH-UNSTABLE (POOR in every
+    seed set, unresolved: ty_run_run1_output.txt l.388-391), not as a certified POOR. Correct the wording; it also feeds the
+    prior.
+S6  K-PR is narrower than its text. §5 l.180-182 says "the masked coordinates and arg r flat", and §1.4 counts Im s and Im t as
+    masked. But typr_common.kpr_hermiticity l.202-204 randomises only the mask and coordinate 16. Add 18, 28, 30 and 32. State
+    the K-PR seed (97) in §5.
+
+------------------------------------------------------------------------------------------------------------------------------
+MINOR
+------------------------------------------------------------------------------------------------------------------------------
+m1  §3.2 l.108 says G is scaled by one u ~ U[0,1]. Code typr_common l.152 draws a separate u for each of the three entries. Align
+    the text or the code.
+m2  §3.1 l.97-98, "A basin-hopping move cannot cross a sign": true in practice (0 crossings in 2000 scale-1 moves from a fitted
+    point, ref2.py), but the coordinate is continuous, so a local fit or a move from |H| ~ 1e-9 can cross. Say "in practice
+    does not".
+m3  Inherited from Test Y: planted_fit's confinement of z_v and z_t for the type-II plant (typr_controls l.285-288) changes
+    model.lb/ub only in the parent. Workers rebuild Model(**cfg) with default bounds, so the confinement acts only on the
+    parent's serial work. The plant is still accepted only if its type-II share is > 0.3, so case 9624 stays valid. Note it.
+m4  typr_run imports functions from typr_controls (planted, k0-k2), but typr_controls.py's sha256 is neither recorded in the run
+    record nor compared with the controls record (inherited from ty_run). Add it to same_code.
+m5  K-2(d) now runs on ModelPR with the PR informed start, so it is not byte-identical to Test Y's K-2. That is fine, but "as
+    Test Y §5" (l.178) should say so.
+m6  The dry run reports chi2 < 0.3 at delta_PMNS 145 deg and at 14 deg on the same synthetic NO data (P-NO-A and P-NO-B). This is
+    a plumbing run only, but it is an early sign that delta may come out broad. It supports keeping the profile machinery
+    unchanged.

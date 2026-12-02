@@ -1,0 +1,214 @@
+REFEREE 2, Scoping GP, section 7 of NOTE.md and items D11-D13 of DISPOSITIONS_GP.txt (18 Nov 2026)
+Question refereed: does any declared coupling of the record break Spin(10) to K at the level of the matter action?
+Own script: working/referee2_gp/r2_so10.py, output r2_so10_output.txt (shares no code with gp_so10.py).
+No existing file was edited.
+
+VERDICT: MINOR REVISION.
+Every number reproduces (45, 21, 46, 46; six and six K-irreducibles against two and one). The conclusion "declared, not
+structural; D7 stands" is correct. One reading is overstated and must be reworded (M1). No structural source was
+missed: the J-reality of the Lorentzian finite datum puts no reality condition on the scalars (item 4 below).
+
+-----------------------------------------------------------------------------------------------------------------
+1. THE COMPUTATION
+-----------------------------------------------------------------------------------------------------------------
+Rerun. py -3.11 gp_so10.py reproduces gp_so10_output.txt byte for byte.
+
+Method of gp_so10.py, checked line by line.
+ - C (l.27-38): solved from C G_a = s G_a^T C, unique up to scale for each sign, asserted. Correct. Both signs give
+   the same 16x16x10 tensor on S+ up to an overall sign (they differ by the chirality element); I confirmed this
+   with an explicit C (the product of the five imaginary generators in a Fock basis). The Y_a are symmetric and
+   linearly independent over C (rank 10).
+ - symmetry_dim (l.88-119). With delta psi = X psi, delta phi = O phi and W = sum_a phi_a psi^T Z_a psi,
+       delta W = sum_c phi_c psi^T [ X^T Z_c + Z_c X + sum_a O_ac Z_a ] psi,
+   so the condition is X^T Z_c + Z_c X + sum_a O_ac Z_a = 0. The script's line 116 uses O[b,a] Ya[b] summed over b for
+   fixed a: the same thing. INDEX PLACEMENT IS RIGHT.
+ - Hermitian-conjugate term. W is holomorphic in psi and W-bar antiholomorphic; for real phi the monomials
+   psi psi phi and psi-bar psi-bar phi are independent, so W + W-bar is invariant iff W is. For complex phi with a
+   holomorphic coupling the same holds. So "the + h.c. term then follows" (l.92) is RIGHT. I also checked it without
+   any such argument: the real cubic form 2 Re W, evaluated at random points with the generators acting on
+   (Re psi, Im psi, phi), gives the same dimensions in all thirteen cases run (column "cub" of my output).
+ - Real against complex scalars: real phi with O real antisymmetric (45 unknowns), complex phi with O in u(10) (100).
+   Correct for a kinetic term delta_ab. X in u(16) is the full symmetry of the kinetic term of sixteen Weyl fermions.
+ - Blemishes, none affecting a number: l.29 is a wrong formula overwritten by l.31 (dead line); commutant_dim
+   (l.52-67) is dead code that returns a list and is never called, while the header (l.4) says the commutant
+   dimension is computed. It is not: (A) prints total-Casimir multiplicities only, and "six irreducibles, the sextet
+   twice" is then read off by hand. The total Casimir cannot separate (10,3,1) from (10-bar,1,3) (one block of 60),
+   nor the four pieces of the 56, and cannot tell 2 x 6 from a 12.
+
+Independent computation (r2_so10.py). Fock-space gammas, explicit C, highest-weight vectors for the decomposition.
+ (A) Sym^2(16) under K: weights (0,0,0;1,0) x1 [dim 4, (1,2,2)], (1,0,0;0,0) x2 [dim 6, (6,1,1) TWICE],
+     (1,1,0;1,0) x1 [60, (15,2,2)], (1,1,-1;1,1) and (1,1,1;1,-1) x1 each [30 + 30, the two decuplet-triplets].
+     Six irreducibles, commutant dimension 8 = 4 + 2^2. Under so(10): 10 + 126, commutant 2.
+     Lambda^2(16) under K: (1,2,2), (6,3,1), (6,1,3), (10,1,1), (10-bar,1,1), (15,2,2): six, commutant 6.
+     Under so(10): the 120, commutant 1.            CLAIM CONFIRMED (6 and 6 against 2 and 1; sextet twice).
+ (B) real phi, Cl(10,0): 45.  real phi, Cl(6,4): 21.  complex phi, either: 46.            CLAIM CONFIRMED.
+
+-----------------------------------------------------------------------------------------------------------------
+2. THE "REAL SCALAR, Cl(6,4)" CASE (dimension 21)
+-----------------------------------------------------------------------------------------------------------------
+All by computation (r2_so10 (B), (C)) unless marked.
+ (a) Dependence on the allowed O, with X unitary:
+        O in so(10): 21      O in so(6,4): 21      O in gl(10,R), unrestricted: 21
+     So the 21 does not depend on restricting O to so(10). (By hand: X must preserve the complex span of the Z_a,
+     so X is in so(10) + u(1); the induced O is real in the basis (Z_1..Z_6, i Z_7..i Z_10) only for the
+     block-diagonal part, and the phase gives O = 2i theta.)
+     With X not unitary: X in gl(16,C), O in so(6,4): 45 (the non-compact so(6,4), which is a symmetry of the
+     coupling and not of the fermion kinetic term); X in gl(16,C), O in so(10): 21; X in gl(16,C), O in gl(10,R): 46.
+ (b) Is the notion basis-independent? Yes, but it is not "a real scalar" alone. The data are a real ten-dimensional
+     space with TWO forms: the positive kinetic form delta, and the form eta defined by the coupling through
+     Z_a Z_b^* + Z_b Z_a^* proportional to eta_ab. Under O(10) redefinitions eta transforms as a form, so its
+     signature (6,4) and the fact that eta^2 = 1 relative to delta are invariant. Such a pair is an involution of
+     R^10, that is, a splitting 6 + 4, that is, a choice of K inside Spin(10). The input already contains K. The
+     result "symmetry exactly K" is then the stabiliser of the input, not a derivation. [hand]
+ (c) Field redefinitions. No unitary redefinition turns the Cl(6,4) coupling into the Cl(10,0) one: the symmetry
+     dimension is an invariant (21 against 45). The six couple LL and RR, the four couple LR (checked). Rephasing
+     the two K-irreducibles by (alpha, beta) multiplies the couplings (y6L, y6R, y4) by
+     (e^{2i alpha}, e^{2i beta}, e^{i(alpha+beta)}); the invariant is y4^2 / (y6L y6R), which is +1 for Cl(10,0)
+     and -1 for Cl(6,4). Consequences, computed:
+        (1,1,1) 45;  (1,1,-1) 45;  (1,1,i) 21;  (1,-1,1) 21;  (i,i,1) 21;  (1,-1,i) 45;  (i,1,e^{i pi/4}) 45.
+     So "multiplying four components by i" is the same theory as "multiplying six components by i" and as the
+     Cl(10,0) coupling with a relative sign between the LL and RR sextet channels. It is NOT the same as Cl(10,0).
+ (d) The (6,4) point is not special in having symmetry K. For a real six and a real four with general K-invariant
+     couplings the symmetry is Lie(K) generically: (1,1,e^{0.3i}) 21; (1,1,1.3) 21; (1,1.2,1) 21. so(10) appears
+     only on the locus |y6L| = |y6R| = |y4| with invariant +1. What distinguishes the (6,4) point is that it is the
+     other point with equal moduli where the invariant is real (-1). (Six alone: 27; four alone: 37.)
+ (e) With the h.c. term explicit as a real cubic form: unchanged in every case (column "cub").
+
+-----------------------------------------------------------------------------------------------------------------
+3. THE RECORD QUOTATIONS, AT SOURCE
+-----------------------------------------------------------------------------------------------------------------
+ - flavour_scoping_2026-10-10/NOTE.md l.32-37: "The (15,2,2) and (10,1,3) couplings are independent in every
+   source"; "Spin(10) and Spin(6,4) are not symmetries of D_F"; "The (1,2,2) and (15,2,2) couplings are
+   independent." VERBATIM, CONFIRMED. (These are items 2 and 3 of the list under its section heading; the note
+   cites "section 2-3", which is loose but harmless.)
+ - RESULTS_2026-10-11_testY_declared_yukawa.md section 0.1, l.16-23: "The principle P-Y (declared, not derived)";
+   "Spin(10) and Spin(6,4) are not symmetries of D_F, so the construction does not supply P-Y"; "which any
+   Pati-Salam model can adopt". CONFIRMED.
+ - SPEC K3 (l.249-259): menu bosons (1,2,2), (15,2,2), (10,1,3), (10-bar,3,1), (6,1,1); declared extensions
+   (15,1,1) and (1,1,3). CONFIRMED. SPEC J3 (l.356 ff.; the decuplet-over-sextet ordering at l.429, 478, 491,
+   "the 126-sextet ordering"). CONFIRMED. SPEC J4 (l.526 ff.): "the two tuned scalar masses that set m_R and v".
+   CONFIRMED.
+ - SPEC J2 (l.318 ff.). The content the note cites, "bidoublet and the two triplets", is at l.328: "strict K2's
+   minimal G_3221 content (bidoublet + Delta_L(1,3,1)_2 + Delta_R(1,1,3)_2)". Those are labels of
+   SU(3) x SU(2) x SU(2) x U(1) below the SU(4)-breaking scale, not Pati-Salam multiplets. At the Pati-Salam level
+   J2 says "the breaking Higgs is the (10,1,3) or larger". The note's sentence is true (the content is an
+   incomplete Spin(10) multiplet) but it quotes a content that is not a content of the K-symmetric action. See S2.
+ - Are the record's scalars complex? YES. big_paper/big.tex, the paragraph before prop:lorentzian (l.1618-1634):
+   phi in M_2(C), "whose two columns are the two Higgs doublets"; H in Sym^2(C^8) =
+   (10,1,3) + (6,1,1); the Euclidean menu is "the real space of all Hermitian, odd, J_+-real operators". The
+   flavour note gives its real dimension: the two-family menu is 1056 = 3 x 272 + 240, so 272 = 2 x 136 per
+   family: the whole of Sym^2(C^16) as a real space. So the menu is a complete, complex 10 + 126, and a
+   Spin(10)-symmetric point of the matter action exists for the full menu. It does not exist for the minimal
+   content, which is an incomplete multiplet; the note says both. CONFIRMED.
+ - The design report. Found: spectral_route_2026-09/notes/design_report.md, section 4B at l.58: "a second
+   Lorentzian-metric-valued field in the 10", charged by 10 = (6,1,1) + (1,2,2), target metric G_lambda; "gives
+   the colour sextet positive norm and the bidoublet negative norm". The note's sentence is SUPPORTED. (The
+   gauge-sector note's "l.62" is four lines off.) The same section already says what follows if a positive target
+   metric is declared instead: it "abandons the only thing the bundle supplied" and the model "collapses into 4A
+   with a conventional 10-plet Higgs and no bundle content". That bears on D13: see M1.
+ - Screen L120. DISPOSITIONS S3: "The SO(10)-symmetric direction is (1,1/2,1/2,1)"; NOTE l.35: "Pati-Salam gauge
+   loops have w_p = 0 and fail for both overall signs". So in that screen's channel rule the Pati-Salam gauge-loop
+   weights differ from the SO(10)-symmetric ones by the boost channel. SUPPORTED as a statement about one-loop
+   channel weights of scalar masses. L120 says nothing about running or about stability of a symmetric point;
+   that step is the note's inference. See S3.
+
+-----------------------------------------------------------------------------------------------------------------
+4. THE CONCLUSION, AND A STRUCTURAL SOURCE THAT MIGHT HAVE BEEN MISSED
+-----------------------------------------------------------------------------------------------------------------
+"By declaration, not by structure; D7 stands": CORRECT.
+ - J-reality and Majorana-Weyl (SPEC K3 last bullet; BIG prop:lorentzian, l.1637-1661). Read at source. The
+   Majorana-Weyl property (J^2 = 1, J chi = chi J) is a condition on the fermions: it halves the composed fermion
+   space to sixteen Weyl fields per family. On the finite Dirac operator J-reality ties the two off-diagonal blocks
+   to each other (M and its conjugate) and leaves M a general complex symmetric matrix: item (iii) says the
+   admissible operators are D_F = gamma_F D_E "with D_E any operator of the Euclidean menu", and the proof speaks
+   of "the symmetric menu Sym^2(16)". The real dimension 272 confirms that no further reality condition is present.
+   So nothing there selects a real ten-dimensional subspace of the complex ten, and nothing distinguishes (6,4)
+   from (10,0) at the level of the scalars. NO STRUCTURAL SOURCE.
+ - Where the (6,4) real form does enter the finite datum: item (ii) of the same proposition, the fibre's own Krein
+   form chi_-, "for which every generator of Cl(6,4) is Krein-self-adjoint". The real elements of V are admissible
+   operators there, and that datum is the one the record rejects (imaginary mass shells for the Majorana
+   directions). In the datum kept, (J_-, gamma_F), they are still in the menu (chi_- Gamma(v) is Hermitian, by
+   hand, not computed), but as ten real directions among 272, not selected by anything.
+ - The Krein form gamma_F "is preserved by Spin(6) x Spin(4), not by the mixed rotations of Spin(6,4)" (l.1678).
+   That is K against the non-compact group, not K against compact Spin(10). I did not compute whether the datum
+   (J_-, gamma_F) is invariant under compact Spin(10); on the Weyl space the operator is
+   gamma.p x 1 - 1 x D_E with D_E the whole menu, so the question does not change the answer.
+ - The finite algebra A_PS and the first-order condition restrict the fluctuations to K-covariant fields, but the
+   algebra is premise K1, declared.
+ - Not searched exhaustively: I read prop:lorentzian and its surroundings, SPEC K3, J2-J4, the two files quoted and
+   the design report. I did not read the record's reconstruction or the Test MC files.
+
+-----------------------------------------------------------------------------------------------------------------
+MUST
+-----------------------------------------------------------------------------------------------------------------
+M1. NOTE.md l.182-185 and DISPOSITIONS_GP D13 (l.84-86). "The one structural source of K is the real form" and
+    "One structural case" are overstated on three counts, all computed (section 2 above):
+      (i) the input "(6,4) reality with a positive kinetic term" is a pair of forms on R^10, which is a choice of
+          K; the output K is its stabiliser;
+     (ii) K is the generic symmetry of a K-invariant coupling of the 16 to a real six and a real four; Spin(10)
+          needs equal moduli and y4^2/(y6L y6R) = +1; the (6,4) Clifford coupling is the point with equal moduli
+          and invariant -1, and equals the Cl(10,0) coupling with a relative sign between the LL and RR sextet
+          channels;
+    (iii) the design report section 4B already filed the positive-kinetic-term version as carrying "no bundle
+          content".
+    Corrected text for NOTE.md l.182-185:
+      "- A real scalar gives a case in which the symmetry is K and no Spin(10)-symmetric point is reached by
+         rephasing. A real ten-component scalar with kinetic term delta_ab, coupled through the Clifford action of
+         Cl(6,4), has symmetry exactly Lie(K): 21 against 45 for Cl(10,0), for O in so(10), in so(6,4) or
+         unrestricted, and no phase is left [C, reproduced by referee 2]. This is not a derivation of K. The pair
+         (kinetic form, Clifford form of signature (6,4)) is a splitting 6 + 4 and so contains K already; a generic
+         K-invariant coupling to a real six and a real four also has symmetry K; and the (6,4) coupling is the
+         Cl(10,0) coupling with a relative sign between the two sextet channels (invariant
+         y4^2/(y6L y6R) = -1 against +1)."
+    Corrected text for D13:
+      "D13 A real-scalar case, not used by the record: a REAL ten-component scalar with a positive kinetic term and
+           the Cl(6,4) Clifford coupling has symmetry exactly Lie(K), dimension 21, against 45 for Cl(10,0)
+           [computed; referee 2: unchanged for O in so(6,4) or gl(10,R), and with the h.c. term explicit]. It is
+           not a structural origin of K: the two forms on the ten are a choice of K, a generic K-invariant coupling
+           to a real six plus a real four has the same symmetry, and the coupling equals the Cl(10,0) one with a
+           relative sign between the LL and RR sextet channels. In S8 the real elements of V are the metric
+           variations, and that coupling is the soldering (CLOSED)."
+
+-----------------------------------------------------------------------------------------------------------------
+SHOULD
+-----------------------------------------------------------------------------------------------------------------
+S1. NOTE.md l.148. "not by structure, with one exception that the record does not use" -> "not by structure; one
+    real-scalar case has symmetry K, and it is not a derivation of K (below)".
+S2. NOTE.md l.157-158. Replace "The strict-K2 minimal content (bidoublet and the two triplets, SPEC J2)" by
+    "The breaking content of SPEC J2 (at the Pati-Salam level the (10,1,3) with its parity partner and the
+    bidoublet; below the SU(4)-breaking scale the bidoublet and the two triplets)".
+S3. NOTE.md l.190-192. Replace by: "With only K gauged, the gauge loops do not respect a Spin(10)-symmetric point:
+    in Screen L120's channel rule the Pati-Salam loops have zero weight in the boost channel, against
+    (1,1/2,1/2,1) for the SO(10)-symmetric direction (L120 DISPOSITIONS S3). That the symmetric point is therefore
+    not stable under renormalisation is my inference, not a result of L120. So 'declared' could be weakened to
+    'generated', but only given that K alone is gauged, which is the thing in question."
+S4. NOTE.md l.178-180. Add the reason at source: "(BIG, before prop:lorentzian: phi in M_2(C), H in Sym^2(C^8);
+    the menu is the whole of Sym^2(C^16), real dimension 272; J-reality constrains the fermions and ties the two
+    off-diagonal blocks, and puts no reality condition on the scalars; referee 2)".
+S5. NOTE.md l.163-167 and the script. State that the six-and-six count was read from Casimir blocks by hand in
+    gp_so10.py and is confirmed by highest-weight vectors in referee2_gp/r2_so10.py (commutant dimensions 8 and 6
+    against 2 and 1). Remove the dead line 29 and the unused commutant_dim, or say in the header that the
+    commutant dimension is not computed there.
+S6. NOTE.md l.194-195, Limits. "the record statements are quoted from the two files named and SPEC, not from D_F
+    itself" can now read: "checked against BIG prop:lorentzian and the menu's dimension by referee 2; the record's
+    reconstruction and Test MC were not read". "(B) tests one coupling" stands.
+S7. DISPOSITIONS_GP l.76 "UNREFEREED" -> "REFEREED 18 Nov (working/REFEREE2_GP.txt, MINOR)"; and remove "whether any
+    declared coupling breaks Spin(10) to K at the level of the matter action" from NOT VERIFIED (l.73-74), with a
+    pointer to D11-D13.
+S8. D12, add: "the Spin(10)-symmetric point exists for the full menu (a complete complex 10 + 126); the minimal
+    breaking content is an incomplete multiplet and has none."
+
+-----------------------------------------------------------------------------------------------------------------
+WHAT WAS VERIFIED, AND HOW
+-----------------------------------------------------------------------------------------------------------------
+By computation (own code): the four dimensions; the decompositions; the dependence on O and on unitarity of X; the
+  rephasing invariant and the twelve coupling points of (C); the h.c. term as a real cubic form; that the six
+  couples LL + RR and the four LR.
+By rerun: gp_so10.py, identical output.
+By reading at source: the flavour note, the Test Y results file section 0.1, SPEC K3, J2, J3, J4, BIG
+  prop:lorentzian and the paragraph before it, the design report section 4B, Screen L120 DISPOSITIONS and NOTE
+  l.30-38, 106, 135-136.
+By hand only: 2(a) parenthesis, 2(b); that chi_- Gamma(v) is Hermitian.
+Not verified: invariance of the datum (J_-, gamma_F) under compact Spin(10); the record's reconstruction and Test MC;
+  the full menu beyond the single ten (the 126 and 120 couplings); the family index; whether a
+  Spin(10)-symmetric scalar potential for the full menu is compatible with the record's other requirements.

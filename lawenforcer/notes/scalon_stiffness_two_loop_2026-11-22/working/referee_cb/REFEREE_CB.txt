@@ -1,0 +1,257 @@
+REFEREE REPORT - Computation CB: the scalon stiffness B and the light-Higgs quartic at two loops (22 Nov 2026)
+
+Folder: spectral_route_2026-09/notes/scalon_stiffness_two_loop_2026-11-22/
+Judged on the files alone. Read: PROTOCOL_CB.txt, DEVIATIONS_CB.txt, NOTE.md, working/MARTIN_FORMULAS.txt, every script
+named in the brief, their run outputs (runs 1-4), out/*.json and the superseded out/run1-3. For conventions also
+../higgs_matching_audit_2026-11-22/ (NOTE, DISPOSITIONS_HA, ha_heavy.py) and glhs_lib.E_hess / V1_heavy_E.
+My own checks are scripts R1-R6 in working/referee_cb/ (list in section 4). I edited nothing outside that folder.
+
+OVERALL GRADE: MAJOR REVISION
+
+In short
+ - The frozen label B-UNCONTROLLED is right, and it does not hinge on any single weak step (F2).
+ - "No two-loop D5 vacuum at 4 mu_m" is robust. It survives a wider s range, a retuned m_t^2, no clipping, and V2
+   computed without deviation D3 (F3, R2).
+ - I found no error in the V2 code against Martin's formulas as transcribed. A new, independent test of I(x,y,z) passes
+   to 2e-13 (R1). The RG controls are strong (F11).
+ - Treatment (b) is implemented wrongly. cb_beta2 stage 2 linearises lambda around the (a) vacuum with the vacuum held
+   fixed, so a shift of the s^4 coefficient is added to B_eff. Redone in full (R5), the (b) shift at 2 mu_m is -0.016 to
+   -0.045, against -0.0004 to -0.011 in the NOTE. The (b) column, the (b) spreads and the "(b) shifts" sentence are
+   wrong by up to 0.045, more than the window's width (F1). The label does not change.
+ - Several NOTE statements are wrong or one-sided: the "window hit" at point 1, "every lambda at or below -0.12", the
+   tachyon boundary at 4 mu_m, and no word on the much better scale stability of the vacuum at two loops (F5, F6).
+ - Minor: D3's rationale is incomplete, though what it leaves out is numerically harmless (F4); the E term's couplings
+   are missing from V2 (F7); several result-driven changes are not recorded as deviations (F8).
+
+=====================================================================================================================
+2. FINDINGS (severity: blocking / major / minor / note)
+=====================================================================================================================
+
+F1 [major] Treatment (b) holds the scalon vacuum fixed; done in full, its shift is larger at every point (1.5x-100x).
+ Evidence.
+ - cb_beta2.py stage 2 (l.162-164): Delta(lambda) = 4 [c L - 2 K b L/(4 B) + K^2 a L/(4 B^2)], with K and B at the (a)
+   vacuum. So the s^4 shift a L is added to B_eff one for one.
+ - In a Gildener-Weinberg potential that is not what happens. A shift of the s^4 coefficient moves the vacuum. For
+   V = x^2 (A + B ln x), B_eff = (1/2) d^2V/dx^2 at the minimum equals B for every A. With a double log C ln^2 x it moves
+   by about -2 C dA / B_eff, the opposite sign.
+ - The vacuum shift is itself first order in (a, b, c) L (d ln s0^2 = -dA / B_eff, about -0.08 at points 0 and 1), so
+   the terms the formula leaves out are of the same order as those it keeps. "First order in ln(mu/mu_m)" (s.1.6) does
+   not license dropping them.
+ - Protocol s.1.6 asks for (a) plus the two-loop running of V0's plane coefficients, then lambda at the two-loop vacuum
+   and tuning (s.1.4-1.5). Neither the protocol nor D2 allows a linearisation at a fixed vacuum. No deviation records it.
+ - The first-order shift is a small difference of large terms (R3b, ref_cb_evenfit_run1_output.txt), e.g. at 2 mu_m:
+   point 0: +0.0023 - 0.0299 + 0.0272 = -0.0004; point 1: +0.0028 - 0.0227 + 0.0141 = -0.0057. The (K/B)^2 a L term,
+   the one with the wrong vacuum treatment, is the large one.
+ - R5 (ref_cb_btreat.py) shifts V0's plane coefficients by (a, b, c) ln 2 (cb_beta2's run-4 values) and reruns cb_run's
+   own vacuum_and_tuning_2 and formula_b. Step 0 reproduces lambda (a) at 2 mu_m from the stored vacuum and m_t^2, to
+   <= 1e-7 at all four points, so the setup is the NOTE's.
+   Results at 2 mu_m (ref_cb_btreat_k_run1_output.txt):
+
+     point  lambda (a)  (b) NOTE, 1st order  (b) in full  shift: 1st order / full  vacuum (b)/(a)  dB_eff full (1st order: +a L)
+       0    -0.2674        -0.2678             -0.3124       -0.0004 / -0.0450         0.960        -3.4e-4 (+3.6e-4)
+       1    -0.1159        -0.1217             -0.1415       -0.0057 / -0.0255         0.962        -3.2e-4 (+3.6e-4)
+       3    -0.1307        -0.1413             -0.1471       -0.0106 / -0.0164         0.988        -0.9e-4 (+1.3e-4)
+       5    -0.1885        -0.1963             -0.2095       -0.0078 / -0.0211         0.979        -1.7e-4 (+2.5e-4)
+
+   - The full shift is larger at every point (1.5x to 100x) and has the same sign. B_eff falls, as the GW argument says,
+     instead of rising by a L. K and Lam move by 43-82 % of b L and c L, because the vacuum moves.
+   - Two-scale (mu_m, 2 mu_m) spreads under (b): 0.111, 0.003, 0.034, 0.013 in full, against 0.066, 0.023, 0.039, 0.0005
+     in the NOTE. At points 1 and 5 the corrected (b) brings lambda at 2 mu_m within 0.003 and 0.013 of mu_m.
+   - Every (b) value at 2 mu_m now lies 0.12-0.29 below the window.
+ Fix. Compute (b) as R5 does (shift the plane coefficients, redo vacuum, tuning and formula (b)) and record the change as
+ a deviation. Replace the (b) column of the NOTE's table, the (b) spreads in s.4 and s.5, the sentence "Its shifts at
+ 2 mu_m are -0.0004 to -0.011" and the Q3 numbers.
+
+F2 [note] The label B-UNCONTROLLED is robust.
+ - It rests on "no two-loop vacuum at 4 mu_m" (NOTE s.5). That result is robust (F3).
+ - It also holds without 4 mu_m. A three-scale spread is at least the two-scale one, and on mu_m and 2 mu_m alone the
+   spread exceeds 0.02 at point 0 (0.066 under (a); 0.111 under (b) in full) and at point 3 (0.050 under (a); 0.034 under
+   (b) in full). So B-CONTROLLED fails at two points whatever happens at 4 mu_m, and whichever (b) is used.
+ - |V2's shift of B_eff at mu_m| is 6-16 %, well inside 50 %. Correct.
+ Fix. Say in NOTE s.5 which spreads fail on two scales alone, with the corrected (b).
+
+F3 [note] "No two-loop D5 vacuum at 4 mu_m" is robust (question 5). R2 = ref_cb_vac.py 1 (point 1, 4 mu_m).
+ - (a) Wider range, cb_run's one-loop m_t^2: V(s, 0) rises monotonically over s/s1 = 0.5 ... 2.5. F = V/s^4 has its
+   minimum 9.8e-3 near s1 and is positive everywhere; no heavy tachyon for s/s1 >= 0.5.
+ - (b) The scan used the one-loop m_t^2 at every s, but a vacuum at s0 = f s1 would come with a retuned m_t^2. With the
+   family m_t^2 = kappa m_t2_1 f^2, kappa = 0.7, 1.0, 1.3 (at 2 mu_m the converged retuning followed this family within
+   4-6 % at points 0 and 1),
+   dV/ds > 0 at every f in 0.3 ... 1.3 (from +3.4e-3 at f = 0.3 to +0.16 at 1.3), and no heavy scalar is tachyonic
+   anywhere in this family. So the result is not an artefact of the scan range, of the fixed m_t^2 or of clipping.
+ - (c) Without D3: at h = 0 the full-mode V2 (tree masses for all states, mixing kept, no light subtraction) is 12-13 %
+   larger than the matching-mode V2, with a 10-12 % steeper s-slope (dV/ds at 0.8 s1: +2.49e-2 matching, +3.11e-2
+   full). D3 does not create the no-vacuum result.
+ - cb_vprofile_1_4_small_run3 covers s/s1 = 0.02-0.42: V rises monotonically there too.
+ - Reading. The loss of the vacuum is the fixed-order large-log effect the NOTE describes: at 4 mu_m the tree D5
+   quartic is a0 = 0.037 (2.1 B), so the logs at the vacuum are about -2.6, and the double-log term of V2 (its
+   coefficient C is about 1.1e-3 at mu_m from control V3, (mu d_mu)^2 V2 = 8 C s^4) then removes the stationary point.
+   This supports the NOTE's interpretation; it is a statement about fixed order, not about the model.
+ Fix. None needed for the claim. Add R2(b) or an equivalent tuned-family check to the record, since cb_run's scan
+ alone does not cover a retuned m_t^2.
+
+F4 [minor] D3's stated justification is incomplete, but the omission is harmless here (question 4).
+ - D3 says the light-heavy tree mixing is O(one loop). That is true at h = 0: max |X0| = 6.5e-3 mu^2 against heavy
+   m^2 >= 0.165 mu^2 (R4, point 1, mu_m). Along h it is not: Ms has 2 s h Hx and h^2 Hr blocks between light and heavy
+   states, which are tree-sized. The projected heavy blocks drop them, in the record's V1 and in CB's V2.
+ - R4 (ref_cb_mix.py) evaluates the dropped one-loop hard-region piece,
+   V1_mix = (1/32 pi^2) sum X^2 (ln M - 1) (scalars; vectors (3/32 pi^2) sum X^2 (ln M - 1/3)),
+   and applies cb_run's formula-(b) stencils to it: dlambda = +1.4e-4 (point 1, mu_m) and +2e-5 (2 mu_m). The O(s h)
+   couplings are small (max |2 Hx| element 6-7e-3) and the vector mixing vanishes. So the projection is harmless at
+   one loop, and by the same couplings at two loops.
+ - D3's "light" set is chosen by symmetry, not by mass. At point 1, mu_m (cb_hprofile_1_1_run2) the "light" states have
+   tree m^2/s0^2 = 0.024 (the 9 Goldstones), 0.029-0.039 (r and its partners; r is split over the 0.035 and 0.038
+   levels) and 0.072 (the scalon), while the "heavy" partner doublets kept massive sit at 0.035-0.044. At 4 mu_m the
+   Goldstone and scalon tree masses are 4 a0 = 0.15 s^2 and 12 a0 = 0.45 s^2 (R2), comparable to the heavy vectors
+   (0.15 s0^2 and up at mu_m). So D3 is not an expansion in a small mass ratio for the scalar sector. It rests
+   on loop counting (the resummed Goldstone masses vanish at the vacuum, the scalon's is 8 B s0^2). By the same counting
+   the partner doublets, whose masses are O(one loop) after the m_t^2 tuning, are not parametrically heavy either; this
+   is the declared partner-doublet limit (protocol s.4, HA M5).
+ - Bias: R2(c) shows D3 lowers V2 by about 12 % at 4 mu_m relative to the full mode; it does not drive any label.
+ Fix. In D3 and NOTE s.7, replace "the light-heavy tree mixing is O(one loop)" by "O(one loop) at h = 0; the O(s h)
+ mixing along h is tree-level but numerically small (R4: < 2e-4 in lambda at one loop)", and state that the light set
+ is fixed by symmetry, with the masses above.
+
+F5 [minor] Wrong or imprecise statements in the NOTE (question 7).
+ - s.8: "The one-loop window hit at point 1, 4 mu_m (+0.0066)". +0.0066 is above the window [-0.0179, +0.0015]; it is
+   not a hit. DISPOSITIONS_HA M4: point 1 crosses the window between 2 mu_m and 4 mu_m (111.7 -> 129.9 GeV).
+ - Paragraph and s.8: "Every lambda^(2) that exists lies at or below -0.12". Under (a), point 1 at 2 mu_m is -0.1159
+   (out/cb_1.json). True under (b), both the NOTE's and the corrected one (F1). "0.10-0.25 below the window" becomes
+   0.10-0.29 with the corrected (b).
+ - s.4: "Below 0.3 the declared doublet mass makes the doublets tachyonic". With the one-loop m_t^2, heavy scalars are
+   tachyonic up to s/s1 = 0.38 at point 1 and 0.5-0.6 at points 0, 3, 5 (cb_vprofile_k_4_run3, 'tachyon' column). Part
+   of cb_run's scan (0.30-0.55) therefore used clipped masses. Harmless for the conclusion (F3), but the sentence is wrong.
+ - s.4: "V(s, 0) rises monotonically for s/s1 from 0.18 (point 1)": it rises from 0.02 (cb_vprofile_1_4_small_run3); V
+   is negative below 0.17, in the tachyonic region.
+ - s.4: "the two-loop running of the s^4 coefficient is about 5e-4 per e-fold": 5.2e-4 at points 0, 1; 1.9e-4 and 3.7e-4
+   at points 3, 5. Also say its sign: a > 0 everywhere, so (b) pushes V further from a vacuum at 4 mu_m, which makes
+   "cannot restore a vacuum" stronger.
+ - s.2: V2g "equals the per-state V2 to 1e-13 (runs 1-2)": run 1 gives 1.2e-12 (the s.3 table has it right).
+ - s.3 "Controls (all pass)": V4 at point 0 does not pass its own 1e-6 tolerance (1.7e-3 against the referee's
+   script; F8). Say "all pass except V4 at point 0, which has no audit number to compare with".
+ Fix. Correct these lines.
+
+F6 [minor] The NOTE reports B's overshoot but not the improved stability of the physical vacuum (question 7).
+ R6 (ref_cb_physical.py, from out/cb_k.json):
+ - From mu_m to 2 mu_m the vacuum in GeV moves x1.18-1.27 at one loop and x0.98-1.03 at two loops.
+ - The scalon mass sqrt(8 B_eff) v moves +31 to +46 % at one loop and -8 to -25 % at two loops.
+ - The mu_m-2 mu_m spread of lambda falls from 0.062, 0.083, 0.091, 0.072 (one loop) to 0.066, 0.029, 0.050, 0.008
+   (two loops, (a)) and 0.111, 0.003, 0.034, 0.013 (two loops, corrected (b), F1): better at points 1, 3, 5, worse at
+   point 0.
+ "Converges poorly away from mu_m" and "moves the vacuum down by 11-22 %" (relative to the one-loop vacuum at the same
+ mu) give only half of this. Between mu_m and 2 mu_m two loops stabilise v and, at three points, lambda; the failure
+ is at 4 mu_m.
+ Fix. Add these numbers to s.8 and to the summary paragraph.
+
+F7 [minor] The E term enters V2's masses but not its couplings.
+ - Ms includes s^2 E1 and V0 includes (1/2) s^2 h^2 r.E1.r (cb_lib l.117, l.127), but third_tensor and quartic_AA
+   (cb_couplings) use the basis terms c only. The E term's vertices (e.g. scalon-doublet-doublet 2 s E1_ab, and
+   Delta_R-Delta_R-doublet-doublet) are missing from V_SSS and V_SS.
+ - Size: |E| = 7.2e-3 at point 1 (DISPOSITIONS_HA S10), against doublet entries of Hn of about 0.1, so these vertices
+   are off by up to ~7 %; their share of V2 is small. Expected effect on V2 below ~1 %. No label depends on it.
+ - The protocol itself says "from the record's basis Hessians", and the record's V1 models E as a mass insertion, so
+   this follows the record. It is still an inconsistency between V2's masses and couplings.
+ Fix. State it as a limit in NOTE s.7 (or add E's derivative tensors to T and Q).
+
+F8 [minor] Protocol adherence and documentation (question 1).
+ - Freeze: verified. cb_run.py asserts the prefix sha256 (my scripts import it, so it matches); the witness is 10:33:11Z
+   and the first CB output 10:45:59Z (11:45:59 local).
+ - D1 and D2 say "written before" the first cb_run and cb_beta2 runs. DEVIATIONS_CB.txt was last written at 14:00:46
+   (local), after those runs (13:47 and 13:51), and has no per-deviation hash. The run-1 outputs already use formula (b)
+   and the full V with m_t^2 = 0, E = 0, which is consistent with the claim but does not prove it. D3's order is
+   verifiable and right: run-1 diagnostics 13:51-13:56, D3 14:00:46, cb_lib edit 14:01:32, checks 14:05-14:09, run 2 14:23.
+ - Changes made after seeing results and not recorded as deviations:
+   - the stage-2 method of (b) (F1);
+   - cb_beta2's grid: D2 fixes t = 0, 0.1, ..., 0.5; run 4 used t = 0, 0.05, ..., 0.3 after run 3 failed at points 3, 5
+     (only the script header records this);
+   - V4 at point 0: compared with the HA referee's script (1.7e-3, fails the 1e-6 tolerance) because HA has no point-0
+     number of its own. Running ha_heavy.py at point 0 would settle it;
+   - the label rule "no two-loop vacuum at some scale => the spread condition fails" (cb_labels.py docstring). A fair
+     reading of s.2, but an interpretation of a case the protocol did not foresee;
+   - the vacuum search (scan range, run-3 scan, run-4 rescan). The run-4 rescan was added after point 0 lost its vacuum
+     at 2 mu_m in run 3 and was run for point 0 only. out/cb_{1,3,5}.json come from the run-3 version of cb_run.py,
+     which is no longer on disk. They never reach the new branch, and R5 step 0 reproduces their 2 mu_m lambda (a) from
+     the stored vacuum and m_t^2 with the current script (to <= 1e-7), so this is a reproducibility note, not an error.
+ - Control wording not met as written: V1's "independent numerical evaluation" of I was an mpmath re-implementation of
+   the same closed form, and the Wess-Zumino check is algebraic in I (m f_SSS + f_SS + f_FFS = 0 for any I). R1 closes
+   this gap. V2's O(N) toy uses its own couplings (T_of, Q_of), not cb_couplings; the extraction is covered by
+   test_cb_couplings and V3 instead.
+ - cb_beta2's run-4 expectations ("|a1|, |a3| below 1e-8 of |a|") failed at all four points (a3/a up to 3e-4 at point 3)
+   and the NOTE does not mention it. R3b shows it is fit noise: an even-only refit changes the coefficients by
+   <= 1.3e-4 relative and the (b) shifts by < 1e-6.
+ - D1's cost argument (20-30 s per off-axis V2) lapsed once V2g existed (3-4 s, cb_v2g_check run 2). The valley
+   control ran only at point 1, mu_m (1.5e-7). It is now cheap to run one valley at 2 mu_m, where the vacuum moves 22 %.
+ Fix. Add a short D4 covering these items. Run ha_heavy.py at point 0, or record V4 there as not done.
+
+F9 [note] Predictions (question 6).
+ - Q1 TRUE is fair, with the V4 point-0 caveat (F8).
+ - Q2 FALSE: right (B falls 6-16 %).
+ - Q3 VOID: defensible, because no three-scale spread exists. A stricter reading scores it FALSE: the predicted
+   improvement to 0.02-0.06 did not occur. Say which reading is used and why. Its two-scale numbers become 0.111, 0.003,
+   0.034, 0.013 with the corrected (b) (F1). The label branch (B-UNCONTROLLED, 65 %) is right either way.
+ - Q4 FALSE: right (-0.2016, -0.1447, -0.1805, -0.1968; one inside [-0.18, -0.08]).
+ - Q5 TRUE: right.
+
+F10 [note] What the controls test (question 3).
+ - V3 (double log, 1e-11, two plane points) is the strongest control: every term type's leading log and every coupling
+   normalisation enters it. FFbarS and FFbarV enter only weakly (fermion masses are tiny), but they vanish in the
+   matching mode anyway.
+ - The (b) quartic fit tests single logs. R3 (ref_cb_fitpower.py, point 1) gives the smallest normalisation error it can
+   see per term: SS 7.5e-6, VS and SSV 1.3e-6, FFbarV 7e-5, gauge 1.2e-4, SSS 2.5e-4, FFS 3.2e-4, VVS 4e-4, FFV 1e-3,
+   FFbarS 0.5 (not tested). So "tests every single log" holds at 1e-6 to 1e-3, except FFbarS.
+ - V2 (O(N) toy) tests SSS and SS and the shared scalar assembly only.
+ - V2g and the D1 valley are numerical-consistency checks (implementation and stencils), not physics checks.
+ - All RG-based controls (V2, V3, (b)) are blind to the Q-independent parts of V2. Those rest on the transcription, on
+   the limit-consistency tests (general formulas against (4.24)-(4.29) at 1e-16, test_twoloop_limits Part A) and, for
+   I, on R1. The mutual consistency of the general and limit formulas makes a slip in the polynomial terms unlikely.
+ - The NOTE's tolerances are meaningful; most results beat them by orders of magnitude.
+
+F11 [note] The V2 implementation agrees with Martin's formulas as transcribed (question 2). Checked line by line:
+ - normalisations: SSS 1/12 with permutation multiplicities 1/3/6 over i <= j <= k; SS 1/8 via Q(A, A) =
+   sum lambda^{iijj} J_i J_j; VS, SSV, VVS 1/4; FFS, FFV 1/2; FFbarS (1/2) Re sum y^2 m_I m_J f (= (1/4)(...) + c.c.);
+   FFbarV (1/2) Re sum g^2 m_I m_J f; gauge 1/12;
+ - couplings: g^{aaii} = 2 (O^T u_a^T u_a O)_ii and g^{aij} = (O^T u_a O)_ij with u_a = sum_A N_Aa g_A t_A, the same t as
+   the vector mass matrix g_A g_B (t_A phi).(t_B phi); g^{abi} = d m^2_ab / d phi_i, rotated; g^{abc} = g f rotated, with
+   f closing the algebra and f f = N delta per factor (test_cb_couplings); y = W^dag Y W*; fermion-vector W^T G W*;
+ - Takagi: M = W diag(m) W^T, tested with zero modes;
+ - light subtraction: every term with all lines light is masked, per term type; light lines are massless (D3), so
+   mixed SS and VS terms vanish and mixed SSS, SSV, VVS, gauge, FFS, FFV terms are kept;
+ - the f_VVS App. B correction (9x/2 + 9y/2) is right on dimensional grounds and numerically (2.4e-12).
+ - R1 (ref_cb_I.py): d^3 I / dx dy dz = -F3 and d^2 I(0,y,z)/dy dz = +F2, with F3, F2 UV-finite 4-d integrals done by
+   quadrature, at 7 three-mass points (5 below, 2 above threshold) and 4 one-zero points: max deviation 2.1e-13, one
+   common sign. This tests xi of (2.20) at generic masses and (2.26), independently of the transcription.
+
+=====================================================================================================================
+3. ANSWERS TO THE SEVEN CHECKS
+=====================================================================================================================
+ 1. Protocol adherence. D1-D3 are justified. D3's timing is verifiable and right; D1's and D2's are consistent with the
+    run-1 content but not provable from the files. Not covered by any deviation: the stage-2 linearisation of (b)
+    (major, F1); the (b) grid change; V4 at point 0; the no-vacuum label rule; vacuum-search changes (F8).
+ 2. V2 against Martin. No error found (F11). Spot checks pass (R1; CB's own V2/V3). Two caveats: E-term couplings (F7)
+    and Q-independent constants checked only by transcription and limits (F10).
+ 3. Controls. They test what the NOTE says, with the limits in F10; V1 and V2 do less than the protocol wording says
+    (F8). Tolerances are meaningful.
+ 4. D3. A defensible reading of s.1.3 at leading hard-region order and the same convention as the record's V1. Its
+    rationale needs the corrections in F4. Effect: lowers V2 by ~12 % at 4 mu_m relative to the full mode; the dropped
+    mixing is < 2e-4 in lambda at one loop. No label depends on it.
+ 5. No vacuum at 4 mu_m. Robust against D3, the scan range, the fixed m_t^2, clipping and the search code (F3).
+ 6. Labels and scoring. B-UNCONTROLLED is right and robust (F2). The scoring is right except that Q3's VOID needs a
+    stated reason and corrected numbers (F9).
+ 7. NOTE claims. The table matches the outputs except the (b) column (F1). "B overshoots" is true for B_eff but
+    one-sided (F6). The V2/V1 ratios match. "OPEN" is supported. The (b) statements are wrong in size (F1); "(b) cannot
+    restore a vacuum" is right and can be made stronger (F5). Other corrections in F5.
+
+=====================================================================================================================
+4. REFEREE SCRIPTS AND OUTPUTS (working/referee_cb/)
+=====================================================================================================================
+ R1  ref_cb_I.py                     -> ref_cb_I_run1_output.txt (independent test of I)
+ R2  ref_cb_vac.py 1                 -> ref_cb_vac_1_run1_output.txt (4 mu_m vacuum: range, retuned m_t^2, D3)
+ R3  ref_cb_fitpower.py 1            -> ref_cb_fitpower_1_run1_output.txt (power of the (b) quartic fit)
+ R3b ref_cb_evenfit.py               -> ref_cb_evenfit_run1_output.txt (even-only refit; parts of the (b) shift)
+ R4  ref_cb_mix.py 1 1, 1 2          -> ref_cb_mix_1_1_run1_output.txt, ref_cb_mix_1_2_run1_output.txt
+ R5  ref_cb_btreat.py k (k = 0,1,3,5) -> ref_cb_btreat_k_run1_output.txt (treatment (b) in full at 2 mu_m)
+ R6  ref_cb_physical.py              -> ref_cb_physical_run1_output.txt (physical scale stability)
+ All were run with py -3.11 and at most 4 threads. Each script states its expected outcome in its header.
+
+ Not reviewed: while this report was being finished (16:14-16:15 local), working/cb_btreat.py, working/cb_v4_point0.py,
+ an edit to working/cb_valley.py and their run outputs appeared. They were not written by me. They respond to a draft
+ of this report (F1, F8) and need their own check.

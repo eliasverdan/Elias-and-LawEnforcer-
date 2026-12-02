@@ -1,0 +1,169 @@
+REFEREE REPORT - Scoping XI (non-conformal curvature couplings), NOTE.md of 26 Nov 2026
+Referee: single adversarial agent, 27 Nov 2026 (no sub-agents). py -3.11, one thread.
+Own scripts and outputs: working/referee/ref_run.py (+ ref_run_output.txt), ref_sm.py (+ ref_sm_output.txt).
+No existing file modified; the Hessian cache was not re-copied (not needed).
+
+VERDICT: SOUND WITH CORRECTIONS. No MUST-FIX. Four SHOULD-FIX, seven MINOR.
+Every number I re-derived matches the note. The physics of claim 3 (running) holds: running down, the quartic
+sector pulls Delta, Sigma and the sextet towards 1/6 and leaves Phi low, and that makes xi_eff more tachyonic. What
+needs fixing is wording: the label argument, how far "worse than the record" holds, the R5 statement, and the IH-R
+comparison.
+
+------------------------------------------------------------------------------------------------------------------
+WHAT I CHECKED AND THE NUMBERS I GOT
+------------------------------------------------------------------------------------------------------------------
+A. Running of xi (claim 3)
+ A1 Formula. For real scalars with V = (1/24) lam phi^4 and Weyl fermions, the standard one-loop scalar-mass running
+    (Machacek-Vaughn / Luo-Wang-Xiao form; Buchbinder-Odintsov-Shapiro for xi) is
+      16pi^2 beta(m2_ab) = lam_abef m2_ef + (gamma m2 + m2 gamma)_ab,  16pi^2 gamma = 2 kappa Y2(S) - 3 g^2 C2(S),
+    with kappa = 1/2. At one loop (xi - 1/6) runs the same way. There are no cubic or fermion-mass terms because B3 has
+    no scales. The note's diagonal form, lam_abef(xi-1/6)_ef + [2 Re tr(Y^a+ Y^a) - 6 g^2 C2](xi-1/6)_ab, is this
+    formula. Limits: one field gives lam/16pi^2. O(N) with (lam/4)(phi^2)^2 gives 2 lam (N+2). The SM with
+    V = lam|H|^4 gives 12 lam + 6 y_t^2 - 9/2 g^2 - 3/2 g'^2 (the same form IH's ih_sm_lib.beta_xi_1 uses). Casimirs
+    are standard: 10 of SU(4) 9/2, 15 4, 6 5/2, SU(2) triplet 2, doublet 3/4. Literature from memory, not fetched.
+ A2 Implementation. ref_run.py re-integrates 16pi^2 d delta/dt = M(tau) delta downward. It uses cubic splines of the
+    41 stored M(tau) in out/xi_run.json, not xi_run.py's own interpolation path. Results:
+      P(Lambda_b -> m_R): max |P_ref - P_note| = 5.4e-6.
+      zero start: xi(m_R) = 0.1562 / 0.1562 / 0.0873 / 0.1467 / 0.1591, xi_eff = -0.08974. The 1e-3 start gives
+      -0.08944. Both as in the note.
+      n_i A_ij is symmetric to 5e-13 at m_R and 6e-12 at Lambda_b (scales 2.5e3 and 2.6e4).
+ A3 The top mode at Lambda_b, re-derived by hand.
+      A_RL = 120.000 = 2 lam_N n_L, so lam_N(Lambda_b) = 1.000.
+      The norm invariant alone gives the uniform (R, L, X) mode 2 lam_N (60 + 60 + 12 + 2) = 268.
+      The eigenvalue of the quartic part alone is 488.6. The extra ~220 comes from the Sigma-Delta portals
+      (A_RS = 227.7) and Sigma's self terms (A_SS ~ 219).
+      The D terms (-12.6, -12.6, -1.0, -10.8, -4.9) take it to 477.3.
+      Eigenvector on (R, L, P, S, X): (0.98, 0.98, 0.55, 0.94, 1). It is an all-block mode, not the norm invariant
+      alone.
+      Hand estimate for Phi: the drive sum_j M_Pj delta_j ~ -274/6 acts while the top mode decays at ~3 per e-fold.
+      Integrated, it moves delta_P from -0.167 to about -0.07. The computation gives -0.079. Consistent.
+ A4 Sign and size.
+      Positive quartics make (xi - 1/6) shrink going down: 1/6 attracts in the IR. Correct.
+      With the quartic part switched off, the gauge+Yukawa D terms (all negative) make the deviations GROW going down:
+      factors 1.31 / 1.31 / 1.02 / 1.26 / 1.11 over the 3.42 e-folds. This agrees with the note's small-lam_N estimate
+      (exp(12 x 8.2/16pi^2) = 1.86).
+ A5 Robustness (new; not in the note). I rescaled the quartic part A by s over the whole range, zero start:
+      s = 0.25: xi_eff -0.028;  0.5: -0.062;  1: -0.090;  2: -0.0998;  5: -0.1004.
+      Strong-coupling projection (top mode erased at Lambda_b): -0.097.
+    The strong direction converges to about -0.10, and Delta then lands slightly ABOVE 1/6 (0.173).
+    "Fails at fixed order" (needs >= -0.0132) holds for every s tested.
+    "More tachyonic than the record (-0.0398)" holds only for s >~ 0.4 (see S2).
+ A6 Size of the attenuation. I find the top mode attenuated to ~0.08-0.10: component of P v_top along v_top 0.096,
+    smallest singular value of P 0.081. The note says ~0.06 (M3).
+
+B. Linear response (claim 4)
+ B1 Derivation. For a term R W(y): delta m_h^2 / R = u^T d2W u - (d m_h^2)^T H_ss^-1 dW. This is first-order
+    eigenvalue perturbation plus the adiabatic vev shift. It is valid because the scalon mass^2 (0.56 m_R^2) is much
+    larger than H^2. Correct.
+      R block: -(0.227757 / 0.563687) x s0 2.982131 = -1.204925 = K/2B exactly.
+      s_L decouples (d m_h^2 / d s_L = 1e-13).
+      The tree weights 0.710686 + 0.289314 = 1 are the light eigenvector's P / S content.
+      Sign: a positive xi_Delta R s^2 term pulls s in, and d m_h^2/ds > 0, so the effect is tachyonic. This is the
+      record's sign.
+ B2 The heavy-scalar threshold, 2 K64 sum M^2 (xi-1/6)(ln M^2/mu^2 - 1), is exactly linear in (xi_i - 1/6) at O(R).
+    The tau sum is 0.00766, and all xi_i = 0 adds -0.00128. Both reproduced from xi_resp_output.
+ B3 Controls in xi_resp_output, read by me:
+      uniform tree -0.0341542 vs the rider's -0.0341572;
+      vector+fermion threshold -0.0086473 vs -0.0086442;
+      the non-uniform direct check agrees to 1e-7.
+    With the two-loop K/2B 1.18672: (1/6)(1 - 1.18672) - 0.008644 = -0.03976, the rider's central value.
+ B4 Sign convention. xi_eff = m^2/(12 H^2), negative = tachyonic. This is Check IH's and VC's convention: VC-H's
+    m^2/H^2 = -0.410 = 12 x (-0.0342). Consistent.
+
+C. Survival requirement (ih_sm_lib re-run, read-only; ref_sm.py)
+      H_max / H_K1 at M_h 125.347: xi -0.0132 gives 0.9999; -0.03976 gives 0.6610 (rider 0.661); -0.0897 gives
+      0.4575; -0.0099 gives 1.0869 (the margin of common xi(m_R) = 0).
+      At M_h 125.74: xi -0.0897 gives 1.0006.
+      xi_req(125.347) = -0.01320 re-solved.
+    The table, M_h,req values and controls in s.4 all match xi_sm/xi_sm2 outputs. Below m_R, xi runs with the SM
+    one-loop formula inside the Profile (ih_sm_lib l.50-53), as the note says.
+
+D. Induced gravity (claim 2), checked by hand
+ D1 Weights: real scalar (1-6xi), Weyl 1, Feynman-gauge vector with two ghosts -4. Dirac = 2 minimal scalars, so
+    1 per Weyl. Correct.
+ D2 Arithmetic: N_eff(1/6) = 48 - 84 = -36. Thresholds 0.14359 (260) and 0.14247 (248).
+      xi = 0: N 224, M_* = 2.056 Mbar.
+      M_* = 2-3 Mbar: N in [105.3, 236.9], so common xi in [-0.0083, 0.0761].
+      Sigma alone at 0: N 84, M_* 3.36 Mbar. Phi alone: -28. Sextet alone: -24.
+    The scheme rows (6, 0.1705, 1.887; 90, 0.2244, 1.645; 12, 0.1744, 1.866) are all reproduced. TD's 92 and 224
+    match.
+ D3 Problems with two of the scheme rows and with one weight: M1, M2.
+
+E. Joint answer, labels, R5: see S1, S3, S4.
+
+------------------------------------------------------------------------------------------------------------------
+FINDINGS
+------------------------------------------------------------------------------------------------------------------
+SHOULD-FIX
+ S1 The label argument (s.0, s.5) does not apply the frozen K-conditions as written.
+    (a) The brief's own K2 example, "all xi_i = 0 at the matching scale", is met nominally at the central M_h:
+        common xi(m_R) = 0 gives H_max 1.087 H_K1 (reproduced), and, read as UV values, Mbar^2 > 0. The note should
+        say so explicitly. It should then say why this is not K2. Under the frozen K3 the 0.04 GeV margin (M_h,req
+        125.30) lies inside the stated matched-M_h spread: LD one loop 125.04 fails, two loops 125.35 passes. That
+        makes it K3. Separately, identifying m_R values with UV values is excluded by the running (s.5's own point).
+    (b) For the minimal/AS start at Lambda_b, the frozen K3 is met because the verdict changes sign between the
+        fixed-order (fail) and the RG-improved k = 1, 2 (pass) matchings. Cite that as the K3 criterion, not
+        "a consistent region exists at m_R but no single UV statement delivers it".
+    (c) Reconcile the wording. The brief's K3 says "then it stays a rescue"; the note says "not a rescue". Also drop
+        or reword s.5's first bullet, "there is no tension, there is a relation". "RELATION" is K2's label, and the
+        note itself says the m_R values are not the UV values.
+ S2 "More tachyonic than the record" / "Every range gives xi_eff <= the record's value" (s.0, s.5) is true for the
+    rows computed, but it depends on the quartic strength in the first, non-perturbative e-folds.
+      My rescaling of the quartic part (A5): -0.028 at 0.25x (BETTER than the record's -0.040), -0.062 at 0.5x,
+      -0.090 at 1x, about -0.10 for 2x-5x and in the strong-coupling projection.
+      The note's lowest start (1.9e14 GeV) already gives -0.039, about the record's value.
+    The robust statement is: "fails at the fixed-order matching for every variant tried (xi_eff <= -0.028 < -0.0132);
+    more tachyonic than the record unless the quartic drive in the first e-folds is below ~0.4 of the benchmark's."
+    Recommend this wording.
+ S3 R5 (s.1 last bullet, s.6).
+      "xi is not on the R5 ledger (it was treated as derived)" is partly wrong. Premise inventory Rider 13
+      (premise_inventory_2026-11-16/NOTE.md l.238-240) already names "the premise xi = 1/6 (attributed to the
+      spectral action)" and says it restricts the declared inflation sector "or that premise".
+      Also, T_hard = 7 (AA-R) counts items that move M_h. xi does not enter the flat-space M_h at all, so it is inert
+      for T_hard.
+    Correct statement: xi_i is a declared premise of every curvature-dependent check (TC's 2H^2, GL-I, VC-H, IH, IH-R,
+    the riders). Its stated source (the spectral action) is closed. It belongs in the premise inventory with "default
+    1/6, no source", not in T_hard. T_hard is unchanged at 7.
+    "If anything it exposes one uncounted item" should say which list it is uncounted on.
+ S4 IH-R comparison (s.5, "125.50 / 126.07 / 126.30 ... fail / pass by ~0.3 / pass by ~0.55").
+      The 125.74 requirement is for x = 1. IH-R's cases sit at x = 0.40 / 0.81 / 1.68.
+      Their own xi_eff for the record were -0.057 / -0.047 / -0.058 (vs -0.040 at x = 1), and their M_h,req were
+      125.636 / 125.595 / 125.644 (vs 125.559 at x = 1) (rider log_score_H_b_FINAL).
+    With the new start, xi_eff at x != 1 would differ again. So the margins are estimates, uncertain by at least
+    ~0.1 GeV. Label them [E] in s.5, not only in s.8. The fail/pass/pass pattern, and so "undecided", very probably
+    survives.
+
+MINOR
+ M1 s.2: d N_eff / d xi for Delta_R + Delta_L is -720, not -360 (or write "-360 each"). The note's own conclusion
+    "Sigma and the decuplets dominate equally (120 real each)" needs -720.
+ M2 Scheme table.
+      The row "fermions counted Dirac-like (2 per Weyl)" is a counting error, not a regulator reading: the heat kernel
+      fixes 1 per Weyl. Drop it or mark it as illustrative.
+      "Vectors without ghosts" is not a gauge-invariant scheme. Label it as the edge of the known vector (contact-term,
+      Kabat-type) ambiguity.
+      Then the "threshold 0.17-0.22" in s.0 rests on the two vector readings: 0.1705 and 0.2244.
+ M3 s.3 / s.0: "the norm mode is attenuated to ~0.06": I get ~0.08-0.10 (A6). The top mode is an all-block mode;
+    the norm invariant gives 268 of its 489 (A3). Suggest "the all-block (norm-dominated) mode".
+ M4 s.4(b): "The common-xi result does not depend on K/2B" holds only for the value at xi = 0 (-0.00993 for K/2B in
+    1.138-1.318). The common-xi survival threshold does depend on K/2B, since the slope is 1 - K/2B + sum tau:
+    xi <= 0.025 / 0.017 / 0.011 for K/2B = 1.138 / 1.205 / 1.318 (central 0.018).
+ M5 s.3: "xi = 1/6 is a one-loop fixed point" is correct. Add one clause: beyond one loop (xi - 1/6) picks up
+    inhomogeneous terms at high order (Brown-Collins, Hathrell; from memory). This is irrelevant at the record's
+    precision, but it bears on the strongly coupled first e-fold caveat.
+ M6 xi_sm control: 0.7145 against the rider's quoted "0.72" at (-0.042, 125.4). This is rounding in the rider's
+    quote (0.7145 rounds to 0.71); immaterial. Worth stating to avoid confusion.
+ M7 xi_req(125.035) = +0.0029 is bracketed by an unflagged point (xi 0) and a point flagged "H_cl above grid"
+    (xi +0.005). Add a flag. It does not affect the central column.
+
+------------------------------------------------------------------------------------------------------------------
+NOT CHECKED
+------------------------------------------------------------------------------------------------------------------
+ - The engine-side construction of the per-invariant tensor T (927 s build) and xi_probe's content counts. I took T
+   from the stored trajectory; only its symmetry and lam_N were checked.
+ - The engine's Yukawa normalisation against the engine's own beta functions. Plausibility only: Y2_P = 4 y^2 per real
+   component matches a hand count for 4 colours in the symmetric Weyl convention; Y2 terms are small except for Phi.
+ - The heavy-scalar threshold's projection subspace (sub.Qs), and the direct-method non-uniform control. Re-running
+   it would need the 175 MB cache, which I did not re-copy.
+ - The 3e-3 Phi-internal (PQ-type) 2 x 2 structure that the note drops.
+ - Literature formulas fetched from source (all from memory).
+ - IH-R recomputed at the new xi_eff; VC-T; GL-I with xi_Delta != 1/6; the small-lam_N variant.

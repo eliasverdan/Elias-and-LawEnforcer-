@@ -1,0 +1,262 @@
+TEST BAU-L -- REFEREE REPORT, ROUND 2 (independent referee, 30 September 2026)
+
+Reviewed:
+- the protocol SR/RESULTS_2026-09-30_testBAU-L_doublet_leptogenesis.md, which is byte-identical to
+  NOTES/protocol_draft_v3.txt (sha256 9a221656...c71b);
+- the erratum in NOTES/derivations.txt (sec. 6);
+- NOTES/build_report.txt sec. 9;
+- baul_common.py 667ed930..., baul_controls.py 03b2e0d6... and baul_run.py ebeb4233... (hashes verified; the frozen
+  Test BAU scripts are unchanged);
+- the dry logs and records of run 4 (NOTES/dry/*run4*).
+
+Scratch: NOTES/referee_scratch/ref2_checks.py, with its log ref2_checks_output.txt. It uses hand-made records and the
+synthetic dry-run-4 records only. Nothing was computed at T0 inputs under the doublet rules, card F-L was not run, no
+existing file was edited, and no git command was used.
+
+==================================================================================================================
+VERDICT: READY AFTER FIXES
+==================================================================================================================
+
+- The round-1 findings are implemented, and the physics text of finding 1 is correct: the sign rule, the two parity
+  properties, the Pin-lift argument, the co-decisive cards L-II and L-II+, and the readings. C1 (d) tests what it
+  should. Only small wording fixes remain (findings 6-7).
+- Finding 2's text is also correct.
+- The fixes introduced one CRITICAL inconsistency and one MAJOR inconsistency in the label rules. Both come from giving
+  L-II extra sub-scans without applying the same pooling to the cards whose domains contain them, or are contained in
+  them.
+  - CRITICAL 1: L-II-Y lies inside L-II's domain but is pooled only into RV-YT1. A strict pass found only by L-II-Y
+    gives RV-YT1 PASS while L-II, and possibly the doublet-content label, stay below PASS. The scratch shows this on
+    the code's own functions.
+  - MAJOR 2: the variants V3-L and V-capG, and option 1's card V6-L, contain L-II's domain, but their labels have no
+    sub-scan. They can come out worse than the L-II union, and in synthetic dry run 4 they do. The readings then
+    misattribute the difference.
+- MAJOR 3: the untuned sub-scan drives its points to the TUNED edge, as the main scan drives them to the ceiling. An
+  L-II PASS will likely rest on Delta = 10 (1 - 5e-9) points, and nothing flags it.
+- The fixes are small (a pooling line, two label definitions, one flag, and text). The scripts are otherwise sound,
+  and dry runs 4 show clean records: no recorded value is written, and the job keys are as documented.
+- A short check of the corrected label definitions is enough; no full third round is needed.
+
+==================================================================================================================
+FOCUS ITEMS, IN BRIEF
+==================================================================================================================
+
+(1) Finding 1's text.
+- The sign rule vt = (P^2 on fermions)(P^2 on X) w_BAU |w_L/w_d|^2 is stated correctly (secs. 0.1, 0.2, 1.1, 1.2).
+- The distinction between conventions and non-conventions, the tadpole under P and under P o Z2^L, and the
+  co-decisive cards are correct.
+- The doublet-content label and its readings are consistent (sec. 6: L-II FAIL with L-II+ PASS; both FAIL is a
+  structural conflict).
+- C1 (d):
+  - (i) the gamma identities are exact;
+  - (ii) the p3 Pin lift has P^2 = -1 and is compatible with J and Gamma; the spacetime factor is i g0;
+  - (iii) all four combinations reproduce the sign rule to <= 6.4e-14, and the opposite sign misses by >= 7 %.
+  - It checks exactly the two properties. The erratum (derivations.txt sec. 6) is accurate.
+- Wording issues: findings 6 and 7.
+
+(2) Finding 2.
+- The declared cone content (no (1,1,3) or (1,3,1), or kappa_T = 0), the kappa_T operator, its P relation and its
+  O(1) phase are correct, and the scope is right.
+- V6-L as option 1's labelled card is defined too narrowly: finding 2 below.
+
+(3) The sub-scans, the unions and RV-YT1.
+- The implementation matches the text: the chart wrappers, rule 5's raise on a TUNED L-II-U point, Test BAU-S's union
+  rule, the RV-YT1 union, and "near-miss" dropped when "yt" is present.
+- Logic issues: findings 1 and 2. The edge concentration: finding 3.
+
+(4) The new reports.
+- tan theta and mu_Phi/(kappa_L w_d) = tan theta/sqrt2 are right: I re-derived the tadpole with <phi^0> = kappa/sqrt2,
+  giving tan theta = sqrt2 |mu_Phi|/(kappa_L w_d).
+- The y_t bins, CEILING and its thresholds (0.94739, 0.88493, 1.35236) are right, and so are the V6-L records.
+- Reading and report issues: findings 4, 5 and 8.
+
+(5) What the fixes broke: findings 1, 2 and 3.
+- I found no regression in the plumbing: install and restore of the chart wrappers, seeds (256, disjoint), job tuples,
+  record keys, and the synthetic F-L without recorded values.
+
+==================================================================================================================
+FINDINGS
+==================================================================================================================
+
+------------------------------------------------------------------------------------------------------------------
+1. [CRITICAL] L-II-Y is inside L-II's card domain but enters only RV-YT1. The stricter rule variant can PASS while
+   L-II's primary label, and possibly the doublet-content label, do not.
+------------------------------------------------------------------------------------------------------------------
+Where:
+- protocol sec. 2 (L-II: "its label is taken over the union with the sub-scan L-II-U"; L-II-Y: "Its exact points enter
+  L-II's RV-YT1 label");
+- protocol sec. 3 (L-II's label; RV-YT1);
+- baul_common.py assemble(), lines 747-754 (parts = [L-II, L-II-U] for union_verdict and for the untuned best).
+
+Reasoning:
+- L-II-Y is L-II with a lower chart ceiling (vt_yt1 < vt_ceil). Every one of its exact points is a legitimate L-II
+  point: same card, chart form, vertex, cap and histories.
+- Yet L-II's primary label pools only L-II and L-II-U, while the RV-YT1 label (Test BAU's pass rule plus
+  y_t^PS <= 1) pools L-II-Y.
+- If L-II-Y alone finds a strict pass, then RV-YT1 = PASS while L-II = FINE-TUNED-ONLY or THEORY-LIMITED. The
+  decisive doublet-content label is then wrong whenever L-II+ does not pass.
+- Referee scratch ref2 A, on the code's own union_verdict, rv_yt1_union and doublet_content, with L-II FINE-TUNED-ONLY
+  at the ceiling, L-II-U FAIL and a strict pass in L-II-Y:
+  - the L-II union is FINE-TUNED-ONLY;
+  - RV-YT1 is PASS;
+  - the doublet content is "FINE-TUNED-ONLY under X-parity P".
+- The case is not far-fetched:
+  - the fast objective contains neither the Delta L = 2 factor nor Delta, so L-II and L-II-U are driven to their
+    largest |vt|, where the DL2 integral (it grows like |vt G|^2) and Delta are largest;
+  - L-II-Y stops at 0.80 vt_ceil;
+  - so it can hold the only strict pass that is not DL2-flagged.
+- Sec. 6's reading "if RV-YT1 removes every strict pass ..." also presumes RV-YT1 <= the primary label.
+
+Fix:
+- Pool L-II-Y's exact points into L-II's union for the primary label, for RV-HIER10, RV-TUNE100 and RV-SEQ, for the
+  flags, for the strict ranges and strict_records, and for the untuned-hierarchical best.
+- In the no-pass case the component labels become L-II, L-II-U and L-II-Y.
+- Rename the verdict-line item "L-II (X-parity P, with L-II-U and L-II-Y)".
+- Add a C5 (b) case: a strict pass only in L-II-Y makes the L-II union PASS.
+- RV-YT1's union is unchanged.
+- One line of code (parts = [L-II, L-II-U, L-II-Y]), with the text of secs. 2, 3 and 6 to match.
+
+------------------------------------------------------------------------------------------------------------------
+2. [MAJOR] Cards whose domains contain L-II's can come out worse than the L-II union, because only L-II has the
+   sub-scans. For V6-L, which is labelled as option 1's card, this contradicts the doublet-content label.
+------------------------------------------------------------------------------------------------------------------
+Where:
+- protocol secs. 2 and 3 (V6-L "labelled: option 1"; V3-L, V-capG as variants of L-II);
+- sec. 6 (V-capG: "A label different from L-II's says the doublet result depends on the ceiling"; V6-L: "a V6-L PASS
+  whose strict passes lie near the ceiling says little beyond L-II");
+- baul_common.assemble() and verdict_line().
+
+Reasoning:
+- Every accepted exact point of L-II, L-II-U and L-II-Y is a valid point of:
+  - V-capG (M_3 <= cap < 2 cap; identical evaluation);
+  - V3-L (the NuFIT-central (delta, s23^2) lies inside its 3 sigma box);
+  - V6-L (arg vt = pi is always inside its window).
+- L-II+'s points are valid V6-L points too: arg vt near 0 is inside the window exactly where |vt| <= w sigma_1^2/4,
+  which is L-II+'s edge.
+- So these labels cannot be physically worse than the L-II union (and, for V6-L, than the doublet-content label).
+  But they are computed without the sub-scans, so the TUNED search bias that motivated L-II-U survives in them.
+- Synthetic dry run 4 shows it: the L-II union is PASS (through L-II-U), while V3-L, V-capG and V6-L are
+  FINE-TUNED-ONLY (scratch ref2 B).
+- The synthetic verdict line reads "doublet content (cone) PASS ... ; option 1 (Test M content) V6-L FINE-TUNED-ONLY".
+  - A reader takes this to mean that option 1 needs tuning where the cone does not.
+  - That is impossible: option 1's parameter space contains the cone's real-vt cases, kappa_T = 0 with either
+    X-parity.
+- Sec. 6's V-capG reading would likewise put down to the cap a difference that comes from L-II-U.
+
+Fix (preferred):
+- V6-L (option 1): take the label over the union of the exact points of V6-L, L-II, L-II-U, L-II-Y and L-II+, with
+  the union rule. Print V6-L's own label as a component.
+- V-capG and V3-L: pool the L-II union's points into them in the same way. A label different from L-II's then means
+  "better", i.e. the cap or the angles matter.
+- V4-L (IO): its domain is disjoint, so it stays unpooled; add to its reading that, without sub-scans, a
+  FINE-TUNED-ONLY V4-L is not certified.
+
+Fix (minimum):
+- State in secs. 2 and 6 that these labels are lower bounds, comparable only with L-II's main-scan component label.
+- Print "option 1 (Test M content): the better of V6-L and the doublet-content label" in the verdict line.
+
+------------------------------------------------------------------------------------------------------------------
+3. [MAJOR] L-II-U drives its points to the TUNED edge, so an L-II PASS will likely rest on Delta = 10 (1 - 5e-9)
+   points. Nothing flags this.
+------------------------------------------------------------------------------------------------------------------
+Where: sec. 0.3 (disclosed); sec. 3 (the Delta range is reported only inside the per-card strict ranges); sec. 6
+(readings of the L-II PASS); the verdict line.
+
+Reasoning:
+- The polish drives |vt| to the chart edge, and Delta is monotone in |vt| at fixed sigma_1, so L-II-U's points collect
+  at Delta = 10. The build report observes this (sec. 9).
+- Synthetic dry run 4 (scratch ref2 C):
+  - 9 of 48 (H1) and 16 of 46 (H2) accepted L-II-U points have Delta > 9.9;
+  - the union's strict passes have Delta [3.71, 10.0] in H1 and [10.0, 10.0] in H2;
+  - all H2 strict passes are at 9.99999995.
+- Such a PASS is legitimate under the frozen rule (TUNED means Delta > 10), but it has no margin: the type-I and
+  type-II terms cancel to 10 % in the sigma_1 direction.
+- Sec. 6 gives FINE-TUNED-ONLY a physics reading ("only by cancelling the type-I term"). So the difference between a
+  PASS at 9.99999995 and a FINE-TUNED-ONLY at 10.01 needs a flag, just as the ceiling needed CEILING (round-1
+  finding 4).
+
+Fix:
+- A sub-flag, for example TUNE-EDGE: every strict pass of every PASS history of the L-II union has Delta >= 9.9.
+  Print it in the verdict line next to CEILING.
+- Report the number of union strict passes with Delta <= 5, or a reported rule variant RV-TUNE5 over the union, taken
+  from the same evaluations.
+- Print the union's strict Delta range in the verdict line.
+- Add one sentence in sec. 6: "a TUNE-EDGE PASS rests on points at the tuning tolerance".
+
+------------------------------------------------------------------------------------------------------------------
+4. [MINOR] The CEILING reading claims too much.
+------------------------------------------------------------------------------------------------------------------
+- Sec. 6 says: "A CEILING PASS rests on points with |vt| >= 0.9 vt_ceil (y_t^PS >= 1.35): the bidoublet top Yukawa
+  then has a one-loop Landau pole below the cutoff".
+- For 1.35 <= y_t^PS <~ 1.9 there is no pole below Lambda = 1.35e15 GeV (the indicative threshold is 1.9-2.35). There
+  is one below Mbar_Pl, whose threshold of 1.2-1.5 is borderline at 1.35.
+- Fix: make the clause conditional: "below Mbar_Pl for y_t^PS >~ 1.2-1.5, and below Lambda for y_t^PS >~ 1.9-2.35
+  (see the y_t^PS bins)".
+
+------------------------------------------------------------------------------------------------------------------
+5. [MINOR] The "best R_lo" diagnostics are less informative than intended.
+------------------------------------------------------------------------------------------------------------------
+Where: sec. 3 ("Best R_lo"); sec. 6 (the FINE-TUNED-ONLY reading: "says how far they came"); baul_common best_R_lo.
+- R_lo alone can reach R_thr while R_core_lo is tiny or DL2 is set.
+  - Synthetic dry run 4: the point of L-II H1 with the largest R_hi has R_lo 2.79 with R_core_lo 0.015. It is tail
+    dominated, and TUNED as well, so it is not itself in the best.
+  - So "how far they came" can read as a near-pass that the pass rule excludes.
+- The y_t <= 1 best is taken over all accepted points. In synthetic dry run 4 it is 771, from a non-hierarchical
+  L-II-Y point, which says nothing about strict-pass availability.
+- Fix:
+  - use min(R_lo, 2 R_core_lo) over accepted non-DL2 points;
+  - restrict the y_t <= 1 best to hierarchical, untuned points;
+  - include L-II-Y in the untuned-hierarchical best (see finding 1).
+
+------------------------------------------------------------------------------------------------------------------
+6. [MINOR] Wording in sec. 1.1 and sec. 1.2.
+------------------------------------------------------------------------------------------------------------------
+- (a) Sec. 1.1: "a base-only lift has P^2 = +1 but no real structure (J^2 = -1)" misdescribes the check. What was
+  checked is the base signature flipped with the fibre unchanged, Cl(3,1) x Cl(6,4), p - q = 4 mod 8. Write that.
+- (b) Secs. 0.2 and 1.2 write "vt = -w_L^2/(2 w_BAU)" for L-II. With beta != 0 the P-aligned w_L is e^{i beta} x real,
+  so the expression is complex. Write -|w_L|^2/(2 w_BAU), as is already done for L-II+.
+- (c) Sec. 1.2 lists "composing P with a quarter turn ..." as a convention that changes both P^2 together. So only the
+  product is invariant, and "the construction fixes P^2 = -1 on fermions" holds in the frame of its Pin lift, where
+  the D_F-built bosons transform by conjugation.
+  - Say so in one clause, so that the "fixed" factor is not read as frame-free.
+  - Relative to that frame, P^2 on X is the declared factor. Test LR's X_L <-> X_R is P^2 = +1 there.
+
+------------------------------------------------------------------------------------------------------------------
+7. [MINOR] C1 (d) (ii) could close the phase question in the Clifford model.
+------------------------------------------------------------------------------------------------------------------
+- The derivation says the parity is the J-compatible lift. Adding one line (i P_total anticommutes with J) records
+  that the lift commuting with J is unique up to sign, and hence that P^2 = -1 is forced rather than chosen.
+- C0's control-seed set omits S_CTRL_L + 15, the C1 (d) (iii) seed. It is disjoint anyway; add it for completeness.
+
+------------------------------------------------------------------------------------------------------------------
+8. [MINOR] Reports and the verdict line.
+------------------------------------------------------------------------------------------------------------------
+- (a) The verdict line has strict ranges for L-II only. L-II+ is co-decisive: if the doublet content passes only under
+  P o Z2^L, the headline shows "L-II H1 none, H2 none" and no ranges for the card that passed. Add L-II+'s strict
+  ranges.
+- (b) The doublet-content label does not carry the flags (MARGINAL, EW-DOMINATED, CEILING, and TUNE-EDGE of finding 3)
+  of the card that gives it. Append them.
+- (c) C0 checks ten typed constants.
+  - The CEILING thresholds of sec. 0.4 (sin^2 0.9473861956 and 0.8849272553, y_t^PS 1.352364) are not among them,
+    although the build report (sec. 9) says YT_FLAG and CEIL_FRAC are "typed and checked in C0".
+  - Add them, or correct the build report. The values are right: I recomputed them.
+- (d) Optional: an F-L analogue for L-II+, i.e. the recorded vt > 0 strict passes of Test BAU run 1 (7 in H1, 17 in
+  H2) with f = 1 and L-II+'s ceiling, as a determination beside the co-decisive card.
+
+==================================================================================================================
+NOT FINDINGS (checked and correct)
+==================================================================================================================
+
+- The tadpole with <phi^0> = kappa/sqrt2: w_L/w_d = -(mu_1 kappa + mu_2 kappa'^*)/(sqrt2 m_chi^2), and
+  tan theta = sqrt2 |mu_Phi|/(kappa_L w_d) at kappa' = 0.
+- The CEILING implication (y_t^PS > 2 implies |vt| >= 0.9 vt_ceil) and its numbers.
+- The kappa_T operator pair Tr(X_L^dag X_R T_R Phi^dag) and Tr(X_L^dag X_R Phi^dag T_L): gauge-invariant, P-related,
+  kappa_T' = kappa_T^* (and -kappa_T^* under P o Z2^L), a free phase either way.
+- The union rule matches Test BAU-S's.
+- MARGINAL is taken on the union.
+- The RV-YT1 union keeps y_t > 1 passes as blockers of a FAIL (round-1 I-6 semantics).
+- L-II-U's chart and the rule-5 raise:
+  - the exact path's edge and Delta use the same mpmath sigma, so the raise cannot fire spuriously;
+  - C3 (g) found 0 TUNED points and reaches the edge to 1e-8.
+- The synthetic F-L writes no recorded value in run 4 (log, JSON and checkpoint searched).
+- The 256 seeds are disjoint.
+- The job keys are as documented in sec. 7.

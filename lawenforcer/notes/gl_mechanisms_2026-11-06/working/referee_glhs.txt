@@ -1,0 +1,422 @@
+REFEREE READ OF TEST GL-HS (7 Nov 2026)
+
+Independent referee. I did not do the work. I checked it with my own code and reasoning.
+Own scripts and outputs: working/referee_glhs/ (listed in section D). Nothing outside working/referee_glhs.txt and
+working/referee_glhs/ was written. No GL-HS, GL-H, GL-W, GL-S or W file, and not NOTE.md, was edited. No git.
+Labels: THEOREM, COMPUTER-ASSISTED, NUMERICAL, ESTIMATE, ARGUED.
+"Own code" means: the record's MODEL (GL-S's field content, 83-element basis, beta functions, gauge and Yukawa mass
+matrices) imported read-only, with everything GL-HS-specific re-implemented in working/referee_glhs/r_common.py: the
+boundary c0 (own least-squares expansions), the blocks, the fit, the light state and E (solved from the block
+equations), the S1 test (full 4x4 diagonalisation), Lam_h and K (direct evaluations of V_4 and of the E term), the GW
+point and B (own Coleman-Weinberg sums), the tree exchange, the one-loop threshold, (iv), and a two-loop SM side.
+For speed the family scans use the record's PolyYukawa and FastBeta, which I checked against W1's and GL-S's original
+routines at physical couplings (A8, A1).
+
+=====================================================================================================================
+SUMMARY
+=====================================================================================================================
+- Counts: 2 MUST-FIX, 5 SHOULD-FIX, 7 MINOR.
+- The verdicts stand under the frozen rules: Higgs window EMPTY (model P alone EMPTY); (iv) WRONG;
+  SURVIVOR-NOT-SELF-CONSISTENT; secondary EMPTY and (iv) NOT-SELF-CONSISTENT, qualified by D4; R5 NOT MET.
+- The decisive numbers are right. With my own code I reproduce the robust solution ((1e-5, H) LO, branch +,
+  tan b 0.8) to 5-6 digits (lambda(m_R) -0.16172), its (iv) (Delta_iv CW -0.009247) and the 73.5 GeV model-P solution
+  (lambda(m_R) -0.11115, M_h 73.50 GeV). K = lam_h/2 is an identity (THEOREM). D4's saddle holds on a 7 x 7 grid of
+  compositions. The boundary flows are confirmed.
+- Most important finding (M1, M2): EMPTY is not the result of one obstruction. Along the whole model-G family
+  (traced continuously in tan b with exact evaluations) three conditions do the work in three regions:
+  - in the bulk of the family, the electroweak vacuum (the norm portal: two-field part -0.10 to -0.19), as reported;
+  - near tan b -> 1, the frozen cap S2 (|E| <= 0.01). There the declared mixing lowers the portal,
+    K = (d.M_d.d - |E|/tan b)/2. Self-consistent solutions exist there off the grid, also at f >= 0.3, with short-lived
+    electroweak vacua (M_h 69-80 GeV at (0.4, D) L_c). A long-lived vacuum needs |E| ~ 0.020-0.025, and M_h = 125 GeV
+    needs |E| ~ 0.033-0.037. Delta_iv (CW) turns positive at |E| ~ 0.011;
+  - near the large-s admissibility edge, beyond the last map node, which the interpolant does not cover, S1. There the
+    two-field part is positive (up to +0.29), but the up state is heavier by 6e-4 to 3.6e-3 v^2, also at f = 1e-5.
+  The report's reading ("the obstruction is the electroweak vacuum; B1's norm portal causes it; self-consistency
+  excludes the competing quartic") must say this. With S2 relaxed to |E| ~ 0.04 the window would accommodate M_h by
+  tuning (iii); R5 would still not be met.
+
+=====================================================================================================================
+A. CHECKS, BY THE BRIEF'S ITEMS
+=====================================================================================================================
+A1 (item 1) The electroweak-vacuum failure at a robust solution (r_item1.py; r_item1_run1_output.txt)
+- Point: (1e-5, H) LO, branch +, model G, tan b 0.8, y 0.58714088, s 0.00478088 (out/B1_w0.jsonl). GL-S's ORIGINAL
+  up-run (W1's Yukawa beta) and down-run (GLS.beta_c); my own c0 expansions (residual 1.6e-15; A^2 + 2AP + P^2 equals
+  GL-S's norm to 1.7e-13). NUMERICAL.
+  - c(m_R) original vs fast (PolyYukawa + FastBeta): 2.2e-11 relative.
+  - Blocks: M_u = M_d = diag(0.09208974, 0.09306415) to 8 digits; a finite-difference second derivative of V_4 along
+    Re z(phi_u) gives 0.0920897410, equal to the block entry (checks the z = (x + iy)/sqrt2 convention).
+  - Fit: d = (0.019574, -0.999808), d0 = phi_d (angle 88.88 deg); u0 = phi_u; R_G = 3.3e-10 at the record's (y, s)
+    with the original running; y_b, y_tau, y_t reproduced to 8 digits.
+  - Light state: lam_h 0.09035812; M4 eigenvalues 0.09035812 / 0.09208989 / 0.09306415 / 0.09479562; |E| 2.1646e-3;
+    S1 holds, gap 1.73e-3.
+  - Lam_h = V_4(r) = 0.02019750; K_plane = 0.04623493; the E term's own a^2 b^2 coefficient K_E = -0.00105587;
+    K = 0.04517906 = lam_h/2 to 8 digits; no odd terms.
+  - GW: W1's convention, mu* 4.5838e13 GeV; my CW sums give A -0.022683, B 0.00845166 (equal to GL-S's cw_AB);
+    M_WR 5.2243e13 GeV = 1.156 m_R.
+  - Two-field part 4 (Lam_h - K^2/4B) = -0.160718 (without E's part of K: -0.172139). Tree exchange of the heavy
+    scalars: -5e-20 (J lies along n: 0.1849 of 0.1849). One-loop threshold (own implementation of GL-H's method):
+    -0.00100 (stable when the fit range or degree changes). lambda(m_R) = -0.16172 (record -0.161722).
+  - Own two-loop SM side: an electroweak vacuum needs lambda(m_R) > -0.1219; a long-lived one needs
+    lambda(m_R) >= -0.0515 (M_h >= 109.4 GeV). So this solution has no electroweak vacuum.
+- Is K = lam_h/2 forced? THEOREM (for the modelled E). The potential is a homogeneous quartic V_4 plus the E term,
+  which is modelled as |Delta_R|^2 times a bilinear, also quartic. For any quartic, V(a n + b r) = lam_D5 a^4 +
+  K a^2 b^2 + Lam_h b^4 + odd terms, and d^2V/db^2 at (a, b) = (1, 0) is 2K. That second derivative is
+  r.(V_4'' + V_E'').r = h^dag M4 h = lam_h. So 2K = lam_h for every composition. The tuning (declared input (i)) is a
+  mass term. It removes lam_h from the doublet's mass but leaves the portal K untouched. So the scalon exchange is
+  K^2/(4B) = lam_h^2/(16 B), fixed by the computed pre-tuning doublet mass and the GW coefficient.
+- Is K^2/(4B) > Lam_h generic for B1's norm portal? ARGUED, with numbers. At the strong limit B1 sits on the isotropic
+  ray of the pure quartic flow (A4), where V_4 is the O(248) norm: Lam_h = lam_D5 = u/4 and K = u/2, so K = 2 Lam_h and
+  lambda_eff = Lam_h - K^2/(4B) = Lam_h (1 - Lam_h/B). Gauge and Yukawa loops deform this only mildly (at the robust
+  point K/(2 Lam_h) = 1.12). Since Lam_h (tree, 0.017-0.021) exceeds B (one loop, 0.0084-0.0088), lambda_eff < 0. A
+  long-lived vacuum needs K <~ 0.033 at Lam_h ~ 0.02, i.e. a portal about 25 % below the norm's. This holds in the bulk
+  of the family. It fails in two corners (A2, M1, M2).
+- Could any self-consistent composition have Lam_h >~ K^2/(4B)? Yes, near tan b -> 1, but only with |E| above S2's cap
+  (A2.3, M1). Within S2, no point of the three traced families reaches the long-lived threshold.
+
+A2 (item 2) Completeness of the fixed-point search
+A2.1 The S1 bookkeeping. THEOREM. With E = u0 x^T, the second up state u1 is an exact eigenvector of M4 (E^T u1 = 0),
+  eigenvalue w_u1. On span{u0, d, d_perp}, M4 is M_d bordered by one row. Cauchy interlacing gives
+  mu_1 <= w_d0 <= mu_2. So h (eigenvalue lam) is the lowest iff lam < w_d0 and lam <= w_u1: glhs_lib.conditions is
+  exact. For tan b < 1 the first condition is equivalent to Delta_ii < tan^2 b sin^2(alpha) (w_d1 - w_d0), alpha the
+  angle of d from d0 (the protocol's 2.2 relation, so it can be labelled THEOREM rather than ARGUED). My full 4 x 4
+  diagonalisation agrees at every point I evaluated (more than 300 family points).
+A2.2 Continuous tan b at (0.4, D) L_c and (1e-5, H) LO (r_family.py; NUMERICAL). The model-G family is the zero set
+  of R_G in (y, s), tan b varying along it. Brackets from my own interpolant (Clough-Tocher on the admissible exact
+  nodes of GL-HS's map), every sampled point then solved exactly (brentq in ln u at fixed tan b), with the exact S1
+  margin, |E|, Lam_h, K, B and two-field part. Model-P roots are the family points with R_P = 0.
+  - (0.4, D) L_c, branch +: 72 exact points, tan b 0.0138-3.41. S1 and S2 pass nowhere. Largest S1 margin -2.3e-5
+    (tan b 0.0138). Two-field part -0.185 to -0.104.
+  - (0.4, D) L_c, branch -: 78 exact points, tan b 0.0134-3.41. S1 and S2 pass at one point, tan b 0.02967 (margin
+    +9.0e-6; R10's pocket, two-field -0.145). The model-P root (y 0.58163, s 0.48706, tan b 0.02888) fails S1 by
+    3.2e-5, as in the record. Near tan b -> 1 S1 passes with |E| growing (A2.3).
+  - (1e-5, H) LO, branch +: 53 exact points, tan b 0.0122-3.40. S1 and S2 pass at 26 (tan b 0.0139-0.0166 and
+    0.62-0.90). Two-field part over the S1-and-S2 points -0.177 to -0.131.
+  - On the low-tan b branch at f >= 0.3 the S1 margin equals -Delta_ii, and Delta_ii = +1.5e-4 to +4e-3 there (+0.024
+    at the large-s end), not the 0.006-0.021 of F(0.8)'s phi states. The pockets are where Delta_ii crosses zero.
+  - Points with y > 0.85 have a phi share of h <= 0.29 at all three families (h is sigma_d-dominated at tan b > 1).
+    So GL-W's large-y, phi-dominated escape is not on the family, as the report argues.
+  - The grid roots at f >= 0.3 fail S1 correctly: no grid-tan-b root should pass (e.g. (0.4, D) L_c, branch -,
+    tan b 0.02 and 0.05: margins -1.5e-3, -1.6e-3).
+A2.3 The tan b -> 1 corner (r_tb1.py, r_iv2.py; NUMERICAL; outside the frozen grid, which has 0.8 and 1.2).
+  - Exact continuation of the family from tan b 0.855 to 0.9995. As tan b -> 1 from below, lam_h + |E|/tan b stays
+    equal to d.M_d.d (0.0864 at (0.4, D) L_c, to 4 digits), so K = lam_h/2 falls as |E| grows. (Asymptotically
+    THEOREM: lam = d.M_d.d + (w_u0 - d.M_d.d)/(1 - tan^2 b) and |E| = tan b |(lam - M_d) d|.)
+  - (0.4, D) L_c, branch -: S1 holds from tan b ~ 0.981; S2 up to tan b ~ 0.992. M_WR 1.403 m_R throughout. GL-HS's
+    own glhs_lib.conditions and GL-H's light_state, run on my exact blocks, agree (S1 margins +1.13e-3 and +3.89e-3 at
+    tan b 0.985 and 0.990, R_G ~ 1e-9; r_xcheck_tb1.py).
+      tan b    |E|      lambda(m_R)   M_h (GeV)   tunnelling margin   Delta_iv (CW)
+      0.980    0.0040   -0.124        none        -                   -
+      0.985    0.0054   -0.117        68.6        -0.072              -0.0063
+      0.990    0.0081   -0.103        79.7        -0.055              -0.0034
+      0.9925   0.0109   -0.090        88.7        -0.040              -
+      0.995    0.0164   -0.066        102.6       -0.014              -
+      0.9965   0.0235   -0.037        115.3       +0.014              +0.0121
+      0.998    0.0413   +0.021        133.4       +0.072              -
+    So within S2 there are self-consistent solutions (S1-S4) at f >= 0.3 with short-lived electroweak vacua, which
+    neither the frozen grid nor D3's pocket check found. A long-lived vacuum needs |E| ~ 0.020, M_h = 125 GeV needs
+    |E| ~ 0.033 (tan b ~ 0.997), and Delta_iv (CW) crosses zero at |E| ~ 0.011.
+  - (1e-5, H) LO, branch + (the robust branch): tan b 0.90, |E| 0.0077: lambda -0.130 (no vacuum); 0.95, 0.0192:
+    -0.075 (97.8 GeV, margin -0.023); 0.97, 0.0347: -0.014 (123.4 GeV, long-lived); 0.98, 0.054: +0.041 (138 GeV).
+    A vacuum appears at |E| ~ 0.009 (inside S2, short-lived), a long-lived one at |E| ~ 0.025, 125 GeV at |E| ~ 0.037.
+  - Is S2's cap physical? ARGUED. S2 keeps (iii) in its "first-order regime". The 4 x 4 light-state problem is solved
+    exactly, and the second-order effects of E on the running are loop-suppressed (~E^2/16pi^2). So the cap 0.01 is a
+    conservative choice, not a consistency limit. At |E| ~ 0.03, though, the declared PQ-breaking term cancels about a
+    third of the norm portal along h, and tan b must sit within 0.3-3 % of 1: an accommodation by tuning (iii).
+A2.4 The edge of the domain (r_edge.py; NUMERICAL).
+  - The interpolant is defined only on cells of admissible nodes. The last admissible node is s = 1.35 (y <= 1.25),
+    but the true admissibility edge is s_edge = 1.599 at (1e-5, H) SC and 1.573 at (1e-5, H) LO for small y. The strip
+    in between was not searched, and the model-G family runs into it (tan b 0.0104-0.0121).
+  - (1e-5, H) SC, branch -: on the family at s = 1.25 ... 1.59, Lam_h rises from 0.031 to 0.090 and the two-field part
+    from -0.084 to +0.285; it is positive from s ~ 1.37. But S1 fails throughout: Delta_ii = +6.0e-4 to +3.3e-3 (the up
+    state is heavier, at f = 1e-5) at tan b ~ 0.01, where S1 would need Delta_ii < ~1e-6. M_WR leaves the band below
+    0.6 m_R from s ~ 1.52 (0.54 m_R at s = 1.59, whose root lies at y = 0.048, below the domain).
+  - (1e-5, H) LO, branch +: the same pattern. Delta_ii = +7.2e-4 to +3.6e-3 at s 1.25-1.56; the two-field part is
+    -0.067 at s 1.25, already +0.0045 at s 1.35 (the last node) and +0.274 at s 1.56; M_WR stays in band to s ~ 1.55.
+  - Below y = 0.05 a root needs s >= y_t sqrt12/(cb |su|) >= 1.588. At (1e-5, H) LO s_edge = 1.573, so there is none.
+    At SC (s_edge = 1.599) only the sliver s in [1.588, 1.599] is possible; there S1 fails and M_WR = 0.54 m_R.
+  - y > 2 and s > 2.1 are inadmissible; s < 0.003 is excluded by the b/tau fit (s >= |X_D|/sin b).
+  - So no self-consistent solution lies outside the searched region, but the reason in the strip is S1, not the
+    electroweak vacuum (M2).
+
+A3 (item 3) D4 (r_d4.py; NUMERICAL; also the file times in A9)
+- Timing and content. The stopped NB worker 1 had written only reference, coincidence and runaway records
+  (out/stopped_NB_w1_run1_for_D4.jsonl, last write 11:22:29Z): blocks at F(0.8) with sigma-sigma entries -0.0229 and
+  -0.0233, phi_d -0.0028, M_WR 1.53-1.91e13 GeV, as D4 says. No map, search or solution record. glhs_run.py's D4 code
+  is dated 11:26:20Z; NB run 2 used it.
+- Outcome-informed? Yes: D4 was prompted by the saddle seen at the three (0.4, D) reference compositions. But it does
+  not choose an outcome. The frozen ORDER rule (2.7) runs GL-S's multistart once per (point, boundary), at its first
+  self-consistent solution, so it treats ORDER as composition-blind already. D4's ten-composition test is stricter
+  than that. A negative spherical Hessian at D5 means D5 is not a local minimum on the sphere, so ORDER cannot pass at
+  that composition (THEOREM). The extension to the whole domain is the only ARGUED step.
+- My test of the extension, at the secondary point (1e-5, H) L_c (Lambda_b 7.947e15 GeV, boundary (0.3, 0.5)): on a
+  7 x 7 grid, y in {0.05 ... 1.6}, s in {0.003 ... 1.35}, all 35 admissible compositions have the neutral-doublet
+  spherical Hessian at D5 between -0.0370 and -0.0305 (least negative at (0.05, 1.35)); all 16 colour-singlet doublet
+  components give the same range; the full tangent-space minimum is -0.065 to -0.055. So D5 is a saddle everywhere on
+  the admissible grid, with a spread of 0.0065 against a margin of 0.03.
+- My own multistart (L-BFGS on V_4/|phi|^4, 9 starts) at F(0.8)'s composition there: V_4(D5) = 0 at mu*; starting
+  from D5 pushed along the doublet the minimum is -1.78e-3 (|Delta_R| 0.90, |Sigma| 0.44); from random starts it is
+  -4.41e-3 (|Delta_L| or |Delta_R| 0.85 with a mostly coloured Sigma, 0.52). ORDER fails.
+- At the primary points the decoupled boundary is also below the band at all nine D4 compositions (M_WR = 0.32-0.43
+  m_R), an independent exclusion.
+- So D4 is a sound reduction. Its domain-wide step is now supported numerically at one secondary point.
+
+A4 (item 4) The boundary flows (r_flow.py; r_flow_run1_output.txt)
+- The referee's bi-O(n) betas (16 pi^2 beta_u = 2(n+8)u^2 + 2m w^2, beta_v = 2(m+8)v^2 + 2n w^2,
+  beta_w = 2(n+2)uw + 2(m+2)vw + 8w^2, n = 120, m = 128, from the standard O(n) x O(m) one-loop result) equal GL-S's
+  83-element beta_c with g = Y = 0, projected on (A^2, P^2, AP), to 8.6e-15. COMPUTER-ASSISTED.
+- Lemma (referee). Let D = w^2 - u v. On D = 0 with w > 0: dD/dt = -8 u v (sqrt u - sqrt v)^2, t = ln mu. THEOREM
+  (algebra; checked numerically at three points). So toward the infrared a boundary with w^2 = uv and u != v, such as
+  (0.3, 1), is pushed into w^2 > uv at once; B1 (u = v) stays on D = 0.
+- Fixed rays of the projective flow found (fsolve from 8 starts): the decoupled ray (stable, eigenvalues 1.909, 2, 2),
+  the isotropic B1 ray (eigenvalues 0.047, 1.031, 2: one strongly unstable direction, exponent 0.953), and one with
+  w ~ -sqrt(uv) (unstable). None with w^2 > uv and u, v > 0. NUMERICAL.
+- Integrations at lambda_N = 1e4 (pure quartic flow): B1 stays exactly isotropic; (0.3, 0.5) and (1, 0.5) reach
+  w/u = 4.7e-5 and 2.7e-5 and v/u = 0.941 = (n+8)/(m+8) (the decoupled ray); (0.3, 1) runs away at 0.0668 e-folds
+  below Lambda_b. Full flow (GL-S's original beta_c, F(0.8)'s Yukawas, (0.4, D) L_c): (0.3, 1) runs away at
+  0.0665 e-folds; (0.3, 0.5) and (1, 0.5) give the same projections (w/sqrt(uv) = 0.0235); B1 gives w/sqrt(uv) = 0.86
+  with 49 % of c(m_R) outside (A^2, P^2, AP) (gauge and Yukawa loops) and lambda_D5(m_R) = -0.0033. All as K6, K6b, K11.
+- Near B1 (pure quartic flow, lambda_N = 1e4): s_b = 0.99 already decouples (w/u 1.7e-3 at m_R); s_b = 1.01 runs away
+  at 0.0078 e-folds; rho = 0.99 stays close (w/sqrt(uv) = 1.014), rho = 0.95 does not (1.54). ESTIMATE from the
+  linearisation: an initial departure along the unstable direction grows by about (3.7/3.1e-5)^0.953 ~ 7e4 by m_R.
+  So the strong-limit D5 vacuum needs the boundary on the isotropic ray: B1 literal, to about 1e-6 in s_b.
+- The label. "THEOREM-level for the pure quartic flow" (report s.1, protocol K6b) rests on an exact restriction plus a
+  numerical ODE. With the lemma the onset is THEOREM; the blow-up itself is COMPUTER-ASSISTED (no fixed ray with
+  w^2 > uv among those found; numerical integration). See S2.
+
+A5 (item 5) The f = 1e-5 near-degeneracy (r_tol.py; r_tol_run1_output.txt; NUMERICAL)
+- S1 margins are resolved. At the smallest one ((1e-5, H) SC, branch -, tan b 0.2; record 2.653e-8) I get 2.6878e-8
+  (default tolerances), 2.6877e-8 (up rtol 1e-12/atol 1e-15, down rtol 1e-12/atol 1e-16) and 2.6878e-8 (GL-S's original
+  code). The blocks change by 1.2e-10 between tolerances and 1e-12 between codes. The same holds at (1e-5, H) LO,
+  branch -, tan b 0.1 (3.6612e-7; record 3.658e-7) and at the 73.5 GeV model-P solution (1.8486e-6; record 1.848e-6).
+- The composition is not. There the up levels are split by 1e-7 to 1e-6 v^2, so u0's angle reacts strongly to 1e-10
+  changes in the blocks. At the record's (y, s) I get R_G = -1.08e-4 (record -4.9e-9), +3.6e-7 (record -3.0e-9) and
+  +3.3e-7 (record +3.8e-10). So S3's |R_G| < 1e-8 is below the reproducibility of R_G there. The root moves by a tiny
+  amount (R_G changes by ~1e4 per unit du/u at the crossing, below), and every chain number is unchanged (two-field
+  part -0.1937, -0.1763, -0.1234, as recorded).
+- The 27 S3 rejections are real roots below the noise floor, not missed roots. At (1e-5, H) LO, branch +, tan b 0.05,
+  R_G changes sign within du/u = +-1e-8 (-1.6e-4 to +3.7e-5) while u0 rotates from sigma to phi over du/u ~ 1e-6-1e-4;
+  the floor is ~1e-5. At (1e-5, H) L_c, branch +, tan b 0.2 the up levels are split by 2e-9 v^2, R_G jumps by 1e-2
+  within du/u ~ 1e-8, and the S1 margin (4e-10) is itself at the floor. Their two-field parts (-0.177, -0.149) are
+  those of the accepted neighbours.
+- The verdicts rest on the 6 robust solutions: the 6 (model G, tan b 0.5 and 0.8, S1 margins 1.48e-4 to 3.34e-3) alone
+  give EMPTY (lambda(m_R) -0.195 to -0.162) and (iv) WRONG (Delta_iv CW -0.0125 to -0.0074). But the 3 model-P
+  solutions are not among them (S3).
+
+A6 (item 6) The survivor (r_iv.py; NUMERICAL)
+- At F(0.8)'s own (y, |s|) = (1.165188, 0.242310): (1e-5, H) L_c: lowest state up, Delta_ii -3.6e-9, sigma share
+  2e-7 (pure phi_u): m_t 202.9 GeV, m_b = m_tau = 0. (0.4, D) L_c: lowest down, Delta_ii +0.0108, sigma share 3e-7
+  (pure phi_d): m_b 202.9, m_tau 202.8 GeV, m_t 0. (0.5681, S) L_c: the same, Delta_ii +0.0204. R_G with the
+  computed up state is +0.71, +0.70, +0.57: F(0.8) is far from self-consistent.
+- No family point lies in the NEAR box (|y - 1.165| <= 0.3, 0.1 <= s <= 0.5): at the three traced families, points
+  with s in [0.1, 0.5] have y <= 0.74, and points with y >= 0.87 have s <= 0.017. As reported.
+
+A7 (item 7) (iv) and the 73.5 GeV vacuum (r_iv.py, r_item1.py run 2, r_sm73.py; NUMERICAL)
+- (iv) at the robust solution: lambda_col 0.076843, lambda_light 0.090750, Delta_iv tree -0.013906, CW parts -0.010843
+  and -0.015503, Delta_iv CW -0.009247: all equal to the record to 6 digits.
+- The 73.5 GeV solution ((1e-5, H) HI, model P, branch -): reproduced with GL-S's original running. lam_h 0.08061763;
+  S1 gap 1.849e-6 = -Delta_ii (Delta_ii = -1.848e-6; for model P with tan b ~ 0.02 the S1 margin is -Delta_ii);
+  |E| 3.8e-8; Lam_h 0.017086, K 0.040309, B 0.0084762, two-field -0.123347, dl_1loop +0.01220, lambda(m_R) -0.11115;
+  M_WR 1.680 m_R; M_h 73.50 GeV (lambda(M_t) 0.01966).
+- Its metastability: lambda falls to -0.1195 at 7.96e9 GeV; the smallest margin to the tunnelling bound is -0.0645, at
+  3.8e10 GeV. Not long-lived, as reported.
+- Note: its dl_1loop (+0.0122, the largest of the 19) comes with a "heavy" scalar of mass^2 1.85e-6 v^2 (the
+  near-degenerate second doublet) inside the threshold. Such a state is not heavy. It does not matter here (the sign
+  helps, and lambda stays far below -0.0515). See m6.
+
+A8 (item 8) PolyYukawa and InterpLocal (r_item8.py; NUMERICAL)
+- PolyYukawa against W1's betacore.yukawa_beta_matrices along four physical up-runs (5 scales each, including two
+  self-consistent solutions, F(0.8) and a pocket solution): largest relative difference 1.3e-14. K1 confirmed.
+- InterpLocal on maps/1e-05H_mR_B1.npz (LO) at 12 off-grid points (5 chosen at solutions, F(0.8) and the corners;
+  7 random): entry errors 2.2e-8 to 5.7e-5 (the largest at (0.3, 1.2), the coarse large-s corner), S1-margin errors
+  <= 5.8e-6. K7's margins (1e-4) cover them. My own Clough-Tocher interpolant is 10-100 times worse; I used it only for
+  brackets.
+
+A9 (item 9) Procedure
+- The prefix (bytes up to and including the marker line) hashes to 099be15a0b3c3608...; it has no CR bytes. The same
+  text with CRLF endings hashes to 11ea27fe..., as D2 says. The witness (08:36:55.788Z) holds the frozen value.
+- File times (UTC): glhs_lib.py 08:17:53, glhs_conv.py 08:19:08, glhs_windows_nb.py 08:30:37, smoke test 08:36:29: all
+  before the freeze. First decisive outputs: maps at 08:53:52. Every decisive script calls assert_frozen().
+- After the freeze: glhs_run.py at 11:26:20 (D4's ORDER-EXCLUDED test; the POCKET hook used by glhs_pockets.py is also
+  in this file); glhs_analyze.py at 11:54:03 (after run 1 failed on a duplicate keyword, kept); glhs_pockets.py at
+  11:57:13 (job order and worker split, after run 1, kept). B1 worker 1 (to 11:17:29) and worker 0 (to 11:52:30) ran
+  the pre-11:26 glhs_run.py, which is no longer on disk. My r_item1 reproduces a B1 record, so B1's numbers are right;
+  but the edit should be disclosed (S5).
+- D1 (08:38:53Z): the loader's dedupe rule. Harmless. Its "before any decisive record existed" is not quite right: the
+  two workers wrote their reference records in their first minute (m1).
+- D2: consistent with the hashes above.
+- D3 (09:52Z): written before any pocket computation; the pocket script came later (run 1 stopped at 11:56:33Z after
+  two jobs, both reproduced by run 2).
+- D4: see A3. The code with the "at least six admissible" clause is dated 11:26:20Z; D4 says the clause was added at
+  11:28Z (m3).
+- The verdict words are the literal outputs of the frozen rules: glhs_analyze.py's higgs_word, iv_word, the
+  admissibility test in chain() and the survivor test match s.3.1-3.5.
+
+A10 (item 10) Wording, labels, R5, the residual
+- R5 NOT MET is right. If S2 were relaxed, a window would be an accommodation by tuning (iii); R5 would still fail.
+- The residual of NOTE.md s.6.3 item 1 (the strong limit) can be closed under the frozen rules, with the
+  qualifications of M1 and M2. Proposed wording in B.
+
+=====================================================================================================================
+B. GRADED ITEMS (OLD -> NEW)
+=====================================================================================================================
+M1 MUST-FIX. Near tan b -> 1, EMPTY (and the sign of (iv)) rest on S2's cap, not on B1's portal (A2.3).
+  The report's reading presents the electroweak vacuum, caused by the norm portal, as the obstruction, and says that
+  self-consistency excludes the quartic that would compete. Near tan b -> 1 the declared mixing lowers the portal;
+  self-consistent solutions with electroweak vacua exist there off the grid, and only S2 (|E| <= 0.01) keeps them short-
+  lived. The frozen verdicts stand (S2 is frozen).
+  - Report s.1, Reading, the bullet "The quartic that would compete ...":
+    OLD: "  - The quartic that would compete (Lam_h >~ K^2/(4B)) needs y >~ 1.1 with a phi-dominated light state, as in GL-W's
+    F(0.8). Self-consistency excludes it: with u0 phi-dominated, the top fit fixes y ~ y_t/(cos b cu) ~ 0.5-0.66, and
+    the larger y of tan b > 1 fails S1."
+    NEW: "  - K = lam_h/2 is an identity of the scale-invariant potential; the tuning is a mass term and leaves the portal
+    untouched. Three ways to beat K^2/(4B) were checked (referee, exact evaluations along the whole model-G family):
+    - a phi-dominated light state with large y (GL-W's F(0.8); its pure-phi state has Lam_h - K^2/(4B) ~ 0 already at
+      y ~ 0.95): not on the family; every family point with y > 0.85 has a phi share of h <= 0.29;
+    - a large Sigma Yukawa: in the strip beyond the last map node (s 1.35-1.6) Lam_h reaches 0.044-0.090 and the
+      two-field part is positive, but S1 fails there (next item);
+    - the declared mixing itself: near tan b -> 1, K = (d.M_d.d - |E|/tan b)/2 falls as |E| grows. Self-consistent
+      solutions exist there off the grid, also at f >= 0.3: at (0.4, D) L_c, branch -, tan b 0.985-0.990
+      (|E| = 0.005-0.008) lambda(m_R) = -0.117 and -0.103, short-lived vacua at M_h = 69 and 80 GeV. A long-lived
+      vacuum needs |E| ~ 0.020 there (0.025 at (1e-5, H) LO, branch +), and M_h = 125 GeV needs |E| ~ 0.033 (0.037)
+      at tan b ~ 0.997 (0.971). S2's cap |E| <= 0.01 excludes this; Delta_iv (CW) also turns positive at |E| ~ 0.011.
+    So the EMPTY verdict rests on the electroweak vacuum in the bulk of the family, on S1 at the large-s edge and on S2
+    near tan b = 1. With S2 relaxed to |E| ~ 0.04 the window would accommodate M_h by tuning (iii) (tan b within
+    0.3-3 % of 1); R5 would still not be met."
+  - Report s.1, Reading, "Why there is no electroweak vacuum: B1's norm portal." -> "Why there is no electroweak vacuum
+    in the bulk of the family: B1's norm portal."
+  - Report s.1, Reading, the line "  - The scalon exchange K^2/(4B) = 0.048-0.068 exceeds the light quartic Lam_h =
+    0.017-0.021, so lambda(m_R) = -0.20 to -0.11: no electroweak vacuum, or (once) a short-lived one at M_h = 73.5 GeV."
+    NEW: "  - The scalon exchange K^2/(4B) = 0.048-0.068 exceeds the light quartic Lam_h = 0.017-0.021, so lambda(m_R) =
+    -0.20 to -0.11 on the grid: no electroweak vacuum, or (once) a short-lived one at M_h = 73.5 GeV. Between the grid
+    values near tan b = 1 there are more short-lived ones within S2 (referee: 69-80 GeV at (0.4, D) L_c)."
+  - Report s.3.7, R10 bullet, last sentence. OLD: "So the grid's spacing hid self-consistent solutions at f >= 0.3, but not
+    an admissible one." NEW: "So the grid's spacing hid self-consistent solutions at f >= 0.3, but not an admissible one.
+    The pocket check saw only the pockets visible on the interpolant's mesh. The referee found another one near
+    tan b -> 1 at (0.4, D) L_c (tan b 0.981-0.992 within S2, short-lived vacua, M_h 69-80 GeV); there a long-lived
+    vacuum needs |E| ~ 0.020, twice S2's cap."
+  - Protocol, below the marker: append a referee-corrections block (as GL-H did) rather than editing R2-R10:
+    "C-M1 (R3, R9, R10; referee working/referee_glhs.txt M1). Near tan b -> 1 the self-consistent light state's portal
+    falls with the declared mixing, K = (d.M_d.d - |E|/tan b)/2. Off the frozen grid there are self-consistent
+    solutions at f >= 0.3 with short-lived electroweak vacua ((0.4, D) L_c, branch -, tan b 0.985 and 0.990, |E| 0.0054
+    and 0.0081: M_h 68.6 and 79.7 GeV; Delta_iv CW -0.0063, -0.0034). A long-lived vacuum needs |E| ~ 0.020-0.025 and
+    M_h = 125 GeV needs |E| ~ 0.033-0.037; Delta_iv (CW) turns positive at |E| ~ 0.011. So, near tan b = 1, EMPTY and
+    (iv) WRONG rest on S2's cap |E| <= 0.01. The frozen verdicts stand."
+M2 MUST-FIX. The search did not cover the strip between the last admissible map node and the admissibility edge, and
+  there the reason for EMPTY is S1, not the electroweak vacuum (A2.4).
+  - Report s.3.1, first bullet. OLD: "- The admissible region lies inside the (y, s) domain at every point; no admissible
+    node touches y = 2 or s = 2.1." NEW: "- The admissible region lies inside the (y, s) domain at every point; no
+    admissible node touches y = 2 or s = 2.1. But the interpolant is defined only on cells of admissible nodes, so the
+    strip between the last admissible node (s = 1.35 for y <= 1.25; y = 1.70 at small s) and the admissibility edge
+    (s_edge ~ 1.57-1.60 at small y) was not searched. The model-G family runs into it (tan b ~ 0.010-0.012). Referee
+    (exact): no self-consistent solution there. S1 fails throughout (Delta_ii = +6e-4 to +3.6e-3 at (1e-5, H) SC and
+    LO), although Lam_h rises to 0.044-0.090 and the two-field part is positive from s ~ 1.35-1.37 (+0.0045 at LO's
+    last node, s = 1.35) up to +0.29; M_WR leaves the band from s ~ 1.52 (SC) and 1.56 (LO)."
+  - Report s.1, Reading, first bullet. OLD: "  computed lowest state closes, perturbatively, at 21 solutions. The obstruction
+    is no longer the composition. It is the electroweak vacuum." NEW: "  computed lowest state closes, perturbatively, at
+    21 solutions on the frozen grid, and at more between its values. Where it closes, the electroweak vacuum fails.
+    Elsewhere the composition still decides: in the large-s strip the electroweak vacuum would exist but S1 fails, and
+    near tan b -> 1 S2 decides (referee)."
+  - Protocol, below the marker, the same corrections block: "C-M2 (R1). The interpolant does not cover the strip between
+    the last admissible node (s = 1.35) and the admissibility edge (s ~ 1.57-1.60). The model-G family enters it. Referee
+    (exact, (1e-5, H) SC and LO): S1 fails there (Delta_ii = +6e-4 to +3.6e-3) while the two-field part is positive
+    from s ~ 1.35-1.37. No admissible solution."
+S1 SHOULD-FIX. "Only B1 has a D5 vacuum" (report s.1) overclaims, and B1 is an unstable ray (A4).
+  OLD: "  - So at the strong limit only B1 has a D5 vacuum. That is a statement about this one-loop flow, not a prediction."
+  NEW: "  - So, of the four boundaries, only B1 keeps a D5 vacuum at the strong limit. B1 is the isotropic ray of the pure
+    quartic flow, which is unstable (referee: exponent 0.95; s_b = 0.99 already decouples and s_b = 1.01 runs away at
+    lambda_N = 1e4). A D5 vacuum at the strong limit needs B1 literal, to about 1e-6 in s_b (ESTIMATE). That is a
+    statement about this one-loop flow, not a prediction."
+S2 SHOULD-FIX. The label of the runaway.
+  Report s.1. OLD: "(THEOREM-level for the pure quartic flow, K6b; confirmed with the full flow, K11)." NEW:
+  "(COMPUTER-ASSISTED for the pure quartic flow: the 83-element beta restricted to the O(120) x O(128) potentials equals
+  the bi-O(n) betas to 7e-15 (K6b); on w^2 = uv, dD/dt = -8uv(sqrt u - sqrt v)^2 for D = w^2 - uv, so (0.3, 1) leaves
+  the boundary into w^2 > uv at once (referee, THEOREM); the blow-up within 0.07 e-folds is numerical; confirmed with
+  the full flow, K11)."
+S3 SHOULD-FIX. The 6 robust solutions do not include model P; not all 15 sit on the crossing (A5, A7).
+  Protocol R2. OLD: "At 15 of the 21 the S1 margin is 3e-8 to 4e-6: these sit where phi and sigma cross (y ~ 0.49-0.66,
+  rising with Lambda_b), with the four neutral levels degenerate to 1e-6-1e-8. At the other 6 it is 1.5e-4 to 3.3e-3
+  (tan b 0.5-0.8 with h ~ cos b phi_u + sin b sigma_d, and model P)." NEW: "At 15 of the 21 the S1 margin is 3e-8 to
+  4e-6. Ten of them sit where phi and sigma cross (y ~ 0.49-0.66, rising with Lambda_b), with the four neutral levels
+  within 2e-7 to 2e-5. At the other five (the three model-P solutions and model G at tan b 0.02 on branch -, s ~ 0.7)
+  the levels spread over ~2e-4, and the margin is set by the up-down near-degeneracy: for model P the S1 margin equals
+  -Delta_ii (up lighter by 1.5-1.9e-6). At the remaining 6 (model G, tan b 0.5 and 0.8, h ~ cos b phi_u +
+  sin b sigma_d) it is 1.5e-4 to 3.3e-3." Same change in report s.1 ("A caveat on f = 1e-5") and s.3.2.
+S4 SHOULD-FIX. The f >= 0.3 S1 mechanism quotes F(0.8)'s Delta_ii (A2.2).
+  Protocol R2 and report s.1. OLD: "f >= 0.3: Delta_ii = +0.006 to +0.021 v^2 (the Majorana-Dirac box)." and "At f >= 0.3
+  the Majorana-Dirac box makes the up states heavier by Delta_ii = 0.006-0.021 v^2." NEW: "f >= 0.3: the Majorana-Dirac
+  box makes the up states heavier: Delta_ii = +0.006 to +0.021 v^2 at F(0.8)'s phi states, and +2.1e-5 to +1.3e-2 at the
+  69 refined roots (sigma-mixed states, all tan b < 1), where the S1 margin is about -Delta_ii. S1 passes only where
+  Delta_ii crosses zero (the pockets, R10) or near tan b = 1 (C-M1)."
+S5 SHOULD-FIX. Disclose the post-freeze edit of the decisive script (A9).
+  Add to D4 (below the marker): "glhs_run.py was edited at 11:26:20Z to add this test (and the POCKET hook used by
+  glhs_pockets.py), while B1 worker 0 was still running the earlier version (to 11:52Z). Pass B1's records come from
+  that earlier file, which was not kept; passes NB and SEC and the pocket check used the edited one. The referee
+  reproduced a B1 record with independent code (working/referee_glhs/r_item1.py)."
+m1 MINOR. D1. OLD: "(2026-11-07T08:38:53Z, before any decisive record existed; ...)" NEW: "(2026-11-07T08:38:53Z, before
+  any map or solution record existed (the workers' first reference records may have); ...)".
+m2 MINOR. R10. OLD: "run 1 stopped after one job and kept as" NEW: "run 1 stopped after two jobs (both reproduced in run 2;
+  the script's job order and worker split were changed before run 2) and kept as".
+m3 MINOR. D4. OLD: "(The "at least six admissible" clause was added at 11:28Z, before the reduction was first applied,"
+  NEW: "(The "at least six admissible" clause is in the script dated 11:26:20Z, before the reduction was first applied,".
+m4 MINOR. Report s.1. OLD: "  - At f = 1e-5 there is no box: up and down are degenerate to 1e-9-1e-6 v^2 and S1 is nearly
+  free." NEW: "  - At f = 1e-5 there is no box: at the solutions up and down are degenerate to 1e-9-1e-6 v^2 and S1 is
+  nearly free. At the family's large-s end the up state is heavier by up to 3e-3 v^2 and S1 fails."
+m5 MINOR. The f = 1e-5 caveat (report s.1). Add: "At these 15 the composition u0 is ill-conditioned: R_G at the
+  recorded (y, s) changes by up to 1e-4 between equally accurate integrations, so S3's 1e-8 is below its
+  reproducibility there; the 27 S3 rejections are roots below the same noise floor (referee A5). No chain number
+  changes."
+m6 MINOR. The one-loop threshold keeps near-degenerate second doublets in the "heavy" set (73.5 GeV solution: a scalar of
+  mass^2 1.85e-6 v^2, dl_1loop +0.0122). Add to report s.5: "the one-loop threshold integrates out at m_R the other
+  light-doublet states, whose masses after the tuning can be far below m_R (down to 1e-3 v); not corrected."
+m7 MINOR. The primary EMPTY over all four boundaries also rests on D4 for the decoupled boundary, which is in addition
+  below the band at every D4 composition. Report s.1 verdict line: OLD "(0.3, 0.5) and (1, 0.5) have D5 as a saddle at
+  every primary point (D4)." NEW "(0.3, 0.5) and (1, 0.5) have D5 as a saddle at every primary point (D4), and their GW
+  vacuum lies below the band there (M_WR = 0.32-0.43 m_R at all nine D4 compositions)."
+
+NOTE.md (for the main session; not edited by the referee)
+- s.6.3 item 1. OLD: "1. A self-consistent light-Higgs composition (§5.3 item 2). Answered by another session's Test GL-H
+  (§6.4): there is none on its grid, so (iv) is NOT-SELF-CONSISTENT. Its grid stops at λ_N = 3. The strong limit, where
+  GL-W's window and its F(0.8) survivor sit, was not run." NEW: "1. A self-consistent light-Higgs composition (§5.3 item
+  2). Closed. GL-H (λ_N ≤ 3, §6.4): none on its grid. GL-HS (the strong limit λ_N = 10⁴, at GL-W's window and its F(0.8)
+  points; refereed): self-consistent compositions exist (21 at f = 10⁻⁵ on the frozen tan β grid, more between its
+  values, also at f ≥ 0.3), but none is admissible: Higgs window EMPTY, (iv) WRONG, F(0.8) not self-consistent. In the
+  bulk the scalon exchange K²/(4B) (K = λ_h/2 ≈ 0.04–0.05, B ≈ 0.0085) beats Λ_h ≈ 0.02 (λ(m_R) = −0.20 to −0.09). Two
+  corners are closed by other conditions: near the Σ-Yukawa edge by S1 (the up state is heavier), and near tan β → 1 by
+  the cap |E| ≤ 0.01 on the declared (iii): a long-lived vacuum there needs |E| ≈ 0.02–0.025 and 125 GeV needs
+  |E| ≈ 0.035, an accommodation by tuning (iii). One loop, rank-one E at m_R; the decoupled boundary ORDER-EXCLUDED
+  (D4)."
+- s.6.4, GL-H bullet. OLD: "So EMPTY is expected there as well, but it has not been computed." NEW: "So EMPTY is expected
+  there as well. GL-HS has since computed it (§6.3 item 1): EMPTY, (iv) WRONG, with the S2 and S1 qualifications."
+- s.6.4, "What the two add", third bullet. OLD: "  - The common cause is B1's norm portal. It makes the dilaton exchange
+  K²/(4B) as large as a tree coupling, against the GW coefficient B, which is only loop-sized." NEW: "  - The common
+  cause is B1's norm portal. It makes the dilaton exchange K²/(4B) as large as a tree coupling, against the GW
+  coefficient B, which is only loop-sized. At the strong limit (GL-HS) the declared (iii) can cancel part of it near
+  tan β = 1, but only with |E| two to four times GL-H's first-order cap."
+
+=====================================================================================================================
+C. THE VERDICTS
+=====================================================================================================================
+- Higgs window EMPTY (model P alone EMPTY): STANDS. On the grid and between its values, within S2, no self-consistent
+  solution has a long-lived vacuum (best lambda(m_R): -0.111 on the grid; about -0.09 near tan b = 1 at the S2 edge;
+  long-lived needs >= -0.0515). Qualified by M1 and M2.
+- (iv) WRONG: STANDS on the frozen solution set (all 19 negative; also the 6 robust alone). Within S2 the off-grid
+  tan b -> 1 solutions are negative too (-0.0063, -0.0034), but close to zero at the S2 edge (M1).
+- SURVIVOR-NOT-SELF-CONSISTENT: STANDS (A6).
+- Secondary EMPTY and (iv) NOT-SELF-CONSISTENT, qualified by D4: STANDS (A3).
+- R5 NOT MET: STANDS.
+
+=====================================================================================================================
+D. FILES (working/referee_glhs/)
+=====================================================================================================================
+- r_common.py: the referee's pipeline (model imported read-only; everything GL-HS-specific re-implemented).
+- r_item1.py: A1 and A7 (outputs r_item1_run1_output.txt, r_item1_run2_modelP_HI_output.txt, r_item1_*.json).
+- r_family.py: A2.2 (r_family_<setting>_<point>_<sig>.jsonl and *_output.txt; (0.4, D) L_c +-, (1e-5, H) LO +).
+- r_tb1.py: A2.3 (r_tb1_0.4D_mR_Lc_-1.*, r_tb1_1e-05H_mR_LO_+1.*). r_iv2.py: (iv) there (r_iv2_0.4D_mR_Lc_-1_output.txt).
+  r_xcheck_tb1.py: the same points with GL-HS's own conditions() and GL-H's light_state (r_xcheck_tb1_run1_output.txt).
+- r_edge.py: A2.4 (r_edge_1e-05H_sc_SC_-1_output.txt, r_edge_1e-05H_mR_LO_+1_output.txt).
+- r_d4.py: A3 (r_d4_1e-05H_Lc_sec_output.txt). r_flow.py: A4 (r_flow_run1_output.txt).
+- r_tol.py: A5 (r_tol_run1_output.txt). r_iv.py: A6, A7 (r_iv_run1_output.txt). r_sm73.py: A7 (r_sm73_run1_output.txt).
+- r_item8.py: A8 (r_item8_run1_output.txt). r_list_sc.py: listing of the record's self-consistent solutions.
+- Not done: the tan b -> 1 corner and the large-s strip at the other 16 points (two and two points done); a full map
+  of my own (I used GL-HS's exact map nodes for brackets only); the opposite branch of the (1e-5, H) LO family trace;
+  a multistart at a primary decoupled point; a check of glhs_windows_nb.py's windows.

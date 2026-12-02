@@ -1,0 +1,96 @@
+REFEREE REPORT -- Test GL-SQ (perfect-square Higgs boundary). 2026-11-08. Independent referee.
+Read: BRIEF_GLSQ, BRIEF_COMMON (house rules), GLSQ_PROTOCOL, GLSQ_FREEZE_WITNESS, glsq/GLSQ_REPORT, PROGRESS, glsq_lib.py,
+glsq_run.py, glsq_controls_T1.py (+ output), out/run_w0.jsonl, out/run_w1.jsonl.
+
+0. FREEZE
+sha256 of the protocol bytes up to and including the marker text (no trailing newline) = b62aa46e...921553820. This matches
+the witness (UTC 2026-11-07T20:20:59Z) and the hash field written in every jsonl line. Reduced scope (52 jobs, ORDER only
+where S3 and band hold) is declared above the marker. OK.
+
+1. VERDICTS RECOUNTED FROM THE JSONL (my own script, run_w0 + run_w1 only, 52 distinct jobs 0..51)
+C1-C3 (S3 and band and ORDER.ok): jobs 8, 12, 16 (P1), 36, 37 (P2), 45 (P3), 50 (P5) = 7 of 43 P jobs. Matches R1.
+M_h: 128.473, 126.212, 122.218, 119.200, 132.699, 126.525, 126.212. min 119.20, max 132.70, span 13.50. Quantiles
+10/50/90 % (linear) 121.0 / 126.2 / 130.2, population std 4.0. All match R2.
+C1-C4: 12, 16, 45, 50 = 4 of 7. Matches.
+s.3.2: P* is nonempty, has points in [122.2, 128.2], and span 13.5 > 10, so OUTPUT-WIDE-ACCOMMODATES follows literally.
+s.3.5: P1 on G3 x Q3 (jobs 6,7,8,11,12,13,16,17,18) has 3 C1-C3 points (8, 12, 16); control C (jobs 25-33) has 0.
+The rule needs >= 3 in each set, so INDETERMINATE follows literally. Both verdicts STAND.
+
+2. DEVIATIONS
+D1 (bracket rounding bug): a real defect against s.2.2. It was found before any analysis, the code was fixed, all jobs
+were rerun, and the bad file was kept and labelled. Legitimate. The fix touched glsq_lib.py after the freeze. The
+script's hash assertion covers only the protocol, not the library, so the change is disclosed in D1 but not hash-pinned
+(MINOR, see F8).
+D2 (analysis glob): legitimate; my recount confirms that excluding the failed file changes nothing.
+D3 (T1 factor 2): verified. glhr_lib.c0_L1 passes kAF = sAF sqrt(lA lF) into c0, and K4 shows s = 1 gives the square.
+The T1 script then reads the fitted AF coefficient, which is 2 kAF, and prints 2.000 at Lambda_b. That calibrates the
+script itself, so halving is right: b0 row s/2 at m_R = (0.9935, 1.0560, 0.9859) and at 5e14 = (1.0063, 1.0066, 1.0050),
+as reported. D3 also rightly drops the "rank1" number. Its matrix M uses the unhalved off-diagonal, so it is not the square
+defect. Legitimate and disclosed.
+
+3. DOES THE REDUCED SCOPE BIAS THE VERDICT?
+No, not toward WIDE. Running ORDER only where S3 and band hold cannot change the C1-C3 set. The span is a max - min over P*,
+so adding points can only widen it: the missing ~54 jobs could not turn WIDE into NARROW, EXCLUDES or EMPTY. The real
+driver is design, not scope. The 13.5 GeV comes entirely from P2 (t86 0.7 / 1.4). At t86 = 1 the span is 6.3 GeV
+(122.2-128.5). So the verdict is fixed by the protocol's chosen b86 range, and the report says so in its reading
+(see F2). The control INDETERMINATE does depend on scope: 9 single-triple draws at +-20 %. Given GL-HE's portal widths
+of ~2 %, an empty control was close to certain (priors gave it only 20 %). It is honestly labelled.
+
+4. THEORY CLAIMS
+(a) Tree-level singlet sign: correct. A real X with +M^2 X^2/2 and a linear source X J gives V_eff = -J^2/(2M^2) after
+elimination: a negative square. A positive square needs an auxiliary (D-term-like) field or a wrong-sign (ghost) mass.
+The brief also asked whether the singlet "changes anything else at one loop". The report answers only at tree level
+(F4).
+(b) Portal drift (0.994, 1.056, 0.986) at m_R: reproduced from the b0 row of glsq_controls_T1_run1_output.txt.
+(c) "37 % direction-dependent": this is the b0 row (charged b = 0): 0.9 % / 24 % / 37 % at 1e15 / 1e14 / m_R. The bA row
+(the actual idx-134 couplings) gives 1.6 % already at Lambda_b, then 3.6 % / 27.8 % / 40.8 %. That is because the residual
+there includes the PQ-charged coefficients, which are not norm invariants by construction. The report does not say which
+row it quotes (F3). The number is also a Euclidean norm ratio in the code's coefficient basis, so it is basis-dependent.
+"37 %" is a qualitative indicator, not an invariant fraction (F3). The conclusion "the square is not RG-stable" stands
+on the portal drift alone.
+
+5. ORDER MULTISTART
+solve_point calls gls_rg.flat_first(nrand=16, seed=2027), and glsq_run.py does not override it. gls_rg.flat_first adds the
+W1 special and Sigma starts to the 16 random ones. All 7 reported C1-C3 points carry an ORDER record (minV, isD5), so
+every one had >= 16 random starts. OK. nstarts is not stored in the jsonl (MINOR). Job 45 has minV = +9.7e-4 with isD5:
+it is ok under the rule (minV >= -1e-9).
+
+6. R5 READING
+Count = GL-HE effective (5 + 2) - 3 portals + 1 premise = 2 weights (pF, q) + 2 PQ numbers + premise. This matches s.3.6
+for the non-NARROW branch. "M_h a fit of b86 and of the band position; nothing predicted" follows. One extra reason it is
+not a gain: the premise is not RG-stable (T1) and has no tree-level positive-sign UV origin (4a). Correct as written.
+
+7. RE-RUN
+Not done. tasklist showed two python3.11 processes from other agents (PIDs 39948, 35088), so the 2-process cap was
+already reached. Each C1-C4 record costs ~20 min plus ~200 s model build. Instead I recomputed every count, the span, the
+quantiles, the std and the T1 halving from the stored outputs.
+
+FINDINGS
+MUST-FIX: none.
+
+SHOULD
+F1. Job 50 (sig -1) is called "the same physical point (to 5e-4 GeV)" as idx 134, but its b84 root is -2.95e-4 (bracket
+    f in [0.25, 0.5]). Job 12's is -9.23e-4 (f = 1 exactly). So it is a different b84 root with nearly the same M_h and
+    lam_min, not shown to be the same point. Either show that the sig flip maps b84 (e.g. b84 nearly irrelevant to M_h),
+    or call it a distinct solution. Either way, P* then double-counts at most one point: C1-C4 is 4 of 7 by count, or
+    3 of 6 if 50 is a duplicate. State that this is a grid count.
+F2. R3: dM_h/d ln t86 ~ 17 GeV is understated. From jobs 36/12/37: (132.70 - 119.20)/ln 2 = 19.5. One-sided values are
+    19.7 and 19.3. The width is 6/19.5 = 0.31 in ln t86, not 0.36. Also state plainly in the verdict paragraph that WIDE
+    is fixed by the protocol's b86 range: any t86 range wider than a factor ~1.7 gives span > 10 GeV.
+F3. T1: name the row quoted (b0). Give the bA row too (1.6 % at Lambda_b from the PQ terms, 40.8 % at m_R). Call the
+    remainder a basis-dependent coefficient-norm ratio.
+F4. Theory: add one sentence on the singlet at one loop (X loops renormalise the portals and the norms. A gauge-singlet,
+    parity-even X also allows a tadpole, X^3 and X^4 and X-Higgs mixing below M). The brief asked for this.
+
+MINOR
+F5. "lS is the band variable": at lambda_N = 3 the band point has lS = 2.85 (job 45). The band variable is closer to
+    lS/lambda_N (0.90 vs 0.95). Reword.
+F6. Job 16 (122.218) sits 0.018 GeV inside the window, well below the 2-3 GeV next-order shift. Its C4 is edge-fragile
+    (already flagged as "at the window edge"; repeat it in the C1-C4 count).
+F7. Twelve "nobracket" jobs include the lS = 0.9 line's endpoints (jobs 4, 20). Roots away from the scanned f grid are
+    unexplored; this is listed in s.5 but not in R1.
+F8. glsq_lib.py is not hash-pinned. Record its sha256 after the D1 fix in the report. Also store nstarts in the
+    ORDER record.
+
+BOTTOM LINE: OUTPUT-WIDE-ACCOMMODATES and control INDETERMINATE stand literally. D1-D3 are legitimate and disclosed. The
+reduced scope cannot overturn WIDE. The verdict rests on the b86 range by design, and the report says this. No MUST-FIX.

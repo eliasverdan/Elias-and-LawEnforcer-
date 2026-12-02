@@ -1,0 +1,87 @@
+BRIEF: CHECK PP -- the benchmark with the parity partners of its PQ-charged couplings added (11 Nov 2026)
+
+Author's request (11 Nov): "Yes, check it", in answer to "Check the benchmark with the missing parity partners
+added?". Written by the main session. A check with thresholds fixed here in advance; you build, run and report.
+SR = <repo>\spectral_route_2026-09\ ; N = SR/notes/ ;
+GL = N/gl_mechanisms_2026-11-06/ ; J1 = N/gl_joint_nt_2026-11-10/ ; J2 = N/gl_joint_nt2_2026-11-11/ ;
+TB = N/theta_bar_scoping_2026-11-11/ .
+Your folder (new, yours alone): N/parity_partner_check_2026-11-11/ (this brief is its BRIEF.txt; code and outputs
+in working/, the report in REPORT.txt, a running PROGRESS.txt).
+
+1. Why
+The gauge-loop benchmark assumes exact left-right parity above m_R (it fixes g_L = g_R and m_R, and the neutrino
+side uses it). Its boundary at Lambda_b = 1.5e15 GeV is a function of norms (parity-invariant) plus four declared
+PQ-charged quartic couplings, basis indices 84, 85, 86, 93 of the 191-element basis: b84 -9.23e-4, b85 -1.74e-4,
+b86 -0.0956, b93 +2.8e-5 at point A (GL/glhe/out/A.json, "b_nonzero"; GL/glhe/GLHE_REPORT.txt), rescaled by an
+amplitude a at Test GL-JN2's point K1 (J2/gljn2/out/S2_c1_it1.json, "final_boundary": a 0.971553).
+Today's scoping of the strong-CP angle (TB/SCOPING_REPORT.txt s.2.4; unrefereed) found that these four are
+R-type invariants (Delta_R Delta_R~ X X) and that their images under the record's parity are other basis elements,
+which are ZERO in the stored points:
+    I_84 o P = 0.5 I_125,   I_85 o P = I_127 - I_128,   I_86 o P = I_127,   I_93 o P = I_136.
+So the stored boundary breaks parity by dimensionless couplings of up to 0.096. A parity-invariant boundary needs
+the partners with tied coefficients: 0.5 b84 on 125, b85 + b86 on 127, -b85 on 128, b93 on 136. The scoping
+argues, and did not compute, that the benchmark's numbers then move only at the 1e-4 level (the left triplet has
+no vev). Three refereed tests rest on these points: GL-HE (point A), GL-JN and GL-JN2 (K1, K2). This check computes
+it.
+
+2. What to do
+C0  Controls with the stored (unmodified) boundary, before anything else:
+    - point A: M_WR/m_R 1.1229661820, M_h 126.212167 GeV and 125.103962 with dK1, (iv) +0.0331331;
+    - K1 at iteration 1: k 1.1444516, a 0.971553, M_h 126.367898 / 124.922427 GeV, (iv) +0.03356, ten Hessian
+      zero modes with lowest non-zero +0.0366752.
+    Tolerance 1e-5 GeV and 1e-7 relative. If a control fails, stop and report.
+C1  The parity images, checked by you and not taken from the scoping: with the engine's own parity map on the
+    fields (the record's parity: W1's Content.parity, as used in TB/working/s1_classify.py) evaluate the basis
+    invariants at random field points and at their images and confirm the four relations above (or correct them).
+    Build the completed boundary c' = c + (the partners) and confirm V'(P field) = V'(field) to 1e-12 at random
+    points, with the Yukawa side as the engine has it. Say whether the engine's running itself respects parity
+    (equal left and right Majorana couplings, g_L = g_R): run the completed boundary to m_R and test V o P = V
+    there too.
+S1  "As is": the completed boundary with the stored (a, y, s). Report the GW point and k, the third-family fit's
+    residual, M_h without and with dK1, (iv).
+S2  Re-solved: the amplitude and (y, s) re-solved as GL-HE and GL-JN2 do (the third-family fit closed). Report a,
+    y, s, tan beta, k, v, M_WR, B, M_h without and with dK1, the lifetime flag and margin, (iv), the Delta_L levels
+    (the six-fold lowest one is the M_Delta the neutrino side uses), the type-II read-out, the Hessian's zero modes
+    and lowest non-zero eigenvalue, and ORDER from at least 44 starts with a seed of your own. With a
+    parity-invariant quartic D5 and its mirror image (the same vacuum with Delta_L in place of Delta_R) are
+    degenerate; count the mirror as D5 and say which the search returned. Look in particular for lower directions
+    with both triplets and a doublet non-zero, which the partners could open.
+    Do this at K1 (the deciding point). At point A do S1 and S2 without the 44-start search (the Hessian is enough).
+S3  The neutrino side at K1 in the new frame (K1's fit, GL-NT's code; J2/gljn2/gljn2_nu.py shows how S3 is run):
+    N5 (K0 fit, H3 admission, BR) and N6 (the closure residuals). If v and M_Delta move by less than 0.1 % you may
+    state "unchanged" with the old numbers and the shifts instead of rerunning.
+
+3. Outcome words (fixed now)
+  PP-IMMATERIAL  at K1, after the re-solve: N1-N4 hold, ORDER and the Hessian hold, |shift of M_h with dK1| < 0.1
+                 GeV, |shift of a| < 1 %, |shift of k| < 0.5 %, |shift of M_Delta/M_WR| < 1 %, N5 and N6 hold.
+  PP-SHIFT       every flag holds but a number moves by more than those thresholds (give the new numbers; the
+                 refereed records then need them).
+  PP-BREAK       a flag fails (say which: the GW point, ORDER, the local minimum, the Higgs window 122.2-128.2
+                 with its lifetime flag, (iv), the fit, the closure).
+  Report point A's numbers the same way, without a word of its own.
+My expectation, stated so that you can test it and not lean on it: IMMATERIAL 75 %, SHIFT 20 %, BREAK 5 %.
+
+4. Code you may build on (all read-only; import or copy with the source's sha256 recorded)
+- J2/gljn2/gljn2_eng.py, gljn2_server.py and stubs/ (the engine worker, the record, the chain with the amplitude
+  solve, ORDER, the Hessian check); they wrap J1/gljn/gljn_eng.py and GL/glhe/glhe_lib.py. Note that they assert
+  GL-JN2's freeze and pins; use thin wrappers or copies in your folder.
+- J2/working/referee_gljn2/rg2_lib.py (the referee's independent read-outs on the same primitives).
+- TB/working/s1_classify.py and s1_Pm_Cm.npz (the scoping's parity and CP matrices on the 191 basis).
+The only change to the physics is the boundary vector: four more non-zero entries. Do not change anything else.
+
+5. Rules
+- Work only inside N/parity_partner_check_2026-11-11/. Everything else is read-only (other sessions are writing in
+  N/ today). No git commands that change anything. No network.
+- Engine side: "<home>/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe" -B with
+  PYTHONPATH="<repo>\\spectral_route_2026-09\\scripts\\_deps" and
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1. GL-NT's code needs python 3.11 without _deps.
+- The machine is busy (Test M-J holds twelve low-priority processes). At most TWO of your python processes at a
+  time, started at least 75 s apart; the engine load takes about two minutes and several GB. Expect a full record
+  to take 20 to 30 minutes and a 44-start search 40 to 50. Aim for under three hours; say what you cut.
+- Write outputs as you go and never overwrite one (the machine was restarted by an update last night).
+- Bash heredocs only for plain text; use the Write tool for files with backslashes or quotes.
+- Label every statement THEOREM / COMPUTER-ASSISTED / NUMERICAL / ESTIMATE / ARGUED. A multistart search is
+  NUMERICAL. Text files as .txt, lines up to 118 characters, LF only.
+- Deliver REPORT.txt (the outcome word first; a before/after table for K1 and for point A; the controls; C1; what
+  was not done; files) and a short hand-back message: the word, the before/after numbers that carry it, any control
+  or job that failed, what you computed versus inferred, and anything in this brief that was wrong.

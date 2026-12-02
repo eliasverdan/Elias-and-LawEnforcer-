@@ -1,0 +1,199 @@
+REFEREE REPORT, Test WN (widened naturality), 17 Nov 2026
+==========================================================
+Referee: independent (mathematical physics), adversarial brief.
+Read: PROTOCOL_WN.txt, NOTE.md, working/wn_check.py, working/wn_check_output.txt, working/wn_check_run2_output.txt,
+working/FREEZE_WITNESS_WN.txt; context big.tex 861-1100 (sec:why), no_new_constants_2026-10-29/NOTE.md sec. 8-9 and
+its referee.txt l.240-260; gauge_metric.tex (P) statement.
+Own checks: working/referee/ref_wn_checks.py -> ref_wn_checks_output.txt (13 PASS, 0 FAIL). Nothing imported from
+wn_check.py. I did not rerun the full wn_check.py (8 min); I verified hashes instead (below).
+
+VERDICT
+-------
+MINOR REVISION, with one MUST-FIX. The mathematics of stages A and B is right. The stage A classification, the
+criterion (under the dimension input it silently uses) and Lemma B1 all check out, by hand and by an independent
+rebuild. But the headline statement of WN-HOLDS (NOTE §0 and §4) is worded as "diffeomorphism symbols at a section
+FIXED BY THE LORENTZ ISOTROPY". As worded it is false: a section whose value at x is Lorentz-fixed, but which is not
+translation invariant, gives the Lie derivative a zeroth-order term xi -> xi^mu d_mu s(x). With that term the rival
+V+V+2x1 passes every premise with a 4-dimensional null gauge plane made by diffeomorphisms alone (R1 below). The
+premise the proof actually uses, and the one the protocol's SETTING states ("section built from g"), is that s is
+the natural section built from g (or from its jets). That section is invariant under all isometries of eta,
+translations included, so in affine coordinates the zeroth-order term vanishes. The fix is wording plus one line in
+Lemma B1. The conclusion WN-HOLDS survives once it is made.
+
+Integrity: sha256(wn_check.py) = 4abe1f6a...0450fe, matching run 3 in FREEZE_WITNESS. The whole-file and frozen-prefix
+hashes of PROTOCOL_WN.txt match the witness (the prefix is the text before the dashed line, with a trailing newline).
+The run-2/run-3 diff is the single stage-C line the witness discloses.
+
+MUST-FIX
+--------
+M1. The zeroth-order term: "L-fixed section" is not enough. [NOTE.md l.12-13, l.87, l.107-110; PROTOCOL l.40-44,
+    l.69-71]
+    The issue. Write the diffeomorphism action at x in a chart as
+      (L_xi s)(x) = d s(x)[xi(x)] - zeta(j^r_x xi)(s(x)).
+    The phi_j (j >= 0) come from the second term. They are L-equivariant once L fixes s(x), and phi_0|Lambda^2 = 0;
+    this part of Lemma B1 is right. The first term is a zeroth-order intertwiner psi: V -> T, psi(xi) = xi.ds(x). It
+    is L-equivariant whenever the 1-jet of s at x is L-invariant, and it is not excluded by "L fixes s(x)". It
+    appears in the plane-wave and the lumped conventions. At such a point it also appears in the pointwise principal
+    symbol, because the higher coefficients can vanish there. R_k as defined (PROTOCOL l.41, sum over j >= 0) leaves
+    it out, so R_k is NOT an upper bound "for every convention" (PROTOCOL l.43-44) unless d s(x) = 0.
+    Counterexample (ref_wn_checks.py R1, symbolic and numeric). T*M + T*M + R^2 (a natural vector bundle of order 1),
+    s = (a x_nu, a' x_nu, phi1, phi2). s(0) = (0,0,phi1,phi2) is Lorentz-fixed, and its 1-jet a*eta is Lorentz
+    invariant. Then (L_xi A)_nu(0) = a xi_nu f(0) for the gauge wave xi = eps f(k.x): zeroth order and independent of
+    k. With B = eta (x) [[0,1],[1,0]] + 1_2 and w = (a,a') = (1,0) null, P_k = V (x) w is Lorentz-invariant, 4-dim,
+    B-null, P^perp/P = the scalars, (2,0), and B has signature (6,4). (N0), (N2) (rank, signature), (N3a), (N3b+) all
+    hold. So "only Y+1 survives stage B" fails for this section.
+    Why the record was safe. The record's (N1') says the section is "built from g pointwise or from its jets". Its
+    §9 also proves that every SO+-fixed vector at eta is the value of a natural section, and it uses that natural
+    section, which is constant in normal (affine) coordinates. In the WN SETTING the protocol l.22 keeps "section
+    built from g", but NOTE §0, §4 Lemma B1 and the WN-HOLDS statement replace it with "fixed by the Lorentz
+    isotropy".
+    Fix. (a) In NOTE §0 l.12-13, §2 l.29-31 and §4 l.107-110, say "at the natural section built from g (or from its
+    jets), which at flat eta is invariant under the isometries of eta, translations included". (b) Add to Lemma B1:
+    "the zeroth-order term xi.ds(x) vanishes because s is translation invariant in affine coordinates; without this,
+    V+V+2x1 survives (example)". (c) In the record lines, add the example as the reason the clause is needed. The
+    protocol is frozen and cannot change, but the NOTE should disclose that its l.69-71 wording ("L-fixed section")
+    is too weak, and that the SETTING's "built from g" is what is used.
+
+SHOULD-FIX
+----------
+S1. The criterion's "iff" silently uses dim Q = 2, that is, (N2)'s signature list. [NOTE.md l.51-55; PROTOCOL
+    l.31-33]
+    As stated ("Such a P exists iff exactly one helicity sector has signature (q+2,q) ...") the necessity direction
+    is false. Example: V+6x1 with V positive on spacelike vectors and scalars of signature (4,2). Take
+    P = Rk + (a null 2-plane of the scalars). It is p-invariant and null, with P^perp/P positive of dim 4, and B has
+    signature (7,3). Necessity needs dim P = 4, dim Q = 2. That comes from Lemma why:lem:index plus
+    Prop why:prop:fact: the negative index is in {0,4,6,10}, and it is <= 5 since P is null. 0 is excluded by (N0),
+    because a positive definite form makes the noncompact simple L act trivially. 6 and 10 are impossible. With dim
+    Q = 2 the "exactly one" follows as written: m != 0 sectors carry even dim Q^(m), and there is one m = 0 sector.
+    Fix: state the criterion as "with dim P_k = 4 (forced by (N0), (N2) and Lemma why:lem:index)", and give the
+    chain. The table in §3 is unaffected.
+S2. A dangling reference. [NOTE.md l.55] "(Lemma B)" is the record's index lemma (no_new_constants §8 Lemma B = BIG
+    why:lem:index), not this note's Lemma B1. Fix: cite why:lem:index.
+S3. The parity checks registered in the protocol were not run. [PROTOCOL l.53-55; wn_check.py l.512-538; NOTE.md
+    l.129-134]
+    The protocol asks "whether P is an isometry of a surviving form and maps P_k to P_{Pk}". The script only takes
+    det over the per-block parity solution spaces. That is enough for the negative result on L2+V (det +1 for every
+    choice; it agrees with BIG why:prop:reflect(ii)). It does not support "compatible possible" for the others, and
+    for Y+1 it understates the result. R2 (ref_wn_checks.py): on Y+1 with P_k = phi_0(k.V), only the twists with
+    s_Y = s_0 map P_k to P_{Pk}, and both have det -1. So parity is FORCED to be compatible on Y+1, not merely
+    "can have det -1". For the four other rivals I checked by hand that a compatible isometry exists: L2+4x1 and
+    V+6x1 with no twist (det -1); V+V+2x1 and M+M+2x1 with one pseudoscalar orthogonal to the scalar under B, and
+    P_k's scalar part is 0 there. That hand check is not in the record.
+    Fix: disclose the omission in §6, and either add the check or state the hand argument. Replace "Y+1 can have
+    det -1" by "on Y+1 P_k-compatibility forces det -1".
+S4. "(N1') can be dropped" overclaims. [NOTE.md l.15; also l.123-125]
+    What replaces (N1') is still a naturality premise, only weaker. T is the tangent space at x of a (nonlinear, or
+    gauge-natural with a g-dependent lift) bundle on which diffeomorphisms act, at the natural section built from g
+    (M1), and the gauge planes are no larger than the diffeomorphism symbols. Dropped: linearity of the fibre, the
+    vector-bundle structure, half-integer exclusion, and the need for the form to be "built from g" beyond
+    L-invariance. Kept: diffeomorphisms act, and the section is natural.
+    Fix: "(N1') can be weakened to ...". Rephrase the reading as "what carries the characterisation, given that
+    spacetime diffeomorphisms act on the internal space at a natural section, is that they are the only gauge
+    redundancy". The record's (N3) already defined the gauge planes as diffeomorphism symbols, so say that the new
+    content is that nothing else in (N1') is needed.
+S5. The reading in §5 leans on stage C more than stage C supports. [NOTE.md l.115-125, l.16-18]
+    Stage C gives first-order equivariant symbols only. Several make most of a field pure gauge: A_w loses 3 of its 4
+    components to the 2-form parameter, and a scalar shift symmetry kills a scalar. For none of them is a local
+    action known. Stage A already shows that equivariant P_k families exist, so stage C adds only "they can be images
+    of first-order symbols". The conclusion "the premise is diffeo-only redundancy" follows from stages A + B alone,
+    as the necessity of the premise in the abstract. Stage C does not show that physically viable rival gauge
+    theories exist. Fix: one sentence in §0 and §5 saying this, so a reader does not take stage C as exhibiting
+    viable rivals.
+
+MINOR
+-----
+m1. Script fragility, same class as the bugs already fixed. [wn_check.py l.169] helicity_sectors calls
+    null_space(Jr@Jr + m^2, rcond=1e-8), a RELATIVE tolerance. For m = 0, when J restricted to T_0 is zero up to
+    rounding (W, M+M+1+1, L2+4x1), the singular values are all ~1e-32. A relative cutoff can then count spurious rank
+    and drop sector dimensions. It did not bite in run 3: my independent rebuild (R3) finds sector dimensions summing
+    to dim T_0 for every survivor, and the same pass/fail sets. But the script never asserts it. Fix: absolute
+    tolerance, plus check("sum of sector dims == dim T0").
+m2. [wn_check.py l.368-374; NOTE.md l.102-104] The stage-B "fixed-realisation bound" min(mult, h)*r is a valid but
+    loose upper bound, not R_k (PROTOCOL l.44 says "R_k"). Y+1's 6 counts the scalar j=0 image as well as the j=2
+    one, and both lie inside phi_0(k.V); the NOTE explains only the j=2 one. On V+V+2x1 the true maximum is 2, not 3.
+    Fix: say "upper bound", and mention the scalar.
+m3. [wn_check.py l.384-414] The lambda fit has no residual check, and the number of the 20 trials that survive the
+    cs.shape[1] == 1 and nondegeneracy filters is not printed. c[0] > 0 is recorded but not asserted. Fix: print the
+    count and the fit residual, and assert c[0] > 0.
+m4. [NOTE.md l.41-49] Lemma A1 should say: p-invariance of P_k follows from equivariance plus P_{ck} = P_k.
+    Conversely, a p-invariant P extends to an equivariant family because the ray stabiliser in Spin+(1,3) (upper
+    triangular in SL(2,C)) is connected. Future and past null rays are separate orbits and are fixed independently.
+    "Q ⊂ (weight 0)" should read "Q is a quotient of (P^perp)_0".
+m5. [NOTE.md l.29-31, l.20-21 of the protocol] Gauge-natural bundles over a spin structure carry no
+    diffeomorphism action without a metric-dependent lift: the double cover of GL+(4) has no finite-dimensional
+    spinor modules, and the Kosmann lift is a Lie-algebra homomorphism only on (conformal) Killing fields. Stage B
+    needs only that the lifted action at x is linear in j^r_x xi and L-equivariant, which holds for the Kosmann lift
+    at flat eta. But vertical (local Lorentz) automorphisms of the spin-frame bundle are excluded by hypothesis; that
+    is exactly the "diffeo-only" premise. Fix: one sentence, citing Kosmann 1972 and
+    Fatibene-Ferraris-Francaviglia-Godina 1996/98 for the lift and Eck 1981 / KMS ch. XII for gauge-natural bundles.
+m6. [NOTE.md §2; PROTOCOL LIMITS] Say explicitly in §0 that the result is at flat points only. Away from them the
+    isotropy of the curvature jets is smaller than L, and the zeroth- and lower-order terms of M1 reappear.
+    Grassmann-odd spinor summands would change stage A (odd multiplicity of M allowed with an antisymmetric form)
+    but not stage B, because spinor types are never reached. Worth one line, since the M+M+2x1 survivor depends on
+    the bosonic premise.
+m7. [NOTE.md l.59-60] "(j,0)‾* = (0,j)" is cryptic. Write: "the conjugate (0,j) is not isomorphic to the dual
+    (j,0)* ≅ (j,0), so there is no invariant sesquilinear (Hermitian) pairing".
+
+CHECKS OF THE SPECIFIC QUESTIONS
+--------------------------------
+1. Lemma A1 and the criterion.
+   (i) Right: H is semisimple and real on the subquotient, and skew for a definite form, so it is 0. N is nilpotent
+   and skew, so it is 0.
+   (ii) Right: B pairs T_a with T_{-a}, and Q_a = 0 for a != 0 gives P_a = ann(P_{-a}).
+   (iii) Right. J-invariant null subspaces in an m != 0 sector are complex for J/m, which is a B-isometry, so they
+   have even real dimension. The real signature of an m != 0 sector is twice a Hermitian one, so q is even, as
+   needed.
+   Sufficiency is right: N raises the weight by 1 (checked numerically by the script's p-invariance test), and
+   B(T_{>0}, T_{>=0}) = 0.
+   Necessity is right only with dim Q = 2 (S1).
+2. Module list.
+   Complete: the real irreducibles of SL(2,C) of dimension <= 10 are (j,j) of real type (1, 4, 9) and the
+   realified (j1,j2)+(j2,j1) (4, 6, 8, 10). Complete reducibility holds (semisimple group). M and S3 carry only the
+   real and imaginary parts of the antisymmetric epsilon form, so odd multiplicity is degenerate. The eleven
+   partitions and all eleven form counts were verified (R3 rebuilds nine of them independently, including the
+   three "no nondegenerate form" cases). The survivors and pass conditions agree with my independent construction
+   on 600 random forms per module.
+3. Lemma B1 / Corollary B2.
+   The type restriction is right: V (x) ((j+1)/2,(j+1)/2) gives a,b in {j/2, j/2+1}, a+b is an integer so spinor
+   types are excluded, and |a-b| <= 1 excludes W. phi_0|Lambda^2 = 0 follows from s(x) being L-fixed. The case
+   analysis on Y+1 (killing the trace gives degenerate B; killing Y gives dim <= 2) and the pull-back to
+   G_{-1/2} are right; a hand computation gives B(k.xi, k.xi') ∝ (2 alpha' + 4 beta')(k.xi)(k.xi'), so
+   lambda = -1/2.
+   Covers: nonlinear natural bundles and gauge-natural bundles with a g-dependent lift, at any finite order (the
+   jet-group Lie algebra is graded by degree, Ad(GL) preserves the grading, and the infinitesimal action at s(x)
+   depends only on s(x)).
+   Does NOT cover as worded: sections whose value is L-fixed but which are not translation invariant (M1, a
+   genuine counterexample), non-flat points, infinite-dimensional fibres, Grassmann-odd fibres, and vertical
+   gauge automorphisms (by hypothesis).
+4. The script.
+   Generators, brackets, invariant forms, sector construction and the P verification are sound. The stage-B
+   intertwiner vectorisation (column-major, then transposed) is correct. Using a single null k is enough by
+   equivariance. One residual relative-tolerance hazard (m1), loose bounds (m2) and missing assertions (m3). The
+   parity check does less than registered (S3). No bug changes a verdict. The word logic (WN-HOLDS needs no FAILS)
+   is right.
+5. Overclaims: S4 and S5. The "costs nothing" claim and the WN-HOLDS statement need M1's qualifier. The parity
+   table's det sets are correct (I re-derived: V always -1, L2 always -1, M and S3 always +1, Y and 1 either), and
+   L2+V det = +1 is robust. Y+1 is stronger than stated (S3).
+6. Novelty (light; I could not search the literature online in this pass).
+   - Lemma A1 is essentially the Wigner/Weinberg statement that the little-group translations (null rotations)
+     act trivially on positive-norm massless states, in Krein-space (Gupta-Bleuler / Nakanishi-Ojima,
+     Strocchi-type) form. Expect it to be folklore.
+   - Lemma B1 is Clebsch-Gordan bookkeeping.
+   - Natural and gauge-natural bundles, the finite-order theorem and jet-group gradings are standard (KMS ch. V,
+     XII; Eck 1981; Fatibene-Francaviglia 2003).
+   - G_{-1/2} as the de Donder/Feynman-gauge numerator of linearised gravity is classical (Veltman), and the
+     GM paper already cites the condition (P) context.
+   - Weinberg 1964/65 and the Weinberg-Witten and Wald/Deser uniqueness results for helicity-2 gauge invariance
+     are the closest conceptual relatives of "diffeo-only gauge redundancy picks the metric". The NOTE should name
+     them as related, not as precedents for the rank-10 statement.
+   - I found nothing that states the combined rank-10 classification; I cannot certify novelty.
+
+REFEREE SCRIPT
+--------------
+working/referee/ref_wn_checks.py -> working/referee/ref_wn_checks_output.txt: 13 PASS / 0 FAIL.
+ R1: symbolic Lie derivative of A_nu = a eta_{nu mu} x^mu along a gauge wave; the V+V+2x1 counterexample passes
+     (N0), (N3a), (N3b+) and (6,4).
+ R2: parity on Y+1 with P_k compatibility: only s_Y = s_0 is allowed, det -1.
+ R3: independent modules (tensors; real Majorana gammas). Form counts, sector dimensions, and the predicted pass
+     condition equal the helicity criterion on 600 random forms for each of the six survivors; no nondegenerate
+     form on L2+M, V+M+2x1, M+6x1.

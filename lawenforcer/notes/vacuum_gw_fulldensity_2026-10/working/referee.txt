@@ -1,0 +1,467 @@
+REFEREE REPORT: THE FULL-DENSITY EXCHANGE TEST, STEP 1 AND THE TREE-LEVEL VACUUM CHECK
+(notes/vacuum_gw_fulldensity_2026-10)
+Independent referee, 21 Oct 2026. All referee scripts, logs and json are in working/referee_checks/ (logs
+r*_output.txt; runs spoiled by a referee bug keep a suffix that names it). Nothing outside referee.txt and
+referee_checks/ was written; no git command was run; one Python process at a time.
+
+READ
+- NOTE.md (whole, 357 lines; sec. 9 pending).
+- working/S1_FROZEN.txt (prefix F1-F10, K1-K5, expectation, pre-freeze tests; N1-N2), TV_FROZEN.txt (prefix T1-T2,
+  A1-A5, B, C1-C7, KT1-KT4, expectation, pre-freeze tests; N1-N3), S23_FROZEN.txt (prefix D1-D10, decision rules,
+  checks, expectation, pre-freeze tests; N1-N3; context only).
+- Code: fd_common.py, fd_step1.py, tv_check.py, tv_run_all.sh, fd23_common.py (whole; the parts tv_check uses read
+  line by line), fd23_task.py; dev/ (fd_unit.py, tv_smoke.py and fd23_smoke.py outputs, the three freeze hash files,
+  the *_at_freeze copies).
+- Results: fd_step1_run1.json/_output.txt; tv_{K,A,B}_run1.json/_output.txt; the six tv_C_<model>_<kappa>_run1 files;
+  tv_tables_output.txt, fd_note_tables_output.txt; fd23_run1_STOPPED_by_redirect.json/_output.txt; tv_run_all output.
+- Witnesses: vacuum_gw_fulldensity_{S1,S23,TV}_FREEZE_WITNESS.txt; the node states in fd_tensors/tv_nodes/.
+- Context: vacuum_bit_loop_2026-10/TARGET.md (sec. 4); vacuum_gw_bidoublet_2026-10/NOTE.md (grep) and referee.txt
+  (format); bd_common.py (whole: Pot80, plane80, radial80, arena80, classify80, starts, optimisers); gw_common.py
+  (setup_engine, lam_X); e2e_common.py (constants, coordinates, CW functions, classify); ro_common.py (Engine, PSModel,
+  build_Y, D_E, theta/tauF).
+
+RAN (Python 3.12 Codex runtime with scripts/_deps; details under CHECKS RUN)
+- rcommon.py: my own tree potential on the 80 fields from matrices only (no test tensor): V_spec = b Tr(M^dag M)^2,
+  the record exchange -(1/b)(S - T^2/8), the full-density exchange -b[Tr J^2 - (Tr J)^2/8], analytic gradients,
+  portals by exact polarisation, the gauge generators' action and an unbroken-algebra routine.
+- r1 protocol: prefix hashes, code hashes, witnesses, timestamps, run order, files touched, node-state sizes.
+- r2 the cross term from the record's 32 x 32 D_E; portals, flip, mixing, phi = 0 slice, phi quartic; tv_A's scalars;
+  the test's tensors against my matrices.
+- r3 closed forms and the tuned plane (sympy); coexistence on random planes; D5's SU(2)_R orbit; the window table.
+- r4 my own 80-field tree multi-start (230 own starts per case, scipy L-BFGS-B per start) at kappa = 1.00, 1.07,
+  1.10, both models; the rescue test with an extra declared phi quartic; the bottom-type tuning.
+- r4b the unbroken gauge algebra and its U(1) charges at r4's deepest points (gauge-invariant test).
+- r5 the GW case from the saved node states with my own one-loop CW potential, all six (model, kappa): D5's GW point,
+  the tuning, the induced H mass, D5 with the tuned masses, the rotated D5, the doublet's depth at five scale choices,
+  a step-3-style self-consistent tuning scan (kappa = 1.07, 1.10), and one partial RK4 step to the test's own scale
+  t_phi at kappa_ref in both models (the only flow evaluations: 2 partial steps).
+Process time about 20 min in all.
+
+SUMMARY
+Step 1 stands in full. Independently of the engine's tensors, the record's D_E gives Tr D_E^4 = 2 Tr(M^dag M)^2
+exactly, so the record's spectral quartic is the full trace; its Dirac-Majorana cross term is 4 Tr(B^dag B A^dag A)
+(2 from Tr J^2, 0 from Tr J_L^2, 2 from 2 Tr O O^dag); c_cross = 4.000000000000, k_u = (4 - kappa)/(8b),
+k_d = kappa/(8b), kappa_flip = 2.000000000000 (FLIP-ABOVE-WINDOW), zero mixing, the phi = 0 slice unchanged, and the
+bidoublet quartic's minimum g^2/8 at Phi proportional to a unitary with (g^2/16)(4 - kappa) along one doublet.
+The vacuum check's label stands too: DOUBLET-DEEPER at every computed point, with and without a tree H mass. I
+reproduce the closed forms (4 - kappa)/(8 - 7 kappa) and 4/(8 - 7 kappa), the saddle condition, all 32 plane rows, the
+80-field tree minima (with my own potential, starts and optimiser), D5's GW points (my own CW: rho* to 1e-7, V* to
+3e-14), the tuning, the induced H mass and the loss of D5's GW point in all six cases, and the doublet's depth at the
+test's own scale (an exact partial RK4 step reproduces it to 7 digits). DOUBLET-DEEPER is robust to the scale choice:
+the ratio is at least 44.9 at every scale from mu* (or the zero of d_u) up to mu0.
+Three statements in the NOTE are wrong or overreach:
+- M1: the H-only tree minimum does not break electromagnetism. It keeps SU(3) x U(1) (9 massless vectors) and its U(1)
+  has exactly the Standard Model charges on both chiralities; an SU(2)_L x SU(2)_R Weyl rotation maps it to D5 itself
+  with the bottom-type doublet condensed by the declared mass.
+- M2: no extra bidoublet quartic can rescue the tuned top doublet. D5's SU(2)_R orbit is flat (SU(2)_R-invariant tree
+  H mass) and along it the up-type portal falls from k_u to k_d, so with the tuning D5 is a saddle for every d; with
+  d = 2 k_u^2/(16Q) my multi-start finds the rotated state 0.22 Q rho*^4 (FD) and 0.50 Q rho*^4 (H-only) below D5.
+  The real condition is that the tuned doublet be the lighter one at D5 (k_u <= k_d): kappa >= 2, outside the window.
+- M3: the proposed conclusion overreaches as worded; the scoped wording is in OVERALL ASSESSMENT (task 6).
+The SHOULD-FIX items concern C's presentation: one of C7's "deeper still" points is a wall point and two are far
+one-scale objects (S1); the kappa = 1.00 ratios (1.3e6, 4.3e4) are pinned at the zero of d_u and are not magnitudes
+(S2); the scale-robustness result belongs in the NOTE (S3); "step 3 would have failed" is an inference that my
+self-consistent scan supports (NO-GW-TUNED in all four cases, S4); the D_E identity should be cited (S5); and the two
+additions need the referee's evidence and marks (S6).
+Protocol: clean. Every prefix, pin, witness and freeze hash agrees; the code is unchanged since each freeze; nothing
+outside the folder was modified; the notes are complete, with small factual slips (m3, m4).
+Counts: 3 MUST-FIX, 6 SHOULD-FIX, 12 MINOR.
+
+PROTOCOL COMPLIANCE (r1 run 2 unless stated)
+- Prefixes (each up to and including the marker line; LF only, ASCII only, no line over 120 characters):
+  - S1_FROZEN.txt: 10875 bytes, sha256 5c07ed97...79313362 = the pin in fd_common.py = the witness ("bytes
+    0..10875", 2026-10-20 23:47:31) = dev/freeze_file_hashes_S1.txt (byte-identical to the witness).
+  - S23_FROZEN.txt: 17017 bytes, c28d9d13...209d75a6 = the pin in fd23_common.py = witness (00:08:38) = freeze file.
+  - TV_FROZEN.txt: 15093 bytes, efe0d3a2...922c03a1 = the pin in tv_check.py = witness (00:52:05) = freeze file.
+  - The NOTE's abbreviations (5c07ed97...3362, c28d9d13...75a6, efe0d3a2...03a1) and witness times agree.
+- Code at the freezes: all ten hashed files are unchanged now, and the seven with dev/*_at_freeze copies equal them
+  (fd_common.py e25c9ba0, fd_step1.py 57ee5bc5, dev/fd_unit.py 319a0f5d, fd23_common.py 38f8cd14, fd23_run.py
+  34ad6eee, fd23_task.py a5731234, dev/fd23_smoke.py 6114c736, tv_check.py 75ba4820, tv_run_all.sh 2a998fac,
+  dev/tv_smoke.py ed6895fc).
+  bd_common.py (8a0c3c86) equals its own freeze record and copy; gw_common.py, e2e_common.py, ro_common.py and
+  gw_deps.py were last modified 18-20 Oct, before this test. No file in the repository outside this folder has a
+  modification time after 2026-10-20 23:30 (0 found), so no record file and no other note was touched.
+- Not hashed at any freeze: fd_note_tables.py (00:09:44) and tv_tables.py (00:53:35, written during run 1). Both only
+  print the NOTE's tables from the result files; the NOTE's tables equal their outputs (m6).
+- Order: every pre-freeze test output predates its freeze (fd_unit 23:43:44; fd23_smoke 00:01:30-00:08:05; tv_smoke
+  00:23:03-00:51:33); every run file postdates it; TV run 1 ran in the frozen order (K 00:53:35, A 00:54:44, B 00:55:15,
+  C: FD 1.07 01:14, H 1.07 01:36, FD 1.10 01:50, H 1.10 02:16, FD 1.00 03:14, H 1.00 03:56).
+- Steps 2-3 used beyond fd23_common's code? No. tv_check.py uses setup_fd, FlowFD, rk4M_step, crossing_D5_fd,
+  d5_point_fd, portal_at, M_summary, arena_starts_fd, exchange_tensor and the constants PU, PHI_U, IU, ID, ND5, H_STEP,
+  T_FLOOR, SCR; it reads only fd_step1_run1.json and bd_run1.json; nothing from fd23_run.py, fd23_task.py or the
+  stopped run (whose json has T2 = {} and K1, K5, K2 only). R6's list omits the constants and lists PHI_D, unused (m7).
+- Pre-freeze tests and fixes: recorded and consistent with the dev outputs. S1: fd_unit run 1 all pass. S23: the four
+  smoke runs as described, and the pre-freeze edit of analyse_t's NO-GW-TUNED branch. TV: the plane fix (run 1
+  showed the mismatches, run 2 passes with 36 UNBOUNDED), the C4 node-scan fix (the failed C smoke run is kept under a
+  FAILED name), and the corrected FD rotated-plane expectation.
+- Post-run notes: S1 N1-N2, S23 N1-N3, TV N1-N3 are present below the markers, dated, and match the files, with two
+  slips: the stopped run's log ends "exit 127", which S23 N2 does not explain (m4); TV N2/N3's "flows took 15 to 57
+  min" are the C parts' wall times, and "421 MB" matches no total (m3).
+- Commit status: nothing committed, by the author's instruction (N1 of each protocol); the freezes rest on the pinned
+  hashes and the scratchpad witnesses, which agree.
+
+====================================================================================================================
+MUST-FIX
+====================================================================================================================
+
+M1. The H-only tree minimum conserves electric charge; "That state breaks electromagnetism" is wrong.
+    Where: NOTE sec. 3, "With a tree H mass", H-only sub-bullet ("An H condensate in the SU(2)_R-rotated (R-down)
+    orientation plus the doublet ... That state breaks electromagnetism"); TV_FROZEN.txt EXPECTATION A ("it breaks
+    electromagnetism (an R-down lepton condensate is charged)").
+    Problem: an R-down H is charged under the fixed Q = T3L + T3R + (B-L)/2, but the state also has phi_u != 0, and a
+    vacuum breaks electromagnetism only if no U(1) with the Standard Model's charges survives. At this state the
+    unbroken generator is Q' = T3L + T3R - (B-L)/2, which is conjugate to -Q under the Weyl element W = W_L W_R of
+    SU(2)_L x SU(2)_R. The fermion charges under Q' are the Standard Model's, up to a relabelling of which fields are
+    called up and down. The declared mass m_u^2 P_u is invariant under both Q and Q'. Physically the state is D5 with
+    the doublet that is massless relative to it (the bottom-type one) condensed: the vacuum turns H so that the
+    declared negative mass falls on the doublet that has no portal to it. Its vev, phi* = 0.200 (about 2 rho*), is at
+    the D5 scale.
+    Evidence:
+    - r4b run 2 at r4's deepest H-only points (kappa = 1.07 and 1.10): 9 massless vectors (relative singular values
+      below 1e-9; the next 0.42), so SU(3) x U(1) is unbroken.
+    - The centre of the unbroken algebra, in the fermion representation, has the spectra
+      L {-2/3 x3, 0, 1/3 x3, 1} and Rc {-1, -1/3 x3, 0, 2/3 x3}. These are minus the Standard Model's
+      {-1, -1/3 x3, 0, 2/3 x3} and {-2/3 x3, 0, 1/3 x3, 1}, with deviation 4.4e-16 (1.07) and 7.8e-16 (1.10).
+    - Controls: D5 + Re Phi_00 gives the same spectra (2.2e-16). C4 + Re Phi_00 has 6 massless vectors and no U(1)
+      centre (charge broken).
+    - r4: W x has H = D5 itself (R-index density (0.0100, 0)) and Phi entirely in the down column (0, 0.2001). Its
+      potential with the declared mass on P_d equals V(x) with the mass on P_u: -1.2944455495e-4 both.
+    Fix:
+    - Replace the sentence, e.g.: "Up to the SU(2)_R relabelling it is D5 with the bottom-type doublet condensed by
+      the declared mass (phi* about 2 rho*). Its unbroken U(1) is T3L + T3R - (B-L)/2, conjugate to U(1)_EM, so
+      electric charge is conserved. What fails is the light up-type doublet." Tag [C, ref].
+    - Add a dated post-run note to TV_FROZEN.txt (N4) correcting the expectation's electromagnetism remark.
+    - PLANES-GLOBAL and DOUBLET-DEEPER are unaffected.
+
+M2. No extra bidoublet quartic rescues the tuned top doublet; "k^2 < 16Qd" is necessary, not sufficient.
+    Where: NOTE sec. 6, "What would change it" ("The top's doublet would need a bidoublet quartic d > k_u^2/(16Q):
+    about six times the spectral value at kappa_ref ... That would be one more declared input"); sec. 3, "What it
+    means" ("The obstruction is the portal: with a tree H mass, D5 tolerates a light doublet only if k^2 < 16Qd").
+    Problem: the plane misses a direction. The e2e-style tree H mass (1/2) mH2 |q|^2 is SU(2)_R-invariant, so D5's
+    SU(2)_R orbit is exactly flat at phi = 0. Along it the up-type portal interpolates as
+    k(theta) = k_u cos^2(theta) + k_d sin^2(theta): the R-down D5 gives phi_u the down-type portal k_d. With
+    m_u^2 = -k_u rho*^2, at D5's radius
+      V - V(D5) = phi^2 [d phi^2 - (k_u - k_d) rho*^2 sin^2(theta)/2],
+    which is negative for small phi at every theta != 0 and for every d. So D5 is not a local minimum for any d when
+    k_u > k_d, which holds in the whole window (k_u/k_d = (4 - kappa)/kappa >= 2.5 in FD; k_d = 0 in H-only). The
+    rotated plane's mixed point lies below D5 by Q rho*^4 (k_u - k_d)^2/(16 Q d - k_d^2) wherever it exists
+    (16 Q d > k_u k_d), and so for every d that meets the NOTE's condition. This d-independent channel is also why
+    the H-only tree minimum is the rotated state (M1), and why the H-only C7 competitor at kappa_ref is H on D5's
+    orbit with phi in the light R direction.
+    Evidence:
+    - r3: k(theta) = k_u cos^2 + k_d sin^2 to 2.8e-15 on D5's SU(2)_R orbit, Q constant along it to 2e-14 (FD and
+      H-only, kappa = 1.00, 1.07, 1.10); sympy gives the formula above and V - V_D5 = -Q rho^4 (k_r - k_u)^2/(16 Q d -
+      k_r^2) for the rotated interior point.
+    - r4 RS, kappa_ref, d_u raised to 2 k_u^2/(16Q) by a declared delta (Tr Phi^dag Phi)^2 (delta = 0.550 FD, 1.051
+      H-only). The plane ratio is then 0.500, but 230 own starts find the rotated state at -1.77980064e-5 (FD) and
+      -2.19567815e-5 (H-only), equal to the predictions to the last digit: 0.216 and 0.500 Q rho*^4 below D5.
+    - GW case (r5): the running makes the rotated orientation more favourable still. Its induced H mass is smaller
+      or negative in all six cases (FD kappa_ref +1.2e-5 against +3.4e-4 at D5; H-only -5.2e-4 against +1.7e-3). The
+      tuned phi_u is tachyonic there: m^2 = -6.1e-3 (FD), -3.2e-2 (H-only) at kappa_ref; -0.16 and -0.44 at 1.10.
+    Fix:
+    - Replace sec. 6's bullet with: "With an SU(2)_R-invariant H sector a light up-type doublet at D5 needs it to be
+      the lighter doublet there (k_u <= k_d, the step-1 flip: kappa >= 2 in the full-density coupling, outside the
+      window), as well as k_u^2 < 16Qd. No added phi quartic can make it so: the tuning makes D5 a saddle along its
+      SU(2)_R orbit for any d [A; C, ref]."
+    - Say in sec. 3 that the tuning destabilises D5 in two ways: the radial valley (d_eff < 0) and the SU(2)_R orbit.
+    - Add to sec. 7 that the tree H mass is SU(2)_R-invariant (proportional to Tr H H^dag).
+    - A declared SU(2)_R-breaking H mass, or a portal that lowers k_u below k_d, remains untested.
+
+M3. The conclusion as proposed overreaches.
+    Where: NOTE sec. 6 ("Against the vacuum-bit loop's TARGET sec. 4 ..."), sec. 8 (the LEDGER line), sec. 9; the
+    statement put to the referee: "the exchange route cannot host a light up-type doublet at tree level in either
+    coupling, so it fails the vacuum-bit loop's TARGET sec. 4".
+    Problem:
+    - "Cannot host" is broader than what was tested. The check tests lightness by tuning the doublet's mass, with
+      the record's quartics plus the exchange and an SU(2)_R-invariant H mass. It does not test a declared portal or
+      SU(2)_R-breaking H term that makes the up-type doublet the lighter one at D5.
+    - "At tree level" undersells the result: the GW case is covered too, at kappa = 1.00, 1.07 and 1.10.
+    - "So it fails TARGET sec. 4" should be tied to the class. The route was MODEL-BUILDING before this test (the
+      exchange is declared), and it fails sec. 4's light-up-type requirement within the tuning class.
+    Evidence: M2 (no phi quartic helps; the needed condition k_u <= k_d is the flip at kappa >= 2), S3 (the GW ratio is
+    at least 44.9 at any scale), TARGET.md sec. 4 ("the up-type doublet must be light").
+    Fix: use the wording under OVERALL ASSESSMENT, task 6, in sec. 6 and sec. 9, and its short form in sec. 8's LEDGER
+    line.
+
+====================================================================================================================
+SHOULD-FIX
+====================================================================================================================
+
+S1. C7: one of the three "deeper still" states is a wall point and two are far one-scale objects.
+    Where: NOTE sec. 3 (the C7 bullet: "18 % deeper at 1.10", "21 % deeper", "2.9 times deeper at kappa_ref (at
+    13 mu*...)") and the C7 table.
+    Problem:
+    - H-only, 1.10: the deepest state sits at the matching-scale ceiling. classify80 has wall = True and the largest
+      fermion mass at Y0 is 1.000 mu0. It counts as bad under bd_common's rule (a wall point below V_ref), but it lies
+      outside the EFT, so it is not a physical competitor.
+    - The kappa_ref states lie at |x| = 8.5 mu* (FD: a rank-two bidoublet, Phi singular values 0.317 and 0.207) and
+      13.1 mu* (H-only). There the one-scale logarithms are ln(|x|^2/mu*^2) = 4.3 and 5.1, the bidoublet referee's S1
+      case. A 21 % margin is within that error.
+    Evidence: tv_C_Honly_1.1000_run1.json: competitor cls wall True, fermion_mass_max_Y0 1.0 (r0_inspect_C).
+    Fix: mark the 1.10 H-only entry "at the wall (outside the EFT)" and the kappa_ref entries "far, one-scale". C7 does
+    not bear on DOUBLET-DEEPER (it compares against the doublet point, which is already below D5).
+
+S2. The kappa = 1.00 GW ratios are not meaningful as magnitudes, and the headline "70 to 10^6" quotes them.
+    Where: NOTE sec. 0 ("70 to 10^6 times deeper"), sec. 3 ("1.3 x 10^6 and 4.3 x 10^4 at 1.00"; "by 70 to 10^6"),
+    sec. 6; the C table.
+    Problem: at kappa = 1.00, d_u(t) crosses zero between mu0 and mu*. The own-scale condition
+    g(t) = t - t* - ln(phi*(t)/(sqrt2 rho*)) tends to -infinity as d_u -> 0+, so its root always lands just above the
+    zero. There the tree depth -m^4/(16 d_u) is dominated by 1/d_u. Moving t_phi by 8e-4 changes the ratio by a
+    factor of 5 (1.35e6 against 2.8e5).
+    Evidence (r5):
+    - FD: d_u = 0 at t = -4.34259; t_phi = -4.34238 (d_u 1.79e-6, ratio 1.35e6); mu = phi* gives t = -4.34158,
+      ratio 2.8e5; mu = m_phys has no root.
+    - H-only: zero at -3.26681; t_phi = -3.26240 (d_u 8.2e-5, ratio 4.3e4); mu = phi* gives 7.9e3.
+    - At every saved state from mu0 down to the zero the ratio is at least 44.9 (FD) and 49.0 (H-only), at mu0.
+    Fix:
+    - Report kappa = 1.00 as "DOUBLET-DEEPER at every scale where the doublet has a tree vacuum (ratio >= 44.9); the
+      up-type quartic turns negative at t = -4.34 (FD) and -3.27 (H-only), above D5's crossing, so D5 is not the first
+      flat direction there". Drop the 1.3e6 and 4.3e4 magnitudes, and the 6.4e9 and 3.8e6 one-loop values, as
+      numbers.
+    - Headline: "69 to 171 at kappa = 1.07 and 1.10, and at least 44.9 at any scale" (see m1).
+
+S3. Add the scale-robustness result (task 5) and the EFT-ceiling caveat at kappa = 1.10.
+    Where: NOTE sec. 3 (C), sec. 7 ("C uses two scales").
+    Problem: the NOTE reports the own-scale, one-scale and one-loop values only. The question a reader will ask is
+    whether DOUBLET-DEEPER depends on the scale choice.
+    Evidence (r5; tree depth with the run couplings and the run declared mass, against |V*|):
+    | case | mu0 | mu = phi* | mu = m_phys | own scale | mu* |
+    | FD 1.07 | 49.6 | 91.0 | 135.2 | 145.8 | 280.2 |
+    | H 1.07 | 64.0 | 100.9 | 137.3 | 170.7 | 462.2 |
+    | FD 1.10 | 46.2 | 46.4 (t = -0.007) | 55.3 | 68.6 | 85.9 |
+    | H 1.10 | 60.6 | no root (phi* > mu0) | 64.3 | 86.0 | 112.6 |
+    - Over every saved state in [t*, 0] the ratio is monotone in t, with its minimum at mu0.
+    - The structural reason: the tuned doublet's depth is tree-sized, k_u^2 rho*^4/(16 d), while D5's is the loop-sized
+      GW depth, so the ratio carries an inverse loop factor.
+    - At kappa = 1.10 both vacua sit near the EFT ceiling: D5's Majorana mass is 0.80 (FD) / 0.90 (H-only) mu0, and
+      phi* = 1.2-1.4 mu0 at the own scale (mu = phi* has no root below mu0 for H-only).
+    Fix: one sentence with the minimum ratio (>= 46.2 at kappa = 1.07 and 1.10, >= 44.9 at 1.00), the structural
+    reason, and the kappa = 1.10 ceiling caveat.
+
+S4. Sec. 4's "step 3 would have failed" is an inference; tag it and give the evidence.
+    Where: NOTE sec. 4 ("Step 3's tuning is the check's part C ... So step 3 would have failed").
+    Problem: C uses the tree tuning m_tree = -k_u rho*^2/U_uu at the massless GW point. Step 3 (S23 B1) tunes
+    self-consistently: it scans m = (m_tree/8) 2^j and bisects. "Step 3's tuning is the check's part C" is therefore
+    inexact, and the conclusion is [I].
+    Evidence (r5 scan, at t* with M2 = m U(t*), my CW): in all four cases the GW point is lost while the up-type
+    curvature at D5 is still positive, so step 3's first branch, NO-GW-TUNED, applies. That is S23's recorded
+    expectation.
+    - FD kappa_ref: the curvature falls 0.0054 -> 0.0047 -> 0.0032 at m_tree x (1/16, 1/8, 1/4); GW lost between 0.25
+      and 0.375 m_tree.
+    - H-only kappa_ref: 0.0207, 0.0175; lost between 0.125 and 0.25.
+    - FD 1.10: still +0.025 at 0.625; lost between 0.625 and 0.75.
+    - H-only 1.10: +0.175 at 0.375; lost between 0.375 and 0.5.
+    - The loss falls where the induced term reaches about the GW depth (term/depth between 0.6 and 1.24 across the
+      scan brackets; the log-quartic bound is 2 e^-1/2 = 1.21).
+    Fix: "[I; C, ref] step 3 would very likely have ended NO-GW-TUNED: a self-consistent scan at t* loses D5's GW
+    point at 0.2-0.7 m_tree with the up-type curvature still positive (kappa = 1.07, 1.10, both models)."
+
+S5. Tie the full trace to the record's D_E, not only to K1.
+    Where: NOTE sec. 0 ("It is b Tr(M^dag M)^2 over the 16 Weyl fermions (check K1)"), sec. 2.
+    Problem: K1 is an identity of the engine's construction (lam_spec = three_channels(fermion_tensor(Y0))/g^2 with
+    8b = 1/g^2). It shows the tensor is b Tr(M^dag M)^2, not that this is the spectral action's quartic.
+    Evidence (r2):
+    - Tr D_E(phi, H)^4 / Tr(M^dag M)^2 = 2.000000000000000 at 6 random points (spread 2e-16), with phi = (yD/sqrt2) Phi
+      and H = yM H (or both conjugated).
+    - The H^4, phi^4 and cross pieces are each exactly twice the Weyl ones (1.000000000000).
+    - The cross piece is 4 Tr(B^dag B A^dag A): 2 from Tr J^2, 0 from Tr J_L^2, 2 from 2 Tr O O^dag.
+    Fix: add "[C, ref] the record's D_E gives Tr D_E^4 = 2 Tr(M^dag M)^2 exactly, so the full trace is the spectral
+    action's own structure".
+
+S6. The two additions: (a) is marked correctly and the referee confirms it; (b) needs M2 and a GW-case line.
+    Where: NOTE sec. 3 (the "[A; outside the frozen check]" bottom-doublet sentence), sec. 6 ("What would change it").
+    Evidence:
+    - (a), r3: k_d^2/(16 Q d) = kappa^2/((8 - 7 kappa)(4 - kappa)) (FD) and 0 (H-only); it equals 1 at
+      kappa = 3 - sqrt33/3 = 1.0851458. Along D5's SU(2)_R orbit the bottom portal rises from k_d to k_u, so the
+      bottom tuning is SU(2)_R-stable.
+    - (a), r4 BT (80 fields, own starts, m_d^2 = -k_d rho*^2): D5 is the global minimum at kappa = 1.05 and 1.07
+      (best - V(D5) = -6e-20 and -4e-20). At 1.10 the bottom doublet's own vacuum is 3.4e-6 below D5.
+    - (b), tree level: see M2.
+    - (b), GW case (r5), no rescue by d either:
+      (i) the induced H mass, which removes D5's GW point, comes from the portal running of m_u^2 and is not fixed by d;
+      (ii) d_eff(t*) >= 0 needs d >= (k_u rho*)^2/(2 V_rhorho) = 1.28, 2.25, 1.17, 2.11 (FD/H at 1.07, FD/H at 1.10),
+      43-231 times d_u(t*); the one-scale depth falls below |V*| only for d > k_u^2 rho*^4/(16|V*|) = 2.57, 4.50,
+      2.35, 4.22 (lambda = 24 d of 28-108);
+      (iii) the rotated D5 is tachyonic for phi_u for any d (M2).
+    Fix:
+    - Keep (a) as "[A; outside the frozen check]" and add "[C, ref] 80-field confirmation at kappa = 1.05 and 1.07;
+      it fails at 1.10".
+    - Mark (b) "[A; C, ref]: no phi quartic rescues the tuned top doublet, at tree level (M2) or in the GW case".
+
+====================================================================================================================
+MINOR
+====================================================================================================================
+
+m1. Sec. 0, 3, 6: "70 to 10^6" and "by 70 to 10^6": the smallest C ratio is 68.6 (FD 1.10), so write "69"; with S2,
+    "69 to 171 (kappa = 1.07, 1.10)".
+m2. Sec. 0 and sec. 2: "D5's rank-one direction from 1.10". At 1.10 and 1.13 the 80-sphere minimiser has R = R(D5), but
+    it is not on D5's orbit (D5_orbit80 False; colour marginals 0.838/0.162 and 0.646/0.354). It is a rank-one H of
+    Schmidt rank two, degenerate with D5 at tree level because the H quartic depends on S and T only. Write "a rank-one
+    H direction, degenerate with D5".
+m3. TV N2/N3 (and NOTE sec. 5):
+    - "The six C flows took 15 to 57 min (882 s to 3428 s)": these are the C parts' wall times, flow plus analysis. The
+      flows alone (node_00 to tstar.npz) took about 10-35 min.
+    - "421 MB": the six run folders hold 432.4 MB (412.4 MiB); with the smoke folder, 440.6 MB (420.2 MiB).
+    - "20 nodes" for FD 1.00: there are 21 saved nodes (t = 0 to -10) plus tstar.
+m4. S23 N2: the stopped log's last line is "exit 127" (the shell's report of the terminated process); say so. The
+    log's modification time is 00:12:41 (N2 says 00:12:42).
+m5. fd23_task.py's docstring cites "S23_FROZEN.txt D11"; the execution rule is D10.
+m6. Sec. 1/5: fd_note_tables.py and tv_tables.py are in no freeze hash file (written after the S23 and TV freezes;
+    tv_tables.py during run 1). That is acceptable for printers, but say so.
+m7. TV_FROZEN R6 lists PHI_D (unused) and omits IU, ID, ND5, H_STEP, T_FLOOR, SCR (used). Trivial.
+m8. Sec. 3: "a convention factor (k against k/2)". The depth ratio is a ratio of two vacuum energies of one potential,
+    so it is convention-free. The parent's 23 and 31 used the unhalved portal eigenvalue (2k) in k^2/(16Qd). Say that.
+m9. Sec. 3 C: d_eff(t*) is evaluated at the massless reference GW point. With the tuned masses on there is no D5 point
+    (C6), so "D5 is a saddle under the tuning" refers to the would-be tuned point.
+m10. The B table:
+    - for FD rows the H share is at most 2e-17 (H = 0), so "H sigma ratios" and "H weak marginals" are noise
+      ([1, 1, 1, 1], [0.57, 0.43]);
+    - "weak marginals" are the sorted R-index marginals, not weak ones;
+    - the H-only kappa = 1.00 H is not rank one because at kappa = 1 the H-only quartic depends on T only, so the H
+      shape is a flat direction (its rank-one member is degenerate with the state found).
+    Blank the FD entries, rename the column, and add one line on kappa = 1.
+m11. Sec. 4, information for case (a): the saved states give more than the kappa = 1.00 remark (r5).
+    - At D5's crossing the down-type portal is k_d(t*) = +0.016 (FD kappa_ref), +0.151 (FD 1.10), -0.37 (FD 1.00);
+      H-only -0.34, -0.19, -0.86.
+    - So in the full-density coupling the bottom doublet is not tachyonic at tree level at D5's crossing for
+      kappa >= 1.07, and d_u(t*) > 0 there.
+    - This is partial (the 80-sphere's first flat direction was not computed), but worth one line.
+m12. Sec. 3 C, "the induced H mass ... removes D5's GW point altogether in all six cases": add the criterion, since it
+    explains why an induced mass below the record's 5.0e-4 tolerance (FD kappa_ref, 3.4e-4) still removes it. The
+    term m_D5^2 rho*^2/|V*| is 3.3, 4.9, 1.40, 2.25, 11.4 and 12.4, against about 1.2 for a log-quartic well.
+
+====================================================================================================================
+CHECKS RUN
+====================================================================================================================
+All in working/referee_checks/. rcommon.py is the shared helper (not run alone).
+
+r0_inspect_C.py -> r0_inspect_C_output.txt; r0_inspect_S1_AB.py -> r0_inspect_S1_AB_output.txt. Readable dumps of the
+  result json (no computation). Found the C7 wall point (S1) and the noise in B's H columns (m10).
+r1_protocol.py -> r1_protocol_run1_FAILED_bytecount_convention_output.txt (my bug: I read "bytes 0..N" as inclusive)
+  and r1_protocol_run2_output.txt: PASS. Every hash, witness, freeze file and timestamp check passes; 0 files touched
+  outside the folder; node states 432.4 MB.
+r2_cross_term.py -> r2_cross_term_output.txt, r2_cross_term.json. PASS.
+  - The record's conjugation choice (conj_phi, conj_H) = (True, False) recomputed by gauge invariance (residual 8e-16).
+  - My Y0 equals the record's bit for bit.
+  - Tr D_E^4 = 2 Tr(M^dag M)^2 (2.000000000000000); cross term 4 = 2 + 0 + 2.
+  - 8b k_u = 4.000000000000, 8b k_d = -3e-16; FD exchange per kappa -1.000000000000, +1.000000000000.
+  - kappa_flip = 2.000000000000; the grid against the closed forms to 3.5e-15; mixing <= 1.3e-15.
+  - phi = 0 slice 6.1e-16.
+  - phi-sphere minimum 0.035795514612 = g^2/8 at singular values (0.7071, 0.7071) in all six (model, kappa); the
+    closed form (g^2/16)[4(a^2 + c^2) - kappa (a - c)^2] to 1.9e-15.
+  - All 32 tv_A rows (Q, k_u, d_u, Q_rot, k_u_rot, ratio) against my matrices and the closed forms to 2.1e-12.
+  - The test's lam_spec, lam_X, lam_XF against my matrix potentials at random points: 3.6e-16, 1.3e-15, 6.5e-16.
+r3_closed_forms.py -> r3_closed_forms_output.txt, r3_closed_forms.json. PASS, plus the SU(2)_R finding (M2).
+  - sympy: (4 - kappa)/(8 - 7 kappa) and 4/(8 - 7 kappa), increasing in kappa.
+  - The bottom ratio, with its root at 3 - sqrt33/3.
+  - Valley V = -Q rho^4 + (d - k^2/(16Q)) P^2; no interior stationary point with P > 0 once tuned;
+    dV/dR at the doublet point = (rho^2/(8d))(k^2 - 16Qd).
+  - Untuned random planes: both pure phases are local minima in 19803/200000, all with k^2 > 16Qd.
+  - SU(2)_R interpolation of the portal; the tuned (theta, phi) form; the rotated-interior formula; the window
+    table.
+r4_tree_multistart.py -> r4_tree_multistart_run1_PARTLY_SPOILED_EM_diagnostic_output.txt and .json.
+  - B: the minima are valid. Found = predicted plane global minima to <= 4e-19 absolute (3e-15 relative) at
+    kappa = 1.00, 1.07, 1.10, both models; 210/230 (H-only) and 230/230 (FD) starts reach them; nothing deeper.
+  - RS and BT: valid (M2, S6).
+  - Spoiled: the EM diagnostic used a fixed Q and a 1e-9 tolerance, too naive (residual 1e-7 components, vacua on an
+    SU(2)_L orbit). Superseded by r4b run 2.
+  - The Weyl-rotation check (W x = D5 + down-type doublet, equal V) is valid.
+r4b_em_check.py -> r4b_em_check_run1_PARTLY_SPOILED_colour_blocks_not_invariant_output.txt/.json (the colour-block
+  test was not gauge-invariant once H lies along a rotated colour direction) and r4b_em_check_run2_output.txt
+  (chirality-block spectra, which are PS invariants). Result: electric charge is unbroken at the H-only minima (M1).
+  - 9 massless vectors; Standard Model spectra up to sign, to 4e-16 and 8e-16.
+  - Controls behave as expected: D5 + Phi_00 is SM, C4 + Phi_00 breaks charge.
+  - FD kappa_ref (H = 0): 16 massless vectors, su(4) + u(1).
+r5_gw_check.py -> r5_gw_FD_1.07_run1_FAILED_tstar_row_assertion_output.txt (my bug: I assumed t* was the lowest saved
+  state); r5_gw_FD_1.07_run2_output.txt and r5_gw_<case>_run1_output.txt for Honly_1.07, FD_1.10, Honly_1.10,
+  FD_1.00 and Honly_1.00, with r5_gw_<model>_<kappa>.json. PASS on every reproduced number.
+  - D5's GW point (my CW) against the test: rho* to 8.4e-9, 1.4e-10, 1.6e-9, 3.2e-11, 5.4e-8, 5.0e-9 and V* to
+    <= 2.4e-14.
+  - m_u^2(mu0), the induced m_D5^2 and d_eff(t*) to all printed digits; D5's GW point lost with the tuned masses in
+    all six cases.
+  - The one-scale doublet's tree and one-loop depths equal the test's.
+  - Own scales from my node splines: -2.31544, -1.81436, -0.96381, -0.78798, -4.34238, -3.26240.
+  - Exact partial RK4 to the test's t_phi at kappa_ref: d_u, m_u^2 and the depth equal the test's to 7 digits, and
+    g(t_phi) = 7e-7 (FD) and 4.8e-6 (H-only).
+  - Scale table (S3); self-consistent scans (S4); the rotated D5 (M2); k_d(t*) (m11).
+
+====================================================================================================================
+OVERALL ASSESSMENT
+====================================================================================================================
+- Protocol: compliant (see PROTOCOL COMPLIANCE). Prefixes, pins, witnesses and freeze files agree; the code is
+  unchanged since each freeze; steps 2-3 contributed only fd23_common's code; the pre-freeze tests ran before their
+  freezes and their fixes are recorded; the notes are complete, with the slips m3 and m4.
+
+- Task 2, the cross-term coefficient 4: CONFIRMED independently (r2).
+  - The record's D_E gives Tr D_E^4 = 2 Tr(M^dag M)^2 exactly. The full trace's Dirac-Majorana cross term is
+    4 Tr(B^dag B A^dag A), against 2 from Tr J^2 alone. Normalised to the H quartic S/b this is 8b k_u = 4 at D5 (unit
+    T), and k_d = 0.
+  - With the exchange on J: k_u = (4 - kappa)/(8b), k_d = kappa/(8b), kappa_flip = 2 (FLIP-ABOVE-WINDOW).
+  - Up-down mixing is zero (<= 1.3e-15); the phi = 0 slice is unchanged (6e-16).
+  - The bidoublet quartic is (g^2/16)[4(a^2 + c^2) - kappa (a - c)^2]: minimum g^2/8 on the unit sphere at Phi
+    proportional to a unitary, and (g^2/16)(4 - kappa) along one doublet (FD; g^2/4 in H-only).
+
+- Task 3, closed forms and the saddle: CONFIRMED, with one qualification and one addition (r2, r3).
+  - (4 - kappa)/(8 - 7 kappa) and 4/(8 - 7 kappa) follow from Q = (1 - 7 kappa/8)/b, b g^2 = 1/8 and the step-1
+    portals and quartics; they match tv_A's 32 rows to 2e-12 and are at least 3 and 4 in the window.
+  - With mH2 = -2 Q rho*^2 and m_u^2 = -k rho*^2, minimising over R gives V = -Q rho*^4 + (d - k^2/(16Q)) phi^4 along
+    the valley, so D5 is a saddle iff d - k^2/(16Q) < 0, iff the ratio exceeds 1.
+  - "No coexistence for k > 0" is right for the tuned plane: the tuning leaves no stationary point with P > 0, and the
+    doublet point is a local minimum iff the ratio is at least 1, exactly when D5 is not. It is false for untuned
+    planes (coexistence whenever k^2 > 16Qd, over a mass range).
+  - In the 80-field space D5 is never a local minimum under the up-type tuning, whatever d, because of its SU(2)_R
+    orbit (M2).
+
+- Task 4, the 80-field tree minima (B): CONFIRMED, except the electromagnetism claim (M1).
+  - With my own potential, 230 own starts and per-start L-BFGS-B at kappa = 1.00, 1.07, 1.10 in both models, the
+    minima equal the plane predictions to 4e-19 and nothing deeper exists.
+  - FD: the pure up-type doublet, H = 0, SU(4) x U(1) unbroken.
+  - H-only: the decoupled R-down H + phi_u, -1.29445e-4 at kappa_ref.
+  - The R-down state does not break electric charge: it is D5 with the bottom-type doublet condensed, its U(1)
+    conjugate to U(1)_EM with the Standard Model charges.
+
+- Task 5, the GW case (C): CONFIRMED and robust (r5).
+  - At kappa_ref in both models, and at 1.10 and 1.00, my CW reproduces D5's GW depth at mu*. At kappa_ref the
+    doublet's tree depth at t_phi is reproduced exactly by one partial RK4 step (elsewhere by my node splines).
+  - The induced H mass from U(t*) is +3.44e-4 (FD) and +1.67e-3 (H-only) at kappa_ref; its term exceeds the GW depth
+    by 3.3 and 4.9, and the GW point disappears (as in all six cases).
+  - DOUBLET-DEEPER is robust to the scale choice: mu = m_phys gives 135, 137, 55, 64; mu = phi* gives 91, 101, 46 and
+    no root for H 1.10; one-scale gives 280, 462, 86, 113. The minimum over [mu*, mu0] is at mu0: 50, 64, 46, 61.
+  - kappa = 1.00 holds at >= 44.9 at every scale with a tree doublet vacuum, but its own-scale magnitudes are pinned
+    at the zero of d_u (S2).
+  - C7's deeper states: at the wall for H-only 1.10, far one-scale objects at kappa_ref (S1). None of this touches
+    the label.
+
+- Task 6, the conclusion: NOT supported as worded (M3). The strongest wording the evidence supports:
+  "With the record's quartics and the declared exchange, in either coupling (H-only or full density), the up-type
+  doublet is the heavier one at D5 throughout the window (k_u/k_d >= 2.5 in full density; k_d = 0 in H-only).
+  Declaring a negative mass that makes it massless at D5 destabilises D5:
+  - at tree level with an SU(2)_R-invariant H mass, at every kappa in the window and for any added bidoublet
+    quartic: the tuned doublet's own condensate is 3 to 1600 times deeper than D5, and D5 is a saddle along its radial
+    valley and along its SU(2)_R orbit;
+  - in the GW case (kappa = 1.00, 1.07, 1.10): the tuned doublet's vacuum is more than 40 times deeper than D5's GW
+    point at every scale between mu* and mu0 at which it has a tree vacuum (at kappa = 1.00 the up-type quartic is
+    negative below mu = 0.013 in full density and 0.038 in H-only), and the induced H mass removes D5's GW point.
+  So the exchange route cannot supply TARGET sec. 4's light up-type doublet by tuning its mass, and within that class
+  it fails sec. 4. A declared term that makes the up-type doublet the lighter one at D5 (k_u <= k_d: kappa >= 2 in the
+  full-density coupling, outside the window) or breaks SU(2)_R in the H sector was not tested. The route is
+  MODEL-BUILDING throughout."
+  Short form for the LEDGER line: "Exchange route, both couplings: the up-type doublet is the heavier at D5 in the whole
+  window, and tuning it light by a declared mass destabilises D5 (tree level for any phi quartic; GW case at
+  kappa = 1.00-1.10). It fails TARGET sec. 4's light up-type doublet in the mass-tuning class. MODEL-BUILDING."
+
+- Task 7(a), the bottom doublet: VERIFIED and correctly marked [A, outside the frozen check].
+  - k_d^2/(16Qd) = 0 (H-only) and kappa^2/((8 - 7 kappa)(4 - kappa)) (FD), below 1 for kappa < 1.0851.
+  - The referee adds an 80-field confirmation at kappa = 1.05 and 1.07 (D5 global with the bottom tuned), the failure
+    at 1.10, and SU(2)_R stability. Add these as [C, ref] (S6).
+  - It does not meet TARGET sec. 4, which asks for the up-type doublet, as the NOTE says.
+
+- Task 7(b), rescue by an extra declared bidoublet quartic: the NOTE's statement is wrong (M2).
+  - With a tree H mass the plane needs d > k_u^2/(16Q): (4 - kappa)/(8 - 7 kappa) times the spectral d in FD (3.0 at
+    kappa = 1, 5.75 at kappa_ref, 9.7 at 1.10, 143 at 1.14, diverging at 8/7; extra d 0.11-0.45 for kappa <= 1.10) and
+    4/(8 - 7 kappa) times in H-only.
+  - That condition is not sufficient: the SU(2)_R orbit makes D5 a saddle for every d. With d doubled beyond the
+    threshold, the rotated state lies 0.22 (FD) and 0.50 (H-only) Q rho*^4 below D5.
+  - In the GW case no d helps: the induced H mass removes D5's GW point, d_eff >= 0 needs d of 1.2-2.3 (43-231 times
+    d_u(t*)), and the rotated D5 makes phi_u tachyonic.
+  - Mark it [A; C, ref], with the conclusion that no phi quartic rescues the tuned top doublet in either case.

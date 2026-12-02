@@ -1,0 +1,461 @@
+Test S-nu -- referee report before the freeze (13 October 2026)
+==============================================================
+
+Reviewed (sha256 prefixes of the versions read at 14:47):
+  NOTES/protocol_draft_v2.txt 8abc6c0a... (regenerated 14:10:19 by make_draft_v2.py 1459b920..., with the coordinator's
+    mirror-point start), NOTES/protocol_draft_v1.txt, NOTES/make_draft_v2.py, NOTES/build_report.txt, NOTES/SCOPING.md,
+    NOTES/freeze_tsn.py;
+  SR/scripts/tsn_common.py 559e1a40..., tsn_run.py ed5cdc5f..., tsn_controls.py 176696dc...;
+  dry logs: tsn_controls runs 9 and 10, tsn_run run 9 (tsn_run 96a00d97..., tsn_common 094f8995..., i.e. BEFORE the
+    mirror start), and its synthetic record tsn_run_run9.json (fixed-point step traces);
+  Test S protocol and results (secs. 0-7, results), tss_common.py (Chain, evaluate_entry, decisive_label, label_of_rows,
+  spec_stats); Test BAU-L protocol results section; Test BAU secs. 1.7-1.9; bau_common.py (Card.point, vt_chart,
+  exact_from_mhat, exact_eval, run_card, passes), baul_common.py (install/restore, doublet_of, run_l_job, job_specs),
+  bau_run.SIZES.
+Computed by the referee (scratchpad, no file of the project written except this report): toy-map tests of
+fp_start/fp_new_state/fp_next/fp_update imported unchanged from tsn_common (hand-made heavy spectra M(M_WR), no physics),
+and x(M) = mu_*(M)/M on Test S's frozen primary chain at four W_R masses between grid points (spectrum-independent, the
+same class of quantity as fact (v)). No T0 quantity at any W_R mass, no record of Test BAU-L run 1.
+
+
+SUMMARY VERDICT: FREEZE AFTER FIXES (do not freeze the present state)
+---------------------------------------------------------------------
+The machinery that reruns Test BAU-L at new W_R masses is sound: the rebinding is complete by the static audit and a
+bit-for-bit no-op at m_R (R0 will prove it on the real cards), the inputs are DIP's running, fact (v) is right, and the
+union rule of D12 cannot manufacture a fixed point that is not a strict pass at its own link mass (sigma at M* uses
+m_fixed = m_gen = M*, strictness is evaluated at M*, convergence is declared only at an evaluated point). The weak part is
+the fixed-point search, which D12 has made decisive. On toy maps that mimic the doublet seesaw (a type-I floor plus a
+type-II part growing as M^(1+u_vt), and the near-linear chart points that synthetic dry run 9's coverage pass shows to
+be common) the present search misses 14.5 % (random families) and 25 % (near-linear family) of the chart points that
+have a fixed point inside [1e10 GeV, 1.25 m_R], and about 90 % of the missed roots lie below 2.41e13 GeV, where a strict
+fixed point is OVERLAP by fact (v). Every miss therefore pushes the verdict towards FAIL or EMPTY, and the refined
+grid-short rule counts exactly the failure statuses ('lost', 'left the range' at the bottom, and worker exceptions,
+which are silently mapped to 'lost') as resolved, so the guard does not catch them. Three small code changes bring the
+miss rates to 4.4 % and 0 %. Fix M1-M4, correct D2's rationale (S1), rerun dry controls and one full synthetic run of the
+final code, then freeze.
+
+
+FINDINGS
+========
+
+Major (must fix before the freeze)
+----------------------------------
+
+M1. Worker exceptions in the fixed-point search are silently turned into 'lost', and 'lost' resolves grid short.
+  Location: tsn_common.tsn_fp_job l.781-782 (except -> out = dict(ok=False, error=...)); fp_update l.856-862 (any result
+  that is not ok, exists, accepted and has M -> 'lost', after a mirror retry at the first evaluation); FP_RESOLVED l.888;
+  tsn_run.body l.365-379 (only a crash in the main process or an unrestored worker gives INCOMPLETE); protocol rule 4
+  (l.144-148: "its crash ... gives INCOMPLETE").
+  Problem: an exception inside one exact evaluation (an mpmath or stage-ODE failure at a W_R mass m_R never met; the
+  build report's own sec. 9 item 6 warns of this) ends that chart point's search as 'lost'. The pass is then dropped
+  from the decisive set without trace in the verdict line, and if it lies below the grid it counts as RESOLVED, which
+  removes the grid-short guard. The grid stage treats the same event as INCOMPLETE. Also: non-finite masses with an
+  accepted M_3 give m2 = nan, math.log(nan) = nan, fp_next returns nan and fp_update declares 'left the range' (also
+  "resolved").
+  Fix (code, fp_update, before the existence test):
+      Mr = r.get('M')
+      if not r.get('ok') or (r.get('exists') and Mr and not all(math.isfinite(float(v)) for v in Mr)):
+          st['steps'].append(step)
+          st['status'] = 'error'
+          return st
+  and in tsn_run.body, next to the crash test: any decisive-set state with status 'error' gives
+  "Test S-nu: INCOMPLETE (n fixed-point evaluations raised: ...)".
+  Fix (rule 4, replace the sentence beginning "The fixed-point search is part of the decisive stage"):
+      "The fixed-point search is part of the decisive stage (sec. 2.6): its crash, an exception or non-finite heavy
+      masses in any of its evaluations (status 'error'), or a search worker that does not restore its state, gives
+      "Test S-nu: INCOMPLETE (...)" as well."
+  (Acceptable alternative if the author does not want one exotic point to void a 5-h run: 'error' is unresolved in the
+  sense of sec. 3.2 for every pass, so that a head FAIL, EMPTY or MARGINAL becomes "INCONCLUSIVE (search errors)" with the
+  labels recorded, OVERLAP and FULL standing. Either way it must not be 'lost'.)
+
+M2. The search misses in-range fixed points, and every miss biases the decisive label towards FAIL or EMPTY.
+  Location: tsn_common.fp_update l.856 (unaccepted -> lost), FP_SLOPE_MIN l.745 with fp_next l.838-845 (map-step
+  fallback), fp_update l.877-879 (exit on a proposal); protocol sec. 2.6 Steps/Statuses/Why, sec. 6 "The search's limits".
+  Toy evidence (referee scratch; fp_start, fp_new_state, fp_next and fp_update imported unchanged; 2500 maps per family;
+  'miss' = a root of g exists in [1e10, 5.65e13] GeV and the search reports none):
+      random families (power laws a in (-0.5, 3); type-I floor + type-II M^2 or M^1.5; power laws with an existence window)
+        current code                       14.5 % missed (228 of 252 misses with a root below 2.41e13 GeV), 6221 evals
+        (a) unaccepted points give g        5.7 %
+        (a)+(b) FP_SLOPE_MIN = 1e-3         6.4 %
+        (a)+(b)+(c) one map fallback        4.4 % (61 below 2.41e13), 7910 evals
+      near-linear family (a in [0.9, 1.1], r_k in [0.3, 1.6], as in dry run 9's coverage pass, where r moved by about
+      0.01 per decade over three decades)
+        current code                       25.4 % missed (147 of 160 below 2.41e13), 21889 evals
+        (a)+(b) or (a)+(b)+(c)              0.0 % missed, 8464-10446 evals
+      No variant ever reported a false fixed point.
+  Illustrative traces of the CURRENT code:
+      - type-I floor + type-II M^2, k0, r_k = 0.707: map point 3.19e13 (r 0.79), secant overshoot to 1.54e13 (r 1.48,
+        above the cap) -> 'lost'; the root at 2.34e13 GeV (strict fixed point there would be OVERLAP) is missed.
+      - type-I floor + type-II M^1.5, k6, r_k = 0.269: map point 3.19e12 (r 0.246), the secant through two points on the
+        type-II side of g's minimum points UP, 1.27e13, 5.10e13, exit at the top; the type-I root at 6.5e11 is missed.
+      - near-linear a = 0.98, r_k = 0.95 at m_R (a cell-consistent pass, sigma <= 0.515): 32 map steps crawling down
+        (r 0.951 -> 0.974) -> 'not converged'; the exact fixed point is at 3.5e12 GeV.
+      - near-linear a = 1.03, r_k = 1.05 at k2 (cell-consistent): the map step goes UP (g > 0) 11 times and exits at the
+        top; the root is at 5.7e12 GeV, below.
+  Causes and fixes (all in tsn_common.fp_update / constants; each a few lines):
+  (a) A point that exists but lies above the cap at M is not lost: exact_from_mhat (bau_common l.1605-1609) computes and
+      returns its heavy masses before the cap test, and tsn_fp_job already passes them on. Use them for g (never for
+      convergence). A fixed point can never violate the cap, because cap(M) = f_max w(M) = f_max sqrt2 M/g_R(M) is
+      3.95-4.16 M on the whole range [1e10 GeV, 1.25 m_R] (g_2 = 0.569-0.540) and sqrt(8)(1 + 2e-3) M = 2.83 M. Replace
+      the existence test by
+          if not (r.get('exists') and Mr):
+              (mirror retry at it == 1 as now; else status 'lost')
+      and the convergence test by
+          if r.get('accepted') and abs(m2 / st['M'] - 1.0) <= tol:
+      'lost' then means only "no reconstruction at M". (The mirror retry stays useful for that case; a cap-violating map
+      point now gives a known g and the secant returns below it: with (a)+(b)+(c) no cap-pinned power-law toy case,
+      a = 0 to 3 at every grid point, that has a fixed point in the range is missed; the present code misses one, at k1
+      with a = 0, whose root lies above the corner.)
+  (b) FP_SLOPE_MIN = 1e-3 (was 0.05). The map-step fallback assumes an attracting slope -1: for |dg/dlog M| < 0.05 it
+      moves M by the factor r per evaluation (a few per cent near r = 1, while the fixed point may lie decades away:
+      trace 3) and, for slightly super-linear chart points (0 < dg/dlog M < 0.05 with g > 0, or the mirror image), it
+      goes the wrong way (trace 4). The factor-4 clip already bounds the secant.
+  (c) Before declaring 'left the range' while unbracketed, evaluate the map point of the newest evaluation once (if it
+      lies in the range and has not been evaluated):
+          if not (lo <= M_next <= hi):
+              xm = x + g
+              if (st['br'] is None and not st.get('fallback_done') and lo <= math.exp(xm) <= hi
+                      and all(abs(xm - p[0]) > 1e-9 for p in st['pts']) and st['it'] < iters):
+                  st['fallback_done'] = True
+                  st['M'], st['mode'] = math.exp(xm), 'map fallback'
+                  return st
+              st['status'] = 'left the range'
+              st['M_next'] = M_next
+              st['exit'] = 'bottom' if M_next < lo else 'top'
+              st['x_line'] = _line_root(st['pts'])     # zero of the line through the last two known points (M3)
+      This is aimed at g's U shape (type-I branch decreasing, type-II branch increasing in log M), which is the generic
+      shape of the doublet seesaw: two roots, and the lower one (larger sigma) is the one the secant walks away from.
+  Protocol text (sec. 2.6), replace the Steps and Statuses bullets by:
+      "- **Steps.** With g(M) = log(m_L1(p(M))/M), the pass at its grid point is the first known point (M_k, log r). After
+        the first evaluation: once two known points have g of opposite signs, the next M is Illinois false position in
+        log M inside the bracket (initially the newest point and the newest earlier point of the opposite sign);
+        otherwise it is the secant root through the last two known points in (log M, g), moved by at most a factor 4, or
+        the map step M <- m_L1(p(M)) when |dg/dlog M| < 1e-3 between them. A point that exists but lies above the cap at
+        M is a known point (its heavy masses are computed); it is never a fixed point, since f_max w(M) >= 3.9 M exceeds
+        sqrt(8) (1 + 2e-3) M on the whole range. When an unbracketed step would leave the range, the map point of the
+        newest evaluation is evaluated once first.
+      - **Statuses.** Converged when |m_L1(p(M))/M - 1| <= 2e-3 at an evaluated M where the point is accepted (p(M*) is
+        L1-consistent at M* = M to 0.2 %); lost when the point does not exist at M (after the mirror retry of the start);
+        error when the evaluation raises or returns non-finite heavy masses (rule 4); left the range when the next M lies
+        outside [1e10 GeV, 1.25 m_R] (its exit, bottom or top, and the zero of the line through its last two known points
+        are recorded); not converged after 32 evaluations. Every reported fixed point is an evaluated point; the step
+        rules only choose where to evaluate."
+  and in "Why these steps" add: "Near-linear chart points (r nearly constant in M: synthetic dry run 9's coverage pass
+  shows r moving by about 0.01 per decade) need the secant down to small slopes; a type-I floor plus a growing type-II
+  part makes g U-shaped, and the map fallback reaches the lower (type-I) root that the secant from the type-II side
+  misses."
+  Controls: S2N (k) must add hand-built cases for (a) an overshoot above the cap followed by a bracket, (b) a near-linear
+  map (dg/dlog M = 0.02 and -0.02) converged by the secant, (c) a U-shaped g whose secant exits at the top and whose map
+  fallback converges at the lower root, M1's ok=False and nan cases (status 'error'), and M3's bottom/top exits with
+  their line roots in the grid-short count. The existing cases s1-s9 keep their outcomes under (a)-(c) (checked by
+  reading: s3 and s8 have slope exactly 0, s9 models the cap by exists=False).
+
+M3. The refined grid-short rule (D11, sec. 3.2) resolves passes it has not resolved, and is inconsistent with itself.
+  Location: protocol sec. 3.2 (l.423-433); tsn_common.FP_RESOLVED l.888, below_grid_unresolved l.891-904; READINGS
+  'INCONCLUSIVE (grid short)' l.1213; IMPLEMENTATION_CHOICES l.171-172.
+  Problems:
+  - 'lost' (the chart point does not exist, or today also: lies above the cap, at ONE evaluated M) says nothing about
+    other W_R masses; the text's justification "a pass whose search ... is lost is not L1-consistent anywhere the test
+    covers" is false.
+  - "left the range ... since a sign change would have bracketed a root inside the range" is true only of the evaluated
+    points: the exit is declared on a PROPOSAL (secant or map), and M2's traces show in-range roots behind exits.
+  - A pass with m_L1 < 1e10 GeV (not started) is unresolved, but a pass with m_L1 = 2e10 GeV whose search heads below
+    1e10 GeV (its fixed point is below the range) is resolved: the same situation, opposite verdicts.
+  - A search from a pass inside the grid can also leave at the bottom (dry run 9's coverage pass: 16 of 16); the guard
+    ignores it, although by the rule's own logic such a fixed point is "a W_R mass at which a spectrum that the search
+    finds could be L1-consistent" that the test does not cover.
+  - Leaving at the bottom is often harmless: near-linear chart points (dry run 9: r ~ 0.3 and slope ~ -0.02) have no
+    fixed point anywhere near the range; making every bottom exit unresolved would make grid short fire spuriously.
+  Fix (protocol sec. 3.2, replace both bullets):
+      "- A search leaves the range at the bottom when its next W_R mass falls below 1e10 GeV; its line root is the zero
+        of the straight line through its last two known points in (log M, g). A strict pass is unresolved if (i) its
+        link mass lies below the grid's bottom edge (8.474618e12 GeV) and its chart point's search was not started,
+        was lost or did not converge; or (ii) its search left the range at the bottom with the line root above 1e8 GeV
+        (its fixed point would lie within two decades below the W_R masses the test covers). A search that converged
+        (strict or not), left the range at the top, or left it at the bottom with the line root at or below 1e8 GeV
+        (no fixed point near the range: heavy masses nearly proportional to M_WR) resolves its passes. If some strict
+        pass is unresolved, the test does not cover every W_R mass at which a spectrum that the search finds could be
+        L1-consistent: a decisive label FAIL, EMPTY or MARGINAL is then reported as "INCONCLUSIVE (grid short)" with the
+        computed label recorded ("labels computed (not a verdict)"); OVERLAP and FULL stand.
+      - The builder's draft counted every pass below the grid. Refined because the search now follows those passes. A
+        search that left the range has seen no sign change of g among its evaluated points, which does not exclude a
+        root between its last evaluated point and the edge of the range: hence the line-root criterion. A search lost at
+        one W_R mass says nothing about others: hence (i)."
+  Fix (code): fp_update records st['exit'] and st['x_line'] (M2(c)); replace below_grid_unresolved by
+      def unresolved_passes(entries_by_k, state_of_key, x_floor=math.log(1e8)):
+          n_below, bad = 0, []
+          for k in sorted(entries_by_k):
+              for e in entries_by_k[k]:
+                  st = state_of_key.get(chart_key(e))
+                  status = st['status'] if st else 'not searched'
+                  bottom = (status == 'left the range' and st.get('exit') == 'bottom'
+                            and st.get('x_line') is not None and st['x_line'] > x_floor)
+                  below = e['link']['below_grid']
+                  n_below += below
+                  if bottom or (below and status in ('not searched', 'lost', 'not converged')):
+                      bad.append(dict(k=k, m_L1=e['link']['m_L1'], status=status, below_grid=below,
+                                      x_line=(st or {}).get('x_line')))
+          return n_below, bad
+  and pass {chart_key: state} (not the status string) from tsn_run.fixed_point_iteration. ('error' is handled by M1.)
+  READINGS['INCONCLUSIVE (grid short)'] -> "some strict pass may be L1-consistent at a W_R mass the test does not cover
+  (below the grid and not resolved by its search, or below 1e10 GeV by its search's own extrapolation), so a FAIL, EMPTY
+  or MARGINAL label does not cover it". Sec. 6's INCONCLUSIVE (grid short) bullet and the verdict-line clause
+  "grid short: yes (n strict passes below E GeV, m not resolved ...)" must count both kinds (below the grid; bottom exits).
+
+M4. The final code has not been through a synthetic run, and the freeze record's script list is stale.
+  Location: dry logs; build report sec. 8 bis ("Final scripts (sha256): tsn_common.py 6c302e24..., tsn_controls.py
+  328e17ba..., tsn_run.py 1b75942c..."); protocol sec. 0.2 ("Its synthetic dry runs of the final code are listed in the
+  freeze record").
+  Problem: tsn_run.py ed5cdc5f... (fp_start for every pass, n_unsearched, parity labels on the union) and tsn_common.py
+  559e1a40... were never run end to end: synthetic run 9 used tsn_run 96a00d97... and tsn_common 094f8995...; controls
+  run 10 is the only run of the present tsn_common. The mirror start, the union parity labels and the new verdict-line
+  text have no end-to-end exercise; after M1-M3 still less.
+  Fix: after all edits, one dry tsn_controls run and one full synthetic tsn_run (all eight grid points, primary cap) of
+  the exact files to be frozen, checked for: R0 PASS, mirror starts and unaccepted known points in the step traces,
+  'map fallback' steps, the new grid-short count, the parity labels and the verdict line; plus a TSN_SYNTH_JOB_FAIL or
+  forced-error run if the INCOMPLETE path for search errors (M1) is new code. List these runs (log names, script sha256)
+  in the freeze record, and replace the stale list in build report sec. 8 bis (or mark it superseded).
+
+Minor (should fix)
+------------------
+
+S1. D2 (H2's reheating temperature scaled with M_WR): its physics rationale (ii) is wrong, and the choice disfavours
+  passes exactly where the label is decided.
+  Location: protocol sec. 1.3, bullet "H2 [decision D2]" (l.259-266); sec. 0.3 (l.106-107: Test BAU's histories
+  "inherited"); build report D2.
+  Problem: (ii) evaluates the W_R-mediated 2 -> 2 rate at T ~ M_2 = 3e12 GeV, but H2 is instantaneous reheating to T_RH
+  (Test BAU sec. 1.7): the plasma never exceeds T_RH. At T <= T_RH the rate is <= 1.4e-39 (1e12)^3 = 1.4e-3 H at m_R,
+  1.4e-3 x 1.25^k H on the scaled history and 1.4e-3 x 1.25^(4k) H with T_RH fixed (0.05 H at k = 4): negligible on
+  either choice. So D2 is a convention, and the literal inheritance of Test BAU's H2 is T_RH = 1e12 GeV, admissible while
+  1e12 <= T_g/1.4 (k <= 4). Since the H2 passes sit at the tail boundary z_start = 3 (Test BAU-L caveat 1: all L-II+ H2
+  passes at 3.0, the L-II union at 2.5-3), D2 lowers the producing mass, and with it the CP asymmetry, by M_k/m_R
+  (0.64 at k = 2, 0.41 at k = 4): fewer H2 passes at grid points 2-4, i.e. a bias towards FAIL or EMPTY (never towards
+  OVERLAP). Test BAU-L's best R_pass in H2 (35) suggests many passes survive, but the near-threshold ceiling family of
+  Test S is H2 and its margins are not published.
+  Fix: replace (ii) by "(ii) the neglected W_R-mediated 2 -> 2 scatterings (Test BAU sec. 1.7, ~1.4e-39 (T/GeV)^3 H at
+  m_R) are negligible on either choice: in H2 the plasma never exceeds T_RH, where the rate is 1.4e-3 x 1.25^k H scaled
+  and 1.4e-3 x 1.25^(4k) H fixed (0.05 H at k = 4)", add "(v) the choice is a convention: H2 passes sit at the tail
+  boundary z_start = 3, so scaling T_RH lowers their producing mass and CP asymmetry by M_k/m_R relative to Test BAU's
+  T_RH = 1e12 GeV; this can only remove H2 passes at the lower grid points", and in sec. 0.3 write "the histories H1 and
+  H2 (H2's T_RH scaled with M_WR, decision D2)". Recommended (Q4): the recorded variant H2-FIXED below.
+
+S2. The fixed-point form of fact (v) is stated but not quantified; secs. 0.1 and 6 read it as grid points.
+  Location: sec. 0.1 l.39-42; sec. 1.6; sec. 6 FAIL bullet (l.528-530).
+  Fix: add to sec. 1.6:
+      "- A converged strict fixed point at M* has sum M^2 = 8 r^2 M*^2 with |r - 1| <= 2e-3, so
+        x*^2/(16.06 t_K^2) < sigma <= x*^2/(7.17 t_K^2) (any spectrum: <= x*^2/(5.31 t_K^2)), x* = mu_*(M*)/M* on the same
+        chain, which decreases as M* rises. On Test S's primary chain (computed before the run, spectrum-independent):
+        sigma >= sigma_hi for every strict fixed point at M* <= 2.407e13 GeV (x* >= 3.617); sigma > sigma_lo at
+        M* < 3.332e13 GeV (x* > 1.948); sigma < sigma_hi at M* > 2.969e13 GeV (x* < 2.426); sigma <= sigma_lo at
+        M* >= 4.109e13 GeV (x* <= 1.306); the tolerance moves these by under 0.3 %."
+  In sec. 0.1 replace "A converged fixed point at M* obeys the same bounds with x(M*), tightened by sum M^2 = 8 M*^2." by
+  "A converged strict fixed point is at or above sigma_hi whenever M* <= 2.41e13 GeV and at or below sigma_lo whenever
+  M* >= 4.11e13 GeV (sec. 1.6)." and "Consistent passes only at the top of the grid give FAIL" by "FAIL needs every
+  consistent pass at the top (cells of grid points 0-1, fixed points at M* >= 3.33e13 GeV) with sigma <= sigma_lo". In
+  sec. 6 replace "(the W_R masses of grid points 0-1)" by "(cells of grid points 0-1, fixed points at M* >= 3.33e13 GeV)".
+  (The values were computed by the referee; the builder or R3 should recompute them before they are frozen.)
+
+S3. Rule 4, the verdict line and the controls text lag behind the code.
+  - Rule 4: a job of stage R0 that fails or does not restore is reported by the code as "INCONCLUSIVE (controls: R0
+    ...)" (tsn_run l.299-304), while the rule's sentence "A job of the grid stage that fails ... INCOMPLETE" could be read
+    to include it. Write "a failed R0 (a mismatch, or a job of stage R0 that fails or does not restore its state)".
+  - Sec. 3.5: the fixed-point clause should read "fixed points: <label> (n converged strict fixed points, sigma max, n
+    converged of m searched, repeated chart points merged, n passes with no start in range, statuses)"; with M1-M3 add
+    the error count and the two kinds of unresolved passes.
+  - Sec. 4 S2N (k): the text does not list the mirror case s9 or the fp_start cases that the control checks; add them
+    and the new cases of M2.
+  - IMPLEMENTATION_CHOICES (tsn_common l.164-172): update the search and grid-short sentences after M1-M3.
+
+S4. Disclosures (sec. 0.2) are incomplete.
+  Add: (1) the orchestrator's mirror-point start (sec. 2.6), inferred without computing from the w^2 scaling and the
+  synthetic cap-pinning, and its dry runs of the final code (M4); (2) control R1 (d) builds a T0-P(real) card at every
+  grid point and evaluates its light-neutrino construction and vt chart at one chart point (u = 0.37 in every
+  coordinate): no heavy mass, no leptogenesis, nothing printed but pass/fail; (3) the referee's reading and computations
+  (end of this report). Sec. 0.2's statement "Not computed before the freeze: any T0 leptogenesis at a W_R mass other
+  than m_R; any sigma for a spectrum that such a scan would produce" remains true.
+
+S5. Priors (sec. 5) are slightly inconsistent.
+  "R0 PASS 95 %" leaves 5 % for an R0 failure alone, while "INCONCLUSIVE (controls), INCOMPLETE or INVALID 5 %" must also
+  hold every grid-job failure at a new W_R mass (build report sec. 9 item 6) and, after M1, search errors. Suggest R0
+  PASS 97 % and 7-8 % for the failure row, renormalising the head labels. After M3 the grid-short probability and after
+  M2 the FIXED-POINT-CANDIDATES probability should be re-read (both rise somewhat). The priors must be final before the
+  prefix is hashed.
+
+S6. Scope and limits texts overstate what the cells and the search cover.
+  - Sec. 6 "Scope of every label": the entries now include the continuations of chart points to M*, which Test
+    BAU-L's search did not find at M*. Replace the first sentence by "The entries are the strict passes that Test
+    BAU-L's search, run unchanged at the grid points, finds, and the continuations of their chart points (u, class,
+    card, history held fixed; u_vt relative to the chart ceiling at each M) to a W_R mass where the link holds (sec. 2.6)."
+  - Sec. 6 "The search's limits": "The cells cover such spectra at the grid points, to the cells' tolerance" is false: a
+    pass outside its cell stays outside it (cap-pinned passes have r >= 1.46 > 1.118). Replace by "The cells do not
+    recover them: only other passes that the scans find inside a cell enter." and, after M2, "a chart point is followed
+    while it exists (above the cap it still gives its link mass); a second fixed point of the same chart point is not
+    looked for".
+  - Sec. 1.2 "Range": "the fixed-point search ... removes it for the passes found" -> "for the passes whose search
+    converges". Note also that the cells' +-11.8 % is a tolerance in m_L1; in the W_R mass of the exact fixed point it is
+    +-0.112/|1 - a| in log M for heavy masses scaling as M^a (unbounded for near-linear chart points: trace 3 of M2 is a
+    cell-consistent pass at m_R whose exact fixed point lies at 3.5e12 GeV).
+  - Sec. 1.3 cap bullet: after M2(a) replace "(a pass whose heavy masses grow faster than the cap is lost at its map point
+    and searched from its mirror point: sec. 2.6)" by "(a pass whose heavy masses grow faster than the cap lies above it
+    at its map point; that evaluation still gives its link mass and the secant returns below: sec. 2.6)".
+
+S7. The FULL condition ignores the W_R masses of the fixed points.
+  Location: sec. 3.1; tsn_run l.234-236 (union: link-cap rows only of grid points with cell entries).
+  Problem: with cell entries present, FULL can be declared while a converged strict fixed point sits at an M* whose
+  heaviest link-admitted spectrum (0, 0, sqrt8 M*) has sigma < sigma_hi (for M* > 2.41e13 GeV); FULL's reading ("the
+  heaviest link-admitted spectrum ... has sigma >= sigma_hi") is then wrong. Without cells FULL is unreachable, which is
+  merely conservative.
+  Fix: add for each converged strict fixed point the row (0, 0, sqrt(8) M*) at M* to the FULL condition (both cases
+  become symmetric), or state in sec. 3.1 that FULL's cap-level condition covers grid points only. FULL has prior < 1 %
+  and the same P_U consequence as OVERLAP, hence minor.
+
+S8. Budget (sec. 7): every strict pass is now searched (no range condition on m_L1), and M2 adds about 27 % evaluations
+  on generic maps (and halves them on near-linear ones). Replace "perhaps 300-400 entries in range" by "every strict pass
+  (perhaps 300-500 chart points)" and "20-60 min" by "30-90 min".
+
+Notes
+-----
+
+N1. Double counting (sec. 3.1): harmless for every label (only extremes and "every entry" enter); the recorded median
+  and n count rows. A chart point found at several grid points is searched once; its other grid occurrences are exact
+  values of g at other M_k and could seed the bracket at no cost (fixed_point_iteration keeps only 'also_at').
+N2. Deduplication by spectrum keeps the first source's chart point for the search; strictness at M* is evaluated only
+  for that (card, history), although the merged entry's other sources (in practice: none expected, the Sobol designs
+  differ per card and history) might be strict there. Evaluate strictness at M* for every merged source if cheap.
+N3. fp_start's window uses the grid's top edge (5.05e13) while steps may go to 1.25 m_R (5.65e13): a pass whose map
+  point lies in [5.05e13, 5.65e13) starts at its mirror point and needs one more evaluation. Harmless.
+N4. A converged non-strict fixed point ends the search; a U-shaped g has two roots and the other is not looked for.
+  Scope note for sec. 6.
+N5. Illinois update (fp_next l.824-832) verified: standard Illinois with the retained end-point halved; the bracket is
+  opened between the newest point and the newest earlier point of opposite sign; the step is always inside the bracket.
+  No toy search in about 10^4 ever reported a converged point that is not one.
+N6. Sec. 0.2 item 4 (builder's inference: ceiling-family heavy masses "scale roughly with w") contradicts sec. 2.6's w^2:
+  type-II-dominated, M_R = (w/vt) m with vt proportional to 1/w at the ceiling gives w^2; at a fixed chart coordinate
+  u_vt it is w^(1+u_vt), since vt is proportional to vt_ceil^u_vt (bau_common.vt_chart). It is a disclosed expectation;
+  add "(see sec. 2.6)".
+N7. Small text slips: sec. 0.1 "sigma >= 4.45" should be "sigma > 4.448" (the band's lower bound is strict); draft
+  line 10 exceeds the line width; tsn_common.verdict_line docstring cites "sec. 3.6" (it is 3.5); tsn_run l.365-374 still
+  call the decisive search's crash 'CRASHED (recorded extra)'.
+N8. EMPTY maps to P_U REFORMULATION (D14). Test S itself never mapped an empty decisive set to REFORMULATION (set (b)
+  then decided, P_U INCONCLUSIVE). The scoping's "no consistent pass above sigma_lo" covers EMPTY, so the mapping is
+  defensible, but EMPTY is the weaker negative (it also results if the scans never land in a cell and every search fails
+  to converge). The EMPTY reading should say "search-limited" explicitly; after M2 this matters less.
+N9. The header status sentence is replaced by freeze_tsn.py (STATUS_OLD -> STATUS_NEW), which also refuses an existing
+  destination and checks ASCII, LF and one marker: fine. The new sentence names NOTES/referee_disposition.txt, which must
+  exist at the freeze.
+N10. D3 (cap f_max w_k): with the mirror start, the union now covers cap-pinned super-linear passes at every grid point
+  (previously never searched at k = 0, 1); sub-linear cap-pinned passes at k = 0, 1 are lost at the mirror, but their
+  fixed points lie at >= 5.3e13 GeV, above the MS-bar corner (sigma <= 0.41): harmless for OVERLAP; after M2(a) they are
+  followed.
+
+
+ANSWERS TO Q1-Q10
+=================
+
+Q1. D12 (union decisive): sound.
+  - Double counting: a chart point that is both a cell entry and a converged strict fixed point gives two rows; the rule
+    reads only "some >= sigma_hi", "every <= sigma_lo" and "every >= sigma_hi", so no label changes (N1).
+  - FULL with fixed points alone is unreachable by construction (no link-cap row); with cells present FULL ignores the
+    fixed points' W_R masses (S7). Minor either way (prior < 1 %, same P_U consequence as OVERLAP).
+  - No artefactual OVERLAP from fixed points: convergence is declared only at an evaluated M, with the heavy masses of
+    that evaluation (fp_update l.863-872); strictness is Test BAU's passes() on that exact evaluation, made with every
+    input derived at M* (derive_inputs), Test BAU-L's chart and cap at M* (tsn_fp_job l.762-776); sigma uses
+    sigma_row(fin['M_p'], st['M_star']) = evaluate_entry(m_fixed = m_gen = M*) (tsn_run l.219; tsn_common sigma_row).
+    At M* the cap is automatically satisfied, y_t^PS <= sqrt(4 pi) holds by the chart at M*, and mu_* stays far below
+    Planck (x(1e10 GeV) = 1.0e7, mu_* = 1.0e17 GeV). The only route to an OVERLAP not backed by an exact fixed point is a
+    cell entry, by design within +-11.8 % in m_L1 (about +-20 % in sigma at fixed spectrum), flagged FIXED-POINT-FRAGILE.
+    Caveat for the reading: for near-linear chart points a cell entry's own exact fixed point may lie decades away with
+    a very different sigma (S6); both are legitimate L1-consistent entries if strict.
+
+Q2. The search.
+  - Illinois false position: correct (N5). Secant in (log M, g) with a factor-4 clip: correct. The map/secant choice is
+    the weak point (M2(b)).
+  - False convergence: impossible (never seen in about 10^4 toy searches; by construction).
+  - 'left the range' by extrapolation CAN hide an in-range root: the exit is declared on a proposal; two mechanisms are
+    demonstrated (M2 traces 2 and 4): the secant from the type-II side of a U-shaped g, and wrong-direction map steps
+    for slightly super-linear chart points. Fixes M2(b), M2(c); the grid-short consequence in M3.
+  - FP_SLOPE_MIN = 0.05: not sensible; use 1e-3 (M2(b)): near-linear family 25 % -> 0 % misses with fewer evaluations.
+  - Factor-4 clip: sensible (32 evaluations can still cross the whole range several times); the unclipped map step is
+    used only at the start (bounded by the start window) and in the fallbacks.
+  - 'lost' after the first evaluation for points above the cap: avoidable (M2(a)); the heavy masses are already in the
+    worker result. 'lost' for worker exceptions: wrong (M1).
+  - S2N (k) cases: each tests what it claims (s1 one step; s2 two steps; s3 a constant-r map leaving the raised range;
+    s4 lost; s5 a discontinuous alternation not converged in 32; s6 a period-2 map bracketed by the grid point and the
+    first step; s7 an M^2 map reached by the secant in step 2; s8 a constant-r descent leaving after 29; s9 a cap-pinned
+    M^2 map lost at its map point and exact at its mirror; fp_start's three outcomes). Missing: everything listed at the
+    end of M2.
+
+Q3. D11 refined: defensible for 'converged' and for exits at the top, not for 'lost' or for exits at the bottom, and it
+  is inconsistent with treating 'not started (m_L1 < 1e10 GeV)' as unresolved. Proposed rule and code in M3 (line-root
+  criterion at 1e8 GeV, applied to every pass whose search leaves at the bottom; 'lost', 'not converged' and 'not
+  started' unresolved below the grid; 'error' by M1).
+
+Q4. D2: yes, add a recorded variant, cells only, and correct the rationale (S1).
+  - Bias: D2 can only remove H2 passes at grid points 1-4 relative to Test BAU's literal T_RH = 1e12 GeV (the producing
+    state sits at z_start = 3, so its mass and CP asymmetry scale with T_RH), i.e. towards FAIL or EMPTY, at exactly
+    the grid points (2-4) where fact (v) decides the label. An OVERLAP under D2 is robust to it; a FAIL or EMPTY is not.
+  - Physics does not prefer D2: in H2 the plasma never exceeds T_RH, and the neglected W_R scatterings stay <= 0.05 H at
+    k <= 4 with T_RH fixed.
+  - Variant (recorded, no label depends on it): "H2-FIXED: the four cone cards in H2 with T_RH = 1e12 GeV at grid points
+    1-4 (where 1e12 <= T_g/1.4), Test BAU-L's sizes and seeds, classified by the cells (no fixed-point search: the fixed
+    T_RH is admissible only for M_WR >= 1.82e13 GeV); recorded label 'H2 fixed T_RH (cells, k1-4)' and flag D2-SENSITIVE
+    when that label is OVERLAP or FULL while the head is not, or MARGINAL while the head is FAIL or EMPTY". Cost: Test
+    BAU-L run 1's H2 cone jobs took 4522 CPU-s at m_R (2091 + 1273 + 513 + 645), so 16 jobs are about 18,100 CPU-s, +23 %
+    of the grid stage, about 40 min wall on eight workers. Code: a T_RH override in inputs_from/grid_inputs and 16 extra
+    tasks; one dry run. If the author declines it, sec. 6 must scope FAIL and EMPTY to D2's scaled reheating.
+
+Q5. D3 and cap-pinning: the coordinator's mirror start fixes the main blind spot (toy: every cap-pinned power law,
+  a = 1.1-3, converges at every grid point, including k = 0, 1, which were never searched before). Residual: (i) a cap
+  violation at a later step (an overshoot) still loses the chart point (M2(a), trace 1: root at 2.34e13 GeV missed);
+  (ii) near-linear cap-pinned passes (M2(b)); (iii) sub-linear cap-pinned passes at k = 0, 1 are lost at the mirror, but
+  their fixed points lie above the corner (harmless, N10). The cells never hold a cap-pinned pass (r >= 1.46), so the
+  sentence in sec. 6 that the cells cover lost passes is wrong (S6). With M2(a) no link-based cap is needed.
+
+Q6. Fact (v) for fixed points: the claim is right in form (with sum M^2 = 8 r^2 M*^2, |r - 1| <= 2e-3, the band is
+  x*^2/(16.06 t_K^2) < sigma <= x*^2/(7.17 t_K^2) for strict passes, tighter than a cell's (x^2/20, x^2/5.76]), but
+  x(M*) is not tabulated and the readings in secs. 0.1 and 6 use grid-point language. Thresholds (Test S's primary chain,
+  referee): OVERLAP guaranteed for strict fixed points at M* <= 2.407e13 GeV; sigma > sigma_lo at M* < 3.332e13; sigma
+  < sigma_hi at M* > 2.969e13; sigma <= sigma_lo at M* >= 4.109e13 GeV. Sec. 6's "FAIL ... only if the consistent passes
+  ... sit at the W_R masses of grid points 0-1" holds as a necessary condition; fixed points in [3.233e13, 3.332e13) are
+  inside "grid point 1's W_R masses" but already above sigma_lo. Text in S2.
+
+Q7. Blindness: no pre-freeze computation saw a T0 leptogenesis result, a T0 heavy spectrum or a T0 sigma at a W_R mass
+  other than m_R. T0 quantities computed at the grid points are inputs only (grid_inputs.py, R3) and, undisclosed,
+  control R1 (d)'s light-sector Card.point at u = 0.37 (S4). The synthetic runs use Test BAU-L's synthetic texture with D
+  scaled by T0's Dirac-mass ratios (inputs) and Test S's synthetic pins. Missing disclosures: the mirror start and its
+  origin; R1 (d); the referee's computations (x(M) at four non-grid masses on Test S's chain; toy maps). The referee also
+  read synthetic dry run 9's fixed-point step traces (synthetic texture; disclosed here).
+
+Q8. Rules 1-8: rule 4 needs M1's sentence and S3's R0 clarification; the INCONCLUSIVE (grid short) definition changes
+  with M3. Order and freeze procedure are sound: freeze_tsn.py copies the final draft to the protocol path with the status
+  sentence replaced, refuses an existing destination and prints the prefix sha256; a dry tsn_controls run then confirms
+  it (one marker, PROTOCOL already set to that path in tsn_common l.57) before EXPECTED_SHA is set; a real
+  tsn_controls --run N and tsn_run --run N follow. Two points: everything of this report that is adopted (text and
+  priors) must be in the draft before freeze_tsn.py runs, and the synthetic run of M4 must use the code that is frozen
+  except for the EXPECTED_SHA line (record practice).
+
+Q9. Priors: internally consistent except the failure mass (S5): R0 failure alone is given 5 %, the same as all of
+  INCONCLUSIVE (controls), INCOMPLETE and INVALID together. The location rows (45/30/15/5) and the head labels
+  (27/4/30/27/<1/7, plus 5) add up, and FRAGILE 20 % + CANDIDATES 30 % given OVERLAP leave 50 % for both supporting,
+  which is coherent.
+
+Q10. Other: M4 (untested final code); S8 (budget); S6/S2/N6/N7 (text). Nothing else found that could invalidate the run:
+  the rebinding's static audit, R1 (a)-(g), R2, R3 and the R0 comparison are complete; the R0 reference is pinned with
+  provenance; the pool, the restore checks and the checkpoint are as in Test BAU-L; dry run 9 reproduced R0 with
+  deviation 0 on 303 synthetic exact points.
+
+
+THE REFEREE'S READING AND COMPUTATIONS (for sec. 0.2)
+=====================================================
+Read: the files listed at the top (protocol drafts v1/v2, make_draft_v2.py, build report, scoping note, freeze_tsn.py;
+tsn_common/tsn_run/tsn_controls; dry logs tsn_controls runs 9-10 and tsn_run run 9 with tsn_run_run9.json, a
+synthetic record); Test S's protocol and results; Test BAU-L's results section; Test BAU secs. 1.7-1.9; the code of
+tss_common.py (chain, links, labels), bau_common.py and baul_common.py named above. Not read: any record of Test BAU-L
+run 1, any real tsn output (none exists).
+Computed (session scratchpad, not kept in the repository): (1) toy-map tests of tsn_common's fixed-point search,
+imported unchanged, and of patched copies of fp_update/fp_next in the scratch files (hand-made heavy spectra; no
+physics); (2) x(M) = mu_*(M)/M on Test S's frozen primary chain (MS-bar, two loops) at the grid points (equal to
+TYPED_X to 12 digits) and at the four W_R masses where the fixed-point band edges cross sigma_hi and sigma_lo
+(2.407e13, 2.969e13, 3.332e13, 4.109e13 GeV), plus x at 1e10, 1e11, 1e12 GeV (1.0e7, 1.25e5, 1.55e3), and g_2(M) on
+the same chain at six W_R masses from 1e10 to 5.65e13 GeV (for cap/M = f_max sqrt2/g_2 = 3.95-4.16). These are
+spectrum-independent, like fact (v). No T0 quantity at any W_R mass.

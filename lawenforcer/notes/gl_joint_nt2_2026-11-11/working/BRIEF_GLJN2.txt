@@ -1,0 +1,137 @@
+BRIEF: TEST GL-JN2 -- the point-A neutrino test rerun at a heavier third neutrino (11 Nov 2026)
+
+Author's request (11 Nov): "Yes, run it", in answer to "Run a pre-registered rerun at a heavier third neutrino to
+settle the Higgs margin?". Written by the main session. You build, freeze, run and report; an independent referee
+reads it afterwards.
+SR = <repo>\spectral_route_2026-09\ ; N = SR/notes/ ;
+GL = N/gl_mechanisms_2026-11-06/ ; J1 = N/gl_joint_nt_2026-11-10/ (Test GL-JN: READ-ONLY for you).
+Your folder (new, yours alone): N/gl_joint_nt2_2026-11-11/ with working/ (protocol, witness) and gljn2/ (code, jobs,
+outputs). This brief is working/BRIEF_GLJN2.txt.
+
+1. Why
+Test GL-JN (10 Nov; J1/working/GLJN_PROTOCOL.txt, J1/gljn/GLJN_REPORT.txt, J1/working/referee_gljn.txt, and
+J1/working/DISPOSITIONS_GLJN.txt, which takes precedence) asked whether one point on GL-HE's point-A boundary holds
+the vacuum, the Higgs, the signs and a non-thermal neutrino fit together (requirements N1-N6). Its verdict after
+refereeing: GL-JN-JOINT (re-tuned 1) by the frozen rule, with N3 on the lower edge and unresolved.
+- The frozen candidate rule picked the smallest branching ratios. Those fits have a light third heavy neutrino (f_3
+  0.04-0.08) and give M_h = 122.29 GeV with dK1 against a window of 125.2 +- 3 GeV: 0.09 GeV inside in one convention.
+- M_h rises with f_3 on A's boundary family: 122.3 below f_3 0.08, 123.1 at 0.24, 125.5 at 0.444, 127.5 at 0.568.
+- A candidate chosen after the results, X5 (the admitted fit with f_3 nearest A's own 0.4: f_3 0.444, M_3 4.166e13
+  GeV), has N1-N6 at iteration 0 with M_h 125.50 GeV. It was not closed to iteration 1, the referee did not rerun its
+  ORDER, and it cannot carry a verdict.
+So the open question is narrow: with a candidate rule that is fixed in advance and does not prefer a light third
+neutrino, does the joint point exist with room in the Higgs mass, closed and with ORDER checked independently?
+
+2. What is NOT blind (say this in the protocol, in your own words, with the numbers)
+- The trend above and X5's iteration-0 record (J1/gljn/out/S2_c5_it0.json, S3_c5_it0.json): N1-N6, M_h 126.85 without
+  and 125.50 with dK1, a 1.006, k 1.139, BR 2.16e-2, N6 residual +1.4 %.
+- The referee's spread at X5: conventions 125.48-125.68; the scale of B 123.89-128.39.
+- The 17 admitted fits of GL-JN's stage S1 (J1/gljn/out/S1_candidates_run2.json): only two have f_3 in [0.3, 0.5]
+  (0.4441 = X5 and 0.4535, twins in M_1 and M_2); the next are 0.2409 and 0.5682 (the cap).
+- The target of the new rule, A's own Majorana coupling 0.4, was first used for X5, after results. It is A's declared
+  number and not read off the Higgs trend, but the choice to use it was made knowing the trend.
+What IS blind: any fit from new seeds; X5 at iteration 1 or 2; the twin 0.4535 on the engine side; ORDER with more
+starts and the Hessian with its zero modes identified at these candidates; the variations of s.4 below at any
+candidate other than the referee's own numbers.
+My prior, before any new number: JOINT-ROOM 70 %, JOINT-EDGE 8 %, NEUTRINO 12 % (closure or H3 admission lost in the
+candidate's own frame), HIGGS 6 %, ORDER 3 %, NOWINDOW or a failed control 1 %. Give your own in the protocol.
+
+3. Design (fix the details in the protocol before any decisive number)
+Machinery: GL-JN's, imported read-only with pinned sha256 (J1/gljn/gljn_common.py, gljn_eng.py, gljn_s2.py,
+gljn_nu.py, gljn_server.py and what they import; note that they assert GL-JN's own freeze, so you will need thin
+wrappers or your own copies with the hash of the source recorded; never edit J1). Requirements N1-N6 are GL-JN's
+(its protocol s.1 and s.3.5-3.7) with the changes below.
+Stage S0, controls (before the freeze):
+  C1  X5's stored iteration-0 engine record reproduced by your set-up (M_h 126.85 / 125.50 to 1e-3 GeV, k, a, (iv)).
+      This is a stored record of a candidate; it is a control, and it is listed in s.2 as not blind.
+  C2  The variation machinery of s.4 reproduces the referee's table at GL-JN's candidate C1 (iteration 1 record,
+      J1/gljn/out/S2_c1_it1.json): frozen convention 122.290; the engine's other convention (EXT) 122.213; exact
+      heavy spectra 122.417; M_t +-0.30 GeV 123.08 / 121.51; alpha_s +-0.0009 121.30 / 123.29 (referee_gljn.txt S2,
+      Q2; its code J1/working/referee_gljn/ref_lib.py, ref_sm.py may be imported read-only or re-implemented; say
+      which). Tolerance 0.02 GeV.
+  C3  One stored neutrino row reproduced (X5's S3 row: BR 2.163e-2).
+Stage S1, the pool. GL-JN's 17 admitted fits (stored; not rerun) PLUS the admitted fits of new searches in A's frame
+  with GL-NT's gate K0 and history H3 unchanged and NEW seed keys: two per angle setting (four searches). Distinct
+  points as in GL-JN (1 % in all three masses).
+Candidate rule (fixed now; one declared choice, the target):
+  T = 0.40, A's own Majorana coupling. Rank the distinct pooled fits by |f_3 - T| with f_3 = sqrt2 M_3/v_A.
+  K1 = the nearest; K2 = the second nearest; K3 = the nearest among the NEW-seed fits if it is not K1 or K2 and
+  its f_3 lies in [0.20, 0.5682]; K4 = the nearest with a branching ratio below 1e-2 if it is none of the others
+  and its f_3 lies in [0.20, 0.5682]. At most four. (K1 is expected to be X5 or a new fit; either is allowed.)
+Stage S2 / S3, per candidate: GL-JN's chain (S2a strict, S2a solved with the amplitude a counted, S2b only if N1
+  and N2 hold and N3 fails the full window) and its closure, with these changes:
+  - Iteration 1 is run for EVERY candidate that has a frame at iteration 0, whether or not N6 already holds, so
+    that the couplings in the running are the fit's in the candidate's own frame. Iteration 2 only if N1-N5 hold at
+    iteration 1 and N6 alone fails. The flags are those of the last iteration.
+  - N2 at the last iteration: ORDER from at least 44 starts (16 or more random, your own seed, different from
+    GL-JN's 77 and from the referee's) AND the spherical Hessian at D5 with its zero modes counted against the
+    dimension of the gauge orbit of D5 (the referee found ten; ref_lib.py), lowest non-zero eigenvalue > 0.
+  - N5 in the candidate's own frame as GL-JN's, and reported also with the engine's own type-II coefficient
+    (referee S5). vt as GL-JN's rule; report the N6 residual at the S1 vt, the window's lower edge and its
+    geometric mean (referee S3, m7).
+  - The window is the record's: 125.2 +- 3 GeV, that is 122.2 to 128.2 (not 122 to 128).
+
+4. The Higgs margin (the point of this test; fix it in the protocol)
+At a candidate's last iteration compute M_h with dK1 in:
+  V0 the frozen convention of GL-JN (the engine's M1 where B > 0, as gljn_eng.record does);
+  V1 the engine's other convention (EXT at the matching scale);
+  V2 exact heavy spectra in the thresholds (scalars, vectors, fermions; this holds the full heavy-neutrino log,
+     referee S1);
+  V3 V1 and V2 together;
+  V4, V5 M_t = 172.57 + 0.30 and - 0.30 GeV (SM side and y_t target together, the third-family fit re-solved);
+  V6, V7 alpha_s = 0.1180 + 0.0009 and - 0.0009 (the same).
+  Reported, not graded: the matching scale 0.5 to 2 m_R with B held and with B recomputed (the referee's two tables).
+  The window's +-3 GeV is the record's allowance for exactly those uncomputed higher-order terms (referee S2), so
+  the scale tables are not a requirement on top of it. Say this.
+"With room" (N3R): V0, V1, V2 and V3 all lie in [123.2, 127.2] (at least 1 GeV inside either edge) AND V4-V7 all lie
+  in [122.2, 128.2], with a long-lived or stable vacuum at each.
+
+5. Verdict words (the main session's; propose exact rules in the protocol)
+  GLJN2-JOINT-ROOM  a candidate with N1-N6 at its last iteration (iteration 1 or 2) and N3R.
+  GLJN2-JOINT-EDGE  a candidate with N1-N6 at its last iteration, and none with N3R.
+  GLJN2-HIGGS       no JOINT candidate; the best candidate has N1, N2 and fails N3 after S2b, or fails N4.
+  GLJN2-ORDER       no JOINT candidate; the best candidate has N1 and fails N2.
+  GLJN2-NEUTRINO    no JOINT candidate; the best candidate has N1-N4 and fails N5 or N6 after the closure; or the
+                    pool has no fit with f_3 in [0.20, 0.5682].
+  GLJN2-NOWINDOW    no candidate has N1.
+  Sub-label "(re-tuned n)" as in GL-JN, the amplitude a counted. The best candidate decides (farthest along the
+  chain; then N3R; then the smaller re-tuned set; then |f_3 - T|). A failed control: no verdict; stop and report.
+R5 (fixed now): no outcome lowers the count. JOINT-ROOM means that the accommodating benchmark of GL-JN exists away
+  from the window's edge, at the price of one more declared choice (which admitted fit). List the benchmark's
+  declared numbers as GL-JN's report s.7 does after its corrections (lambda_N and Lambda_b included).
+
+6. Also report (not part of the verdict)
+- Per candidate: M_WR, v, the three heavy masses, the left-triplet levels, m_1, the sum of the light masses, m_bb,
+  BR, T_RH, m_phi; the N_2/N_3 cancellation factor in the light masses (referee S4); the Majorana matrix in the Dirac
+  basis (referee S8); the type-II read-out.
+- The deeper doublet point (GL NOTE s.5.1 GL-O, s.6.1 GL-W; DISPOSITIONS_GLJN.txt): its depth against D5 in the tuned
+  tree potential, lambda(m_R), and the estimate 8 pi^2/(3 |lambda|) beside the 400 needed. ESTIMATE; no bounce is
+  asked for. Say that none was computed.
+- GL-NT's limits, carried (D5 during inflation, the inflaton's other decays, instantaneous reheating, T_RH below
+  about M_2/12).
+
+7. Rules
+- Pre-registration: write working/GLJN2_PROTOCOL.txt; after the controls and before any decisive number, freeze it:
+  a line "----- marker: everything above this line is frozen -----", the sha256 of the bytes through that line
+  (without its newline) in working/GLJN2_FREEZE_WITNESS.txt with the UTC time and the pins of your code.
+  Deviations (D1, ...) and results (R1, ...) go below the marker. Never edit above it.
+- Label every statement THEOREM / COMPUTER-ASSISTED / NUMERICAL / ESTIMATE / ARGUED. A multistart search is
+  NUMERICAL, not a proof.
+- Do not edit any existing file outside your folder. Every other folder is read-only, J1 included, and so is
+  N/gl_joint_2026-11-10/ (another session's). No git commands that change anything. No network.
+- Engine side: "<home>/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe" -B with
+  PYTHONPATH="<repo>\\spectral_route_2026-09\\scripts\\_deps" and
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1. Neutrino side: GL-NT's code needs python 3.11 without
+  _deps (GL-JN protocol s.3.1, s.10 say how both were run).
+- The machine is busy: Test M-J's run holds twelve below-normal-priority processes for a day or more. At most TWO
+  of your processes at a time, started at least 75 s apart (the engine load takes about two minutes and several GB;
+  three loading at once have crashed with out-of-memory). GL-JN's timings: a full record 21 minutes, an amplitude
+  solve 3 to 5 minutes, a 44-start search about 31 minutes, K0 + H3 about 20 minutes per search. Aim to finish in
+  under eight hours; say what you cut.
+- A Windows update restarted this machine last night and killed a run. Write outputs as you go, never overwrite,
+  and make every stage restartable from its stored outputs (a rerun after a kill is a recorded deviation).
+- Write bash heredocs only for plain text; write files with backslashes or quotes with the Write tool.
+- Keep every output (failed runs renamed, not deleted). Text reports as .txt, lines up to 118 characters, LF only.
+- Deliver: working/GLJN2_PROTOCOL.txt (results below the marker), gljn2/GLJN2_REPORT.txt (verdict first, the
+  numbers that carry it, controls, deviations, what was not done, what a referee should check first, files), and a
+  short hand-back message with the verdict and the numbers that carry it. Report failures as failures.

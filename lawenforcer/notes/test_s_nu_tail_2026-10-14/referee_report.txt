@@ -1,0 +1,479 @@
+Test S-nu-T -- referee report on the protocol before the freeze (referee, 14 October 2026)
+=========================================================================================
+
+Reviewed: NOTES/protocol_draft_v2.txt (sha256 2795708e...), = draft v1 (5e18613c...) + make_draft_v2.py (1b8d590a...);
+NOTES/build_report.txt, NOTES/SCOPING.txt; SR/scripts/tst_common.py 918ce5c1..., tst_controls.py 6f612d69..., tst_run.py
+b39e01c4... (the build report's final values; recomputed). Every pin of protocol sec. 0.4 recomputed: all match.
+NOTES/freeze_tst.py appeared during the review (read, not run). SR = spectral_route_2026-09/,
+NOTES = SR/notes/test_s_nu_tail_2026-10-14/. Line numbers refer to the files as reviewed.
+
+
+1. Summary verdict
+------------------
+FREEZE AFTER FIXES.
+
+The machinery is sound. The tail rebinding is read where the protocol says (bau_common lines 1564 and 1623, at call
+time), it is worker-local and it is restored by identity. The deduction of sec. 1.4 is correct for the exact evaluator.
+The copied fixed-point loop equals the frozen one. Its path does not depend on TAIL_Z at all: fp_update reads only
+existence, acceptance and the spectrum. The A2 construction is Test BAU-E's E2 exactly. Nothing I found shows a T0
+spectrum evaluated before the freeze under a varied tail rule or temperature.
+
+Two Major findings must be fixed before the freeze. Both concern the outcome the test would cite against Test S-nu,
+EDGE-DEPENDENT.
+ - M1. The EDGE-DEPENDENT citation qualifier says "at Test BAU's frozen tail threshold only". That contradicts the
+   protocol's own sec. 1.4. The other heads get no qualifier, and the coded EDGE-ROBUST reading misstates the tail rule.
+ - M2. The exclusion of grid point 2 from the re-search rests on an argument that the run-1 record itself contradicts.
+   It can only bias the head towards EDGE-DEPENDENT. The fix is cheap: about 11,500 CPU-s per threshold.
+
+The Minor findings S1-S7 close a gap in rule 4 (stage-A evaluation errors), an artefact in the FULL label, a missing
+control for the fast objective, a printed flag, the restoration check at the recorded threshold, a restart policy and a
+wrong number in the priors' reasoning. The Notes are wording.
+
+
+2. Findings
+-----------
+
+MAJOR
+
+M1. The EDGE-DEPENDENT qualifier and reading contradict sec. 1.4. The other heads have no qualifier. The coded
+    EDGE-ROBUST reading misstates the rule.
+    Location: protocol sec. 3.3 [D13]; sec. 6 (EDGE-DEPENDENT bullet); tst_common.READINGS (lines 986-998), printed as
+    the verdict line's "reading:".
+    Problem.
+    (a) Sec. 3.3 attaches "at Test BAU's frozen tail threshold only; edge-dependent at z_tail = 2" to P_U SUPERSELECTED
+        under EDGE-DEPENDENT. Sec. 1.4 is fixed before the run and holds under every outcome. It establishes that the
+        OVERLAP survives z_tail = 2.9 (21 fixed-point carriers) and 3/1.4 (7 carriers), so "only" is false. This
+        qualifier is the text that later citations would carry (D13).
+        READINGS['EDGE-DEPENDENT'] says "rests on producers with z_tail < z_start <= 3". Sec. 6 itself narrows that to
+        2 < z_start <= 2.14.
+        Neither text gives the scope (a re-search of grid points 3-7 only; see M2).
+    (b) D13 says the test attaches a qualifier. Sec. 3.3 defines none for INCONCLUSIVE, INCOMPLETE or INVALID (25 % of
+        the priors' mass), so the citation after such a run is undefined.
+    (c) READINGS['EDGE-ROBUST'] reads "some L1-consistent strict pass with its producer at z_start <= z_tail ... has
+        sigma >= sigma_hi". The rule does not require this. A strict pass needs R_lo >= R_thr over all stages and
+        R_core,lo >= R_thr/2 over the non-tail stages. Its dominant state may still be a tail stage beyond z_tail that
+        supplies most of R_lo; the interior count (sec. 2.5) exists to measure exactly this. Sec. 6's wording ("no stage
+        beyond z_start = 2 carrying the pass", Test BAU-E's) is correct; the coded string is not.
+    Fix. Exact texts; if M2 is fixed by adding grid point 2, write "2-7" for "3-7".
+    - Sec. 3.3: replace the bullet with
+      "- No frozen label is changed. Test S-nu's P_U SUPERSELECTED stands; this test attaches a qualifier to its
+        citation: "edge-robust at z_tail = 2" (EDGE-ROBUST); "robust down to z_tail = 3/1.4 (record, sec. 1.4);
+        edge-dependent at z_tail = 2 within a re-search of grid points 3-7" (EDGE-DEPENDENT); "robust down to
+        z_tail = 3/1.4 (record, sec. 1.4); z_tail = 2 undecided (Test S-nu-T <head>)" (INCONCLUSIVE, INCOMPLETE,
+        INVALID)."
+    - Sec. 6, EDGE-DEPENDENT bullet: replace with
+      "- **EDGE-DEPENDENT.** Under z_tail = 2 no L1-consistent strict pass that the re-search finds at grid points 3-7
+        (cells and fixed points), and no carrier, reaches sigma_hi. The record keeps the OVERLAP down to z_tail = 3/1.4
+        (sec. 1.4), so the OVERLAP rests on producers at 2 < z_start <= 2.14 at their link mass. Test S-nu's verdict
+        stands under its frozen rules; it is cited with the qualifier of sec. 3.3. The negative is search-limited
+        (Test BAU-L's search with Test S-nu's seeds, grid points 3-7)."
+    - tst_common.READINGS:
+      'EDGE-ROBUST': 'the OVERLAP survives the stricter tail rule: some L1-consistent strict pass has sigma >=
+        sigma_hi while its stages with z_start > z_tail at the W_R mass of its leptogenesis supply at most half of
+        R_thr (Test BAU-E\'s standard); Test S-nu\'s P_U SUPERSELECTED does not rest on stages between z_tail and 3
+        carrying the pass (kinematics, not dynamics; Test S-nu sec. 6 caveats)',
+      'EDGE-DEPENDENT': 'no L1-consistent strict pass that the re-search at grid points 3-7 finds (or that a carrier
+        keeps) reaches sigma_hi under the stricter tail rule; the record keeps the OVERLAP down to z_tail = 3/1.4
+        (protocol sec. 1.4), so it rests on producers with z_tail < z_start <= 3/1.4 (its verdict stands under its
+        frozen rules; cite it with the qualifier of sec. 3.3; search-limited)',
+      Add the qualifier of sec. 3.3 to the verdict line after "reading:" (all heads), or state in sec. 3.4 that the
+      qualifier is reported with the verdict.
+
+M2. Grid point 2 is excluded from the re-search on an argument that does not hold.
+    Location: protocol sec. 1.6 (D14), sec. 2.3 (second bullet), sec. 6 (scope); build report D4 and D14;
+    tst_common.KS_B.
+    Problem. Sec. 2.3 argues: "every strict fixed point started at grid points 0-2 converged at M* >= 2.91e13 GeV, above
+    the 2.407e13 GeV where a fixed point reaches sigma_hi". That does not justify dropping grid points 0-2 from a
+    re-search.
+    (a) The statistic describes run 1's chart points. The re-search replaces the pass-objective polishes (line 1564
+        moves their starts and their endpoints), so the statistic does not transfer.
+    (b) The mechanism that would make it transfer is that a strict fixed point lies at M* >= M_k because its producer
+        sits at the edge at M_k and its mass does not move with M_WR. The run-1 record breaks it. Published rows (my
+        sec. 4, item 3):
+        - 3 of the 77 strict fixed points lie below their start grid point, at M*/M_k = 0.722, 0.786 and 0.835.
+        - k0 L-II-U|H1: producer interior at M_0 (z 1.23).
+        - k0 L-II-Y|H2 and k1 L-II|H2: producers at the edge (z = 3.000). The producing mass falls in proportion to
+          M_WR (3.000e12 -> 2.355e12 GeV for M 4.518e13 -> 3.551e13 GeV), so z stays at 2.996 and 2.940 and the
+          point stays strict.
+        From grid point 2 (2.8915e13 GeV) the same ratios land at 2.27e13 GeV (0.786) and 2.41e13 GeV (0.835). Any
+        ratio below 0.8325 lands below M_A = 2.407e13 GeV, where every strict fixed point has sigma >= sigma_hi
+        (Test S-nu sec. 1.6).
+        On the synthetic texture (T5 log, dry run 14) a k1-started strict fixed point converges at 0.66 M_1 =
+        2.385e13 GeV.
+    (c) The threshold is misquoted. 2.407e13 GeV is where sigma >= sigma_hi becomes certain; it remains possible up to
+        M_C = 2.969e13 GeV (strict upper band edge), above 2.91e13. Run 1's k2 fixed points (sigma 0.96-1.00) are
+        excluded by their spectra, not by M* alone.
+    (d) Grid point 2's strict cell band (0.81, 2.82] reaches sigma_hi when M_eff^2/sum M^2 <~ 0.62. Run 1's strict
+        fixed points span 0.54-1.00 in that ratio. "Its best run-1 cell entry had sigma 1.26" is again a statement
+        about run 1's chart points.
+    Omitting grid point 2 can only remove OVERLAP carriers. It therefore biases the head towards EDGE-DEPENDENT, the
+    outcome that would be cited against Test S-nu. Grid points 0-1 matter much less: they need M*/M_k <= 0.67 and
+    <= 0.53 to reach M_A, and run 1's minimum was 0.72.
+    Fix (preferred). Add grid point 2 to stage B at the decisive threshold (or at both thresholds): KS_B =
+    (2, 3, 4, 5, 6, 7).
+    - Cost (Test S-nu run 1's k2 job seconds): 11,472 CPU-s per threshold (L-II H1 2,862 s, L-II H2 2,018 s, L-II+ H1
+      1,732 s, L-II-Y H1 1,290 s, L-II+ H2 1,222 s, L-II-Y H2 946 s, L-II-U H1 831 s, L-II-U H2 571 s). That is about
+      +25 min wall per threshold; the 2,862 s L-II H1 job joins the five that set the packing.
+    - Code: tst_common.KS_B. For the decisive threshold only, give tst_run.body a grid list per threshold and pass ks
+      per z to decisive_at.
+    - Text: sec. 1.6, replace "Not re-run [decision D14]: grid points 0-2 (no run-1 carrier started there; sec. 2.3)"
+      with "Not re-run [decision D14]: grid points 0-1 (sec. 2.3)". Rewrite sec. 2.3's second bullet along the lines
+      of the minimum text below, for grid points 2-7 re-searched and 0-1 omitted (they need M*/M_k <= 0.67 and <= 0.53;
+      run-1 minimum 0.72). Update sec. 0.1 ("grid points 3-7"), sec. 2.3's first bullet, sec. 6 ("grid points 3-7"),
+      sec. 7's budget and the build report's D4/D14. The verdict-line range text is produced by the code from ks.
+    Fix (minimum, if the scope stays 3-7). Replace sec. 2.3's second bullet with
+      "- Why grid points 3-7 (Test S-nu run 1's record): every cell carrier lies there and every strict fixed point
+        with sigma >= sigma_hi started there (k3 3, k4 3, k5 6, k6 7, k7 6). The cells of grid points 0-1 cannot reach
+        sigma_hi (fact (v)); grid point 2's strict band (0.81, 2.82] can, though its best run-1 cell entry had sigma
+        1.26. A strict fixed point whose producer sits at the tail edge at its grid point and does not move with M_WR
+        converges at M* >= M_k; but run 1 has 3 of 77 strict fixed points below their start grid point (0.72-0.84
+        M_k, from k0-k1: an interior producer, and two H2 producers whose mass falls with M_WR), and a ratio below
+        0.833 from grid point 2 lands below M_A = 2.407e13 GeV, where every strict fixed point reaches sigma_hi. Passes
+        found at grid points 0-2 under the stricter rule are not searched here, so an EDGE-DEPENDENT head is scoped to
+        grid points 3-7 (a bias towards EDGE-DEPENDENT, accepted for the budget)."
+    and scope every EDGE-DEPENDENT text as in M1.
+
+MINOR
+
+S1. Rule 4 is incomplete: a stage-A evaluation that fails at the decisive threshold silently drops a carrier.
+    Location: tst_common.summarise_design_a (lines 706-710: an evaluation with ok False is listed in rep['errors'] and
+    skipped); tst_common.carrier_rows_at / strict_at (an error counts as "not strict"); tst_run.decisive_at (line 146:
+    n_err counts only search errors and detail disagreements); protocol rule 4 and sec. 3.1.
+    Problem. Through D9 the carriers are part of the decisive set. A carrier whose z_tail = 2 evaluation raises is
+    treated as not strict, which can only push the head towards EDGE-DEPENDENT. It is neither INCONCLUSIVE nor a search
+    error, and it is not printed. The same holds at the recorded threshold, and in the A2 columns, where it biases the
+    TEMPERATURE label towards FRAGILE. Such an error is improbable (the identical task succeeded at z = 3), but the
+    protocol treats the analogous impossible event, a failed deduction check, as INCONCLUSIVE.
+    Fix.
+    - tst_run.decisive_at, after line 145:
+          n_aerr = (sum(1 for c in carriers if not (ares.get((c['i'], 'z', z)) or {}).get('ok')) if use_car else 0)
+          n_err = len(fp['errors']) + fp['n_detail_bad'] + n_aerr
+      Also return n_aerr, and print "stage-A errors at z_tail 2: n ; at other columns: n" in the verdict line.
+    - Rule 4: add "A stage-A evaluation that fails at a tail-threshold column counts as a search error at that
+      threshold (sec. 3.1); one that fails at a temperature column is recorded, and that carrier counts as not strict
+      at that factor. Both numbers are printed in the verdict line."
+
+S2. FULL is an artefact here (carriers pre-selected by sigma, grid points 0-1 absent).
+    Location: protocol sec. 2.4 [D9], sec. 3.1; tst_common.union_labels.
+    Problem. Test S's FULL means that every L1-consistent strict pass, and the link-cap rows, have sigma >= sigma_hi.
+    - The carriers were selected by sigma >= sigma_hi. The 74 other run-1 L1-consistent strict entries are not
+      re-evaluated, so a union that is FULL only through carriers is not a FULL.
+    - The re-search omits grid points 0-1 (and 0-2 under the current D4). Their cells are always below sigma_hi by
+      fact (v), and they made FULL impossible in Test S-nu.
+    So a printed FULL would overstate. The head is unaffected (FULL and OVERLAP both give EDGE-ROBUST); the label is
+    printed and would be read.
+    Fix. In union_labels, after lab and par are computed:
+          rs = N.label_over(*build(dec['rows_c'], dec['caps_c'], fp['fp_rows'], fp['fp_caps'], [], []),
+                            s1_pass=s1_pass)
+          if lab['label'] == 'FULL' and rs['label'] != 'FULL':
+              lab = dict(lab, label='OVERLAP', full_demoted='carriers')
+    Do the same per X-parity. Sec. 2.4: add "Because the carriers were selected by sigma >= sigma_hi and grid points 0-1
+    are not re-searched, FULL is not tested: a union that meets the FULL condition is reported as OVERLAP (FULL)". The
+    simplest form is to report every FULL as "OVERLAP (FULL)".
+
+S3. The priors' reasoning quotes wrong numbers.
+    Location: protocol sec. 5, the paragraph after the table.
+    Problem. "the cell carriers' R_lo of 5-23". The 17 cell carriers have R_lo 1.06-14.9 (published entries,
+    builder_scratch/carriers_extract_output.txt): L-II-U H1 at k3-k6 5.1-14.9, k7 H1 2.0-4.7, the two H2 entries 1.06
+    and 14.0, and the L-II+ entry 1.21. The weakest carriers would not survive a 2/3 scaling, which matters for the
+    stated reasoning.
+    Fix. Replace "the cell carriers' R_lo of 5-23" with "the cell carriers' R_lo of 1.06-14.9 (5.1-14.9 for the L-II-U
+    H1 cells at k3-k6; the k7 and H2 cells at 1.06-4.7 would not survive a 2/3 scaling)". The probabilities may stay
+    (written before the run; disclose any revision).
+
+S4. An EDGE-ROBUST resting on the cells' tolerance alone is not visible in the verdict line.
+    Location: protocol secs. 2.5, 3.4; tst_run.decisive_at; tst_common.verdict_line.
+    Problem. Test S-nu's Observation 1 showed an OVERLAP resting on one cell entry 5 % above sigma_hi. The re-search will
+    again polish producers to the new edge z_start -> 2-, and a k3 cell's sigma band straddles sigma_hi. Test S-nu's
+    FIXED-POINT-FRAGILE/CANDIDATES flags are computed (fp['fragile'], fp['candidates']) but not printed. The interior
+    count is printed, but not whether an interior pass reaches sigma_hi.
+    Fix. Record and print a flag "CELL-ONLY": the union is OVERLAP or FULL, but no converged strict fixed point and no
+    carrier has sigma >= sigma_hi (rows with flag in tss_common.LABEL_FLAGS). Also print Test S-nu's two FIXED-POINT
+    flags when set.
+    Sec. 2.5: add "CELL-ONLY (printed): the union is OVERLAP or FULL while no converged strict fixed point and no carrier
+    reaches sigma_hi: the head rests on the cells' tolerance (Test S-nu Observation 1)."
+
+S5. No control checks that the workers' fast objective (bau_common line 1564) follows the rebinding.
+    Location: protocol sec. 4 T1; tst_controls.t1_task (line 1623 only).
+    Problem. T1(c) checks only the exact evaluator's tail set. Stage B's polish depends on line 1564. If that line did
+    not follow the rebinding, the polish would keep producers at z = 3, which are now tail. Stage B would then find
+    fewer strict passes (a bias towards EDGE-DEPENDENT), and R0 (z = 3) cannot see it. Python semantics and T2 make
+    such a failure implausible. The functional evidence exists only in a dev log: synthetic dry run 3, where the strict
+    passes at z_tail 2 have their dominant state up to z_start 1.99999989.
+    Fix (either).
+    (a) Add T1(e). Build the kappa tables once in the controls (bau_common.build_tables, about 6 min), then use a pool
+        with initializer bau_run._init(tabs). In spawned workers, for z in {2, 1} and both histories, run fast_eval
+        (Test BAU-L's synthetic texture, chart U, grid point 3's inputs, 2^12 Sobol points of one class) at z and at 3.
+        Pass if J_fail is identical at every point and J_pass differs for at least one point.
+    (b) Minimum. Add to the record, per stage-B job, the largest z_start of the dominant state among the
+        cand-pass/over-pass exact points (it must sit just below the job's z_tail). Cite synthetic dry run 3 in sec. 4
+        as the pre-freeze evidence.
+
+S6. At the recorded threshold, a fixed-point worker that does not restore its state is not checked.
+    Location: tst_run.body, lines 300-318 (only the decisive threshold's fp['restored'] is checked); rule 4.
+    Problem. Rule 4 makes a failed job at the recorded threshold "recorded (that threshold's label is not computed)".
+    A z_tail = 1 search worker that does not restore its state still yields a computed, printed label.
+    Fix. In tst_run.body, before building `recorded`:
+          for z in zs:
+              if (z != S.Z_DECISIVE and not DZ[z].get('failed')
+                      and not DZ[z]['sets']['decisive']['fp'].get('restored', False)):
+                  DZ[z] = dict(z=z, failed='a search worker did not restore its state')
+    Rule 4: "... a failed job, or a search worker that does not restore its state, at the recorded threshold is
+    recorded (that threshold's label is not computed)".
+
+S7. There is no restart policy.
+    Location: rule 4 and rule 5.
+    Problem. INVALID (any crash, now including the decisive search) and INCOMPLETE end the test. Nothing says whether
+    a run interrupted by an external cause may be repeated. Test S-nu's run needed a keep-awake fix. Without a rule, a
+    repeat after a disappointing partial run looks like a forking path.
+    Fix. Add to rule 4: "After INCOMPLETE or INVALID caused by an external interruption (sleep, power, OS), the run may
+    be repeated once, unchanged, as the next run number; the first run's logs, records and checkpoint are kept and
+    cited below the marker. Any other repetition, or any code change, is a new test."
+
+NOTES
+
+N1. Sec. 0.1 and sec. 1.5 [D7] call z_tail = 2.9 "Test BAU caveat 1's interior restriction". Caveat 1 restricts the
+    producer (z_start < 2.9, an interior count); TAIL_Z = 2.9 makes stages beyond 2.9 tail stages, which may still
+    supply up to half. The survival claim holds under both: the 21 fixed-point carriers have producers below 2.9 and no
+    state in (2.9, 3]. Suggested wording: "z_tail = 2.9 (the edge of Test BAU caveat 1's interior count)".
+N2. Sec. 0.1 and sec. 1.5 present 3/1.4 as "the classification at the cold edge of H1's band". The scoping calls it
+    "the builder's reading of the band; not a rule in Test BAU's text". Say so in sec. 1.5.
+N3. Sec. 1.1: "Tail stages count in R_hi" should read "Tail stages count in R_lo and R_hi" (exact_from_mhat line 1665
+    adds every stage to lo). That is why the rule is "supply at most half".
+N4. Sec. 1.6 [D5] calls stage B "a paired comparison". The pairing is partial. The Sobol designs, the fail-objective
+    polishes and the calibration draws are shared. The pass-objective polishes start from the top J_pass points under
+    the new mask and end elsewhere. No paired statistic is computed. Suggested wording: "the Sobol designs, the
+    fail-objective polishes and the calibration draws are Test S-nu's; the pass-objective polishes follow the new
+    threshold".
+N5. A2 (sec. 2.2). Neither the treatment of a carrier whose classification moves nor that of an A2 evaluation error is
+    stated. My arithmetic on the published spectra (sec. 4, item 4) shows that no classification moves for any of
+    the 42 carriers at any factor (the nearest state lies 1.9e-8 below z = 3). Add: "a carrier whose classification
+    moves, or whose evaluation fails, at a factor counts as not strict there and is counted in the verdict line". Test
+    BAU-E stated its TEMPERATURE label per history only; here the headline label is an OR over the histories. Make the
+    per-history labels the primary ones, or say "overall: some carrier in either history".
+N6. Sec. 2.4 says the carriers enter "with their recorded sigma"; carrier_rows_at recomputes sigma with N.sigma_row. It
+    is the same function on the same floats, so the values are equal, but assert it (|recomputed/recorded - 1| <=
+    1e-12, else INCONCLUSIVE (controls)) or reword to "recomputed (equal to the recorded)".
+N7. A carrier that the re-search finds again (a fail-objective polish shares its chart point) enters the union twice.
+    The label is unaffected; n is inflated. Note it in sec. 2.4 as Test S-nu did ("n counts rows").
+N8. Stale references, to be updated before the final dry controls run that records the scripts' sha256:
+    - tst_common docstring line 1: "(protocol draft ... protocol_draft_v1.txt; NOT FROZEN, NOT REFEREED)".
+    - tst_common.DRAFT = protocol_draft_v1.txt; unused once the protocol file exists, but the text to be frozen is v2+.
+    - "draft sec(s)." in tst_common lines 106, 338, 788, 801, 949 and 1006, and in tst_run lines 1, 194 and 290.
+    - verdict_line's docstring cites "draft sec. 3.5"; the protocol's verdict line is sec. 3.4.
+N9. A stage-A worker that does not restore its state prints "INCONCLUSIVE (controls: reproduction (a worker did not
+    restore its state))" (tst_run lines 253-256). Rule 4 does not list this case, and the word "reproduction"
+    misattributes it. List it in rule 4 and print "controls: stage A (...)".
+N10. freeze_tst.py replaces "NOT FROZEN." with "Frozen at the prefix sha256 recorded below the marker and in
+    tst_common.EXPECTED_SHA.". The next sentence of the header then repeats it ("At the freeze this text is copied ...
+    and frozen at the prefix sha256 recorded below the marker and in tst_common.EXPECTED_SHA."). Use "Frozen." or
+    rewrite the next sentence.
+N11. Information content. The 7 carriers that survive 3/1.4 have producers at z 2.063-2.104, 3-5 % above the decisive
+    threshold, and the re-search polishes straight to z -> 2-. EDGE-ROBUST at z_tail = 2 is close to settled; z_tail = 1
+    carries most of the information. This is a design choice (D1, Test BAU-E's precedent). A graded head ("EDGE-ROBUST
+    at 2 and 1" / "at 2 only") would cost nothing; the verdict line already prints z_tail = 1's label.
+N12. The abort paths (a pin mismatch at start-up, the control gate) print "ABORT: ... INCONCLUSIVE (controls ...)" and
+    write no record (as in Test S-nu). Rule 7 asks for the verdict first. Either accept this and say so in rule 4, or
+    route both through finish().
+
+
+3. Answers to Q1-Q10
+--------------------
+
+Q1. The rebinding.
+    Yes, TAIL_Z is read only at bau_common lines 1564 (fast_eval) and 1623 (exact_from_mhat), both module-global
+    lookups at call time. Line 386 is the definition. T2's regex covers B.TAIL_Z, string uses and from-imports in all
+    eight pinned files.
+    The rebinding is worker-local:
+    - install_tail is called only inside the worker functions tst_job, tst_eval and tst_fp_job, and in the controls'
+      t1_task/t4_task.
+    - In the main process it is called only in T1(a)/(b), which restore it.
+    - The decisive stage in the main process reads only recorded fields.
+    It is restored by identity: restore_tail rebinds the worker's import-time object, is_restored_tail checks `is` and
+    the value 3.0, and every job and evaluation reports all three restorations. Nesting and reverse restoration are
+    right (TAIL_Z, then install_mwr, then L.install; restored L, mwr, tail). In tst_eval, a failure inside L.install
+    skips L.restore, but is_restored then reports False, so it is detected.
+    No path can see the import-time value inside a job:
+    - no default argument, module constant or closure mentions TAIL_Z (only line 386 does);
+    - the only by-value import is bau_run line 13 (np, say, hdr);
+    - the kappa tables do not read it;
+    - the only caches are exact_from_mhat's per-call sol_cache and tss_common's SM-running cache, neither of which
+      depends on the tail;
+    - spawned workers import tst_common, and so capture ORIG_TAIL_Z, before any install.
+
+Q2. The deduction.
+    It is correct for the exact evaluator. In exact_from_mhat the tail set enters only through `if i not in tail`
+    (lines 1667-1670: clo, chi, csum, so R_core_lo/hi and R_core_seq_lo/hi) and through the recorded field 'tail'.
+    R_lo, R_hi, the configurations, staging, relevance, HIERARCHICAL, dominant, DL2 and its factor do not depend on it.
+    So an unchanged tail set gives a bit-identical evaluation. It is checked at 2.9 (21 carriers) and 3/1.4 (7); at 2
+    and 1 it is vacuous (0 carriers).
+    Line 1564 does not touch the deduction, which concerns stage A and the exact evaluator only. It does change stage
+    B, by design: Test BAU-E E1 says the change reaches the fast objective's core. Consequences:
+    - (i) The pairing with Test S-nu is partial (N4).
+    - (ii) No control at z != 3 checks the workers' fast objective (S5).
+    - (iii) The fixed-point search's path is independent of TAIL_Z. fp_update reads only ok, existence, acceptance and
+      the spectrum, so a chart point reaches the same M* at any z; only its strictness at M* depends on z. Together
+      with T5 at z = 3, this validates the loop at every threshold.
+
+Q3. Stage B's scope.
+    (a) Grid points 0-2. Yes, passes found there under z_tail = 2 can have strict fixed points at M* <= 2.41e13 GeV.
+        The record shows strict fixed points 17-28 % below their start grid point, both through interior producers and
+        through H2 producers whose mass falls with M_WR (M2). From grid point 2, a ratio <= 0.833 suffices. The
+        builder's argument from run 1 is not sufficient. It describes run 1's chart points, which the re-search
+        replaces, and it misquotes the threshold (2.407e13 is where sigma_hi is certain; it is possible up to
+        2.969e13). Include grid point 2: 11,472 CPU-s per threshold, about +25 min wall each. Grid points 0-1 need
+        ratios <= 0.67 and <= 0.53, below anything seen (minimum 0.72); they may stay out with the mechanism stated.
+    (b) Paired seeds: sound. They cannot bias the head. R0 needs Test S-nu's seeds only at z = 3, and stage B could
+        have used new seeds (Test BAU-E's practice), but keeping them is legitimate. The sample is correlated with Test
+        S-nu's, not independent, and the "paired comparison" wording should be qualified (N4).
+    (c) Threshold 2: justified. It is Test BAU-E's primary E1 value; 2.9 and 3/1.4 are settled by the record (I
+        recomputed sec. 1.4's table: tail sets unchanged for 42/21/7/0/0 carriers at 3/2.9/3/1.4/2/1); and the tail
+        rule's rationale (z_start alone) transfers to lower M_WR. Its information content is low (N11).
+
+Q4. The decisive union and the head.
+    Every member of the union is an L1-consistent strict pass under the threshold, with its sigma at its leptogenesis
+    W_R mass. For an existence claim (OVERLAP, hence EDGE-ROBUST) this is fair, carriers included.
+    Double counting (a carrier found again; a chart point that is both cell and fixed point) inflates n only and
+    changes no label (N7). The X-parity split is right, and so are the per-row link-cap rows ((0, 0, sqrt(8 x 1.25) M_k)
+    for cells, (0, 0, sqrt(8) M*) for fixed points).
+    The head mapping matches Test S-nu's decide_head, plus the S1 case:
+    - OVERLAP or FULL gives EDGE-ROBUST whatever the errors;
+    - MARGINAL, FAIL or EMPTY gives EDGE-DEPENDENT only with no unresolved pass and no error;
+    - otherwise INCONCLUSIVE.
+    FULL is not meaningful here, because the carriers are pre-selected by sigma and grid points 0-1 (0-2) are absent;
+    report it as OVERLAP (S2). The head is unaffected. The error count omits stage-A failures (S1).
+
+Q5. Rule 4.
+    Not complete:
+    - stage-A evaluation errors (S1);
+    - a recorded-threshold search worker that does not restore its state (S6);
+    - a stage-A worker that does not restore its state (handled in code, missing from the text: N9);
+    - no restart policy (S7).
+    Otherwise it is unambiguous and matches the code, as traced in tst_run.body:
+    - pins and the control gate abort;
+    - an R0 job failure or mismatch, a reproduction failure or a deduction failure gives INCONCLUSIVE (controls) and
+      stops the run;
+    - a decisive-threshold cone job that fails or does not restore its state gives INCOMPLETE;
+    - a recorded-threshold job failure is recorded;
+    - a decisive-threshold crash in decisive_at is re-raised: INVALID;
+    - a recorded-threshold crash gives "NOT COMPUTED (crashed)";
+    - a decisive search worker that does not restore its state gives INCOMPLETE;
+    - search errors and detail disagreements make EDGE-DEPENDENT INCONCLUSIVE.
+    INVALID for a crash of the decisive search, where Test S-nu said INCOMPLETE, is acceptable: both give no label,
+    the protocol states it, and the priors pool the two.
+
+Q6. Stage A2.
+    The construction is right. It is Test BAU-E's E2 exactly:
+    - T_starts and T_c times x, through scaled_inputs and install_mwr (H1 band and T_c; H2 T_RH);
+    - TAIL_Z = 3/x, TAIL_M held at M_WR/3;
+    - staging (M/T_start <= 30), z0, the bracket, the central configuration and the DL2 integral (which divides by
+      max(M/T_c, 1)) follow the scaled temperatures.
+    The rounding risk the build report flags does not arise for these carriers: replicating the evaluator's
+    classification in double precision on the published spectra, no carrier's tail set moves at any factor. T4 also
+    checks the bookkeeping on synthetic spectra.
+    The TEMPERATURE label is well defined per history:
+    - Test BAU-E's rule on that history's carriers, H1 38, H2 4; a chart point that is both cell and fixed point counts
+      at each W_R mass;
+    - 'NO CARRIER' when a history has none;
+    - the x = 1 column is the z = 3 reproduction.
+    Two gaps: the overall label is an OR over histories, which Test BAU-E did not use, and errors or classification
+    moves are unspecified (N5).
+
+Q7. Blindness.
+    I found no pre-freeze evaluation of a T0 spectrum under a varied tail rule or temperature. Checked:
+    - NOTES/dry, controls runs 1-7. T3 evaluates real carriers only at z = 3, x = 1, and its log and JSON hold only the
+      z ranges of the dominant state. T1 and T4 use synthetic type-I spectra (random Dirac masses, Haar V and U) with
+      grid point 3's real inputs. T5 uses synthetic dry run 14.
+    - NOTES/dry, tst_run runs 2-7: all headed "SYNTHETIC TEXTURE AND PINS", with dry run 14's synthetic carriers and
+      Test BAU-L's synthetic texture.
+    - NOTES/builder_scratch: arithmetic on published spectra, and drivers.
+    - The session scratchpad: copies of the builder's scripts; nothing else from 14 Oct bears on this test.
+    - SR/results: no tst_* file.
+    The disclosures are essentially complete. Add to sec. 0.2:
+    - (i) T1 and T4 evaluate synthetic spectra with the real grid-point-3 inputs at every threshold and factor (not T0
+      spectra);
+    - (ii) T3 also yields each fixed-point carrier's dominant-state index at the frozen rule, a derived quantity not
+      in the record; only ranges are printed;
+    - (iii) the referee's reading and computations (sec. 4 below);
+    - (iv) the orchestrator's freeze script NOTES/freeze_tst.py.
+
+Q8. Controls.
+    - T1(a), (b) and (d) test what they claim. T1(c) discriminates at 3/1.4, 2 and 1 (3-11 of 30 spectra per history)
+      but not at 2.9 (no synthetic state there; harmless since 2.9 is settled), and it covers only line 1623 (S5).
+    - T2 is the right static guarantee.
+    - T3 reproduces the 42 carriers bit for bit through all three paths.
+    - T4 is right.
+    - T5 at z = 3 suffices for the loop at any z, because the loop's path is independent of TAIL_Z (Q2 (iii)).
+    - S2T covers the logic. It does not cover stage-A errors, the z = 1 crash path or INVALID.
+    - R0 against Test S-nu run 1's checkpoint at grid point 3 is right. It reproduces the whole cone-job path at a
+      grid point where the M_WR rebinding is non-trivial, including J_fast_pass and Jpass_max_all (line 1564 at
+      z = 3), the scan statistics, the strict counts and the summary labels. The H2-FIXED variant jobs are filtered
+      out by history. R0 cannot test the stricter threshold itself (S5).
+
+Q9. Priors.
+    Internally consistent:
+    - the head rows sum to 100;
+    - P(INCONCLUSIVE) 7 % >= the 4 % implied by "R0 and reproduction PASS 96 %";
+    - "some carrier strict at 2" (15 %) implies EDGE-ROBUST and is below 68 %;
+    - z_tail = 1 OVERLAP (45 %) <= EDGE-ROBUST at 2 (68 %);
+    - P o Z2^L OVERLAP (15 %) implies a union OVERLAP.
+    The reasoning paragraph misquotes the cell carriers' R_lo (S3). INCOMPLETE or INVALID at 9 % is high against Test
+    S-nu's clean run, but it is a judgement. Adding grid point 2 (M2) raises EDGE-ROBUST slightly; keep or revise the
+    priors and disclose either way.
+
+Q10. Anything else.
+    - Budget: right for the stated design (stage B 2 x 57,306 CPU-s, about 4.0-4.5 h). M2 adds 11,472 CPU-s per
+      threshold.
+    - Text errors: S3, N1-N3, N8. Verdict-line wording: M1 (c), S4, N9. Misreadings: N1, N2.
+    - The protocol text and the scripts otherwise agree: the verdict line's fields, Z_A, X_A2, KS_B, K_R0, the
+      deduction gate, the interior limit z_tail - 0.1, and the control list.
+
+
+4. Reading and computations (for the disclosures)
+--------------------------------------------------
+
+Read.
+- NOTES: protocol_draft_v2.txt (all) and its diff against protocol_draft_v1.txt; make_draft_v2.py, build_report.txt,
+  SCOPING.txt, start_here_2026-10-14_apply.py and freeze_tst.py; builder_scratch (all).
+- Dev logs: dry/ controls runs 1-7 (headers, T1, T3, T4, T5, S2T, summaries); tst_controls_run7.json (T3 record);
+  tst_run runs 2-7 (headers, verdict lines; run 3's stage-A carrier lines and its jobs' strict z_dom ranges). All
+  synthetic except T3's frozen-rule reproduction.
+- SR/scripts: tst_common.py, tst_controls.py, tst_run.py (all); tsn_common.py, tsn_run.py (all); bau_common.py
+  (constants, lines 340-406; heavy_basis_mp; scheme_fast, Card, fast_eval, exact_from_mhat, exact_eval, polish,
+  run_card, passes, diagnostics, label_of: lines 1395-1951); baul_common.py (lines 340-602: install/restore, doublet,
+  job specs, job_extra, run_l_job); tss_common.py (decisive_label, label_of_rows, evaluate_entry, spec_key); bau_run.py
+  (header, _init).
+- SR: Test S-nu's protocol and results (all, with the 14 Oct correction); Test BAU-E's protocol and results (all);
+  Test BAU's protocol on the tail rule, scan, bracket, pass rule and labels, and caveat 1.
+- Records (published fields only):
+  - results/tsn_run_run1.json: per grid point, the entries' z_dom, r, link flags and the sigma of consistent entries;
+    the fixed-point rows' status, M*, strict_star, sigma_star and M_p; the step records of the 9 interior-producer
+    entries at k0-k2 and of the 3 strict fixed points below their start grid point.
+  - results/tsn_run_run1_output.txt: the job header lines of grid point 2 (seconds).
+  - No 'contrib' field of any carrier was read.
+
+Computed. Scripts and outputs are in the session scratchpad,
+<home>/AppData/Local/Temp/claude/<project>/4e2edf27-8a86-4bfa-98e9-
+fe2ad4405745/scratchpad/referee_t/. They are temporary; copy them to NOTES/referee_scratch/ if they are to be kept.
+1. sha256 of every file pinned in sec. 0.4, and of the reviewed scripts and notes: all pins match.
+2. rec_fp_scope.py -> rec_fp_scope_output.txt (published fields only).
+   - Strict fixed points per start grid point: k0 8 (M* 3.26e13-5.46e13), k1 13 (3.02e13-5.64e13), k2 15
+     (2.91e13-4.91e13), k3-k7 as in Test S-nu's results.
+   - 74 of 77 have M* >= M_k.
+   - The 13 strict fixed points at 2.407e13 < M* <= 2.969e13 have sigma 0.96-1.94.
+   - k0-k2 converged non-strict fixed points at M* <= 2.407e13: 18.
+   - The best cells: k2 1.264, k1 0.572.
+   - Strict fixed points' M_eff^2/sum M^2: 0.543-0.999.
+3. rec_interior_rows.py and rec_below_rows.py -> their _output.txt (published step records).
+   - The 3 strict fixed points below their start grid point: k0 L-II-U|H1 0.722 M_0 (producer interior, z 1.23 at
+     M_0); k0 L-II-Y|H2 0.786 M_0 and k1 L-II|H2 0.835 M_1 (edge producers whose mass scales with M_WR, z 3.000 ->
+     2.996 and 2.940).
+   - The k2 interior pass (L-II|H1, z_dom 0.41, r 0.36) left the range at the bottom.
+4. a2_classification.py -> a2_classification_output.txt. Arithmetic on the published spectra and W_R masses, with the
+   evaluator's expression {i : M_i/T_c > TAIL_Z or M_i > M_WR/3} and tsn_common's input expressions; no evaluator was
+   called.
+   - Tail sets unchanged versus z_tail = 3 at 3 / 2.9 / 3/1.4 / 2 / 1: 42 / 21 / 7 / 0 / 0 (sec. 1.4 confirmed).
+   - A2 (T_c x x, TAIL_Z = 3/x) moves no carrier's classification at x = 1/2, 1/1.4, 1.4, 2; the nearest state lies
+     1.9e-8 below z = 3.
+Not computed: no exact or fast evaluation of any spectrum (T0 or synthetic), no leptogenesis, no sigma, and no run of
+tst_controls.py or tst_run.py.

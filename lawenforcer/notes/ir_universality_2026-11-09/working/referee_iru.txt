@@ -1,0 +1,424 @@
+REFEREE REPORT: TEST IRU (infrared universality), 10 Nov 2026
+Status: FINAL (11:05 local). All referee runs have finished.
+
+Brief: working/BRIEF_REFEREE_IRU.txt. Referee's scripts and outputs: working/referee_iru/ (list in section 5).
+Nothing outside that folder and this file was written. No file of IRU, W1 or the record was edited. No git.
+Labels: THEOREM / COMPUTER-ASSISTED / NUMERICAL / ESTIMATE / ARGUED; [L] = literature from memory, unchecked.
+"Beyond the protocol" marks referee runs that the frozen protocol does not contain.
+
+0. BOTTOM LINE
+- The frozen verdict stands: IRU-SPLIT, and K1 fires by the letter (D5 1 of 24 and 0 of 24).
+- NO-STABLE-RAY stands. It can be said more strongly than the protocol says it (item 6).
+- "No input moves" and "B1 stays a premise" stand.
+- What must change is the rate. "A few per cent at most" is not supported by the screen R5 (item 1). The rate also
+  depends on the measure and on the distance from B1 (item 2): low far from B1 in two measures, up to 3 of 12 close
+  to it in the natural metric, at R = 1 and at R = 1e4.
+- R1's "None is D5" for the runaway rays is wrong in substance: on three of the four, D5 is among the most negative
+  directions (item 7). This does not touch the verdict.
+- Counts: MUST-FIX 1, SHOULD-FIX 9, MINOR 7.
+
+1. WHAT THE REFEREE COMPUTED
+All with the referee's own code (own right-hand side of the flow from W1's fitted tensors, checked against
+W1.beta_c to 2e-15; DOP853, rtol 1e-10; own subspaces; own searches). W1's model, FastV2 and sphere_min_lbfgs are
+imported read-only. iru_lib, iru_partB and iru_partC are not imported.
+- Machinery (ref_basic.py). Prefix hash a11c38e1...fc14, 10145 bytes: matches. Parity acts on coefficients by Pm^T
+  (the scalar beta is equivariant to 3e-13 under Pm^T and not under Pm). dim E = 21, dim E0 = 13; both are invariant
+  under the scalar flow and under the full flow (1e-13), and contain cN. Eigenvalues of Gm(cN,.)/272: 24/272 x 32,
+  288/272 x 4, 2 x 1 (in E0: 11, 1, 1; in E: 18, 2, 1). [COMPUTER-ASSISTED]
+- Certificates on all 48 verdict starts at R = 1 (ref_cert.py, ref_track.py). x_D5 = the first zero of V(D5_R),
+  V(D5_L) along the trajectory (exact values). A unit vector with V < 0 at a point where V(D5) > 0 proves that D5
+  is not the first flat direction, given the flow. [COMPUTER-ASSISTED]
+- The frozen minimiser (11 special + 32 Gaussian starts, gtol 1e-10, ftol 1e-14, referee's seeds) at 0.98 and 1.002
+  x_exit on ten trajectories (ref_frozen.py). [NUMERICAL]
+- A search that finds valleys late, where they are deep, and follows them back in x (ref_track.py), on (E0, 0.3)
+  #14 and (E0, 1.0) #21. [NUMERICAL]
+- A flow search for attractors of the angular flow, 3000 random starts in each of E0, E, F (ref_sinks.py); the
+  metric that makes the flow a gradient flow (ref_basic.py, ref_norms.py); all 684 recorded rays re-verified
+  (ref_norms.py). [COMPUTER-ASSISTED / NUMERICAL]
+- Beyond the protocol (ref_fair.py, ref_measure.py, ref_angles.py): the verdict starts at R = 0.1, 0.03, 0.01;
+  starts close to cN in the protocol's measure (sigma 0.03, 0.01, 0.003); ensembles around cN in the natural
+  metric; Part B's 13 accepted starts of E with the full flow; what the protocol's measure does to V at special
+  directions.
+
+2. ITEMS
+
+MUST-FIX
+
+1. [MUST-FIX] The screen R5 does not support "a few per cent at most".
+- The protocol's VERDICT caveat says: "The screen R5 bounds the same fractions on larger supersets at 6 of 100 and
+  3 of 100. So 'a few per cent at most' is supported". FRAMEWORK s.5 says: "A one-sided bound agrees. On larger
+  samples at most 6 of 100 and 3 of 100 starts can have D5 first."
+- The 100 are prescreen-pass draws. Most are not accepted (not in the cone). A bound on a superset is not a bound on
+  the accepted subset.
+- Recount from the test's own files (screen_full_R1_*.json, screen_full_R10000_*.json, starts_E0_1.json,
+  starts_E0_2.json). All 24 accepted starts of each ensemble are inside the screened 100. D5 is first among library
+  directions in 3 of the 24 accepted starts of (E0, 0.3): #14, #18, #20. In (E0, 1.0): 0 of 24. The six
+  D5-first draws of (E0, 0.3) are draws 154, 205, 216 (all three accepted) and 347, 360, 384 (beyond draw 285,
+  where the acceptance was never decided). [COMPUTER-ASSISTED]
+- So the screen's own bound on the verdict set is 3 of 24 (12.5 %) and 0 of 24. R5's "at most 1 of 17" was right
+  when written and was not updated.
+- The labels are stronger than the screen. #18 and #20 are not D5: their true exits come 9.2 and 2.1 times earlier
+  than D5's zero (referee's certificates and frozen recomputation, item 3 of section 3).
+- What the data support: D5 in 1 of 48 starts. Exact one-sided 95 % limits: 18 % for 1 of 24, 12 % for 0 of 24,
+  about 10 % for 1 of 48.
+
+SHOULD-FIX
+
+2. [SHOULD-FIX] The D5 rate depends on the measure and on the distance from B1. The READING states it for "generic
+strongly coupled starts", and the protocol does not say what its measure does.
+- The protocol's measure (uniform in y = S c, with S the rms of each invariant over random unit field vectors) is
+  very uneven in the potential itself. The bidoublet has 8 of the 128 real fields, so its own invariants have a tiny
+  rms (s_k down to 3.9e-4 against 5.4e-2: a ratio of 139) and get coefficients that are larger by that factor.
+  Measured on 400 raw draws in E0 (ref_measure.py), the rms of V_c0/V_cN - 1 is:
+      sigma   random direction   D5     Sinv_R   Phi_up   Phi_diag    |c0|/|cN| median
+      0.03        0.015          0.06    0.10     0.76      1.25           1.08
+      0.1         0.049          0.18    0.33     2.5       4.5            1.72
+      0.3         0.15           0.59    0.99     6.9      11.8            4.2
+      1.0         0.47           1.4     2.3     17.8      32.8            9.9
+  [COMPUTER-ASSISTED]
+- So at the frozen widths the bidoublet's own quartic is changed by 4 to 33 times its shape-neutral value, and the
+  accepted starts are the 2 to 8 % that survive. None of the four frozen widths is near B1. Even sigma = 0.03 changes
+  V(Phi_diag) by more than its own size, and 31 % of raw draws fail the library prescreen.
+- In the 48 verdict starts the part of c0 along the 24/272 eigenspace of cN, evaluated on the library, is 8 to 7000
+  times (median 60 to 90) the mean of the shape-neutral part (ref_angles.py). [COMPUTER-ASSISTED]
+- Beyond the protocol, the referee's counts of "D5 first" (upper bounds: NUMERICAL, a missed valley would lower
+  them; "not D5" is certified by a vector):
+      protocol's measure, E0, no acceptance:
+        sigma 0.03,  R = 1e4 : 0 of 16 (all pure bidoublet; 4 of the 16 start outside the cone);  E: 0 of 12
+        sigma 0.03,  R = 1   : 0 of 12 (all pure bidoublet)
+        sigma 0.01,  R = 1   : at most 2 of 12 (8 pure bidoublet, 2 both triplets with the bidoublet)
+        sigma 0.003, R = 1   : at most 5 of 8 (the other 3 pure bidoublet)
+        sigma 0,     R = 1   : D5 at mu* = 7.03e13 GeV (the control)
+      natural metric M (item 6), Gaussian ball around cN in E0, accepted iff bounded:
+        sigma_M 0.2, R = 1   : at most 3 of 12 (12 accepted of 15 draws; one more stays bounded down to m_R)
+        sigma_M 0.5, R = 1   : at most 1 of 16 (16 accepted of 27 draws)
+        sigma_M 1.0, R = 1   : 0 of 12 (12 accepted of 36 draws)
+        sigma_M 0.2, R = 1e4 : at most 3 of 12, the same three starts as at R = 1
+        sigma_M 0.5, R = 1e4 : at most 1 of 12 (the same start as at R = 1)
+      (In M the same table of rms changes reads: sigma_M 0.2: random 0.06, D5 0.13, Phi_diag 0.84;
+       sigma_M 0.5: 0.14, 0.34, 2.3; sigma_M 1.0: 0.28, 0.68, 4.4. The bidoublet is the most exposed sector in any
+       measure; the protocol's measure adds a factor of about 5.)
+- Reading. Far from B1 the rate is low in both measures (1 of 48; 1 of 28). Close to B1 it is not: up to 3 of 12
+  in the natural metric at sigma_M = 0.2, at R = 1 and in the strong limit alike, and up to 5 of 8 in the
+  protocol's measure at sigma = 0.003. The protocol's last READING bullet leaves "sigma below 0.1" untested; in the
+  potential itself sigma = 0.1 is already far from B1.
+- This does not touch the word SPLIT: D5 is not universal in any of these ensembles. It touches K1 as a statement
+  about the premise (a 5 % line can be crossed by the choice of ensemble), and the sentence "from generic strongly
+  coupled starts D5 is the first flat direction in a few per cent of cases at most".
+
+3. [SHOULD-FIX] R = 1e4 against R = 1 is the scaling identity of the scalar flow, not a second test.
+- THEOREM (homogeneity): for the scalar flow, c(x; R c0) = R c(R x; c0). The path of the direction and the exit
+  are the same for every R; only x_exit scales as 1/R.
+- Check: x_exit(R = 1)/x_exit(R = 1e4) is 9274 to 9997 over the 48 starts (median 9926). The gauge and Yukawa terms
+  change c(x_exit) by 4e-4 to 5e-2 at R = 1. Part B's labels equal Part C's on the 15 starts they share.
+  [COMPUTER-ASSISTED, from the test's records and ref_angles.py]
+- So "48 of 48" shows that the gauge terms are small at |c| of 5 and above. It does not show a limit being reached.
+  Part C at R = 1e4 is Part B on the same starts.
+- The same identity removes the "forgetting" step of FRAMEWORK s.2 before any computation. The angular time before
+  the exit is a property of the start's direction. It does not grow with r0. It is unbounded only for a start in
+  the basin of a stable infrared-free ray, so the whole mechanism reduces to Part A's question.
+- "The outcome is the start's" is right, and is a property of the dynamics, in three ways:
+  - Between start and exit the direction turns by 0.003 to 0.35 rad (median 0.058) in (E0, 0.3) and by 0.004 to
+    0.48 rad (median 0.11) in (E0, 1.0), in the scaled coordinates. [COMPUTER-ASSISTED]
+  - Near B1, where the flow is long, the 32 unstable directions share one exponent (24/272). The linearised flow
+    is a uniform dilation of the departure from cN, so its shape is kept; only the 4 directions with 288/272 are
+    damped, and weakly. [THEOREM given the spectrum] The record has this for 248 fields (GL-EB A1: exponent 3/64).
+  - At small R the gauge terms do not decide either. To first order in x, V(x) = R V0 - x G with G the gauge and
+    Yukawa rate, so the first flat direction is the minimiser of V0/G: it depends on the start's shape for every R.
+    [ARGUED] Referee's runs on the verdict starts (upper bounds on D5, as in item 2): R = 0.1: 0 of 12;
+    R = 0.03: at most 2 of 24 in (E0, 0.3) (#4 and #14) and 0 of 12 in (E0, 1.0); R = 0.01: at most 1 of 12 (#4).
+    At R = 0.03 D5's own zero is at 0.1 to 2.5 e-folds, where the gauge terms matter. [NUMERICAL]
+
+4. [SHOULD-FIX] The frozen minimiser is not a reference standard. It misses the first flat direction of
+(E0, 1.0) #21.
+- At 0.98 and 1.002 x_exit the frozen minimiser (referee's seeds) returns +1.65e-2 and +1.57e-2, direction
+  R1_L1_P1_s9. The recorded exit direction R4_L4_P1_s6 is there: found at 3 x_exit and followed back, it has
+  +7.4e-4 at 0.98 x_exit and -9.5e-5 at 1.002 x_exit (ref_track.py; the referee's 185-start search finds the same
+  +7.4e-4). V(D5) = 1.44 there. So the recorded exit and label are right and the frozen minimiser is late by about
+  40 % in x. [NUMERICAL]
+- The fast search found it because it carries the minimisers of earlier trajectories as candidates.
+- Consequences: D10's "9 of 10" and D11's "confirmed" compare two non-exhaustive searches. The recorded exit is
+  the earliest found by either. s.8's limit ("a missed one would make an exit too late") applies to both.
+- The other nine referee recomputations pass (section 3).
+
+5. [SHOULD-FIX] D2's "sinks UNIDENTIFIED" is an artefact of round-off, and it has an answer.
+- Integrated as iru_partB.py does it (37 coordinates, no projection, to tau = 20000), a start in E0 ends at a
+  distance 0.6 to 0.85 from E0, on rays of F with |c*|/|cN| = 0.676, 1.060 or 1.39 to 1.48 (I reproduce the
+  recorded alpha = -78.520, -50.064, -38.265 to the digits given). Projected on E0 at every step, the same starts
+  end on Part A's rays 1.8549, 0.7799 and 1.3671, at distance 1e-16 from E0 (ref_d2.py, 8 starts). [COMPUTER-ASSISTED]
+- Cause: the E0 runaway rays are unstable in parity-odd or PQ-charged directions, and round-off grows over
+  tau = 20000.
+- With projection, 3000 of 3000 random starts in E0 end on Part A's four runaway rays (item 6). The sinks are
+  identified. Labels never used them, so nothing else changes.
+
+6. [SHOULD-FIX] NO-STABLE-RAY can be stated with a flow argument, not only as "none among the rays found".
+- The stability rule is right. With c = rho c* + eps: d rho/dt = 272 rho^2/16 pi^2 and eps ~ rho^m along an
+  eigenvector of Gm(c*,.)/272 with eigenvalue m, so eps/rho ~ rho^(m-1). Towards the infrared rho -> 0+ on the
+  rho > 0 branch (stable iff every transverse m > 1) and |rho| -> infinity on the rho < 0 branch (stable iff every
+  transverse m < 1). [THEOREM]
+- All recorded rays re-verified: 29, 99 and 556 rays, residual of the fixed-ray equation at most 9e-11, and the
+  number of transverse eigenvalues below 1 agrees with the record for every ray (0 disagreements of 684). Fewest
+  unstable directions 7 of 12, 13 of 20, 25 of 36. [COMPUTER-ASSISTED]
+- The scalar flow is a gradient flow: there is a symmetric positive-definite metric M, unique up to scale, with
+  M.Gm totally symmetric (to 2e-14); parity is an isometry of M. [COMPUTER-ASSISTED] So every trajectory of the
+  angular flow ends on a fixed ray, and a generic one ends on a stable ray of one branch or the other. There are no
+  cycles to look for. [THEOREM given M]
+- Flow search (ref_sinks.py; starts uniform on the sphere of W, half Euclidean in c and half in y; projected on W;
+  run to a rate below 1e-11): 3000 of 3000 converge in each subspace, and none ends on an infrared-free ray.
+      E0: the four runaway rays of Part A, hits 1802 / 576 / 527 / 95 (|c*|/|cN| = 1.8549, 0.7477, 0.7799, 1.3671).
+      E : Part A's five (818, 794, 454, 302, 47) and its marginal one (585; |c*|/|cN| = 1.659, largest m = 1).
+      F : Part A's four (396, 382, 62, 56) and 2104 points on continuous families with a marginal eigenvalue.
+  So a stable infrared-free ray, if there is one, has a basin below 0.1 % of the sphere (95 %) in each subspace.
+  [NUMERICAL] This is not a proof.
+- A further narrowing, [L] from memory (Michel 1984; Rychkov-Stergiou 2018, one loop): a stable fixed point is
+  unique and has the largest norm in M of all fixed points, and no fixed point exceeds |c*|_M/|cN|_M = 2.4348 for
+  128 fields. No recorded ray exceeds the bound (a check of M and of the rays). The largest found are 2.4027 (E0),
+  2.4075 (E), 2.4072 (F), with 7, 13 and 25 unstable directions. A stable ray would have to lie in the top 1.2 % of
+  the allowed range. [ESTIMATE]
+- One-loop identity: beta(c).I(phi) = 1/2 tr V''(phi)^2 >= 0. So every solution of beta(c*) = 272 c* is a
+  non-negative potential, and the rho < 0 branch is non-positive everywhere. [THEOREM] This is why A3 reports minima
+  of order 1e-15 with "bounded False": those are exact zeros (rays on the cone's boundary), not unbounded potentials.
+
+7. [SHOULD-FIX] R1's "None is D5" for the E0 runaway rays is not the right description.
+- R1: "The most negative directions of the four E0 runaway rays: Delta_R of rank 2 with stabiliser 12 (two rays),
+  Delta_L of rank 4 with stabiliser 3, and the bidoublet with stabiliser 16. None is D5."
+- With the frozen minimiser (N_rand = 64) on the end points of my flow search I get the same kinds of label. But
+  V(D5) equals the minimum to the five digits printed on three of the four rays (ref_runaway.py, ref_runaway2.py;
+  values in units of the library mean of |V|):
+      |c*|/|cN| 0.7477: V = -1.1366 on every unit vector of Delta_R, of Delta_L and of both (400 random each);
+                        0 on the bidoublet. The ray is -(|Delta_R|^2 + |Delta_L|^2)^2: flat over all triplet directions.
+      |c*|/|cN| 0.7799: V = -22.9495 on every unit vector of one triplet alone; -3.7 to -0.8 on mixtures. Flat over
+                        each triplet's sphere; one triplet alone is preferred.
+      |c*|/|cN| 1.3671: V(D5) = -8.8536820614 = the frozen minimum to 4e-14 (ref_runaway3.py). The six lowest
+                        frozen minimisers share that value with different Takagi values (label R0z_L4_P0_s3), and
+                        so does rank2colour_R: a continuous set of minima that contains D5. Random one-triplet
+                        vectors have -4.1 to -1.8.
+      |c*|/|cN| 1.8549: V = -202.05 on every unit bidoublet vector, 0 on the triplets. The bidoublet's ray.
+  [COMPUTER-ASSISTED] The same holds for these rays inside E; E's three other runaway rays are bidoublet rays.
+- So the labels in R1 are whatever point of a degenerate set the minimiser returned. On three of the four E0
+  runaway rays D5 is among the most negative directions; none of them selects D5 over its rivals; one points at the
+  bidoublet.
+- No effect on the verdict: every trajectory leaves the cone long before it is near a runaway ray. But "none points
+  at D5" should not enter the record.
+
+8. [SHOULD-FIX] K1 fires by one start, and the verdict covers exact PQ only.
+- 1 of 24 is 4.2 %; 2 of 24 would be 8.3 % and K1 would not fire. The screen pointed at two more candidates in
+  (E0, 0.3), #18 and #20; both are certified not-D5 (item 1). So K1's firing is verified for this sample.
+  [COMPUTER-ASSISTED]
+- The frozen rule says "over the ensembles run". The third ensemble is empty by the frozen acceptance rule (0 of
+  3000), not dropped by choice. SPLIT needs one ensemble that fails both 95 % conditions and cannot be undone by
+  adding one. So the word stands as the frozen verdict. [ARGUED]
+- But FRAMEWORK s.4 says "PQ is handled both ways (exact, and broken in the quartics)". The verdict set has no start
+  with a PQ-charged quartic. Beyond the protocol: Part B's 13 accepted starts of E, run with the full flow at R = 1,
+  are all certified not-D5 (8 of 8 at sigma 0.1, 5 of 5 at sigma 0.3). [COMPUTER-ASSISTED]
+
+9. [SHOULD-FIX] FRAMEWORK s.1 misstates the record, and the reading repeats a recorded statement.
+- "Nothing asks where a start off that ray goes." GL-HS's referee did, in the bi-O(n) family with the (15,2,2)
+  (gl_mechanisms_2026-11-06/working/referee_glhs.txt, A4, l.160-183): fixed rays of the projective flow (the
+  decoupled ray stable within that family, B1 unstable); starts off B1 reach the decoupled ray or run away at
+  0.0668 e-folds; near B1, s_b = 1.01 runs away at 0.0078 e-folds.
+- The grep line is wrong for three of its six strings: "fixed ray" (referee_glhs.txt l.170, l.183),
+  "fluctuation-induced" (missing_ingredients_2026-09-22/working/P4_referee.md l.260), "random quartic"
+  (spectral_action_audit_2026-10-30/working/F/F_report.txt l.196; gauge_loop_so77_2026-11-05/working/referee_w1.txt
+  l.42). None answers IRU's question in the 37-coupling space.
+- b1_origin_scoping_2026-11-08/BRIEF.txt l.27-28, two lines below the line cited, records GL-EB's A1: "a traceless
+  rank-4 perturbation runs as (lambda/lambda_N)^(3/64), so the pole does not wash out shape couplings". That is the
+  statement that the strong limit does not forget, for 248 fields. GL NOTE s.7.2 has the same for the PQ-charged
+  couplings ("selects none"). FRAMEWORK s.0's "the one-loop flow forgets its ultraviolet data quickly" should have
+  been set against it.
+- GL NOTE s.6.3 (l.465-466) already says: "At the strong limit only B1 keeps a D5 vacuum, and B1 is an unstable ray
+  of the quartic flow". IRU's reading "D5 from gauge loops is a property of the shape-neutral ray B1 ... B1 stays a
+  premise" repeats it. What IRU adds is the census of fixed rays in the 37-coupling space and the outcome for starts
+  far from B1.
+- The other citations check: FD NOTE s.9.2 row 7 (l.381); BRIEF s.4 "B1 itself" (l.143-146); b1_origin BRIEF l.25;
+  GL NOTE s.7.2 (NO-ATTRACTOR); W1's 1296 of 1296. I found nothing in GL-HS, GL-EB or W1 that contradicts IRU.
+
+10. [SHOULD-FIX] Wording of the reading.
+- "Nothing is universal": right for these ensembles. The general statement is item 6's: no attractor was found.
+- "The premise's mechanism fails at its first step": right, and by item 3 it is the absence of a stable ray that
+  does it; the short exit is a property of these starts.
+- "Off that ray the scalar terms decide before the gauge terms act": true for the verdict starts. Near B1 it turns
+  over (item 2), which is the record's statement of B1's instability.
+- "B1 stays a premise and no input moves": stands.
+
+MINOR
+
+11. [MINOR] D10's one-sidedness argument is sound. D5_R and D5_L are library rows with exact values; V is constant on
+orbits and is_D5 fixes the orbit (rank one in (10,3), stabiliser 12); below a true D5 exit nothing is negative, so
+every sign test in Searcher.exit answers correctly and the bisection ends within its tolerance of D5's zero. The
+only gap is that tolerance: a second direction that crosses within 1e-3 (relative) after D5 could take the label.
+Add "up to the bisection tolerance". The referee's certificates make the argument unnecessary for the verdict set.
+
+12. [MINOR] Signatures. (a) The rank of a vanishing block is noise ("R8z" is "R0z"); iru_summary.py counts raw
+strings. (b) Parity images are counted as different signatures (R4_L8z_P0_s9 in (E0, 0.3) and R8z_L4_P0_s9 in
+(E0, 1.0) are one class); a parity-even potential has both and the minimiser returns either. With both merged the
+verdict set has 10 and 13 classes. (c) "Delta_R alone at rank two or eight ... 7 of 48" should say "one triplet
+alone"; with parity images merged, 15 of 48 are one triplet alone and not rank one. (d) (E0, 1.0) #9: the referee
+finds stabiliser 0, the record 1.
+
+13. [MINOR] "99 rays (E)" and "556 (F)" count points on continuous families separately (31 and 523 have a marginal
+eigenvalue). By (norm in M, unstable count, marginal count) there are 24, 67 and 87 classes.
+
+14. [MINOR] File times against outputs (local time, UTC+1). The freeze (21:56:11) precedes every decisive output,
+and the scripts assert the hash (iru_summary.py does not import iru_lib; harmless). Two outputs predate the present
+version of a file they ran: Part A (22:01-22:24) against iru_lib.py (22:28:59), and the control K-B1 (22:39:45)
+against iru_partC.py (23:21:51). The referee reproduced both results (items 6 and section 3). R3's 30 starts
+(22:17Z) and R7's 39 (stop at 22:18-22:20Z) are consistent with the records' run times.
+
+15. [MINOR] D11's FAIL flag is the z-rank string, as the protocol says. The referee's frozen run on the same start
+((E0, 1.0) #17) passes.
+
+16. [MINOR] The interim READING's third bullet ("The gauge and Yukawa terms do not change the outcome even at R = 1
+(R5 against R4)") compares screens, not labels. It is true for the labels too (item 3).
+
+17. [MINOR] FRAMEWORK s.3's "Excluded" outcome and the frozen word UNIVERSAL-OTHER treat OTHER as one label. It is
+ten or more orbits. The protocol's caveat says so; keep it next to the word.
+
+3. CHECKS THAT PASSED
+1. Hash, parity action, subspaces, cN's spectrum (section 1).
+2. Control K-B1 with the referee's code: from cN at R = 1, D5's zero is at x = 4.958 (mu* = 7.03e13 GeV; record
+   7.01e13) and D5 is the lowest direction just before it. [NUMERICAL]
+3. Verdict set at R = 1, all 48 starts:
+   - 47 of 47 non-D5 starts have an explicit negative direction before D5's zero (46 at 1.002 x_exit by ref_cert.py;
+     (E0, 1.0) #21 by ref_track.py). x_D5/x_exit is at least 1.59 in (E0, 0.3) and 3.19 in (E0, 1.0); for 7 starts D5
+     does not cross within 40 x_exit. So D5 is first in at most 1 of 24 and 0 of 24. [COMPUTER-ASSISTED]
+   - (E0, 0.3) #14: the recorded exit is D5's own zero (ratio 0.999993). The frozen minimiser and a 185-start
+     search give +2.98e-3 = V(D5) at 0.98 x_exit. Valleys found at 3, 2 and 1.5 x_exit and followed back: only D5 is
+     negative from 2 x_exit down; the next valley (R2_L0z_P0_s8) is at +0.19 at the exit. D5 is first. [NUMERICAL]
+   - Signatures agree with the record, up to parity image and z-ranks, in 24 of 24 and 23 of 24 (item 12d).
+   - Frozen minimiser at 0.98 and 1.002 x_exit: 9 of 10 pass ((E0, 0.3) #14 D5, #18, #20, #22 PHI, #0, #9;
+     (E0, 1.0) #1, #2, #17 PHI). The failure is item 4.
+   - No exit earlier than 0.98 x_exit was found in 48 of 48 (plain-descent search; it is weak, see item 4).
+4. D10's argument (item 11). A late exit cannot hide a D5.
+5. Part A's rays and counts; the four, five and four stable runaway rays (item 6).
+6. R6's numbers: x_exit ranges, |c| ranges, the signature counts, 22 of 48, 7 of 48, 4 of 48.
+7. R7's counts (39; D5 0; PHI 7; the signature list). D7's prescreen counts (126, 18).
+8. Part C's starts are Part B's seeded draws (15 of 15 shared starts identical).
+
+4. OLD -> NEW
+(The protocol's text below the marker is append-only by its own rule. The NEW text can go in as a block
+"CORRECTIONS (referee, 10 Nov)" that names the lines it replaces.)
+
+FRAMEWORK.md s.5
+F1. OLD: "- **No infrared-free fixed ray is stable.** Among the rays found (29, 99 and 556 in the three subspaces),
+    each has at least 7, 13 and 25 unstable directions. So a generic flow runs away, and the transition is
+    fluctuation-induced."
+    NEW: "- **No infrared-free fixed ray is stable.** Among the rays found (29, 99 and 556 solutions in the three
+    subspaces) each has at least 7, 13 and 25 unstable directions. The referee adds: the flow is a gradient flow,
+    and 3000 random starts in each subspace all end on runaway rays. So a generic flow runs away, and the
+    transition is fluctuation-induced. [NUMERICAL; not a proof]"
+F2. OLD: "- **Nothing is forgotten.** Even at R = 1 the cone is left within one e-fold of Λ_c. Labels at R = 1 and
+    R = 10⁴ agree start by start (48 of 48). The outcome is the start's, so the premise's mechanism fails at its
+    first step."
+    NEW: "- **Nothing is forgotten.** The scalar flow is homogeneous, so the path of the direction and its exit from
+    the cone do not depend on R; R = 10⁴ only shortens the scale (x_exit scales as 1/R to 7 %). The 48-of-48
+    agreement is this identity, not a second test. Before the exit the direction turns by 0.06 to 0.11 rad
+    (median). Near B1, where the flow is long, the 32 unstable directions share one exponent, so the shape of the
+    departure is kept there too (GL-EB A1 has this for 248 fields). The outcome is the start's. Without a stable
+    ray the premise's mechanism has nothing to converge to."
+F3. OLD: "- **A one-sided bound agrees.** On larger samples at most 6 of 100 and 3 of 100 starts can have D5 first."
+    NEW: "- **A one-sided library screen is weaker than the labels.** Among the 24 accepted starts of each
+    ensemble D5 is first among library directions in 3 and 0 (the counts 6 of 100 and 3 of 100 are over
+    prescreen-pass draws, most of them outside the cone). The referee certified all 47 non-D5 labels by an
+    explicit negative direction before D5's zero."
+F4. OLD: "  - 24 starts each, so "a few per cent at most" is supported and "below 5 %" is the sample's statement
+    only."
+    NEW: "  - 24 starts each: D5 in 1 of 48. The exact 95 % limits are 18 % and 12 % per ensemble and about 10 %
+    pooled. K1 fires by one start. The rate belongs to these ensembles: the measure changes the bidoublet's own
+    quartic by 12 to 33 times its shape-neutral value, and close to B1 the rate is not small (up to 3 of 12 in
+    the natural metric at σ_M = 0.2; referee, beyond the protocol)."
+F5. OLD: "  - The fast exit search replaced the frozen minimiser. It failed 1 of 10 spot checks (an exit placed
+    late), cannot hide a D5, and was confirmed on the five labels that decide the word."
+    NEW: "  - The fast exit search replaced the frozen minimiser. Against it, it placed 1 of 10 exits late; the
+    frozen minimiser in turn misses the first flat direction of (E0, 1.0) #21 (referee). Neither is exhaustive.
+    A late exit cannot hide a D5 (up to the bisection tolerance), and the five labels that decide the word are
+    confirmed."
+F6. OLD: "- **Reading.** D5 from gauge loops is a property of the shape-neutral ray B1. Off that ray the scalar terms
+    decide before the gauge terms act. B1 stays a premise and no input moves."
+    NEW: "- **Reading.** As GL NOTE §6.3 already has it, D5 from gauge loops needs B1. For starts as far from B1 as
+    these the scalar terms decide before the gauge terms act, and they still decide at R = 0.01 to 0.1 (referee).
+    Close to B1 the outcome turns over to D5, which is B1's instability seen from the other side. B1 stays a
+    premise and no input moves."
+FRAMEWORK.md, other sections
+F7. s.1 OLD: "Nothing asks where a start off that ray goes."
+    NEW: "GL-HS's referee asked where a start off that ray goes within the bi-O(n) family (it decouples or runs
+    away within 0.01 to 0.07 e-folds; `../gl_mechanisms_2026-11-06/working/referee_glhs.txt` A4). Nothing asks it in
+    the full coupling space."
+F8. s.1 OLD: "- Checked by grep on 9 Nov over `spectral_route_2026-09`: no hit for "fixed ray", "infrared attractor",
+    "basin of attraction", "fluctuation-induced", "random quartic", "generic start"."
+    NEW: "- Checked by grep on 9 Nov over `spectral_route_2026-09`: no hit for "infrared attractor", "basin of
+    attraction", "generic start". "fixed ray" is in GL-HS's referee read (A4), "fluctuation-induced" in
+    `missing_ingredients_2026-09-22/working/P4_referee.md`, "random quartic" in the spectral-action audit (F) and
+    W1's referee read; none treats the full quartic flow. GL-EB's A1 (shape couplings are not washed out at the
+    strong limit) bears on the mechanism of §2."
+F9. s.2 OLD: "It grows without bound as r₀ → ∞. So from a strongly coupled start the direction ĉ reaches a sink of
+    the angular flow, whatever it was at Λ_c."
+    NEW: "It grows without bound as r₀ → ∞ only if the trajectory stays in the cone, that is, in the basin of a
+    stable infrared-free ray. Otherwise the angular time to the exit is fixed by the start's direction and does
+    not depend on r₀ (homogeneity)."
+F10. s.4 OLD: "PQ is handled both ways (exact, and broken in the quartics)."
+    NEW: "PQ was to be handled both ways; the verdict set has exact PQ only (the ensemble with PQ-charged quartics
+    had no bounded start)."
+
+IRU_PROTOCOL.txt, below the marker (as an appended correction block)
+P1. D2. OLD: "Most trajectories do not match any ray found in Part A (nearest angle about 0.75), so their sinks are
+    UNIDENTIFIED."
+    NEW: "Most end points do not match because the unprojected integration leaves E0 by round-off (the E0 runaway
+    rays are unstable in F). Projected on the start's subspace, every start ends on one of Part A's stable runaway
+    rays (referee: 3000 of 3000 in E0)."
+P2. R1. OLD: "No infrared-free ray is angle-stable in any subspace."
+    NEW: "No infrared-free ray is angle-stable in any subspace, among the rays found. A flow search from 3000
+    random starts per subspace ends on runaway rays only (referee)."
+P3. R1. OLD: "The most negative directions of the four E0 runaway rays: Delta_R of rank 2 with stabiliser 12 (two
+    rays; colour rank one times the isospin unit matrix, the charge-breaking orbit), Delta_L of rank 4 with
+    stabiliser 3, and the bidoublet with stabiliser 16. None is D5."
+    NEW: "Of the four E0 runaway rays, one is negative on the bidoublet only. On the other three D5 ties with the
+    most negative direction to five digits: two are flat over a whole triplet sphere, and on the third the
+    minimiser returned a rank-4 point of a continuous set of minima that contains D5 (equal to 4e-14). None
+    selects D5; three do not exclude it (referee)."
+P4. R5. OLD: "(E0, 0.3) at most 1 of 17 can have D5 first, (E0, 1.0) 0 of 11. So over Part C's 24 starts the D5
+    fraction is at most 8/24 and 13/24: below 95 % in both."
+    NEW (appended): "Final count on the 24 accepted starts of each ensemble: D5 first among library directions in
+    3 of 24 ((E0, 0.3): #14, #18, #20) and 0 of 24."
+P5. D10. OLD: "A late exit can therefore record D5 where another direction came first, but cannot record another
+    label where D5 came first."
+    NEW: "A late exit can therefore record D5 where another direction came first, but cannot record another label
+    where D5 came first, up to the bisection tolerance (1e-3). The frozen minimiser is itself not exhaustive: it
+    misses the first flat direction of (E0, 1.0) #21 (referee)."
+P6. R6. OLD: "- Label and signature agree start by start between R = 1 and R = 1e4 (48 of 48)."
+    NEW: "- Label and signature agree start by start between R = 1 and R = 1e4 (48 of 48). This is the scaling
+    identity of the scalar flow (x_exit scales as 1/R to 7 %) and shows only that the gauge terms are small at
+    R = 1."
+P7. VERDICT. OLD: "The screen R5 bounds the same fractions on larger supersets at 6 of 100 and 3 of 100. So "a few per
+    cent at most" is supported; "below 5 %" is the sample's statement for (E0, 0.3), not an established rate."
+    NEW: "On the accepted starts the screen R5 allows 3 of 24 and 0 of 24; the certificates leave 1 of 24 and 0 of
+    24. The pooled 95 % limit for 1 of 48 is about 10 %. "Below 5 %" is the sample's statement, not an established
+    rate, and K1 fires by one start."
+P8. READING. OLD: "from generic strongly coupled starts D5 is the first flat direction in a few per cent of cases at
+    most."
+    NEW: "in the two ensembles run, D5 is the first flat direction in 1 of 48 starts. The rate is a property of
+    the measure and of the distance from B1 (referee: up to 3 of 12 at sigma_M = 0.2 in the natural metric)."
+P9. READING. OLD: "the flow leaves the cone within an e-fold, before it forgets its start (R6)."
+    NEW: "these starts leave the cone within an e-fold; the path to the exit does not depend on R, so no strong
+    limit lengthens it (R6)."
+P10. READING. OLD: "Delta_R alone at rank two or eight (R2_L0z_P0_s12, R8_L0z_P0_s10; 7 of 48)"
+    NEW: "one triplet alone at rank two or eight ({2,0}_P0_s12, {8,0}_P0_s10; 7 of 48)"
+P11. READING. OLD: "any measure concentrated near cN (sigma below 0.1), where B1's own instability (GL-HS) is the
+    relevant statement."
+    NEW: "any measure concentrated near cN. In the potential itself this means sigma of about 0.003 to 0.01, not
+    0.1 (referee): there B1's own instability (GL-HS) is the relevant statement."
+
+5. THE REFEREE'S OWN LIMITS AND DEVIATIONS
+- "D5 first" in ref_fair.py is an upper bound: no negative direction was found at 0.98 x_D5 and at 0.999 x_D5 by a
+  descent from 64 starts followed by L-BFGS from the 8 lowest. "Not D5" is certified by a vector.
+- The search was strengthened twice during the work: L-BFGS after the descent (10:05, after #21), and the second
+  look at 0.999 x_D5 (10:22). Every earlier run with a "D5 first" entry was repeated with both (the earlier outputs
+  are in referee_iru/v1_single_check/); one entry changed (sigma_M 0.2: 4 of 12 became 3 of 12). Earlier runs with
+  no "D5 first" entry were not repeated: their "not D5" entries are certified and cannot change.
+- Deep and metric ensembles have 8 to 16 starts each. They show a trend, not a rate.
+- The flow search is Monte Carlo. The norm bound is from memory.
+- Computing limit: between about 10:00 and 10:04 three referee processes ran at once (limit two). A stopped
+  background queue had kept running. I ended my own stray processes; no other process was touched.
+- Files: ref_common.py (common), ref_basic.py, ref_cert.py, ref_frozen.py, ref_track.py, ref_sinks.py, ref_norms.py,
+  ref_runaway.py, ref_runaway2.py, ref_fair.py, ref_measure.py, ref_angles.py, ref_d2.py, ref_post.py; outputs
+  *_output.txt and *.json; queue*.sh are job runners.

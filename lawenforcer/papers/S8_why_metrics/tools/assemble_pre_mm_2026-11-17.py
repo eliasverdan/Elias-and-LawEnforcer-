@@ -1,0 +1,142 @@
+"""Assemble S8.tex from tools/S8_src.tex and big_paper/big.tex.
+
+%%PREAMBLE%%       -> BIG preamble (lines 1 to the line before \\title), minus the pdf metadata block
+%%BIG a-b%%        -> big.tex lines a..b verbatim
+%%BIBLIOGRAPHY%%   -> bibitems for every cited key, in order of first citation: from big.tex where present,
+                      otherwise from NEW_BIB below (checked against the literature report LITERATURE_WN.txt)
+Run: py -3.11 tools/assemble.py   (from the S8 folder)
+"""
+import re, pathlib, sys
+HERE = pathlib.Path(__file__).resolve().parent
+S8 = HERE.parent
+BIG = (S8.parent.parent / "papers/BIG_complete_construction/big.tex").read_text(encoding='utf-8').split('\n')
+src = (HERE / 'S8_src.tex').read_text(encoding='utf-8')
+
+title_line = next(i for i, l in enumerate(BIG) if l.startswith('\\title{'))
+pre = '\n'.join(BIG[:title_line])
+pre = re.sub(r'\\hypersetup\{colorlinks.*?pdfauthor=\{L\. McCurrach\}\}', r'\\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,\n  urlcolor=linkblue,bookmarksnumbered=true}', pre, flags=re.S)
+src = src.replace('%%PREAMBLE%%', pre)
+
+def big_block(m):
+    a, b = int(m.group(1)), int(m.group(2))
+    return '\n'.join(BIG[a - 1:b])
+src = re.sub(r'%%BIG (\d+)-(\d+)%%', big_block, src)
+
+# references into parts of BIG that S8 does not reproduce (numbers from big.aux, 17 Nov 2026)
+REF_FIX = [
+ # second referee (17 Nov): self-contained signature statement; conjugacy of the half-spin modules is standard
+ ('quaternionic structure~\\cite{LawsonMichelsohn1989}, and the map \\(J_+\\) of Proposition~\\ref{prop:real}, which commutes\nwith every \\(\\Gamma(v)\\) and anticommutes with \\(\\gF\\), exchanges them~\\cite{Record}.',
+  'quaternionic structure and are conjugate to each other~\\cite{LawsonMichelsohn1989}; an explicit antilinear\nintertwiner is the map \\(J_+\\) of~\\cite[Prop.~6.5]{Big}.'),
+ ('the\nother fixes a vector, and its spinors are vector-like~\\cite{Record}.',
+  'the\nother is the sum of the realified \\(\\mathbf3\\), the adjoint of \\(\\su(2)\\) and a trivial line. Since \\(Y\\) commutes\n'
+  'with \\(\\su(3)\\oplus\\su(2)\\), it preserves that line and so annihilates it. Then \\(\\mathfrak g_{\\mathrm{SM}}\\) lies in\n'
+  'the orthogonal algebra of the complement, of dimension nine, on which a half-spin module of \\(\\so(10,\\C)\\) restricts\n'
+  'to the spin module of \\(\\so(9,\\C)\\), which is self-dual. So the net content is zero. In particular a form of\n'
+  'signature \\((9,1)\\), \\((8,2)\\), \\((7,3)\\) or \\((5,5)\\), which does not split as \\(6+4\\), carries no net chirality.\n'
+  'That the \\(6+4\\) embedding gives exactly one family with the stated \\(Y\\) is computed in~\\cite{Record}.'),
+ ('(Proposition~\\ref{prop:real})', '(\\cite[Prop.~6.5]{Big})'),
+ ('the gauge fields do not live on the fibre (Section~\\ref{sec:gauge})', 'the gauge fields do not live on the fibre (Section~\\ref{sec:scope})'),
+ ('(Test~TT, Appendix~\\ref{app:tests})', '(a pre-registered test in the record~\\cite{Record})'),
+ # external reviewer (17 Nov): the character computation of the net-chirality lemma in detail
+ ('Only the hypercharge was used, so this holds for\nevery embedding.\n\\end{proof}',
+  'Only the hypercharge was used, so this holds for\nevery embedding.\n\\end{proof}\n\n'
+  'In detail, the weights of \\(Y\\) on the spin module are \\(\\tfrac12\\sum_j\\varepsilon_jw_j\\) with\n'
+  '\\(\\varepsilon_j=\\pm1\\), and \\(S^\\pm\\) take those with an even or an odd number of minus signs, so\n'
+  '\\(\\chi_{S^+}-\\chi_{S^-}=\\prod_j\\bigl(e^{iyw_j/2}-e^{-iyw_j/2}\\bigr)\\), which is the left side. On the right,\n'
+  '\\(S^-\\cong\\overline{S^+}\\) and \\(R\\cong\\bar R\\), so the contributions of \\(R\\) cancel and\n'
+  '\\[\n\\chi_F(y)-\\chi_{\\bar F}(y)=2i\\sum_{\\mu\\in F}\\sin(yY_\\mu)\n'
+  '=2i\\sum_{r\\ge0}\\frac{(-1)^r\\,y^{2r+1}}{(2r+1)!}\\,\\tr_FY^{2r+1}.\n\\]\n'
+  'With the hypercharges \\(\\tfrac16\\) (six states), \\(-\\tfrac12\\) (two), \\(\\tfrac13\\) (three), \\(-\\tfrac23\\)\n'
+  '(three), \\(1\\) and \\(0\\) of Proposition~\\ref{prop:hypercharge},\n'
+  '\\begin{align*}\n'
+  '\\tr_FY&=1-1+1-2+1=0,\\\\\n'
+  '\\tr_FY^3&=\\tfrac1{36}-\\tfrac14+\\tfrac19-\\tfrac89+1=0,\\\\\n'
+  '\\tr_FY^5&=\\tfrac1{1296}-\\tfrac1{16}+\\tfrac1{81}-\\tfrac{32}{81}+1=\\tfrac59.\n'
+  '\\end{align*}\n'
+  'So the right side vanishes to order exactly five at \\(y=0\\). The left side is \\(y^m\\prod_jiw_j\\) to leading order\n'
+  'if every \\(w_j\\ne0\\), and vanishes identically otherwise. Hence \\(m=5\\). Which of \\(S^\\pm\\) is even depends on the orientation,\n'
+  'which the sign in the display covers. The premise used is that a half-spin module carries the net chiral content of\n'
+  'one family; the lemma does not derive it.'),
+ ('A subalgebra that acts by anti-Hermitian operators for another positive inner product generates',
+  'Part~(i) concerns the kinetic energy of the gauge bosons, and part~(ii) unitarity on the fermions. They are separate\n'
+  'requirements, and both give \\(\\mathfrak k\\). Part~(ii) is stated for the inner product of one polarisation, but the\n'
+  'conclusion does not depend on that choice.\n'
+  'A subalgebra that acts by anti-Hermitian operators for another positive inner product generates'),
+ ('What surprise remains, \\(n(n+1)/2=10\\) at \\(n=4\\) and the observation of 1974--75, is not\nspecific to the fibre.',
+  'What surprise remains, \\(n(n+1)/2=10\\) at \\(n=4\\) and the observation of 1974--75, is not\nspecific to the fibre. We do not use this estimate as evidence; the selection rests on Theorem~\\ref{wn:thm:diffeo}.'),
+ # referee S8 (17 Nov) fixes inside BIG-verbatim text; the same sentences in big.tex are for the author
+ ('As in Section~\\ref{sec:type}, the fermions', 'As in Section~\\ref{sec:type} below, the fermions'),
+ ('a polarisation (Definition~\\ref{type:polarisation}) has', 'a polarisation (Definition~\\ref{type:polarisation} below) has'),
+ ('and a\n\\((6,4)\\) or \\((4,6)\\) factor with compact part Pati--Salam appears beside the Lorentz group in a larger\npseudo-orthogonal group~\\cite{NestiPercacci2010,Krasnov2018,MaiezzaNesti2022,Pavsic2021}; none of them makes this\ncomparison.',
+  'and\nMaraner placed one family in a chiral spinor of a fourteen-dimensional group such as \\(\\SO(7,7)\\), which contains the\nLorentz group beside a \\((6,4)\\) factor with compact part Pati--Salam~\\cite{Maraner2004,KrasnovPercacci2018}; for\nrelated unifications in larger pseudo-orthogonal groups see~\\cite{NestiPercacci2010,Krasnov2018,MaiezzaNesti2022,Pavsic2021}.\nNone of them makes this comparison.'),
+ ('\\(G^r_4\\to\\mathrm{GL}(4,\\R)\\) acting trivially: under complete reducibility by~\\cite[13.15]{KMS1993}, and in general\nbecause the Euler element grades the Lie algebra of \\(B_1\\) negatively~\\cite[13.5--13.6]{KMS1993}, so it acts\nnilpotently and, by Engel\'s theorem, its common kernel is a nonzero invariant subspace, hence the whole fibre (\\(B_1\\) is\nconnected; this step may be known, but we have not found it stated).',
+  '\\(G^r_4\\to\\mathrm{GL}(4,\\R)\\) acting trivially~\\cite[13.12--13.13]{KMS1993}, a step that goes back to\nTerng~\\cite{Terng1978}. (Directly: the Euler element grades the Lie algebra of \\(B_1\\) negatively, so \\(B_1\\) acts\nnilpotently, and by Engel\'s theorem its common kernel is a nonzero invariant subspace, hence the whole fibre.)'),
+ ('Proposition~\\ref{prop:lorentzian}~\\cite{Record}', 'Section~\\ref{fg:sub:finite}~\\cite[Prop.~6.12]{Big}'),
+ (' What the geometry does not decide is whether the vacuum is pure. Section~\\ref{sec:datum}\nshows that this is the whole of the vacuum question.', ''),
+ ('The Pati--Salam bundle is not part of the fibre (Section~\\ref{sec:gauge})', 'The Pati--Salam bundle is not part of the fibre (Section~\\ref{sec:scope})'),
+ ('(Sections~\\ref{sec:type} and~\\ref{sec:finite})', '(Section~\\ref{sec:type} and~\\cite[Sec.~6]{Big})'),
+ ('(Section~\\ref{sec:finite}), and \\(J\\pi(u)J^{-1}\\)', '(\\cite[Sec.~6]{Big}), and \\(J\\pi(u)J^{-1}\\)'),
+]
+for a, b in REF_FIX:
+    n = src.count(a)
+    if n == 0:
+        print('REF_FIX not found:', a[:70]); sys.exit(1)
+    src = src.replace(a, b)
+
+NEW_BIB = {
+ 'Big': r"L.~McCurrach, \emph{The space of Lorentzian metrics and the Standard Model: the complete construction, its branchings and what it leaves to be declared}, in preparation; numbers of results refer to the draft of 17 November 2026.",
+ 'SFour': r"L.~McCurrach, \emph{Real mass shells and the finite Krein structure of the Pati--Salam spectral triple}, in preparation.",
+ 'SFive': r"L.~McCurrach, \emph{No natural gauge field from a Lorentzian metric}, in preparation.",
+ 'WeinsteinGU': r"E.~Weinstein, \emph{Geometric Unity: Author's Working Note}, draft released 1 April 2021, \url{https://geometricunity.org}.",
+ 'ABGV2006': r"E.~\'Alvarez, D.~Blas, J.~Garriga, E.~Verdaguer, \emph{Transverse Fierz--Pauli symmetry}, Nucl.\ Phys.\ B 756 (2006) 148, \arxiv{hep-th/0606019}, \doi{10.1016/j.nuclphysb.2006.08.003}.",
+ 'KalbRamond1974': r"M.~Kalb, P.~Ramond, \emph{Classical direct interstring action}, Phys.\ Rev.\ D 9 (1974) 2273, \doi{10.1103/PhysRevD.9.2273}.",
+ 'Witten1988': r"E.~Witten, \emph{Topological quantum field theory}, Commun.\ Math.\ Phys.\ 117 (1988) 353, \doi{10.1007/BF01223371}.",
+ 'Catterall2023': r"S.~Catterall, \emph{'t~Hooft anomalies for staggered fermions}, Phys.\ Rev.\ D 107 (2023) 014501, \arxiv{2209.03828}, \doi{10.1103/PhysRevD.107.014501}.",
+ 'BCPT2021': r"N.~Butt, S.~Catterall, A.~Pradhan, G.~C.~Toga, \emph{Anomalies and symmetric mass generation for K\"ahler--Dirac fermions}, Phys.\ Rev.\ D 104 (2021) 094504, \arxiv{2101.01026}, \doi{10.1103/PhysRevD.104.094504}.",
+ 'BDH1982': r"T.~Banks, Y.~Dothan, D.~Horn, \emph{Geometric fermions}, Phys.\ Lett.\ B 117 (1982) 413, \doi{10.1016/0370-2693(82)90571-8}.",
+ 'CatterallHubisz2026': r"S.~Catterall, J.~Hubisz, \emph{Lorentzian K\"ahler--Dirac fermions}, \arxiv{2608.19400} (2026).",
+ 'Terng1978': r"C.-L.~Terng, \emph{Natural vector bundles and natural differential operators}, Amer.\ J.\ Math.\ 100 (1978) 775--828, \doi{10.2307/2373910}.",
+ 'Maraner2004': r"P.~Maraner, \emph{Elementary particles and spin representations}, Mod.\ Phys.\ Lett.\ A 19 (2004) 357, \arxiv{hep-th/0310240}, \doi{10.1142/S0217732304013258}.",
+ 'NestiPercacci2008': r"F.~Nesti, R.~Percacci, \emph{Graviweak unification}, J.\ Phys.\ A 41 (2008) 075405, \arxiv{0706.3307}, \doi{10.1088/1751-8113/41/7/075405}.",
+ 'Weinberg1964': r"S.~Weinberg, \emph{Feynman rules for any spin. II. Massless particles}, Phys.\ Rev.\ 134 (1964) B882, \doi{10.1103/PhysRev.134.B882}.",
+ 'Strocchi1967': r"F.~Strocchi, \emph{Gauge problem in quantum field theory}, Phys.\ Rev.\ 162 (1967) 1429, \doi{10.1103/PhysRev.162.1429}.",
+ 'BekaertBoulanger': r"X.~Bekaert, N.~Boulanger, \emph{The unitary representations of the Poincar\'e group in any spacetime dimension}, SciPost Phys.\ Lect.\ Notes 30 (2021), \arxiv{hep-th/0611263}, \doi{10.21468/SciPostPhysLectNotes.30}.",
+ 'FFFG1996': r"L.~Fatibene, M.~Ferraris, M.~Francaviglia, M.~Godina, \emph{A geometric definition of Lie derivative for spinor fields}, \arxiv{gr-qc/9608003} (1996).",
+ 'FFFG1998': r"L.~Fatibene, M.~Ferraris, M.~Francaviglia, M.~Godina, \emph{Gauge formalism for general relativity and fermionic matter}, Gen.\ Rel.\ Grav.\ 30 (1998) 1371, \arxiv{gr-qc/9609042}, \doi{10.1023/A:1018852524599}.",
+ 'VanNieuwenhuizen1973': r"P.~van Nieuwenhuizen, \emph{On ghost-free tensor Lagrangians and linearized gravitation}, Nucl.\ Phys.\ B 60 (1973) 478, \doi{10.1016/0550-3213(73)90194-6}.",
+ 'Percacci2008': r"R.~Percacci, \emph{Mixing internal and spacetime transformations: some examples and counterexamples}, J.\ Phys.\ A 41 (2008) 335403, \arxiv{0803.0303}, \doi{10.1088/1751-8113/41/33/335403}.",
+ 'Lisi2007': r"A.~G.~Lisi, \emph{An exceptionally simple theory of everything}, \arxiv{0711.0770} (2007).",
+ 'DistlerGaribaldi2010': r"J.~Distler, S.~Garibaldi, \emph{There is no ``Theory of Everything'' inside \(E_8\)}, Commun.\ Math.\ Phys.\ 298 (2010) 419, \arxiv{0905.2658}, \doi{10.1007/s00220-010-1006-y}.",
+ 'Dixon1994': r"G.~M.~Dixon, \emph{Division Algebras: Octonions, Quaternions, Complex Numbers and the Algebraic Design of Physics}, Kluwer, Dordrecht, 1994, \doi{10.1007/978-1-4757-2315-1}.",
+ 'Furey2016': r"C.~Furey, \emph{Standard model physics from an algebra?}, PhD thesis, University of Waterloo, 2015, \arxiv{1611.09182}.",
+ 'FureyHughes2022': r"N.~Furey, M.~J.~Hughes, \emph{Division algebraic symmetry breaking}, Phys.\ Lett.\ B 831 (2022) 137186, \arxiv{2210.10126}, \doi{10.1016/j.physletb.2022.137186}.",
+ 'GordingSchmidtMay2020': r"B.~Gording, A.~Schmidt-May, \emph{The unified standard model}, Adv.\ Appl.\ Clifford Algebras 30 (2020) 55, \arxiv{1909.05641}, \doi{10.1007/s00006-020-01082-8}.",
+ 'TodorovDuboisViolette2018': r"I.~Todorov, M.~Dubois-Violette, \emph{Deducing the symmetry of the standard model from the automorphism and structure groups of the exceptional Jordan algebra}, Int.\ J.\ Mod.\ Phys.\ A 33 (2018) 1850118, \arxiv{1806.09450}, \doi{10.1142/S0217751X1850118X}.",
+}
+
+body = src[src.index('\\begin{document}'):]
+keys = []
+for grp in re.findall(r'\\cite(?:\[[^\]]*\])?\{([^}]*)\}', body):
+    for k in grp.split(','):
+        k = k.strip()
+        if k and k not in keys:
+            keys.append(k)
+bigbib = {}
+for l in BIG:
+    m = re.match(r'\\bibitem\{([^}]*)\}\s*(.*)', l)
+    if m:
+        bigbib[m.group(1)] = m.group(2)
+items, missing = [], []
+for k in keys:
+    if k in NEW_BIB:
+        items.append(f'\\bibitem{{{k}}} {NEW_BIB[k]}')
+    elif k in bigbib:
+        items.append(f'\\bibitem{{{k}}} {bigbib[k]}')
+    else:
+        missing.append(k)
+bib = '\\begin{thebibliography}{99}\\small\\raggedright\n' + '\n'.join(items) + '\n\\end{thebibliography}'
+src = src.replace('%%BIBLIOGRAPHY%%', bib)
+(S8 / 'S8.tex').write_text(src, encoding='utf-8', newline='\n')
+print(f'S8.tex written: {len(src.splitlines())} lines, {len(items)} references')
+if missing:
+    print('MISSING bibitems:', missing); sys.exit(1)

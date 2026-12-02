@@ -1,0 +1,195 @@
+REFEREE REPORT on the two riders of the colour-sextet benchmark (TWOLOOP_REPORT.txt, INFLATION_REPORT.txt)
+26 Nov 2026. Adversarial referee, working alone. Referee scripts, logs and outputs: working/referee/
+(ref_A_shim.py + log_A_shim_H_b_partA.txt, ref_A_inf.py + log_A_inf_H_b.txt, ref_Bi.py + log_Bi_H_b.txt,
+ref_Bii.py + log_Bii_H_a2.txt, out/*.json). Nothing outside working/referee/ and this file was written. No fit or
+two-loop plane was recomputed beyond the single H_a2 x = 2 treatment-(b) stage 2 needed for B(ii).
+
+=====================================================================================================================
+VERDICTS
+ 1. TWOLOOP rider (Checks BV, LD, RI on H_b and H_a2): SOUND WITH CORRECTIONS (documentation only; no number or label
+    changes).
+ 2. INFLATION rider (Checks VC-H, IH, IH-R on H_b and H_a2): SOUND WITH CORRECTIONS (stale provisional text and one
+    over-broad sentence; no number or label changes).
+ Both re-targetings are correct: every check's own setup sees the new point's boundary scale, couplings, f_in and the
+ sextet engine (direct test below). The labels follow from the frozen rules. The two independent spot checks reproduce
+ the stored numbers: H_b BV one loop to 1e-8 in lambda (0.00000 GeV); H_a2's 122.1948 to 2e-5 GeV under every
+ numerical setting varied, so the 5 MeV exit is not a numerical artefact of the method (it is still far inside the
+ method's physics uncertainty, as the report says).
+
+=====================================================================================================================
+A. RE-TARGETING SHIMS (tl_target.py, inf_rc.py)
+
+ Read against the code paths: bv_common, ri_common, vc_common (and Check LD's ld_x, ld_common; Check IH's ih_x,
+ ih_common), gljn_eng.restore_setting, ref_lib.restore, rg2_lib.restore, bs_eng, gljn4_common, the eight tl_* driver
+ copies, inf_xi.py, make_inputs.py, inf_score.py, tl_score.py.
+ - tl_target patches three module attributes before any check library is imported: HE.make_HR (returns the bsx R),
+   C4.load (S2_c1_it1.json / M_c1_it1.json by file name -> S2H / M2H of the point), EN.restore_setting (wrapped: re-sets
+   HE.LB). Every library reaches the engine, the point files and the boundary scale only through these attributes, at
+   call time (bv_common l.40, 58, 61; ri_common l.38, 53, 55; ri_common's LB copy at l.43 is taken after the shim).
+ - Other LB resets in the record: ref_lib.restore() and rg2_lib.restore() (HE.LB = 1.5e15). Neither is called on any
+   check's path (they belong to the GL-JN / GL-JN2 neutrino jobs). Confirmed by wrapping RF.restore in the test: 0 calls.
+ - restore_setting is called by bv_common.point(), at ri_common import, and at the end of every driver: all go through
+   the wrapper in the twoloop path.
+ - The inflation path does NOT wrap restore_setting (inf_rc calls it once, then sets HE.LB, then computes RUN once).
+   The only later calls are the drivers' last lines (inf_xi.py l.114), after every number. Test: an unwrapped call does
+   reset HE.LB to 1.5e15, but inf_rc.couplings(0) is unchanged (difference 0.0) because the couplings are the stored
+   RUN splines. Harmless as used; see finding 7.
+
+ Direct test at H_b (values printed from inside each check's own setup):
+                                 twoloop path (tl_target)                      inflation path (inf_rc)
+   HE.LB after import            1.3750292913e15                               1.3750292913e15
+   bv_common.point(1)            HE.LB 1.3750292913e15; f_in = S2H_H_b's;      -
+                                 GW B 8.0272385408e-3, v 1.3516491503e14,
+                                 M_WR/m_R 1.1442055450 (= S2H_H_b stored GW)
+   bv_common.at_scale(1)         M_h(B held) 124.94552461 (= stored and M2H);   -
+                                 plane K 1.8025435763e-2 (= stored)
+   ri_common / inf_rc            RC.LB 1.3750292913e15; TAU_MAX 3.415576       inf_rc.LB same; TAU_MAX 3.415576;
+                                 = ln(LB/m_R); RUN v 1.3516491503e14;           same v, M_WR, B; f_in = S2H's
+                                 couplings(0) = bv's (max rel diff 0.0)
+   vc_common                     RC is ri_common; R is the shim's R; N 260      RC is inf_rc; R is inf_rc.R; N 260;
+                                                                               ld_x.RC is inf_rc
+   after restore_setting()       1.3750292913e15 (wrapped)                     1.5e15 (unwrapped; couplings unchanged)
+   (K1 for contrast: f_in identical to H_b's; v 1.35185e14, M_WR/m_R 1.14448, Lambda_b 1.5e15.)
+
+ K1 leftovers looked for and their status:
+   - vc_common reads bv_run_K1.json (s0, m_t^2 at each x) and ih_common.ld_joint reads Check LD's K1 joint points: these
+     are START values only. The stored inflation outputs show the points re-solved (H_b x = 1: s 2.98190 -> 2.98213,
+     m_t^2 -0.24308 -> -0.23726; H_a2: s -> 3.26565, m_t^2 -> -0.30785; x = 0.5, 2 likewise; VC-H's retune_joint
+     likewise). No leftover.
+   - ld_common's K1 file readers (bv_rows, bv_btreat, ri_stored, ri_referee) are replaced in tl_ld_dir/bv/btreat/ri by
+     this test's own outputs (grep of the copies: no K1 file read).
+   - ld_x's Hessian-bilinear cache: per-point folders, and any cached file is verified against fresh engine Hessians to
+     1e-10 before use.
+   - 191-term engine: replaced in all three libraries (n 260, K 214 seen inside each).
+   - ih_common.H_K1 = 6.747e9 is a hard-coded constant (see D).
+
+=====================================================================================================================
+B. SPOT CHECKS BY INDEPENDENT MEANS
+
+ (i) H_b, BV x = 1, direct one loop (stored lambda -0.0099185347, M_h 124.77450). ref_Bi.py: couplings from the shim's
+     at_scale (verified in A); then own code: exact quadratic Hessians on the (n, r) plane, heavy-only CW with the
+     scheme's light set (14 light, 246 heavy scalars), joint vacuum and tuning by root finding, and lambda from the
+     EXACT VALLEY V(h) = min_s V(s, h) - V(s0, 0) fitted in h^2, h^4, h^6 (not formula (b)'s Taylor coefficients).
+       s0 2.982126989 (stored 2.982126985); m_t^2 -0.2388667 (stored -0.2388666);
+       lambda -0.0099185240 (h window 0.8-3.2 % of s0) and -0.0099185295 (0.4-1.4 %); stored -0.0099185347;
+       M_h 124.77450 both (stored 124.77450).
+     The SM map RF.mh_of reproduces K1's record 124.56051 and H_b's B-held 124.94552 from their lambdas.
+     PASS: agreement to 1e-8 in lambda.
+
+ (ii) H_a2, BV treatment (b) at x = 2 (stored 122.19482, edge 122.2). ref_Bii.py recomputed stage 1 at x_ext = 2 and
+     stage 2 at x = 2, and varied the treatment's own numerical settings:
+       stage-1 R at all 7 grid points reproduced to 10 digits; the mu-derivative step eps 0.05 -> 0.025 and Richardson
+         change R by < 1e-14 (V2 is polynomial in ln Q, so the central difference is exact); (a, b, c) move by <= 9e-12;
+         dropping t = 0 or t = 0.3 from the fit: coefficients change at the 1e-10 level (fit residual 6e-11).
+       one loop at x = 2: 125.095088 (stored 125.095088).
+       stage 2 with the stored (a, b, c): s0 1.69055223, lambda -0.0183195472, M_h 122.194821 (stored 122.19482).
+       formula (b) steps: dx 1e-3 / 4e-3 x0 -> 122.194819 / 122.194829; fit points TS x0.5 / x2 -> 122.194819 / 122.194822.
+       joint tuning continued (target 1e-13 s0^2; d2V/dh2 stalls at 6.4e-11, the Richardson difference's noise floor):
+         s0 1.6905522281, M_h 122.194806; a Brent minimisation of V(s, 0) instead of the cubic fit: s0 differs by -3.8e-9.
+       (The planned stage-2 re-runs with the eps 0.025 and Richardson (a, b, c) were stopped as redundant: those
+       coefficients equal the stored ones to 9e-12.)
+     Spread over all variants: 122.194806-122.194829 GeV. So the 5.2 MeV exit (edge - value = 0.0052) is stable to
+     about 2e-5 GeV under the method's numerical settings: not a rounding artefact.
+     It IS far below the method's physics uncertainties (DISPOSITIONS_BV F1: extraction spread 0.6-0.7 GeV, residual
+     scale dependence 1.2-1.8 GeV; F7's dropped light-heavy mixing alone is 0.05-0.08 GeV), which the report states.
+
+ (iii) Inflation side at H_b.
+     - K/2B = 1.18672: from ld_bv_H_b_x1.json two loops, K_eff 0.0188438307 / (2 B_eff 0.0079394485) = 1.1867216. OK.
+     - xi_eff = (1/6)(1 - 1.1867216) + delta_thr(-0.0086442) = -0.0397645. OK (report -0.0398).
+     - delta_thr(x = 1) -0.0086442 is the stored Part-A output (inf_xi_H_b.json); its formula check passes (the rider's
+       own C2); the rider's X K/2B 1.204925 equals the TL rider's one-loop LD K/2B 1.204925 (an independent code path).
+     - H_max at the central M_h 125.3466 from the stored survival grid (inf_sm_tables.json, H_max_grid_x1),
+       log-interpolated in M_h and ln|xi|: 0.6615 (linear) / 0.6604 (cubic) H_K1; inf_score gives 0.661. OK.
+     - M_h,req at xi -0.03976 from the stored Mh_req table: 125.5590 GeV (report 125.559). OK.
+     - H_a2 central: xi -0.05265 from K/2B 1.2530 [E] and delta_thr -0.010481; grid at M_h 123.96 gives about 0.06
+       H_K1 (report 0.061). OK.
+
+=====================================================================================================================
+C. LABELS AGAINST THE FROZEN RULES (applied by hand to the stored outputs)
+   H_b  BV-HOLDS     x=1 124.77 / 125.09 in; (b) 125.15 @0.5, 123.33 @2 in.                          CONFIRMED
+   H_b  LD-HOLDS     x=1 along r1 125.04 / 125.35; (b) 125.28 @0.5, 124.96 @2.                       CONFIRMED
+   H_b  LD-RI-HOLDS  F 125.50 / 126.07 / 126.29, each with a vacuum.                                 CONFIRMED
+   H_b  RI-HOLDS     125.33 / 125.78 / 125.70.                                                       CONFIRMED
+   H_a2 BV-SHIFTS    x=1 123.14 / 123.70 in; (b) 123.54 @0.5 in, 122.1948 @2 OUT (no rounding rule
+                     in PROTOCOL_BV s.4).                                                             CONFIRMED
+   H_a2 RI-HOLDS     124.10 / 124.60 / 124.46.                                                       CONFIRMED
+   H_b, H_a2 IH-MARGINAL: V1 (1.39 / 1.23) and V4 (1.60 / 1.41) pass; central, V2, V3, V5, V6-V14 fail.   CONFIRMED
+   H_b  IHR-MARGINAL: k=1/2 0.762 (fails, 125.500 vs 125.636), k=1 2.777, k=2 4.297.                 CONFIRMED
+   H_a2 IHR-FAILS: k=1 0.242 (124.886 vs 125.646), on [E] inputs (inputs file tags every entry "E").  CONFIRMED
+   "IH-MARGINAL at both points whatever the matched M_h": correct. V1-V5 hold M_h at the measured 125.20 GeV and depend
+   on the point only through xi_eff; over xi in [-0.08, -0.01] V1, V4 pass and V2, V3, V5 fail (inf_sm_wayii.json),
+   so the label is fixed by structure. The report says this plainly (s.5 last bullet, s.7 first bullet). The summary
+   table (s.0) shows "IH-MARGINAL (final)" without that caveat; see finding 5.
+   H_a2's IHR-FAILS is labelled "[E inputs]" in s.0 and s.6; the margins (-1.42, -0.76, -0.61 GeV) are several times the
+   shift method's error (0.01-0.02 GeV where it could be tested at H_b), so the [E] label is robust.
+
+=====================================================================================================================
+D. THE HISTORY'S REQUIRED H AT H_b (and H_a2)
+   The requirement is H_K1 = m_phi / 2 (ih_common: M_PHI 1.3494e10, plateau inflaton at the producer threshold), with
+   m_phi = 2 M_p and M_p fixed by the stored neutrino fit row. S3H best rows (Test BS):
+       M_p  6.7403862e9 (CTRL), 6.7403862e9 (H_b, +1.2e-10), 6.7403857e9 (H_a2, -7e-8);
+       m_phi 1.34942531e10 at all three; T_RH 5.617e8, BR 2.181e-2, z_p 12 unchanged; N5, N6 True.
+   What moves with the vev / M_WR: f = sqrt2 M / v (H_a2's f3 0.403 -> 0.368; at H_b f_in is K1's, N6 to 0.013 %) and
+   Lambda5/m_phi (1.115e7 -> 1.224e7 at H_a2), which only enters admissibility (still passes). So for IH and IH-R the
+   claim "H_K1 unchanged" is correct, and the report correctly says it is a consequence of reusing K1's fit row, not a
+   result. What the moved M_WR, the vev and the sextet (12 real scalars at 0.82 M_WR) WOULD enter is VC-T, the thermal
+   survival after reheating, which was not re-run (finding 6).
+
+=====================================================================================================================
+FINDINGS
+
+ MUST-FIX: none.
+
+ SHOULD-FIX
+ S1 (INFLATION_REPORT s.7, stale reading). s.7's third bullet still says H_b's IHR-MARGINAL "rests on k = 1/2 failing by
+    0.15 GeV in an [E] matched M_h", that "If Check LD's F at k = 1/2 at H_b comes out 0.15 GeV higher than estimated,
+    the label becomes IHR-HOLDS", and that the RG-improved matching "gives 125.5-126.3 [E]". The FINAL inputs are [TL]:
+    k = 1/2 fails by 0.136 GeV (125.500 vs 125.636) with the computed F. The preceding "FINAL" bullet only asks the reader
+    to read "[E]" as "[TL]". Rewrite the bullet with the final numbers (margins -0.14, +0.47, +0.65 GeV) and keep the
+    point that each margin is far below DISPOSITIONS_IHR F1's 0.9-1.5 GeV.
+ S2 (INFLATION_REPORT s.4 and s.6, provisional H_a2 numbers next to final ones). s.4 gives H_a2's IH-R F as "124.27,
+    124.89, 125.17" with "RI k = 1/2 and 2 at H_a2 had not run"; s.6's later block gives k = 2 0.372 and margin -0.51.
+    The final values are 124.268, 124.886, 125.061 (k = 2 ratio 0.310, margin -0.613). Mark s.4's H_a2 block and the
+    "Earlier provisional runs" blocks as superseded inline, or delete them, so that no superseded number stands unmarked.
+ S3 (TWOLOOP_REPORT, H_a2 RI aligned k = 1/2 missing). The table says "(see H_a2 RI below)" and the details say
+    "k = 1/2 see below", but nothing below gives it. It was computed: ri_dir_H_a2_k0.5.json F M_h 124.1935 (vacuum,
+    3 clamped scan points). Add it: H_a2 aligned 124.19 / 124.70 / 123.40.
+ S4 (TWOLOOP_REPORT, "the sextet adds no visible effect of its own"). The H_b-K1 differences are not one shift: they
+    are +0.17 to +0.22 GeV at m_R and +0.10 to +0.13 GeV at 2 m_R in every check (BV (b) @2 +0.095, RI k=2 +0.097, LD
+    (b) @2 +0.128). The point differs from K1 in Lambda_b and the amplitude as well as the sextet, and the sextet's share
+    was not isolated (the report's own NOT DONE). Reword to: "every H_b number lies 0.10-0.22 GeV above K1's, smaller at
+    2 m_R; this is of the size of the point's own M_h(dK1) shift (+0.19); the sextet's own share was not separated."
+
+ MINOR
+ M5 (INFLATION_REPORT s.0 table). Put "(structural: V1, V4 pass and V2, V3, V5 fail for any xi in [-0.08, -0.01])" next to
+    "IH-MARGINAL" in the table, so the label is not read as information about the points; the central readings
+    (0.661, 0.061 H_K1) are the informative entries.
+ M6 (both reports, VC-T). VC-T (thermal survival after reheating) was not re-run. It is the one piece of the history that
+    does depend on the moved quantities (M_WR, the vev, the 12 extra real scalars). Say in the INFLATION summary that
+    K1's VC-T-SAFE is not verified at H_b or H_a2, rather than only under NOT DONE.
+ M7 (INFLATION_REPORT s.1 / referee A). "Unpatched restore_setting would have reset Lambda_b" applies to the twoloop
+    path; in the inflation path restore_setting is NOT wrapped. It is harmless only because the couplings are frozen in
+    inf_rc.RUN at import and restore_setting is called only as each driver's last line (tested: HE.LB -> 1.5e15,
+    couplings unchanged). One sentence in s.1 would make this explicit.
+ M8 (TWOLOOP_REPORT, H_a2 BV-SHIFTS reading). The 5 MeV exit is now shown to be numerically stable (B(ii): 2e-5 GeV under
+    eps, dx, fit-window, tuning and vacuum-finder variations). The sentence "A rounding-level change in method would flip the label"
+    should say "a change in method (extraction reading, scale, mixing) of 0.005 GeV would flip it; the numerical settings
+    do not" so the reader does not take it for numerical noise.
+ M9 (TWOLOOP_REPORT, H_a2 LD estimate). "on the record's preferred direction H_a2 would probably pass" rests on carrying
+    H_b's LD-BV offset (+1.63 GeV at 2 m_R) to H_a2; on K1 the offset was +1.60, so the transfer is plausible, but it is
+    an estimate of a label input. Keep it explicitly tagged [E] where it is first said (it is tagged in NOT DONE).
+ M10 (INFLATION_REPORT). IH-R's delta_thr at the x_k is interpolated (quadratic in ln x, 3e-5 on K1). Effect on H_max:
+    with H_max ~ |xi|^-0.45, 3e-5 in xi is under 0.05 % in H_max. Immaterial; stated correctly.
+ M11 (TWOLOOP_REPORT "Every H_b number is 0.10-0.25 GeV above"): the smallest is +0.095 (BV (b) @2), i.e. 0.10 rounded.
+    Fine; noted for precision.
+
+=====================================================================================================================
+NOT CHECKED
+ - No two-loop number at H_b and no RI, LD or IH number was recomputed (only BV one loop at H_b x = 1 and BV (b) at H_a2
+   x = 2). The (b) values at H_b, LD's directions and Part B/R, RI's runs and aligned readings were checked only by
+   reading the stored outputs, the label scoring and the driver diffs.
+ - The sextet's own content in the engine (bs_eng / bs_model, gamma1(X) -0.0154) is taken from Test BS, refereed.
+ - inf_sm / ih_sm_lib (the SM side of the inflation checks) were not re-derived; only the stored tables were
+   interpolated.
+ - The make_inputs.py [E] shift arithmetic for H_a2 was checked at the final values only (inputs file against s.0/s.6).
+ - VC-T, LD at H_a2 and RI k = 4 at H_a2 were not run by the riders and not by me.

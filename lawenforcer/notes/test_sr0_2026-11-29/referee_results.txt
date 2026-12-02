@@ -1,0 +1,99 @@
+REFEREE REPORT -- Test SR0 results (RESULTS_2026-11-29_testSR0_benchmark_sumrule.md, run 1)
+Independent adversarial referee, 29 Nov 2026. No existing file edited. Referee scripts: ref2.py, ref3.py, ref4.py
+(this folder; ref3 and ref4 exec ref2's set-up).
+
+VERDICT: SOUND WITH CORRECTIONS. The FAIL stands and is reproduced exactly. One reading claim (m_mu as a
+"genuine zero-parameter success") is not supported as worded.
+
+1. INTEGRITY -- PASS
+- The prefix sha256 up to and including the marker (single occurrence) = da3fce34...6d82. This equals EXPECTED_SHA in
+  sr0_run.py, the freeze record and the output header.
+- sr0_run.py on disk = a14aac26...f298 (matches the freeze record and the output). ty_common.py = bf222502...3db0
+  (matches the output header).
+- File times: script 21:23:29 < outputs 21:24:19 < results append 21:25:06. These times cannot show that the freeze
+  came before the run; that rests on the hash gate.
+
+2. PHYSICS / ALGEBRA -- PASS
+- The engine (glhe_lib.light_fit, gl_mechanisms_2026-11-06/glhe) works as follows. h = lowest eigenvector of the real
+  4x4 M4 in the basis (Phi_u, Sigma_u, Phi_d, Sigma_d); cb = |h_u|, sb = |h_d|, u = h_u/cb, d = h_d/sb, tb = sb/cb.
+  The fit equations are y_t = cb(y u0 + KQ s u1), y_b = sb(y d0 + KQ s d1), y_tau = sb(y d0 + KL s d1), with
+  KQ = 1/sqrt12 and KL = -3/sqrt12 (gls/gls_rg.py:30).
+- SCOPING_REPORT 3.1 gives the general formula; with Yt = St = 0 it reduces to exactly the protocol's M_u and M_d.
+  resid3 (gljn4_eng.py:163) contains only (y, s), so the "only Phi, Sigma couple" reading is correct (PQ-conserving
+  Yukawas). The light state is real (E_imag ~ 1e-14), so the conj in 3.1 does not matter.
+- Eliminating Y and kqS by hand: Y = (b1 Mu - a1 Md)/Delta and kqS = (a0 Md - b0 Mu)/Delta. This gives
+  x = 4 b0 b1/Delta and y = -(a1 b0 + 3 a0 b1)/Delta. Correct.
+- An independent numerical 2x2 solve at H_b gives x = 0.0626355 and y = -2.9999317, as in the output.
+- The benchmark uses sig = +1 (y_tau same sign as y_b). The one-family relation is then exact:
+  m_tau = x m_t + y m_b. With the engine's m_t = 79.8232, m_b = 1.099884 and m_tau = 1.700188 GeV,
+  (m_tau + 3 m_b)/m_t = 0.0626364, against x = 0.0626355; the difference is y != -3. So "x ~ (m_tau + 3m_b)/m_t" is
+  right, and "tau built in" is exact at one family. This is also why all 13 points give the same x.
+
+3. BASIS / SIGNS -- PASS
+- ty_common.ckm_standard is the PDG V; my own R23.U13.R12 agrees to 1e-16. In standard convention
+  V = U_uL^dag U_dL, so M_u = V^dag D V in the down-diagonal basis is correct.
+- Rephasing V -> P V Q: P commutes with D_u and drops out. Q conjugates M_e by a diagonal phase, which also commutes
+  with D_d. The five phases are therefore irrelevant, as claimed.
+- Fixing t, b > 0 is legitimate. The global sign of (M_u, M_d) only flips the sign of M_e. The benchmark fixes
+  y_t > 0 and y_b > 0 at the same point. Flipping t relative to b gives m_tau ~ x m_t + 3 m_b ~ 8.2 GeV; I checked
+  the 16 t < 0 patterns and all give chi2 >= 2886. The 16 patterns are therefore exhaustive.
+
+4. NUMERICS -- REPRODUCED
+- My own code (own CKM, own x and y, z-space nuisance) gives chi2 = 51.4515 at SR0's stored best point. A
+  Powell + Nelder-Mead polish from 30 perturbed starts gives no lower value (51.45154).
+- Global search: 16 patterns x 25 random starts in a +-8 sigma nuisance box (wider than the +-5 asked). The
+  per-pattern minima reproduce SR0's whole list: 51.45, 55.1, 121.8, ..., 809.9. Nothing lower exists.
+  (A DE search boxed to +-5 sigma cannot reach the minimum, because the minimum needs the m_d pull at -6.94.)
+- The minimum is driven by m_d: pull -6.94, m_d(m_R) = 0.583 MeV against 1.153 MeV (ratio 0.506). The predicted
+  m_e/m_d at the best point is 0.82; the data ratio is 0.41. delta_CKM matters: its pull of +0.75 is optimal, and
+  shifting it by +-1 sigma raises chi2 to about 60.
+- With no nuisance shifts (central quark data), the best pattern gives m_e = 2.25 MeV (4.7x the data) and
+  m_mu = 104.1 MeV.
+
+5. RESULTS TEXT -- every number checked against the output and json: all correct (x and y ranges, 51.45/55.1/122-810,
+   p_local 3.92e-11, p_global 6.27e-10, pulls, predicted masses, chi2 without tau 51.416, controls 7.83/88.0/214.8/
+   65.9/27.9, same chi2 at all 13 points).
+
+MUST
+M1 (Reading, bullet 1: "m_mu (a genuine zero-parameter success: m_mu x 1.5 is rejected at chi2 88)"). As worded this
+   is not supported.
+   (a) The 88 includes the 51.45 baseline from the m_d tension, so the increase from rescaling m_mu is 36.6, not 88.
+   (b) The m_mu x 0.5 control reaches chi2 7.83. The frozen statistic prefers a halved m_mu to the real one by
+       delta-chi2 = 43.6.
+   (c) My drop-one fits show that e and mu cannot both be fitted with m_d at its measured value.
+       - Without m_e: chi2 0.41 (pattern (+,-,-,+)), but the predicted m_e = 2.34 MeV (4.9x the data).
+       - Without m_mu: chi2 0.48 (pattern (-,-,-,-)), but the predicted m_mu = 31 MeV (0.31x the data).
+       - With m_e removed, m_mu is only loosely constrained: x0.5 -> 4.45, x0.8 -> 1.56, x1.25 -> 11.0,
+         x1.5 -> 48.4.
+   Suggested wording: "the rule fits m_mu, or m_e, but not both with m_d(m_R) at its measured value (needs
+   m_d ~ 0.5x); with m_e left out, m_mu is reproduced (chi2 0.4; the window extends to about 0.5x on the low side)."
+   The phrase "genuine zero-parameter success" should go, or it must be qualified by the choice among the 16 sign
+   patterns and by dropping the electron.
+
+SHOULD
+S1 (Where it fails / Reading: "first-family Georgi-Jarlskog problem"). The failure is a joint tension of the e-mu pair
+   against (m_d, m_s), roughly m_e m_mu against 9 m_d m_s. Putting the whole pull on m_d is the optimiser's choice of
+   the cheapest nuisance, not a unique attribution. State that m_d is where the fit puts it.
+S2 (Power controls). m_mu x 0.5 is MARGINAL at 7.83, 0.02 above the PASS cut. "The test has power" is true under the
+   frozen rule, but this control should be flagged: the test's power on m_mu is asymmetric.
+S3 (Reading, conclusion). Qualify "does not extend to three families" with "under the premises: Hermitian matrices,
+   one real family-universal light doublet, tree-level matching at m_R". Family-dependent effective VEV ratios (for
+   example from mixing with heavy doublets or from higher-dimension operators) are another escape not listed among
+   the alternatives.
+
+MINOR
+m1 Test Y's data vector has m_t(m_R) = 79.03 GeV; the benchmark's YT corresponds to 79.82 GeV (1%, 0.5 sigma at the
+   2% floor). This is absorbed by the m_t nuisance and changes nothing, but it is undisclosed.
+m2 Prior 6 says "a factor ~7 too large"; the actual central prediction is about 4.7x (best pattern). Priors are
+   frozen; this is only for the record.
+m3 The caveat "m_d uncertainty about 7%" is right (sigma/m = 7.1% at m_R). The needed shift is 49%, so the conclusion
+   is robust unless threshold or matching effects are O(1) for the first family.
+
+SCRIPTS RUN (referee)
+- Hash checks (prefix, sr0_run.py, ty_common.py).
+- ref2.py: own x and y, data echo, central predictions for 32 patterns, a TRF/DE scan. Its fit numbers are INVALID
+  (my own bug: delta_CKM was clipped to 0.999). Only the central predictions and the t<0 >= 2886 result are used
+  from it.
+- ref3.py: chi2 at SR0's best point = 51.4515; polish gives no improvement; global +-8 sigma Powell scan over 16
+  patterns reproduces SR0's per-pattern minima.
+- ref4.py: drop-e and drop-mu fits; m_mu rescaling with m_e dropped.

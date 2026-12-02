@@ -1,0 +1,283 @@
+REFEREE REPORT, audit HA (is the record's light-Higgs matching right?), 22 Nov 2026
+Independent referee. Read-only on the record and on the audit; nothing outside working/referee_ha/ was edited.
+Read: PROTOCOL_HA.txt (frozen; witness prefix d7b6c912..a3a8, asserted by ha_run.py on import), working/ha_run.py,
+working/ha_*_run1_output.txt, working/out/*.json, working/HA4_SURVEY.txt, NOTE.md; the record's glhs_lib.py,
+glh_lib.py, gls_rg.py, glw_lib.py (FastBeta), w1/betacore.py, glt_lib.py (Plane, Wplane, cubic_1loop), glt_check2d.py,
+glhs_run.py (settings), and the record lines listed under H.
+My scripts (this folder; expected outcome in each header, written before running): ref_ha_checks.py (C1-C6),
+ref_ha_extra.py (E1-E3), ref_ha_scale.py, ref_ha_pt3.py; outputs *_run1_output.txt and *.json. About 13 min of compute.
+
+=====================================================================================================================
+VERDICT: MAJOR REVISION
+ 1. Method sound: PlaneV.V1 = V1_full to 3e-16; r canonical (lambda = 4 a4 is SM lambda); record running CS-exact.
+ 2. Scale instability real: heavy-only valley moves 0.115-0.151 over [mu_m, 4 mu_m]; it is the running of A and B.
+ 3. OVERTURNED rests on 5.5e-4 at pt 1, from SM-side loops; without them no vacuum: MATCHING-/RECORD-SHIFTS (S11).
+ 4. Point 5 used the wrong Setting (the "unidentified" 0.002); points 2 and 4 jump to another light state with mu.
+ 5. Overreach: "less negative at every point", "124.2 GeV in window", light loops "~0.001", partners, Yukawa clause.
+ Details:
+ - Item 1. The record's running is Callan-Symanzik consistent with this V1 to <= 6e-14. No bug in either.
+ - Item 2. SM running explains only +0.003-0.007 of the spread. The x2.1 vacuum drift comes from the running of the
+   one-loop coefficients A and B (d ln B/dt = 0.35-0.73). "Not established at one loop" is justified.
+ - Item 3. The SM-side loops are the top, the light Dirac nu_tau, W and Z (+0.006 at point 1); nearly massless D5
+   Goldstones add +0.022 at point 4. The record and GL-T's 2-D check exclude both. Without them point 1 is at -0.1288
+   against -0.1219.
+ - Item 5. Point 4 is -0.025 below the record. Point 3 is 120.9 GeV heavy-only. Light loops are 0.003-0.026. Also the
+   "2.1-3.8" quotation.
+
+=====================================================================================================================
+MUST-FIX
+M1 Light modes inside the matching potential (ha_run.py:150-163 PlaneV.V1; NOTE.md l.88, l.16-22, l.68-72).
+   - What is wrong. V1 keeps every mode. That includes:
+     - the 12 vectors massless at h = 0 (W, Z get g^2 h^2/4);
+     - all fermions: at f = 1e-5 there are no heavy fermions; the heaviest Majorana mass is 1.5e-5 mu, and the third
+       family carries a light Dirac nu_tau with y_nu = y_t = 0.4586;
+     - the D5 Goldstones, the radial mode and the light doublet multiplet.
+   - Why it matters. These are SM-EFT (IR) loops with ln(h^2/mu^2) = -4 to -8 over the fit range. The record's formula
+     (a) excludes them (glhs_lib V1_heavy_E keeps only vectors and fermions massive at p = 0 and projects out T n, n, r
+     and the zero modes), and so does GL-T's check (glt_lib.Wplane). So lambda_val is compared with (a) on a different
+     footing. The protocol itself says light-mode loops "belong to the SM side" (PROTOCOL l.105-106); it named only h and
+     the Goldstones.
+   - Size at mu_m (C4/C5, my runs). Full minus heavy-only valley:
+       +0.0069 (pt 0), +0.0075 (pt 1), +0.0032 (pt 2), +0.0046 (pt 3), +0.0258 (pt 4), +0.0041 (pt 5, own setting).
+     - Fermions (top + nu_tau): +0.008 to +0.011. Light vectors: -0.004.
+     - Light scalars: about 0.001 at points 0-3 and 5, but +0.022 at point 4. There lambda_D5(mu_m) = -0.0002 (the M1
+       crossing sits at mu_m), so the D5 Goldstones are massless at tree level and their unresummed h-dependent masses
+       give an IR log.
+     - The NOTE's "about 0.001" (l.88) is wrong by 3-25x.
+   - Consequence. Point 1 with the light modes removed:
+     - lambda = -0.12731 (vectors and fermions removed) or -0.12884 (all light modes removed);
+     - the vacuum threshold is -0.12192, so there is no vacuum, and the frozen "gains a vacuum" clause is an artifact.
+     - At mu_m no point gains or loses a vacuum and none enters the window, so HA1 = MATCHING-SHIFTS and overall =
+       RECORD-SHIFTS.
+   - Diagnostic. With the light modes removed the method control becomes exact: (b) equals the valley to < 1e-5 and
+     |a2| ~ 1e-10. The audit's 5e-4-2.1e-3 control residuals and its a2 ~ 1e-7-1e-6 were these IR logs: the valley fits
+     h = 0.02-0.08 s0, formula_b fits 0.01-0.035 s0, and a polynomial cannot represent h^4 ln h^2.
+   - Fix. Add a heavy-only V1 to the valley; ref_ha_scale.py's PlaneVX is a working template. Report HA1 both ways:
+     MATCHING-OVERTURNS by the frozen letter (non-robust), and MATCHING-SHIFTS on the corrected method. The NOTE and its
+     dispositions must not present RECORD-OVERTURNED as a substantive result.
+M2 Point 5 setting (ha_run.py:94-99, l.99; NOTE.md l.64-65; also ha23 rows 37-45).
+   - What is wrong. setting_of returns Setting(1e-5, 'H', label='m_R') for every GL-HS source. But the B1_w1 records are
+     '1e-05H_sc' (glhs_run.py l.49-53): mu_m = 4.442875e13, g4 = 0.569595, gL = gR = 0.542055, y_t = 0.458607 (from
+     glw/glw_thr_out).
+   - Check. With that setting, (a) reproduces the stored lam_mR to 1.5e-10 (C5). So the 0.002 is identified.
+   - Corrected point 5:
+     - full V1: -0.18650 / -0.10963 (73.9 GeV) / -0.05048 (109.9 GeV) at 1, 2, 4 mu_m;
+     - heavy-only: -0.19063 / -0.11912 (65.4 GeV) / -0.06006 (105.4 GeV);
+     - shift at mu_m: +0.008 (full) and +0.004 (heavy-only), not +0.015.
+   - The HA2/HA3 labels are unaffected (both are symmetry- or theorem-protected; see per-label).
+   - Fix. Build the _sc Setting when rec['setting'] ends in '_sc'. Rerun point 5 and HA2/HA3 rows 37-45.
+M3 The light state changes under the scale variation at points 2 and 4 (ha_run.py:109-114 light_at, used via
+   formula_a at l.282-285).
+   - What is wrong. h is rebuilt at each mu from the lowest eigenvector of M_u(mu), with d and beta held. At points 2 and
+     4 the two up states cross between mu_m and 4 mu_m (E2):
+     - |r(mu_m).r(4 mu_m)| = 0.716 and 0.785;
+     - the Sigma weight of h goes 0.497 -> 0.010 and 0.385 -> 0.000;
+     - y_t on h becomes 0.590 and 0.525. At points 0, 1 and 5 the overlap is 1.0000 and y_t runs normally to 0.444-0.447.
+   - Consequence. At 2 and 4 mu_m these two points are a different light Higgs, which no longer satisfies the Yukawa fit.
+     Their spreads (0.130, 0.108) mix the B effect with a composition jump.
+   - Fix. Track the up eigenvector continuously (largest overlap with u0(mu_m)), or hold r fixed, or re-solve the fit at
+     mu. Otherwise base the scale statement on points 0, 1, 3 and 5. UNSTABLE holds on those alone.
+M4 NOTE §0 and §1 numbers (NOTE.md l.16-22, l.27, table l.54-61). After M1-M2:
+   - The shift at mu_m is -0.025 (pt 4) to +0.042 (pt 0), of both signs. It is not "+0.001 to +0.049, less negative at
+     every point". Point 4's 0.001 agreement was a +0.026 light-mode artifact cancelling a genuine -0.025.
+   - "At 4 mu_m all six have a vacuum, M_h = 101-132 GeV; one at 124.2 GeV inside the window" becomes, heavy-only:
+       pt 0: 103.8 GeV; pt 1: 129.9 GeV; pt 3: 120.9 GeV; pt 4: 89.2 GeV; pt 5: 105.4 GeV (pt 2 per M3).
+     None of these is in the window [122.2, 128.2]; the window is straddled.
+   - Point 1 still crosses the whole window between 2 mu_m (111.7 GeV) and 4 mu_m (129.9 GeV), so the instability
+     conclusion stands.
+   - Fix. Replace the table with heavy-only values (or add columns for them) and restate §0.
+M5 Partner statement (NOTE.md l.40-42: "No hidden doublet affects the numbers").
+   - What HA2 shows. Only that the omitted tree exchange vanishes. J_p = V'''(n)[r, r, p] is zero identically for every
+     doublet-sector p, because an invariant with one Delta_R leg and three bidoublet legs is odd under the centre of
+     SU(2)_L. So the test could not fail.
+   - What it leaves out. The partners are full doublets at sqrt(gap) v = 6.8e9-1.3e11 GeV in 13 of 46 solutions (E3),
+     330-6500 times below m_R. Between those masses and m_R the low-energy theory is a 2-4 doublet model, not the SM
+     that Mh_of_at runs. Neither HA nor, as far as I found, the record treats this.
+   - Fix. Narrow the sentence to "the tree exchange is unchanged (J = 0 by SU(2)_L)". Add the partner doublets to
+     §3 Limits.
+
+=====================================================================================================================
+SHOULD-FIX
+S1 "K_eff and Lam_eff barely move" (NOTE.md l.28-30).
+   - Per point, K_eff moves by up to 16 % (pt 3: 0.0437 -> 0.0367) and Lam_eff by up to 31 % (pt 2).
+   - Decomposition of the mu_m -> 4 mu_m shift in lambda = 4 Lam - K^2/B:
+     - B: 111 % (pt 0), 79 % (pt 1, heavy-only), 69 % (pt 3);
+     - K: -26 % (pt 0), +9 % (pt 1), +27 % (pt 3);
+     - Lam: +4 % to +16 %.
+   - Say "B carries 70-110 % of the shift".
+   - B's growth is entirely scalar: B_S 0.00546 -> 0.0151, B_V 0.00384 -> 0.00398, B_F 0 (pt 1). At mu_m B_S is 59 % of
+     B ("dominated" holds at 4 mu_m, 79 %).
+S2 "24 times below the pole" and "all at the strong limit" (NOTE.md l.31-32, l.91).
+   - Points 2 and 3 are HSM t0* with lambda_N(Lambda_b) = 0.672 (setting line), not 1e4. Their pole lies 0.459 e-folds
+     above Lambda_b, about 38 x mu_m.
+   - Lambda_b/mu_m is 23.8 (pts 0-1), 34.1 (pt 4) and 29.2 (pt 5). Say "24-38 times".
+   - The protocol's own wording (l.24) carries the same error. It is frozen, so correct it in the NOTE.
+S3 The "factor 2-4" sentence (NOTE.md l.35-36).
+   - "K^2/(4 B Lam_h) at 2.1-3.8 instead of about 0.9" misquotes the record. The 2.1-3.8 is the factor by which B must
+     rise ("B up by 2.1-3.8 (L2)", higgs_premise_screen working/SCREEN_HP.txt l.81; its NOTE l.98).
+   - At the record's values K^2/(4 B Lam_h) = 2.7-3.6.
+   - With the heavy-only K_eff and Lam_eff at mu_m, the window needs B_eff = 0.019-0.031, i.e. x2.1-3.6. It is not
+     "about 0.02".
+   - The one-loop scale variation moves B_eff by x1.7-2.0 (heavy-only). That is comparable to the lower end of the
+     needed factor, not "the same size". The vacua that appear at 2-4 mu_m also need the K and Lam movements.
+S4 Floor's extension to "no Yukawa assumption (PQ-exact or not)" (NOTE.md l.43-44).
+   - The Weyl bound holds at fixed blocks and |E|.
+   - w_min and E depend on the Yukawas through the running. PQ-violating Yukawas would generate PQ-charged quartics,
+     i.e. E-type mixing. Keep the composition statement; drop or condition the Yukawa clause.
+S5 Scale variation caveats, missing from §3 (NOTE.md l.84-92).
+   - What is held fixed: d and beta held, E re-derived, y and s from the up-run.
+   - It is one-sided (mu_m to 4 mu_m) because the down-run stops at mu_m.
+   - mu_m is where v/mu is largest: 2.2-3.0 at mu_m (DHSM l.84: v ~ 1.9-2.6 mu_m), 1.11-1.24 at 4 mu_m.
+   - SM running between the scales: +0.0028 to +0.0069 (C6).
+   - The zero-momentum method omits the heavy-loop wave-function threshold dZ_h, common to record and audit. Its scale
+     drift 4 (gamma_h,full - gamma_h,SM) lambda ln4 is +0.002 to +0.006 (E1). Your "a few per cent of lambda" is right.
+   - Cite what the record already knew:
+     - JN1P l.597-599: B recomputed, 4.3 GeV per e-fold; "The two-loop term of B is the largest uncomputed piece";
+     - RGLEB l.106-118: the dK1-corrected formula is stable to 4-7 GeV with B and v HELD;
+     - LL l.495: "B's scale ... window-sized".
+   - What is new: at B1's strong-limit points B's scale is about 0.08-0.11 in lambda per e-fold. That is roughly an
+     order of magnitude more than the GL-JN points, enough to reach vacua from lambda ~ -0.18. It contradicts GLN l.701
+     ("The EMPTY verdicts at lambda ~ -0.15 do not change") at one loop.
+S6 dK1 sign. The audit's dK1 is negative at 5 of 6 points (heavy-only, mu_m: -0.0051, -0.0048, -0.0016, -0.0017,
+   +0.0010 ...). The record's GL-EB referee found +0.05 to +0.24 K (GLN l.694; RGLEB l.95). Say so, and note that the
+   definitions differ: one-loop versus tree tuning inside the loop; full plane versus fixed v.
+S7 The method-control pass (NOTE.md l.66-67) should state that the residual was the light-mode IR log (M1); it is
+   < 1e-5 without it. For point 5 at 2 mu_m the tuning loop hit its 30-iteration cap with residual 2.3e-9, above its
+   own 1e-10 s0^2 stop (ha_1_5 output l.6). This is harmless but unreported.
+S8 HA2 code (ha_run.py:346-351 and l.361).
+   - Only real_dir(U[:, j]) is tested, not the second real direction real_dir(1j U[:, j]). This is moot because J = 0 by
+     symmetry (M5), but the NOTE should say the test is symmetry-protected.
+   - np.array2string(..., precision=2) prints rows 4, 26 and 38 as "[0. 0. 0. 0.]". Use scientific format.
+S9 dl_mf is zero at all six HA1 points and all 46 solutions (|dl_mf| <= 3e-18). Say so. "Unchanged to 4e-34" (l.41) is
+   vacuous.
+S10 "E is tiny at these f = 1e-5 settings" (PROTOCOL l.107) is not true at point 1. There |E| = 7.2e-3 and
+   r.E1.r = -7.1e-3, so E's part of K (r.E1.r/2 = -0.0035) is 7 % of K. It is included correctly; reword in the NOTE.
+S11 Record-level item for the Limits (not HA's error).
+   - At f = 1e-5 the nu_R are light (nu_R3 ~ 7e8 GeV) and y_nu = y_t (C1).
+   - The SM-side running in Mh_of_at (glh_lib.beta_sm) has no y_nu between M_nuR and m_R.
+   - My rough, uncomputed estimate: adding it (-2 y_nu^4 + 4 lambda y_nu^2 over ~11 e-folds) lowers the vacuum threshold
+     lambda(mu_m) from -0.1219 by about 0.006-0.016.
+   - If so, point 1 (heavy-only -0.1288) regains a vacuum at about 60 GeV, which is inadmissible.
+   - So point 1's vacuum clause sits inside +-0.01 of effects on both sides. Neither OVERTURNS nor SHIFTS marks a physics
+     change there: no point has an admissible light Higgs at mu_m either way. Flag it, and have it checked.
+
+=====================================================================================================================
+PER-LABEL
+ - HA1 MATCHING-OVERTURNS.
+   - By the frozen letter: AGREE. Point 1 is at -0.12137 against -0.12192, and the controls pass (0.0021 <= 0.003;
+     |a2/a4| <= 6e-5).
+   - On substance: DISAGREE. The clause is produced by SM-side loops the protocol assigns to the SM side.
+   - Corrected: MATCHING-SHIFTS. At mu_m the shifts are -0.025 to +0.042; nothing enters the window; no vacuum is gained
+     or lost.
+   - Caveat: point 1's clause stays within the record-level +-0.01 of S11, so the OVERTURNS/SHIFTS distinction carries
+     no physics.
+ - Scale UNSTABLE (both methods): AGREE, robust.
+   - Heavy-only lambda_val spreads: 0.116 (pt 0), 0.135 (pt 1), 0.151 (pt 3), 0.115 (pt 4), 0.131 (pt 5, own setting).
+   - Net of SM running: >= 0.10.
+   - (a) spreads 0.06-0.12, as reported.
+ - Method control: AGREE by the letter. It is exact on the corrected method.
+ - HA2 PARTNER-INERT: AGREE by the letter, but the test is vacuous (J = 0 by SU(2)_L).
+   - The partner doublets' effect on the EFT below m_R is not assessed (M5).
+   - 9 rows were recomputed at the wrong setting (M2); the label is unaffected.
+ - HA3 FLOOR-HOLDS: AGREE.
+   - The argument is right: lambda_min(M4) >= lambda_min(M_u + M_d) - sigma_max(E) >= w_min - ||E||_F (Weyl;
+     Enorm is the Frobenius norm); lam_h >= lambda_min(M4); and K = lam_h/2 (GLHSP l.434-435).
+   - It is a theorem, so the label was certain.
+   - K - floor is in [0, 7.3e-4]. The predicted floor range 0.044-0.050 was in fact 0.040-0.052.
+   - The Yukawa clause overreaches (S4).
+ - Overall RECORD-OVERTURNED: by the letter only.
+   - On the corrected method it is RECORD-SHIFTS: numbers move by more than 0.01 (points 0, 1, 4), and no verdict
+     changes at mu_m.
+   - The substantive result is the one-loop scale instability, which the frozen labels do not score.
+ - Predictions:
+   - R1 and R7 failed as written.
+   - On the corrected method the R1 label (SHIFTS) and the R7 label (RECORD-SHIFTS) would hold. R1's sign clause (direct
+     below the record) still fails at 5 of 6 points.
+   - R5's numeric range was off (see HA3).
+
+=====================================================================================================================
+SPOT-CHECK NUMBERS
+A. V1 and normalisation (C1; point 1, mu_m).
+   - PlaneV.V1 against glhs_lib.V1_full, with E = 0 and m_t^2 = 0, at (s, h) = (2.0, 0.1), (2.18, 0), (1.3, 0.4) and
+     (0.7, 1.1): relative differences 0, 0, 2e-16 and 3e-16.
+   - The tree term agrees exactly.
+   - With E and m_t^2 = -0.31 on, PlaneV.V1 against a direct Hessian build: 2e-16.
+   - r lies wholly in DOUB with |r| = 1, and n lies wholly in Delta_R.
+   - Light vectors give m^2/h^2 = 0.073377 (x2) and 0.119128, against g_L^2/4 = 0.07338 and (g_L^2 + g_Y^2)/4 = 0.11913.
+   - The top singular value per h is 0.32426 (6-fold), equal to y_t/sqrt2.
+   - So r is canonical and lambda = 4 a4 (+ dl_mf, which already includes the x4) is the record's and the SM's lambda.
+   - Constants checked against the code: 3/2 (scalars), 5/6 with x3 (vectors), x(-2) per Weyl singular value; units of
+     mu throughout.
+B. RG consistency (C2). (FastBeta.beta - gamma term).B.val(phi) against STr M^4(phi)/(32 pi^2), at n_D5, n + 0.4 r and
+   two random unit phi, at mu_m and 4 mu_m: relative differences 1e-16 to 6.3e-14.
+   - On D5 at mu_m: beta(lambda_D5) = 0.017672 = 2B (0.018607) + 4 gamma_R lambda_D5 (-0.000936).
+   - gamma per e-fold: Delta_R -0.0389, Phi +0.0004, Sigma -0.0330.
+C. Vacuum drift (C3; point 1). From mu_m to 4 mu_m:
+   - lambda_D5 +0.0060 -> +0.0373; A -0.0254 -> -0.0529; B 0.00930 -> 0.01909; max|c| 0.281 -> 0.416;
+   - v_EXT 9.83e13 -> 2.088e14 (x2.125). The audit's valley vacuum tracks v_EXT to 1-2 %.
+   - d ln v/dt (observed, 0.29 -> 0.80) is reproduced by the sum of:
+     - A' term: +0.54 -> +0.97;
+     - B' term: -0.32 -> -0.30;
+     - gamma term: +0.07 -> +0.15;
+     - beta - 2B mismatch: 5e-14.
+   - d ln B/dt = 0.35 -> 0.73.
+   - Pure field rescaling (-gamma_R ln4) accounts for only 0.054 of the 0.754 in ln v.
+D. Light modes at mu_m (C4, C5). Each row: (a); full-V1 lambda_val; minus light vectors and fermions; minus all light
+   modes; 4 dLam from vectors; 4 dLam from fermions. The vacuum threshold is -0.1219.
+     pt 0: -0.22121; -0.17205; -0.17799; -0.17898; -0.0042; +0.0107
+     pt 1: -0.16711; -0.12137 (64.5 GeV); -0.12731 (none); -0.12884 (none); -0.0042; +0.0107
+     pt 2: -0.17864; -0.17054; -0.17471; -0.17375; -0.0041; +0.0086
+     pt 3: -0.17765; -0.16891; -0.17453; -0.17351; -0.0041; +0.0102
+     pt 4: -0.17839; -0.17727; -0.18109; -0.20308; -0.0039; +0.0081
+     pt 5 (own _sc setting): -0.19470; -0.18650; -0.19219; -0.19063; -0.0041; +0.0103
+   - Heavy-only B_eff, K_eff and Lam_eff at pt 1: 0.00886, 0.04318 and 0.02039. The record has B 0.00930, K 0.04802,
+     Lam 0.02277.
+E. Heavy-only scale variation (ref_ha_scale.py, ref_ha_pt3.py). lambda_val at mu_m / 2 mu_m / 4 mu_m (M_h):
+     pt 0: -0.17898 / -0.11717 (67.2) / -0.06325 (103.8)
+     pt 1: -0.12884 / -0.04616 (111.7) / +0.00656 (129.9)
+     pt 3: -0.17351 / -0.08245 (93.3) / -0.02255 (120.9)
+     pt 4: -0.20308 / -0.14371 / -0.08828 (89.2)
+     pt 5: -0.19063 / -0.11912 (65.4) / -0.06006 (105.4)
+   - B_eff grows by x1.7-2.0.
+F. SM running and anomalous dimensions.
+   - C6: lambda_val(mu_m) run by the SM to 4 mu_m moves by +0.0061, +0.0028, +0.0060, +0.0059, +0.0065 and +0.0069
+     (points 0-5). Net spreads 0.101-0.151.
+   - E1: the Sigma weight of h at mu_m is 0.04, 0.39, 0.50, 0.43, 0.39 and 0.20.
+   - gamma_h,full = -0.004 to -0.016 per e-fold, against gamma_h,SM = -0.001 (Landau gauge). The missing-dZ drift over
+     ln4 is +0.0019 to +0.0061.
+G. Composition under the scale variation (E2): |r(mu_m).r(4 mu_m)| = 1.0000, 1.0000, 0.716, 0.979, 0.785 and 1.0000
+   (points 0-5).
+H. HA4 survey pointers checked at source: all accurate.
+   - GL-HS and GL-W:
+     - GLHSP l.172-176 (the formula), l.434-435 (K = lam_h/2; "leaves K untouched"), l.448-450 ("125 GeV needs |E| ~
+       0.033-0.037");
+     - GLWR l.188-193 ("must be tuned at one loop", ESTIMATE; "tachyonic at D5").
+   - Report headers: GLHE_REPORT l.1 and GLSQ_REPORT l.1 both say "Not refereed." GLHRR l.2 says "Refereed once", against
+     GLN l.553 "Refereed twice".
+   - GL note: l.579 ("refereed (2 MUST-FIX applied)"), l.587, l.589-590 (123.4-128.1 GeV), l.594 (126.2 -> 125.10),
+     l.665-671 (dK1 the same order as Lam_h; 138 to 78 GeV), l.701, l.705, l.1207.
+   - RGLEB l.88-93 (patch formula), l.95 (+0.189 K), l.96, l.104 (125.13 -> 110.78), l.113 (109.44), l.117-118.
+   - GL-JN, HSM and SO:
+     - JN1P l.174-175 (the patch), l.597-599;
+     - DSO l.138-141 (dK1 "NOT VERIFIED");
+     - HSMP l.42-47 (GL-HS's procedure unchanged);
+     - DHSM l.81 (threshold -0.1219 at 4.46e13), l.84 (EXT; v ~ 1.9-2.6 mu_m).
+   - Other: CDK1 output l.9-12 (126.2122 -> 125.104 GeV, dK1 +0.0430 K); GLTR l.101-106 (dK1 in the frozen formula),
+     l.178 (69-88 GeV with the tree cubic); LL l.495.
+   - Also confirmed: every record M_h among the entries checked tunes at tree level (GLHSP l.435; RGLEB l.89, "the tuning
+     is -(lam_h/2) b^2"; GLWR l.190, where one-loop tuning is an ESTIMATE with no M_h).
+
+=====================================================================================================================
+NOT CHECKED
+ - No two-loop, RG-improved or large-N computation of B. The size of the true error is only bracketed by the scale
+   variation.
+ - The light-scalar removal uses a fixed h = 0 complement basis, as the record's V1_heavy_E does; Goldstone resummation
+   was not done. The heavy-only numbers are the record-convention analogue, not a unique answer.
+ - Point 2's heavy-only scale variation was not run (M3 applies there anyway).
+ - HA2/HA3 rows 37-45 were not rerun at the _sc setting.
+ - The record-level items in S11 and M5: the light nu_R Yukawa and the partner doublets in the running below m_R.
+   These are estimated or flagged only.
+ - Grade conflicts and record referee files beyond the pointers in H. GL-T's glt_check2d was not rerun.
+ - The heavy-loop wave-function threshold dZ_h itself was not computed; only its scale drift was estimated (E1).
+ - working/ha_heavy.py and its (empty) ha_heavy_{1,3,5}_run1_output.txt appeared at 11:15:57-59, after my runs. I did
+   not review them. This report is of ha_run.py, its run1 outputs, and NOTE.md as of 10:35:58.

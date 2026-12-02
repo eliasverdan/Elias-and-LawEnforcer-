@@ -1,0 +1,425 @@
+REFEREE REPORT: Seed O14, CSDR over N or N3 (NOTE.md of 28 Oct 2026)
+=====================================================================
+
+Referee: independent, adversarial (subagent of the parent session), 28 Oct 2026.
+Read: NOTE.md sections 0-8; O14_FROZEN.txt (prefix, Addendum 1, post-run notes N1-N3); o14_common.py, o14_csdr.py,
+o14_big.py; the run-3 log and both JSON files; posthoc_m4_quartic.py and its output; the run-1/run-2 logs, the dev copy
+and the diff; every record file named in the brief.
+Own code: working/referee_checks/r1-r8 (none imports the note's modules). Logs sit next to each script as
+<name>_output.txt. Two of my runs had bugs in my own code; their logs are kept under names that say so.
+
+Counts: 1 MUST-FIX, 5 SHOULD-FIX, 12 MINOR.
+
+
+SUMMARY VERDICT
+---------------
+- "O14 on N: CLOSED-NEW at C2''" STANDS, but on N it stands for a different reason than the note gives.
+  - Nothing examined is UNIQUE-D5, and P-sym is NO-EXCHANGE in the frozen (phi = 0) sense, so kill 1 fires under the
+    frozen rule.
+  - C2'' fails in one of two ways:
+    - "equivalent": S5 x S3 (M1, M2, M5), and N with a trivial twist;
+    - "insufficient": no carrier. This covers the exceptional groups, the fundamental classical embeddings and M4, and
+      (corrected below) N with the family's twist.
+  - Nothing on N "selects against".
+- "N3: MODEL-BUILDING" stands. M3 is a restricted model of N3 (SHOULD-FIX 5).
+- "Kill 2 not reached" stands.
+- The MUST-FIX: Addendum 1's Z2 rule has the wrong parity.
+  - The antipodal element lifts to a CENTRAL element of S = Spin(6) x Spin(4). It acts on T as +1, not -1.
+  - By Wang's theorem the CSDR scalars on N are therefore the Ad rho(z~)-EVEN part, not the odd part.
+  - With the note's own twists, N's Z2 removes the Majorana carrier and keeps the currents, the (1,1,3) included. This
+    is the opposite of what the note says in sec. 4.3, the sec. 0 table, the C2'' cell, lesson 4, the ledger row and
+    the proposed CLOSED.md line.
+- The note's computed numbers are right for the potentials it wrote down: every decisive number reproduced by another
+  method. What is wrong is:
+  - the Z2 rule (the MUST-FIX);
+  - one incomplete scalar space (M4);
+  - one understated post hoc claim: A6 holds in full;
+  - several scope and wording points.
+- Lessons 4 and 5 (the A6 part) are false as written. Lesson 2 over-generalises. Lessons 1 and 3 need small
+  rewording.
+
+
+MUST-FIX
+--------
+
+M1. Addendum 1's Z2 rule is reversed: on N the scalars are the Ad rho(z~)-EVEN part.
+
+  Where:
+  - O14_FROZEN.txt Addendum 1 (l.123-137).
+  - NOTE sec. 4.3 (l.168-184): "acting as -1 on T. So the scalars on N are the Ad rho(z~)-odd part".
+  - Sec. 0: l.28-29 ("On N itself ... they select against D5"), l.36-37 ("On N ... it is projected out") and table
+    row l.48 ("the same on N | AGAINST").
+  - Sec. 5: C2'' cell (l.221) and C1-C3 discussion.
+  - Lesson 4 (l.261-263).
+  - Sec. 8: ledger row (l.276) and the CLOSED.md line (l.280-281, "degenerate or spread").
+  - Sec. 4.5, l.205 ("rho(z~) = -1 on R^2 makes z odd").
+
+  Problem:
+  - N = (S5 x S3)/Z2 with the antipodal map (x,y) -> (-x,-y). That map is (-1_6, -1_4), which is CENTRAL in
+    SO(6) x SO(4). Its lifts to S = Spin(6) x Spin(4) are central too: they are +-omega with omega = Gamma_(6) Gamma_(4).
+    NDK l.221-223 says the same: "Gamma_(6) central in Spin(6) and Gamma_(4) central in Spin(4)".
+  - A central element acts trivially on s, hence on T = s/r. The frozen protocol's own setting says so
+    (sec. 1: "R = Spin(5) x Spin(3) (x the central Z2)").
+  - The deck transformation acts trivially on N, so its differential at p in N is the identity. "-1 on T" is the
+    ambient picture (dx -> -dx comparing T_x with T_{-x}), not the isotropy action.
+  - Wang's theorem: S-invariant connections on S x_{R_N} G correspond to maps Lambda: s -> g with Lambda|_r = rho_* and
+    Lambda o Ad(k) = Ad(rho(k)) o Lambda for every k in R_N. For k = z~ central this reads Lambda = Ad(rho(z~)) Lambda.
+    The scalars must be EVEN.
+  - Equivalently, the deck map on P = S x_R G is [s,g] -> [z~ s, rho(z~)^-1 g]. The left action of z~ preserves any
+    S-invariant connection, so the field descends iff it is invariant under the constant gauge transformation
+    rho(z~): again even.
+  - If the intended Z2 was instead the geodesic symmetry s_p (which does act as -1 on T), that is an extra parity
+    requirement, not N's quotient. It lies in O(6) x O(4), outside S, and needs its own justification and its own
+    rho(s_p).
+
+  Evidence: r1_z2_rule.py, r1_z2_rule_output.txt.
+  - (A) In Cl(10), omega commutes with all 21 generators of spin(6)+spin(4) (residual 0). Ad(omega) = -1 on the vector
+    V = R^10, which is why it lifts the antipodal map. Ad(omega) = +1 on the 8 coset generators:
+    max|Ad P - P| = 0, max|Ad P + P| = 1.
+  - (B) 400 random isotropy elements of p in N inside SO(6) x SO(4), both components, act on T_p N with det +1 on
+    T5 and on T3: always inside SO(5) x SO(3), never -1. The antipodal element acts as the identity.
+  - (C) An explicit S-invariant connection on S3 = (SU(2) x SU(2))/SU(2) with a global section (M1-type data):
+    - pulled back by u -> -u it is unchanged (residual 0);
+    - descent with the constant twist tau = 1 (x) J holds for the J-even (current) part (residual 0);
+    - descent fails for the J-odd (carrier) part (residual 2.04).
+
+  Consequences, with the note's own twists (r1 D, r2, r5):
+  - M1, tau = J: the Ad J-even part is the u(8) currents (64, including (1,1,3), (15,1,1), (15,1,3)). The odd part is
+    the carrier (72). On N the carrier is removed: NO-CARRIER, not AGAINST.
+  - M2, tau = diag(i 1_4, -i 1_36): Y (144, including the (1,1,3)) is even and B (96, the carrier) is odd. On N, B is
+    removed: NO-CARRIER.
+  - General form [A]: both twists act on the scalars as NDK's central element z_PS = (i on the 4, -1 on SU(2)_R
+    doublets).
+    - z_PS is -1 on every boson of 4-ality 2 with integer SU(2)_R spin: (10,1,3), (6,1,1), (6,1,3).
+    - It is +1 on the adjoints.
+    - Under the correct rule, any CSDR model whose twist acts on the scalars as z_PS has no Majorana carrier on N.
+    - z_PS is also -1 on a (1,2,2) bidoublet. With this twist no Higgs bidoublet survives either, which bears on kill 2.
+
+  Consistency (the note flags this post hoc; the fix must carry it):
+  - The twists used square to -1. M1 and M2 as built have rho(-1 in Spin(5)) = 1, so they need tau^2 = 1.
+  - With tau^2 = 1 and tau commuting with PS:
+    - M1 forces tau = +-1, since the commutant of PS on R^16 = C^8 is {a + bJ}. Every scalar is then even, and M1 on
+      N equals M1 on S5 x S3: DEGENERATE, BLIND.
+    - M2 has tau = diag(+-1, +-1). Equal signs give M2 on S5 x S3 (DEGENERATE, BLIND); opposite signs keep Y only
+      (NO-CARRIER).
+  - The order-4 twist needs an unbuilt S5 spinor sector. That sector adds S5 scalars and mixed |[phi_a, phi_alpha]|^2
+    terms. "The S3 potential computed here does not depend on it" is true; the vacuum does depend on it.
+  - "Every twist choice fails" remains true, now as "equivalent" or "insufficient".
+
+  Proposed fix:
+  - Append a dated post-referee note (N4) below the marker of O14_FROZEN.txt correcting Addendum 1's parity. Do not
+    edit the Addendum silently.
+  - Relabel table row l.48 as "NO-CARRIER (family twist: the carrier is Ad-odd and projected out; currents survive) /
+    as on S5 x S3 (trivial twist)".
+  - C2'' cell: "On N: insufficient (no carrier with the family's twist) or equivalent (trivial twist)".
+  - Sec. 0, l.36-37: on N with the family twist the (1,1,3) SURVIVES and the carrier is projected out.
+  - Rewrite lesson 4 accordingly. It can be stated as a representation-theoretic fact for twists acting as z_PS.
+  - Sec. 4.5: with tau = -1 on R^2, z is projected out; the compatible choice is tau = 1.
+  - Ledger row: replace "N: selects against, at the spread vacuum" with the corrected outcome. Drop "or spread" from
+    the X167 note.
+  - M1-Z2 and M2-Z2's numbers (q = 1/8 and V_min(D5) = 21; V_min = 48 against 66) are right for the potentials
+    computed (r2, r5). Keep them as carrier-only slices, not as N's vacua.
+
+
+SHOULD-FIX
+----------
+
+S1. "No tree exchange" holds only at phi = 0, which is not a vacuum. The kill-1 wording outruns the frozen definition.
+
+  Where:
+  - Sec. 0, l.33-37: "No CSDR scalar couples linearly to a bilinear of the Majorana carrier, so tree exchange
+    vanishes".
+  - Sec. 4.1, l.132-135: "no CSDR scalar on N's symmetric presentation can be exchanged at tree level".
+  - Frozen A1.
+
+  Problem:
+  - The absence of cubic terms is a statement about the expansion at phi = 0. There V(0) > 0 and the point is
+    unstable: V(0) = 24 for M1, 40 for M3 and 20 for C0b.
+  - About any V = 0 vacuum the quartic V has cubic terms, and the currents couple linearly to carrier bilinears.
+  - At a vacuum the currents carry O(1) vevs. Sigma_D's current part has eigenvalues 1 (x14) and 0 (x2).
+  - The carrier itself is heavy there (A3).
+  - So ITER_05's picture (a light carrier, heavy currents at zero vev, coupled linearly) has no CSDR counterpart. The
+    vacuum orbit is decided directly by the full quartic, which the note does compute.
+  - Read literally, ITER_05's kill clauses do NOT fire on S5 x S3: a scalar (1,1,3) exists, and the ratios are fixed.
+    Corrected per M1, a (1,1,3) also survives on N. Kill 1 fires only under the frozen purposive reading and the
+    frozen phi = 0 definition of NO-EXCHANGE.
+
+  Evidence (r2_m1_output.txt): d^3V/dx dy^2 (current x carrier^2) is 0 at phi = 0, -396 at Sigma_D and -539 at
+  Sigma = 1. The pure cubic along a random direction is 0, -416 and -479 respectively.
+
+  Fix:
+  - Say "no cubic term at phi = 0 (NO-EXCHANGE as frozen)".
+  - Add that at the vacua all non-Goldstone scalars, the carrier included, are heavy and the currents have O(1) vevs,
+    so the exchange class is not the right description; the decisive result is the direct one (DEGENERATE, BLIND).
+  - In sec. 0, say that kill 1 fires under the frozen reading, not literally.
+  - The verdict is unaffected.
+
+S2. M4's scalar space is incomplete, so "Riemannian: one class" is wrong.
+
+  Where:
+  - Sec. 4.2, M4 row (l.159).
+  - l.162-164: "M4's and M5's are complete by construction (two singlet directions; R = 1)".
+  - Frozen A10.
+  - o14_csdr.py l.241-253, which builds two S3 directions.
+
+  Problem:
+  - Hom_R((1,3), so(10)) has dimension 3, not 2. Besides R^2 (x) 3 there is the so(3)-adjoint direction
+    phi_alpha ~ eps_{alpha beta gamma} E(beta, gamma) on the S3 block. It is Lambda^2 R^3 = 3 and an so(5) singlet.
+  - With it, the Riemannian vacuum set has extra V = 0 classes y = 0, w = +-1: the (3,1) and (1,3) extensions of
+    so(3) on R^3. M4 on S5 x S3 is DEGENERATE.
+  - Separately, the multistart key (V, |z.y|, |z|, |y|) cannot tell y = +Jz from y = -Jz, which H = SO(2) does not
+    relate.
+
+  Evidence (r6_m4_output.txt):
+  - The equivariance equations give dimensions 2 (S5) and 3 (S3). The w direction lies in the solution space
+    (residual 3e-15).
+  - 40 BFGS starts: (|y| = 1, z.y = 0) x27; (y = 0, w = +1) x8; (y = 0, w = -1) x5, all at V = 0.
+
+  Fix: add w, or drop "complete by construction" and "one class". The label NO-CARRIER is unaffected.
+
+S3. Frozen claim A6 holds in full: in the natural (5,3) class V is unbounded below for EVERY a/b.
+
+  Where:
+  - Sec. 0, l.56-58.
+  - Sec. 4.4, l.188-192.
+  - Sec. 5, C8 cell (l.222).
+  - Lesson 5 (l.267: "A6 was only partly right: the unboundedness depends on a/b").
+  - Ledger row (l.276).
+  - Frozen post-run note N3 ("negative for 0.89 < a/b < 2.05 ... and positive outside").
+
+  Problem:
+  - Along z || y the quartic is 20|z|^4/a^4 + 6|y|^4/b^4 - 30|z|^2|y|^2/(a^2 b^2).
+  - The post hoc script fixed |z| = |y| (posthoc_m4_quartic.py l.16: u = (1,0,1,0)).
+  - The form is indefinite for every a/b, since 30^2 > 4 x 20 x 6. At |z|^2/|y|^2 = (3/4)(a/b)^2 it equals
+    -5.25 |y|^4/b^4.
+  - The 0.890-2.051 band is the |z| = |y| slice only.
+
+  Evidence:
+  - r6 reproduces the coefficients 20, 6, 30 and the slice band (0.890042, 2.051298) exactly.
+  - r6 (iv): the minimum over the whole scalar sphere of the quartic coefficient is negative at all 12 ratios tested,
+    0.5 to 5.0.
+  - r6b: V(t) -> -inf explicitly at a/b = 0.3, 0.5, 0.8, 1.322, 2.5, 4 and 10. V/|y|^4 is -5.29 to -5.82 at t = 40
+    (closed form -5.25).
+
+  Fix:
+  - A6 holds as frozen. Replace "for 0.89 < a/b < 2.05" by "for every a/b", citing the direction.
+  - Correct lesson 5 and append a correction to N3.
+  - C8 gets stronger; nothing else changes.
+
+S4. Sec. 0's headline and lesson 2 outrun sec. 5's scope.
+
+  Where:
+  - Sec. 0, l.27: "No embedding puts the vacuum on the D5 orbit."
+  - Table row l.47: "(U(8)- or U(12)-type)".
+  - Lesson 2, l.254-256: "So the carrier arrives with a U(8)- or U(12)-type gauge group, under which D5 shares an
+    orbit with its competitors".
+
+  Problem:
+  - Sec. 5 (l.229-234) says correctly that larger classical carriers are inferred, not computed. Sec. 0 states the
+    claim without that scope.
+  - The non-fundamental multiplicity spaces that carry the (10,1,3) in a bilinear include:
+    - (10,1,1) with R^3, giving U(10) x O(3);
+    - (10,1,3) with C^1, giving U(30);
+    - (15,1,3) with R^6, giving O(45) x O(6).
+    So "U(8)- or U(12)-type" is M1 and M2, not the general case (r7).
+  - That D5 shares an H-orbit with its competitors is shown only for M1 and M2.
+
+  Fix:
+  - Sec. 0: "No embedding examined puts the vacuum on D5. This is general for the exceptional and
+    fundamental-classical groups (no carrier), computed for M1 and M2, and inferred [I] for larger classical carriers."
+  - Lesson 2: keep A4 as the theorem (H strictly contains PS on a non-fundamental multiplicity space). Tag the orbit
+    statement [I] beyond M1 and M2, or supply a general argument.
+
+S5. M3 is CSDR over S5 = SO(6)/SO(5), not over N3.
+
+  Where: sec. 4.5 (l.200-211), sec. 0 table row l.51, sec. 5 l.227.
+
+  Problem:
+  - N3's S5/Z3 factor is only U(3)-homogeneous (KKR sec. 3.1: isometry SU(3) x U(1) x SU(2) x SU(2)).
+  - Its natural CSDR presentation, U(3)/U(2) with the Z3, is NON-symmetric. f_ab^c is nonzero, so there are cubic
+    terms and A1 does not apply. It also has more scalars: Hom_{U(2)}(T, g) contains Hom_{SO(5)}(5, g).
+  - SO(6)-symmetric fields do descend to S5/Z3, because W_B lies in S. So M3 is a consistent SUBFAMILY of CSDR on N3.
+  - But "CSDR does select the charge half, uniquely and with no tuning" is shown only within that subfamily.
+  - Per M1 above, the Z2 sentence (l.205) is reversed: with tau = -1 on R^2, z is projected out (r3); tau = 1 keeps it.
+
+  Fix: state that M3 is the SO(6)-symmetric subfamily, and that the U(3)-symmetric truncation is not computed. Correct
+  l.205. The N3 verdict (MODEL-BUILDING) is unaffected.
+
+
+MINOR
+-----
+
+m1. Addendum 1 timestamp and witness (frozen l.123; NOTE l.8-9, l.265).
+  - The Addendum is dated "28 Oct 2026, 20:40, ... BEFORE any check was written or run".
+  - But O14_FROZEN.txt was last written at 20:28:17. o14_csdr.py was created at 20:21:56 and o14_big.py at 20:24:05.
+    Runs 1-3 ran at 20:25-20:26.
+  - So 20:40 is impossible as written. The freeze witnesses (working and scratchpad) hash only the prefix; nothing
+    witnesses when the Addendum was written.
+  - Fix: correct the time, or say it is unrecorded and unwitnessed. In future, hash addenda before coding.
+
+m2. Weight convention.
+  - Frozen sec. 1 writes "V = (1/4) sum w_AB |F_AB|^2 ... 2 a^-2 b^-2 (mixed)".
+  - The code (and NOTE sec. 3, l.115) uses a^-4 : b^-4 : a^-2 b^-2 per unordered pair. That is the standard
+    Yang-Mills ratio (verified in r6).
+  - Fix: state the convention once. No zero set changes.
+
+m3. C0 neighbours and wording.
+  - X79 (gauge-Higgs grand unification, Hosotani; "nothing new") and X26 (Hosotani energy) are close neighbours of a
+    gauge-field-scalar mechanism and are not cited. NC sec. 2.3 is cited.
+  - "X167 grades CSDR as a gauge origin, not this question" (l.217) misdescribes X167. Its entry reads "(orientation as
+    embedding choice)" and "[I] the D5-orbit question is not found run". C0 still passes on O14's "proposed, not run"
+    (register l.446; CLOSED.md l.127).
+  - "28 files, all quoted above or in VBL's iteration files" (l.109): the count of 28 reproduces, but several hits are
+    not quoted. Examples: dynamics_options_2026-10-13/working/C_gauge_bundle.txt row 8 ("accommodates"); the
+    constraint_sector hits are Alexander-Manton false positives.
+  - Fix: rephrase.
+
+m4. N3 colour label (l.199, l.227).
+  - SCREENS' 28 Oct note (OA sec. 4 item 2) says a coverage carries the covering entry's own grade.
+  - X68's grade is "partial repair; a declared topological bit equivalent to D5". X69's grade is CLOSED-BY-RECORD
+    ("it is N3, a relocated input").
+  - Fix: cite X69 for CLOSED-BY-RECORD, or carry X68's grade.
+
+m5. Sec. 0, l.59-61 ("the mass-tuning class whose depth test failed in SU16") is stronger than sec. 6, l.242-244, which
+  says depth is proved only in the uniform exchange class and must be rerun for a CSDR quartic. Fix: align sec. 0
+  with sec. 6.
+
+m6. "Two minimal forms" (l.230).
+  - Ordered by the dimension of the non-fundamental multiplicity space: (4,1,2) at 8 (M1); then (10,1,1) with R^3 at
+    10 (not computed); then (4b,1,3) at 12 (M2) (r7).
+  - Fix: "two small forms", and name (10,1,1) x (1,1,3).
+
+m7. C-1 notation (l.142): "+-1 of SU(2)_R" is T3. The code and the frozen C-1 use 2T3 = +-2. Make them consistent.
+
+m8. Lesson 1 (l.249-250): "the vacua are polystable (isometries; the spread point)".
+  - In M1 the V = 0 set Sigma^2 = 1 contains Sigma_D, whose carrier part is rank one. It also contains Sigma = +-1,
+    with no carrier at all: PS unbroken. The same holds for k = 0 in M2.
+  - Fix: "polystable in the full scalar space; the carrier component can be rank one or zero."
+
+m9. M2's carrier is Hom(C^12, C^4) = (10,1,3) + (6,1,3), not the record's arena (10,1,3) + (6,1,1).
+  - Its D5-type, charge-breaking and (6,1,3)-admixed points are analogues of the C2'' competitors.
+  - E, the S-invertible decuplet and T are not defined on it.
+  - Fix: say so in sec. 4.2.
+
+m10. C8 citation (l.56-57, l.193).
+  - KS treats isometry gauge fields. The ghost sign of CSDR scalars follows from the same per-leg rule: the kinetic
+    term of A_m carries g^{mm}.
+  - Fix: tag the CSDR-scalar statement [A] and cite KS for the rule.
+
+m11. Lesson 3 (l.257-260): "anti-aligning for the colour half".
+  - This rests on the current-free slice and on M1-Z2/M2-Z2 (see M1).
+  - With the currents free on S5 x S3, the colour half is blind and degenerate, not anti-aligned.
+  - Fix: reword after M1.
+
+m12. Two short additions.
+  - (a) The C2' cell (l.220) is terse. C2' lists "light up doublet" and "families on one product line"; say these are
+    deferred to kill 2 or not addressed.
+  - (b) The tree-level degeneracy between H-inequivalent V = 0 classes (signatures in M1, (k, r) in M2) will
+    generically split at one loop. The gauge-equivalence of D5 and its competitors (M1, M2) is exact to all orders. So
+    BLIND is robust and DEGENERATE is a tree-level statement; one sentence suffices.
+
+
+CHECKED AND FOUND CORRECT
+-------------------------
+
+Freeze and run hygiene:
+- The prefix sha256 8578f4d0...dfc3 reproduces (10887 bytes). It matches working/freeze_witness.txt and the scratchpad
+  witness csdr_o14_FREEZE_WITNESS.txt (20:11:22).
+- Run 2's and run 3's logs are identical up to run 2's crash (76 lines, ignoring CR).
+- dev_o14_common_at_run2.py differs from o14_common.py only by the two lines in dev_fix_after_run2.diff (once LF and
+  CRLF are ignored).
+- The deviation from -I is recorded (N1).
+
+Record quotes and line numbers: all checked at source and correct.
+- ITER_05: l.422 (the seed and its kill), l.362-365, sec. 3.3 with MMS l.51, sec. 4's LP certificates (l.290-294).
+- ITER_01 l.178-190.
+- LEDGER l.56; CLOSED.md l.102 and l.127; register l.398 (X167) and l.446 (O14).
+- BS l.379-390, both quotes.
+- MR sec. 1.6, l.89-92; BP l.634 and l.852; SPEC J3 l.248-283.
+- NC l.173, sec. 2.2, sec. 2.3; OA sec. 0 item 4 (both corrections, paraphrased faithfully).
+- SU16 l.64-69 and sec. 5 ("9-80%", the compact sign); START_HERE l.755-790.
+- NDK l.17-25, l.199-203 (R5/R3 = 1.322), l.221-224, l.230-237.
+- KS l.277-280 and l.390-393.
+- KKR l.62-65, l.100, l.250. TARGET sec. 2. X11, X68, X69.
+- The record does not already decide O14's computational question: X167 and O14 both say it was never run. C0 PASS is
+  right; the CLOSED-NEW vocabulary matches I5-01b and I5-02; MODEL-BUILDING matches X167 and the H11-dagger row.
+
+Numbers reproduced by other methods:
+- C0b (r8): V = 20(|z|^2 - 1)^2 exactly, base point e0. Also derived by hand.
+- M1 (r2):
+  - dim Hom_R(T, sp(32)) = 136, from solving the equivariance equations in a randomly rotated sp(32) basis, with no
+    ansatz. Every solution has the form t_a (x) Sigma. Casimir spectrum 120 (o(16)) + 3 x 136.
+  - V = (3/2) Tr((Sigma^2 - 1)^2) to 5e-16, with S3 presented as (SU(2) x SU(2))/SU(2) and brute-force 32 x 32
+    commutators. V(0) = 24.
+  - Sigma_D and Sigma_E are V = 0; their H-parts are -v v^T with Schmidt (1, 0) and (0.707, 0.707). They are conjugate
+    under SO(16) (also under U(8), [A]).
+  - 30 gradient-flow starts all reach V = 0, at signatures (7,9), (8,8), (9,7) and (10,6).
+  - The Hessian kernel at Sigma_D is 15.
+  - Carrier slice: V = 3 Tr((HH^+ - 1)^2); V_min = 21, 21, 18, 18, 0. The real sextet, not evaluated in the note, gives
+    12. 30 starts on the slice all reach q = 1/8.
+- M2 (r5):
+  - The (B, Y) family is equivariant (240 dimensions). V(0) = 72. V(B, 0) = 6|1 - B^+B|^2 exactly.
+  - Classes k = 0..4 are V = 0, with unbroken dimensions 87, 70, 57, 50, 47, numerically and from the commutant
+    formula k^2 + r^2 + s^2 + (4-k)^2 - 1.
+  - M2-Z2 slice: 30 BFGS starts all give 48 at a rank-4 isometry, with unbroken dimension 79 at the exact polar
+    isometry. The D5-type rank-one B gives 66.
+- M3 (r3): Hom = 6; V = 20|Z^T Z - 1_2|^2; V(0) = 40. 40 BFGS starts land on the unique isotropic orbit. Real z and
+  parallel columns both give 20. K = 1.
+- E8 (r4):
+  - The 240 roots in standard coordinates; simple roots from a generic functional (det of the Cartan matrix 1).
+  - Max m1 over {0,1,2}^8 is 55, with m0 = 78. No labelling reaches 61.
+  - Directly, the sl2 with h = 2 theta (the principal sl2 of an A2) has m1 = 55 = 27 + 27 + 1. The minimal one
+    (h = theta) has m1 = 1.
+- C-1 (r7): exact irrep multiplicities from the Weyl-denominator formula over S4 x Z2 x Z2.
+  - None of the 99 bilinears of the fundamental list contains (10,1,3) or (10b,1,3).
+  - Each of the four controls contains it once, and so do (10,1,1) x (1,1,3) and (4,1,2) x (4,1,2)'.
+- M4 (r6): the coefficients 20, 6, 30 and the |z| = |y| band reproduce exactly.
+- M5 (r8): phi = 0, the 2+1 homomorphism and the principal homomorphism are all V = 0, with unbroken dimensions 8, 1
+  and 0. The cubic term at phi = 0 is nonzero.
+
+General claims, checked:
+- A1 (at phi = 0): correct, given the product of symmetric spaces.
+- A2: correct with positive weights.
+  - V = 0 iff F_ab = 0 iff the extension is a Lie homomorphism; I checked the equivariance and cocycle correspondence.
+  - If no extension exists, V_min > 0 and A2 says nothing; M2-Z2 is such a case.
+- A3: correct at V = 0.
+  - ker dF is the space of 1-cocycles of s with values in g that vanish on r.
+  - Whitehead's lemma (s = so(6)+so(4) or su(2), semisimple) makes each one a coboundary [rho~(X), h] with h in
+    Lie(H): the Goldstone directions.
+  - It does not cover V > 0 minima such as M2-Z2.
+- A4: correct per simple factor.
+  - A (10,1,3) lies in a single factor's scalars (Krull-Schmidt), and PS acts there through its projection. So
+    diagonal or multi-factor embeddings and non-simple G do not evade it.
+  - Real, complex and quaternionic multiplicity spaces are all covered by bilinearity.
+  - The weight test is sufficient for absence.
+- A5: correct.
+  - The bounds are 201 (S3) and 328 (S5).
+  - {0,1,2}^8 contains every characteristic (Dynkin-Kostant).
+  - m1 = n(2) - n(4) counts spin-1 summands even when odd labels occur.
+  - E8 as a factor of a product is covered by the per-factor argument.
+  - Strict K2 excludes G2, F4 and E8 (no centre) and E6 (centre Z3, no element of order 2) as the whole G. E7 goes by
+    dimension.
+- Strict K2 for the bosons of M1 and M2: c = -1_32 and -1_40, both central. The (6,1,3) + (10,1,1) gauge bosons of
+  SO(16) have c = +1.
+- Verdicts: kill 2 is not reached, and sec. 6's scoping of the depth result is correct.
+
+
+REFEREE FILES (working/referee_checks/)
+---------------------------------------
+- r1_z2_rule.py: the Z2 rule (Clifford centrality, the isotropy action, an explicit descent, consequences).
+- r2_m1.py: M1, the M1-Z2 slice, the even-rule content, cubic couplings at vacua, and A3 at Sigma_D.
+- r3_m3.py: M3.
+- r4_e8.py: the E8 bound.
+- r5_m2.py: M2 and the M2-Z2 slice.
+  - Its run 1 log is kept as r5_m2_run1_output_ARTEFACT_unbroken67_near_degenerate_svals.txt.
+  - That run evaluated the unbroken dimension at the raw BFGS point. Its singular values differ at about 1e-6, giving
+    67 = 4 + 64 - 1.
+  - The fixed run evaluates at the exact polar isometry and gives 79.
+- r6_m4.py: M4 completeness, the quartic, the Riemannian classes, and the natural-class minimum over the sphere.
+- r6b_m4_natural_all_ratios.py: explicit unboundedness at every a/b.
+- r7_c1.py: C-1 by exact multiplicities.
+- r8_controls_c0b_m5.py: C0b and M5.
+  - Its run 1 log is kept as r8_controls_c0b_m5_run1_output_FAILED_fit_collapsed_to_zero_hom.txt. My least-squares fit
+    found the trivial homomorphism for the principal case.
+  - The fixed run excludes the trivial solution.
+- Every script writes <script>_output.txt beside itself. Run with: python -E <script>.

@@ -1,0 +1,68 @@
+REFEREE REPORT - T4 (the J obstruction), read as a self-contained theorem for a standalone paper
+Date: 16 Nov 2026. Script: ref_T4/check_t4.py (numpy only, 2 threads). Nothing committed.
+
+VERDICT: STANDS-WITH-CORRECTIONS (mathematics correct; the statement must name which majorant it uses).
+
+1. CLEAN STATEMENT (proposed)
+Setting. V = Sym^2(R^4)*, metric g on R^4, DeWitt form G_lam(h,k) = tr(g^-1 h g^-1 k) + lam tr(g^-1 h) tr(g^-1 k),
+lam < -1/4 (paper value lam = -1/2).
+(a) [Lemma, cite] A real quadratic space of signature (p,q) admits J with J^2 = -1 and G(Jx,Jy) = G(x,y) iff p and q
+    are both even. G_lam has signature (6,4) for Lorentzian g, (9,1) for Euclidean g, (5,5) for split g.
+    Hence an orthogonal complex structure on the geometric fibre exists only over a Lorentzian base.
+(b) [Theorem] Let g be Lorentzian, u a unit timelike vector (g(u,u) = -1), and theta_u the Cartan involution with
+    V_- = span{g-hat, h_(0i)} (g-hat = g/2, G(g-hat,g-hat) = -1) and V_+ = its G-orthogonal complement (spatial
+    traceless part plus l-hat = (g + 4 u_flat u_flat)/sqrt12, G(l-hat,l-hat) = +1). For every G-orthogonal J commuting
+    with theta_u: n := J g-hat is a unit vector in span{h_(0i)}, i.e. an oriented spatial direction; sigma := J l-hat
+    is a unit traceless spatial symmetric tensor (a shear). The map J -> (n, sigma) is SO(3)_u-equivariant, so
+    Stab_SO(3)_u(J) lies in Stab(n) = SO(2)_n (and in Stab(sigma)).
+(c) [Corollary] A structure built from (g,u) alone and invariant under SO(3)_u cannot supply such a J; the data
+    canonically supplied by an emergent metric with a time direction is theta_u (the majorant), not J.
+
+2. PROOF (short)
+(a) If J is G-orthogonal, h(x,y) = G(x,y) + i G(x,Jy) is a Hermitian form on (V,J) of complex signature (r,s), and
+    G = Re h has signature (2r,2s). Conversely build J blockwise on an orthonormal basis. Signatures: in an orthonormal
+    frame, tr(g^-1 h g^-1 h) is positive on h_00, h_ij and negative on h_0i for Lorentzian g (7,3); split (6,4);
+    Euclidean (10,0). The trace direction g has G(g,g) = 4(1+4 lam) < 0 for lam < -1/4, and g is G-orthogonal to the
+    traceless part, so one positive direction flips: (6,4), (5,5), (9,1).
+(b) J commutes with theta_u, so preserves V_- and V_+, and is G-orthogonal, so preserves G(.,.) on each. On V_-:
+    n = J g-hat has G(n,n) = -1 and G(n,g-hat) = G(J g-hat, g-hat) = 0 (J antisymmetric for G), so n lies in V_- minus
+    the g-hat line = span{h_0i}: a unit spatial covector. On V_+: sigma = J l-hat has norm +1 and is orthogonal to
+    l-hat, so lies in the spatial traceless 5-plane. For R in SO(3)_u, R fixes u, g, hence g-hat, l-hat, theta_u, and
+    (R.J) g-hat = R(J g-hat): equivariance. If R.J = J then R n = n, R sigma = sigma.
+(c) immediate from (b): any J has a stabiliser of dimension <= 1 in SO(3)_u.
+
+3. NUMERICAL CHECKS (check_t4.py output)
+- Signatures at lam = -1/2: Lorentzian (6,4), Euclidean (9,1), split (5,5). PASS.
+- G(g-hat,g-hat) = -1, G(l-hat,l-hat) = +1, G(g-hat,l-hat) = 0. PASS.
+- u-induced V_- Gram diag(-1,-1,-1,-1), V_+ signature (6,0). PASS.
+- 50 random J (random O(6) x O(4) conjugates of standard J in a theta_u-adapted basis): J^2 = -1, J^T G J = G,
+  [J,theta] = 0; n spatial and unit (max dev 1.3e-15); sigma traceless spatial unit (1.1e-15); SO(3)_u covariance
+  under random rotations (5e-16); stabiliser dimension in so(3)_u: 0 generically (max 0), consistent with "inside
+  SO(2)_n" (dimension 1 occurs only for J with sigma axisymmetric about n; not exercised, not needed).
+
+4. FINDINGS
+MUST
+M1 SPEC_PAPER_PLAN.txt:144-146 (and source NOTE.md:42-44): "every such J ... majorant-commuting" is true only for the
+   observer-induced majorant theta_u (V_- = span{g-hat, h_0i}). Majorants of so(6,4) form a 24-dim space; observers
+   give a 3-dim orbit. For a generic majorant g-hat is not in V_-, n = J g-hat is not a spatial vector, and the claim
+   is undefined. The standalone statement must define theta_u explicitly and state (b) for J commuting with theta_u.
+   This is also what makes (c) sound: emergence supplies theta_u, exactly the hypothesis of (b).
+M2 SPEC_PAPER_PLAN.txt:141 / NOTE.md:36: say "G-orthogonal (G(Jx,Jy)=G(x,y))". The anti-orthogonal case
+   (G(Jx,Jy) = -G(x,y), i.e. para-/anti-Hermitian) exists iff p = q, so the split (5,5) fibre DOES carry an
+   anti-orthogonal J; without the word "orthogonal" defined, a reader can falsify (a) at (5,5).
+SHOULD
+S1 SPEC:141 cite the even-even lemma (e.g. Kobayashi-Nomizu / any Hermitian-form text) and give the one-line
+   Hermitian-form proof above, as planned at SPEC:152-153.
+S2 SPEC:145 "unit traceless shear": state it is a SPATIAL traceless tensor (sigma_0mu = 0); verified numerically.
+S3 SPEC:144 "of the right-handed class" is not used in (b); (b) holds for every theta_u-commuting G-orthogonal J.
+   State the theorem in that generality and add the class (type (3,2), BIG prop:pure big.tex:1373-1378) as a remark.
+S4 State lam < -1/4 as the hypothesis (lam = -1/2 is one instance); for -1/4 < lam the Lorentzian fibre is (7,3) and
+   the obstruction reverses (no orthogonal J). Worth one sentence: the obstruction depends on lam.
+MINOR
+m1 SPEC:145 "stabiliser lies in SO(2)_n": add "and equals SO(2)_n iff sigma is axisymmetric about n; generically finite".
+m2 Fix conventions once: l-hat uses u_flat = g u; normalisation sqrt12 follows from tr((g^-1 l)^2) = 12.
+m3 Corollary wording "breaks spatial rotations": say "breaks SO(3)_u to at most SO(2)" (boosts are already broken by u).
+
+5. CONCLUSION
+(a) correct (textbook); signatures verified. (b) correct and equivariant, provided the majorant is theta_u (M1).
+(c) follows. STANDS-WITH-CORRECTIONS: M1, M2.

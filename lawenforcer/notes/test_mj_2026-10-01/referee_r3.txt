@@ -1,0 +1,158 @@
+TEST M-J -- INDEPENDENT REFEREE REPORT, ROUND 3 (6 October 2026; pre-freeze; a focused check of round 2's fixes)
+SR = spectral_route_2026-09/ ; NOTES = SR/notes/test_mj_2026-10-01/
+
+Reviewed:
+- NOTES/protocol_draft_v5.txt (sha256 f0e18962...) against v4 (full diff);
+- build_report.txt sec. 12;
+- the scripts msj_common.py 118e5b5f..., msj_run.py 2a467fc3..., msj_controls.py ad6266c3... and qos_set.py
+  979e4dcb... (hashes verified; they match build report 12.5);
+- NOTES/scratchpad_copies/drv6.sh (6eb5290a...);
+- dry/: controls runs 20-21, dry run 21 (all 59 job logs, the 36 census parts, collect), broken_manual_run21/.
+
+==========================================================================================================================
+VERDICT: READY
+==========================================================================================================================
+Every round-2 finding is fixed in both the protocol and the code. Dry run 21 demonstrates the fixes:
+- the census of all twelve cells finds F6's target;
+- Q1 marks that target as found by a census;
+- Q2 reads "both readings", where v4's collect on the same records said "only f_L = 0".
+I re-derived T_M3 and the ladder's T_M3 values independently at 40 digits; they match the declared constants to 0-1e-16.
+The 12-cell label logic follows the protocol and handles its edge cases. The code refuses CR-terminated job names before
+any log is opened.
+
+Nothing blocks the freeze. The six MINOR items below are worth fixing at the freeze; none can change a label except, in
+a rare case, m1.
+
+==========================================================================================================================
+A. ROUND-2 FINDINGS AGAINST v5 AND THE CODE
+==========================================================================================================================
+C1 (single-branch curves; census-blind qualifiers)   FIXED.
+   - (a) collect builds cells_final from each cell's member summary with its census. cell_info carries `census` and
+     `target_source`. q1_map, q2_truncation and q6_cells use these outcomes, mark census-found targets and set
+     lower_bound per reading. Q4 is evaluated at census-target cells (q4_census, from annotate_roots).
+   - (b) Text: secs. 0.1, 1.1 (the consistent-root limitation, F6), 3.1, 3.2 and 5 now say "at least" and "lower bound"
+     where no census ran.
+   - (c) On the FAIL path every map cell is censused (36 parts), and JOINT-FAIL needs all twelve certified.
+   - (d) Dry run 21 confirms it: 4 of 12 cells have targets (F6 by its census), and Q1's lower_bound is False with
+     every cell censused.
+M1 (two target readings)                             FIXED.
+   - Sec. 0.3 states both readings and why T_33 stays primary.
+   - VM3 runs at B* with T_M3 = 0.02576021926957981 eV, and the ladder's T_M3 values are recorded.
+   - The "referee's scale" sentence is corrected.
+   - K14 checks T_M3 for the pass and the ladder.
+M2 (Vu3)                                             FIXED by option (a). Vu3 is dropped (STAGE2_COMMON, BSTAR_KEYS);
+                                                     T_u3 is kept as K14's record. No non-blocking machinery is needed.
+M3 (FAIL label unqualified)                          FIXED.
+   - READING_VARIANTS = V050, VM3, Vmix, VMPP-light; joint_label and collect attach "(reading-conditional: ...)" to
+     any JOINT-FAIL.
+   - Including V050 is the author's choice. It can only weaken a FAIL, which is the conservative direction.
+m1-m10                                               FIXED:
+   - Q4 at every target cell;
+   - the ladder prints each rung and its T_M3, and calls the count an extrapolation;
+   - _start_fit uses M-Sigma's attempts 1-4 plus the theta homotopy;
+   - the text on B*;
+   - "no grid declaration";
+   - the inventory (runs 16-17 never used; item 12);
+   - bau_common's side effects disclosed in rule 0.2.3;
+   - budget counts;
+   - C-k;
+   - Q6 and Q4 see census targets.
+
+==========================================================================================================================
+B. CHECKS
+==========================================================================================================================
+B1. T_M3, re-derived (referee_scratch/ref3_tm3.py; no fit, no engine call, no Sigma).
+    - Each pass is rebuilt with Test BAU's Card, point and reconstruct_mp at 40 digits.
+    - D_3 is the largest eigenvalue of T0's m_D; M_3 and m3 are Takagi values.
+    T_M3 = 0.025760219269579811 eV (s_min); 0.025865769046662695 (L1); 0.02590983422264383 (L2); 0.03639386973072864
+    (L3). Relative to msj_common.T_M3 and LADDER_TM3: 0, 1.3e-16, 0, 0. The heavy masses equal the record's.
+B2. The 12-cell label logic (msj_common.census_order, census_queue, census_label, joint_label; msj_run.schedule_state,
+    due, job_collect). Traced, and covered by K9's cases in controls run 21:
+    - Mixed census outcomes, with no target anywhere:
+      every cell robust -> JOINT-FAIL;
+      one cell marginal -> JOINT-FAIL (MARGINAL);
+      any cell INCONCLUSIVE -> INCONCLUSIVE;
+      one marginal and one INCONCLUSIVE -> INCONCLUSIVE.
+    - Any census target -> JOINT-PASS (conditional), with the census cells named, even beside an INCONCLUSIVE census.
+    - M2 (the baseline) and the stand-in-limited and reading-conditional qualifiers apply to the FAIL labels only.
+    - A census that fails to start (refused, or never launched) or to finish (a crash; only its checkpoint written)
+      leaves no complete record. census_complete is then False and collect reports INCOMPLETE in a real run. The cure
+      is a rerun under a new run number, or --resume, which is a recorded deviation.
+    - A census made from another run of its curve is a mismatch, also INCOMPLETE.
+    - A census point that raises an exception, or more than 4 unexplored points, makes that cell INCONCLUSIVE under
+      M-Sigma's rules. See m1 for the one edge case.
+    - The queue order (curve miss ascending, cells with no consistent root last, ties by list order) affects timing
+      only: every part runs to completion, and nothing stops on a target.
+B3. Malformed job names.
+    - I ran msj_run.py with MSJ_DRY=1 and MSJ_NO_SIGMA=1 on "curve G0\r", "curve Z1\r", "census Z1\r p1",
+      "census Z1 p1\r", "curve\r G0" and "census F6 p4".
+    - Each was refused at argument validation, which happens before start-up, so no log was opened and the run number
+      stays free. A listing of dry/ before and after was identical, and no run-999 file appeared.
+    - "--run 21\r" would parse as 21, which is harmless.
+    - drv6.sh strips '\r' from the queue (mapfile ... | tr -d '\r').
+B4. Blindness.
+    - Dry run 21's 59 job logs all ran with MSJ_NO_SIGMA=1 and MSJ_FORCE_PATH=fail.
+    - Controls runs 20-21 had Sigma in the content but report 0 Sigma Q down-runs; K7b and K12 were skipped.
+    - The two broken manual logs (a run-99 census aborted at the control gate; a run-21 G0 log broken by a closed pipe at
+      start-up) are Sigma-free and produced no computation.
+    - No fit or Q solve with Sigma at theta > 0 exists.
+
+==========================================================================================================================
+C. FINDINGS (all MINOR)
+==========================================================================================================================
+m1 [MINOR] A census code failure does not suppress that cell's census target. Curves are treated differently.
+   Where:
+   - protocol rule 0.2.6, line 141: "A code failure in a census makes that census declaration INCONCLUSIVE";
+   - msj_run.job_collect, which builds cells_final with code_failure = curve_code_failure(...) only;
+   - msj_common.cell_info, where outcome = has_target_summary(...) ignores the member summary's code failures.
+   What happens:
+   - A cell whose census raises a code-type exception at one point, but finds a consistent W_exp root at another,
+     counts as a target, so the label is JOINT-PASS (conditional). Its census label is INCONCLUSIVE but unused.
+   - A curve with a code failure gets no outcome even when its W_exp is non-empty (cell_info).
+   - So code failures protect against a target on the curve side but not on the census side.
+   This is rare: it needs a code-type exception in the real run, and then a root that the bug corrupted.
+   Fix: in job_collect pass code_failure = curve_code_failure(cur) or census_summ[k]['code_failures'], so that the cell
+   is INCONCLUSIVE as the text says. Alternatively, state in rule 0.2.6 that a census target counts despite a code
+   failure elsewhere in that census.
+
+m2 [MINOR] The INCONCLUSIVE path skips the census.
+   Where: secs. 1.3 and 3.1; msj_common.path_of and schedule.
+   What happens: a code failure in one map curve, with no curve target, sends the run down the INCONCLUSIVE path, where
+   no cell is censused. A census target elsewhere (F6's kind) can then never turn the label into JOINT-PASS. The label
+   is not wrong, only less informative, and a repair recorded as a deviation is available.
+   Fix: optionally run the 36-part census on the INCONCLUSIVE path too. Otherwise say in sec. 5 that INCONCLUSIVE (code
+   failure) leaves the other cells uncensused.
+
+m3 [MINOR] drv6.sh is a dry-run driver, and it stalls on a job refused before its log opens.
+   Where: scratchpad_copies/drv6.sh; protocol sec. 6, step 4, which cites it.
+   What happens:
+   - It exports MSJ_DRY=1, MSJ_NO_SIGMA=1, MSJ_GRID and MSJ_FORCE_PATH, and it watches dry/. Used unchanged after the
+     freeze, it would make another Sigma-free dry run, not the real run. It cannot touch results/.
+   - It discards each job's stdout and judges completion from the job's log alone. A job refused before its log opens
+     (argument validation, as in the 16:03 incident, or the pre-check's NOT DUE) therefore never counts as finished, and
+     the queue waits for it forever.
+   Fix: before the real run, make a real-run driver and record its sha256 at the freeze. It should:
+   - export none of the development switches;
+   - watch SR/results;
+   - keep each job's exit status (wait on the pid, or write stdout to a per-job launch file), and treat "no log and a
+     non-zero exit" as refused: report it and drop it from the queue.
+
+m4 [MINOR] The I-17 docstring and comment in msj_common are stale.
+   Where: msj_common.py lines 98-105 (the module docstring) and lines 242-246 (the comment above
+   ANCHOR_CONTINUATION).
+   What happens: both still say the start fit uses M-Sigma's rule "from the starting guess, n0 = 1.50". _start_fit now
+   uses attempts 1-4 plus the theta homotopy. The code and protocol sec. 1.1 are right.
+   Fix: correct both texts when EXPECTED_SHA is set (the hash changes then anyway), and rerun the dry controls once.
+
+m5 [MINOR] Reusing a run number.
+   Where: build report 12.3.
+   What happens: in dry run 21 a broken run-21 G0 log was moved aside, and G0 was relaunched under run 21. That was
+   acceptable for a dry run and is disclosed.
+   Fix: say in rule 0.2.6 that in the real run a log is never moved to free its run number; a broken job is rerun under
+   a new run number, after a controls run of that number.
+
+m6 [MINOR] A pass found by the census on the FAIL path has FAIL-path products.
+   Where: secs. 1.3 and 5.
+   What happens: if a census target turns a FAIL-path run into JOINT-PASS (conditional), stage 2 has run G1/G2 and Q3 at
+   the smallest-miss cell, not the ladder. The pass's own ladder is not computed.
+   Fix: one sentence in sec. 5: "a pass via the census carries the FAIL path's stage 2 (no ladder)".

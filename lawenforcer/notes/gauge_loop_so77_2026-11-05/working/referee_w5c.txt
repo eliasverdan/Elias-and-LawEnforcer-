@@ -1,0 +1,330 @@
+REFEREE REPORT - WORKSTREAM 5C (the class-N boost threshold coefficient)
+Independent referee, 6 Nov 2026 (12:00-12:55). Own code and outputs in working\referee_w5c\ (listed at the end).
+Nothing outside working\referee_w5c\ and this file was written. W1's modules and the W5 referee's
+working\referee_w5\ref_common.py were imported read-only (python -B, PYTHONDONTWRITEBYTECODE=1; no __pycache__
+written). No W5C code was imported or rerun. No background process is left running.
+
+Versions refereed
+- working/W5C_PROTOCOL.txt: frozen prefix (5338 bytes up to and including the marker, 0 CRLF) has sha256
+  7378c04c...7d22, equal to W5C_FREEZE_WITNESS.txt (ref_tally_run1_output.txt (1)). Below the marker: D1, D2, R1-R7
+  (file of 12:27:01).
+- w5/w5c_vacpol.py (sha256 0ffecf8a...), run 1 and run 2 outputs, JSON; w5/w5c_ym_check.py (f81c69a4...) and output;
+  w5/w5c_effect.py (08d86e75...), w5c_effect_run1_output.txt (ends "exit 0", 754 s), JSON; w5/w5c_edge.py and output
+  (D2); w5/W5C_NOTE.md (12:27:33).
+- Background: working/referee_w5.txt (item 1b, ref_dbeta); w3/w3_blocks.py and its output; working/W6_PROTOCOL.txt
+  including its "CORRECTIONS AFTER THE REFEREE READ" (file of 12:20:54; working/referee_w6.txt of 12:18:35).
+
+SUMMARY
+  1  C2, c(g_m) = 3 g_m - 5/2, by independent methods (the decisive item)                    OK
+     1a Stueckelberg form, Feynman-'t Hooft gauge, own diagram engine                          OK (c, c6, c8 all agree)
+     1b constant-field (heat-kernel-type) decomposition, analytic, checked term by term        OK
+     1c unitary gauge redone with a different reduction                                       OK
+  2  C1 and the class-N identification (g_m = 0, kappa_N = -kappa_YM = +1)                    OK (derived from the action)
+  3  C3 / D1  (i) SU(2) convention                                                            OK
+              (ii) dimension-6/8 poles: facts                                                 OK
+                   their reading as "gauge artefacts", "no physical running", "POWER-LIKE moot" SHOULD-FIX (S1)
+  4  C4  implementation, reproduction, literal verdict words                                  OK
+         REOPENED read against W6's superseded unitarity scale                               MUST-FIX (M1)
+         frozen O3 (F, c_eff) not delivered and not recorded as a deviation                   SHOULD-FIX (S2)
+         frozen kappa range not reported; it flips the O4a word                              SHOULD-FIX (S3)
+         REOPENED does not depend on the new coefficient; small protocol details              MINOR (m1, m2)
+  5  overstatements in R2, R3, R7 and W5C_NOTE.md                                              M1, S1 (above); MINOR (m3-m6)
+
+The coefficient is right. I confirm c = 3 g_m - 5/2 per unit T_real, hence c = -5/2 and Delta b = (-10, -15, -15) for
+class N, by a second gauge (with the Goldstone and ghosts explicit), by an analytic constant-field argument, and by an
+independent unitary-gauge recomputation. The identification g_m = 0 also follows directly from the class-N action.
+The problem is downstream: R5, R7 and the note read the O4b result against W6's pre-referee unitarity scales
+(2.5 f, soft 3.5 f). W6's accepted corrections, in the folder before R5-R7 were written, lower the boost sector's scale
+to 1.357 f (soft 1.919 f). Against them no class-N case crosses, by a factor of at least 1.54. The frozen word stays
+REOPENED, because the frozen text fixes 3.5 f, but the "knife-edge" reading is obsolete: W5 stays excluded.
+
+======================================================================================================================
+1. THE COEFFICIENT c(g_m) BY INDEPENDENT METHODS - OK
+======================================================================================================================
+Engine (ref_uvpoles.py; nothing taken from w5c_vacpol.py):
+- No hand-written Feynman rules. Each Lagrangian is evaluated on plane waves: fluctuation in u e^{-iqx}, out
+  w e^{+iq'x}, background A = a e^{-ipx} + b e^{-ip'x}. Derivatives act on each plane-wave term through its own
+  momentum. The bilinear coefficient of w_i u_j at background order (n_a, n_b) gives O_0, O_1^a, O_1^b and O_2.
+- Gamma = i Tr log O. The a-b part is i tr[G O_2] - i tr[G(q) O_1^b G(q+p) O_1^a], G = O_0^{-1} (sympy inverse).
+- UV poles: Taylor expansion in p to O(p^8) (all lines massive), then 4-dimensional symmetric integration, then the
+  tadpole poles of Int (q^2)^a/(q^2-M^2)^b. At one loop every pole is simple, so 4-dimensional numerator algebra
+  changes only finite parts and the pole coefficients are exact.
+- This differs from W5C in every step: a different gauge for 1a, explicit components rather than abstract indices,
+  derived vertices, and Taylor-plus-tadpole rather than Passarino-Veltman reduction to A0 and B0.
+- Projections with p^mu = (0,0,0,P): Pi^11 = P^2 Pi_T, Pi^00 = -P^2 Pi_T (covariance check), Pi^33 = P^2 Pi_L
+  (transversality check).
+- Normalisation: a complex scalar of unit charge, computed by the same engine, gives -1/6 per unit T_real.
+- Five values g_m = 0, 1/2, 1, 2, 3. A degree-2 polynomial is fitted through three of them and checked exactly on the
+  other two.
+Models: UNITARY, -(1/2)|DW - DW|^2 + M^2|W|^2 + i e (g_m - 1) F W^dag W, which is W5C's kappa = 1 - g_m.
+STUECK, the same with W = V - D phi/M, plus -|D.V + M phi|^2, plus two complex ghosts of operator -(D^2 + M^2). It keeps
+every F-dependent phi and V-phi coupling. NH is STUECK with those couplings dropped (the Nielsen-Hughes model). At
+g_m = 2 NH is the SM's linear background-field Feynman gauge.
+
+1a. Stueckelberg form, Feynman-'t Hooft gauge - OK (ref_uvpoles_run1_output.txt).
+  - Transverse (Pi^33 = 0) and covariant at every point.
+  - c(g_m) = 3 g_m - 5/2, c6(g_m) = (g_m^2 - 8 g_m + 5)/12, c8(g_m) = -(g_m - 1)^2/24, with no pole beyond x^2.
+  - Points: g_m = 0: c = -5/2, c6 = 5/12, c8 = -1/24. g_m = 1: 1/2, -1/6, 0. g_m = 2: 7/2, -7/12, -1/24.
+    g_m = 1/2 and 3 are also listed.
+  - Minus W5C's c, c6, c8 (with kappa = 1 - g_m): 0, 0, 0.
+  - Agreement in c6 and c8 as well is expected, not a coincidence. The change of variables W = V - D phi/M has
+    Jacobian 1. The phi integral of the gauge-fixing Gaussian then gives |det(D^2 + M^2)|^{-2}, which cancels the two
+    ghost determinants. So the Stueckelberg generating functional equals the Proca one for any background, and the
+    whole Pi^{mu nu} must coincide.
+  - This also settles the protocol's s.5 worry about unitary gauge in dimensional regularisation: at one loop it is
+    exact here.
+  - Slope: dc/dg_m = 3 per unit T_real exactly, i.e. c = 7/2 + 3 Delta kappa with Delta kappa = g_m - 2, as the brief's
+    literature option anticipates. (No literature was consulted.)
+1b. Constant-field decomposition (analytic; checked by the engine) - OK.
+  - In STUECK, for covariantly constant F, integration by parts reduces the extra couplings to
+      i (e/M)(2 - g_m) F^{mn}[V^dag_m D_n phi + (D_m phi)^dag V_n] + (e^2/2M^2)(g_m - 2) F^2 |phi|^2.
+    Both vanish at g_m = 2.
+  - Their poles: the |phi|^2 tadpole gives +(2 - g_m) per unit T_real, the V-phi bubble -(2 - g_m)^2.
+  - The rest is Nielsen-Hughes: g_m^2 - 1/3 for V with spin coupling g_m and the two ghosts, and -1/6 for phi.
+  - Total: g_m^2 - 1/2 + (2 - g_m) - (2 - g_m)^2 = 3 g_m - 5/2.
+  - The engine confirms each piece:
+    * NH alone gives c = g_m^2 - 1/2 with c6 = c8 = 0 (ref_uvpoles).
+    * STUECK minus NH = -(g_m - 2)(g_m - 1).
+    * With the V-phi blocks removed, STUECK minus NH = 2 - g_m, and the mixing gives -(2 - g_m)^2 (g_m = 0, 1, 2, 3;
+      ref_extras_run2_output.txt (a)).
+1c. Unitary gauge redone - OK. Own engine, different reduction: c, c6, c8 identical to W5C for all five g_m, with
+  Pi_L = 0 (ref_uvpoles). Run 1 and run 2 of w5c_vacpol have identical algebraic lines, so D1 changed labels only
+  (ref_tally (3)).
+Conclusion: class N (g_m = 0) has c = -5/2 per unit T_real. With T_real = (4, 6, 6), Delta b = (-10, -15, -15). The
+Nielsen-Hughes count g_m^2 - 1/2 misses -(1 - g_m)(2 - g_m).
+
+======================================================================================================================
+2. C1 AND THE CLASS-N IDENTIFICATION - OK
+======================================================================================================================
+ref_ymsign.py takes L = -(1/4) sum K(F_mn, F_mn), with F = dA - dA + [A, A] and A = a H + b1 B1 + b2 B2 (H a Cartan
+generator, B1, B2 a coset pair rotated by H). Field values and first derivatives are independent symbols, so the cubic
+part is a polynomial identity. It is matched to -(1/2)|D W - D W|^2 - i e kappa F W^dag W with canonical normalisation
+fixed by the quadratic terms. The residual is 0 in every case (ref_ymsign_run1_output.txt):
+- su(2) = so(3), K = -tr: kappa = -1, g_m = 2 (W5C's convention). This is the D1(i) control, done independently.
+- so(10), K = -tr, for the so(6) Cartan and the self-dual and anti-self-dual so(4) Cartans (SU(4), SU(2)_L, SU(2)_R):
+  kappa = -1, g_m = 2 for all three.
+- so(6,4) with W3's involutive majorant K = -tr(X Psi Y Psi), the same three Cartans: kappa = +1, g_m = 0 for all three.
+  So kappa_N = -kappa_YM = +1 in the script's convention, as D1 states.
+- Squashed majorant (b = 1.127, as w3_blocks.py): kappa = 1.127 = K(H,H)/K(B,B) = g_b^2/g_h^2 exactly. This confirms
+  the protocol's kappa = r g_b^2/g_h^2 with the class-N sign.
+- K_maj(X,[Y,Z])/K_maj([X,Y],Z) = -1.000000000000 over 100 random triples (the W5 referee's ratio, own code).
+In unitary gauge nothing else enters at quadratic order in the boosts with a PS background:
+- the boost kinetic term is -(1/4)K(D_h B, D_h B), with K positive on the boosts;
+- the mass is degenerate (sigma-model metric eigenvalues all 0.5, w3_blocks_run1_output.txt);
+- the quantum PS fields do not mix with B, because K is block-diagonal;
+- the auxiliary mixed P-V connection has no kinetic term and so no one-loop determinant in dimensional
+  regularisation.
+C1's claim that the R_xi sigma-model operator needs no separate term is confirmed concretely by 1a: STUECK keeps every
+Goldstone coupling and reproduces the unitary result exactly.
+
+======================================================================================================================
+3. C3 / DEVIATION D1
+======================================================================================================================
+3a. D1(i), sign convention - OK. My symbolic matching (item 2) gives kappa_YM = -1 for any sign of e. This agrees with
+  w5c_ym_check (e = -g, kappa = -1, 3e-16).
+  - The frozen protocol defines class N physically: r = -1, gyromagnetic ratio 0 at the involutive point. D1 therefore
+    implements the frozen physics, not a result-driven change.
+  - It was made after K3 failed in run 1 and before any O3/O4 work (file times: run 1 11:51, ym_check 11:54, run 2
+    11:55, w5c_effect.py 11:57).
+3b. D1(ii), dimension-6/8 poles: the facts - OK.
+  - Unitary-gauge Yang-Mills (g_m = 2) has c6 = -7/12 and c8 = -1/24. The linear background-field Feynman gauge (NH at
+    g_m = 2: W, Goldstone, ghosts, no Goldstone-photon nonminimal terms) has c6 = c8 = 0 and the same c = 7/2
+    (ref_uvpoles).
+  - Every p-dependent pole of Pi_T multiplies an operator of the F box^n F type, which is proportional to
+    (D_m F^{mn})^2 by the Bianchi identity and vanishes with the free background equation of motion.
+  - c is quantum-gauge independent: a one-loop gauge-fixing change shifts Gamma by terms proportional to D_m F^{mn},
+    and no dimension-4 operator has that form. So the Yang-Mills unitary-gauge photon self-energy is indeed
+    non-renormalisable off shell, and only in on-shell-vanishing structures.
+3c. D1(ii), the reading - SHOULD-FIX (S1; also R2 "so they are gauge artefacts", R7 "POWER-LIKE (85 %) is moot
+  (D1(ii))", R2 "it carries no physical running").
+  - "Nonzero even at Yang-Mills" does not make the poles artefacts of unitary gauge. The Stueckelberg Feynman-'t Hooft
+    gauge of the same Proca theory reproduces c6 and c8 exactly for every g_m (1a). They vanish only in the linear
+    gauge theory, whose off-shell effective action differs by terms proportional to D_m F^{mn}. Those terms are
+    compensated by vertex and box graphs only when matter couples to the W in G-multiplets, as in the SM.
+  - Take matter that couples to the PS fields but not to the boosts, as in W5's P3 (minimal CCWZ). Then nothing
+    compensates the poles. In unitary gauge the two-point function is the whole one-loop boost effect on matter
+    amplitudes, so c6 and c8 are the physical, log-divergent coefficients of dimension-6/8 current-current operators.
+  - They do not renormalise F^2, so c is the right step for the gauge coupling and the conclusion of D1(ii) stands.
+    But they are not artefacts, and near the cutoff they dominate (class N, ref_extras_run2_output.txt (b),
+    x = -(mu/M_b)^2):
+      mu = 1.357 f: c6 x = -5.0,  c8 x^2 = -5.9;  pole polynomial 5.4 x |c|
+      mu = 1.919 f: c6 x = -9.9,  c8 x^2 = -23.7; 14.5 x |c|
+      mu = 2.5 f:   c6 x = -17.0, c8 x^2 = -69.1; 35.4 x |c|
+      mu = 3.5 f:   c6 x = -33.1, c8 x^2 = -263;  119 x |c|
+  - Indicatively (SU(2)_L, g^2 = 0.31, log-enhanced terms only, unitary gauge), the one-loop boost contribution
+    relative to tree level is 0.39 at 1.357 f, 1.35 at 1.919 f, 3.9 at 2.5 f and 15 at 3.5 f. The dimension-4 part alone
+    is 0.07-0.13.
+  - This is the physical content of POWER-LIKE. It independently supports W6's corrected scale (M1): the boost sector
+    is strongly coupled from about 1.5-2 f.
+  Required: replace "gauge artefacts" and "no physical running" by "dimension-6/8 current-current operators, not part
+  of the gauge-coupling running". State POWER-LIKE as physical, with the sizes above or O3's numbers (S2).
+
+======================================================================================================================
+4. C4: THE CONSEQUENCES
+======================================================================================================================
+4a. Implementation and reproduction - OK.
+  - O4a (ref_effect_check.py A): own two-loop running (Radau), own 600-point root scan over the frozen [m_R, M_U].
+    * Controls: M_U = 8.63118e14, g_U = 0.55552. The compact step reproduces S3 = 5.04171e14 and S4 = 6.45119e14;
+      c = -0.5 gives NDA 1.12361e14 (W5 referee).
+    * Class N, 4 pi f: no root (mismatch +3.32 to +7.35).
+    * Class N, NDA: M_b = 4.68850e13 = 1.0377 m_R, Lambda = 3.0667e14, as W5C.
+  - O4b (ref_effect_check.py B): the W5 referee's independent running, LSODA flow and own GW, with the class-N step at
+    M_b = 8.6312e14 and lambda_N = 300.
+    * M_WR/m_R at 3.5 f: (1e-5, H) 1.1946, (0.3, H) 1.1884, (0.5681, S) 1.1264. (0.5681, D) has no crossing
+      (lambda_D5(m_R) = +0.00048). All four agree with W5C's JSON to the 4 digits printed.
+    * No crossing for these four at 2.507 f or 2.958 f.
+  - Tally of W5C's JSON (ref_tally (2)), lambda_N = 300: 0/27 crossings for Lambda_b <= 6.5e15, and 26/27 at 7.6905e15
+    (M_WR = 1.071-1.195 m_R; the exception is (0.5681, D)). This matches R5's "24 of 25 distinct".
+  - D2 edges reproduced:
+    * one loop: 6.8042e15 (f ~ 0), 7.1397e15 (0.5681, S), 7.8937e15 (0.5681, D), against D2's 6.8037e15, 7.1393e15
+      and 7.8931e15 (bisection resolution);
+    * V-2L (ref_v2l_edge_run1_output.txt): 6.4798e15 for (1e-5, H) and 7.4739e15 for (0.5681, D), against 6.4796e15 and
+      7.4738e15; M_WR at 3.5 f is 1.2674 and 1.0588 m_R, against D2's 1.2673 and 1.0587.
+4b. Verdict words against the frozen text - OK as literal readings.
+  - POWER-LIKE: c6 at the class-N point (kappa = +1 after D1) is 5/12, nonzero; c6(-1) is also nonzero.
+  - SOLUTION: one formal NDA point in [m_R, M_U].
+  - REOPENED: 26/27 cases cross at Lambda_b = 3.5 f, and the frozen text fixes "3.5 f" explicitly.
+4c. REOPENED and its reading - MUST-FIX (M1; R5, R6, R7, W5C_NOTE.md "W5's mechanism against W6's unitarity bound" and
+  "What it means").
+  - R5-R7 and the note compare the window edge with W6's pre-referee scales (2.5 f hard, 3.5 f soft). W6's corrections
+    (W6_PROTOCOL.txt D1, file time 12:20:54, before R5-R7 at 12:27:01 and the note at 12:27:33) find that class N's
+    anomalous-moment vertex makes the transverse channels grow. The boost sector's tree-level scale is therefore
+    1.357 f (soft 1.919 f), and sqrt(2 pi) f is only an upper bound. That vertex is the same structure W5C computes.
+  - Against these scales no class-N case crosses. The lower edge is 6.80-7.89e15 GeV at one loop and 6.48-7.47e15
+    with V-2L. That is 1.54-1.87 times the soft scale 4.22e15 and 2.17-2.65 times the hard 2.98e15 (ref_tally (4), from
+    the edges of ref_effect_check and ref_v2l_edge; D2's range reproduced).
+  - Across the frozen kappa drift the one-loop edge stays at 3.01-3.71 f, i.e. 1.57-1.94 x 1.919 f (ref_tally (4)).
+  - Hence:
+    * the frozen word remains REOPENED, but it rests on a superseded number;
+    * against W6's corrected scale W5 is excluded under both criteria, by a factor of at least 1.5. It is not a
+      knife-edge.
+  - The following must be replaced:
+    * R7: "W6's exclusion of W5 holds against the hard bound ... and fails against the soft bound";
+    * R7: "This is a knife-edge ... the tree-level unitarity estimate is uncertain at the factor-1.4 level, which is
+      exactly what decides it";
+    * the note: "That lies between W6's two unitarity estimates" and "Settling it needs a sharper estimate ... which
+      is the main session's W6 territory";
+    * R6: "1.18-1.43 x the hard scale".
+  - R7's "EXCLUSION-ROBUST (95 %) failed" should read "failed as frozen (3.5 f); holds against W6's corrected scale".
+  - Item 3c's one-loop sizes point the same way.
+4d. Frozen kappa range - SHOULD-FIX (S3; R2, R4, note).
+  - Frozen s.5 says a range kappa in [-1.2, -0.8] "is reported". After D1 this is kappa in [0.8, 1.2], g_m in
+    [-0.2, 0.2]. It is not reported.
+  - c runs from -3.1 to -1.9, Delta b from (-12.4, -18.6, -18.6) to (-7.6, -11.4, -11.4) (ref_extras (c)).
+  - O4a: the NDA root exists only for c >= -2.5848, i.e. kappa <= 1.0283 (ref_extras (c)). It is 6.09398e13 =
+    1.35 m_R at kappa = 0.8, and at kappa = 1.2 there is no root in [m_R, M_U] (mismatch +0.31 to +4.34;
+    ref_effect_check A). The frozen word SOLUTION therefore becomes NO-SOLUTION 2.8 % above the involutive point,
+    inside the frozen range.
+  - O4b: edges 3.01-3.48 f at kappa = 1.2 and 3.18-3.71 f at kappa = 0.8 for the extreme cases. REOPENED (as frozen)
+    does not flip.
+  - State both. Read "SOLUTION" as "at kappa = 1 only; NO-SOLUTION for kappa > 1.028".
+4e. Frozen O3 not delivered - SHOULD-FIX (S2).
+  - O3 asked for F(mu^2/M_b^2) from Pi_T(-mu^2) - Pi_T(0), with the dimension-6 counterterm zeroed at mu_c = M_b or
+    Lambda_U, reported as F and c_eff at Lambda_U and 4 pi f.
+  - w5c_effect.py sets c_eff = c, and D1(ii) does not say that O3 is replaced. Record it as a deviation.
+  - The frozen quantity is informative. F contains -(c6 x + c8 x^2) ln(mu_c/M_b), so between the two frozen
+    counterterm choices F(Lambda_U) differs by 159.5 per unit T_real, against c ln(Lambda_U/M_b) = -4.6. At 4 pi f the
+    difference is 1.5e5 (ref_extras (b)).
+  - So c_eff is counterterm-dominated: the quantitative form of POWER-LIKE. Report it, or say why not.
+4f. MINOR (m1; R7 "It helps W5. The stronger running moves its window's lower edge ...", note).
+  - With the frozen 3.5 f, the edge for (1e-5, H) lies below 3.5 f for any c below about 0.1: c = -2.5: 3.096 f;
+    -0.5: 3.396 f; 0: 3.476 f; +0.5: 3.560 f. The compact +3.5 gives 4.112 f (ref_extras (d), ref_effect_check B).
+  - The fivefold screening moves the edge by only 9 % relative to the W5 referee's dimension-4 estimate (7.46e15 to
+    6.80e15).
+  - What reopens W5, as frozen, is the loss of the compact antiscreening, not the size of the new coefficient.
+4g. MINOR (m2), immaterial.
+  - The frozen 3.5 f is W6's sqrt(4 pi) f = 3.545 f rounded.
+  - O4a searched [m_R, 5e17] instead of the frozen [m_R, M_U].
+  - Neither changes a word: there is no class-N root above M_U, and (0.5681, D)'s edge, 3.592 f, is above both values.
+
+======================================================================================================================
+5. OVERSTATEMENTS (R2, R3, R7, W5C_NOTE.md)
+======================================================================================================================
+- M1 and S1 above cover the main ones: the "knife-edge / between W6's estimates" reading, and the "gauge artefacts /
+  POWER-LIKE moot" reading.
+- m3 (R3, O2): "The constant-field coefficient is the same linear function, so the threshold matching and the running
+  above M_b agree."
+  - In dimensional regularisation this is automatic. mu enters only as mu^{2 eps}, so the log M^2 coefficient of
+    Pi_T(0) equals the dimension-4 pole.
+  - O2 is therefore bookkeeping, not an independent check. Say so.
+- m4 (R3, note): "That missing piece is ... the R_xi sigma-model operator ... It does not restore antiscreening; it
+  fivefolds the screening."
+  - In the Stueckelberg Feynman-'t Hooft form the missing -(1 - g_m)(2 - g_m) splits in two:
+    * the Goldstone's own F-dependent couplings, the analogue of W2's sigma-model operator, give +(2 - g_m), i.e. +2
+      at g_m = 0 (antiscreening);
+    * the Goldstone-boost-F vertex, the O(pi) term of W6's D1, gives -(2 - g_m)^2, i.e. -4 (1b; ref_extras (a)).
+  - Only the sum is parametrisation-independent. Attribute the -2 to "the longitudinal (Goldstone) couplings".
+- m5 (note): "The coefficient itself is new" rests on no literature check, by W5C or by me; write "computed here".
+  "The textbook 1/2" for the minimal Proca is the Nielsen-Hughes value (W5 referee), not a cited textbook number.
+- m6 (R2): state that c6 and c8 multiply x = p^2/M^2 with the Minkowski p^2 (x < 0 for spacelike p). The class-N
+  c6 = +5/12 therefore enters with the opposite sign at Euclidean momenta.
+- Correct as written:
+  - R1;
+  - R2's c, c6, c8 and Delta b;
+  - R3's "-(1 - g_m)(2 - g_m)";
+  - R4's numbers and "degenerate NDA point";
+  - R5's tally;
+  - R6's edges;
+  - the note's table, and its "4 pi f: no consistent boost mass anywhere" (also true across the kappa range).
+
+======================================================================================================================
+LIST OF ITEMS
+======================================================================================================================
+MUST-FIX
+M1 (R5-R7, W5C_NOTE.md) W5C reads REOPENED against W6's pre-referee unitarity scales. W6's accepted correction (1.357 f,
+   soft 1.919 f), in the record before R5-R7 were written, puts every class-N window edge (one loop 6.80-7.89e15, V-2L
+   6.48-7.47e15) 1.54-1.87x above the soft scale and 2.17-2.65x above the hard one.
+   - Keep REOPENED as the frozen word, flagged as resting on the superseded 3.5 f.
+   - State that against W6's corrected scale W5 is excluded under both criteria. Drop "knife-edge".
+SHOULD-FIX
+S1 (D1(ii), R2, R7, note) The dimension-6/8 poles are not artefacts of unitary gauge. The Stueckelberg Feynman-'t Hooft
+   gauge reproduces them exactly, and with minimal-CCWZ matter they are physical dimension-6/8 current-current
+   coefficients. They are large near the cutoff (35x |c| at 2.5 f, 119x at 3.5 f).
+   - c is still the right gauge-coupling step.
+   - Reword, and state POWER-LIKE as physical.
+S2 (O3) Frozen O3 (F, c_eff, two counterterm choices) is not computed and its replacement is not recorded. At Lambda_U
+   the two choices differ by 159.5 per unit T_real, against c ln = -4.6. Record and report.
+S3 (s.5, R4) The frozen kappa range [0.8, 1.2] is not reported: c in [-3.1, -1.9]. Within it the O4a word flips
+   (NDA root only for kappa <= 1.028; NO-SOLUTION at 1.2). O4b's REOPENED does not flip.
+MINOR
+m1 REOPENED, as frozen, holds for any c below about 0.1. The new coefficient moves the edge by 9 %.
+m2 3.5 f vs W6's 3.545 f, and the O4a search range. Immaterial.
+m3 O2's agreement is automatic in dimensional regularisation.
+m4 The -2 is the Goldstone couplings: +2 from the Goldstone's own F-terms, -4 from the Goldstone-boost-F vertex. It is
+   not the sigma-model operator alone.
+m5 "New" coefficient and "textbook 1/2": soften or cite.
+m6 State the sign convention of x for c6 and c8.
+
+======================================================================================================================
+FILES (working\referee_w5c\)
+======================================================================================================================
+ref_uvpoles.py      -> ref_uvpoles_run1_output.txt, ref_uvpoles_output.json      item 1: engine; UNITARY, STUECK, NH, 33 s
+ref_ymsign.py       -> ref_ymsign_run1_output.txt, ref_ymsign_output.json        items 2, 3a: kappa from the action
+ref_effect_check.py -> ref_effect_check_run1_output.txt, ..._output.json         item 4: N3 for 5 c values; O4b checks,
+                                                                                 edges by bisection, 115 s
+ref_extras.py       -> ref_extras_run2_output.txt, ref_extras_output.json        1b split; pole sizes and O3 sensitivity;
+                                                                                 kappa range, critical c; edge against c
+                       (ref_extras_run1_output_SUPERSEDED_factor2.txt: run 1, whose indicative relative sizes used
+                       g^2 T/16 pi^2 instead of g^2 T/8 pi^2, a factor 2 low; nothing else differs)
+ref_v2l_edge.py     -> ref_v2l_edge_run1_output.txt, ref_v2l_edge_output.json    V-2L edges, two cases
+ref_tally.py        -> ref_tally_run1_output.txt                                 frozen-prefix hash, O4b JSON tally,
+                                                                                 run 1 vs run 2 of w5c_vacpol, own edges
+                                                                                 against W6's corrected scales
+Compute: about 6 minutes in all (about 400 short quartic flows, LSODA).
+
+GRADE SUMMARY
+MUST-FIX 1: M1, REOPENED's reading uses W6's superseded unitarity scale. Against the corrected scale W5 is excluded
+            by at least 1.5x.
+SHOULD-FIX 3:
+  S1 the dimension-6/8 poles are physical current-current terms, not gauge artefacts;
+  S2 frozen O3 not delivered and not recorded;
+  S3 frozen kappa range not reported; O4a's SOLUTION flips within it.
+MINOR 6.
+OK:
+  - the decisive coefficient c = 3 g_m - 5/2 (class N -5/2, Delta b = (-10, -15, -15)), confirmed by a Stueckelberg
+    Feynman-'t Hooft computation, an analytic constant-field decomposition and an independent unitary-gauge
+    recomputation, with c6 and c8 also exact;
+  - the class-N identification g_m = 0 (kappa_N = -kappa_YM = +1), derived from the action for all three PS factors;
+  - D1(i) and D2;
+  - the implementation and every reproduced number;
+  - the literal verdict words.

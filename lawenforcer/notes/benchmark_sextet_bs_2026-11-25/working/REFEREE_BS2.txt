@@ -1,0 +1,238 @@
+REFEREE BS2 - adversarial referee of Test BS stages 2 and 3 (BS_REPORT.txt, section "STAGE 2 - THE LIGHT-HIGGS
+RE-FIT ON BS1" onward; protocol PROTOCOL_BS2.txt frozen in FREEZE_BS2.txt). 26 Nov 2026. One referee, no sub-agents.
+Own code and logs: working/referee2/ (ref2_numbers.py, ref2_fit.py, ref2_order.py, ref2_order_run.py and *_log.txt).
+Nothing outside referee2/ and this file was written; the extended fit was not recomputed (stored m_x/ products and
+the engine reused).
+
+=====================================================================================================================
+VERDICT: SOUND WITH CORRECTIONS
+=====================================================================================================================
+The computations are right and the chain is GL-JN4's chain with only the content changed. Every number I checked
+reproduces (third-family fit to 1e-13, the rule's target and response column exactly, M_h from the stored lambda
+exactly, ORDER tallies exactly). The frozen labels BS2H-PASS for H_a and H_b stand as literally defined. What needs
+changing is how the results are presented:
+ - H_a is a stage-2 point at which the neutrino closure FAILS (N6 off by 9.2 %). It is not a joint point in the
+   record's sense, and its numbers (M_h 124.09, V0-V7 123.12-125.05) must not be carried as "the benchmark with
+   the sextet at Lambda_b = 1.5e15". That point is H_a2 (M_h 123.62, thin margins).
+ - "By the frozen rules H_a2 would also be a PASS" overstates. Read literally, the frozen PASS clause ("f_in
+   unchanged") is not met. Its ORDER ran 83 of the 127 starts that s.3.4 requires at Lambda_b = 1.5e15, and 59 of
+   the 103 record starts that GL-JN4's N2 requires. I ran the 44 missing starts myself (finding 2): none ends below
+   D5, so the full 127-start set passes.
+ - "H_b keeps K1's margins" is not true at the top of the scale row (0.17 GeV against K1's 0.37). "No item beyond
+   K1's" is right as a count, but several values moved: E_ud by up to -9.6 %, f_3 by -8.8 % at H_a2, Lambda_b by
+   -8.3 % at H_b. The report should say so in the count line itself.
+ - The two-loop / RG-improved / inflation riders that the record attaches to K1 were not re-run. At H_a2 they
+   probably move the wrong way.
+My reading on adoption: H_b (finding 9).
+
+=====================================================================================================================
+FINDINGS
+=====================================================================================================================
+MUST-FIX 1 - H_a's PASS is a stage-2 label at a point that is not self-consistent; the verdict block must say so
+  and carry H_a2's numbers for Lambda_b = 1.5e15.
+  Checked: S3H_H_a.json. N5 True, N6 False. f_used/f_need - 1 = +9.215 %, +9.215 %, +9.332 % (tolerance 2 %). The
+  reason: v rose 9.5 % (1.48018e14 vs 1.35185e14), and the stored fit's heavy masses are fixed.
+  GL-JN4 (GLJN4_PROTOCOL s.3.7 and s.5) reads a candidate's flags at its LAST iteration. JOINT needs N5 and N6
+  there, and ORDER is run at the last iteration (s.3.8). By that standard H_a is an intermediate iterate. BS2's
+  frozen s.3.2 does exclude the neutrino side from the stage-2 label, so the label "BS2H-PASS" for H_a is correct
+  as frozen. But the verdict block lists H_a first, as PRIMARY, with M_h 124.09 and V0-V7 123.12-125.05, and a
+  reader will carry those numbers.
+  Fix: in the verdict block, mark H_a as "stage-2 label, neutrino closure fails (N6 +9.2 %)". Give H_a2's numbers
+  as the Lambda_b = 1.5e15 result: a 0.94048, M_h(dK1) 123.617, V0-V7 122.647-124.589, N3R true but V1 0.094 GeV
+  over the inner line, scale row below the window for x <~ 0.72, (iv) +0.0305, N5/N6 true. The 127-start ORDER at
+  H_a is at a non-final iterate; the decisive ORDER is H_a2's (MUST-FIX 2).
+
+MUST-FIX 2 - H_a2's label wording; ORDER coverage at H_a2.
+  (a) PROTOCOL_BS2 s.5's PASS clause lists "f_in unchanged" among the no-item conditions. At H_a2, f_in = f_need
+      of H_a: f_3(m_R) 0.40318 -> 0.36785 (-8.76 %), with f_1 and f_2 down by the same factor. H_a2 is a stage-3 point
+      (s.6), which the frozen labels do not cover; the report applied them by extension. Read literally, the frozen
+      text would give PASS-WITH-ITEMS ("any other changed item").
+      In substance, I agree no free number was added. The neutrino fit is the same stored K1 fit, with the same heavy
+      masses (M_fit 2.8202e4, 6.7404e9, 3.850e13 GeV), and the couplings are f = sqrt2 M / v with this point's vev
+      (v up 9.8 %). K1's own f_in came out of the same closure (GL-JN4 iteration 1). Status_summary s.4.3 counts the
+      couplings "from the fit", on the neutrino side.
+      Fix: replace "By the frozen rules H_a2 would also be a PASS" with wording like: "H_a2 meets every PASS
+      clause except the literal 'f_in unchanged'. The change is the record's own closure (same fit, f = sqrt2 M/v),
+      not a new number. Label by extension: PASS (stage 3)."
+  (b) ORDER: S2H_H_a2_order_part{0,1,2}of3.jsonl hold 83 rows. The missing starts are 59-102: 5 mirror, 19
+      mixed, 8 mixed0 and 12 unequal-triplet starts, which are exactly the both-triplet probes added after the
+      GL-JN3 referee. PROTOCOL_BS2 s.3.4 requires all 127 starts at point (a) (Lambda_b 1.5e15; only point (b) may
+      use the reduced set). GL-JN4's N2 requires "all 103 starts done".
+      Referee's run (ref2_order_run.py, bs_order's exact procedure at H_a2's stored GW coefficients
+      S2H_H_a2_order_in.npz; rows in referee2/ref2_order_H_a2_59_102_part0of1.jsonl):
+      All 44 ran (642 s): 28 end on D5 / mirror, none below V(D5) - 1e-9 (lowest -1.9e-15), |X| = 0 at every end.
+      The non-D5 ends are +4.51e-3 (Phi only, 6), +4.58e-3 (4), +9.49e-3 (D5_R + D5_L, 5) and +1.616e-2 (D5_R +
+      D5_L(colour 0, weak 1), 1). 42 of the 44 have the same D5 / non-D5 class as the same start at H_a.
+      Union with the report's 83: 127 of 127 starts, 59 D5 / mirror ends, none below, next minimum Phi only
+      +4.508e-3.
+      So H_a2's ORDER PASSES on the full set. This is the referee's run, outside the frozen chain, with the same
+      code path and settings.
+      Fix: cite the completed 127-start set (the report's 83 plus the referee's 44), or say "reduced set, N2
+      incomplete by the record's standard".
+
+SHOULD-FIX 3 - "H_b keeps K1's margins" is half true.
+  Checked: M2H_*.json, the scale row with B recomputed (x = 0.5 .. 2). Margins to 122.2 and 128.2:
+     K1  low +0.77 (x 0.5)  high +0.37 (x 2)
+     H_b low +0.97          high +0.17   <- top end thinner than K1
+     H_a low -0.23          high +1.25
+     H_a2 low -0.79         high +1.62
+  The H_b row sits about 0.2 GeV above K1's everywhere. Margins to the N3R lines (V0-V3 to 123.2/127.2; V4-V7 to
+  122.2/128.2): K1 1.46 / 1.59, H_b 1.67 / 1.79, H_a 0.58 / 0.92, H_a2 0.094 / 0.447.
+  Fix: "H_b keeps K1's V0-V7 margins (slightly larger). Its scale row is shifted up by about 0.2 GeV: the margin is
+  0.97 GeV at x = 0.5 and 0.17 GeV at x = 2 (K1: 0.77 / 0.37)."
+  Also missing: the record's s.4.2 crossing ESTIMATE, carried by PROTOCOL_BS2 s.3.3. Linear interpolation in ln x
+  puts the crossing of 122.2 at x ~ 0.56 (H_a) and x ~ 0.72 (H_a2), ESTIMATE.
+
+SHOULD-FIX 4 - "No item beyond K1's": the count is right, but the moved values belong in the count line.
+  The frozen no-item clause (re-tuned set {a}; t84 = 1, sAF = 1, L1 numbers, portals, real couplings and f_in
+  unchanged) holds at H_a and H_b. I checked: retuned ['a'], t84 1.0 and sAF 1.0 in every S2H final_boundary. So
+  does status_summary s.4.2's list (lambda_N, pF, q, portals, real couplings, the choice of fit).
+  What moved, all as outputs of unchanged rules, none by hand:
+     a       +0.31 % (H_a), +4.82 % (H_b), -2.71 % (H_a2)
+     E_ud(m_R) -6.86 % / -3.69 % / -9.58 %
+     f_3(m_R) unchanged / unchanged / -8.76 %
+     Lambda_b unchanged / -8.33 % (a declared premise value, set to restore K1's M_WR/m_R) / unchanged
+  E_ud is the rule's output. r6_target is recomputed on BS1 (own recomputation: identical to the stored E_R6 to
+  0.0), and the (u1, d2) target is 7.1 % smaller (0.026960 vs 0.029033). So "no hand change" is correct.
+  The comparison with the record's E_ud tolerances (flags -12 % / +16 %; margins about +-3 %) is not informative,
+  and the report should not lean on it. Those tolerances are K1's fixed-boundary slope (0.21 GeV per 1 %). Here
+  the boundary itself changes. M_h WITHOUT dK1 is 126.23 (K1), 126.67 (H_a), 126.21 (H_b), 126.28 (H_a2): flat,
+  although E_ud moves by up to -9.6 %.
+  The Higgs-mass loss at Lambda_b = 1.5e15 comes from the cubic correction dK1, whose shift is -1.48 (K1), -2.59
+  (H_a), -1.26 (H_b) and -2.67 GeV (H_a2), i.e. dK1/K = 0.057, 0.102, 0.050, 0.102. dK1 grows with M_WR/m_R (1.144
+  -> 1.255): the GW scale moved away from the frozen matching scale m_R. So E_ud is not the operative lever in this
+  comparison.
+  Fix: put the moved values in the "Count" line ("same items; values moved: ...") and drop or qualify "(the Higgs
+  lever)" in the E_ud paragraph.
+
+SHOULD-FIX 5 - riders not re-run, and not listed as not done.
+  Stage 1's own list (BS_REPORT "STAGE 2 - WHAT THE HIGGS RE-FIT WOULD NEED") said that the two-loop / RG-improved
+  riders (Checks BV, RI, LD) and the inflation checks (IH, IH-R, which "turn on the matched M_h") need re-running.
+  Stage 2's "WHAT WAS NOT DONE" omits them.
+  They matter for the choice between H_a2 and H_b:
+  - status_summary gives K1's rider range as 122.8-126.2 GeV. Shifting it by H_a2's V0 offset (-1.14 GeV) puts
+    the lower end near 121.7, below the window (ESTIMATE, a uniform shift, not computed).
+  - IH-R's question (K1's history turns on a matched M_h of about 125.6) moves the wrong way at H_a2.
+  - At H_b (+0.19 GeV) little change is expected.
+  Fix: list BV/RI/LD and IH/IH-R as not re-run, with this direction-of-change remark.
+
+SHOULD-FIX 6 - state the iteration mapping explicitly (chain fidelity; otherwise SOUND).
+  Checked: bs_s2h.py against gljn4_eng.s2 / core3 / margin3 and the GLJN4 protocol.
+  - The S2 chain is core3 unchanged (S2a strict -> solve3 -> record3 -> S2c gate) and margin3 is unchanged.
+  - record3 is replaced by stage 1's record_bs equivalent (record2 + own parity map + mirror Hessian + second
+    doublet + spectra), as frozen s.3.2 declares. The GL-JN3 referee's 248-coordinate parity map does not apply to
+    260 coordinates. Parity is checked with the content's own map only, not with three maps. This is acceptable
+    and declared.
+  - The rule is gljn4_rule.rule with a K-sized D. ghe_setting asserts Lambda_b == 1.5e15, so the rule at H_b was
+    derived at 1.5e15 as frozen; the stored b' at H_a and H_b are identical.
+  - No restore_setting is called inside record2, so Lambda_b and f_in persist into the ORDER input and the
+    margins.
+  - The stage-3 frame takes Lambda_beta from each record's Lb (H_b 1.37503e15, checked in S3H_H_b.json frame).
+  - The record's iteration rule (GLJN4 s.3.7): iteration 1 always, with the candidate's it-0 f_need; iteration 2
+    only if N1-N5 hold and N6 alone fails at it 1; no further.
+    BS's stage 2 starts from K1's it-1 input couplings and plays the role of iteration 1. H_a2 is then iteration
+    2, and its precondition holds at H_a (N1, N2_hess, N3, N4 true; ORDER at H_a passed; N5 true; N6 alone false).
+    So "one more pass" IS the record's rule, and its cap: had H_a2 failed N6, the record would stop there.
+    The difference from the record: the "iteration 0" frame was K1's (record engine), not BS1's.
+    At H_b this is harmless: N6 holds at stage 2 (+0.013 %, +0.013 %, +0.024 %; the record's K1 it 1 had +0.010 /
+    +0.010 / +0.025 %), so a formal next iteration would move f by about 1e-4.
+    At H_a it is harmless only because stage 3 was run.
+  - The stage-2 start (a, y, s) = A's stored point, as in the record's iteration 0, not the previous iterate. This
+    only changes Newton's start; the solution is confirmed by the engine's fixed point.
+  Fix: one paragraph saying "stage 2 = the record's iteration 1 (with K1's couplings as the it-0 hand-over);
+  H_a2 = iteration 2 under s.3.7's condition; ORDER decisive at the last iteration".
+
+MINOR 7 - the rule's "residual 4.2e-16" is automatic for a square 4 x 4 non-singular solve. The informative numbers
+  are the singular values (0.411, 0.300, 0.296, 0.169; condition 2.43) and linearity 1.7e-5, which the report also
+  gives. Own lstsq from the stored J and E_R6: rank 4, residual 4.18e-16, b' equal to the stored values to 1.6e-13.
+  Own recomputation of E_R6 and of the dominant column (u_86) on the bsx engine: identical (difference 0.0).
+
+MINOR 8 - small inconsistencies and staleness.
+  - The section header still says "STATUS: running" (line 190).
+  - Stage 1's "WHAT WAS NOT DONE" still says stage 2 was not attempted. Fine as written history; a one-line
+    pointer to the stage-2 section would help.
+  - H_a2 scale row at x = 0.85 is 122.6848, printed as 122.69 (122.68).
+  - The report quotes |E| (0.028261 ...) under the name E_ud. The (u1, d2) entry is 0.028260 / 0.026322 /
+    0.027219 / 0.025553: the same to 1e-6, harmless.
+  - The record's reported extras s.4.3 (fine-direction table) and s.4.4 (Newton from 0.6 and 1.5 a, numerical
+    uniqueness) were not run. Not required by PROTOCOL_BS2; worth a line.
+  - The deeper doublet point (margin3's doublet_point) has Fubini numbers 2636 (K1), 2174 (H_a), 2809 (H_b) and
+    1940 (H_a2) against 511 needed. H_a2's depth ratio with dK1 is 2.86 (K1 2.57). No bounce was computed (Check
+    VC's 1,473 is K1's). Worth one line.
+
+9 - WHICH SETTING TO ADOPT (the referee's reading; not a frozen question)
+  H_b (Lambda_b 1.3750e15):
+  - Joint at once: N5 and N6 hold with K1's couplings unchanged (f_3 0.403).
+  - All 127 ORDER starts were run (58 ends on D5 / mirror, next minimum +4.529e-3).
+  - V0-V7 margins slightly larger than K1's; scale row about 0.2 GeV higher (0.97 / 0.17 GeV).
+  - The riders are probably close to K1's.
+  - Cost: the declared Lambda_b moves by -8.3%. It is set to restore K1's M_WR/m_R, a target with no physical
+    status (the band 0.6-1.7 accepts 1.5e15 too), but it is still one declared number, not a new one.
+  H_a2 (Lambda_b 1.5e15 kept):
+  - Joint only after the record's last allowed iteration; Majorana couplings -8.8 %.
+  - Thin: V1 0.09 GeV over the inner line, V6 0.45 GeV over the window edge, scale row out of the window for
+    x <~ 0.72.
+  - The riders probably fail at their low end (SHOULD-FIX 5).
+  - ORDER complete only with the referee's 44 starts (which pass).
+  - Cost: none in numbers; paid in margins.
+  The two points differ in M_h mainly through dK1, i.e. through where the frozen matching scale m_R sits relative
+  to the moved GW scale. That is a matching-convention effect of the size the scale row already shows (+-2.5 GeV).
+  So H_a2's thinness is real by the frozen convention, but it is not evidence that the sextet damages the light
+  Higgs.
+  Recommendation: adopt H_b as "the benchmark with the sextet", with Lambda_b = 1.375e15 stated as a re-declared
+  premise value, and report H_a2 as the fixed-Lambda_b alternative showing the cost. Neither changes the count
+  (7 hard items).
+
+=====================================================================================================================
+LABELS RE-APPLIED BY THE REFEREE (frozen PROTOCOL_BS2 s.5)
+=====================================================================================================================
+ CTRL: every tolerance met.
+       - b' to 1.5e-9 relative (tolerance 1e-6).
+       - a 0.9666759353, M_h(dK1) 124.7541398, M_WR/m_R 1.1444790740, |E| 0.028261, tan beta 0.564482: K1's digits.
+       - margin3 vs M_c1_it1.json: V0-V7 to 5e-8 GeV, scale rows to 1.1e-7 (own diff).
+       - S3 vs S3_c1_it1: BR identical, f_need to 1.2e-12.
+       Not INCOMPLETE.
+ H_a:  BS2H-PASS stands as frozen.
+       - S3 (RG 5.7e-14); rule ok; V0 124.085 in the window, long-lived; 127 ORDER starts, none below; Lam_h min
+         0.00883 > 0; Hessian ok; iv_full CW +0.03098; M_WR 1.2549 m_R; parity 4.4e-16; re-tuned {a}; f_in = K1's.
+       - The scale row is not part of the label or of N3R (frozen N3R wording = GL-JN4 s.4.1; GL-JN3's row left the
+         window above 1.93 m_R and GL-JN3 was still JOINT). So x = 0.5 at 121.97 does not change it.
+       - It is a stage-2 label at an N6-failing point (MUST-FIX 1).
+ H_b:  BS2H-PASS stands.
+       - Every clause as H_a. V0 124.946; 127 starts; M_WR 1.1442 m_R; f_in = K1's.
+       - Also joint (N5, N6).
+ H_a2: outside the frozen labels (stage 3). Every PASS clause holds except the literal "f_in unchanged", which is
+       changed by the record's own closure. ORDER: 127 of 127 starts with the referee's 44 (none below; next
+       +4.508e-3). By extension: PASS (stage 3), with that caveat (MUST-FIX 2).
+
+=====================================================================================================================
+SPOT CHECKS WITH OWN CODE (referee2/)
+=====================================================================================================================
+ ref2_numbers.py (stored products only):
+   - Every number in the report's stage-2 / stage-3 sections, compared with S2H/M2H/S3H JSON: all agree to the
+     printed digits, except MINOR 8's rounding.
+   - Own lstsq of the rule.
+   - CTRL margin vs the record's M_c1_it1.json.
+ ref2_fit.py (one bsx engine load, 106 s):
+   - E_R6 and the u_86 column recomputed at GL-HE's setting: identical to the stored values.
+   - H_b, at the stored final (a, y, s) = (1.0132739887, 0.5262022215, 0.0060869188), f_in K1's, Lambda_b
+     1.37503e15. Own light read-out (lowest eigenvector of the computed 4 x 4 block, own code): y_t 0.45848000000
+     (target YT, rel -2.6e-13), y_b (rel -8.4e-14), y_tau (rel -5.3e-14). Engine closure test: RG -8.4e-14, S3 True.
+     M_WR/m_R 1.14420554, tan beta 0.563244 and |E| 0.027220 as stored.
+   - H_a2: y_t / y_b / y_tau to 1e-14; M_WR/m_R 1.25848240, tan beta 0.554107, |E| 0.025554 as stored.
+   - M_h at H_b: ref_lib.mh_of(lambda_V0 = -0.009370691, m_R) = 124.945525 = V0. My lambda without dK1, from
+     lambda + ((K + dK1)^2 - K^2)/B = -0.005265794, gives 126.205048 = the stored M_h without dK1. dK1 = +0.0495 K.
+ ref2_order.py: ORDER tallies for H_a (127 rows, 61 D5 / mirror, next +4.5248e-3), H_b (127, 58, +4.5292e-3) and
+   H_a2 (83 rows, 31, +4.5081e-3). None below V(D5) - 1e-9. |X| <= 6.1e-7 outside the pure-sextet plane. All as
+   reported.
+ ref2_order_run.py: H_a2's missing starts 59-102 (MUST-FIX 2 (b)); the union is 127 of 127, none below.
+
+WHAT I DID NOT CHECK
+ - The extended fit itself (m_x/; refereed in stage 1) and BS2 (the two-sextet content).
+ - The M_h matching at a point other than H_b, beyond the stored own-vs-engine comparison (margin3's ref_lib
+   path: own - engine -1.8e-7 at H_b, -1.4e-7 at H_a2).
+ - V1-V7 recomputation; the S2c machinery (never entered).
+ - Neutrino-side internals (s3_eval taken as the record's).
+ - The premise of sextet number (stage 1's SHOULD 1).
+ - The riders (BV, RI, LD, IH, IH-R).
+ - A rule re-derived at 1.375e15 (the frozen protocol says not to).

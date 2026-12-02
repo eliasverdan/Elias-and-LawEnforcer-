@@ -1,0 +1,243 @@
+Test TT (time-reversal twist): adversarial referee report before the freeze. 12 Oct 2026.
+Read: the protocol (prefix as in dry run 1, sha 411d2d27...), scripts/tt_check.py, dry/tt_check_run1_output.txt and .json,
+the time-direction scoping NOTE, P3_structure F7, stage2/p3_parity_lr.py, DIP section D3 and its S3(d)/B5 rows, fst_check.py,
+fst_check2.py, fst_check3.py, agent_C3 e3, and dh_check.py (the guard precedent).
+Independent computations used dense numpy on the Codex 3.12 runtime. They do NOT import tt_check.py, because importing it
+opens a log at module level. Scripts: <home>\AppData\Local\Temp\claude\<project>\
+<session>\scratchpad\ref_tt_verify.py and ref_tt_verify2.py (output: ref_tt_verify_out.txt).
+Labels: PROVEN (argument given), COMPUTED (says what was run), ASSERTED (standard or literature, not re-derived here).
+
+VERDICT: FREEZE AFTER MUST-FIXES M1-M6.
+- The physics is right:
+  - P_lin T_lin = +Theta_lin.
+  - Theta = Theta_lin o J is the canonical CPT.
+  - T-invariance <=> P-invariance, given CPT.
+  - The geometric T is charge-conjugating ("CT"). I confirmed this at the Fock level, not only for one-particle labels.
+  - A charge-preserving T needs det -1 on V+.
+  - D5 and strong CP are unchanged.
+- What must be fixed:
+  - honesty about what can fail (three exits cannot be reached);
+  - the decision rules;
+  - three false or over-strong sentences: the TT3 label, TT5's "internal part" without saying which J, and the TT7 / EXIT N
+    arrow of time;
+  - the antiunitarity justification and its citation.
+- All fixes are text changes. No script change is required, and the expected verdict stays EXIT N.
+
+MUST-FIX
+M1. Three exits cannot be reached, and the priors suggest otherwise.
+  Problem. EXIT S, D and O can occur only through an arithmetic or labelling error:
+  - S: F = G10G11G12 has F^2 = +1. So P_lin T_lin Theta_lin^-1 = +-1 identically.
+    [PROVEN; COMPUTED: F^2 = +1, U0 = +1]
+  - O: TT2(a) and (b) follow from TT0 by counting gamma parities. T_lin = G0 F is even, so it commutes with gamma_tot. It is
+    base-odd and fibre-odd. As a product of 4 gammas it commutes with J for either eps. J anticommutes with gamma_base and
+    gamma_F (TT0). [PROVEN]
+  - D: for J_F-real D, U_T D U_T^-1 = Phat (J_F D J_F^-1) Phat^-1 = Phat D Phat^-1 as matrices. All three record operators
+    are J_F-real by construction. Also, Phat normalises pi_CC(A_F) and commutes with J_F^+, so no equalizer dimension can
+    change. [PROVEN; COMPUTED: normaliser residual 6.7e-16; [Phat, J_F^+] = 0; dry-run deviation 0.0]
+  - TT2(b)'s images, its weight negation, and the TT3 pattern are forced the same way:
+    - J flips chi+ = +-i omega and keeps chi-;
+    - T_lin keeps chi+ and flips chi-;
+    - J anticommutes with q_k = -iH_k, and T_lin commutes with H_k. [PROVEN]
+  Why it matters. Section 4 gives S/D/O 2 % and X 3 %, so a reader will take EXIT N as an empirical finding.
+  Replacement. Add to section 3, before the Rails:
+  "Reachability. EXIT S, EXIT D and EXIT O cannot occur unless the arithmetic or the labels are wrong, for three reasons.
+  F^2 = +1 makes P_lin T_lin Theta_lin^-1 = +-1 identically. TT2(a)-(b) follow from TT0 by counting gamma parities. For
+  J_F-real D, which includes every record operator, U_T D U_T^-1 = Phat D Phat^-1 as matrices, and Phat normalises
+  pi_CC(A_F) and commutes with J_F, so no equalizer dimension can change. These exits are kept only as guards against coding
+  errors. The run certifies the bookkeeping (lifts, labels, signs and record controls); EXIT N is not an empirical finding."
+  Replace section 4 with:
+  "EXIT N about 99 %; EXIT X or INVALID about 1 % (a coding or labelling error); EXIT S, D or O 0 % (see Reachability)."
+M2. The decision rules have no order, and they do not match the script.
+  Problem.
+  - (i) The protocol gives no precedence. The script applies INVALID > O > S > D > N > X.
+  - (ii) TT1(a), the (6,4) inertia, is in neither the INVALID list nor EXIT N's list. The script folds it into "TT1", which
+    sends a failure to EXIT X.
+  - (iii) EXIT X reads "TT1(c)-(f) or TT3, i.e. the hand derivations are wrong". The script also sends these to X:
+    TT2(b) or (d) image failures, a TT2(a)/(b) failure in one J class only, and TT5 residual failures.
+  Replacement (no code change needed).
+  - Add as the first bullet of section 3: "Exits are evaluated in this order, and the first that applies is the verdict:
+    INVALID, EXIT O, EXIT S, EXIT D, EXIT N, EXIT X."
+  - In EXIT N, change "TT1(c)-(f)" to "TT1(a) and (c)-(f)".
+  - EXIT X becomes: "EXIT X: FAILS AS STATED. Any failure not covered above: TT1(a) or (c)-(f); any part of TT2 when EXIT O
+    and EXIT S do not apply; TT3; the TT5 residuals."
+M3. TT3 calls Phi = G(4+k) "charge-preserving". That is false as stated.
+  Problem. G0 G(4+k) o J maps the (4,2,1) set into itself. But it keeps the Hermitian Cartan charge of the plane that
+  contains direction k and reverses the other two.
+  - COMPUTED: G0G4 o J has weight ratios (1,-1,-1) on (4,2,1)_L. It exchanges the lepton with one colour: q0+q1+q2 goes
+    3 <-> -1.
+  - COMPUTED, Fock level in a Majorana basis: Q0 -> Q0 and Q1,2 -> -Q1,2.
+  - An exactly charge-preserving member of the same class is G0G4G6G8 o J, with one V+ reflection per Cartan plane.
+    COMPUTED: all three Q_k are preserved.
+  - Both have det -1 on V+, so the conclusion (the Standard Model T needs a reflection of V+) stands.
+  Replacement in TT3: "Phi = G(4+k) gives a representation-preserving T ((4,2,1) -> (4,2,1)). It is charge-preserving only
+  up to an SU(4) Weyl element: G0G4 o J exchanges the lepton with one colour. An exactly charge-preserving representative of
+  the same class (det -1 on V+) is G0G4G6G8 o J."
+  In TT4: "charge-preserving T_k" -> "representation-preserving T_k".
+M4. TT5 and TT6: which J. "U_T is the internal part of calT" holds only for the C_R class.
+  Facts. [COMPUTED]
+  - The fibre factors of the two J classes:
+    - C_R = (G0G1G3 gamma_b) (x) C_F^+, where C_F^+ = rs[+1] = Gamma0Gamma2Gamma4Gamma7Gamma9;
+    - C_I = (G2 gamma_b) (x) C_F^-, where C_F^- = rs[-1] = i gamma_F C_F^+ and (J_F^-)^2 = -1.
+  - Action on the Yukawa term gamma_b (x) D, for all three D:
+    - calT_R maps it to +gamma_b (x) Phat D Phat^-1;
+    - calT_I maps it to -gamma_b (x) Phat D Phat^-1;
+    - P_lin maps it to -gamma_b (x) Phat D Phat^-1;
+    - Theta_R maps it to -gamma_b (x) D, and Theta_I maps it to +gamma_b (x) D.
+  - With rs[-1], the TT5 residual max|U_T D U_T^-1 - Phat D Phat^-1| would be 2.0, 1.0 and 2.69 (Segre, rank 2, Dirac)
+    instead of 0. The dimensions do not change.
+  - C_R = gamma_tot C_I, so the two classes agree on the Weyl content and the physics is unaffected. The frozen sentence is
+    still false under P-MW's "either class".
+  Replacement for the last bullet of section 1, Finite: "Phat = Gamma6Gamma7Gamma8. The record's rs[+1] is the fibre factor
+  of the C_R class; the C_I class has rs[-1] = i gamma_F rs[+1]. With rs[+1], U_T D U_T^-1 := Phat C conj(D) C^-1 Phat^-1 is
+  the internal part of calT acting on the Yukawa term gamma_b (x) D. In the C_I class it is -Phat D Phat^-1 for the
+  (gamma_F-odd) record operators. Equalizer dimensions and commutants do not see this sign. For J_F-real D,
+  U_T D U_T^-1 = Phat D Phat^-1 identically, so TT5 is a control of the record's construction, not a test."
+  In TT6, replace "acts on J-real Dirac operators as Phat" with: "acts on J-real Dirac operators as +-Phat(.)Phat^-1. The sign
+  is fixed by the J class, and the invariance signs obey sigma_T = sigma_Theta sigma_P. The conclusion rests on TT2(c) and
+  the CPT theorem alone."
+M5. TT7 and EXIT N overclaim the arrow of time.
+  Problem.
+  - (i) Curie's principle needs a P-invariant Lagrangian and a P-invariant initial state. If P is explicitly broken, the
+    background can bias P-odd quantities. That is the record's own model: DYNAMICAL_MODEL keeps Delta_R only and "we do not
+    impose a left/right parity symmetry" (F7).
+  - (ii) "D5 is even under both (TT5)" does not show that the background cannot bias D5. Evenness gives no symmetry
+    protection. What holds: if calT is a symmetry, the expanding and contracting histories are calT-images, so the sign of H
+    cannot choose between alternatives that are each calT-even. The calT-even parts of the background (H^2, R, temperature)
+    are not constrained by this argument.
+  - (iii) FRW with H != 0 is also Theta-odd. Biasing the B-L density also needs C and CP violation, which P allows (DIP).
+    [ASSERTED, standard]
+  Replacement for TT7's last three sentences: "An expanding FRW background is invariant under calP and not under calT or
+  Theta [asserted, standard]. If the Lagrangian and the initial state are calP-invariant, Curie's principle lets the
+  background bias only calP-even quantities. The arrow (the sign of H, calT-odd) is needed only for calP-even, calT-odd
+  quantities such as the B-L density, which also needs C and CP violation; calP allows that. The background cannot bias the
+  left-right label (calP-odd). D5's two shapes are each calP- and calT-even (TT5), so the sign of H cannot choose between
+  them. The calT-even features of the background (H^2, R, temperature) are not constrained by this argument."
+  Replacement for EXIT N's last bullet: "If the geometric parity is imposed, the arrow of time can bias a calP-even, calT-odd
+  charge (B-L type) and never the left-right bit. It cannot choose D5, but this argument does not exclude the calT-even
+  features of the expansion."
+M6. Section 0.1, item 1 (antiunitarity): the framing, the charge convention and the citation.
+  Problem.
+  - (i) "A time reversal that preserves chirality must be composed with J" suggests there is a choice. On J-real spinors,
+    T_lin and T_lin o J coincide. COMPUTED: T_lin v = T_lin J v on a random J_R-real Weyl spinor.
+  - There is one geometric T. Its antiunitary Fock implementation acts on one-particle states by T_lin o J. [PROVEN: in a
+    Majorana basis J = K, and an antiunitary T with T psi(x) T^-1 = M psi(T_n x) acts on wavefunctions by M^-1 K.]
+  - (ii) The charge criterion must be stated with Hermitian charges. calT commutes with the SU(4) group (calT H_k calT^-1 =
+    H_k) and anticommutes with q_k = -iH_k. Read with anti-Hermitian generators, the conclusion inverts.
+    COMPUTED, Fock level in a Majorana basis:
+    - the geometric T gives Q_k -> -Q_k;
+    - P gives +Q_k;
+    - Theta gives -Q_k.
+  - (iii) The reference is wrong. Section 2 of Witten, RMP 88 (2016) 035001, is "Pseudoreal Fermions". The CRT statements are
+    in section 1.2 footnote 1, section 2.1.1 footnote 6, and section 4.7: an antiunitary T that commutes with Q "corresponds
+    ... to T and not to CT". [verified on the PDF text, 12 Oct]
+  Replacement for item 1's text: "Antiunitarity. Physical time reversal is antiunitary on Fock space. On the Majorana-Weyl
+  field, the geometric time reflection acts by the real-linear map psi(x) -> T_lin psi(T_n x). T_lin commutes with J and
+  gamma_tot, and on J-real spinors T_lin = T_lin o J. The antiunitary implementation of this map acts on one-particle states
+  by calT := T_lin o J: in a Majorana basis J = K, and an antiunitary T with T psi T^-1 = M psi acts on wavefunctions by
+  M^-1 K. An antiunitary symmetry is charge-preserving ('T') if it commutes with the Hermitian charges, and charge-conjugating
+  ('CT') if it anticommutes with them (Witten, RMP 88 (2016) 035001, section 4.7; CRT in section 1.2 footnote 1 and section
+  2.1.1 footnote 6). What does calT do to the internal quantum numbers?"
+  In TT2(b), replace "with the su(4) weights (the diagonals of H_k) negated" with "with the Hermitian su(4) charges
+  q_k = -iH_k reversed (equivalently, calT commutes with H_k)".
+
+SHOULD-FIX
+S1. Completeness of TT1(d) and TT3 (one sentence each). [PROVEN]
+  - det|V+- o rho is a continuous homomorphism on O(1)xO(3). Its four components are represented by 1, P, T_n and -1, so the
+    samples decide it; the rotation samples are redundant.
+  - rho(A) commutes with R iff A is in O(1)xO(3), because T_n A T_n = -A is impossible for a Lorentz A.
+  - Hence no element of rho(O(1,3)) that preserves the Pati-Salam splitting has a G(4+k)-type lift.
+  - TT3's 14 rows represent the four components of O(6)xO(4) = Stab(R): (+,+), (+,-), (-,+), (-,-). So the enumeration is
+    complete modulo Spin(6)xSpin(4) and signs, not just modulo spin(3), for internal factors in Pin(6)xPin(4). Factors outside
+    Pin(6)xPin(4) do not normalise Pati-Salam.
+S2. TT4 calls these signs a "Pin type", but the Kramers signs are not class invariants.
+  - omega is in Z(SU(4)), and TT4 itself gives (calT omega)^2 = +1 against calT^2 = -1.
+  - COMPUTED: G0G4G6G8 o J squares to +1, while G0G4 o J squares to -1.
+  - Relabel TT4 as "Kramers signs of the chosen representatives (not gauge-invariant)".
+S3. TT6 overstates DIP: S3(d) was NOT RUN in C0 (PQ-OPEN) and FAILS under V-PQ (DIP results table).
+  - Write "DIP's strong-CP result (B5: A10 NOT FORCED; S3(d) FAILS under V-PQ; section D3: theta-bar generically O(1) at tree
+    level) carries over" in place of "DIP's S3(d) verdict ...".
+S4. EXIT S says "U0 is recorded", but the script records only whether U0 is diagonal.
+  - Either add det['U0'] = U0 in the TT2 block (2 lines; needs a new dry run), or drop the promise. The exit cannot be reached
+    (M1), so dropping it is cheaper.
+S5. Rule 2 says "The guard runs before any file is opened". That is true only of the TO_BE_FROZEN guard.
+  - The prefix-hash check runs after results/tt_check_runN_output.txt is created, as in dh_check.py.
+  - A wrong prefix therefore leaves an ABORT log and uses up run number N.
+  - Fix the wording, or move the hash computation above makedirs/open.
+S6. P-KIN: rho(A)h = A^T h A is a right action (rho(AB) = rho(B)rho(A)).
+  - Harmless for every statement made, but write "rho(A)h = A^-T h A^-1", or note it.
+S7. Scoping note section 3, item 2: the aether window leaves out the tuned branch recorded in agent C3 e3.
+  - The branch: OMW (ii), 2e-6 <~ c14 <~ 2.5e-5 with 0 < c2 - c14 <~ 2e-7; Gupta (i), c_theta ~ 3 c_a, which is c2 ~ c1 here.
+  - A third tuning c2 ~ c1 then allows f from 1.4e15 to 5.0e15 GeV. [COMPUTED: f = MbarPl sqrt(c/6)]
+  - That covers the top of rem:observers' range (c1 = 5.8e-6 at 2.4e15). So "not the top of rem:observers' range" holds on
+    the untuned branch only. The untuned branch closes at 3.1e14 (Gupta (ii)) or 4.4e14 (OMW (i)).
+  - Also, "needs c2 > 0" should read "needs c2 > c14 = c1".
+  - The verdict (declared, tuned, buys nothing) is unchanged.
+S8. Scoping note bibliography and precision. [verified on the arXiv abstracts, 12 Oct]
+  - 0710.3479 is Chkareuli, Froggatt, Jejelava and Nielsen, NPB 796 (2008) 211. Jejelava is missing.
+  - 1506.06171 (Escobar-Urrutia, accepted in PRD) gives a non-perturbative Hamiltonian equivalence of the SO(N) Nambu model
+    to SO(N) Yang-Mills. It holds given current conservation and the Gauss laws as initial conditions, "independent of any
+    gauge fixing". It is not stated as Yang-Mills "in a nonlinear gauge".
+  - 1507.07801 (PRD 92, 025042) holds "to all orders in perturbation theory". Add the qualifier.
+  - 1203.1659 is Franca, Montemayor and Urrutia, PRD 85, 085008.
+S9. The scoping note cites "[C, Test TT card TT1]" (section 0 and the section 1 table) before the real run.
+  - Write "[C, Test TT dry run]" until the frozen run, as the protocol's own discipline requires.
+
+NOTES
+N1. Checked and correct.
+  - P_lin T_lin = +Theta_lin. [COMPUTED]
+  - Theta_lin = i gamma_base (x) 1, which is real in a Majorana basis. This is the Jost-Lueders-Pauli field matrix with
+    trivial internal action, so P-CPT uses the canonical CPT. Composition with internal symmetries does not matter.
+    [PROVEN + COMPUTED]
+  - Both J classes have uniform eps and J^2 = +1. C_I and C_R are real symmetric involutions. C_R = gamma_tot C_I.
+    gamma_tot = +gamma_base gamma_F, so (2,16) lies in gamma_tot = +1. [COMPUTED]
+  - The TT1 statements hold, including that the boosts land in the (6,4) block. The scoping note's
+    "Ad(R) o rho = rho o Ad(T_n)" and the so(6)+so(4) stabiliser are right. [PROVEN]
+  - The TT7 parities (+,-,-), (-,-,+), (-,+,-) are right. For B-L they hold at the Fock level too.
+  - The labels match the record: P-LAB, fst_check2's chi conventions, and F7's Phat images.
+N2. Script.
+  - The monomial Z[i] arithmetic is right: product, inverse, Kronecker order (it agrees with np.kron), anti_conj and anti_sq.
+  - finertia is a correct congruence elimination. Its "m[i][i] == 0" branch is dead code.
+  - restrict_det and col_basis are right.
+  - The TT5 re-implementation matches fst_check2/3 line by line:
+    - rs[+1] = Gamma0Gamma2Gamma4Gamma7Gamma9;
+    - the same default_rng(1) draw for D_dir;
+    - the same tolerances 1e-9 and 1e-8;
+    - the same l_Segre, l_rank2 and qL selection.
+  - The protocol file is LF with no BOM, and the marker occurs exactly once.
+  - Nothing found would make a correct real run INVALID by accident. The only cause would be using another interpreter: TT0
+    checks for 3.12 and "codex-primary-runtime".
+  - Do not import tt_check.py from other scripts: under TT_DRY=1 it opens a dry log at import.
+  - Appended results must never quote the marker line: a count of 2 makes any re-run abort.
+N3. Literature. [verified on the abstracts, 12 Oct]
+  - BFT 1803.08928 (PRL 121, 251301): a Z2 makes one nu_R stable (4.8e8 GeV); the lightest nu is massless; there are no
+    long-wavelength primordial gravitational waves. The note's row 9 is correct.
+  - CDGT 0812.1049 (PRD 79, 065011) is consistent with section 3:
+    - the constrained timelike sigma model is stable;
+    - the Maxwell and scalar cases have a Hamiltonian unbounded below but are stable at the level of perturbation theory.
+  - The record's agent C3 e3 bounds are used correctly, apart from S7.
+N4. Substance. After M1 the test is an honest certificate.
+  - Its one non-trivial physical content is reading calT as charge-conjugating at the Fock level. I confirmed this
+    independently (the Majorana-basis computation in M6).
+  - Everything else follows from rho(PT) = 1 and from counting gamma parities.
+
+DISPOSITION (orchestrator, 12 Oct 2026, before the freeze)
+- M1-M6 adopted, with the replacement texts essentially as given (lightly edited for style), marked "referee" in the
+  protocol: Reachability paragraph and new priors (M1); evaluation order, TT1(a) in EXIT N, widened EXIT X (M2); TT3
+  relabelled representation-preserving, with G0G4G6G8 o J as the exactly charge-preserving representative (M3); the J
+  pairing in section 1 Finite, TT5 called a control, TT6 reworded (M4); TT7 and EXIT N arrow-of-time wording (M5);
+  section 0.1 item 1 rewritten with the Hermitian-charge criterion and the corrected Witten citation (M6).
+- S1 (completeness paragraph after the checks table), S2 (TT4 relabelled "Kramers signs of the chosen representatives"),
+  S3 (TT6 cites B5 and S3(d) correctly), S4 (EXIT S no longer promises U0), S5 (rule 2 reworded), S6 (right action
+  noted) adopted.
+- S7-S9 concern the scoping note: applied there after the real run (S9 then cites the run, not the dry run).
+- Script changes (no change to any pass condition the referee checked):
+  - TT2(b) now checks charge reversal on the whole module, not only on the (4,2,1) set;
+  - TT3 labels G(4+k) rows "representation-preserving", records the per-plane signs of the Hermitian Cartan charges, and
+    certifies G0G4G6G8 o J (MW content, gamma_base, every q_k kept);
+  - TT4 relabelled and records (G0G4G6G8 o J)^2;
+  - new recorded card TT5b certifies M4's computed facts: rs[-1] = +-i gamma_F rs[+1], (J_F^-)^2 = -1, U_T with rs[-1]
+    = -P D P^-1, and the Yukawa-term signs (sigma_T, sigma_P, sigma_Theta) = (+,-,-) for C_R and (-,-,+) for C_I, with
+    sigma_T = sigma_Theta sigma_P;
+  - the TT6 line reports the sign of P_lin T_lin.
+- Dry runs 2 and 3 (notes/test_tt_2026-10-12/dry/) pass every card; they reproduce the referee's computed values
+  (G4..G9 keep the q_k of their own plane and reverse the other two; (G0G4G6G8 o J)^2 = +1).

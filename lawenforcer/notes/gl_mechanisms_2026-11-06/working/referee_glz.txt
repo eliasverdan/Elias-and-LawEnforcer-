@@ -1,0 +1,610 @@
+REFEREE READ OF TEST GL-Z (7 Nov 2026)
+
+Status: FINAL (7 Nov 2026, 13:40 UTC).
+
+Referee: an independent agent; I did not do GL-Z. Brief: working/BRIEF_REFEREE_GLZ.txt. My code and outputs are in
+working/referee_glz/. Nothing else was written; no git. Paths are relative to N/gl_mechanisms_2026-11-06/ unless
+stated. Labels: THEOREM, COMPUTER-ASSISTED, NUMERICAL, ESTIMATE, ARGUED. Times are UTC (file times are local, UTC+1).
+
+=====================================================================================================================
+0. SUMMARY
+=====================================================================================================================
+- Counts: 2 MUST-FIX, 5 SHOULD-FIX, 8 MINOR.
+- Most important finding (item 1). GL-Z looks for the D5 zero only on its 200 save points. When the runaway stop
+  follows the zero closely, the zero is missed and the point is booked RUNAWAY, against P4 ("A zero found before the
+  stop is used as usual"). This happens at almost every point at large F_UV, and wherever the bidoublet direction leads
+  (Z-A S above about 6e14 GeV). With the zero located on the dense output, many more W1 windows appear, all formal.
+  Several meet R: Z-A D F(0.5) at F_UV = 400 and (1e4, 1000); Z-A S F(0.5) at F_UV = 20, 40 and at the reference
+  itself; Z-A S F(0.7) at the reference. D5 is first at none of them.
+- The verdicts.
+  - NO-COINCIDENCE stands. The starts with a reference window that meets R are UNSTABLE (or have an UNSTABLE
+    pattern-mate), and D5 is never first. The windows GL-Z used are reproduced to 1e-6 with my own code.
+  - The Z-6 words stand (Z-A D and Z-A S UNSTABLE, Z-F SLOW; all ORDER-DEPENDENT), and so do the first failing
+    conditions ((2), (2), (4)), but for corrected reasons: the windows do not vanish at large F_UV; they move up.
+  - GL-M's continuity word PARTIAL does not stand as the literal frozen output (item 2). On the frozen sentence's own
+    subject ("a CONVERGED or SLOW start") it is COINCIDENCE-FAILS, before and after item 1, and it is
+    COINCIDENCE-FAILS under GL-M's own direction rule. PARTIAL is glz_verdict.py's broader reading.
+  - R5 NOT MET stands.
+- The mechanism is a property of GL-S's one-loop functional (item 4), and LOST does not need the strong region
+  (item 5): at weak coupling D5 stops being the first flat direction above f = 0.952 (three families), below the
+  quasi-fixed point 0.971, and every compositeness trajectory checked stays above the threshold below Lambda_f.
+- NOTE.md s.6.3 item 2 can be closed (section 4.3), with the corrected reasons.
+
+=====================================================================================================================
+1. WHAT I DID (own code; it imports nothing from glz/)
+=====================================================================================================================
+- rz_common.py: the record's model data via GL-M's glm_rg.GLM('sigma') (GL-S's 83-element basis and fitted functional,
+  read-only); my own vectorised quartic functional, split into its four terms; my own one-loop Yukawa beta with
+  hard-coded rational coefficients; closed-form one-loop gauge running with the class-N step at P_A's M_b.
+- rz_point.py: Z-A trajectories by UPWARD shooting from m_R in u = 1/f^2, which is regular at the pole (GL-Z shoots
+  downward in ln y_3, ln|s_3|); Z-F trajectories downward in u-variables; the quartic down-run with DOP853
+  (rtol 1e-10) and two events, the runaway cap |c_k| = 1e9 and lambda_D5 = 0, the latter located on the dense output;
+  the GW point with GL-S's cw_AB and GL-M's MWR_at (record machinery, not re-derived).
+- Scripts (outputs <script>_run<N>_output.txt and .json beside each): rz_checks (ingredients), rz_decomp (priority 1),
+  rz_ladder and rz_s100win (grids and windows; rz_s100win finds band crossings in both directions), rz_refpoints (the
+  reference), rz_cross400 (integrators at F_UV = 400), rz_bubble, rz_landing and rz_threshold (priority 2), rz_yukawa
+  (priorities 3, 4, 7), rz_r10 (priority 6), rz_verdict (my own application of s.4 to GL-Z's records; D1/D1b).
+- Limits. I did not re-derive cw_AB, the vector mass matrix or GL-S's fitted functional (I checked the functional
+  against GLS.beta_c and its four terms against trace identities, item 4). Everything is one loop, as in GL-Z. My
+  recomputed grids use every second (or fourth, where stated) point of GL-Z's 41-point grid, so a window narrower
+  than that spacing could be missed. I ran at most two python processes, with two threads each.
+
+=====================================================================================================================
+2. ITEMS
+=====================================================================================================================
+
+ITEM 1 [MUST-FIX]. Missed D5 zeros before the runaway stop.
+- What. glz_lib.gw_point looks for the first zero of lambda_D5 only on the 200 saved points of the down-run
+  (vals = sd.y.T @ S.vD5; brentq between saved points). When the runaway event stops the run before the next saved
+  point after the zero, the zero is not seen and the point is booked RUNAWAY. P4: "A zero found before the stop is
+  used as usual."
+- GL-Z's own records show it (COMPUTER-ASSISTED, glz_run_LAD_w*.jsonl). At F_UV = 400, Z-A D F(0.5), the only two W1
+  points have mu* = 0.99045 Lambda_b against a stop at 0.98899 Lambda_b. At every Lambda_b >= 4.54e14 the record has
+  lam_end = 2500.0, the start value: no save point lies between Lambda_b and the stop.
+- My recomputation (NUMERICAL; my trajectories, my down-run, the zero as an event). "Unseen" = no GL-Z save point
+  between the zero and the stop. W1 windows in GeV.
+    start, point                 grid     W1     unseen  windows (referee)                         GL-Z
+    Z-A D F(0.5), ref (F_UV 100) 6 + 8    all    0 + 8   [4.4902e14, 1.2462e15] MISS-BELOW          the same; 33/8/0
+    Z-A D F(0.5), F_UV 400       21       21     21      [1.4956e15, 4.0189e15] MEETS               NO-WINDOW
+    Z-A D F(0.5), (1e4, 1000)    21       21     21      [3.5683e15, 9.5403e15] MEETS               NO-WINDOW
+    Z-A S F(0.5), F_UV 40        21       20     17      [3.4357e14, 7.1891e14] MISS-BELOW;         [3.436e14, 6.408e14]
+                                                         [3.0632e15, 8.0099e15] MEETS
+    Z-A S F(0.5), ref            21       19     15      [4.0929e14, 7.9230e14] MISS-BELOW;         [4.0929e14, 6.2314e14]
+                                                         [5.2006e15, 1.2733e16] MEETS
+    Z-A S F(0.5), F_UV 400       21       14     13      [1.4081e16, 2.3747e16] MISS-ABOVE          NO-WINDOW
+    Z-A S F(0.5), (1e4, 1000)    21       12     12      [1.7371e16, 2.2483e16] MISS-ABOVE          NO-WINDOW
+    Z-A S F(0.5), F_UV 20        11       9      8       [5.1535e15, 1.1636e16] MEETS               NO-WINDOW
+    Z-A S F(0.5), F_UV 4 pi      11       7      7       [1.5789e16, 3.3287e16] MISS-ABOVE          NO-WINDOW
+    Z-A S F(0.7), ref            11       5      4       [2.6904e15, 3.8461e15] MEETS               NO-WINDOW
+    Z-A S F(0.8), ref            11       4      3       none (on this grid)                        NO-WINDOW
+    Z-F, ref                     1        1      1       (GL-Z's one RUNAWAY point is W1, M_WR 12572 m_R)  40/1/0
+    Z-F, F_UV 400                21       21     18      [4.5274e14, 1.2522e15] MISS-BELOW          [4.5645e14, 6.2434e14]
+    Z-F, (1e4, 1000)             21       21     21      [1.2190e15, 3.2799e15] MISS-BELOW          NO-WINDOW
+    literal Z-F, F_UV 100        11       11     11      [9.1067e14, 2.4686e15] MISS-BELOW          NO-WINDOW
+    literal Z-F, F_UV 1000       11       11     11      [1.4522e16, 3.8424e16] MISS-ABOVE          NO-WINDOW
+  Grid: the number of GL-Z grid points recomputed (21 = every second, 11 = every fourth). Files:
+  rz_ladder_<job>_run1_output.txt and .json (D100, D400, D1000, S40, S100, S400, S1000, S20, S4pi, S07, S08, F400,
+  F1000, E100, E1000); rz_s100win_<job>_run1_output.txt (both-direction crossings for Z-A S); rz_refpoints. For Z-A D
+  at the reference, "6 + 8" = six grid points across the window plus GL-Z's eight RUNAWAY points.
+  - Z-A D's eight reference RUNAWAY points all have a zero before the stop (M_WR = 24-2006 m_R), so its statuses are
+    41/0/0; Z-F's are 41/0/0. These change no window.
+  - The Z-A S windows that GL-Z ended at a "defined edge" (the runaway's onset) were ended by missed zeros. Z-A S's
+    M_WR is not monotone in Lambda_b: once Phi_up is the lowest probe the D5 zero sits inside the blow-up (within
+    1e-5 to 1e-6 of the stop), B jumps to 1e4-1e9, and M_WR falls and rises again. Its second windows have B = 4e3-3e6
+    and Phi_up at -6.5e4 to -2.1e6 at mu*.
+  - Grid points with neither a zero nor a reached m_R remain, as in GL-Z: first-step stops where y_3 is huge at
+    Lambda_b (Z-A S at F_UV 400 from 1.9e17, at 1000 from 4.2e16), and genuine runaways before any zero (Z-A S at the
+    reference from 1.45e18).
+  - Z-A S F(0.5) along lambda_N = 1e5-1e7 at F_UV 100 was not recomputed; by the lambda_N convergence it presumably has
+    the same second window.
+- My zero is not an integrator artefact (NUMERICAL). At the reference grid point 1.2039e16 my DOP853 run matches
+  GL-Z's record (B 219.30714 against 219.30714; mu* 0.85898 Lambda_b; stop 0.83904), and GLS.beta_c with LSODA gives the
+  same zero (0.8589809135 against 0.8589809133; rz_decomp). At F_UV = 400 (2.0609e15 and 7.517e14) GLS.beta_c with
+  LSODA and with Radau give the zero and the stop of my run to 1e-11 (zero 0.9904706837, stop 0.9890058608 at
+  2.0609e15; rz_cross400_run1_output.txt).
+- Consequences for the verdicts.
+  - NO-COINCIDENCE stands. COINCIDENCE-WITHOUT-TUNING needs a CONVERGED or SLOW start with a reference window that
+    meets R and has D5 first. The starts that meet R at the reference are Z-A S F(0.5) (UNSTABLE) and S F(0.7) (its
+    pattern-mate UNSTABLE), and D5 is not first there (Phi_up at -2.1e6 and -4.7e4 at mu*). Z-F's reference window
+    is unchanged.
+  - Z-6. Z-A D: UNSTABLE (MISS-BELOW at 40 and 100, MEETS at 400), ORDER-DEPENDENT (MISS-BELOW at (1e7, 100), MEETS at
+    (1e4, 1000)). Z-A S: UNSTABLE (best word MEETS at 40 and 100, MISS-ABOVE at 400), ORDER-DEPENDENT. Z-F: SLOW
+    (MISS-BELOW at 40, 100, 400; edges move by up to a factor 2.75), ORDER-DEPENDENT (same word, edges a factor 7
+    apart). The first failing conditions stay (2), (2), (4).
+  - Per-start words at the reference that change: Z-A S F(0.5) Z-2 two windows, Z-4 MEETS (formal); Z-A S F(0.7) Z-1
+    CONSISTENT (its window lies below 3.2e17, where it is consistent), Z-2 a window, Z-4 MEETS (formal), Z-3 not
+    evaluated (its probes put Phi_up at -4.7e4 at mu*).
+  - Wrong as written: "No start has, at the reference ..., a W1 window that meets ... R"; "Every reference window lies
+    below R"; "there is a window at F_UV = 40 and 100, none at 400"; "(1e4, 1000) runs away at every grid point";
+    "Every decisive ladder window is MISS-BELOW"; "It is gone at 400 and 1000"; "at F_UV = 1000 all three run away at
+    every grid point"; the NO-WINDOW readings of Z-A S at 4 pi and 20 and of the literal Z-F start at 100 and 1000.
+    Replacements in section 4.
+- Fix for the code, if it is rerun: locate the zero with an event, or by brentq on sd.sol between the last saved point
+  and t_stop whenever lambda_D5(c_stop) < 0.
+
+ITEM 2 [MUST-FIX]. GL-M's continuity word: PARTIAL is not the literal frozen output.
+- The frozen sentence (s.4): "COINCIDENCE-HOLDS iff a CONVERGED or SLOW start MEETS at mu* and at 2 mu*; PARTIAL iff
+  one MEETS at mu* only, or MEETS only at a ladder reading; COINCIDENCE-FAILS otherwise."
+- The subject of both PARTIAL clauses is "one", that is a CONVERGED or SLOW start. The only such start is Z-F (SLOW).
+  Z-F meets R nowhere: not at the reference, not on the ladders (after item 1 its (1e4, 1000) window ends 1.8 % below
+  R's lower edge), and at F_UV = 20 only in the extended convention. So the word is COINCIDENCE-FAILS.
+- glz_verdict.py counts any start (meets_ladder = every LAD or RD record with a MEETS), and it treats RD, the literal
+  Z-F start, as a ladder reading, although RD is a P2 reading and not on P3's ladders. My own application of s.4 to
+  GL-Z's records (rz_verdict_run1_output.txt): subject "a CONVERGED or SLOW start": COINCIDENCE-FAILS; any start,
+  ladder points only: PARTIAL (through the UNSTABLE start Z-A D F(0.5) at F_UV = 20); any start, ladder and RD:
+  PARTIAL. After item 1 the same three readings give COINCIDENCE-FAILS, PARTIAL, PARTIAL.
+- The broad reading was fixed with results in hand: glz_verdict.py was last written at 11:44:19 UTC, and D3b (11:46Z)
+  restored F_UV = 20 on the reading that the word is PARTIAL "if a start 'MEETS only at a ladder reading'" (any
+  start), after the 4 pi and 40 readings had shown that Z-A D's window crosses R between them.
+- GL-M's own rule had a direction clause: "A point at which a check that was run finds another direction first: all
+  its cases count as NO-WINDOW." GL-Z's continuity rule drops it. With it the word is COINCIDENCE-FAILS: every window
+  that meets R has another direction first (R10; and Phi_up or S8_R at -445 to -2.1e6 at mu* at item 1's points).
+- The report's substance is right: every MEETS needs F_UV chosen or a start that does not converge, and none is a D5
+  vacuum. The word is wrong. Replacements in section 4.
+
+ITEM 3 [SHOULD-FIX]. The windows are formal, and their position is set by F_UV.
+- Pole time (NUMERICAL; rz_bubble (c); Z-A D F(0.5) at Lambda_b = 7.517e14; eps = ln(Lambda_b/mu)). For F_UV >= 100 the
+  first negative probe, the D5 zero and the runaway sit at a fixed eps F_UV^2:
+    F_UV    eps F^2: S8_R < 0   D5 zero   stop     B          S8_R at mu*   M_WR/m_R
+    100     107.4              1530.6    1765.6   218.3      -27.97        1.01389
+    400     105.6              1533.2    1769.9   5.508e4    -444.71       0.29418
+    1000    102.6              1510.2    1743.3   2.219e6    -2823.06      0.11771
+  B grows as F_UV^4, every coupling at mu* as F_UV^2, and M_WR at fixed Lambda_b falls about as 1/F_UV. The window
+  moves up: [0.449, 1.246]e15, [1.496, 4.019]e15, [3.568, 9.540]e15 at F_UV = 100, 400, 1000. Z-F's moves up too:
+  [1.65, 4.59]e14, [4.53, 12.5]e14, [1.22, 3.28]e15.
+- ARGUED. Near the pole the one-loop flow is autonomous in s = ln(eps F_UV^2), so its events happen at a fixed s, and
+  v/mu* = exp(-A/2B - 1/4) scales as one over the heavy masses, that is as 1/F_UV.
+- At every grid point, W1 or not, the run blows up. The D5 zero comes 0.023 e-fold before the stop at F_UV = 100 and
+  0.0015 e-fold before it at 400 (Z-A D), and inside the blow-up where Phi_up leads (Z-A S, item 1). The W1 formula is
+  then applied to a coefficient vector that is diverging.
+- So the windows are formal, and a comparison word says which F_UV was chosen. MISS-BELOW at the reference says that
+  F_UV = 100 is too small for Z-A D; MEETS is bought by F_UV (Z-A D at 20, 400, 1000) or comes from a start that does
+  not converge (Z-A S). A loop-size requirement in Z-2 (for example B < 0.1 and f(mu*) < sqrt(4 pi)) would have given
+  NO-WINDOW at every decisive point: there B >= 0.68 (Z-F at F_UV 40; GL-Z's records) and up to 2.7e5 (Z-F at
+  1000), with f(mu*) = 2.2 to above 10. It was not frozen, so it is a reading.
+- The honest word for the reference windows is FORMAL: one-loop windows at the onset of a blow-up of the flow.
+
+ITEM 4 [SHOULD-FIX]. The mechanism: the scalar loops set the size, the Majorana box sets the shape.
+- COMPUTER-ASSISTED (rz_checks_run1_output.txt; random directions and the 20 probes; ratios exact to 1e-15). Along any
+  unit direction n the four terms of 16 pi^2 dV/dt are exactly:
+    scalar loops     1/2 Tr[(V''(n))^2] >= 0            (lower V going down);
+    gauge box        3/2 Tr[(M_V^2(n))^2] >= 0          (lower V going down);
+    Majorana box     -sum_i f_i^4 Tr[(M M^+)^2](n) <= 0  (raises V going down);
+    anomalous dims   (deg . gamma) c . I(n), which is 4 gamma_a V(n) inside one field a.
+  Tr[(M M^+)^2] at unit norm is 1/4 along D5, 1/8 along D5_R+D5_L, Sinv_R and rank2colour_R, and 1/32 along S8_R.
+  THEOREM for the order: at fixed Tr M M^+ (fixed by Schur's lemma on the irreducible Delta_R), Tr[(M M^+)^2] is
+  Schur-convex in the mass spectrum, maximal at rank one (D5) and minimal at 1_8 (S8_R), ratio 8. This is the record's
+  lock theorem (dynamics_diagnosis_2026-09-25 s.2.2).
+- NUMERICAL (rz_decomp_run1_output.txt; Z-A D F(0.5), Lambda_b = 1e16, F_UV 100, lambda_N 1e4). From V = 2500 (B1's
+  lambda_N/4) at Lambda_b, S8_R crosses zero first, at 0.98935 Lambda_b (f_3 = 34.7):
+    S8_R: -2469.7 (scalar) +77.9 (box) -108.2 (anomalous) -0.0001 (gauge)  -> -0.02;
+    D5_R: -2728.4 (scalar) +623.1 (box) -294.7 (anomalous) -0.0001 (gauge) -> +100.0.
+  Then Sinv_R (0.9386), Phi_up (0.9375), Phi_diag (0.9333), rank2colour_R (0.8914), D5_R+D5_L (0.8595) and D5 (0.8589,
+  mu*); the run stops at 0.8390 Lambda_b. At Lambda_b the scalar term is 1.28e10 along every probe (B1's start is
+  O(248)-blind); the box terms are -9.4e6 (S8_R) and -7.5e7 (D5_R); the anomalous terms +1.5e8 (Delta), +1.2e7
+  (Phi), +2.4e5 (Sigma).
+- So the scalar loops carry B1's start down its own pole (GL-C's strong limit) within about 0.003 e-fold, nearly the
+  same in every direction (they lower D5 10 % more than S8_R). The fermion loops make the shape: the box lifts D5
+  eight times more than S8_R, and the Delta anomalous dimension shrinks the Delta directions ten times faster than the
+  Phi ones. The gauge box plays no part above mu*.
+- The sign of V(S8_R) at the crossing is a cancellation of large terms (2500 - 2470 + 78 - 108). What the structure
+  fixes is the order: with a large box, D5 is the last Delta direction to reach zero. The runaway follows: once a
+  direction is negative, the scalar term (>= 0 in dV/dt) drives it to -infinity in finite RG time going down.
+- Independence: my DOP853 run and GLS.beta_c with LSODA give the same stop (0.838963 Lambda_b at 1e16), the same zero
+  (0.8589082) and c(mu*) to 3e-10; at F_UV = 400, LSODA and Radau agree with my run to 1e-11 (item 1). The cap only
+  decides where a run that is already diverging is stopped. So LOST and RUNAWAY are properties of GL-S's one-loop
+  functional, not of FastBeta, the cap or the integrator.
+- In Z-A S F(0.5) and in Z-F the first negative probe is Phi_diag (0.9919 and 0.9722 Lambda_b at 1e16; rz_bubble (b),
+  in rz_bubble_run1_output_part_d_crashed.txt), as the report says.
+- The report's sentence "Within about 1 % below Lambda_b, the Majorana box (f^4) and the Delta anomalous dimension
+  (about 1.5e4 at f = 100) dominate the quartic flow" is wrong about size: there the scalar term is 85 (anomalous) to
+  1400 (box, S8_R) times larger. Replacement in section 4.
+
+ITEM 5 [SHOULD-FIX]. LOST does not need the strong region: the weak-coupling threshold.
+- Leading log at weak coupling (lambda_N -> 0, couplings fixed): going down from a shape-blind start, the first
+  direction to go flat maximises beta_V(n) at c = 0, the gauge box minus the Yukawa boxes. D5 is first iff it is the
+  maximiser on the unit sphere.
+- NUMERICAL (rz_threshold_*_run{1,2}_output.txt; m_R couplings; the fit F(0.5)'s y and s): D5 is first for f < f* and
+  not above, with
+    three families (D):  f* = 0.95239, r* = f*/g_R = 1.761;
+    one family:          f* = 1.25342, r* = 2.318.
+  At f* the spherical Hessian of -beta_V at D5 crosses zero (the same f to 1e-6), towards the parity-mixed direction
+  D5_R+D5_L; for f >~ 1.1 (D) the leading competitor is Sigma's leptoquark direction Sig_LQ1, which the Majorana box
+  does not lift. Above f = 1.12 (D) and 1.49 (one family) beta_V(D5) itself is negative: going down, D5 is lifted.
+  Global check (GL-S's multistart, 36 starts): at f = 0.9 (D) and 1.2 (one family) the minimiser of
+  beta_V(D5) - beta_V(n) is D5 (min +2e-14); at f = 1.0 (D) and 1.3 (one family) it is a parity-symmetric Delta_R +
+  Delta_L direction (min -0.074 and -0.048).
+- The three-family threshold lies below the three-family quasi-fixed point (0.952 < 0.971). A compositeness
+  trajectory approaches the QFP from above, so f(m_R) > 0.971 > f* for every Lambda_b and every F_UV (at m_R
+  couplings). For one family f* = 1.253 lies above the QFP 1.079, but f(m_R) >= 1.41 over the running available.
+- Along the trajectories (rz_landing_run1_output.txt; F_UV 100; Lambda_b = 1e15, 1e16, 2.4e18): at nine scales from
+  m_R to Lambda_f (below which every composite coupling is < sqrt(4 pi)), with each trajectory's own f, y, s and g
+  there, D5 is not first at 9/9 scales for Z-A D and Z-A S at all three Lambda_b, and for Z-F at 1e15 and 1e16. Z-F at
+  2.4e18 is the marginal case: the leading log favours D5 at the three lowest scales (r(m_R) = 2.08), not above.
+  A weak shape-blind start at Lambda_f (lambda = 0.3, 1, 3; all four terms) never has D5 first: either nothing goes
+  flat above m_R (Z-A at 1e15 and 1e16, Z-F at 1e15 and 1e16), or S8_R goes negative first (2.3-3.1e16 GeV for Z-A at
+  2.4e18; 5.0-8.1e16 for Z-F at 2.4e18, whose D5 zero comes only at 1.4-1.9 m_R).
+- GL-Z's own readings at F_UV = sqrt(4 pi), where the start is not strong at all, agree: B = 0.016-0.11 and
+  f(mu*) = 1.1-1.4 at the window points, and S8_R is still negative at mu* (-0.16 to -0.59; glz_run_LAD records).
+- So, at one loop, LOST is settled without the strong-region numerics: a compositeness start leaves f large enough at
+  every scale below Lambda_f that the Majorana box beats the gauge box along D5. This is the structural reason behind
+  Z-3, and it belongs in the report and the ledger.
+- Compare the record's r > 2.41 (another quartic content; majorana_mechanisms SYNTHESIS item 6): here r* = 1.76 and
+  2.32. GL-M's referee found D5 first at f(m_R) = 0.97 (D) in the strong limit, 2 % above this leading-log threshold,
+  within the difference between the strong-limit flow and the leading log.
+
+ITEM 6 [SHOULD-FIX]. P3's order-of-limits argument is not the BHL one.
+- ARGUED. BHL's compositeness conditions are g_t -> infinity and lambda/g_t^4 -> 0 as mu -> Lambda (Bardeen, Hill,
+  Lindner, PRD 41 (1990) 1647; not re-read in this session). In the fermion-bubble form lambda and g_t^2 both go as
+  1/Z ~ 1/ln(Lambda/mu), so lambda/g_t^2 tends to a constant and rho = F_UV^2/lambda_N stays finite. lambda ~ 1/Z^2
+  holds only with an O(1) bare quartic, and then lambda/f^4 tends to a constant, against BHL's second condition.
+- In GL-Z's pair, (1e7, 100) has lambda_N/F_UV^4 = 0.1 and (1e4, 1000) has 1e-8. If either point is "the BHL order",
+  it is (1e4, 1000), the opposite of P3.
+- In this model the order hardly matters at one loop. By item 3 the outcome depends on F_UV, not on rho: lambda_N =
+  1e4-1e7 give identical statuses at F_UV 100, and the zero and the stop sit at a fixed eps F_UV^2 over rho = 1 to 100.
+  The pair compares F_UV = 100 with 1000. What survives is that the F_UV limit does not exist, in any order.
+
+ITEM 7 [SHOULD-FIX]. GL-Z's start is not a faithful BHL boundary condition; the conclusion survives.
+- ARGUED + NUMERICAL. In the fermion-bubble (large-N) form the composite's quartic just below Lambda_b is the fermion
+  loop itself, proportional to Tr[(M M^+)^2]: D5 is its maximum on the Delta sphere, the fully spread direction its
+  minimum (ratio 8), and lambda/f^2 is fixed. GL-Z's start (B1's shape-blind lambda_N c_N, lambda_N free) has neither
+  the shape nor the ratio.
+- With the fermion loops only (box and anomalous dimensions, no scalar loops; rz_bubble (a)), from c = 0 (an NJL start)
+  D5 is the highest of ten probes at every scale checked (0.99, 0.95, 0.86 Lambda_b) in Z-A D, Z-A S and Z-F, with
+  V(D5)/V(S8_R) = 8.000; the lowest are the Sigma directions (Z-A; no Majorana box) or Phi_diag, Phi_up, S8_R (Z-F).
+  From B1's start D5 is still above every other Delta probe (V(D5)/V(S8_R) = 1.32-1.46 in Z-A D). So with fermion
+  loops alone D5 is never the lowest direction; the lowest Delta direction is a spread one. This agrees with Z-3,
+  whose minimisers are S8_R (Z-A D, Z-F) and Phi_up (Z-A S F(0.5)), never D5.
+- At one loop there is no attractive bubble pole solution here. In pole variables c = 16 pi^2 w/eps the fermion-only
+  flow is dw/ds = (1 - D) w + Q_F (s = ln eps), with D = 4 Y2 q = 4/7 (D), 4/17 (one family), 4/33 (Z-F), all < 1
+  (D = 2 in the large-N bubble). Its fixed point is a repeller with negative V. THEOREM for this truncation. So no
+  faithful one-loop BHL start exists to compare with; the scalar loops set the size, as item 4 shows.
+- The report's structural remark [A] is right in substance at one loop; items 4 and 5 sharpen it (section 4).
+
+ITEM 8 [MINOR]. "at 0.988 Lambda_b" (s.1). The crossing is at 0.98935 Lambda_b (rz_decomp, at 1e16 and 1.2039e16;
+  f_3 = 34.7 there). 0.988 is GL-Z's first saved scale at 1e14, which lags the crossing.
+
+ITEM 9 [MINOR]. R10 and s.3.6 call the F_UV = 20 minimiser S8_R and name none for the literal Z-F start. My rerun
+  (rz_r10_run1_output.txt; own trajectory and down-run, GL-S's multistart) gives min V_4 = -1.688773 at S8_L (rank 8 in
+  Delta_L; S8_R has the same value by parity), spherical Hessian -10.8809, and -11.767717 at Phi_diag (a pure bidoublet
+  direction, stabiliser dimension 18), spherical Hessian -1.0954. Both reproduce GL-Z (-1.6887731, -11.767711).
+
+ITEM 10 [MINOR]. "F_UV 40: [4.021e14, 1.116e15] (no runaway)" (s.3.5) and "(W1 40, EXT 1, no runaway)" (R8). Every W1
+  run at F_UV = 40 still runs away below mu* (stop at 0.36-0.40 Lambda_b, by the event; GL-Z's records). The words
+  mean "no RUNAWAY status".
+
+ITEM 11 [MINOR]. "Elsewhere the quartic runs away (a coefficient reaches -1e9) between 0.84 Lambda_b and Lambda_b."
+  (s.1). At the reference every grid point runs away, W1 points included (item 3).
+
+ITEM 12 [MINOR]. D2 dates worker 1's crash at 08:41Z; that crashed log was last written at 08:38:38Z. Immaterial.
+
+ITEM 13 [MINOR]. Controls (s.4). No control had a runaway stop shortly after a D5 zero (K6 runs FIX mode at
+  perturbative f, where nothing runs away), so item 1's case was untested. Say so.
+
+ITEM 14 [MINOR]. The top (s.3.7, R7). Confirmed with my own trajectory and my own composition solver (scipy root on
+  the three Yukawa equations; rz_yukawa (d)): at 2.7417e14 y_3 = 0.83759, s_3 = -1.67518, y_t^max = 0.96716 (GL-Z's
+  L_c 2.7527e14: 0.837, -1.673, 0.966), and the exact composition exists at 40 of the 41 grid points, all but
+  2.4e18 (|sin b| = 0.006-0.018). At 2.4e18 y_t^max = 0.458280 (0.458291 at F_UV = 1e3 and 1e6), 0.04 % below the needed
+  0.45848, so the composition does not exist there; d ln y_t^max/d ln Lambda_b = -0.027, so the match sits at about
+  2.36e18; at Test M's 2.435e18 it is 0.458104. The report is right that this is the generic quasi-fixed-point top and
+  not a prediction: it needs the maximising composition (cos b ~ 1, th_u at the phase of (y, kq s)), the composition is
+  a declared input (and GL-H finds no self-consistent light Higgs), and there is no window at 2.4e18. It does not bear
+  on Test M: Test M's top comes from multiple-point conditions at M_Pl-bar in another content, not from a strong UV
+  Yukawa, and the record already notes (majorana_mechanisms SYNTHESIS item 2) that Test M's engine lacks the covariant
+  f^2 leg term. The record need not mention it outside GL-Z's report; where it does, it should say "not a prediction;
+  unrelated to Test M".
+
+ITEM 15 [MINOR]. The report's header says "NOT REFEREED". It should cite this read once the corrections are applied.
+
+=====================================================================================================================
+3. CONFIRMED (no correction needed)
+=====================================================================================================================
+- Ingredients (COMPUTER-ASSISTED, rz_checks_run1_output.txt). My hard-coded Yukawa beta, 16 pi^2 beta(x_i) =
+  x_i [15/4 f_i^2 + 2 y_i^2 + 15/2 s_i^2 + T_x sum_j x_j^2 - 45/4 g4^2 - 9/4 (gL^2 + gR^2)], T = (1/2, 4, 1), equals
+  betacore to 1e-15, so K1's least-squares coefficients are these rationals. My vectorised functional equals GLS.beta_c
+  to 5e-16. c_N . I(n) = 1/4 on the unit sphere, so B1's start is V = lambda_N/4 in every direction.
+- Z-1 (THEOREM for the stated one-loop truncations, my own algebra; NUMERICAL, rz_yukawa (a), (b)).
+  - QFP f*^2 = G/a, G = 4.94654 at m_R, a = 21/4 (D), 17/4 (one family): 0.97067, 1.07884. Frozen gauge, no Dirac:
+    f^2(m_R) = (G/a)/(1 - exp(-2 G eps/16 pi^2)), rate 0.062652 per e-fold. My upward shooting gives (D, one family)
+    2.1113, 2.3466 (2e15); 1.8119, 2.0138 (1e16); 1.5689, 1.7437 (1e17); 1.3807, 1.5346 (2.4e18): the closed form.
+  - With the gauge running and the fit's y, s (F_UV = 1e4): 2.0327, 2.2615 (2e15); 1.7196, 1.9132 (1e16); 1.4636,
+    1.6281 (1e17); 1.2708, 1.4107 (2.4e18). F_UV = 100 changes these by at most 2e-4. GL-Z's grid values (1.27 and 1.41
+    at 2.4e18) are confirmed. Along Z-A S F(0.5)'s second reference window (item 1) f_3(m_R) = 1.88-2.03, so R4's
+    "2.48-2.95 (Z-A S)" becomes 1.88-2.95 with it; still 1.7-2.7 times the one-family QFP.
+  - Z-F pole ratio: M q = 1/2 has the exact solution q = (8, 1, 4)/132; the exponents of -2 diag(q) M are -1 and
+    -2/33 = -0.0606 (exactly double, from the trace and the determinant). Numerically (Lambda_b = 1e16) the literal
+    equal start's largest relative deviation from the pole-ratio limit is 0.375 at F_UV = 100, 0.253 at 1e3, 0.178 at
+    1e4, 0.128 at 1e5, with local slopes d ln(dev)/d ln F_UV of -0.175, -0.165, -0.153, -0.143, tending to the exact
+    -4/33 = -0.121. The pole-ratio start itself converges as F_UV^-2 (7.3e-5 at 100, 7.3e-7 at 1e3).
+  - Z-A, f alone: q = 2/21 (D), exponents -1 and -5/7 (double); y_3 grows towards Lambda_b as eps^(-15/4 q_f) =
+    eps^(-0.357) (D) and eps^(-0.441) (one family); Lambda_f lies 4 pi q_f = 1.20 (D), 1.48 (one family), 0.76 (Z-F)
+    e-folds below Lambda_b.
+- Trajectories (K1, K5; NUMERICAL). My upward shooting reproduces GL-Z's downward shooting: at 1.2039e16, Z-A D F(0.5),
+  f_3(m_R) = 1.6924325160 (record 1.692432516007), y_3(Lambda_b) = 17.70277 (17.7028), s_3(Lambda_b) = -5.58130
+  (-5.5813); at 3.528e14 f_3(m_R) = 2.7335372377 (2.7335372377).
+- BLOWS-UP-FIRST (NUMERICAL, rz_yukawa (c)): S F(0.7) inconsistent from 3.19e17 (max y_3 below Lambda_f 3.69; 3.32 at
+  1.93e17), S F(0.8) from 1.55e16 (3.67; 3.12 at 9.36e15), as R4. (My first two points use the wrong Lambda_f when
+  f(m_R) > sqrt(4 pi); there GL-Z's rule takes Lambda_f = m_R and the fits are consistent.)
+- The reference windows (NUMERICAL; rz_ladder D100, rz_refpoints). My own finder gives Z-A D F(0.5)'s window
+  [4.4901834692e14, 1.246245e15], against GL-Z's [4.4901834695e14, 1.2462438e15]; M_WR, B and mu* at the grid points
+  agree to 1e-9 (B 218.42722612 against 218.42722617 at 3.528e14). The lower edges of Z-A S F(0.5) at F_UV = 100
+  (4.0929e14) and 40 (3.4357e14) equal GL-Z's.
+- Where the windows form (R3) and Z-3: mu*/Lambda_b = 0.858 (Z-A D), B = 218-219, S8_R = -28.0 at mu* in my runs; R10's
+  two multistarts are reproduced (item 9).
+- The verdict code (rz_verdict_run1_output.txt). My own application of s.4 to GL-Z's records reproduces every word
+  GL-Z prints from those records (Z-1, Z-3, Z-4, Z-5 per start; Z-6 UNSTABLE, UNSTABLE, SLOW; ORDER-DEPENDENT x 3;
+  first failing (2), (2), (4)); the only difference is the reading of GL-M's PARTIAL clause (item 2).
+- D1/D1b (COMPUTER-ASSISTED, rz_verdict). 72 run ends in LAD, L20 and RD were left unrefined; none lies in D1b's refine
+  zone, and the two nearest the band (M_WR = 0.40 and 0.34 m_R at lower run ends, F_UV = 4 pi and 20) cannot start a
+  window. D1 and D1b lost no window; the windows lost were lost by item 1.
+- Procedure (COMPUTER-ASSISTED and from file times).
+  - The sha256 of the protocol up to the marker is 66e5a3d7...e41b, as in the witness; every record carries it, and
+    glz_run, glz_flat, glz_flat_reading, glz_tables and glz_verdict assert it.
+  - Witness 08:12:08 UTC. REF was launched at 08:13Z (PROGRESS), and every decisive jsonl, flat, verdict and run-log
+    file was last written after the witness (the earliest, REF w0's crashed log, at 08:35:41 UTC). Before the freeze:
+    controls, hand estimate, timing and the two diagnoses (last write 08:11:53 UTC); glz_flat.py was written at
+    08:11:49 UTC.
+  - The pre-freeze outputs print no lambda_D5, crossing, B, M_WR, window or machinery f(m_R): wall times and RHS counts
+    (timing 1-3, with down_ok/runaway in run 3), coupling sizes along two down-runs, and trajectory values near
+    Lambda_b (f = 9.04 at 0.175 e-fold below 1e16 GeV; Z-F f3 4.69, y3 1.66, s3 -3.32 at 0.44 e-fold). They shaped the
+    runaway rule and the priors, as s.0 (3) says. No decisive quantity was seen.
+  - Each deviation was written before the jobs it affects: D1 (08:31Z) before LAD (09:17Z); D2 (08:38Z) after REF
+    w0's crash (08:35:41Z); D1b (10:09Z) after LAD w0's stop (10:06:03Z); D3 (10:51Z) before LAD w1 reached its
+    readings; D4 (11:07Z) after LAD w0's crash (11:05:01Z) and the glz_lib fix (11:05:45Z); D3b (11:46Z) before L20
+    (started after 11:49:24Z, finished 12:00:55Z). D3b returns to the frozen plan (F_UV = 20 is in P3).
+- R5 NOT MET (s.5): right, and unaffected by every correction here.
+
+=====================================================================================================================
+4. EXACT REPLACEMENTS (OLD -> NEW)
+=====================================================================================================================
+
+4.1 glz/GLZ_REPORT.txt
+
+(a) line 8. OLD: "marker. Code and outputs: glz/ (this folder). NOT REFEREED. Nothing outside glz/ and the two
+    working files was"
+    NEW: "marker. Code and outputs: glz/ (this folder). Refereed: working/referee_glz.txt (2 MUST-FIX, 5 SHOULD-FIX,
+    8 MINOR). Nothing outside glz/ and the two working files was"
+
+(b) s.1, first bullet. OLD: "- Overall: NO-COINCIDENCE. No start has, at the reference (lambda_N = 1e4, F_UV = 100), a
+    W1 window that meets the boost sector's strong range R = [3.338, 6.167]e15 GeV at P_A. Every reference window lies
+    below R, and D5 is flat first at none of the 13 window points checked."
+    NEW: "- Overall: NO-COINCIDENCE. No start that converges (Z-6 CONVERGED or SLOW) has, at the reference
+    (lambda_N = 1e4, F_UV = 100), a W1 window that meets the boost sector's strong range R = [3.338, 6.167]e15 GeV at
+    P_A, and D5 is flat first at none of the 13 window points checked. (Referee: with the D5 zeros found before the
+    runaway stop, Z-A S F(0.5) and S F(0.7), whose pattern does not converge, have formal reference windows that meet
+    R, [5.20e15, 1.27e16] and [2.69e15, 3.85e15]; D5 is not first there, with Phi_up at -2.1e6 and -4.7e4 at mu*.)"
+
+(c) s.1. OLD: "  - Z-A D F(0.5): (2) the start does not converge. Z-6 UNSTABLE: there is a window at F_UV = 40 and 100, none
+    at 400."
+    NEW: "  - Z-A D F(0.5): (2) the start does not converge. Z-6 UNSTABLE: the W1 window rises with F_UV, from
+    [4.02e14, 1.12e15] (40) and [4.49e14, 1.25e15] (100), MISS-BELOW, to [1.50e15, 4.02e15] (400), MEETS (referee;
+    GL-Z's code had missed the D5 zeros at F_UV = 400)."
+
+(d) s.1. OLD: "  - Z-A S F(0.5): (2) the start does not converge. Z-6 UNSTABLE, in the same way."
+    NEW: "  - Z-A S F(0.5): (2) the start does not converge. Z-6 UNSTABLE: with the D5 zeros found, its best word is
+    MEETS at F_UV = 40 and 100 and MISS-ABOVE at 400 (referee)."
+
+(e) s.1. OLD: "Z-6 SLOW: there is a window at every decisive ladder point, but its edges move by up to a factor 2.5."
+    NEW: "Z-6 SLOW: there is a MISS-BELOW window at every decisive ladder point, but its edges move by up to a factor
+    2.75 (F_UV 400: [4.53e14, 1.25e15], referee)."
+
+(f) s.1. OLD: "  - All three primaries are ORDER-DEPENDENT: (lambda_N, F_UV) = (1e7, 100) has the window, (1e4, 1000) runs
+    away at every grid point."
+    NEW: "  - All three primaries are ORDER-DEPENDENT: (lambda_N, F_UV) = (1e7, 100) has the reference's windows,
+    (1e4, 1000) higher ones (Z-A D [3.57e15, 9.54e15] MEETS; Z-A S [1.74e16, 2.25e16] MISS-ABOVE; Z-F [1.22e15,
+    3.28e15] MISS-BELOW; referee). The pair compares F_UV = 100 with 1000 rather than two orders of limits."
+
+(g) s.1, GL-M's word: the six lines from OLD "- GL-M's continuity word at P_A: PARTIAL. No start meets R at the
+    reference. Two readings do:" through "(R10) give min V_4 = -1.69 and -11.8."
+    NEW: "- GL-M's continuity word at P_A: COINCIDENCE-FAILS on the frozen sentence's subject (a CONVERGED or SLOW
+      start; the only one, Z-F, meets R nowhere), and also under GL-M's own direction rule. glz_verdict.py printed
+      PARTIAL because it counted any start and the RD readings. Windows that meet R (all formal):
+      - Z-A D F(0.5) at F_UV = 20 [1.690e15, 4.562e15], 400 [1.50e15, 4.02e15] and (1e4, 1000) [3.57e15, 9.54e15];
+      - Z-A S F(0.5) at F_UV = 20 [5.15e15, 1.16e16], 40 [3.06e15, 8.01e15] and 100 [5.20e15, 1.27e16]; Z-A S F(0.7)
+        at the reference [2.69e15, 3.85e15];
+      - the brief's literal Z-F start (equal values) at F_UV = 4 pi, window [2.836e15, 5.519e15].
+      All but the first and the last are the referee's. Each is bought by choosing F_UV or belongs to a start that
+      does not converge, and none is a D5 vacuum: min V_4 = -1.69 (S8_L) and -11.8 (Phi_diag) in R10, and S8_R or
+      Phi_up between -445 and -2.1e6 at mu* at the others."
+
+(h) s.1 table. OLD: "  Z-A S F(0.5)   CONSISTENT        [4.093e14, 6.231e14]                       LOST 3/3   MISS-BELOW   -"
+    NEW: "  Z-A S F(0.5)   CONSISTENT        [4.093e14, 7.923e14], [5.201e15, 1.273e16]  LOST 3/3   MEETS (formal) -"
+    OLD: "  Z-A S F(0.7)   BLOWS-UP-FIRST    NO-WINDOW                                  n.e.       NO-WINDOW    -"
+    NEW: "  Z-A S F(0.7)   CONSISTENT        [2.690e15, 3.846e15]                       n.e.       MEETS (formal) -"
+    and, below the table: "(Referee: GL-Z's code missed these windows, item 1; Z-3 checked only the first Z-A S F(0.5)
+    window, and the new ones have Phi_up at -4.7e4 to -2.1e6 at mu*.)"
+    OLD: "The windows' tops lie below R's lower edge by a factor 2.68 (Z-A D F(0.5)) to 7.27 (Z-F)."
+    NEW: "The tops of the windows GL-Z found lie below R's lower edge by a factor 2.68 (Z-A D F(0.5)) to 7.27 (Z-F)."
+    OLD: "The two BLOWS-UP-FIRST fits fail only at" -> NEW: "The fits S F(0.7) and S F(0.8) fail consistency only at"
+
+(i) s.1 reading. OLD: "  - Within about 1 % below Lambda_b, the Majorana box (f^4) and the Delta anomalous dimension
+    (about 1.5e4 at f = 100) dominate the quartic flow."
+    NEW: "  - Within about 1 % below Lambda_b the scalar loops carry B1's start down its own pole, nearly equally in every
+    direction, and the fermion loops set the shape: the Majorana box lifts each Delta direction by Tr[(M M^+)^2],
+    eight times more along D5 than along S8_R, and the Delta anomalous dimension (about 1.5e4 at f = 100) shrinks the
+    Delta directions (referee: at the S8_R crossing, -2470 scalar, +78 box, -108 anomalous, from 2500)."
+    OLD: "at 0.988 Lambda_b" -> NEW: "at 0.989 Lambda_b".
+    OLD: "  - Elsewhere the quartic runs away (a coefficient reaches -1e9) between 0.84 Lambda_b and Lambda_b."
+    NEW: "  - At every grid point the quartic runs away (a coefficient reaches -1e9) between 0.84 Lambda_b and Lambda_b, W1
+    points included: the D5 zero comes just before the stop (0.023 e-fold at F_UV = 100, 0.0015 at 400). The windows
+    form at the onset of a blow-up of the one-loop flow."
+    OLD: "    0.40-1.25e15 at 40-100. It is gone at 400 and 1000."
+    NEW: "    0.40-1.25e15 at 40-100, and it rises again with F_UV: 1.50-4.02e15 at 400 and 3.57-9.54e15 at 1000, both
+    meeting R (referee). For F_UV >= 100 the first negative probe, the D5 zero and the runaway sit at a fixed
+    eps F_UV^2 (eps = ln(Lambda_b/mu): about 105, 1530 and 1765), B grows as F_UV^4 and M_WR at fixed Lambda_b falls
+    about as 1/F_UV."
+
+(j) s.1, [A]. OLD: "It is not compatible with a Bardeen-Hill-Lindner composite of the
+    decuplet: a composite brings the fermion box with it, and the box spreads the Majorana mass."
+    NEW: "At one loop it is not compatible with a Bardeen-Hill-Lindner composite of the decuplet: a composite leaves
+    f(m_R) above its quasi-fixed point, and above f = 0.95 (three families; 1.25 for one) the Majorana box, Schur-convex
+    and largest at rank one, lifts D5 more than the gauge box lowers it, so D5 is not the first flat direction even at
+    weak coupling (referee items 4 and 5)."
+
+(k) s.3.1. OLD: "      F'(0.5) 34/7/0; Z-A S F(0.5) 8/33/0, F(0.7) 4/29/8, F(0.8) 1/20/20, F'(0.5) 29/12/0; Z-F 40/1/0."
+    NEW: "      F'(0.5) 34/7/0; Z-A S F(0.5) 8/33/0, F(0.7) 4/29/8, F(0.8) 1/20/20, F'(0.5) 29/12/0; Z-F 40/1/0. (Referee:
+      most RUNAWAY points have a D5 zero just before the stop, which the save-grid search missed: Z-A D F(0.5) and Z-F
+      are 41/0/0, and Z-A S F(0.5) has a W1 value at 19 of the 21 points checked.)"
+
+(l) s.3.5. OLD: "    - F_UV 40: [4.021e14, 1.116e15] (no runaway); 100: [4.490e14, 1.246e15]; 400: NO-WINDOW (RUNAWAY 39/41)."
+    NEW: "    - F_UV 40: [4.021e14, 1.116e15]; 100: [4.490e14, 1.246e15]; 400: [1.4956e15, 4.0189e15] MEETS (referee; GL-Z's
+      search saw the D5 zero at 2 of 41 points)."
+    OLD (Z-A D): "    - (1e4, 1000): NO-WINDOW (RUNAWAY 41/41)." -> NEW: "    - (1e4, 1000): [3.5683e15, 9.5403e15] MEETS
+      (referee)."
+    OLD: "    - F_UV 40: [3.436e14, 6.408e14]; 100: [4.093e14, 6.231e14]; 400: NO-WINDOW."
+    NEW: "    - F_UV 40: [3.436e14, 7.189e14] and [3.063e15, 8.010e15] (MEETS); 100: [4.093e14, 7.923e14] and [5.201e15,
+      1.273e16] (MEETS); 400: [1.408e16, 2.375e16] MISS-ABOVE (referee)."
+    OLD (Z-A S): "    - (1e4, 1000): NO-WINDOW." -> NEW: "    - (1e4, 1000): [1.737e16, 2.248e16] MISS-ABOVE (referee)."
+    OLD: "    - F_UV 40: [4.099e14, 1.138e15]; 100: [1.649e14, 4.594e14]; 400: [4.565e14, 6.243e14]."
+    NEW: "    - F_UV 40: [4.099e14, 1.138e15]; 100: [1.649e14, 4.594e14]; 400: [4.527e14, 1.252e15] (referee)."
+    OLD (Z-F): "    - (1e4, 1000): NO-WINDOW (RUNAWAY 41/41)." -> NEW: "    - (1e4, 1000): [1.219e15, 3.280e15] MISS-BELOW
+      (referee)."
+    OLD: "    Every decisive ladder window is MISS-BELOW. The lambda_N limit converges (statuses identical, edges within
+    0.1 %); the F_UV limit does not."
+    NEW: "    The decisive ladder windows are MISS-BELOW except Z-A D's at F_UV 400 and (1e4, 1000) and Z-A S's second
+    windows at 40 and 100 (MEETS), and Z-A S's at 400 and (1e4, 1000) (MISS-ABOVE) (referee). The lambda_N limit
+    converges (statuses identical, edges within 0.1 %); the F_UV limit does not: above F_UV ~ 100 the window moves up
+    with F_UV."
+
+(m) s.3.6. OLD: "    - Z-A S F(0.5): sqrt(4 pi) [1.600e18, 2.232e18] MISS-ABOVE; 4 pi NO-WINDOW; 20 NO-WINDOW."
+    NEW: "    - Z-A S F(0.5): sqrt(4 pi) [1.600e18, 2.232e18] MISS-ABOVE; 4 pi [1.579e16, 3.329e16] MISS-ABOVE; 20
+      [5.154e15, 1.164e16] MEETS (referee, every fourth grid point; GL-Z: NO-WINDOW)."
+    OLD: "    - 100 and 1000: NO-WINDOW (runaway at about 0.92 Lambda_b everywhere; Phi_diag and Sigma directions first)."
+    NEW: "    - 100: [9.107e14, 2.469e15] MISS-BELOW; 1000: [1.452e16, 3.842e16] MISS-ABOVE (referee: the D5 zero sits at
+      0.9185 Lambda_b, just before the runaway at about 0.92 Lambda_b, at every grid point; Phi_diag and Sigma
+      directions first)."
+    OLD: "Z-A D F(0.5) at F_UV = 20 gives min V_4 = -1.689 (S8_R); the literal Z-F start at 4 pi
+    gives -11.77."
+    NEW: "Z-A D F(0.5) at F_UV = 20 gives min V_4 = -1.689 (S8_L, the parity image of S8_R); the literal Z-F start at
+    4 pi gives -11.77 (Phi_diag)."
+
+(n) s.4, after "- After the freeze: the s-sign check (R9) as a control of the Sigma -> -Sigma argument." add:
+    NEW: "- No control had a runaway stop shortly after a D5 zero; that case was mishandled (referee item 1)."
+
+(o) s.6 item 6. OLD: "6. The order of limits (P3). A BHL composite has lambda ~ 1/Z^2 and f^2 ~ 1/Z, so
+    rho = F_UV^2/lambda_N ~ Z -> 0 (ARGUED). Here the lambda_N limit converges at fixed F_UV, and the F_UV limit does
+    not."
+    NEW: "6. The order of limits (P3). P3's argument is not BHL's (referee item 6): in BHL's fermion-bubble form lambda
+    and f^2 both go as 1/Z, and BHL's condition lambda/f^4 -> 0 favours (1e4, 1000) over (1e7, 100). Here the lambda_N
+    limit converges at fixed F_UV, and the F_UV limit does not, in any order: the window moves up with F_UV."
+
+(p) s.7. OLD: "  - gives no window that meets R with D5 first, at the reference or at any ladder or reading point.
+  At one loop, the strong Majorana coupling brings back the fermion-induced lock."
+    NEW: "  - gives no window that meets R with D5 first, at the reference or at any ladder or reading point (its formal
+    windows meet R only with F_UV chosen or for a start that does not converge);
+  - leaves f above the weak-coupling threshold for D5 (0.95 for three families, 1.25 for one) at every scale below
+    Lambda_f, so D5 is not first even at weak coupling.
+  At one loop, the strong Majorana coupling brings back the fermion-induced lock."
+    OLD: "- GL-M's continuity word at P_A is PARTIAL, only through readings with F_UV chosen (a tuning), where D5 is not
+    first."
+    NEW: "- GL-M's continuity word at P_A is COINCIDENCE-FAILS (on the frozen sentence's subject and under GL-M's
+    direction rule); every window that meets R is formal and has D5 not first."
+    OLD: "- Structural remark [A]: B1 needs a scalar-only pole at Lambda_b with perturbative Yukawas. A BHL composite of
+    the decuplet brings the fermion box with it, and the box spreads the Majorana mass."
+    NEW: "- Structural remark [A]: B1 needs a scalar-only pole at Lambda_b with perturbative Yukawas. A BHL composite of
+    the decuplet brings the fermion box with it; the box, largest along rank one, lifts D5 above the spread directions,
+    and above f ~ 0.95 (three families) it does so even at weak coupling."
+
+4.2 working/GLZ_PROTOCOL.txt, below the marker (each new piece is marked "referee")
+
+(a) R2. OLD: "Z-A S F(0.5) [4.0929e14, 6.2314e14] (upper edge = the runaway's onset);
+   F(0.7) NO-WINDOW;"
+   NEW: "Z-A S F(0.5) [4.0929e14, 6.2314e14] (upper edge = the runaway's onset; referee: with the D5 zeros found
+   before the stop, [4.0929e14, 7.9230e14] and a second window [5.2006e15, 1.2733e16]);
+   F(0.7) NO-WINDOW (referee: [2.6904e15, 3.8461e15]);"
+
+(b) R4. OLD: "BLOWS-UP-FIRST for Z-A S F(0.7) (9 grid points, 3.19e17-2.4e18)"
+   NEW: "BLOWS-UP-FIRST for Z-A S F(0.7) (9 grid points, 3.19e17-2.4e18; referee: CONSISTENT on the window that GL-Z's
+   code missed)"
+
+(c) R6. OLD: "R6 (NUMERICAL) Z-4 at P_A: every window lies below R = [3.3379e15, 6.1666e15]: MISS-BELOW for all seven
+   starts with a window;"
+   NEW: "R6 (NUMERICAL) Z-4 at P_A: every window found lies below R = [3.3379e15, 6.1666e15]: MISS-BELOW for all seven
+   starts with a window (referee: the missed windows of Z-A S F(0.5) and F(0.7) meet R, formally);"
+
+(d) R8. OLD: "400 NO-WINDOW
+     (RUNAWAY 39, W1 2);" -> NEW: "400 [1.4956e15, 4.0189e15] MEETS (referee; GL-Z: NO-WINDOW, RUNAWAY 39, W1 2, the
+     D5 zeros missed);"
+   OLD: "(1e4, 1000) NO-WINDOW (RUNAWAY 41/41). Z-6: UNSTABLE (a word changes at F_UV 400); ORDER-DEPENDENT."
+   NEW: "(1e4, 1000) [3.5683e15, 9.5403e15] MEETS (referee; GL-Z: RUNAWAY 41/41). Z-6: UNSTABLE (a word changes at
+   F_UV 400: MISS-BELOW -> MEETS); ORDER-DEPENDENT."
+   OLD: "400 NO-WINDOW (RUNAWAY 32, STEP-FAILURE 7,
+     W1 2);" -> NEW: "400 NO-WINDOW (RUNAWAY 32, STEP-FAILURE 7, W1 2) (referee: 40 [3.436e14, 7.189e14] and
+     [3.063e15, 8.010e15] MEETS; 100 [4.093e14, 7.923e14] and [5.201e15, 1.273e16] MEETS; 400 [1.408e16, 2.375e16]
+     MISS-ABOVE);"
+   OLD: "(1e4, 1000)
+     NO-WINDOW (RUNAWAY 27, STEP-FAILURE 14). Z-6: UNSTABLE; ORDER-DEPENDENT."
+   NEW: "(1e4, 1000) NO-WINDOW (RUNAWAY 27, STEP-FAILURE 14; referee: [1.737e16, 2.248e16] MISS-ABOVE). Z-6: UNSTABLE;
+     ORDER-DEPENDENT."
+   OLD: "400 [4.565e14, 6.243e14] (RUNAWAY 34,
+     W1 7);" -> NEW: "400 [4.565e14, 6.243e14] (RUNAWAY 34, W1 7; referee: [4.527e14, 1.252e15], W1 at every point);"
+   OLD: "(1e4, 1000) NO-WINDOW (RUNAWAY
+     41/41). Z-6: SLOW (the words hold at F_UV 40, 100, 400 and along lambda_N; the edges move by up to a factor 2.5"
+   NEW: "(1e4, 1000) NO-WINDOW (RUNAWAY 41/41; referee: [1.219e15, 3.280e15] MISS-BELOW). Z-6: SLOW (the words hold at
+     F_UV 40, 100, 400 and along lambda_N; the edges move by up to a factor 2.75"
+   OLD: "   Every ladder window is MISS-BELOW. The lambda_N limit converges in all three (edges within 0.1 %, statuses
+   identical); the F_UV limit does not, and at F_UV = 1000 all three run away at every grid point."
+   NEW: "   Every ladder window found is MISS-BELOW (referee: not so once the missed D5 zeros are found; see
+   working/referee_glz.txt item 1). The lambda_N limit converges in all three (edges within 0.1 %, statuses
+   identical); the F_UV limit does not. At F_UV = 1000 all three run away at every grid point, but only after a D5
+   zero (referee)."
+
+(e) R9. OLD: "   Z-A S F(0.5): sqrt(4 pi) [1.600e18, 2.232e18] MISS-ABOVE (ext from 1.546e18); 4 pi NO-WINDOW; 20 NO-WINDOW."
+   NEW: "   Z-A S F(0.5): sqrt(4 pi) [1.600e18, 2.232e18] MISS-ABOVE (ext from 1.546e18); 4 pi NO-WINDOW; 20 NO-WINDOW
+   (referee: 4 pi [1.579e16, 3.329e16] MISS-ABOVE, 20 [5.154e15, 1.164e16] MEETS)."
+   OLD: "100 and 1000
+     NO-WINDOW (runaway at 41/41 grid points, about 0.92 Lambda_b, Phi_diag and Sigma directions first)."
+   NEW: "100 and 1000 NO-WINDOW (runaway at 41/41 grid points, about 0.92 Lambda_b, Phi_diag and Sigma directions
+     first; referee: a D5 zero at 0.9185 Lambda_b precedes every runaway, windows [9.107e14, 2.469e15] MISS-BELOW and
+     [1.452e16, 3.842e16] MISS-ABOVE)."
+
+(f) R10. OLD: "flat first False, min V_4 = -1.689 (= S8_R); literal Z-F at 4 pi (L_c 3.956e15):
+   flat first False, min V_4 = -11.77."
+   NEW: "flat first False, min V_4 = -1.689 (S8_L, the parity image of S8_R); literal Z-F at 4 pi (L_c 3.956e15):
+   flat first False, min V_4 = -11.77 (Phi_diag)."
+
+(g) R11. OLD: "   GL-M's continuity word: PARTIAL - no start meets R at the reference; two readings meet it (Z-A D F(0.5) at
+   F_UV = 20; the literal Z-F start at F_UV = 4 pi), both bought by choosing F_UV and neither a D5 vacuum (R10)."
+   NEW: "   GL-M's continuity word: printed PARTIAL by glz_verdict.py, which counts any start; on the frozen sentence's
+   subject (a CONVERGED or SLOW start) and under GL-M's direction rule it is COINCIDENCE-FAILS (referee item 2). Every
+   window that meets R is bought by choosing F_UV or belongs to a start that does not converge, and none is a D5
+   vacuum (R10)."
+
+4.3 NOTE.md, section 6.3, item 2
+
+OLD: "2. A compositeness (Bardeen–Hill–Lindner) start, with λ_N and f both strong at Λ_b, would fix f at its quasi-fixed
+   point (about 0.97) instead of choosing it. There GL-M's referee puts the window just above R (MARGINAL).
+   - Caution: the same start pushes y and s toward their fixed points too.
+   - The record's 27 Sep compositeness quasi-fixed-point seesaw is DEAD partly because a large f drags y_t
+     (M_t ≈ 67–137 GeV; `N/majorana_mechanisms_2026-09-27/SYNTHESIS.md`).
+   - Any test of this start must settle the top mass before the window can count."
+NEW: "2. A compositeness (Bardeen–Hill–Lindner) start. Tested by GL-Z (`glz/GLZ_REPORT.txt`, refereed in
+   `working/referee_glz.txt`): CLOSED at one loop.
+   - f does not reach its quasi-fixed point over the running available: f(m_R) = 1.9–2.9 inside the windows and
+     1.1–1.4 even at Λ_b = 2.4×10¹⁸ GeV, against 0.97 (three families) and 1.08 (one). The 0.97 is the
+     infinite-running value.
+   - The strong Majorana coupling reshapes B1's start within about 0.01 e-fold. Its fermion box lifts D5 eight times
+     more than the fully spread direction, a spread or bidoublet direction goes negative first, and the quartic runs
+     away. This is the record's fermion-induced lock. D5 is flat first at no point checked.
+   - The lock does not need the strong region: at weak coupling D5 stops being the first flat direction above
+     f ≈ 0.95 (three families; 1.25 for one), and the compositeness trajectories stay above that below Λ_f.
+   - The GW windows that the frozen rules count are formal. They form at the onset of a blow-up of the one-loop flow
+     (B from 16 up to 10⁶–10⁹), and their place is set by F_UV: above F_UV ≈ 100 they move up with it. Some meet R,
+     but only with F_UV chosen or for a start that does not converge, and never with D5 first. GL-M's continuity word
+     is COINCIDENCE-FAILS.
+   - The top is accommodated by the composition, not predicted."
+
+=====================================================================================================================
+5. FILES (working/referee_glz/)
+=====================================================================================================================
+- Code: rz_common.py, rz_point.py, rz_checks.py, rz_decomp.py, rz_ladder.py, rz_s100win.py, rz_refpoints.py,
+  rz_cross400.py, rz_bubble.py, rz_landing.py, rz_threshold.py, rz_yukawa.py, rz_r10.py, rz_verdict.py; job chains
+  rz_chain*.sh with their logs.
+- Outputs: rz_checks_run1_output.txt (+ .json); rz_decomp_run1_output.txt (+ .json); rz_ladder_<job>_run1_output.txt
+  and rz_ladder_<job>.json for D100, D400, D1000, S40, S100, S400, S1000, S20, S4pi, S07, S08, F400, F1000, E100,
+  E1000; rz_s100win_<job>_run1_output.txt (+ .json) for S100, S40, S20, S4pi, S07, S08; rz_refpoints_run1_output.txt;
+  rz_cross400_run1_output.txt; rz_bubble_run1_output_part_d_crashed.txt (parts (a)-(c); its part (d) crashed on
+  LSODA's dense output and was redone as rz_cross400); rz_landing_run1_output.txt;
+  rz_threshold_{D,S}_mR_run{1,2}_output.txt; rz_yukawa_run3_output.txt (+ .json; runs 1 and 2 were stopped as too
+  slow, logs kept as rz_yukawa_run{1,2}_output_stopped_too_slow.txt); rz_r10_run1_output.txt;
+  rz_verdict_run1_output.txt.

@@ -1,0 +1,341 @@
+REFEREE REPORT - WORKSTREAM 4 (naturality of class N: loop-induced kinetic terms, parity from covariance, the
+equal-coupling relation)
+Referee read, 6 Nov 2026. Independent code in working/referee_w4/ (r_common.py, r0-r6; outputs *_run*_output.txt and
+*.json). No W4 script was imported or executed; W4 scripts and logs were only read. The frozen prefix of
+W4_PROTOCOL.txt hashes to 41f50c81...648f (11245 bytes, matching the witness). The results section was read in its
+current form, which includes D4 (added after the run).
+
+======================================================================================================================
+0. SUMMARY OF VERDICTS
+======================================================================================================================
+N1a  loop structure, which modes couple, ratios between blocks ............ CONFIRMED
+     absolute normalisation of every induced coefficient ................. CORRECTED (factor 2; MUST-FIX M1)
+N1b  tree-level algebraic forms (own sympy linearisation, own sign fixing) . CONFIRMED
+     pole closed forms ................................................... CORRECTED (all |s_1| halve; M1)
+     tachyon / healthy labels ............................................ CONFIRMED
+     physical sign argument (Einstein-Cartan vs healthy kinetic term) ..... CONFIRMED (Shapiro's conventions; Hehl-Datta)
+N1c  frozen verdict NATURAL-CENTRAL ...................................... CONFIRMED (survives the correction)
+     D3 (exact maximum of y(log(1/y)+c)) ................................. CONFIRMED
+     "bosonic loops give the mixed connection no momentum dependence" .... CONFIRMED (and it extends to the contortion)
+     margins, F_bad, masses, the M_P-cutoff variant ...................... CORRECTED (M1; S2, S3)
+N2a  compensator classes, spinor norms, P/CP/D labels ..................... CONFIRMED (referee basis; all 2560 elements
+                                                                            classified, 240 checked numerically)
+N2b  sign table (fermion structures, boost currents, bosonic terms) ....... CONFIRMED
+N2c  (i), (ii), theta_L/theta_R correction to W3 .......................... CONFIRMED
+     (iii) C_LR gauge element: preserves soldering, majorant, healthy term  CONFIRMED (caveat S1: declared global form)
+     (iv) "time reflection locked to the SM's charge-preserving T" ......... CORRECTED (interpretation wrong; MUST-FIX M2)
+     verdict LOCKED ....................................................... CONFIRMED
+N2d  NDA numbers ............................................................ CONFIRMED
+N3   running, self-consistent M_b, STABLE ................................. CONFIRMED (shift x1.713; insensitive to g used)
+R9/R10 ledger, REFORMULATION ............................................... CONFIRMED, with overstatements (S1, S6)
+Novelty (item 6) ............................................................ N2 core is Maiezza-Nesti (D4 right); see sec. 6
+
+======================================================================================================================
+1. MUST-FIX
+======================================================================================================================
+M1. Every induced kinetic coefficient is a factor 2 too small; every pole |s_1| is a factor 2 too large.
+  Where: frozen protocol N1a (W4_PROTOCOL.txt l.49-51); w4_induced.py l.8-9 (docstring: "kappa = 1/g^2 for gen(A,B),
+  T(vector) = 1") and l.111 (c0 = -(4/3)/(16 pi^2 Rc)); R1 l.176-190; R2 l.201-213; R3 l.215-231; REPORT.md l.86-93 and
+  l.409-427.
+  Cause. The calibration "Pi = -Delta kappa (p^2 eta - pp), Delta kappa = (4/3) L/(16 pi^2) per family ... kappa = 1/g^2
+  for the generators with T(vector) = 1" is applied to the component omega^X along X = gen(A,B). But gen(A,B) has
+  T(vector) = 2 (tr_10(gen^2) = -2), not 1, and gen(A,B) is the basis of W3's tree-level forms (w3_gravity.py: W = sum
+  phi gen(A,B)). For omega along gen(A,B), coupled through Sigma(gen(A,B)) = (eta_B/2) Gamma_A Gamma_B, the 16 Weyl
+  fermions of a family carry charges +-1/2, so Delta kappa = (2/3) x sum q^2 = (2/3) x 4 = (8/3) L/(16 pi^2) per family.
+  The 4/3 belongs to the rescaled generator gen/sqrt2. The log line "tr_S+(Sigma Sigma) = -16 per family
+  (T(16) = 2)" is the same slip: -16 = -4 T_gen(16) with T_gen(16) = 4 for gen(A,B).
+  Evidence (r1_loop.py, r1_loop_run1_output.txt). The constant c0 is fixed NOT on the compact block but on two textbook
+  systems written in the same real-Grassmann formalism: one Dirac fermion of unit charge (QED, 1/e^2 runs by
+  L/(12 pi^2)) and one Weyl fermion of unit charge; the two agree (R_QED/R_Weyl = 2.000000, Weyl prediction 2/3 exactly).
+  With that c0 the compact generators of so(7,7) come out as a prediction: Delta kappa = 2.666667/(16 pi^2) per family
+  for gen(v1,v2), gen(v3,v6), gen(s1,s2), gen(s3,s4) (transverse to 2e-16), and 1.333333 for gen/sqrt2.
+  Referee c0 = -2.638572e-4 per family; W4 c0 = -1.319286e-4. Ratio exactly 2.
+  Independent analytic cross-checks (all agree with the referee code, all disagree with W4 by exactly 2):
+   - axial torsion, omega_ab mu = eps_ab mu d S^d: each Weyl fermion couples with charge 3/2 (from (1/4) omega_ab
+     gamma^mu gamma^a gamma^b), so Z_S = 48 x (2/3) x (3/2)^2 = 72/(16 pi^2) per unit L (referee code: 72.0000);
+   - same pole from Shapiro's normalisation (sec. 4.5 below): -(4/3) pi^2 M^2 per unit L, 48 Weyl fermions;
+   - V+ trace: a Yukawa-type (Majorana, 10-plet-like) coupling of unit strength: Z = 16/(16 pi^2) per family (code 16.0).
+  Ratios to the compact coefficient are W4's (axial 3, V+ trace 6, V- tensor 1): W4's loop structure is right; only the
+  absolute scale is off.
+  Corrected numbers (three families, per unit L = log(Lambda^2/p^2); W4's value in brackets):
+   - kappa_c (omega along gen(A,B)) = 1/(2 pi^2) = 0.050661 [1/(4 pi^2)];
+   - axial kappa_1 = 3/(2 pi^2) = 0.151982 [3/(4 pi^2)]; V+ trace 3/pi^2 = 0.303964 [3/(2 pi^2)];
+     V- tensor 1/(2 pi^2) = 0.050661 [1/(4 pi^2)], still positive on all six components in the rest frame;
+   - poles: axial  s_1 = -(4/3) pi^2 (1 + 8(t1 - t2))      = -13.159 at t = 0   [-(8/3) pi^2 ..., -26.319]
+            V+     s_1 = -pi^2 (1 - f^2/12)                 = -9.870 / -8.225 at f^2 = 0 / 2   [-19.739 / -16.449]
+            V-     s_1 = -/+ 2 pi^2 (1 + 8 tV - f^2/4)       = -/+19.739 / -/+9.870 at f^2 = 0 / 2   [-/+39.478 / -/+19.739]
+     (rest-frame pencils det(A + sD) built from the referee's tree forms (r2) and induced coefficients (r1);
+     r3_poles_run1_output.txt; ratio W4/referee = 2.000000 for every pole);
+   - smallest Palatini-point |s_1| over f^2 in [0,2]: 8.2247 (V+ at f^2 = 2) [16.4493];
+   - frozen verdict: 10 x central threshold 3.679 <= 8.225 < 81.548 (10 x reference): NATURAL-CENTRAL, unchanged
+     (also with D3's exact reference threshold, 60.0);
+   - margins at Lambda = M, central parameters: a tachyon enters the EFT if the mode's coefficient is cancelled to
+     within 2.8 % (axial), 3.7 % (V-), 4.5 % (V+, reachable only through f^2 >= 11.55 M^2) [1.4, 1.9, 2.2 %];
+     pessimistic (r = 3, c = 2, frozen g): 62 %, 83 %, 99 % [31, 41, 50 %]; the V+ trace tachyon is inside the EFT for
+     f^2 >= 2.09 M^2, i.e. at the edge of W3's box with no tuning at all [W4: f^2 > 7]; with the exact g (D3): 46 %,
+     61 %, 73 %, V+ inside for f^2 >= 4.7 M^2;
+   - F_bad over W3's box (seed 4, W4's sampling; the referee code reproduces W4's 0.0219/0.0155/0.0009 exactly when fed
+     W4's closed forms): 0.0444 (reference, frozen g), 0.0321 (reference, exact g), 0.0017 (central);
+   - cutoff at the non-reduced Planck mass (5.01 M), central parameters: threshold 9.246 now EXCEEDS the smallest
+     Palatini-point |s_1| (8.225): the V+ tachyon is inside the EFT for f^2 >= 0.76 M^2 without tuning; the axial one
+     for |1 + 8(t1-t2)| <= 0.70, the V- one for |1 + 8tV - f^2/4| <= 0.47 [W4: "9.2 is below 16.45 by a factor 1.8"];
+   - species-scale cutoff: unchanged conclusion (reference threshold 0.60, no mode near);
+   - masses at the Palatini point, |m| = M sqrt(|s_1|/L): 2.9-4.4 M at L = 1, 1.3-2.0 M at L = 5, 0.91-1.40 M at L = 10
+     [4.1-5.1, 1.8-2.3, 1.3-1.6]; so "all lie above the reduced Planck mass" (R2 l.213) is false at L = 10 (see S2).
+  Fix: double c0 (equivalently kappa_1 -> 2 kappa_1, s_1 -> s_1/2), record a deviation for the frozen calibration
+  sentence (it fixes the value for T(vector) = 1 generators; the forms are in the gen(A,B) basis), and propagate to R1-R3,
+  R9, REPORT sec. 1 and sec. 10. The verdict word does not change; the qualitative reading does in two places: with the
+  pessimistic allowance the V+ scalar sits at the EFT edge at f^2 = 2 M^2, and at Lambda = M_P the central parameters
+  already fail.
+
+M2. N2c (iv) is right about compensator classes and wrong as a statement about which time reversal is a symmetry.
+  Where: R6 (iv) (W4_PROTOCOL.txt l.269-272: "In class N, spatial reflection is locked to P-type parity, and time
+  reflection to the Standard Model's charge-preserving T"); REPORT.md l.441-443 ("the time reversal locked by the gauge
+  group is the charge-preserving one, not the charge-conjugating one of the paper's Sym^2 realisation").
+  What is correct (confirmed, r4_parity_run2_output.txt): a time reflection implemented as (frame t-reflection) x (a
+  Spin_0 gauge compensator) must be odd on V+ (det V+ = -1), the class that crux Prop. type:time (iii) calls
+  charge-preserving, and Maiezza-Nesti's T_col.
+  What is not: (O0) imposes only SPATIAL reflections (protocol sec. 1: M is time-oriented). With G = Spin_0 the
+  symmetries forced are P_lock (by (O0)) and CPT (by the CPT theorem; its linear part Theta = Gamma_0 Gamma_1 Gamma_2
+  Gamma_3 acts on no internal index and need not lie in G). Their product T' = P_lock^-1 Theta is a time reversal whose
+  internal action is that of P: odd on V-, det V+ = +1 (r6_misc_run1_output.txt: T' = [t, s1], V- odd, not Spin_0) -
+  the crux's charge-conjugating class, exactly as in the Sym^2 realisation. The charge-preserving T_lock satisfies
+  P_lock T_lock = Theta x (one V+ and one V- reflection) = Theta x D-parity (r6_misc (b)), so, given CPT, T_lock is a
+  symmetry iff D-parity is. Under (O0) with Spin_0, D-parity is not imposed. W4's own sign table gives a term that
+  separates them: theta_L - theta_R is P_lock-even (allowed by (O0)), C_LR-odd and T_lock-odd (referee table: T_lock
+  -1, P_LR +1, C_LR -1); it preserves T' and breaks T_lock.
+  So: the time reversal that class N with Spin_0 and (O0) is guaranteed to have is the charge-conjugating one, as in the
+  crux; the charge-preserving one is AVAILABLE as a gauge-compensated time reflection (which the Sym^2 realisation cannot
+  offer, crux (iii)) and is a symmetry of W3's frozen action, which happens to be D-parity even, but it is not locked.
+  With G = Spin(7,7) the two classes differ by the gauge element C_LR and the distinction disappears. Rewrite R6 (iv)
+  and the REPORT sentence accordingly; do not carry "locked to the SM's charge-preserving T" into any paper edit.
+
+======================================================================================================================
+2. SHOULD-FIX
+======================================================================================================================
+S1. The full Spin(7,7) is a declared global form, and "gauge invariance alone" hides that.
+  R6 (iii), R9 ("With the full Spin(7,7), g_L = g_R and the carrier's left-right partner follow from gauge invariance"),
+  REPORT l.96-97 and l.446-450. Confirmed: C_LR (one V+ and one V- reflection) lies in Spin(7,7) \ Spin_0 (one positive,
+  one negative unit vector; no path through the boosts), preserves the plane pointwise, commutes with the majorant theta
+  (V+ -> V+, V- -> V-), has spinor norm -1 (the Majorana pairing C_- flips) and leaves the healthy kinetic term
+  invariant because Gamma_(4) flips too (explicit S^T K^a S = K^a on S+; K' = X = J odd). But a constant transformation
+  in the non-identity component is a gauge redundancy only if the structure group is declared to be the disconnected
+  group (transition functions allowed in that component, operators required to be invariant, twisted sectors summed).
+  Nothing in class N or the crux fixes Spin vs Spin_0 (the protocol lists both). Choosing Spin(7,7) is the D-parity
+  declaration in another form, so the parity reading is replaced, not removed, in both options; R9 should say so.
+  Also: "anomaly-free by Test B7.1" rests on a test the crux itself calls pre-registered and run but not refereed
+  (crux.tex Remark num:prop:b71, l.3068-3080, the phrase at l.3075-3076); say so. And "Parity is then needed only to
+  decouple the X = Gamma_(4) boost current" is too narrow: without (O0) the C_LR-even theta_6, theta_L + theta_R, Holst
+  and Nieh-Yan are also allowed (W4's own R6 (iii) list); theta_6 bears on theta-bar, which is counted anyway.
+
+S2. Masses quoted at fixed L are not self-consistent (R2 l.212-213; REPORT l.90, l.420).
+  With kappa(mu) = r kappa_1 [log(Lambda^2/mu^2) + c] and Lambda = M, a pole at m ~ M has L ~ 0, not 1-10; the only
+  self-consistent statement is the frozen threshold test (no bad pole below Lambda unless |s_1| <= r (Lambda/M)^2 g(c)).
+  After M1 the fixed-L numbers also contradict the text ("all lie above the reduced Planck mass": V+ at f^2 = 2 sits at
+  0.91 M for L = 10). Replace by the threshold statement.
+
+S3. The Lambda = M_P variant and the quadratic divergences (R3 l.229-237; REPORT l.427).
+  After M1, central parameters already put a bad pole inside the EFT at Lambda = M_P (see M1). Add that the same loop's
+  quadratic divergence shifts q by delta q/q ~ O(1) (Lambda/M)^2/|s_1|: about 10 % at Lambda = M, O(1) at Lambda = M_P,
+  so at the non-reduced Planck cutoff even the tree-level q is not under control.
+
+S4. State the local-Lorentz gauge used for the axial sector (R2 l.196-199).
+  The axial mode mixes at tree level with the antisymmetric part of h (W4's own log, w4_induced_run4_output.txt l.17:
+  axial-h 3.70, axial-h_antisym 7.39; referee M(k): 2.6-21.3), which is pure local-Lorentz gauge; the Lorentz-sector
+  pencils (fLor without h) are legitimate in the gauge h_[a mu] = 0, where the axial mode decouples from h_sym (0
+  exactly) and from the vector and tensor parts
+  (3e-15), and the fermion-induced term (a function of the gauge-invariant axial torsion; <T J5> = 0) reduces to the
+  computed one. R2 reports only "axial against symmetric h: 0"; add the gauge statement.
+
+S5. "r covers the gravitational loops of the Lorentz block" (R3 l.234-235).
+  W4's argument for the mixed connection (no vertex carries a derivative of it, so every one-loop bosonic diagram has
+  one constant auxiliary line and is p-independent after a shift) applies equally to the contortion K once the Lorentz
+  connection is written omega = omega_LC(e) + K: the Palatini term is R(e) + K K + a total derivative, and the torsion
+  squares are algebraic in K. So at one loop no bosonic loop (gravitons included) gives K a momentum dependence; r = 1
+  is exact at one loop for all three modes, and r = 3 is purely a two-loop/finite-part allowance. (Unitary gauge was
+  used; poles are gauge independent.) The conclusion is unchanged; the wording should be.
+
+S6. Novelty statements (REPORT sec. 1 "New here", sec. 10; D4). See sec. 6: gauged D-parity as a concept is already in
+  the record (GBM B7.1, crux Remark num:prop:b71), D-parity as a gauge element is standard in (connected) SO(10), and
+  T_col of Maiezza-Nesti is W4's T_lock. What is new is narrower than the REPORT suggests.
+
+======================================================================================================================
+3. MINOR
+======================================================================================================================
+m1. The "second method" (4x4 Dirac traces; R1 l.180-181) tests transversality and the 3/2 ratio, i.e. the relative
+    structure p^2 eta + 2pp; it cannot test the absolute calibration, which is where M1 sits. Say so. (Referee checks of
+    the structure: sympy large-k expansion and a hyperspherical-quadrature shell integral both give the Euclidean log
+    coefficient -(1/12)(p^2 delta + 2pp), deviation 5e-13; r0_integral_run1_output.txt; the Wick rotation for spacelike
+    p maps it to (p^2 eta_ab + 2 p_a p_b).)
+m2. R4 l.245: the Spin-only class of "t x3" is the frame part of CRT (equivalent to CPT up to a rotation by pi in the
+    x1-x2 plane), not of CPT itself; for "t x1x2x3" it is CPT's.
+m3. R9 "technically natural": there is no symmetry protecting the zero; "radiatively stable at central parameters (no
+    bad pole inside the EFT)" is the accurate phrase.
+m4. N3 "complete multiplets" means "scalar contribution to b_L set equal to b_4" (so only the Goldstones split the
+    couplings, b_4 - b_L = 1/3); it is not the content of complete SO(10) multiplets (126 + 10 would change b_4 too).
+    Fine as a sensitivity variant; relabel. The coupling used in m_b = g f/sqrt2 (rms of g4, gL in w4_scales.py) is
+    immaterial: g4, gL or rms change M_b by <= 0.1 % (r5_scales_run1_output.txt); kappa_b's own running is not included.
+m5. C_LR squares to +1 in Spin(6,4) (an involution), unlike a pi-rotation of compact Spin(10) (square -1); the
+    D-component also contains elements of square -1 (C_LR times a pi-rotation in a V+ plane; r6_misc (c)). Relevant if
+    the anomaly statement is re-derived by embedding the maximal compact subgroup in Spin(10).
+m6. R2 l.210: "tachyons, not ghosts, apart from one healthy triplet" is right; for 1 + 8(t1 - t2) < 0 or f^2 > 12 M^2
+    the axial and V+ poles become healthy massive particles, which F_bad (correctly) does not count as bad.
+m7. REPORT l.90-93 and l.420-422 repeat the pre-correction margins (1-2 %, 30-50 %) and masses (1.3-5 M).
+
+======================================================================================================================
+4. DETAIL: N1 (items 1-3)
+======================================================================================================================
+4.1 Clifford algebra in a different basis (r_common.py). Cl(7,7) from seven Cl(1,1) slots with P = diag(1,-1),
+  N = [[0,1],[-1,0]], grading w = [[0,1],[1,0]], a different pairing and slot order ((v3,s2),(e0,e3),(v1,s4),(v5,e1),
+  (v2,s1),(v6,e2),(v4,s3)), then conjugated by a random orthogonal 128x128 matrix. Checks: anticommutators 2.7e-15;
+  Gamma^T = eta Gamma 4.4e-16 (so psi^T M psi is the same bilinear form as in w3/w4, by Schur); K^a = C_- J Gamma^a
+  Gamma_(4) symmetric on S+ (2e-15), K^0 = -1 (definite); K^a Khat^b + K^b Khat^a = 2 eta^ab (2.6e-15); spinor rep
+  Sigma(X) = (1/4) X_AB Gamma^A Gamma^B represents random X (3.8e-15); W4's identity K^a = -Gamma_0 Gamma^a on S+
+  confirmed (1.9e-15).
+4.2 Loop. Pi^{mu nu}_ij = c0 L sum_ab tr(B_i^mu Khat^a B_j^nu Khat^b) S_ab with S_ab = p^2 eta_ab + 2 p_a p_b, c0 from
+  QED (M1). Block structure: largest loop-tensor norm between different blocks 2.4e-14; boosts 9e-29 (zero); vertices
+  with a coupling: so(6) 60, so(4) 24, boosts 0, Lorentz 12, mixed V+ 24, mixed V- 48 (W3 C4's pattern). Lorentz block:
+  induced form rank 3 at generic p, range inside the axial subspace (4.5e-16), transverse Maxwell form for S^d (3e-16).
+  Mixed V+ (I = v1): only the 4 diagonal components x_aa couple; only the trace mode gets a term (healthy scalar,
+  rest-frame 0.303964, spacelike -0.303964); cross blocks <= 1e-17. Mixed V- (I = s1): 12 off-diagonal components;
+  only the antisymmetric modes, +0.050661 on all six in the rest frame, (-,-,+,+,+,+) in a spacelike frame.
+4.3 Tree level (r2_tree.py, sympy, exact Hessians from the polynomial; own parametrisation omega_ab lowered, x_a mu
+  lowered). Graviton TT form / k^2 = -2 for s = +1 and +2 for s = -1 (both polarisations, timelike and spacelike k):
+  healthy needs s = -1, as W3/W4; the effective h form has 10 null directions. Axial: A_de = -6 (1 + 8(t1 - t2)) eta_de
+  for S^d, independent of t3, checked at four torsion sets (L = -3 (1 + 8(t1-t2)) S_mu S^mu, mostly minus). Mixed,
+  Hessians for normalised modes: V+ trace 3 - f^2/4; V+ antisymmetric electric -(1 + 8tV - f^2/4), magnetic +(...);
+  V- exactly minus these (W3's mirror); symmetric traceless (t = f = 0) signature (3,6) for V+, (6,3) for V-;
+  all cross blocks <= 1e-15. Degeneracy loci f^2 = 12 M^2, tV = -1/8 + f^2/32, t1 - t2 = -1/8: as W4 says.
+4.4 Poles (r3_poles.py): from the referee's matrices, rest-frame pencils give the corrected closed forms of M1 exactly;
+  tachyon triplet (axial), tachyon singlet (V+), tachyon triplet + healthy triplet (V-). Labels as W4.
+4.5 Item 2, the tachyon sign by a physical argument.
+  (a) Hand derivation: for a totally antisymmetric contortion K_abc = eps_abcd S^d, R(Gamma_LC + K) = R_LC - K_abc K^abc
+      + total derivative, and K.K = -6 S.S, so (M^2/2) R contains +3 M^2 S_mu S^mu in mostly plus, i.e. -3 M^2 S_mu S^mu
+      in mostly minus: the opposite sign to a healthy Proca mass term. Matches the referee's tree code (A = -6 eta).
+  (b) Literature, same conventions in one source: I.L. Shapiro, "Physical aspects of the space-time torsion",
+      Phys. Rept. 357 (2002) 113, arXiv:hep-th/0103093 (opened: PDF pp. 9-11, 80-82, and the arXiv HTML text). Eq.
+      (2.16) T_abm = ... - (1/6) eps_abmn S^n; (2.17) R-tilde = R - 2 nabla T - (4/3) T^2 + (1/2) q^2 + (1/24) S_a S^a;
+      (2.18) S_EC = -(1/kappa^2) int sqrt(-g) R-tilde, the same sign as his Einstein-Hilbert action; (2.23)
+      S_0 = int sqrt(-g) {(1/2) g^mn d phi d phi - V}, so the signature is mostly minus; (5.23) and (5.26): a healthy
+      massive (axial) vector is -(1/4) S_mn S^mn + (1/2) M^2 S_m S^m with the fermion coupling eta S_m (minimal
+      |eta| = 1/8, per the extracted text). So the Einstein-Cartan term -(1/(24 kappa^2)) S^2 is a Proca term with
+      M^2 = -1/(12 kappa^2) < 0. With the one-loop divergence (2/3) eta^2 S_mn^2 per Dirac fermion (Shapiro ch. 3, as
+      reported by the text extraction; that page not viewed), i.e. the QED coefficient, and 24 Dirac-equivalents (48
+      Weyl), Z = (1/2) L/(16 pi^2), and the pole is m^2 = -(M^2/24)/Z = -(4/3) pi^2 M^2 per unit L: the referee's value,
+      half of W4's.
+  (c) Hehl-Datta: integrating S out of -(M^2/48) S^2 + eta S.J5 gives L_eff = +(3/16) J5.J5/M^2 = +(3 pi G/2) J5.J5
+      (mostly minus), whereas exchange of a healthy heavy vector gives -(g^2/2m^2) J.J (mostly minus). The Einstein-
+      Cartan contact interaction therefore has the sign of a tachyonic, not a healthy, axial vector. Its size agrees
+      with A. Perez and C. Rovelli, "Physical effects of the Immirzi parameter", arXiv:gr-qc/0505081 (opened, pp. 1-3),
+      eq. (15): -(3/2) pi G gamma^2/(gamma^2+1) int e (psibar g5 g_A psi)(psibar g5 g^A psi), whose gamma -> infinity
+      limit is the Einstein-Cartan value; the signature is not stated on those pages, so (15) is used for the magnitude
+      only. The same logic for the V+ trace scalar: integrating out c from +(1/2)(3 - f^2/4) c^2 + y c O gives
+      -y^2 O^2/(2(3 - f^2/4)), opposite to healthy scalar exchange (+y^2 O^2/2m^2).
+      Not opened: Hehl-Datta 1971; Belyaev-Shapiro 1998/1999; Freidel-Minic-Takeuchi (hep-th/0507253).
+4.6 Item 3. Thresholds: reference 8.1548 (exact 6.0), central 0.3679, x10 81.548 / 3.679: reproduced. D3: numerical
+  maximum of y(log(1/y) + c) on (0,1] = 0.3679, 1.000, 2.000 for c = 0, 1, 2 (e^(c-1) = 2.718 for c = 2): confirmed;
+  the frozen formula is conservative. NATURAL-CENTRAL follows from the frozen rule with W4's or the corrected numbers.
+  Bosonic loops: confirmed for the mixed connection (unitary gauge; the only bosonic vertices with omega_mix are
+  omega_mix^2 times h, dw_internal, dw_boost or (omega_mix)^2, with no derivative on omega_mix; e.g. F^{IJ} contains
+  omega^I_a omega^aJ, so the so(6)/so(4)/boost Yang-Mills terms give d(omega_int) omega_mix omega_mix), and extended to
+  the contortion in S5.
+4.7 Not an issue: the loop formula's sign is fixed once for all vertices; B is antisymmetric and Khat symmetric, so
+  the trace is symmetric in (a,b) automatically; the induced forms are healthy (spectral positivity), as computed.
+
+======================================================================================================================
+5. DETAIL: N2, N2d, N3 (items 4-5)
+======================================================================================================================
+5.1 N2a (r4_parity.py, referee basis). For each of x3, x1x2x3, t, t x3, t x1x2x3: all 512 Spin elements split into
+  two classes of 256; every member classified combinatorially, 24 random members per class checked numerically
+  (0 mismatches). Results identical to W4 R4: spatial reflections: Spin_0 class N = +1, sigma(J, G4, G6) = (-,-,+),
+  su(2)_L <-> su(2)_R, P-type; Spin-only class N = -1, (-,+,-), CP-type. t: Spin_0 class V+ odd, N = +1, CP-type
+  internal action (det V+ = -1); Spin-only class V- odd, P-type internal action. t x3 and t x1x2x3: Spin_0 class odd on
+  both, D-parity (+,-,-); Spin-only class trivial internal action. The vacuum blocks are preserved in every case.
+  Identity used: Gamma_* = J Gamma_(6) Gamma_(4) exactly, so sigma_J sigma_6 sigma_4 = +1 on S+.
+5.2 N2b with different representatives (P_LR = x3.s2 and x1x2x3.s1s3s4; CP = x3.v4; T_lock = t.v3; T_Sym2 =
+  t.s1s2s3; PT_lock = t x1x2x3.v2s3; C_LR = v5.s4 and v1v2v3.s2). The fermion rule N(S) sigma_X(S) holds on the
+  explicit kinetic matrices and on the boost currents (with the adjoint action on Sigma_b), deviation <= 3.2e-15.
+  Structures: X = 1 antisymmetric (no derivative term), boost current 0/96; X = J symmetric (32,32), 96/96; X = G4
+  antisymmetric, 96/96; X = J G4 symmetric (0,64), 0/96. Signs: identical to W4 R5 for every listed term, including
+  theta_L + theta_R odd and theta_L - theta_R even under P_LR, and the reverse pair under C_LR. The theta_L/theta_R
+  correction to W3 R6 is right (P maps theta_L tr F_L^2 to -theta_L tr F_R^2).
+5.3 N2c: (i), (ii) confirmed; (iii) confirmed with S1; (iv) see M2. Verdict LOCKED: confirmed (the frozen definition
+  needs only (i)-(ii) and the term lists).
+5.4 N2d (r5_scales.py): v_R = 1.1816e14 GeV; (v_R/Lambda_A)^2 = 1.83e-5, (v_R/Mbar)^2 = 2.35e-9, one-loop
+  (1/16pi^2)(m_R/M_b)^2 = 1.74e-5; with r_max = 0.133, tau_p ~ 6.6e49 and 8.2e49 yr. Confirmed. The operator structure
+  (P-odd current x (|D_R|^2 - |D_L|^2)/Lambda^2) is P-even and allowed under (O0) with Spin_0; note it is C_LR-odd, so
+  with the full Spin(7,7) it is forbidden while the dimension-4 X = G4 current itself is allowed (consistent with R6 (iii)).
+  R9's scenario-B figure (order-one coupling at M_b >= 1e17 GeV gives tau_p >= 1e39 yr): 1.3e39 yr by M_b^4 scaling.
+5.5 N3 (r5_scales.py; RGE structure reused from w3 as permitted, coefficients recomputed). Below M_b: b = (14/3, -11/3,
+  -11/3) and B = [[1759/6, 153/2, 153/2], [765/2, 584/3, 3], [765/2, 3, 584/3]] from the representation data; control
+  M_U = 8.63118e14 GeV. Above M_b, by hand: gauge + boosts 11/3 (C2(adj) + T(6,2,2)) = 88/3 for SU(4) (4 + 4) and SU(2)
+  (2 + 6); Goldstones real (6,2,2): -2/3, -1; fermions -4, -4; W1 scalars -6 (SU(4): 2 x 9/3), -7 (SU(2): (20 + 1)/3).
+  b_4 - b_L = 4/3 (W1) or 1/3. Self-consistent M_b = 5.0417e14 (x0.584), 6.4512e14, 7.5457e14, 8.0254e14 GeV; gaps 151,
+  578, 101, 465; hierarchy 4.39e-5 to 1.11e-4; largest shift x1.713: STABLE. All W4 numbers reproduced.
+
+======================================================================================================================
+6. ITEM 6: RECORD AND NOVELTY
+======================================================================================================================
+Grep of spectral_route_2026-09/, crux_paper/ and the rest of v94 (W4's own files excluded):
+- "gauged D-parity": present before W4 as a concept and a test. gauge_bundle_mechanisms_2026-10-14/NOTE.md l.149
+  ("B7.1 gauged D-parity") and working/B_holding.txt l.47-56 ("with gauged CRT this gauges D = C4 o LR (PS x| Z2^D,
+  walls bounded by strings)"); RESULTS_2026-10-27_test_b71.md and results/b71_run*; counting_route_2026-10-27/NOTE.md l.4;
+  old_ideas_audit_2026-10-25/NOTE.md l.32; dynamics_blueprint_2026-10/NOTE.md l.1193; crux.tex Remark num:prop:b71
+  (l.3068-3080: gauged parity "and its extension by the internal Z2 composing that parity with colour conjugation", i.e.
+  D-parity); and crux.tex l.730-732 already contrasts Maiezza-Nesti's P-type parity with "the C-type symmetry that SO(10)
+  supplies", i.e. D-parity as a gauge element of the connected SO(10); soldering_2026-10/NOTE.md l.254 has the compact
+  analogue (Gr(6,10) = SO(10)/S(O(6) x O(4)), "pi_1 = Z2 (D-parity strings)"). Absent before W4: D-parity as an element
+  of the NON-IDENTITY component of Spin(6,4) inside Spin(7,7), and "g_L = g_R from gauge invariance" in that form.
+- "induced torsion tachyon": no hit before W4 (patterns "torsion...tachyon", "axial torsion", "Hehl-Datta", "induced
+  kinetic" in the torsion sense). Nearest: W3 R3/M4, tree-level Yang-Mills terms for the Lorentz block give tachyons and
+  ghosts at natural kappa_L (w3_gravity_run3_output.txt l.105-116). The referee checked whether W3's "tachyon at -1 for
+  kappa_L = +1" is the axial mode (r2b_lorentz_ym.py): on the axial subspace the Lorentz Yang-Mills form is not of Maxwell
+  type (S^0 gets an w^2 term of opposite sign), and the -1 is the S^0 component's pole; the spatial axial components
+  alone would sit at -1.5 but mix with the tensor part. So W3 did not have the fermion-induced axial tachyon.
+- "parity locked to spacetime orientation via the gauge group": present. W2 (W2_SPECIALIST_NOTE.md l.29-30: the frame
+  part of parity lies in the identity component of Spin(7,7)); P0_RESULTS.md l.117-118 (frame parts of T and PT not in
+  the identity component); W3 R6/S4; crux.tex l.729-731 (Maiezza-Nesti cited for P-type parity from spatial inversion
+  and an internal gauge rotation).
+Maiezza and Nesti, "Parity from gauge symmetry", EPJC 82 (2022) 491, arXiv:2111.11076 (opened, pp. 2-6). They have:
+P = U(pi), a continuous internal rotation, with calligraphic P = I_s o P (identity component); in SO(7,7), P from the
+spatial SO(4) and "a new discrete symmetry, amounting to time-reversal plus SU(4) color conjugation, named T_col" from
+the time-like SO(6); P acts linearly, T-type symmetries antilinearly; theta F F and the Immirzi term are gauge invariant
+but I_s-odd, and invariance under full diffeomorphisms including reflections removes P-violating terms (they note this
+as a strong-CP option). They do not discuss Spin vs Spin_0, D-parity or C in SO(7,7) (C appears only for SO(11,3)).
+Judgement:
+- Reproductions: R4 (P-type compensator in the identity component; the V+-odd time compensator = their T_col), R6 (i)
+  ((O0) removes theta, Holst, Nieh-Yan = their full-diffeomorphism statement), R6 (ii), R6 (iv). D4 says this correctly.
+- New, small: the explicit Spin_0 / Spin split of every compensator class with spinor norms; C_LR in the non-identity
+  component and its consequences (but gauged D-parity is in the record, and D-parity as a gauge element of the
+  connected SO(10) is standard and already named in crux l.731-732; the original SO(10) papers were not opened here);
+  the theta_L/theta_R correction (internal to W3); the class-N table of majorant-dependent fermion structures and boost currents with the
+  C_LR and T columns (an extension of W3 M5); N2d.
+- N1's fermion-induced axial-torsion tachyon: new to the record; its ingredients (Einstein-Cartan sign, the QED-like
+  induced coefficient) are textbook, and the referee did not find the tachyon stated explicitly in the parts of
+  Shapiro's review read.
+
+======================================================================================================================
+7. LEDGER (R9, R10)
+======================================================================================================================
+REFORMULATION stands: no declared input is removed and nothing beyond a generic left-right-symmetric PS model is
+predicted. Overstatements: S1 (Spin(7,7) option presented as gauge invariance "alone"), M2 (time reversal "locked"),
+m3 ("technically natural"), and the pre-correction margins (M1). After M1 the radiative-stability claim for the
+auxiliary connection holds at central parameters with thinner margins (3-4.5 %), fails for the V+ scalar at the box edge
+under the pessimistic allowance, and fails outright at a non-reduced-Planck cutoff.
+
+======================================================================================================================
+8. FILES (working/referee_w4/)
+======================================================================================================================
+r_common.py        Clifford algebra in the referee basis, field parametrisations, mode bases.
+r0_integral.py     momentum structure (sympy + numerical shell integral)       -> r0_integral_run1_output.txt
+r1_loop.py         induced forms, absolute calibration on QED and Weyl         -> r1_loop_run1_output.txt, r1_loop_output.json
+r2_tree.py         own sympy linearisation, graviton sign, mixed/axial forms   -> r2_tree_run1_output.txt, r2_tree_output.json
+r2b_lorentz_ym.py  W3's Lorentz-YM tachyon vs the axial mode (novelty check)   -> r2b_lorentz_ym_run1_output.txt
+r3_poles.py        pencils, thresholds, D3, margins, variants, F_bad           -> r3_poles_run1_output.txt, r3_poles_output.json
+r4_parity.py       N2a/N2b/C_LR in the referee basis                           -> r4_parity_run2_output.txt, r4_parity_output.json
+                   (run 1 was stopped after 3 min for speed before printing anything; its empty log is kept as
+                   r4_parity_run1_KILLED_too_slow_empty_output.txt; its python process was terminated and checked gone)
+r5_scales.py       N3 and N2d                                                   -> r5_scales_run1_output.txt, r5_scales_output.json
+r6_misc.py         K^a = -Gamma_0 Gamma^a; T' and T_lock bookkeeping; C_LR^2    -> r6_misc_run1_output.txt
+Every run finished in under a minute (the longest, r4 run 2, took 36 s). No file outside working/referee_w4/ and this
+report was created or modified.

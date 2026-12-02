@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------- 22. the full diffeomorphism group and the volume mode (Remarks 5.2, 6.5)
+
+def check_full_diffeo_and_volume_mode(rng):
+    lam = sp.Symbol("lam")
+    ok = True
+    for name in ["(1,2)", "(1,3)", "(2,2)", "(1,4)"]:
+        signs = SIGS[name]
+        n = len(signs)
+        p = sum(1 for s in signs if s > 0)
+        g = idiag(signs)                                                  # g = g^-1 for diag(+-1)
+        for _ in range(3):
+            k = integer_null(p, n - p, rng)
+            ann = sp.Matrix([[s * c for s, c in zip(signs, k)]]).nullspace()   # {xi : <k,xi> = 0}, dimension n - 1
+            ok &= len(ann) == n - 1
+            planes = [sym_prod(k, list(v)) for v in ann]
+            ok &= all(sp.expand(dewitt(g, a, b, lam)) == 0 for a in planes for b in planes)   # totally null, every lam
+            ok &= all(sp.expand(dewitt(g, g, a, lam)) == 0 for a in planes)                    # orthogonal to g
+            ok &= sp.solve(sp.Eq(dewitt(g, g, g, lam), 0), lam) == [sp.Rational(-1, n)]      # g added: lam = -1/n
+            xi = rand_cov(n, rng)
+            while ip(k, xi, signs) == 0:
+                xi = rand_cov(n, rng)
+            full = sp.expand(dewitt(g, sym_prod(k, xi), sym_prod(k, xi), lam))             # (2 + 4 lam) <k,xi>^2
+            ok &= sp.solve(sp.Eq(full, 0), lam) == [sp.Rational(-1, 2)]
+            ok &= sp.solve([full, dewitt(g, g, g, lam)], lam) == []                          # all of N_k and g: none
+    report("Remark 5.2: for null k the gauge planes {k.xi : <k,xi> = 0} of the volume-preserving diffeomorphisms are "
+           "totally null and orthogonal to g for every G_lam; with g added the DeWitt solutions are exactly lam = -1/n; "
+           "with all of N_k and g there is none; signatures (1,2), (1,3), (2,2), (1,4) [exact]", ok)
+    ok = True
+    a, c, Lam = sp.symbols("a c Lambda", positive=True)
+    for n in range(3, 7):
+        I = -c * (n * (n - 1) * a ** (n - 2) - 2 * Lam * a ** n)       # -c Int vol (R - 2 Lambda), round S^n of radius a
+        sol = sp.solve(sp.diff(I, a), Lam)
+        ok &= len(sol) == 1 and sp.simplify(sol[0] - sp.Rational((n - 1) * (n - 2), 2) / a ** 2) == 0
+        kap = (n - 1) / a ** 2                                           # R_mn = kappa g_mn on the sphere of radius a
+        ok &= sp.simplify(sol[0] - sp.Rational(n - 2, 2) * kap) == 0     # Lambda = (n-2) kappa/2, as in Remark 4.7(a)
+        d2 = sp.simplify(sp.diff(I, a, 2).subs(Lam, sol[0]))
+        ok &= sp.simplify(d2 - 2 * c * n * (n - 1) * (n - 2) * a ** (n - 4)) == 0
+        gm = idiag([1] * n)
+        ok &= sp.expand(dewitt(gm, gm, gm, lam) - n * (1 + n * lam)) == 0
+        H = sym_hmat(n)[0].tolist()
+        ok &= sp.expand(dewitt(gm, gm, H, lam) - (1 + n * lam) * trace(H)) == 0
+    report("Remark 6.5: on S^n (n = 3..6) the constant mode h = g has G_lam-norm n(1 + n lam) per unit volume, and "
+           "G_lam(g,h) = (1 + n lam) tr(g^-1 h), so it is orthogonal to the gauge modes; along the round spheres of "
+           "radius a, with I = -c Int vol (R - 2 Lambda), the saddle is Lambda = (n-1)(n-2)/(2a^2) = (n-2) kappa/2, and "
+           "there d^2I/da^2 = 2c n(n-1)(n-2) a^(n-4) > 0 [symbolic]", ok)
+
+

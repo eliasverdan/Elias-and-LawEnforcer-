@@ -1,0 +1,29 @@
+# Registered protected parent junction construction
+
+9 September 2026. The user authorized the next target: construct an actual parent-symmetric junction, specify its variational domain, and count the remaining independent coefficients. This is a new quadratic gauge/fermion successor module. It preserves the old action, Cards, registrations and results and opens no numbered gate.
+
+## Selected construction, before finite checks
+
+Both positive-length edges carry H=(SU(4) x Spin(5))/diag Z2 and three physical Dirac families in R=(4,4). Bulk masses are H- and common-family-U(3)-scalar, one real mass per edge; each simple gauge factor has its own positive bulk density on each edge. The main construction uses a **hard diagonal H gauge weld** at J: a fixed bundle isomorphism identifies gauge values and tangential connections, with the flux-sum equation from variation. There is no physical junction sigma in this module and no imposed fermion continuity.
+
+Fermion source polarizations at J are uniformly L on the short full R and uniformly R on the long full R. They commute with H. Their positive source kinetics are k_s I and k_l I, and their physical cross bridge is lambda I after canonical identification. These are two independent positive real coefficients and one complex coefficient. Each far end retains the mixed source choice L on the Spin(4) plus summand and R on its minus summand. The short far gauge reduction is the old G_s. The long far reduction is G, explicitly relocating the old junction Standard Model reduction there and reducing the old long-far K further. All fixed H-breaking data are thus a positive graph distance away from J.
+
+This is a replacement of the junction/gauge/fermion domain. The original 312-coefficient scalar action, sigma action, bulk split masses and colour-specific PQ interaction are not automatically compatible with H and are not transplanted. No gravitational, scalar, PQ or full quantum completion of the successor is asserted. A soft (H_s x H_l)/H_diag link is a comparison only; its additional current interactions and independent gauge anomalies must be distinguished from the selected weld.
+
+Preliminary analytic work predicts an actual H-local bridge space of complex dimension one, four real junction fermion coefficients and eight far kinetic coefficients in the fixed-background quadratic one-tangential-derivative truncation. The total twelve is a count of boundary fermion inputs in this truncation, not the whole action or all EFT operators.
+
+## Frozen checks and analytic obligations
+
+1. Reconstruct exact H, G_s and G representation matrices and verify uniform junction polarization commutes with H. Verify six local G projectors are forbidden at the H weld except for their common scalar sum; retain the correct finite-basis meaning of these tests.
+2. Derive the fermion Green form, polarization action, positive augmented norm and natural source row. Give a self-adjoint compact-resolvent proof for the constant-background normal operator, with all source/complementary traces and no extra fermion continuity condition. Verify the finite polarization/Green identities and formal Hermitian bridge cancellation.
+3. Derive the welded gauge value and flux domain and its first-order normal/ghost pairing. For short far G_s and long far G, compute exact intersection dimensions at aligned and a specified generic Spin(5) rotation. The predicted index h0-h1 is 8, with (h0,h1)=(12,4) at alignment and (9,1) generically. Check the four real aligned normal directions have weak Casimir3/4 and squared hypercharge1/4. These are gauge/domain counts, not a vacuum selection.
+4. At aligned holonomy solve the complete zero-mass source equations including both far caps, arbitrary finite lambda and H-scalar bulk masses. Check eight L plus eight R internal modes per family, with the SM+sterile chiral representation after charge conjugation. Count endpoint local anomaly polynomials and diagonal-junction cancellation; do not infer the full global/quotient/quantum regulator theorem.
+5. Derive the massless Euclidean far-response functions for same and opposite source chirality. Verify the transfer and difference identities symbolically and against direct two-by-two transfer at pL in {.1,1,4}, far z=p k_F in {0,.1,1,10}. Verify positive denominators for p>0 and the analytic uniform bound 2/sinh(2pL) for response differences. The actual full determinant keeps the caps, including zero-mode factors. Do not treat arbitrary far-coefficient vacuum-energy differences as ultraviolet finite.
+6. Prove how an allowed remote kinetic variation affects a nonzero isolated normal pole through the positive augmented norm. This is a spectral sensitivity statement for the new module, not reuse of the old mass ratio or one-loop stable-vacuum witness. No new vacuum scan, pole fit or empirical calibration is registered.
+7. Audit all other allowed coefficients: bulk masses/densities, boundary gauge terms and higher operators. State what local H protects, which numerical coefficient relations it does not protect, and whether any proposed further elimination is an additional action assumption.
+
+## Reporting boundaries
+
+Exact matrix controls transcribe the written analytic construction. Finite node comparisons do not prove a continuum bound; the algebraic response identity supplies that bound. Local perturbative anomaly cancellation and a positive classical quadratic domain do not establish quantum Ward identities, an interacting regulator, global anomalies or a coupled stable vacuum. No previous vacuum or spectrum calculation is inherited across the domain change.
+
+Preserve SHA-256 hashes of the previous parent registration/checker/result, the Card and generator package. New outputs use PROTECTED_PARENT_JUNCTION_2026-09-09. This registration remains frozen.

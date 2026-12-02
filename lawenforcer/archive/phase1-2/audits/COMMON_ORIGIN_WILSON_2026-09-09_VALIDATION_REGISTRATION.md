@@ -1,0 +1,5 @@
+# Explicit finite-connector gauge validation
+
+9 September 2026, after the 34-control common-origin result and independent review. The original connector addendum's finite-d matrix check was implemented explicitly for fermions; the gauge controls covered the five main profiles but not the separate d=.2 connector. The analytic gauge construction was independently verified. This supplemental check closes the numerical coverage gap and preserves the original source and result.
+
+At the already registered side lengths .25 and 1, connector length .2, all three gauge densities one, momenta .07,.7,2.3 and angles .4,1.1,2.5, assemble the full 83-by-83 gauge form on trace dimensions (21,25,25,12). Keep both distinct connector entrance values. Eliminate the 50 interior coordinates by a Schur complement, retain their determinant cap, and compare the result to the complete 33-by-33 interval form at total length 1.45. Check positivity, cap angle independence and the exact three-factor relative determinant to tolerance 1e-8. No new vacuum or parameter search is added.

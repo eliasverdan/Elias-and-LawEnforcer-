@@ -1,0 +1,96 @@
+BRIEF: TEST GL-C -- is W1's strong-coupling scale a controlled prediction? (6 Nov 2026)
+
+Read working/BRIEF_COMMON.txt first: its rules apply.
+
+Your folder and files
+- Subfolder: N/gl_mechanisms_2026-11-06/glc/.
+- Protocol: working/GLC_PROTOCOL.txt; witness: working/GLC_FREEZE_WITNESS.txt.
+- Report: glc/GLC_REPORT.txt; progress: glc/PROGRESS.txt.
+
+The question
+W1's Gildener-Weinberg (GW) vacuum on D5 reaches the band only near the strong-coupling end of the norm coupling
+lambda_N at Lambda_b. In the record:
+- at Lambda_b = 1e16 GeV and lambda_N = 30, M_WR = 5.1e13-6.2e13 GeV, which is in the band (W1 R5);
+- for Lambda_b >= 3e16, M_WR stays above the band for lambda_N <= 30: 1.52e14 GeV at 3e16 and 5.0e14 GeV at 1e17 (W1
+  S6).
+So near the strong end M_WR ~ Lambda_b/(160-200). The brainstorm (NOTE.md sections 2.1(b) and 2.4) reads this as a
+compositeness boundary condition: the scalars form at Lambda_b, with the self-coupling at its strong limit. The limit
+would then attract the running, and lambda_N would become a limit rather than a declared number.
+
+The record's caveats:
+- the in-band lambda_N >= 0.62 sit 0.6-0.9 e-folds below the one-loop Landau pole (W1 S2);
+- two-loop gauge running combined with a factor-two rise of the scale moves every in-band point out (~7.9e13 against the
+  band edge 7.681e13; W1 S1);
+- the large-n question was left open (W1 m4).
+Decide whether the strong-coupling statement survives higher orders, and whether it agrees with m_R computed from the
+scenario's own heavy spectrum.
+
+Parts (the protocol fixes the details)
+C1. The limit.
+- Compute M_WR at lambda_N -> infinity at Lambda_b, for example lambda_N in {30, 1e2, 1e3, 1e4}, showing convergence; or
+  integrate 1/lambda.
+- Lambda_b: a log grid from about 2e15 to 1e17 GeV.
+- Majorana couplings: at least f_max in {1e-5, 0.3, 0.4, 0.5, 0.5681} with W1's patterns S, H, D, or a justified subset.
+- Output:
+  - the ratio Lambda_b/M_WR at the limit, as a function of Lambda_b and f;
+  - the Lambda_b window that puts M_WR in the band;
+  - whether W1's other K-conditions still hold there: D5 flat first, B > 0, no negative spherical Hessian (W1 S3/S4).
+C2. Higher orders.
+(a) The pure-scalar two-loop terms of the quartic RGEs.
+    - Preferred method: evaluate them in functional form on sample points and fit them onto W1's 37-invariant basis,
+      as w1/betacore.py does at one loop. A three-index tensor V_abc(phi) = lambda_abcd phi_d has 128^3 entries, which
+      is affordable.
+    - Validate on controls:
+      - the O(n) model's two-loop coefficient, -(3n+14)/3 g^3/(16 pi^2)^2 for V = (g/4!)(phi.phi)^2 (W1's norm
+        coupling is g = 6 lambda_N);
+      - the SM Higgs two-loop lambda^3 term.
+    - Take the general two-loop formula from the literature (Machacek-Vaughn 1984-85; Luo-Wang-Xiao, hep-ph/0211440),
+      and cite it.
+(b) Two-loop gauge running: W1's V-2L code, w1/v2l.py and w1/v2l_largef.py.
+(c) The remaining two-loop gauge-scalar and Yukawa terms in the quartic RGEs. Implement them if feasible. Otherwise
+    bound them, and say exactly how.
+(d) The renormalisation-scale variation of W1's method 2 (w1/gw_check.py), at the limit points.
+Also compare the one-loop limit with the large-n (bubble-chain) expectation for the norm coupling.
+C3. Self-consistent thresholds.
+- At the in-band limit points, take the heavy spectrum the GW vacuum itself predicts:
+  - the vectors (W_R, Z', leptoquark vectors);
+  - the scalars, from the radiative potential at D5, including the light scalon (mass^2 = 8 B v^2) and the Delta_L
+    and bidoublet components;
+  - the nu_R masses from the f couplings.
+- The SM needs one doublet light. Treat it as tuned light (declared, input (v)) and say what you assume for the second
+  doublet.
+- Recompute m_R with one-loop threshold matching, using the record's machinery:
+  - N/proton_decay_audit_2026-10-29/working/i2_running.py (two-loop running to the parity matching);
+  - i4_thresholds_dim5.py, part T2 (Hall's formula, leading-log thresholds);
+  - i9_mR_pdg_inputs.py (inputs);
+  - audit_common.py.
+- The record's generic threshold band is x0.6 to x1.7 (90 % range, crux_paper/crux.tex Remark decl:rem:scale).
+- Then compare M_WR(GW) with m_R(own thresholds).
+
+Verdict words (suggested; you may refine them, but fix them before computing)
+- C1: ASYMPTOTE if M_WR converges as lambda_N -> infinity (change below 2 % between the two largest values); else
+  NO-ASYMPTOTE.
+- C2: at the limit points, the shift of M_WR under (a), (b), (c) [computed or bounded] and (d), combined:
+  - CONTROLLED if the total moves M_WR by less than a factor 1.25;
+  - SHIFTED if by 1.25-2;
+  - UNCONTROLLED beyond 2.
+- C3: CONSISTENT if M_WR(GW) lies inside the self-consistent m_R band at some point of the window; INCONSISTENT
+  otherwise.
+- Overall, under R5: this test cannot lower the count by itself. Report "lambda_N REMOVED as a limit" only if C1 is
+  ASYMPTOTE and C2 is CONTROLLED. Lambda_b remains declared in every case.
+
+Files to read (targeted; do not read the whole record)
+- N/gauge_loop_so77_2026-11-05/working/W1_PROTOCOL.txt, all of it.
+- N/gauge_loop_so77_2026-11-05/REPORT.md, sections 1, 4 and 12.
+- W1 code in N/gauge_loop_so77_2026-11-05/w1/:
+  - ps_model.py (the model);
+  - fields.py (content and coordinates);
+  - betacore.py (the one-loop engine);
+  - fastv2.py;
+  - w1_fit.py, which builds w1_dense.pkl;
+  - w1_rg.py (the RG runner);
+  - w1_scan.py, w1_analyze.py, w1_controls.py;
+  - gw_check.py, k3_scan.py, v2l.py, v2l_largef.py.
+  Also phase0/pscore.py.
+- The proton-audit scripts above.
+- crux_paper/crux.tex: Remark decl:rem:scale (search "How well the scale is known") and Remark sign:neutral.

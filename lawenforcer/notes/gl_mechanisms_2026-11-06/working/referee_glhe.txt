@@ -1,0 +1,128 @@
+REFEREE REPORT -- Test GL-HE (7 Nov 2026)
+Referee files: glhe/referee/ (glhe_lib.py copy with HERE -> glhe/, ref_order.py, ref_beta.py, *_output.txt). At most two
+python processes, no git, no file edited outside this report and glhe/referee/.
+
+SUMMARY
+- The verdict word SURVIVES-TUNED STANDS, but for a different reason than the one stated. Under the frozen s.3.5 width
+  formula, sAF, sAS and sFS have widths 0.015, 0.022 and 0.023 (all >= 1e-2). The < 1e-2 comes only from D3's added
+  "a +-1 % point fails -> bounded by 0.01" clause. What makes the result TUNED under the frozen formula is b84: width
+  about 2e-3 of max|b_R6| (not < 1e-3 as stated). Measured against |b84| itself, the width is about 0.2.
+- R1 (the A point) reproduces exactly. ORDER with 16 random starts (seed 2027) gives D5. The exact-K and no-tilt claims
+  hold.
+- The PQ-charged beta functions check out independently (one analytic check, one fresh projection), and the
+  191 -> 83 reduction holds to fit precision.
+- Freeze integrity holds.
+
+1. FREEZE INTEGRITY -- OK
+- Prefix sha256 (up to and including the marker text, without the newline), recomputed:
+  4642fe95a27ffd55fc002f808ce575c56e6e71688125b1e49e88ce9a99092c2b = witness. assert_frozen() runs in glhe_run.py.
+  glhe_fine.py and glhe_two.py import it through glhe_lib; my run's copy also printed the matching hash.
+- File times (local = UTC+1): basis 14:16Z, fit 14:27Z, controls output 14:36Z. All of these precede the freeze at
+  14:37:42Z and are declared pre-freeze machinery. They are not decisive (no nonzero charged boundary goes through the
+  fit or the matching). A run1 (failed) is at 14:38Z and A run2 at 14:44Z, both after the freeze.
+- D1 (14:39Z) follows the failed run and changes no result. D2 (14:50Z; glhe_two.py mtime 14:50:00Z) comes after A and B
+  and before any two-number output (two.jsonl 18:20Z); it is exploratory. D3 (15:20Z; glhe_fine.py mtime 15:21:53Z)
+  and D4 (15:22Z) come before the first F output (fine log starts 15:47Z UTC). D3/D4 were written after the
+  +-10 % failures were known, but before any finer-step number.
+- Allowed by the frozen text? s.3.5 leaves the case "+-10 % step fails" undecided (bounded by the step, < 0.1), so
+  adding finer steps is a legitimate gap-fill. D3's extra decision clause (a +-1 % point outside the window means
+  width < 0.01, hence TUNED) is NOT the s.3.5 definition (6.0 GeV / |dM_h/dp| / p). See MUST-FIX 1.
+
+2. 191 RUNNING -- OK (independent checks)
+ref_beta.py uses 260 fresh random field points (seed 4242), direct Hessians from the basis, and lstsq projection
+(residuals <= 6e-14):
+- Analytic (new; different from the agent's K2, which covered harmonic holomorphic Q only). For non-harmonic charged
+  Q: sum_k Gm[m,k,Q] cN_k = proj[(phi.phi) Lap Q] + 24 delta_mQ, using the analytic H_N = (phi.phi) 1 + 2 phi phi^T.
+    Q = 84 (RR~PP, PQ 2): max diff 1.3e-12 (scale 144); diagonal 144.000000 = 144.000000.
+    Q = 86 (RR~PS):       max diff 1.1e-12 (scale 24);  diagonal 24.000000 = 24.000000.
+- Fresh projection of Tr(H_Q H_Q') against the stored Gm:
+    (86,86) -> 0.5 Gm[:,86,86]: 6e-13 (scale 2.8). Support: 13 neutral and 2 charged entries. This is the O(b^2)
+      back-reaction (charged x charged -> neutral), allowed by the PQ charges.
+    (84,86): 1.2e-13. (0,86) neutral x charged: 2.3e-13, with support on charged entries only (selection rule T1).
+- Reduction to 83: Gm[charged <- neutral x neutral] 1.1e-11, Gm[neutral <- neutral x charged] 2.6e-12, charged gauge
+  T 8e-13, charged Yukawa F 2.7e-14. "Exact" means exact up to lstsq noise of 1e-11 (scale 480), not structurally
+  zero. That is sufficient: the K4 M_h difference is 4e-8 GeV.
+
+3. RERUN OF THE R6 / idx-134 POINT (ref_order.py, the agent's library unchanged) -- REPRODUCED
+- Fixed point from A's (y, s): y 0.52661853, s 0.00607180, RG 4e-11.
+- Full record with nrand = 16, seed 2027 (agent: 6, seed 77), PQ couplings present in c_e (max charged |c_e| 0.13):
+  ORDER D5, minV -2.4e-17, ok; Lh_min 0.0090 > 0; band, M_WR 1.12297 m_R; M_h 126.2122 GeV;
+  lambda(m_R) -0.0052422; C4 and all true.
+- K(plane) 0.0180910052 = lam_h/2 0.0180910052 (exact). tilt_D5 0.0; charged gradient at n_D5 0.0 (exact).
+- Extra flat_first runs with 32 starts (seeds 11, 12) and a stress test with the charged c_e x 3: results below
+  (ADDENDUM) if they finished before submission.
+Caveat: the start set covers the full sphere of all 248 fields (gls_rg.flat_first: special + Sigma + Gaussian
+random starts). 16 to 32 random starts in 248 dimensions is still a sample, not a proof. The C points (sAF 0.9,
+sFS 1.1) show that ORDER does fail nearby, by minV -4e-4 and -4e-3, so the multistart can find non-D5 minima here.
+
+4. VERDICT WORD, RANGE, INPUT COUNT
+Widths from the frozen formula (central difference, the F records):
+  sAF: M_h(0.99, 1.01) = 129.830, 121.748 -> |dM/dp| 404 GeV -> width 6/404 = 0.0148
+  sAS: 123.681, 129.127 -> 272 -> 0.0220
+  sFS: 123.411, 128.535 -> 256 -> 0.0234
+  b84 (+-0.001 max|b|): 129.297 (C4 FAILS), 123.228 -> 3034 per max|b| -> 1.98e-3 of max|b| (about 0.21 of |b84|)
+  pF 0.69, q 0.23, b85, b86, b93 large (agent's numbers confirmed in sign and size).
+=> SURVIVES-TUNED stands, on b84 alone, with the frozen normalisation by max|b_R6|. With the +-3 % points (sAF
+   135.1 / 109.3) the sAF response is nonlinear but of the same size.
+- "M_h 109-135 over C1-C3 points": correct for the frozen stages plus D3/D4 (109.29 at sAF 1.03, 135.13 at sAF 0.97).
+  The exploratory D2 family extends it to 137.7 (t = 2.0, C1-C3 hold). Say so.
+- Feasible points: 1 (A) + 8 (C) + 14 (F; b84 +0.001, sAS 0.99, sFS 0.99, and the 12 b85/b86/b93 steps), not
+  "13 nearby". The feasible M_h range is 123.2-127.2 (confirmed).
+- Input count: the frozen s.4 rule gives L1's 5 + 4 PQ numbers (A) = 9 beyond lambda_N. The "5 + 2" is a reading
+  supported by b85 and b93 being irrelevant (widths 2.5 and 22) and by D2. It is fair to state, but only after the
+  frozen count.
+
+5. PHYSICS ESTIMATES
+- Heavy-light mixing at one loop. Tree mixing is already in dl_mf (-1.4e-5) and the light state h. The mixing angle is
+  theta ~ |E| / (heavy M4 eigenvalue) ~ 0.03. A one-loop mixing correction is ~ theta^2 lambda_i^2 / 16 pi^2 ~ 1e-5
+  in lambda(m_R). With dM_h/dlambda ~ 290 GeV (from the sAF points), that is <~ 0.01 GeV. Not relevant.
+- The larger hidden uncertainty is the higher-order running. A two-loop or threshold shift of relative size
+  ~ 1/16 pi^2 ~ 0.6 % in the effective portal couplings would move M_h by ~ 400 GeV x 0.006 ~ 2.5 GeV, comparable to
+  the window. This only strengthens TUNED: the point is not stable against the next order at the 2-4 GeV level.
+- sig = -1: this is a discrete second branch (relative sign of the b and tau equations on h's down part). It changes
+  (y, s) at O(1) and needs its own E solve. It cannot remove the existence of the sig = +1 point, so the verdict word
+  stands. It may add or remove other feasible points, so it widens the M_h spread under "accommodation". It is
+  unrun scope, as declared.
+
+MUST-FIX
+M1 The stated reason for TUNED is wrong under the frozen width definition; b84's width is misquoted.
+   OLD (R4 / report s.1): "sAF, sAS, sFS < 0.01 ... b84 < 1e-3 of max|b| (about 5 % of b84 itself)"
+   NEW: "By s.3.5's formula (+-1 % central differences): sAF 0.015, sAS 0.022, sFS 0.023 (>= 1e-2, but both +-1 %
+   points leave the window for sAF; the M_h response is ~ 250-400 GeV per unit relative change). b84: 2.0e-3 of
+   max|b_R6| (about 0.2 of |b84|); its -0.001 point (129.3 GeV) leaves the window. SURVIVES-TUNED is set by b84
+   under the frozen max|b| normalisation. D3's 'a +-1 % point fails -> < 0.01' clause would also give TUNED for sAF,
+   sAS and sFS, but it is stricter than s.3.5 and is not used for the verdict."
+   Also in the VERDICT line: OLD "< 1e-2 in sAF, sAS, sFS and < 1e-3 (of max|b|) in b84" -> NEW "< 1e-2 in b84
+   (2e-3 of max|b|); sAF, sAS, sFS marginal at 0.015-0.023".
+M2 R4 marks b84 -0.001 as feasible. It is not (C4 false, M_h 129.3).
+   OLD "b84 -/+0.001 max|b| (= -/+10 % of b84): 129.3 / 123.2 (feasible)"
+   NEW "... 129.3 (out of window) / 123.2 (feasible)".
+
+SHOULD-FIX
+S1 Input count: give the frozen count first. NEW: "Input count (s.4): 5 + 4 = 9 beyond lambda_N; effectively 5 + 2
+   (b85, b93 irrelevant: widths 2.5, 22)."
+S2 Feasible-point count: "13 nearby points" -> "22 nearby points (8 C, 14 D3/D4)"; the range 123.2-127.2 stands.
+S3 State the D2 extension of the C1-C3 range (to 137.7 GeV, exploratory).
+S4 Three feasible points use the EXT GW convention with minV ~ +1.2-1.5e-3 at c_e (pF 0.9, q 0.9, sAS 0.99). There is
+   no exact flat direction there. This is allowed by the frozen C2, but say so.
+S5 Add the next-order caveat (section 5): ~ 2-3 GeV from a 0.6 % coupling shift, comparable to the window.
+S6 Caveat "16-start check not run": replace with this referee's result (16 starts, seed 2027: D5).
+
+MINOR
+m1 PROGRESS's 15:42Z stamp is self-corrected to 15:38Z. Fine.
+m2 "reduction ... exact": say "exact to fit precision (1e-11 at scale 480)".
+m3 The protocol's T5 "Expected effect: small" is confirmed: the controlled shift is -0.30 GeV.
+
+VERDICTS
+R1 STANDS (reproduced to 1e-9 GeV). R2 STANDS (not rerun; poles are consistent with h's Phi_d part -> 0).
+R3 STANDS. R4 numbers stand, interpretation corrected (M1, M2). Verdict SURVIVES-TUNED STANDS (via b84). R5 reading
+stands with S1.
+
+ADDENDUM (32-start ORDER and the charged x3 stress test)
+Not finished at submission (>25 min). ref_order.py is still running and will append to glhe/referee/ref_order_output.txt; read the lines 'flat_first 32 seed 11/12' and 'charged x3' there. The 16-start result above is the decisive one asked for.
+Update: flat_first with 32 random starts (52 starts in total), seed 11: D5, minV -2.4e-17. ORDER confirmed. Seed 12 and the charged x3 run are still running.
+Final: seed 12 (52 starts): D5, minV -2.4e-17. ORDER at A holds under 16 + 32 + 32 random starts.
+Stress test (charged c_e x 3, neutral part unchanged; not a physics point): ORDER FAILS, non-D5 minimum,
+minV -9.7e-4. With PQ couplings a few times larger, mixed directions open below D5. This is consistent with the
+sAF 0.9 / sFS 1.1 ORDER failures. It adds to the tuning picture but does not change the verdict (SHOULD-FIX S7:
+mention it).

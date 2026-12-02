@@ -1,0 +1,298 @@
+REFEREE REPORT -- GAP 5, THE TWISTED-SECTOR G_3221 HETEROTIC VARIANT (3 Nov 2026)
+Folder: spectral_route_2026-09/notes/gap5_twisted_g3221_2026-11-03/. Brief: ../REFEREE_BRIEF.txt.
+Refereed: PROTOCOL.txt (sha256 1cd91294..., with A1), FREEZE.txt, working/g5_scan.py (cd2c14aa...), g5_scan_output.txt
+(70ae9c78...), g5_scan_run1_crash_output.txt, prefreeze/, and REPORT.txt as of 10:38 (sha256 63875519...).
+Record read: HLC sec. 1-6 and 9; OA sec. 2 (c), 5, 7; UR l.30-82; SPEC K2 (l.95-160) and J2 (l.231-254).
+
+Checks (python -B, OMP/OPENBLAS/MKL_NUM_THREADS=1, all in working/referee_checks/, outputs beside them):
+  r1_integrity.py     hashes; exact reconstruction of the pre-freeze and frozen scripts; ENGINE block; Part A diff
+  r2_partA.py         exact group theory (centre, kernel, lifts of (-1)^F, monodromies); exact Part A recount; floors
+  r4_rge.py           own two-loop solver: coefficients derived by hand and by enumeration, own vectorised RK4, own
+                      matching; one loop in closed form; an UNFILTERED two-loop scan of all 21648 sets (3 s);
+                      comparison with every printed row; prefilter completeness; windows; robustness (r4_rge_output)
+  r4b_refine.py       refined roots (step-converged), Yukawa-term variant, one-loop values (r4b_refine_output)
+  r4c_sens.py         strict lattice; alpha_s +-1 sigma; DR-bar matching (r4c_sens_output)
+  r4d_missed.py       the script's own F2 on its own grid around four missed roots (imports g5_scan.py, read-only)
+  r5_ktk3.py          OA's own form of the variant, kt = k3
+Nothing else was written; nothing committed; notes/safe_ps_full_2026-11-02/ not touched.
+
+=====================================================================================================================
+SUMMARY
+=====================================================================================================================
+GAP5-DEAD is confirmed under the pre-registered strict reading. The run is clean, A1 is a pure crash fix, (K), (Q)
+and (R) are correctly derived, and an independent two-loop solver reproduces every printed row (to 2e-4 decades)
+and finds no window point that the prefilter lost. But the verdict rests on (R), which is this test's own extension
+of K2 (not in HLC), and on the cap g_s <= 1.5 (it flips at 1.57-1.75). The REPORT states both imprecisely, has
+several "no solution" statements that hold only inside the prefilter, has no realisation caveats, and misses five
+record lines. Overall: ACCEPT WITH CORRECTIONS (S1-S8). No correction changes the verdict.
+
+=====================================================================================================================
+R1 INTEGRITY -- CONFIRMED
+=====================================================================================================================
+- sha256 recomputed; all match FREEZE.txt: PROTOCOL.txt 1cd91294... (12834 B), g5_scan.py cd2c14aa... (20166 B),
+  two_step_line_2loop.py 53d1bac3... (7973 B), prefreeze output 7c6b3106... (1624 B), run-1 log 273be31e... (3440 B).
+- PROTOCOL.txt cut at the frozen length (12094 B) hashes to affa4d78...2c50, the frozen hash; the appended part starts
+  with "A1 (2026-11-03 10:18". So the text above AMENDMENTS is unchanged.
+- The run-2 output prints protocol sha256 1cd91294... and script sha256 cd2c14aa... (the A1 hashes, as FREEZE's A1
+  section lists them); the run-1 log prints the frozen affa4d78... and e636c221...; the pre-freeze output prints None
+  and fa0a2032....
+- Pre-freeze claim: restoring line 23 to "PROTO_SHA = None          # filled in after the freeze (FREEZE.txt)" and
+  deleting the two A1 lines (211-212) reproduces fa0a2032... exactly. Restoring line 23 to
+  "PROTO_SHA = 'affa4d78...2c50'   # FREEZE.txt" instead reproduces the frozen e636c221... exactly. So the amended
+  script differs from the frozen one in line 23 and the two inserted guard lines, and in nothing else.
+- ENGINE: g5_scan.py lines 38-154 equal two_step_line_2loop.py lines 10-126 byte for byte (117 lines; LF throughout).
+- Part A: run-2 output lines 3-27 are identical to the run-1 log. Run 2 prints 489 two-loop rows.
+- A1 is legitimate.
+  - The guard returns None only for |ln(mu/M_t)| or |ln(m_R/M_t)| >= 50. Every set the prefilter keeps has
+    -0.55 < ln(m_R/M_t) < ln(mu/M_t) < 43.2, so the guard removes no kept set and changes no printed value. It sits
+    after the unchanged det test and before aL is used. No rule, window, tolerance or range changed.
+  - The singular sets have det proportional to k(77k3 - 336k - 35kt), i.e. 11k3 = 48k + 5kt (e.g. (11;2,2; kt 5)).
+    They all have k3/k > 48/11 > 3, where a3/k3 = aL/k has no solution in the LR phase at all (a3/aL < 3 there). So
+    nothing physical lies near the singularity.
+  - Part A was read before A1, but A1 cannot use it: it is level-set-blind.
+- Minor: the code's prefilter also requires mu <= 1e21, which PROTOCOL sec. 3.2 does not list. Harmless (it would
+  matter only for g_s > 100). The output files are CRLF (redirected stdout); FREEZE's LF claim concerns the frozen
+  sources, which are LF.
+
+=====================================================================================================================
+R2 THE STRICT-K2 CONDITIONS -- CONFIRMED (with three notes for the REPORT: S3)
+=====================================================================================================================
+(a) HLC's theorem with z in U(1)_{B-L}: applicable.
+  - The proof needs z = exp(2 pi i Q), with Q a zero mode of left-moving currents, and the flow that measures z. For
+    a U(1) current the flow is the vertex (Fock) module e^{i alpha phi}, whose lowest weight alpha^2 kappa/2 is exact.
+  - Rationality is not needed: HLC's spectral-flow form (l.174-176) goes through with Q = (3/2)(B-L) - J~_0, which
+    is integral when (-1)^F = c. (K) itself then forces kt rational.
+  - Representatives: another flow realising the same c differs by beta = 2 sqrt6 n (when exp(6 pi i (B-L)) = 1 on
+    every state; (-1)^F = c already forces B-L in Z/3). The weight changes by 6n(n+1)kt, an integer for kt in Z/3.
+  - Premise to state: U(1)_{B-L} is purely left-moving. HLC l.448 excludes right-moving factors, so a B-L mixed with
+    a KK, winding or right-moving U(1) is not covered. PROTOCOL sec. 1 assumes it; the REPORT should say so.
+(b) The weight 3kt/2: right.
+  - With J_T15 J_T15 ~ (kt/2)/z^2, h(b) = q^2/(2 kappa) = (3/8) b^2/kt. The same kappa gives 1/alpha_t = kt/alpha_s
+    (R4).
+  - The flow realising c = exp(2 pi i sqrt6 T15) carries B-L = 2kt (up to orientation), with h = 3kt/2. Its
+    monodromy on B-L = b is 3b/2 mod 1, i.e. the phase exp(3 pi i b) = c.
+  - (K) <=> kt in (2m+1)/3. At kt = k3 it is HLC's "k4 odd".
+(c) (Q) and (R): correctly derived.
+  - The kernel of G_3221 on the content is Z6 = <q, r>, computed by enumeration. q = (c, -1_L, -1_R) has current
+    weight 3kt/2 + k/4 + k/4; r = (w, exp(-2 pi i (B-L))) has k3/3 + 2kt/3.
+  - Both match HLC's quotient argument (l.182-185). At kt = k3, (Q) differs from HLC's k4/2 + kL/4 + kR/4 by the
+    integer k3.
+  - Exact checks over the whole range: (K)+(Q) <=> k odd; (K)+(R) <=> kt an odd integer with k3 = kt (mod 3).
+  - The mutual monodromies of J_c, J_q and J_r are trivial, and J_q, J_r are bosons, in all 1144 strict sets.
+  - Convention only: with the monodromy charge -alpha q of a U(1) flow, the U(1) part of J_r aligned with J_w =
+    (k3, 0) has alpha = +2 sqrt6/3, not -2 sqrt6/3. The weight is unaffected.
+(d) Are (Q) and (R) part of strict K2? Yes, on the record's reading, with two caveats.
+  - SPEC K2 (l.96-97): "The symmetry group of the whole theory is G_F = (Spin(1,3) x G_PS)/<(-1, c)>". HLC l.89-91
+    reads this as "every state is a G_PS representation" and makes the quotient load-bearing (l.249).
+  - For a theory whose gauge group at M_s is only G_3221, the faithful transposition is that every state carries a
+    representation of the image of G_3221 in G_PS, namely G_3221/<q, r>. That is exactly (Q) + (R). On a state with
+    r != 1 the G_3221 action does not factor through G_PS, so (R) is not optional under this reading.
+  - Caveat (i): (R) has no counterpart in HLC, where r = 1 holds automatically inside SU(4). It is this test's [A]
+    extension, though PROTOCOL sec. 1 tags the reading [R; HLC l.249]. And it alone decides the verdict: noR has
+    three window points.
+  - Caveat (ii): literally, a G_3221 theory does not have G_F as its symmetry group. The record (OA, UR) admits
+    variant (c) only through this subgroup reading. Read literally, K2 excludes the variant outright; read only as
+    (-1)^{2s} c = +1, it gives noQR. The protocol's reading is the record-consistent middle one.
+  - At every noR window point, r-violating states are forced, not merely allowed.
+    - For kt not an integer, the theorem's own boson (J_c; O) is a colour singlet with B-L = +-2kt (50/3 at kt 25/3),
+      hence r-violating and fractionally charged.
+    - At (8;7,7; kt 9), h(J_r) = 26/3 is not an integer, so r cannot act trivially (the quotient argument run
+      backwards).
+    - So "Without (R) (fractionally charged colour singlets allowed)" (REPORT sec. 0, 5) should say "required".
+(e) Other central elements realising (-1)^F: none with a different weight under the strict reading.
+  - Six central elements act as (-1)^F on the content: c times the Z6 kernel.
+  - Under the strict reading their currents agree mod 1 in all 1144 strict sets, so no other realisation changes (K).
+  - Under noR/noQR they need not agree. At (8;7,7; kt 25/3) the weights are 1/2 for c and c q, but 1/18, 7/18 and
+    13/18 for the r-lifts.
+  - K2 names c = exp(3 pi i (B-L)) explicitly, so (K) is the canonical relaxed premise. With z = c r^{+-1} the
+    (8;7,7) noR points would fail (only kt = 5 (mod 6) passes); with z = (-1_L, -1_R) every kt passes.
+  - So the relaxed readings are premise-dependent. This does not touch the verdict.
+
+=====================================================================================================================
+R3 WEIGHT FLOORS -- CONFIRMED (one factual slip in the REPORT: S7)
+=====================================================================================================================
+- Formulas: h_SU3(3) = (4/3)/(k3+3), h_SU2(j) = j(j+1)/(k+2), h_U1(b) = (3/8)b^2/kt. Correct, and the same as UR's
+  3/(2kt) + 2/(kR+2) for Delta_R.
+- States: the seven classes of PROTOCOL sec. 1 (Q_R taken as its conjugate) are the ones the variant needs massless.
+  "Massless means h_L = 1" is right in light cone.
+- Exact recount with fractions: 1144 / 10344 / 21648, as printed. Controls 9/10, 41/70 and 73/70 confirmed.
+- 48 sets sit exactly at max h = 1. The float test (0.9999999999999999 or 1.0) keeps them, consistently with h <= 1.
+- Lower bounds: in a unitary theory L_0 = L_0(Sugawara) + L_0(rest), with L_0(rest) >= 0. On any state in a finite
+  representation R of the unbroken currents, L_0(Sugawara) >= C2(R)/(k + h) + q^2/(2 kappa), since the remainder
+  sum_n J_{-n}J_n is positive. This holds in every sector, twisted ones included, because G_3221's currents are
+  unbroken there. So the floors are lower bounds.
+- REPORT sec. 2, "The binding state is always Delta_R (or Delta_L)", is false. Q_L binds in 153 of the 1144 strict
+  sets (2825 of 21648), at small k3 and large k and kt; all of these are far below 1.
+- REPORT sec. 0, "Weights are no obstacle": only the primary floors are computed, and they are lower bounds.
+
+=====================================================================================================================
+R4 PART B -- CONFIRMED (verdict-level); two minor defects (S8)
+=====================================================================================================================
+(a) Matching.
+  - 1/alpha_i = k_i/alpha_s at tree level (Ginsparg 1987), with alpha_t normalised to T15. This is the same kappa as
+    in the weight formula.
+  - At m_R: 1/alpha_Y = 1/alpha_R + (2/3)/alpha_t, so at = 2.5 a1 - 1.5 a2, with g_R = g_L. Correct.
+(b) Kaplunovsky.
+  - M_s = 0.216 g_s Mbar_Pl = 5.27e17 g_s GeV, with g_s^2 = k_i g_i^2 = 4 pi k alpha_L at tree level, as coded. This
+    is the standard form. CANNOT CHECK the 1988 text itself (not re-read).
+  - The relation is for the weakly coupled (supersymmetric, DR-bar) heterotic string. Matching in DR-bar instead of
+    MS-bar (1/alpha - C2(G)/(12 pi)) shifts log10(mu/M_s) by +0.013. Negligible.
+(c) The one-loop prefilter.
+  - Closed form: in the LR phase, I1 = a3 + at and I2 = a3 - 3aL do not run at one loop. So (k3 + kt) I2(m_R) =
+    (k3 - 3k) I1(m_R), which is linear in ln m_R. This reproduces "511 of 21648" and KG-6 (5.683e15, 1.386e10).
+  - Completeness: an unfiltered two-loop scan of all 21648 sets finds no window point, in any reading, that the
+    prefilter drops. CONFIRMED.
+  - The margin is thin. Over two-loop solutions with |log10(mu/M_s)| <= 0.5, the one-loop mismatch exceeds the
+    two-loop one by 0.39-0.66 decades (mean 0.52), against 0.7 allowed (1.0 - 0.3). KG-6's 0.39 at equal levels
+    understates the shift near the window.
+  - Beyond the pre-registered window the prefilter does drop points. At tolerance 0.5 and g_s <= 2.0 it drops three
+    relaxed-reading sets: (14;12,12; 43/3), (15;13,13; 41/3) and (16;14,14; 41/3). And (19;16,16; 65/3) at
+    +0.40 is dropped, at one-loop +1.06.
+  - The REPORT's strict-reading sensitivity statements nevertheless agree with the unfiltered scan.
+  - m_R: two loops exceed one loop by 0.34-0.51 decades, so the cut m_R >= 1e2 at one loop is safe.
+(d) The two-loop solver.
+  - No set has more than one root (520-point m_R grid). The range 1e2-1e19 covers every window candidate (m_R >= 1e4,
+    mu <= 2e18), and m_R < mu is enforced.
+  - Defect: two_loop() skips any grid interval with a None end (no crossing of a3/k3 = aL/k above that m_R). Roots
+    within one step (0.49 decades) of m_R = mu are therefore lost. Confirmed with the script's own F2: four
+    prefiltered sets are missed.
+    - (19;18,18; 5) and (23;22,22; 7) [noQR]; (20;19,19; 17/3) and (24;23,23; 23/3) [noR].
+    - All have g_s 2.16-2.46, |mism| <= 0.28, m_R/mu = 0.67-0.88 and y_nu 31-54.
+    - None can be a window point (g_s > 1.5). The REPORT's "489 two-loop solutions" should be 493.
+(e) Independent reproduction.
+  - Own code throughout. b = (-7, -7/3, -7/3, 7); B = [[-26, 9/2, 9/2, 1/2], [12, 80/3, 3, 27/2], [12, 3, 80/3,
+    27/2], [4, 81/2, 81/2, 115/2]], derived by hand and by enumeration (equal). Own RK4; same SM inputs and
+    top-only Yukawa term.
+  - Controls: KG-2 gives 5.0188e17, 49.339, 43.847; KG-3 gives 3.236e10, 2.315e15.
+  - All 489 printed rows are matched, with |dlog10 mu| and |dlog10 m_R| <= 2e-4 and |dg_s/g_s| <= 3.3e-4.
+  - Refined values (step-converged to 1e-10), as mu, log10(mu/M_s), g_s, m_R:
+      window      (8;7,7; 25/3)  8.247e17 +0.042 1.420 1.278e5 | (8;7,7; 9)    4.854e17 -0.190 1.428 1.250e4
+                  (8;7,7; 23/3)  1.418e18 +0.280 1.411 1.383e6 | (9;8,8; 23/3) 1.279e18 +0.210 1.498 1.254e8
+      non-window  (10;9,9; 7)    1.819e18 +0.341 1.573 3.423e10 | (12;11,11; 9) 5.126e17 -0.254 1.748 3.391e10
+                  (16;15,15; 7)  1.167e18 +0.044 1.999 2.866e15 | (8;7,7; 5)    1.402e19 +1.286 1.376 3.470e10
+                  (8;7,7; 7)     2.466e18 +0.523 1.402 1.586e7  | (3;3,3; 3)    2.315e15 -2.327 0.933 3.236e10
+  - One loop, exact, same order (mu, m_R, mismatch):
+      3.12e18 4.20e4 +0.62 | 1.85e18 3.94e3 +0.40 | 5.31e18 4.74e5 +0.86 | 4.47e18 4.68e7 +0.76
+      5.98e18 1.39e10 +0.86 | 1.59e18 1.39e10 +0.24 | 3.20e18 1.29e15 +0.49 | 5.09e19 1.39e10 +1.85
+  - Sensitivities: the full bidoublet Yukawa term (4, 3, 3, 1) y^2 instead of top-only moves the mismatch by
+    <= 0.002. With alpha_s at +-1 sigma (0.1171, 0.1189), the strict window stays empty: (10;9,9; 7) moves to
+    +0.311 / +0.371, and the noR window loses kt 23/3 at +1 sigma.
+(f) Why the strict window is empty (exact; new).
+  - Strict <=> k odd and kt = 3k - 2k3 (mod 6).
+  - The member kt = 3k - 2k3 makes the one-loop LR invariant 3aL - 2a3 - at vanish. So its one-loop m_R is exactly
+    the three-coupling value 1.386e10 (3.2-3.5e10 at two loops), and its matching scale depends on k3/k alone.
+  - At that m_R the needed ratio is about 1.10, between 10/9 (+0.34) and 12/11 (-0.25). So k >= 9 and g_s >= 1.57.
+  - The neighbours kt +- 6 move m_R by about 10 decades at k = 7 (d ln m_R/d kt = -4), out of range.
+  - Hence every strict two-loop solution with g_s <= 1.5 sits at m_R = 3e10, far from M_s: (8;7,7; 5) +1.29,
+    (3;3,3; 3) -2.33, (5;5,5; 5) -2.44, (7;7,7; 7) -2.51, (6;5,5; 3) +3.04, and others further out. This also
+    explains REPORT sec. 3.3, whose [I] reading ("where a3, aL and at nearly meet") is inaccurate: the family's
+    points share only m_R with the three-coupling point; their mu runs from 5e16 to 3e18, not 2.3e15.
+
+=====================================================================================================================
+R5 VERDICT AND GRADE -- CORRECTION NEEDED (statements; the verdict stands)
+=====================================================================================================================
+- GAP5-DEAD follows from the frozen rule; reproduced. The pre-fixed grade (MODEL-BUILDING at best) and "the input
+  count is unchanged" stand.
+- Robustness, from the unfiltered scan (strict reading, m_R >= 1e4):
+  - at g_s <= 1.5 the window stays empty up to a tolerance of 1.28 decades; the first point is (8;7,7; 5) at +1.29,
+    a factor 19;
+  - at tolerance 0.3 the cap must reach 1.748, which admits (12;11,11; 9);
+  - at tolerance >= 0.341 a cap of 1.573 suffices, admitting (10;9,9; 7);
+  - at g_s <= 2.0 there are 3 sets at 0.3 and 4 at 0.35-0.5; at g_s <= 2.5 there are 8 at 0.3.
+- REPORT statements that hold only inside the prefilter (|log10| <= 1 at one loop):
+  - sec. 0 "no strict solution has g_s <= 1.5 at all" and sec. 3.2 "30 two-loop solutions, none with g_s <= 1.5";
+  - sec. 0 "Neither gives a solution" and sec. 4 "kt = 5 gives no solution in range". In fact (8;7,7; kt 5) solves at
+    g_s 1.376, +1.29, m_R 3.5e10 (so the prediction's m_R ~ 1e12 was also wrong); kt = 11 has none above 1e2 GeV;
+  - sec. 0 and 3.1 "solutions only for k3 = k + 1 with k = 6, 7, 8". This is true within one decade; within 1.5
+    decades (4;4,4), (6;5,5) and (7;7,7) appear.
+- Missing from sec. 0 and 3.2: the strict set closest in coupling, (10;9,9; kt 7) at g_s 1.573 and +0.341, and the
+  combined change (cap 1.6, tolerance 0.35) that admits it. Sec. 3.2's "g_s <= 1.6: still empty" holds at 0.3 only.
+- Data cost: fair in kind, but should be stated with numbers.
+  - The relaxed window has m_R 1.25e4-1.38e6 GeV, y_nu 4.5e-6 to 4.8e-5 and g_s 1.41-1.43. That is lower than OA's
+    2e6-1e7 GeV and 5e-5, and needs no 10 % threshold (the unequal levels absorb it). "Confirmed" overstates the match.
+  - At such m_R the record's m_R-dependent results (leptogenesis passes, the sum m_nu floor, the M_WR windows; OA
+    sec. 2 "Also") do not carry over.
+  - g_s = 1.42 is the cap, not "weak coupling".
+  - r-violating states are required there (R2 d).
+- Scope.
+  - The relaxed survivors all need kt != k3. For OA's own form (one SU(4)_K broken by the twist, B-L its T15, kt = k3),
+    (R) is automatic, noR equals strict, and every reading's window is empty at the cap. The closest is (9;8,8; 9),
+    noQR, at g_s 1.514.
+  - kt > k3 needs U(1)_{B-L} mixed with other currents (kt = K + mixing >= K). kt < k3 needs SU(3) to be a diagonal
+    of more than one factor. Examples of kt < k3: kt 23/3 at k3 = 8, and the strict points (10;9,9; 7) and
+    (12;11,11; 9).
+  - So it is the protocol's free-kt extension that reopens anything. The REPORT should say so.
+- Realisation caveats: absent from the REPORT (PROTOCOL sec. 6 had them). Needed:
+  - nothing is built, and HLC's families do not cover the variant;
+  - Sugawara c is 11.5 at (8;7,7), a necessary condition only;
+  - HLC's diagonal fronts (l.331-335) cost parent c 9/2 per SU(2)_7 (9 for L and R), 5 per SU(2)_9 and 13/2 per
+    SU(2)_11 (13 at (12;11,11)), out of 22;
+  - the SU(3)_k3 and U(1)_kt realisations, the twisted ground energy and the hidden sector are not computed. [I] For
+    example, SU(3)_8 as a diagonal of SU(3)_1 blocks alone costs c = 16.
+
+=====================================================================================================================
+R6 PROPOSED RECORD EDITS -- CORRECTION NEEDED (incomplete)
+=====================================================================================================================
+- G1-G4's targets exist: OA l.399 and l.402-403; BP NOTE l.1336 and l.1341; START_HERE l.1011; A_inventory
+  l.301-302; OA l.223-231 and l.471; UR l.71-75.
+- Missing lines that still call the variant uncounted or give its old cost:
+  - SPEC.md l.145-146 (K2, "What strict K2 leaves": "since its twisted-sector variant is uncounted and unbuilt");
+  - SPEC.md l.252-254 (J2's 28 Oct note: "It lies outside HLC's premise P2 and is uncounted. Its cost: m_R ~ 2e6-1e7,
+    y_nu ~ 5e-5, ~10 % thresholds");
+  - dynamics_blueprint/NOTE.md l.1278-1279 ("... and OA's twisted-sector G_3221 variant, which ... is uncounted and
+    unbuilt");
+  - START_HERE.md l.951-952 ("The weaker J2 opens only a costly, uncounted twisted-sector heterotic variant");
+  - dynamics_last_round_2026-10-27/NOTE.md l.214-215 ("... outside HLC's premises and uncounted ... m_R ~ 2e6-1e7").
+- G1's wording needs four changes:
+  - name (R) as this test's addition;
+  - say "g_s >= 1.75 at the 0.3 tolerance, or >= 1.57 with 0.34 ((10;9,9; kt 7))";
+  - say that without (R) the survivors need kt != k3 and r-violating states;
+  - say whether "without (R)" means noR (the noQR survivor (9;8,8; kt 23/3) is not named).
+- G3 should say that (R) is new (not in HLC). It should also mark OA sec. 2 (c)'s cost line (kt = k3; m_R 2e6-1e7;
+  y_nu 5e-5; ~10 % thresholds) as superseded: at kt = k3 no reading has a window point at g_s <= 1.5.
+
+=====================================================================================================================
+REQUIRED CORRECTIONS
+=====================================================================================================================
+S1 REPORT sec. 0, 3.1, 3.2, 4: qualify every "no solution" and "only k3 = k + 1" statement as holding within the
+   prefilter (about a decade of M_s), and add the unfiltered facts: (8;7,7; kt 5) solves at g_s 1.376, +1.29,
+   m_R 3.5e10; at g_s <= 1.5 a strict point needs a tolerance above 1.28 decades.
+S2 Sec. 0, 3.2, 5: add (10;9,9; kt 7) (g_s 1.573, +0.341, m_R 3.4e10). State the exact flip conditions: cap >= 1.748
+   at tolerance 0.3, or cap >= 1.573 with tolerance >= 0.341.
+S3 Sec. 0, 5, G1, G3: state that (R) is this test's [A] extension of K2's global-form clause, absent from HLC, and
+   that the verdict rests on it. Give the reason (every state a representation of G_3221/<q, r>). Change "allows"
+   to "requires" r-violating (fractionally charged) states, with R2 (d)'s two arguments. State the premise that
+   U(1)_{B-L} is purely left-moving.
+S4 Add a realisation-and-scope paragraph.
+   - Budget and HLC fronts, as in R5, and the uncomputed parts (SU(3)_k3, U(1)_kt, twisted ground energy, hidden
+     sector).
+   - The relaxed survivors need kt != k3. At OA's kt = k3 nothing is in the window in any reading at the cap.
+S5 Sec. 0, 5: give the data cost with numbers relative to OA (lower m_R, no thresholds), note that the record's
+   m_R-dependent results do not carry over at m_R 1e4-1e6, and replace "weak coupling" by "at the cap g_s <= 1.5".
+S6 Sec. 6: add the five missing record lines (R6); amend G1 and G3 as in R6.
+S7 Sec. 2: Q_L binds in 153 of the 1144 strict sets. Sec. 0: "weights" -> "primary-weight floors (lower bounds)".
+S8 Sec. 1 / 3, two notes; neither affects the verdict.
+   - The prefilter is complete at the pre-registered window (checked unfiltered), but its margin is thin (shift
+     0.39-0.66 against 0.7).
+   - two_loop() loses four prefiltered solutions at g_s > 2.1, so the count is 493, not 489.
+
+=====================================================================================================================
+OPTIONAL SUGGESTIONS
+=====================================================================================================================
+O1 Replace sec. 3.3's [I] by R4 (f): strict <=> k odd and kt = 3k - 2k3 (mod 6), with the invariant 3aL - 2a3 - at.
+   It explains the verdict in two lines.
+O2 Record the small sensitivities: alpha_s +-1 sigma (<= 0.04 decades), DR-bar (+0.013) and the Yukawa term
+   (<= 0.002). None changes a verdict.
+O3 Note that the relaxed readings depend on which lift of c is (-1)^F; K2's explicit c = exp(3 pi i (B-L)) makes (K)
+   the canonical one.
+O4 For any rerun: bracket roots against the last valid grid point, and drop the prefilter (a vectorised two-loop scan
+   of all sets takes seconds).
+
+=====================================================================================================================
+OVERALL VERDICT
+=====================================================================================================================
+ACCEPT WITH CORRECTIONS.
+- GAP5-DEAD under the pre-registered strict reading is confirmed. Integrity is clean, A1 is legitimate, the
+  conditions are correctly derived, and Part B is independently reproduced, with no window point lost.
+- The verdict is conditional on (R) and on the cap g_s <= 1.5. The REPORT must state both precisely (S1-S3), and it
+  needs the realisation and scope caveats and a complete list of record edits (S4-S6).

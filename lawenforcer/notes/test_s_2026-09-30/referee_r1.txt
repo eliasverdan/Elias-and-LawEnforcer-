@@ -1,0 +1,362 @@
+TEST S -- REFEREE REPORT, ROUND 1 (independent referee, 30 September 2026). SR = spectral_route_2026-09/,
+NOTES = SR/notes/test_s_2026-09-30/. Protocol under review: SR/RESULTS_2026-09-30_testS_superselected_D5.md (not frozen;
+current prefix sha256 515bf833deeaa713f3a4c95a4d276274f98c2340a612edcc5a75dd681de81285), with tss_common.py
+(cced481b...), tss_controls.py (7152123b...), tss_run.py (b15975ec...). No existing file was edited; git was not used.
+
+======================================================================================================================
+VERDICT: NOT READY
+======================================================================================================================
+The physics pins are right and I re-derived or recomputed each of them independently: chat4 = 1/2, the physical shape
+tachyon -2 M_eff^2, the spectral link sum (M_N/M_WR)^2 = 8, the MS-bar-consistent matching (both constants 1/(4 pi), both
+raising mu_*), and t_K = 0.632944031532 with db0 = -11.5. The decisive code path (links, chain, corner, capping, sigma,
+labels) also does what sec. 1 says; I found no factor, sign, unit or log error in it. The problem is the comparison-set
+design. Set (b) is not consistent with any one reading of the type-II term, and the entry that the author expects to
+decide the label (sec. 0.2) is admitted by no reading the setting can realise (finding 1, CRITICAL). The fallback rule
+and its reading overstate what an empty set (a) means (finding 2). Both sets were generated at a W_R mass that differs
+from the one L1 assigns (finding 3). The declared setting (brane families) does not produce the bulk gradient term that
+is the stabiliser (finding 4). The set-(a) loader and the decisive-stage arithmetic have no controls (findings 5-6).
+None of these needs new physics, but finding 1 needs an author decision that changes sec. 2.1, 0.2 and 5. The
+protocol also cannot be frozen before Test BAU-L is. A short round 2 on the revised secs. 0.2, 0.3, 2.1, 3, 5, 6 and the
+loader code is enough.
+
+======================================================================================================================
+FINDINGS
+======================================================================================================================
+
+1. CRITICAL -- Set (b) mixes two readings of the type-II term, and the entry that decides OVERLAP (by sec. 0.2) is admitted
+   by no reading the setting can realise.
+   Location: protocol sec. 2.1 (b) and "Decisive set" (lines 261-267); sec. 0.2 author paragraph (lines 34-42); sec. 5
+   priors; tss_common.py:1525-1553 (load_set_b).
+   Facts:
+   - Set (b) has 167 distinct entries. The referee count (NOTES/referee_scratch/r_keys.py; counts and signs only, no mass
+     printed or used) finds 160 with vt > 0 (Test BAU run 1: 7 H1 + 17 H2; Test BAU-S: all 136) and 7 with vt < 0 (Test
+     BAU run 1, H2, class 2). This agrees with Test BAU's results text ("7 strict H2 points with vt < 0 (class 2)").
+   - Triplet reading with P_F: Test BAU-S (frozen, run at 10:00-10:55 on 30 Sep, before the Test S brief) derives
+     sign(vt) = sign(c_eff). Every P_F strict pass has vt > 0. Its card F excludes all 7 class-2 rows of Test BAU run 1
+     "by sign" (RESULTS_2026-09-30_testBAU-S_typeII_sign.md, card F table: "run 1 H2 ... excluded by sign 7").
+   - Doublet content (the cone's own type II, Test S's setting): |vt| = w_L^2/(2 w_BAU) < vt_EW = v^2/(2 w_BAU) =
+     2.562e-10 GeV kinematically, whatever the sign (w_L < v). The perturbative ceiling is vt_ceil = 2.519e-10 GeV. Test
+     BAU-L's derivation (draft v2 sec. 0.2) further gives vt < 0 at every point. So the 160 vt > 0 entries have the wrong
+     sign for the cone, and only class-2 entries with |vt| <= vt_ceil fit the doublet content in sign and size (with the
+     Delta_L vertex, not f = 1).
+   - Sec. 0.2 says the author expects OVERLAP because set (b) "contains at least" M = (6.3e4, 3.00e12, 4.8e13) GeV. By
+     Test BAU's results text that entry has vt = -5.0e-10 GeV, Delta = 9.6, class 2. P_F excludes it by sign. The
+     doublet content cannot realise it either: |vt| is about 1.95 vt_EW, i.e. w_L > v. Only Test BAU run 1's
+     free-nuisance treatment of vt admits it, and Test BAU-S replaced that treatment with P_F. The author estimated this
+     entry's sigma before writing the brief, and BAU-S's sign result was already on record then.
+   Consequence: the author's prior that set (a) is empty is 65 %. In that case the decisive label can be OVERLAP only
+   because of entries that no realisable reading admits. By sec. 0.2's own numbers, OVERLAP needs a strict pass with
+   M_eff below about 6.5e13 GeV. The scoping read-out puts the lightest P_F pass at M_3 = 7.1e13 GeV (95 % above 1e14).
+   So the composition of set (b) can change the label, and it drives the 88 % OVERLAP prior. The same defect carries
+   into P_U: a set-(b) OVERLAP would give P_U SUPERSELECTED on the strength of such entries.
+   Fix. Decide this on reading-consistency grounds alone, independent of any sigma, and say so in sec. 0.2:
+   (i) Define set (b) as the entries admitted by the triplet reading with P_F: vt > 0, using sgn*avt from the record
+       (160 entries). All 24 vt > 0 strict passes of Test BAU run 1 are P_F-ALLOWED at row level (BAU-S card F).
+   (ii) Record the full 167 entries and the class-2 subset as variants, each with its label.
+   (iii) Optionally add to set (a) the Test BAU-L card F-L rows with strict_L = True. These have the cone's sign,
+       |vt| <= vt_ceil and the f = 1 vertex; the record's card_FL.rows carry 'strict_L' and 'M'.
+   (iv) State in sec. 2.1 which reading each set represents.
+   (v) Rewrite the sec. 0.2 expectation (the expected OVERLAP rested on an excluded entry) and revise the sec. 5 priors.
+
+2. MAJOR -- The fallback rule and its reading overstate what an empty set (a) means, and let a screen label read as a
+   statement about the cone.
+   Location: sec. 2.1 "Decisive set"; sec. 3.3; sec. 3.4 bracket "[; set (a) empty: the cone has no T0 leptogenesis at
+   all]"; sec. 6; tss_run.py:98-100, 313-318, 338-339.
+   Reasoning:
+   (a) An empty set (a) does not mean "no T0 leptogenesis at all" in several cases:
+       - card L-II can be FINE-TUNED-ONLY: passes exist but all are TUNED. BAU-L's synthetic checks found Delta > 10 at
+         66 % of vt < 0 branch points (draft v2 sec. 0.3);
+       - it can be THEORY-LIMITED or SEARCH-LIMITED, which are undecided outcomes;
+       - even a FAIL is scoped (BAU-L sec. 0.1: c_M = 0, real vt, y_t^PS <= sqrt(4 pi), heavy X_L).
+   (b) When set (b) decides, a bare "OVERLAP" or "FAIL" together with the sec. 6 readings, "P_U SUPERSELECTED" and
+       "P_U REFORMULATION" is a statement about spectra of another content.
+   Fix:
+   - Record Test BAU-L's L-II primary label and print it in the verdict line.
+   - Replace "the cone has no T0 leptogenesis at all" by "card L-II (minimal doublet content) has no strict pass (label
+     <X>)".
+   - Decide now whether a FINE-TUNED-ONLY L-II makes its non-strict passes set (a'). If not, record them with a label.
+   - When set (b) decides, print the label as "SCREEN <label> (triplet content, P_F)". Also set the P_U label to P_U
+     INCONCLUSIVE, or state explicitly and justify that a screen may close or open P_U.
+
+3. MAJOR -- Both comparison sets were generated at M_WR = m_R = 4.518e13 GeV. L1 evaluates them at m_WR(L1). For light
+   spectra the BAU's own W_R mass is inadmissible under the cone's inequality.
+   Location: sec. 1.1, 1.6, 2.1 (set (a) is called "cone-consistent"), 6 (OVERLAP: "Some passing spectra are
+   compatible").
+   Derivation:
+   - Test BAU, Test BAU-S and Test BAU-L all fix M_WR = m_R = 4.5179895e13 GeV and w_BAU = 1.18156e14 GeV. The BAU
+     depends on M_WR through T_g = M_WR/13 (H1), the gauge dilution, the running of m_D to m_R, and w in the seesaw.
+   - With elementary gauge fields the cone requires M_WR <= m_WR(L1) = sqrt(sum M^2/8) (sec. 1.6).
+   - So the BAU input M_WR = m_R is admissible iff sqrt(sum M^2) >= sqrt8 m_R = 1.278e14 GeV. For lighter entries the link
+     is violated at m_R, and at m_WR(L1) < m_R the BAU was never computed.
+   - sigma falls with m_WR. These entries are therefore evaluated at a more favourable W_R mass than the one at which they
+     made the asymmetry.
+   - These light entries are the ones that decide OVERLAP. The builder's own disclosed estimate in sec. 0.2 is
+     m_WR(L1) ~ 1.7e13 GeV for M_3 ~ 5e13 GeV, i.e. r = m_WR(L1)/m_R ~ 0.4.
+   - The self-consistent entries (r >= 1) all have m_WR at or within 5 % of the MS-bar corner (about exp(1/22) m_R). They
+     are evaluated essentially at the single-scale corner (R3).
+   Fix:
+   - Record r per entry and flag r < 1 ("BAU input inadmissible under the cone link").
+   - Record a label on the r >= 1 subset at m_WR = m_R, the BAU's own W_R mass. It is admissible on the elementary-gauge
+     branch because m_R <= m_WR(L1).
+   - State in sec. 2.1 that set (a) is also a screen in m_WR.
+   - Reword sec. 6 OVERLAP to "candidate spectra for Test S-nu", unless OVERLAP also holds on the self-consistent
+     subset. Also decide now whether that subset's label, and not L1's, is the one that closes or opens P_U.
+
+4. MAJOR -- The declared setting does not generate the stabilising term: brane families versus a bulk spectral density.
+   Location: sec. 0.3 (last bullet of "Scalar sector"); sec. 1.2 last paragraph and pins_S0 S0.1 ("the bulk term
+   c4 Tr (D_M D_F)^2 is SO(1,6)-covariant"); sec. 1.5; sec. 6 input accounting; T1 (lambda G on the twisted block) and T4
+   (bulk average <V>).
+   Reasoning:
+   - V = c4 Tr D^4 - c2 Tr D^2 and G = Tr (dD)^2 with H = composite(X) (x) G_fam are traces over the families' finite
+     Hilbert space. The shape directions' entries (for example E_{(31),(j0)}) connect lepton and quark states.
+   - With the families on a point-like brane, the spectral action produces these terms only at the brane, and only with
+     four-dimensional derivatives. The declared setting then has no internal gradient term for X at all, and the
+     tachyonic term is brane-localised.
+   - The protocol's criterion needs V, G and the internal gradient to be one bulk density on M^4 x K with the same
+     coefficient. That is what T1's "Hess V + lambda G" and T4's <V> over S^3 assume. It amounts to a bulk finite triple
+     carrying the family structure, an undeclared extra sector.
+   - What goes wrong otherwise:
+     - a brane-localised potential turns the twisted problem into (-nabla^2 - kappa delta^3(y - y0)) on character-w
+       sections. That is UV-sensitive in three dimensions, and sigma is no longer the criterion;
+     - a brane-induced 4D kinetic term on top of a bulk one changes the zero-mode kinetic coefficient, and with it the
+       effective chat4 and the link value, by factors of about 2.
+   Fix:
+   - Declare in sec. 0.3: "V, the kinetic metric and the internal gradient come from one bulk density
+     c4 [Tr (D_M D_F)^2 + Tr D_F^4] - c2 Tr D_F^2 on M^4 x K (a bulk finite triple with the family matrix G_fam). There are
+     no brane-localised X terms. The brane families' Majorana masses are the values at the brane."
+   - Add "a bulk finite triple for the X sector" to the sec. 6 input list.
+   - Either drop "SO(1,6)-covariant" as the justification or say which bulk fermions produce the term.
+   - Note that the literal brane-family spectral action gives no gradient energy.
+
+5. MAJOR -- The set-(a) loader is untested, and the set loaders do not enforce the counts.
+   Location: tss_common.py:1556-1578 (load_set_a), 1537 and 1549 (set-(b) counts printed, not enforced); sec. 2.1;
+   rule 4.
+   Reasoning:
+   - No dry run has ever executed load_set_a: the synthetic runs bypass both loaders, and count_b.py only exercised set
+     (b).
+   - Set (a) is decisive whenever it is non-empty (prior 35 %), yet its strict count is compared with nothing. Test
+     BAU-L's record carries summary['n_passing_strict'] per job, built by bau_run.summarise with the same B.passes, so
+     the check is exact.
+   - load_set_a does not check the record's dry_run and synthetic flags, or that the run completed (an INCOMPLETE BAU-L
+     record has no 'jobs').
+   - baul_run.json is always the latest BAU-L record, so a later BAU-L run silently replaces it.
+   Fix:
+   - For every card or job of both sets, require len(strict) == summary['n_passing_strict']; on mismatch the label is
+     INCOMPLETE.
+   - Require dry_run is False and synthetic is False.
+   - Record d['run']. Either name the BAU-L run in the results or read baul_run_run<N>.json for that N.
+   - Add a dry control that writes a synthetic BAU-L-format record in NOTES/dry, with a synthetic prefix and known
+     strict counts, and runs load_set_a on it, including one card with zero strict passes.
+
+6. MAJOR -- The decisive-stage arithmetic has no control.
+   Location: sec. 4; tss_common.py:1378-1505; tss_run.py:103-123.
+   Reasoning:
+   - R2-R4 test only the tree chain. A sign flip of the MS-bar offset in Chain.to_lr (line 1419) or of the target (line
+     1390) would pass every control, and it moves sigma by x1.19 each way.
+   - mwr_L1, mwr_L2, the capping in mu_star, sigma_of, meff_star, decisive_label and the branch label are exercised by
+     the synthetic run but checked by nothing.
+   - The implementation is correct as read. The point is protection against edits between now and the freeze.
+   Fix: add control "S2A" using synthetic inputs and named control points only:
+   (a) the MS-bar corner over the tree corner equals exp(1/22) to 3e-3 (one loop). At the named R3 control point
+       m_R = 1.545e9 GeV (LR-chi), the MS-bar crossing over the tree crossing equals exp(2 pi (2 DELTA_MS)/11.5) =
+       1.0908 to 1e-2;
+   (b) sigma_of(mu, M) = mu^2/(2 t_K^2 M^2) and meff_star = mu/(sqrt2 t_K) on synthetic numbers;
+   (c) a synthetic spectrum with m_WR(L1) above the corner comes out SINGLE-SCALE-CAPPED, with sigma =
+       corner^2/(2 t_K^2 M_eff^2);
+   (d) decisive_label on hand-built lists: all >= hi with cap < hi gives OVERLAP; mixed gives MARGINAL; all <= lo gives
+       FAIL; S1 fail gives MARGINAL (S1 STRUCTURAL FAIL); values exactly at hi and at lo;
+   (e) sigma(L1) <= sigma(L2) and mwr_L2 < mwr_L1 on synthetic spectra.
+
+7. MINOR -- Flags: n_capped counts every non-OK flag, and sigma = inf counts toward OVERLAP.
+   Location: tss_run.py:155; tss_common.py:1439-1447, 1478-1481; sec. 3.1.
+   ABOVE-PLANCK and NO-CROSSING are counted as "capped", and a NO-CROSSING entry (sigma = inf) supports OVERLAP.
+   Fix: count only 'SINGLE-SCALE-CAPPED'. State that ABOVE-PLANCK and NO-CROSSING entries are excluded from the labels,
+   and report their number. They are not expected for these sets, but set (a) is unknown.
+
+8. MINOR -- The capping rule is sound and more robust than stated; decision D4 is moot.
+   Location: sec. 1.6, 2.2.
+   - For m_WR >= corner the zero-mode EFT below the KK scale is the SM, so mu_* equals the SM crossing (the corner)
+     whatever m_WR is. sigma then depends only on M_eff, and capping gives the same sigma as "W_R above the KK scale".
+     There the free-tower t_K is least reliable (x >~ 0.4, R8).
+   - Every spectrum with M_eff = cap has m_WR(L1) >= cap/sqrt8 = 6.63e13 GeV, above the corner. So (0, 0, cap) and
+     (cap, cap, cap) give the same cap-level sigma.
+   - FULL is excluded before the run by the disclosed cap-level estimate.
+   Fix: state all three facts.
+
+9. MINOR -- Recorded variant R8 (vev-shifted towers).
+   Location: tss_run.py:237-255; tss_common.py:1080-1101.
+   (a) x uses g_R(mu_*). M_LQ,vev = g4(mu_*) h with h = M_WR/g_R(m_WR), so it should be g_R at m_WR (SM g2 there). A
+       few-% effect on x.
+   (b) The shift omits the X Goldstone towers. They pair with the shifted vectors at lambda + M_V^2 (T3's spectrum). It
+       also omits the shape-tower shift -2 M_eff^2. Each is about 3 % of the vector effect.
+   (c) In a real run the t_K table is silently rescaled by TK/tks[0].
+   Fix: use SM g2(m_WR); mention (b) in R8; abort if |TK/tks[0] - 1| > 1e-9 in a real run.
+
+10. MINOR -- S1 scope and the wording of sec. 6.
+   Location: secs. 1.5, 4.1, 6 (FULL and OVERLAP).
+   S1 does not cover:
+   - T3 at the physical point: it is done at F = S = 0. The S components of the leptoquark directions are suppressed by
+     v^2/M^2, so this is harmless;
+   - X_L's twisted modes, which have no quadratic cone metric at X_L = 0. Their mass is declared outside the cone (Test
+     LR D7, kappa_L w^2/2) and must be positive;
+   - the radion and moduli of K (declared);
+   - one-loop corrections to the twisted masses (covered by the margin).
+   Fix: in sec. 6 read FULL and OVERLAP as "tree level, X_R + gauge sector, with X_L's positive mass and K's
+   stabilisation declared".
+
+11. MINOR -- X_L is a hybrid in the bookkeeping.
+   Location: sec. 1.4, 1.3(c).
+   X_L is a free complex scalar in t_K, and chi_L enters db0 and the chain. But the cone metric gives X_L no quadratic
+   kinetic term at X_L = 0 (build_report issue 5). The numerical effect is small: 0.632944 against 0.632998 (pure gauge)
+   in t_K, and about 2 % in the slope.
+   Fix: state in sec. 1.4 that this content is declared, outside the cone reading.
+
+12. MINOR -- S-lin and the P_U card.
+   Location: tss_common.py:1862; secs. 2.3-2.4.
+   - Card item (i) records carrier_invariant_rows but does not require it. Referee check of the Jordan-Wigner order:
+     idxC positions pair as (row, SU(2)_R), and the lepton row is row 3.
+   - Both labels are fixed analytically. S-lin has the untwisted e_R e_R direction at -2 c2 on any W_B-type holonomy. For
+     card item (iii), W_B's SO(6) image is a rotation by 4 pi/3 in three planes, whose centraliser is u(3) with centre
+     J_+.
+   - Both code paths are correct as read.
+   Fix: require rows == [3] in item (i). Describe S-lin and the card as consistency checks.
+
+13. MINOR -- Record completeness.
+   Location: tss_run.py.
+   - R6 (the S1 numbers "from the controls record") is not copied into tss_run's record.
+   - Test BAU-L's L-II label is not recorded (see finding 2).
+   - The set-(a)-empty text is appended unconditionally.
+
+14. MINOR -- Freeze mechanics.
+   Location: sec. 0.4 BAU-L row; tss_common.py:91, 158.
+   - The BAU-L row is a placeholder. The frozen text must carry the actual sha, and so must BAUL_PREFIX_SHA.
+   - No script has ever hashed the actual protocol file: every dry run predates it and shows "marker occurrences 0".
+   - Referee check: the file has exactly one marker, is ASCII with LF line ends, and its current prefix sha is
+     515bf833...1285.
+   Fix: after the final edit, run one dry tss_controls run to confirm the marker count is 1, then set EXPECTED_SHA.
+
+15. MINOR -- Blindness disclosures.
+   Location: sec. 0.2.
+   (a) The author's post-pin estimate ("sigma ~ 6.6 for that spectrum") is a sigma for a comparison-set spectrum made
+       after the brief. That breaches brief sec. 11 and should be called a breach, as the builder's estimates are.
+   (b) Add the referee inventory below.
+
+16. MINOR -- Control P2(b) does not test the chain code.
+   Location: tss_controls.py:104-106; tss_common.py:1256-1279.
+   P2(b) checks constants (3/5, 2/5, 2/3), not Chain.to_lr. The tree formula in to_lr is validated only indirectly, by R2
+   and R3 against independent records.
+   Fix: say so, or evaluate to_lr on synthetic couplings against 1/alpha_Y = 1/alpha_R + (2/3)/alpha~.
+
+======================================================================================================================
+VERIFIED INDEPENDENTLY (no change needed)
+======================================================================================================================
+V1 chat4 = 1/2 and the physical tachyon.
+   Operator and heat-kernel coefficient:
+   - D = i gamma.nabla (x) 1 + gamma5 (x) D_F gives D^2 = -(nabla^2 + E), with
+     E = -D_F^2 - i gamma^mu gamma5 (D_mu D_F) + (1/2) gamma^mu gamma^nu F_mu,nu - R/4.
+   - tr(E^2) contains 4 Tr D_F^4 + 4 Tr (D_mu D_F)^2. The cross terms vanish: tr gamma^mu gamma5 = 0, and
+     tr(gamma^mu gamma^nu gamma^rho gamma5) = 0.
+   - So f0 a4 contains (f0/(8 pi^2))[Tr D_F^4 + Tr (D_mu D_F)^2]: kinetic and quartic terms carry the same coefficient.
+   Curvature terms:
+   - The a4 terms (1/6) R tr E and the E_F E_R cross term give +(R/6)-type conformal coupling times Tr D_F^2.
+   - On M^4 x K this is a uniform mass R_K/6 = 1/R^2 for every mode of D_F. It is absorbed in c2 (tuned to the physical
+     vacuum) and cancels in sigma. The protocol could state this in sec. 1.5.
+   Physical masses:
+   - The physical masses are the eigenvalues of (Hess V, 2 c4 G). In units of M^2 = c2/(2 c4) the shape eigenvalue is
+     -c2/c4 = -2 M^2 and the radial one +4 M^2.
+   - Three families: V and G both scale with a = tr G_fam^+ G_fam, the shape eigenvalue stays -2 c2, and
+     2 c2 = 4 c4 M_eff^2 with M_eff^2 = sum M^4/sum M^2.
+   - The Bloch check in P1(b) (B = f0/(16 pi^2), kinetic/quartic ratio 1) is a genuine third route.
+
+V2 K_A7 = 8.
+   - The vector mass from c4 Tr (D_mu D_F)^2 is M^2_ab = 2 c4 g^2 G(delta_a q, delta_b q). At H = r^2 E_aa (x) G_fam,
+     G(delta_1, delta_1) = a r^4 = sum M_i^2.
+   - The gauge kinetic term from a4 comes from the E_gauge^2 and Omega^2 terms: (1/(16 pi^2))(1/360)(180(-2) + 30(4))
+     Tr_F F^2 = -(2/3)(1/(16 pi^2)) Tr_F F^2. With canonical fields this gives g_spec^2 = 6 pi^2/(f0 C_F) = pi^2/(2 f0) for
+     C_F = 12 (3 families of 16 plus antiparticles; the same for SU(4), SU(2)_L and SU(2)_R). This reproduces
+     Chamseddine-Connes-Marcolli's f0/(2 pi^2).
+   - Hence K_A7 = 1/(2 c4 g_spec^2) = 2 C_F/3 = 8. The canonical route agrees: M_WR = g h for the T3R = +1 entry, M_i =
+     y_i h, and sum y^2 = kappa_c^2 a = 1/(2 c4) = 8 g_spec^2.
+   - DIP D6's 16 comes from the mixed pairing, as the builder says. The protocol could note that K_A7 depends on C_F.
+
+V3 The MS-bar-consistent matching.
+   - At m_WR: the MS-bar threshold constant of the heavy W_R+- (Y = +-1; Hall/Weinberg) gives
+     1/alpha_Y = 1/alpha_R + (2/3)/alpha~ - 2/(12 pi). So 1/alpha~ = (5/2)/alpha_1 - (3/2)/alpha_R + 3/(12 pi). The Z'
+     carries no low-energy charge and alpha_L gets no constant. to_lr implements exactly this.
+   - At the KK end: sum the per-level MS-bar constant of every massive vector level, -T/(12 pi) in 1/alpha, with zeta
+     regularisation. This gives D_MS - D_DR = -(1/(12 pi)) sum_c (T3 - T~)_c zeta_s,c(0) = +3/(12 pi). That equals the
+     low-energy conversion (C3 - C~)/(12 pi).
+   - The result is regularisation-independent: the local heat coefficients are character-blind and
+     sum_c (T3 - T~)_c = 0.
+   - Both constants raise mu_*. The one-loop factor is exp(1/11.5) = 1.091, i.e. sigma x 1.19. The tree (brief-literal)
+     convention is inconsistent at O(1/(4 pi)); recording it is fine, but it is a correction, not an uncertainty the
+     margin must cover.
+
+V4 t_K.
+   - Independent code, NOTES/referee_scratch/r_tk.py (log r_tk_output.txt):
+     - hand-derived character multiplicities, checked against brute-force counts;
+     - scalar towers by the exact S^3 heat kernel with the Z3 images (a Clifford translation, theta = 2 pi/3), and
+       separately by a binomial-Hurwitz series;
+     - co-exact towers by exact Hurwitz derivatives;
+     - (T3 - T~) from explicit generators.
+   - Results:
+     - zeta'(0) = -0.281793866699853 and -0.461916466633167 (scalars), 1.007177016445347 and 1.273391644069886
+       (co-exact); zeta(0) = (-1, 0, 0) and (1, 0, 0);
+     - the full-S^3 check -zeta(3)/(2 pi^2) - ln pi holds;
+     - db0 = -11.5; the Lambda coefficient vanishes per character;
+     - t_K = 0.632944031531981, scalar towers 0.631760542950833, pure gauge 0.632997879113977.
+     All agree with P3 to <= 1e-15.
+   - The weights (-21 massive, -22 zero mode, +1 co-exact A_y, +2 per complex precursor component) and the counting of
+     real modes per character (complex twisted harmonics counted once with the index of the real adjoint block) check
+     out.
+   - mu_* sits at 0.63 of the lowest KK mass, inside the EFT's validity. gap = mu_*/t_K is right.
+
+V5 Chain, corner, direction.
+   - One-loop slopes 22 (SM) and 11.5 (G_3221) give mu_* proportional to m_WR^-0.913 below the corner. With
+     1/g_R^2 = 1/g_spec^2 + (positive), m_WR <= m_WR(L1) for fixed spectra, so L1 is the least favourable admissible point.
+   - Capping = min(L1, corner) is correct.
+   - alpha~ normalisation (T15 = sqrt(3/8)(B-L)), g_L = g_R at all scales (parity-symmetric content, YUK2_LR symmetric)
+     and b = (-7, -17/6, -17/6, 9/2) are correct.
+   - The code follows sec. 1.3 line by line. Natural logs throughout; no off-by-one in the scans or the grids (R8 has 13
+     points; path A on 0, 4, 8, 12).
+
+V6 Strict predicate.
+   - It is identical to bau_common.passes (p and g) and to bau_run.summarise's n_passing_strict.
+   - Referee counts 7, 24 and 136 equal the frozen counts; 167 distinct triples; S-sign, V3-S and V4-S are correctly
+     excluded by the prefixes.
+   - Test BAU-L's record layout ('jobs' keyed 'L-II|H1', 'L-II|H2', with bau_common exact points and
+     frozen_prefix_sha256) matches _entries.
+
+V7 S1.
+   - T3's level-1 spectrum follows analytically. The exact A_y enters the gauge-invariant combination m u + g T w, the
+     co-exact modes are orthogonal to exact ones, and the shape directions are G-orthogonal to t_a.
+   - T4's functional is right: the S^3 gradient of a holomorphic H is 2 sum|d_i H|^2 - |sum z_i d_i H|^2, and the
+     quadrature is exact for the degree-(4,4) integrand.
+   - The three-family reduction and the monotonicity argument are correct.
+
+======================================================================================================================
+REFEREE INVENTORY (for sec. 0.2)
+======================================================================================================================
+Read:
+- the protocol, the brief, pins_S0, build_report, build_wip_notes, and draft v1 (diff against the protocol);
+- the three scripts;
+- dry logs tss_controls run 6 and tss_run run 6;
+- S2_topological_vacuum.txt;
+- Test BAU results sec. (verdict, caveats, ranges);
+- Test BAU-S results sec. (sign, card F);
+- Test BAU-L draft v2 secs. 0-2, and the record layout in baul_run.py and baul_common.py;
+- bau_common.passes and bau_run.summarise.
+
+Computed:
+- NOTES/referee_scratch/r_keys.py (log r_keys_output.txt): record structure; strict counts per card and job; the count
+  of strict entries with vt < 0 (7 of 167); the number of distinct triples. No heavy mass was printed or used.
+- NOTES/referee_scratch/r_tk.py: unit-free zeta data and t_K.
+
+Disclosed:
+- While rating findings 1 and 3, the referee formed rough one-loop mental estimates of sigma for two hypothetical
+  spectra at edges of published ranges: the lower end of the scoping's BAU-S M_3 range, and M_eff near sqrt8 m_R at the
+  corner.
+- No recorded spectrum was used and no script computed these estimates. The values are withheld here. This breaches
+  the letter of brief sec. 11.
+- The ratings of findings 1 and 3 rest on the protocol's own disclosed numbers (sec. 0.2) and the scoping read-out, not
+  on these estimates.

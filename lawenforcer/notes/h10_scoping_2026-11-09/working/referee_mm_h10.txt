@@ -1,0 +1,412 @@
+REFEREE READ: MIN-MAX SCOPING AND H10 SCOPING (9 Nov 2026)
+=====================================================================================================================
+Independent referee. Notes refereed (read-only; no record file edited; git used once, a read-only `git status` at the
+end to confirm the notes were untouched, against the brief's "no git"):
+  (MM)  notes/minmax_scoping_2026-11-09/NOTE.md   + working/norm_signs.py (+ output)
+  (H10) notes/h10_scoping_2026-11-09/NOTE.md      + working/h10_checks.py (+ outputs of runs 1-3)
+Referee code and outputs: notes/h10_scoping_2026-11-09/working/referee_mm_h10/
+  ref_common.py       own Cl(6,4) on C^32: Euclidean gammas from a reversed Jordan-Wigner chain, conjugated by a fixed
+                      random unitary; timelike set V4 = {0,3,5,8} (scattered on purpose); own Lie-closure routine
+                      (batched commutators, pivoted-QR rank, absolute tolerance on unit-norm candidates).
+  ref_h10_lemma.py    -> ref_h10_lemma_output.txt    (R1-R6: the blindness lemma)
+  ref_signs_norms.py  -> ref_signs_norms_output.txt  (S1-S2: both notes' sign tables, plus a third reading)
+  ref_sitarz.py       -> ref_sitarz_output.txt       (Z1-Z5: eq. 8, exact Grassmann Wick check, Hartree/Fock, size)
+None of the notes' scripts was imported. Python 3.11, 2 threads. (A first run of ref_h10_lemma.py was stopped by me:
+an SVD with full_matrices=True in my own helper took 8 GB. Fixed; the reported run is the second. No python process
+is left running.)
+Paper read in full: A. Sitarz, "Spectral action and neutrino mass", arXiv:0808.4127v2, EPL 86 (2009) 10007 (journal
+reference confirmed on the arXiv listing).
+
+STATUS: COMPLETE.
+
+=====================================================================================================================
+0. SUMMARY
+=====================================================================================================================
+Counts:  H10 note: 0 MUST-FIX, 2 SHOULD-FIX, 8 MINOR.   MM note: 1 MUST-FIX, 3 SHOULD-FIX, 8 MINOR.
+
+- H10 blindness lemma: CORRECT, confirmed with independent code. so(6,4) plus one level-one 4-form generates a
+  255-dimensional real algebra for a random 4-form and for coordinate 4-forms of every type (0 to 4 V4 indices); its
+  only invariant Hermitian form is the Krein form A, signature (8,8); it equals su(8,8)_A; it contains every one of
+  the 63 generators of su(8) on EACH chiral half (residuals 1e-15). Lambda^4 V is absolutely irreducible under
+  so(6,4) (commutant R). D5 and E even lie in one SU(8,8) orbit. The 2-form case gives 90 = so(10,C), with only the
+  su(2) of a half inside su(8). Caveat: on the 16 a 6-form is +-i times the dual 4-form, so the 6-form claim holds up to
+  that phase (with the 4-form's (i/2) copied it generates sl(16,C), 510, which still contains su(8)).
+- H10 sign table: CORRECT (re-derived). But it is not new: ITER_05 sec. 3.1 / I5-01a, SU16 l.137-139 and FS row 15 /
+  sec. 5 risk 4 already have the norms and the reversed (ghost) sign of the L-R block's exchange; and chi_minus =
+  Gamma6789 is FS's own definition (FS l.33).
+- MM norm check: CORRECT in all three readings (5-forms, spinor halves, and Sym^2(16) under A x A, the last added here).
+  Mediator-corollary signs: CORRECT. Lemma: conclusion right, step 1 misstated (the fermion functional ties D5 and E).
+- MOST IMPORTANT FINDING (MM-1, MUST-FIX): the Sitarz size estimate is wrong. c ~ f0/(16 pi^2 Lambda^4) ignores that
+  eq. 7's own leading term is the fermion kinetic term and fixes the normalisation of Psi. Normalised that way,
+  c ~ 2 pi^2 k f0/(f2^2 Lambda^4), about 6x10^3/f2^2 larger, and in the cutoff reading the exchange single trace is
+  about 0.1-0.4/f2^2 of the bosonic single trace, not 1e-5. "CLOSED on magnitude" does not follow. The closure survives
+  on other grounds: the terms are functions of the Takagi values, so they tie D5 and E (eta-blind, NAS Fact 1); for
+  kappa the size is regulator- and moment-dependent (declared f); and there is no quantum definition.
+- Verdicts: H10 "CLOSED for route (b)" STANDS. MM "CLOSED" (no min-max route) STANDS; its Sitarz sub-grade must be
+  re-based (MM-1).
+
+=====================================================================================================================
+1. WHAT WAS CHECKED, WITH OWN CODE
+=====================================================================================================================
+R1/R2 (ref_h10_lemma_output.txt). Level zero (1/2)G_aG_b, a<b (45), on the Weyl 16 (G11 = +1).
+  - so(6,4) + one (i/2)G_I, closure dimension: random real 4-form 255; G_(1,2,4,6) (m4 = 0) 255; G_(0,1,2,4) (m4 = 1)
+    255; G_(0,1,2,3) (m4 = 2) 255; G_(0,1,3,5) (m4 = 3) 255; G_(0,3,5,8) (m4 = 4) 255. Level zero alone 45.
+  - Invariant Hermitian forms (solved, not assumed): exactly one, proportional to A, signature (8,8).
+  - The closure and su(8,8)_A = {X : X^dag A + A X = 0, tr X = 0} (255) span 255 together: they are equal.
+  - All 63 generators of su(8) on the A = -1 half, and all 63 on the A = +1 half, lie in the closure
+    (max residual after projection 8.5e-15). This is checked element by element, not by dimension.
+  - Orbit dimensions on the 16: under su(8,8) 31 at both the pure D5-type spinor and the entangled E-type spinor (the
+    level sets of psi^dag A psi); under so(6,4) 21 versus 24 (different orbits, as expected).
+R3. On the 16, G_I(6-set) = r_I G_(complement) exactly for all 210 six-sets, with r_I in {+i, -i}.
+  - (i/2)G_(0,1,2,4,6,7) or (i/2)G_(0,1,2,3,4,6): closure 510 = sl(16,C) as a real algebra; no invariant form.
+  - (1/2)G_(same): closure 255 = su(8,8). Both contain su(8) on each half.
+R4. 2-forms: so(6,4) + a random real (i/2)-combination: 90, equal to so(6,4) + i so(6,4) = so(10,C); no invariant
+  Hermitian form; its intersection with su(8) on either half is 3-dimensional (that half's su(2)), so no su(8)_R.
+  Pure spinor v0 (annihilator 5), entangled w (annihilator 1). Real so(10,C)-orbit dimension: 22 at v0, 32 at w and at
+  a random spinor: so(10,C) has an open dense orbit on the 16.
+R5. Lambda^4 V as the 210 Clifford 4-forms under ad(so(6,4)): PS blocks 1, 15, 45, 45, 24, 80 (labels as in the note);
+  the commutant of the compact part is 7-dimensional (six projectors and J = left multiplication by the V6 volume
+  element on the 80); the boosts leave a 1-dimensional commutant: absolutely irreducible. The module generated by one
+  coordinate 4-form is 210 for every m4.
+R6. A level-one element with a non-real phase, exp(i pi/5) x (real 4-form): closure 510, contains su(8) on each half.
+S1 (ref_signs_norms_output.txt). On the Clifford elements X_I of the su(8,8) real form, N(X) = -tr(X^2)/4 equals
+  prod eta = (-1)^m4 for all 45 + 210; [X_I, A] = 0 iff m4 even and {X_I, A} = 0 iff m4 odd (all 210). PS pieces and
+  N-signatures: Lambda^2: (15,1,1) (15,0), (1,3,1) (3,0), (1,1,3) (3,0), (6,2,2) (0,24). Lambda^4: singlet (1,0)
+  [m4 = 4], (15,1,1) (15,0) [m4 = 0], (15,3,1) (45,0), (15,1,3) (45,0) [m4 = 2], (6,2,2) (0,24) [m4 = 3],
+  (10,2,2)+(10bar,2,2) (0,80) [m4 = 1]. vol(V4) = G_(0,3,5,8) equals A on the 16, and A = P_(2,1) - P_(1,2).
+S2. Lambda^1: (6,1,1) (6,0), (1,2,2) (0,4). The 126 built as complex Clifford 5-forms annihilating the 16bar (no
+  Hodge-star code): (6,1,1) (6,0), (10,3,1) (30,0), (15,2,2) (0,60), (10,1,3) (30,0); whole 126 (66,60). Krein form:
+  16 (8,8), halves (8,0) and (0,8), Sym^2 of each half (36,0). Third reading, Sym^2(16) with tr(S^dag A S' A^T):
+  (6,1,1)x2 (12,0), (10,3,1) (30,0), (10,1,3) (30,0), (1,2,2) (0,4), (15,2,2) (0,60).
+Z1-Z5 (ref_sitarz_output.txt). Eq. 8 for unit Psi: Tr(DP+PD)^2 = 2<D>^2 + 2<D^2> exactly (the paper prints 3 and 1).
+  Exact 6-generator Grassmann algebra: <O^2> - <O>^2 = -2 tr(BGBG) to 4e-15; for O the quadratic form itself the
+  connected part is -N/2 < 0. Hartree amplitude A = sum m_k^2 I(m_k) is smallest and exchange X = sum m_k^4 I(m_k)^2
+  largest at rank one at fixed sum m_k^2, for cutoffs 3, 10, 100 and 20000 random spectra each. D5 and E have equal
+  Takagi values. Normalisation arithmetic in Z5.
+Record citations were checked at the lines cited: see the items, and the closing "Checks ... not raised as items"
+paragraphs of secs. 2 and 3.
+
+=====================================================================================================================
+2. H10 NOTE (notes/h10_scoping_2026-11-09/NOTE.md)
+=====================================================================================================================
+H10-1  SHOULD-FIX  [sec. 0 bullet 5; sec. 3 end]  The "new" lever result is already in the record.
+  ITER_05 sec. 3.1 (l.133, l.137, refereed) has the rule "(6,4)-induced norm is (-1)^(number of V4 indices)" and the
+  negative part "(6,2,2) in Lambda^2 (24 components), and (6,2,2) + (10,2,2) + (10bar,2,2) in Lambda^4 (104)". I5-01a
+  (l.328-329): with SO(6,4) kinetic terms these theta-odd components are ghosts. SU16 l.137-139: "Their exchange then
+  enters with the opposite sign, 8b k_u = 4 + kappa, and the ordering never flips". FS row 15 (l.341) and sec. 5 risk 4
+  (l.416) repeat it. The (10,2,2) lever works through that ordering (FS l.23, l.460), so its reversal is record content.
+  What is new is only that a T(2,4,6) coset with the (6,4)-twisted involution carries these norms on level one.
+  OLD (l.33): **New here: the fixed signs reverse both frontier levers** [C + R].
+  NEW:        **The record's fixed signs, carried by the coset** [R + C]. A T₂,₄,₆ coset with the (6,4)-twisted
+              involution puts the (6,4) norm on its level-one fields (ITER_05 §3.1; I5-01a; SU16 l.137-139).
+  OLD (l.115): The second half is new; the χ₋ half is FS's.
+  NEW:         Both halves are in the record: the χ₋ half is FS §2.7; the (10,2,2) half is ITER_05 §3.1 and I5-01a,
+               SU16 §2 l.137-139 and FS row 15 and §5 risk 4. New here is only that the T₂,₄,₆ coset has these norms.
+  Also add to the C2/C3 tag (l.101): "(ITER_05 §3.1's referee computation found the same 24 + 104 negative components)".
+
+H10-2  SHOULD-FIX  [sec. 0 last bullet]  "No untested door left" needs its scope.
+  BP's table (l.865; counts l.906, 3 Nov: "UNTESTED 1 (H10, low prior)") will indeed have no UNTESTED row. But the
+  record still has OPEN-GENERIC doors other than door 0 (BP l.1343: H3's independent connection, H8's fermion towers,
+  H12†, door 0) and the untested seam O17 (survey l.184, l.658), which the companion MM note sec. 5 lists as untested.
+  OLD (l.46-47): With this, the record has no untested door left for the vacuum bit. Door 0, an unnamed framework,
+                 stays OPEN-GENERIC.
+  NEW:           With this, BP's door table has no UNTESTED row left. Still open in the record: the OPEN-GENERIC doors
+                 (H3's independent connection, H8's fermion towers, H12† and door 0) and seam O17, which can only
+                 characterise.
+
+H10-3  MINOR  [sec. 0 bullet 5; sec. 3]  The chi_minus identification and the lever quotes are FS's own text.
+  FS l.33: "the chi_minus = Gamma6789 direction"; FS sec. 2.7 (l.215): "chi_minus is the (0,4) element"; ITER_05
+  sec. 3.1: chi_minus = Gamma6Gamma7Gamma8Gamma9, +1 on (4,2,1), -1 on (4bar,1,2). Referee check: vol(V4) = A =
+  P_(2,1) - P_(1,2) on the 16 (S1). The quoted "record's reading" (l.108-109) is the memory file's paraphrase, not FS.
+  OLD (l.40): Reading it so is my identification [A]: χ₋ is the L–R grading P_LL − P_RR, which on
+  NEW:        FS defines it so (FS l.33, §2.7; ITER_05 §3.1) [R]: χ₋ is the L–R grading P_LL − P_RR, which on
+  OLD (l.105): [R: FS §0, as summarised in the author's memory file frontier-survey-2026-10-31.md]
+  NEW:         [R: FS §0 l.39-41, §5, §6 S4 l.448-451]
+  OLD (l.108-109): "the bundle's PS singlets in Λ*V all have positive (6,4) norm, so they are attractive: the wrong
+                   sign for the χ₋ lever."
+  NEW:             (FS §2.7, l.216-217) "an SO(6,4)-covariant singlet mode has positive norm and attractive exchange:
+                   it lowers the Majorana double trace, never raises it."
+
+H10-4  MINOR  [sec. 0 bullet 5; sec. 3]  State the scope of "positive norm is attractive" and of the second lever.
+  FS states the sign for SO(6,4)-covariant singlet modes with linear, non-derivative couplings to first moments (FS
+  2.6-2.7). A coset sigma model couples its level-one fields to fermions only through derivatives (K-connection and
+  coset velocity), and "vectors give nothing at constant fields" (FS l.393); its negative-norm level-one directions are
+  ghost directions (H0a). The note's sec. 6 says the coupling is unbuilt; sec. 0 states the reversal flatly. And the
+  "(10,2,2) excess over the (15,1,3)" is FS's lever in the families that tie c_X10 to c_R153 (FS l.35-41, Lemma FU);
+  FS's exact need in general is c_R3 + c_X10 > 2b (FS l.23).
+  OLD (l.38-39): so these norms make both levers point the wrong
+                 way:
+  NEW:           so these norms would make both levers point the wrong way if a coset model exchanged its level-one
+                 fields through non-derivative couplings (it couples through derivatives, and its negative-norm
+                 directions are ghosts):
+  Add after l.113: "(The second lever is FS's for the families that tie c_X10 to c_R153; in general FS needs
+                    c_R3 + c_X10 > 2b, FS l.23.)"
+
+H10-5  MINOR  [sec. 2 statement and step 1]  The 6-form acts as +-i times the dual 4-form on the 16.
+  R3: G_I(6) = +-i G_(complement) on the 16. With the 4-form's (i/2) phase copied, a 6-form generates sl(16,C)
+  (510, no invariant form); with (1/2) it generates su(8,8). Both contain su(8) on each half, so blindness holds
+  either way; only "image = su(8,8) or u(8,8)" needs the A-preserving phase. Which phase the twisted relations of a
+  6-form node select was not checked here.
+  OLD (l.77): a 6-form acts on the chiral 16 like the dual 4-form [L].
+  NEW:        on the chiral 16 a 6-form is ±i times the dual 4-form [C, referee R3]; with the phase that preserves
+              ψ†Aψ it is the dual 4-form generator.
+  OLD (l.71): K_θ's image on the 16 is su(8,8), or u(8,8);
+  NEW:        K_θ's image on the 16 contains su(8,8): it is su(8,8) or u(8,8) when K preserves ψ†Aψ, and sl(16,C)
+              as a real algebra otherwise (referee R3, R6);
+  Sec. 6 (l.147-148) can then say both inputs were checked: the commutant of so(6,4) on Λ⁴V is R (referee R5) and the
+  only invariant Hermitian form is A, (8,8) (R2); and that irreducibility makes every nonzero real 4-form element work.
+
+H10-6  MINOR  [sec. 0 bullet 2]  The odd-k class is not "E10 and anything containing it".
+  k = 5 gives T(2,5,5) (Cartan determinant -5, infinite), which does not contain E10 = T(2,3,7); k = 1, 9 give the
+  finite A10. All have level parity by DLR's Sigma m_a = k l (DLR sec. 2.2); ES sec. 4 proves it for E10.
+  OLD (l.20-21): **odd k** (E10, and anything containing it): level parity. Odd levels flip the fibre chirality, so
+                 there is no chiral 16 (ES §4, 7 Oct) [R].
+  NEW:           **odd k** (k = 3, 7: E10; k = 5: T₂,₅,₅; k = 1, 9: the finite A10): level parity, since Σm_a = kℓ
+                 (DLR §2.2; ES §4 for E10). Odd levels flip the fibre chirality, so there is no chiral 16 [R].
+
+H10-7  MINOR  [sec. 2 "What would escape"; sec. 4 "Not covered"]  Sharpen the escape and the coverage.
+  (a) In a G/K coset model a constant coset value is G-equivalent to the base point and breaks nothing; K is broken by
+  the coset velocity (initial data) or by a G-breaking potential (declared). (b) The lemma assumes the family's 16 is a
+  K-module by itself (DLR's prototype); a family inside a larger K-module brings extra fermions. (c) The coverage can
+  be stated without enumerating algebras [C, referee R1-R6]: a real Lie algebra of operators on the 16 that contains
+  the spinor so(6,4) and has a nonzero Lambda^4 component contains su(8,8) (real phase) or sl(16,C), hence su(8) on each
+  half; one whose extra part is i so(6,4) is so(10,C), which has an open dense orbit on the 16, so its continuous
+  invariants are constant. Only an image inside so(6,4) + gl(1) (K acting through level zero; SO(6,4) invariants,
+  I2-03, REFORMULATION) is not eta-blind.
+  OLD (l.88-89): Only K-breaking coset vevs. A vev of the level-zero or level-one coset fields picks a direction, and
+                 that direction is the datum. This is relocation (outside search §3.1).
+  NEW:           Only K-breaking. A constant coset value is G-equivalent to the base point and breaks nothing; K is
+                 broken by the coset velocity, whose direction is initial data, or by a G-breaking potential, which is
+                 declared. Either way the direction is the datum: relocation (outside search §3.1). The lemma also
+                 assumes the family's 16 is a K-module by itself; a family inside a larger K-module brings extra
+                 fermions.
+  OLD (l.131-132): So their only way out is K-breaking, which relocates the bit.
+  NEW:             More generally, every K-image on the 16 larger than so(6,4) + gl(1) is η-blind: one with a Λ⁴
+                   component contains su(8,8) or sl(16,C), and so(10,C) has an open dense orbit (referee R1-R6). So
+                   their only ways out are K-breaking, which relocates the bit, and K acting through level zero alone,
+                   which is SO(6,4) invariance (I2-03, REFORMULATION).
+
+H10-8  MINOR  [sec. 2 "The 2-form case"]  B-field content; and the 2-form case is eta-blind too.
+  Lambda^2 V = 45 = PS adjoint (21) + (6,2,2) (24). GBM A2 closes generalised geometry as a source of gauge structure,
+  not for the bit; R4 closes it for the bit: so(10,C) has an open dense orbit on the 16 (orbit dimension 32 at E-type
+  and generic spinors, 22 at the pure D5 spinor), so continuous K-invariant functionals take one value on the 16.
+  OLD (l.85-86): D10's level-one B-field is in the PS adjoint, but
+  NEW:           D10's level-one B-field is in Λ²V = 45, which contains the PS adjoint, but
+  Add after l.87: "It is η-blind too: so(10,C) has an open dense orbit on the 16 (referee R4), so every continuous
+                   K-invariant functional is constant there."
+
+H10-9  MINOR  [sec. 2 step 4]  Citation for the D5-E conjugacy.
+  RS cor:onebit (l.2201) is about one-loop stability of a rank-one vacuum, not conjugacy. The conjugacy is elementary
+  (H = v v^T; SU(8) is transitive on unit vectors), and NAS Fact 1's check c1 shows the isospectrality.
+  OLD (l.82-83): (NAS Fact 1; RS cor:onebit) [R].
+  NEW:           (H = vvᵀ and SU(8) is transitive on unit vectors of C⁸; NAS Fact 1, check c1) [R].
+
+H10-10 MINOR  [sec. 4 "Record consequence"]  Give BP's grade with its qualifier, and the dependent lines.
+  BP's vocabulary has CLOSED (theorem/data/tested). The lemma is a short proof (Schur + absolute irreducibility +
+  closure, all confirmed here), so "CLOSED (theorem), for the vacuum bit" fits; as dynamics the door is door 0.
+  OLD (l.133-134): BP's door table row H10 could move from UNTESTED to CLOSED for the vacuum bit, citing this note and
+                   DLR §2.2.
+  NEW:             BP's door table row H10 could move from UNTESTED to "CLOSED (theorem), for the vacuum bit η": odd
+                   forms by level parity, D10 finite (and η-blind), 4- and 6-forms by the blindness lemma, K-breaking
+                   backgrounds relocate the bit; as dynamics it is door 0. Cite this note, DLR §2.2 and ES §4. BP l.1338
+                   and the counts after the table ("UNTESTED 1 (H10, low prior)", l.906) change with it.
+
+Checks of the H10 brief questions not raised as items:
+  - Class split otherwise right: even k gives D10 (k = 2, 8) and T(2,4,6) (k = 4, 6), the only infinite even case
+    (Cartan determinant -4; not hyperbolic, T(2,4,5) indefinite). DE10's gravity line gl(9) and K(E9)'s so(9) are
+    DLR's and BP's. Line numbers BP l.198, l.612-632, l.865, l.925-926 are right.
+  - h10_checks.py runs 1-3: the documented bugs and fixes are as described; run 3 agrees with the referee's numbers.
+
+=====================================================================================================================
+3. MIN-MAX NOTE (notes/minmax_scoping_2026-11-09/NOTE.md)
+=====================================================================================================================
+MM-1  MUST-FIX  [sec. 4 "Its size" and "Grade"; sec. 0 Sitarz bullet]  The size estimate rests on a wrong
+  normalisation, and the corrected size does not support "CLOSED on magnitude".
+  - Eq. 7: S_Ψ = Λ²∫Tr(DP+PD) + (1/360)(... + 180 Tr(DP+PD)² + ...), with the f-moments and 1/16π² suppressed. Both
+    orders carry one 1/16π². The paper says the leading term "is nothing else than the standard fermion action", so
+    it fixes the normalisation: Ψ_c = Λ(2f₂/16π²)^½ Ψ. Then the coefficient of ⟨Ψ_c|DΨ_c⟩² is
+    c = 2π²k f₀/(f₂²Λ⁴) (k = 2 by direct computation of eq. 8, 3 as printed): 6.2x10³/f₂² (k = 2) to 9.4x10³/f₂²
+    (k = 3) times the note's f₀/(16π²Λ⁴) (referee Z5). Consistency check: the same normalisation gives the paper's
+    two-fermion corrections an O(1)/Λ² coefficient, as the paper says ("o(1/Λ²)", "coefficient ... of order 1").
+  - Cutoff reading (loops cut at Λ): the exchange single trace is about k κ_F/(64 f₂²) of b, with κ_F ≈ 4-8 from the
+    contractions: 0.13-0.38/f₂², not ~1e-5 (Z5). It reaches b for f₂ of order 0.4-0.6. So it is not negligible.
+  - Mass-independent reading: no power divergences; the terms carry an extra (m_R/Λ)⁴ ln², and are negligible.
+  - In the note's own Grassmann reading P_Ψ is no longer a projection (P² ≠ P), so the a₂ term −Λ²(f₂/16π²)Tr P²
+    is a further (Ψ†Ψ)² term, suppressed only by 1/Λ² in canonical units [A, referee]. The size is not controlled.
+  - What does close it: the Majorana-sector terms are functions of the Takagi values (Z3-Z4), U(8)-invariant on the
+    strict-K2 linear arena, so they tie D5 and E at any size (NAS Fact 1). For κ the sign is right (Z2-Z3) and the
+    size depends on the regulator reading and on f₀/f₂², a property of the declared cutoff. No quantum definition.
+  OLD (sec. 4, l.119-122): With the heat-kernel normalisation, c ~ f₀/(16π²Λ⁴).
+    - Its Hartree–Fock terms are about (16π²)⁻² times the bosonic single trace f₀/(2π²) tr(MM†)², roughly 10⁻⁵.
+    - So it cannot reverse the lock unless the fermionic cutoff function has moments far beyond the bosonic one's.
+      That would be a declaration.
+  NEW: Eq. 7's leading term is the fermion kinetic term, so it fixes the normalisation of Ψ: Ψ_c = Λ(2f₂/16π²)^½ Ψ.
+       Then c ≈ 2π²k f₀/(f₂²Λ⁴), with k = 2 (k = 3 as printed in eq. 8).
+    - With loops cut at Λ, the exchange single trace is roughly 0.1–0.4/f₂² of the bosonic single trace: not
+      negligible unless f₂ is of order one or more. In a mass-independent reading it carries an extra (m_R/Λ)⁴ and is
+      negligible. In a Grassmann reading P² ≠ P adds a (Ψ†Ψ)² term at order Λ². The size is not under control.
+    - Its Majorana-sector terms are functions of the Takagi values, so they tie D5 and E at any size (NAS Fact 1).
+  OLD (l.123): **Grade.** CLOSED on magnitude (ESTIMATE). It is not defined as a quantum theory. Its sign is right
+               but negligible.
+  NEW:         **Grade.** CLOSED for η: U(8)-invariant on the strict-K2 linear arena (NAS Fact 1). For κ the sign
+               is right but the size depends on the regulator reading and on f₀/f₂², a property of the declared
+               cutoff: at most MODEL-BUILDING. It is not defined as a quantum theory.
+  OLD (sec. 0, l.33-34): But they sit about two loop factors below the bosonic single trace [ESTIMATE], so they cannot
+                         reverse the lock. CLOSED on magnitude.
+  NEW:                   They are U(8)-invariant, so they tie D5 and E (NAS Fact 1); their size for κ depends on the
+                         regulator reading and on the cutoff's moments [ESTIMATE, §4]. CLOSED for η; for κ at most
+                         MODEL-BUILDING.
+
+MM-2  SHOULD-FIX  [sec. 0 Sitarz bullet; sec. 4 "What it is"]  The Weinberg operator comes from the two-fermion term,
+  and the paper's mechanism needs a field strict K2 forbids.
+  The paper: "the interesting terms are these, which include the square of the Dirac operator" (after eq. 8); the
+  light-neutrino term comes from "contributions from D²" (after eq. 12), i.e. from <Psi|D^2 Psi>, a fermion bilinear,
+  with a sterile N excluded from the trace. The four-fermion piece <Psi|D Psi>^2 is not used. The sterile, non-
+  interacting N is a gauge-neutral fermion: strict K2 forbids it ("no ... sterile singlet", SPEC K2).
+  OLD (l.31-32): Its second-order term is a positive four-fermion term that it uses
+                 for the light-neutrino Weinberg operator [P].
+  NEW:           Its second-order non-derivative terms, 3⟨Ψ|DΨ⟩² + ⟨Ψ|D²Ψ⟩ (as printed), have positive
+                 coefficients. The paper uses the two-fermion piece ⟨Ψ|D²Ψ⟩, with a sterile fermion excluded from the
+                 trace, for the light-neutrino Weinberg operator [P]; strict K2 forbids that sterile fermion.
+  Add to sec. 4 after l.107: "The sterile N is gauge-neutral, which strict K2 excludes (SPEC K2). The four-fermion
+                              piece does not need it."
+
+MM-3  SHOULD-FIX  [sec. 2 step 1; sec. 0 lemma bullet; sec. 1 M4]  The fermion functional ties D5 and E.
+  RS prop:schur (l.1732-1736): for f >= 0 the potential is Schur-convex, with rank one at its fixed-norm maximum; AS
+  item 1: "MAX (ties E)". The record's fermion-induced functional is U(8)-invariant on the linear arena (NAS Fact 1).
+  So its maximum is the whole rank-one stratum, not D5's orbit. Maximising it can fix kappa only, and it is flat along
+  eta. Theorem T(a) gives exactly D5's orbit only for a strictly convex function of the PS moment map, which the
+  fermion trace is not (in the record such terms are bosonic, D-term type: AS item 4). Also, T's class is "convex
+  functions of the moment map on the unit sphere", not "convex on the unit sphere". The conclusion gets stronger.
+  OLD (l.57-59): The record's shape functional from fermions, F, is convex on the unit sphere of Sym²(C⁸). D5's orbit
+                 is its maximum: Theorem T(a) for the PS moment map; prop:schur at U(8) level. The minimum is the
+                 balanced locus, Theorem T(b) [R]. So F selects D5 only if the shape directions, the κ and η
+                 directions, lie in 𝓜.
+  NEW:           The record's shape functional from fermions, F, is a U(8)-invariant, Schur-convex function of the
+                 Takagi values on the unit sphere of Sym²(C⁸) (prop:schur; NAS Fact 1). Its maximum is the whole
+                 rank-one stratum, where D5 and E tie; its minimum is the balanced locus (Theorem T at U(8) level) [R].
+                 So F can fix κ only if the κ directions lie in 𝓜, and it fixes η under no min–max, since it is flat
+                 there. (A strictly convex function of the PS moment map has exactly D5's orbit as its maximum, T(a);
+                 in the record such terms are bosonic, D-term type, AS item 4.)
+  OLD (l.18-19): The record's fermion-induced shape functional is convex, with D5 at its fixed-norm maximum
+                 (Theorem T [R]). So a saddle prescription can select D5 only by maximising over the shape directions.
+  NEW:           The record's fermion-induced shape functional is Schur-convex and U(8)-invariant: its fixed-norm
+                 maximum is the rank-one stratum, D5 and E tied (prop:schur; Theorem T [R]). So a saddle
+                 prescription can fix κ only by maximising over the κ directions, and cannot fix η from it at all.
+  OLD (M4 row): That is (i) restated, inside Theorem T(a) [A; R].
+  NEW:          That is κ restated (the function is U(8)-invariant, so D5 and E tie), inside Theorem T(a) at U(8)
+                level [A; R].
+
+MM-4  SHOULD-FIX  [sec. 5]  A listed "untested" item was done on 3 Nov.
+  The PS-level gauge-Yukawa asymptotic-safety route with the full (10,1,3) is Test SPS-F: "SPS-F-DEAD with residue"
+  for the fixed-order branch (safe_ps_full_2026-11-02/REPORT.txt l.10; BP l.1349; the outside search's row 5). The
+  item came from FS row 18 (31 Oct) via the creative pass sec. 3, both written before the test.
+  OLD (l.135): - the PS-level gauge–Yukawa asymptotic-safety route with the full (10,1,3) (frontier survey row 18);
+  NEW:         (delete this line, and add after the list:) The PS-level gauge–Yukawa asymptotic-safety route with the
+               full (10,1,3), frontier survey row 18, was done on 3 Nov: Test SPS-F, SPS-F-DEAD with residue for the
+               fixed-order branch (`../safe_ps_full_2026-11-02/REPORT.txt`; BP l.1349).
+
+MM-5  MINOR  [sec. 2 step 3; sec. 0 lemma bullet]  Wrong citation; two different ghosts; prior record.
+  doors_h4_h7 l.153 is about higher-derivative PS-charged spin two being a ghost. The statement that fakeons and
+  Lee-Wick do not evade the lock is qg_bundle_scoping_2026-10/NOTE.md l.189 (also ADDENDUM l.89). thm:lock's
+  pi_f < 0 is a gauge ghost (a negative gauge form factor at Euclidean p <= 2 m_R, RS l.1804-1805), while step 2's
+  ghost is a Majorana shape mode; H0a excludes both. The record already lists "ghost stable at a maximum | dead"
+  (ADDENDUM_2026-09-23_other_side.md l.81) and "Lee–Wick, Legendre duality, GHP on the slice | dead" (l.89).
+  OLD (l.64-65): The lock's escape needs π_f < 0, a spacelike pole, which fakeon and Lee–Wick prescriptions do not
+                 supply (the 30 Oct survey; `doors_h4_h7_scoping_2026-11-03/NOTE.md` l.153) [R].
+  NEW:           The lock's escape needs π_f < 0 at a Euclidean momentum below 2m_R, a gauge ghost (thm:lock), which
+                 fakeon and Lee–Wick prescriptions do not supply (`qg_bundle_scoping_2026-10/NOTE.md` l.189;
+                 `missing_ingredients_2026-09-22/ADDENDUM_2026-09-23_other_side.md` l.89) [R]. Step 2's ghost is a
+                 shape mode, not the gauge ghost; H0a excludes both, and the ADDENDUM lists "ghost stable at a
+                 maximum" as dead (l.81).
+  OLD (l.22): This is `thm:lock` in min–max language.
+  NEW:        It is the min–max form of the record's "ghost stable at a maximum: dead" (ADDENDUM l.81) and of
+              `thm:lock`.
+
+MM-6  MINOR  [sec. 2 corollary]  The signs are right; state the corollary's scope.
+  Checked: max over chi of (-a chi^2/2 + b chi Q) = +b^2 Q^2/2a at chi = bQ/a; min of (+a chi^2/2 + b chi Q) =
+  -b^2 Q^2/2a at chi = -bQ/a; a GHP-rotated Gaussian gives exp(-b^2 Q^2/2a), i.e. +b^2 Q^2/2a; an auxiliary field is
+  the s = -1 case; a pure multiplier is the a -> 0 limit, the hard constraint Q = 0 (the balanced locus). All anti-D5
+  for linear couplings to the marginals. But at one loop a GHP rotation does not flip det^(-1/2): a rotated mediator
+  whose mass is affine in Q gives the same concave (1/2)Tr ln as a healthy boson, the D5 sign of AS E1/BT, at the
+  record's 1-7 % of b. Neither reopens a route.
+  Add after l.77: "  - Scope: linear (tree-level) couplings. A multiplier is the a → 0 limit, the constraint Q = 0. At
+                   one loop a GHP rotation leaves det^(−1/2) unchanged, so a mediator whose mass is affine in Q gives
+                   the bidoublet class's D5 sign (AS E1; BT) at its recorded 1–7 % of b."
+
+MM-7  MINOR  [sec. 1 M8]  prop:schur is stronger than quoted.
+  OLD: For every admissible f ≥ 0 the a4 single-trace coefficient is f(0) times a positive number (RS prop:schur)
+       [R]. Higher heat-kernel orders are suppressed.
+  NEW: For every cutoff f ≥ 0 the whole finite potential is Schur-convex, with rank one at its fixed-norm maximum
+       (RS prop:schur) [R]. So no choice of f, and no maximum over f, reverses the shape.
+
+MM-8  MINOR  [sec. 4 "What it is"]  Eq. 8 as printed is not what a direct computation gives (signs unchanged).
+  For P = |Psi><Psi|, <Psi|Psi> = 1: Tr(DP+PD)^2 = 2<Psi|D Psi>^2 + 2<Psi|D^2 Psi> (Z1, three random trials; the
+  printed 3 and 1 fail). The note reports the paper correctly; say so.
+  OLD (l.104): 3⟨Ψ|DΨ⟩² + ⟨Ψ|D²Ψ⟩ (eqs. 7–8), with positive coefficients.
+  NEW:         3⟨Ψ|DΨ⟩² + ⟨Ψ|D²Ψ⟩ (eqs. 7–8, as printed; for a unit Ψ a direct computation gives
+               2⟨Ψ|DΨ⟩² + 2⟨Ψ|D²Ψ⟩), with positive coefficients.
+
+MM-9  MINOR  [sec. 4 "Its sign"; sec. 0]  The Hartree-Fock sign reading is now checked; add what it does not do.
+  Z2 (exact Grassmann algebra): <O^2> - <O>^2 = -2 tr(BGBG), negative for O the mass form. Z3: Hartree amplitude
+  smallest, exchange largest at rank one, for every spectrum sampled. The exchange comes from the (psi^T M^dag psi)^2
+  + h.c. pieces; in |psi^T M psi|^2 the exchange contractions are normal propagators at coincident points, which
+  vanish. Z4: everything here is a function of the Takagi values, so D5 and E tie.
+  OLD (l.111): **Its sign, read as a Grassmann theory** [A, not checked].
+  NEW:         **Its sign, read as a Grassmann theory** [A; checked at one loop with a 4D cutoff, referee Z2–Z4].
+  Add after l.115: "  Both pieces are functions of the Takagi values, so they tie D5 and E: they bear on κ only."
+  And in sec. 0 (l.32-33) replace "[A, not checked]" by "[A; checked by the referee]".
+
+MM-10 MINOR  [sec. 0 verdict]  The four cases do not cover M8-M10.
+  OLD (l.13): No min–max principle adds a route. Each one falls into one of four cases:
+  NEW:        No min–max principle adds a route. M1–M7 fall into one of four cases, and M8–M10 close on their own
+              terms (prop:schur, the six tachyons, strict K2):
+
+MM-11 MINOR  [sec. 3; sec. 1 M1]  Wording.
+  Both bidoublets are LR (Dirac-type) blocks; the record's Krein (0,8) is the Euclidean trace form on the (J-, chi-)
+  triple's bidoublet, a different form from the eta-norm on Lambda^1, so "consistent with" rather than "matches".
+  OLD (l.96-97): The negative-norm sector is the Dirac and electroweak bidoublets.
+  NEW:           The negative-norm sector is the two bidoublets: the (1,2,2) in the 10 and the (15,2,2) in the 126.
+  OLD (M1 row): which matches the record's Krein bidoublet, whose trace form has signature (0,8)
+  NEW:          which is consistent with the record's Krein bidoublet, whose Euclidean trace form on the (J₋, χ₋)
+                triple has signature (0,8)
+
+MM-12 MINOR  [working/norm_signs.py, decompose()]  Latent tolerance issue; output unaffected.
+  The eigenspaces are selected with np.isclose(keys, key), the relative-tolerance pattern the H10 author found merged
+  blocks in h10_checks.py run 2. Here no keys lie within rtol, and the four 126 blocks (6/30/60/30) and their
+  signatures agree with the referee's independent S2(b).
+  OLD: sel = U[:, np.isclose(keys, key)]
+  NEW: sel = U[:, keys == key]
+
+Checks of the MM brief questions not raised as items:
+  - Lemma steps 2-3 are right; the scope statement in sec. 6 (Theorem T covers first-moment functionals; second-moment
+    gauge terms are outside, covered by W1 and the gauge-loop line) is right.
+  - Escape attempts tried, none works: maximising the fermion determinant (= bosonic statistics for the 16, c-odd
+    scalars, strict K2; ADDENDUM l.88); maximising or minimising a spectral gap or the largest Takagi value (U(8)-level,
+    kappa only: M4); max over the cutoff (M8, prop:schur for every f >= 0); max entropy (M3; U(8)-level, ADDENDUM
+    l.87); Michel (M7; I2-03 REFORMULATION); one-loop GHP-rotated mediators (MM-6: D5 sign, recorded magnitude);
+    maximising over negative-norm bidoublets coupled to the marginals (corollary: anti-D5 at tree level).
+  - Table citations confirmed: NAS row A10 (sec. 3, l.142); BRAINSTORM l.159 (eta/alpha = -3.2) and l.162-163;
+    ADDENDUM l.87; RESULTS_2026-09-16_krein_triple.md sec. 4 ((0,8)); oa_gap_sweep REPORT l.190 (I2-03
+    REFORMULATION; ITER_02 l.114-124 has D5's su(3,2) stabiliser, 24); SPEC K2 (no gauge-neutral fermion, so no
+    PS-neutral supercharges); AS item 3 (13 > 9); crux.tex l.2045-2061 (six tachyonic shape directions; saddle);
+    cone/K2 B_REPORT sec. 2.1(c) (current l.132-135); A_REPORT (current): M3 "CIRCULAR on C2 (kappa) and C3 (D5)",
+    strongest mechanism "CIRCULAR (MODEL-BUILDING)", verdict ADMISSIBLE-NOT-REALISED, so "Scoping A grades it
+    CIRCULAR" is right for the current version.
+  - Sitarz description otherwise right: eq. 6 (S = Tr f((D + P_Psi)^2)), eq. 7, eq. 12 (Tr_ph f_Lambda(...)), the
+    sigma H* H^T sigma terms, m_nu ~ 1e-2 eV at Lambda = 1e15 GeV, the classical Psi, and "requires more research on
+    the action principle for fermions and quantum theory of fields".
+
+=====================================================================================================================
+4. DO THE VERDICTS STAND?
+=====================================================================================================================
+H10 note: YES. "CLOSED for route (b)" stands. The blindness lemma is correct (confirmed independently, including the
+  (8,8) form and all of su(8) on each half), the class split is right (with H10-6), and "BP H10 -> CLOSED" is right as
+  "CLOSED (theorem), for the vacuum bit" (H10-10). The lever section is correct but is record content (H10-1), and
+  the "no untested door" line needs its scope (H10-2). With H10-7/H10-8 the lemma covers every K-image larger than
+  so(6,4) + gl(1), so the un-enumerated algebras are covered for eta, provided the family's 16 is a K-module by itself.
+MM note: YES for the main verdict. No min-max principle adds a route: the lemma's conclusion holds (more strongly
+  after MM-3), the norm check is right in three readings, and the mediator signs are right. The Sitarz sub-grade
+  "CLOSED on magnitude" does NOT stand as argued (MM-1): its size estimate is off by about 10^4 in the cutoff reading.
+  Sitarz stays closed for eta by NAS Fact 1 (and for the paper's own use by strict K2), and is at most MODEL-BUILDING
+  for kappa. Route (a)'s closure and the hand-off to route (b) are unaffected.

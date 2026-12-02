@@ -1,0 +1,288 @@
+REFEREE 2 REPORT (adversarial, independent code)                                              24-25 November 2026
+Subject 1: notes/vacuum_selection_audit_2026-11-24/SO10_126_reduction.md  (SO(10), H in the 126, F = tr M_V^4)
+Subject 2: working/twoloop_report.txt (spot check)
+My scripts and outputs: working/referee2/ (rc.py = own construction; r1 ... r12; *_out.txt). Nothing of the authors'
+was imported or re-run; no existing file modified; no git.
+
+Own construction (rc.py): 16 = even-occupation states of five fermionic oscillators (gamma matrices from a, a^dag,
+so the Fock basis is the weight basis); Gamma_a = conj(P C gamma_a P), C = product of the five real gammas; the 126 =
+null space of S -> tr(S Gamma_a^dag) in Sym^2(16) (SVD); generators on the 126 from T S + S T^T. Checks: tr T_aT_b =
+4 delta (16), 70 delta (126) to 6e-14; Gamma symmetric, tr G_a G_b^dag = 16 delta, G_a G_b^dag + G_b G_a^dag =
+2 delta exactly; the ten Gamma span an invariant subspace; F(hw) = 45 with spectrum 5, 1 x20, 0 x24.
+
+==========================================================================================================
+PART 1.  VERDICT: SOUND WITH CORRECTIONS
+==========================================================================================================
+Every exact statement (a)-(g) reproduces on my construction, and I could not beat 7/13. The corrections are to
+three numerical/wording statements, not to the mathematics: one of them (finding 1) is a statement in section 3
+that is false as written. The note's central caution ("NOT PROVED") is right; I did not find a proof either, but
+section "PROOF ROUTE" below gives two rigorous lemmas that prove the inequality with constant 128 instead of 32 and
+generalise 2(f).
+
+MUST-FIX
+--------
+1. Section 3, first bullet ("Multistart maximisation of F ... always ends on the highest-weight orbit") is false
+   as a general statement: the SO(5)xSO(5) orbit is a strict LOCAL MAXIMUM of F on the unit sphere, with F = 25.
+   What I checked (r9, r10, r11): at that point (polished to |tangential gradient| = 9e-14) the exact Hessian of F
+   on the sphere has eigenvalues -48 (x100), -32 (x25), -16 (x100), 0 (x27); the 27 zero modes are exactly orbit (25)
+   + overall phase (1, not in the orbit here) + radial (1), verified by projecting the null space on that tangent
+   space (0 extra). 18 of 18 maximiser runs started at distance 0.02, 0.1, 0.3 from the point return to F = 25;
+   600 random perturbed points all have F < 25. In my own multistart for F (34 starts, mixed random/structured)
+   32 ended at 45.0000 and 2 at 25.0000. So F has at least two local maxima; the highest-weight orbit is the
+   larger one (45 against 25). The table in section 3 calls this point "maximal pairing" but nowhere says it is a
+   local maximum of F itself; REPORT.md's SO(10) row should say "global maximum numerically; a second local
+   maximum (SO(5)xSO(5), F = 25) exists".
+   By contrast the "nearest competitor" (Spin(7), F = 291/7) is NOT a local maximum but a degenerate critical point:
+   Hessian -128 (x27), -112 (x96), -105.143 = -736/7 (x70), -91.429 = -640/7 (x27), 0 (x32); 32 = orbit incl. phase
+   (24) + radial (1) + 7 extra flat directions (r11). Along a flat direction d, F - F0 = -8.566 t^4 on the straight
+   line (no cubic term), but on the second-order-compensated curve t d + t^2 x*, x* = -Hess^+ b with b the
+   quadratic response of the gradient, F - F0 = +19.16 t^4 (predicted 27.73 - 8.57; measured 19.17, 19.10, 18.82
+   at t = 0.03, 0.05, 0.1; the same for every flat direction, r14). So the Spin(7) point is a fourth-order SADDLE:
+   F increases out of it, and 18 of 18 maximiser runs from perturbed copies end at 45. The note's table should
+   label the two competitors accordingly: Spin(7) = degenerate saddle (7 flat directions), SO(5)xSO(5) = local
+   maximum. (A small-step ascent test, r12, was started and stopped unfinished; r14 replaces it.)
+
+SHOULD-FIX
+----------
+2. (b), rigour. The argument "both sides are (2,2) invariants; the space is 4-dimensional; so agreement on samples
+   proves the identity" is sound in structure: a real polynomial of bidegree (2,2) in (H, Hbar) invariant under
+   SO(10) is <H(x)H, K H(x)H> with K in End_G(Sym^2 126), and that algebra is 4-dimensional because Sym^2(126) =
+   54 + 1050 + 4125 + 2772 is multiplicity-free (Schur). What is NOT rigorous as written is "agreement to 1e-15 on
+   generic samples": floating point fixes the three coefficients only to ~1e-12 (condition number of my p-sample
+   matrix 490), and "generic" must mean "four points at which the evaluation functionals on the 4-dimensional space
+   are independent". I closed this (r5_exact.py): in the Fock basis 2T_a and Gamma_a are Gaussian-integer matrices;
+   at 8 Gaussian-integer points of the 126 (hw and 7 projected sparse random matrices) the identity
+   16 F = 16 (13 n^2 + 32 tr rho^2 + |T|^2), n = tr SS^dag, holds EXACTLY in integer arithmetic, and the 4x4 matrix
+   of the invariants [n^2, tr rho^2, |T|^2, sum_a <H,T_aH>^2] at the first four points has exact determinant
+   -48014627395077190948225024 != 0. Hence those four invariants are a basis of the space and the four points
+   separate it, so F - 13 n^2 - 32 tr rho^2 - |T|^2 = 0 identically. With this, (b) can be labelled [T] (given the
+   standard decomposition of Sym^2(126)), not [CA]. The two auxiliary relations (1 - tr rho^2 and |T|^2 in terms
+   of the p_R) remain floating-point fits (mine: residual < 1e-15, coefficients (5/8, 3/4, 3/2, 0) and (140,0,0,0)).
+   (a) is likewise better than [CA]: F = <Omega^2 + (C_A/4) Omega> is an algebraic identity (I re-derived it) and
+   the eigenvalues follow from Casimirs, which I checked by hand: C2 = 20, 36, 48, 60 for highest weights
+   (2,0,0,0,0), (2,1,1,1,1), (2,2,2,0,0), (2,2,2,2,2), C2(126) = 25, so w = -15, -7, -1, 5 and k = w^2 + 4w.
+
+3. (d), two wording points. (i) "has squared size at least 196": it is exactly 196 = 448 |Lambda^2 S|^2, i.e. for
+   S = Gamma_v/4 (v null; singular values 1/sqrt8 x8, 0 x8) Lambda^2 S lies ENTIRELY in the 54 and the ratio to
+   32(1 - tr rho^2) = 28 is exactly 7, the unconstrained maximum; say so. (ii) The parenthesis "whether the
+   inequality in the form (c), with T defined by the plain trace, survives off the 126 was not examined": it does
+   not, trivially. For S = chi chi^T with chi a non-pure spinor, tr rho^2 = 1 while |T|^2 = |chi^T Gamma^dag chi|^4
+   > 0 (my random example: 0.507; the maximum is 4). So both forms fail off the 126, at different points (the
+   exterior-power form at Gamma_v, where the plain form gives 4 <= 28; the plain form at rank one, where the
+   exterior-power form gives 0 <= 0). Checked: T_ab = -2 tr[Lambda^2 S . Lambda^2(G_a^dag, G_b^dag)] on the 126 to
+   1.5e-16 with the polarised convention Lambda^2(A,B)(u^v) = (Au^Bv + Bu^Av)/2 (state the convention; with the
+   unpolarised one the factor is -1); |Lambda^2 S|^2 = (1 - tr rho^2)/2 to 2e-16; the 54-part normalisation 448
+   (|L_aa|^2 = 120, |L_ab|^2 = 56, <L_aa, L_bb> = 8).
+
+4. (e), wording. "So no proof exists that uses only positivity of quartic invariants" should read "no certificate
+   45 - F = sum a_R p_R + sum b_S q_S with a, b >= 0 exists, i.e. no degree-(2,2) sum-of-squares proof" (45 - F is
+   itself a quartic invariant whose positivity is the claim). The LP logic is right and complete for that class:
+   any degree-4 SOS can be averaged over SO(10) x U(1)_phase, and invariant positive forms on Sym^2(126) and on
+   126 (x) 126bar (both multiplicity-free) are non-negative combinations of the 4 + 6 projectors. Nothing is
+   missing: the fixed singlet weight q_1 = 1/126 is already an identity of the crossing matrix (its last row is
+   (1/126) x (1,1,1,1)), and every column of X sums to 1. I also added the valid extra bound q_45 <= 1/14 (moment
+   map maximal on the hw orbit): no change. Reproduced on my generators: X rationalises to
+     (33/7, 99/70, 18/35, 3/14), (-44/7, 0, 18/35, 3/7), (22/9, -22/45, 1/9, 1/9), (1/3, 1/6, -2/15, 1/6),
+     (-3/14, -1/10, -1/70, 1/14), (1/126 x4)        [rows: 8910, 5940, 770, 210, 45, 1]
+   (fit residual 7e-16); optimum 52.659574 = 2475/47 at p = (3/47, 0, 0, 44/47), where q_5940 = 0 exactly.
+   Worth adding: the dual solution is a rigorous global bound, 2475/47 - F = 31.66 p1050 + 46.47 p4125 +
+   17.87 q5940 >= 0, i.e. F <= 52.66 for every unit H is a THEOREM (17 % above 45).
+   Pati-Salam (10,1,3), built independently (Casimir projectors on the 900-dimensional V(x)V and V(x)Vbar; 5 and 9
+   channels with dimensions 20, 100, 135, 35, 175 and 1, 3, 5, 15, 45, 75, 84, 252, 420; F = k(t).p with
+   k = (w4 + t wR)^2 + w4 + t^2 wR/2 checked to 1e-14): the LP proves the statement up to t = 0.7320508 =
+   sqrt(3) - 1 and fails above (gap 8.8e-2 at t = 0.91). Confirmed.
+
+5. (f): the proof is correct but two things should be stated. (i) The record does not contain the output that
+   backs "This subspace contains the SO(5)xSO(5) point": c7_full.txt stops before the maximisation lines. I ran it
+   (r1): on the subspace max R = max |T|^2/(32(1 - tr rho^2)) = 1/3 exactly, at |z_i|^2 = 1/16 for all i, where
+   |T|^2 = 10, F = 25, unbroken dimension 20, spectrum 1 x25. So the claim is true. (ii) The same number shows the
+   subspace does NOT contain the nearest competitor (R = 7/13 > 1/3 is never reached on it), and its SO(10) images
+   have dimension at most 32 + 40 = 72 of 251. The status line "proved on a 16-dimensional subspace" should say that
+   this subspace misses the dangerous direction.
+   Step by step (r1): c_ii = 0; |c_ij|^2 takes only the values 0 and 2; c_ij != 0 exactly when the weights add to
+   +-e_k; 5 partners per state; 10 directions; 4 pairs per direction; within a direction the four c_ij are parallel
+   (relative squared phase +1 in my basis; any phase is harmless because the Cauchy-Schwarz step takes moduli); the
+   ten unit directions are orthonormal in C^10 (2e-16) and null; hand formula 16 sum_nu |sum eps^2 z_i z_j|^2
+   against the direct |T|^2: 4e-15 on 300 samples; bound never violated. Equality case: correct (two non-zero z's
+   must be matched, Cauchy-Schwarz equality then needs all four pairs of that direction, i.e. eight states, among
+   which 24 unmatched pairs are non-zero: contradiction). "All SO(10) images" is the right scope.
+
+6. (h), section 3: group identifications. All three are right, and the caveat "inferred, not verified" can go
+   (r3: stabiliser Lie algebras from the null space of a -> T_a S + S T_a^T, closure residuals < 1e-15):
+     highest weight: dim 24, rank 4, centre 0, Killing form negative definite, one simple ideal -> su(5);
+                     one invariant spinor.
+     competitor:     dim 21, rank 3, simple, compact -> B3 or C3; on the 10 it leaves 2 vectors invariant and the
+                     commutant has dimension 5 = 1 + 4, i.e. 10 = 8 + 1 + 1 with the 8 irreducible -> so(7) in its
+                     spinor embedding (sp(6) has no 8-dimensional irreducible representation); one invariant
+                     spinor in the 16 (16 = 8 + 7 + 1). Spin(7): correct.
+     maximal pairing: dim 20, rank 4, centre 0, compact, two simple ideals -> so(5) + so(5) (the only compact
+                     semisimple algebra with these numbers); 10 = 5 + 5, no invariant vector or spinor.
+   Add the explicit forms, which the note does not have: the competitor is S = P_126(xi xi^T) normalised, xi the
+   maximally impure spinor (|xi^T Gamma^dag xi|^2 = 2, its maximum); eigenvalues of rho there: 7/8, 1/56 (x7),
+   0 (x8); its p-vector on my construction is (6, 60, 0, 144)/210 = (1/35, 2/7, 0, 24/35), as in the table. The
+   maximal-pairing point is S = (unitary)/4, rho = 1/16, p = (15, 0, 125, 70)/210.
+   The 7/13: my optimiser (r3; ratio maximised directly, analytic gradient, L-BFGS) from 135 starts (40 dense
+   random, 20 P_126(chi chi^T), 20 P_126(rank 2-4), 15 P_126(symmetric unitary), 15 weight-subspace + noise,
+   15 sparse, 10 near hw): largest R = 0.5384615384615399, excess over 7/13 = 1.4e-15. End values: 7/13 (44 runs),
+   1/3 (88), and three stalls at 0, 3/14, 1/4. Not beaten. But note for the wording: R = 1/3 (the SO(5)xSO(5)
+   point) is a local maximum of R that captures ALL 40 dense random starts; 7/13 is reached only from structured
+   starts (rank-one-like, sparse, near hw). "The same from every run that leaves the highest-weight orbit" is true
+   of the authors' seeded scheme, not of random starts; the evidence for "sup = 7/13" is the structured starts.
+
+MINOR
+-----
+7. (c) and the three "equivalent forms" of the conjectured sharp statement: algebra checked by hand
+   (120 p54 <= 24 p1050 + 48 p4125; |T|^2 <= (224/13)(1 - tr rho^2) <=> p54 <= p1050/10 + p4125/5 <=>
+   F <= 45 - (192/13)(1 - tr rho^2)). Table arithmetic checked: F = 291/7 and 25; traces of the spectra = 25 = C2.
+8. (g): reproduced exactly with the analytic second variation (not finite differences): -128 (x190), -96 (x30),
+   -32 (x10), 0 (x22); cross-checked against second differences of F along three random tangent directions
+   (agreement 2e-4 at h = 1e-3). The label can be [CA]; the eigenvalues are exact integers.
+9. Section 5, item 1: the three contracted Fierz relations are instances of c_ij.c_kl + c_ik.c_jl + c_il.c_jk = 0
+   (checked in a random unitary frame, 9e-16); sum_j |c_ij|^2 = 10 checked; 1.86 = 13/7.
+10. Section 1: "tr T_aT_b = 70 delta on the 126" and the hw spectrum: confirmed.
+11. Additional identity worth recording (r1): F = sum_S (w_S^2 - 4 w_S) q_S on the t-channel, coefficients
+    (21, -3, 21, 117, 221, 525) for (8910, 5940, 770, 210, 45, 1), residual 9e-14; and because M_ab is linear in
+    H H^dag and Sym^2(45) = 1 + 54 + 210 + 770 while 54 does not occur in 126 (x) 126bar, F depends only on the 210
+    and 770 weights of H H^dag: F = 125/9 + 160 q_210 + 40 q_770 (r13: fit on 7 points, residual 1.5e-12; reproduces
+    45, 291/7 and 25 at the three named points). So the claim F <= 45 is also "4 q_210 + q_770 <= 7/9", with
+    equality at hw (1/6, 1/9); note q_210 alone is NOT maximal at hw (6/35 at the Spin(7) point against 1/6).
+
+PROOF ROUTE (what I can and cannot prove)
+-----------------------------------------
+No proof of |T|^2 <= 32 (1 - tr rho^2). What follows is rigorous as far as it goes (hand proofs; numerical checks in
+r7, r8) and isolates what is missing.
+Set-up: Takagi frame S = sum_i s_i f_i f_i^T (s_i >= 0, sum s_i^2 = 1, a_i = s_i^2), c_ij = f_i^T Gamma^dag f_j in
+C^10, Pi_{(kl),(ij)} = conj(c_kl).c_ij = 16 x (projector on the 10) in the product basis: Pi >= 0, lambda_max(Pi) = 16.
+FACT 0: |c_ij|^2 <= 2 for all unit f_i, f_j (including i = j). Proof: sum_a |f^T G_a^dag g|^2 <= largest eigenvalue
+  of the Gram matrix N_ab = f^T G_a^dag G_b conj(f) = delta_ab + i A_ab (A real antisymmetric, from the Clifford
+  relation); N >= 0 with eigenvalues 1 +- alpha_k forces alpha_k <= 1. (Numerical sup: 2.000000.)
+Split T = T_o + T_d, T_o = sum_{i != j} s_i s_j c_ij c_ij^T, T_d = sum_i s_i^2 c_ii c_ii^T.
+LEMMA A (no constraint needed; any symmetric S): |T_o|^2 <= 16 sum_{i != j} a_i a_j |c_ij|^2 <= 32 (1 - tr rho^2).
+  Proof: |T_o|^2 = u^dag (Pi o Pi) u with u_(ij) = s_i s_j on off-diagonal pairs, "o" the entrywise product;
+  |u^dag (Pi o Pi) u| <= sum u_a u_b |Pi_ab|^2 <= sum_a u_a^2 sum_b |Pi_ab|^2 = sum_a u_a^2 (Pi^2)_aa = 16 sum_a
+  u_a^2 Pi_aa (Schur test, Pi^2 = 16 Pi), and Pi_aa = |c_ij|^2 <= 2.
+  Consequences: (i) the inequality holds for EVERY S whose Takagi vectors are pure spinors (then T_d = 0); this
+  contains 2(f) (phases of z_i go into f_i) and reproduces its bound 64 sum_matched exactly, but needs no weight
+  basis; (ii) |T|^2 <= 32 (tr SS^dag)^2 for all symmetric S (same argument with the diagonal pairs kept).
+LEMMA B (uses the constraint): |T_d|^2 <= 32 (1 - tr rho^2) on the 126.
+  Proof: with P_ik = conj(c_ii).c_kk (a principal block of Pi, so P >= 0, lambda_max <= 16, P_ii = t_i <= 2) the
+  constraint sum_k s_k c_kk = 0 gives P_ii s_i = - sum_{k != i} P_ik s_k, hence a_i P_ii^2 <= (1 - a_i)
+  sum_{k != i} |P_ik|^2 <= (1 - a_i)(16 t_i - t_i^2) <= 28 (1 - a_i). So sum_i a_i^2 P_ii^2 <= 28 sum_i a_i (1 - a_i)
+  = 28 (1 - tr rho^2), and sum_{i != k} a_i a_k |P_ik|^2 <= 4 sum_{i != k} a_i a_k = 4 (1 - tr rho^2).
+COROLLARY (rigorous): |T|^2 <= (|T_o| + |T_d|)^2 <= 128 (1 - tr rho^2) for every S in the 126. This proves that the
+  pairing is bounded by a constant times the impurity (the qualitative content of 2(c)), with a constant 4 times
+  too large for F <= 45 (and 7.4 times the conjectured sharp 224/13). It does not prove the claim.
+What the split shows (r8, exact at the two extreme points; in r7 on 400 samples of the 126 max |T_o|^2 ratio 0.06,
+  max |T_d|^2 ratio 0.48):
+  - At the R = 7/13 point T = T_d exactly (T_o = 0): the eight non-zero Takagi vectors are all maximally impure
+    (|c_ii|^2 = 2) with parallel c_ii, s^2 = (7/8, 1/56 x7). The number 7/13 is then elementary: |T_d| <= sum
+    |s_i c_ii|^2 <= 2, at most eight orthonormal spinors can share a maximal c (lambda_max of the block is 16 = 8 x 2),
+    the constraint needs s_1 <= sum_{j>1} s_j, and minimising the impurity under these gives s^2 = (49, 1 x7)/56,
+    1 - tr rho^2 = 13/56, ratio 4/(32 x 13/56) = 7/13. (Heuristic derivation of the constant, not a proof of
+    the supremum.)
+  - At the SO(5)xSO(5) point T = T_o exactly (T_d = 0, all Takagi vectors pure), ratio 1/3.
+  So the two known extreme points are the extremes of the two pieces separately, and the conjectured sharp constant
+  is the larger of the two separate suprema: the pieces compete for the same budget instead of adding. A proof
+  needs that competition, not the triangle inequality. The budget is explicit: each row of Pi has
+  sum_b |Pi_ab|^2 = 16 |c_a|^2 and sum_j |c_ij|^2 = 10, shared between diagonal targets (kk) and off-diagonal ones;
+  the constraint says every row of Pi is orthogonal to (s_k delta_kl). Basis-free form of the whole problem:
+  |T|^2 = 256 |P U Pbar|^2_HS with U = D (x) D (D = diag s), P the rank-10 projector, constraint P vec(D) = 0;
+  target 8 |P U Pbar|^2 <= |U|^2 - sum s_i^4.
+  - Crude joint bookkeeping (row sums for every term) gives back 224 = 7 x 32, the unconstrained exterior-power
+    constant, so the constraint has to be used inside the off-diagonal/diagonal cross term, which I did not manage.
+Other reformulations that may help (all checked numerically only where stated):
+  - |T|^2 = 60 x average over real unit v of |<S, R_v S>|^2, R_v S = Gamma_v conj(S) Gamma_v an antiunitary
+    involution of the 126 (the real structure of the 126 under the SO(9) fixing v). [hand; not checked numerically]
+  - In a basis with Gamma_10 = 1 and Gamma_a = i sigma_a (nine real symmetric Cl(9) matrices): S = x + i y with
+    x, y real symmetric, tr rho^2 = |x^2 + y^2|^2 + |[x,y]|^2. [hand; not checked numerically]
+  - sum_a Gamma_a conj(S) Gamma_a = 0 on the 126 (checked, 1e-16): the five-form property is the cleanest form of
+    the constraint and has not been used by either of us beyond tr T = 0.
+What is excluded: any degree-4 sum of squares (finding 4). Lemmas A and B are not of that type (they use the
+Takagi frame), so the obstruction in 2(e) does not apply to this route.
+
+NOT CHECKED in Part 1: the decomposition Sym^2(126) = 54 + 1050 + 4125 + 2772 itself (taken from the tables; I
+verified only that Omega has exactly these four eigenvalues on H (x) H, minimal-polynomial residual 2e-12, and the
+six on H (x) Hbar, 3e-9, and the four Casimir values by hand); scripts c2, c3 and the cen_* census files; the
+PROOF_trM4_maximum.md lemma; the second-level (degree-6) certificate; whether further local maxima of F exist
+beyond the two found; the extreme-point search "stopped early" in section 3 was not continued.
+
+==========================================================================================================
+PART 2.  VERDICT: SOUND WITH CORRECTIONS (coefficients right; the headline is stronger than what was computed)
+==========================================================================================================
+Checked by hand from the docstring of glc/twoloop.py, V = lam (phi.phi)^2/4, V'' = lam (phi^2 1 + 2 phi phi^T),
+t_A real antisymmetric so phi.{t_A,t_B}phi = -2 P_AB:
+ 1. lam g^4 = const + 12 lam S_V: CONFIRMED. A^lambda: -5/2 sum g^2g^2 tr(V''{t_A,t_B}) P_AB with
+    tr(V''{t_A,t_B}) = lam (2 phi^2 tr t_At_B - 4 P_AB) gives +10 lam S_V plus -5 lam phi^2 sum_f g_f^4 (-S2_f)
+    phi.C2_f phi (Casimir, constant on an irreducible multiplet with trace-orthogonal generators).
+    Abar^lambda: (lam/4) sum g^2g^2 [phi^2 |w_AB|^2 + 2 (phi.w_AB)^2], phi.w_AB = -2 P_AB, gives +2 lam S_V; the
+    |w_AB|^2 term reduces to C^2 and C2(G) C (I did the commutator algebra), constant. Wave-function piece:
+    Q proportional to 1 on an irreducible multiplet, constant. Total 12.
+ 2. lam Y^4 = const + 4 lam S_F: CONFIRMED, under the stated condition sum_e Y^e* (x) Y^e* = 0 (true when every
+    complex scalar enters the Yukawa tensor holomorphically, as Delta_R does): 4 kappa V''_ef Re tr(M Y^e* M Y^f*) =
+    2 lam [phi^2 x 0 + 2 tr(M M^dag)^2].
+ 3. A^S = -15 C2 S_V: CONFIRMED. A = S_V/2 is homogeneous of degree 4, C2S = c 1, so (C2S phi).grad A = 4 c A =
+    2 c S_V and -15/2 x 2 c = -15 c; the code line (-15 sum g^2g^2 P_AB Pq_AB) agrees. Sign: it lowers the
+    coefficient of S_V in dV4/dt, so it works AGAINST the direction of largest S_V; size relative to the one-loop
+    3/2: -10 C2/16pi^2 = -12.9 % with C2 = 9/2 g4^2 + 2 gR^2 = 2.037 (I recomputed 2.037 and 12.9 %).
+    Also checked by hand: g^2 Y^4 coefficient 2 (C2(Delta_R) - 2 C2(psi^c)) = 2 (3/4 g4^2 + 1/2 gR^2); 12/(16pi^2)
+    / (3/2) = 5.07 % and 4/16pi^2 = 2.53 %.
+ Toy model (r6_twoloop_toy.py, own code typed from the docstring): SU(3) x U(1) with unequal couplings (0.9, 0.6),
+ complex symmetric-tensor scalar (12 real fields), Weyl fermions in the 3, lam = 0.37; 60 unit directions incl.
+ rank-one ones (S_V ranges 1.69-2.73): slopes 10 lam, 2 lam, 12 lam, 4 lam, -15 C2 reproduced to 8 digits
+ (3.70000000, 0.74000000, 4.44000000, 1.48000000, -45.90000000 with C2 = 3.06), fit residuals <= 4e-14. The single
+ shape S_V with the physical g_A^2 g_B^2 weights suffices for a product group, as the report says.
+
+Findings on sections 1, 3, 6:
+MUST-FIX
+ P2-1. "SELECTION AT TWO LOOPS: SURVIVES" and "NOT a one-loop artefact" claim more than was computed. What was
+   computed is: two-loop RUNNING of gauge and quartic couplings (Yukawa couplings at one loop), with the selection
+   judged by the tree-level criterion "first direction on which V4(mu) reaches zero". The direction-dependent
+   finite terms of the one-loop potential are of the same order as the two-loop beta terms (constants without a
+   logarithm against g^2/16pi^2 x logarithm; here 1/ln(Lambda_b/mu*) ~ 0.2 against the 13-15 % found), as section 6
+   itself says. They enter only through the depth comparison of 3.5, which is (a) on a fixed list of 59 directions,
+   not a search, (b) incomplete: run 2 stopped after the Lambda_b = 1e16 rows, one two-loop entry "not run", the
+   bisection "stopped unfinished", (c) thin at the low end: a factor ~3 at lambda_N = 0.03 and reversed below
+   lambda_N ~ 0.012-0.013 at both orders. The verdict line should read: "survives two-loop running of the gauge and
+   quartic couplings at 24 of 24 grid points by the first-flat criterion; with the one-loop finite terms (same
+   order) D5 stays deepest on a list of directions for lambda_N >= 0.03 in the rows computed; Yukawa couplings at
+   one loop".
+SHOULD-FIX
+ P2-2. Sections 3.5 and 6 state the limitation the wrong way round. By the usual counting (L-loop potential with
+   (L+1)-loop running sums the L-th subleading logarithms) the consistent next-to-leading pairing is the ONE-loop
+   potential with TWO-loop running, which is what 3.5 uses. So "a consistent next order would need the two-loop
+   effective potential" is not the gap; the gaps are a global minimisation of the one-loop-improved potential
+   (instead of a list) and two-loop Yukawa running.
+ P2-3. Break test (i) is labelled "two loops [0.9422, 0.9477]" although the Yukawa couplings, whose f^4 term is what
+   the test balances against the gauge term, run at one loop; section 6 concedes that two-loop Yukawa running
+   "could move the critical value by an amount comparable to the two-loop shift found". Then the shift of -1.1 to
+   -1.7 % in f is not established, possibly not even in sign, and section 1 should say so where the number is given.
+ P2-4. "The lambda_N-enhanced terms rescale the two one-loop shapes: they cannot reorder directions" (2.2). They
+   rescale S_V by +5.1 % x lambda_N and the fermion penalty by -2.5 % x lambda_N, i.e. by different factors, so the
+   balance between the two shapes does change (in D5's favour); and the statement holds only at the norm-only
+   point, on one multiplet. "Do not disfavour D5" is what is shown.
+MINOR
+ P2-5. The grid behind "24 of 24" omits Lambda_b = 2.435e18 and pattern H (listed in section 6, not in section 1).
+ P2-6. No scheme variation; mu* moves by -10 % to +5 % between orders, which is the size of the effect discussed.
+ P2-7. "exactly" for the protected coefficients: exact on an irreducible multiplet with trace-orthogonal
+   generators and, for lam Y^4, with the holomorphic Yukawa condition; the report states these conditions only in
+   brackets.
+NOT CHECKED in Part 2: I ran none of the authors' two-loop code and did not open tl_common.py, taskA/B/C or the
+logs; the four "direction-blind" pieces, the "new shape" verdicts, the K8/K7 brackets, A^g, the tables of sections
+3 and 4, the O(128) controls, and the validation of twoloop.py against the Standard Model are all taken as
+reported. My check covers three terms of the functional as documented in the docstring, not the transcription of
+Luo-Wang-Xiao into that docstring.
+
+==========================================================================================================
+DEFECTS IN MY OWN SCRIPTS (kept, superseded where stated)
+==========================================================================================================
+ - r3_optimise.py ends with a traceback: its last, optional print ("ideal dimensions") reuses a variable; the
+   main stabiliser line for the maximal-pairing point was printed before the crash and is what is quoted.
+ - r10_localmax.py: "orbit dimension 33" at the SO(5)xSO(5) point is a tolerance artefact of an unpolished point,
+   and "8 extra zero modes" at the Spin(7) point came from an unpivoted QR; r11_zero_modes.py supersedes both
+   (25 and 7). The perturbation/maximiser lines of r10 are unaffected.
+ - r12_ascent.py was stopped unfinished (empty output); r14_saddle.py answers its question.
+ - r7_takagi.py: the "adversarial" maximisations use numerical gradients and only 150 iterations, so the suprema
+   it prints (0.27 for |T_o|^2 off the 126) are lower bounds only (the SO(5)xSO(5) point already gives 1/3).
+ - r8_points.py needed a Takagi factorisation that survives degenerate singular values (r7_takagi_lib.py); at the
+   two named points the Takagi frame is not unique and the split T_o/T_d quoted is for one frame.
+ - Sample sizes are small throughout (machine loaded): 24 points for the channel fits, 135 starts for R, 34 for F.
