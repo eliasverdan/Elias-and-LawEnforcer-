@@ -1,5 +1,7 @@
 # Elias-and-LawEnforcer-
 
+**[🔭 Launch the IHC Observatory](https://eliasverdan.github.io/Elias-and-LawEnforcer-/)**: interactive companion to the IHC papers.
+
 Combined working repo for Elias and LawEnforcer. Each of us works in our own section without touching the other's; the shared section is where our work overlaps and comes together.
 
 | Section | Owner | What goes in it |
