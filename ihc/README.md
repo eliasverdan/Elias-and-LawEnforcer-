@@ -22,7 +22,7 @@ Each paper builds with pdflatex → bibtex → pdflatex ×2.
 |---|---|
 | `papers/` | The papers as published on Zenodo: source, bibliography, PDF |
 | `code/`, `fermions_rp4/tests/`, `cosmological_constant/tests/` | Scripts behind the published results, each with its saved output (`.log`), in the same paths as the working repository |
-| `observatory/` | The IHC Observatory web app (React + Vite), source for the live site at https://eliasverdan.github.io/IHC-Inverted-Hypersphere-Cosmology-/ (deployed from the working repo, not from here). Run locally: `npm ci && npm run dev`. `scripts/build_chain.py` regenerates the Derivation Chain tab from the working repo's audit and does not run here |
+| `observatory/` | The IHC Observatory web app (React + Vite), source for the live site, deployed from this repo at https://eliasverdan.github.io/Elias-and-LawEnforcer-/ by `.github/workflows/observatory.yml` on every push that changes `ihc/observatory/` (the old address under IHC-Inverted-Hypersphere-Cosmology- is down). Run locally: `npm ci && npm run dev`. `scripts/build_chain.py` regenerates the Derivation Chain tab from the working repo's audit and does not run here |
 | `notes/`, `audit/`, `archive/` | Kept for the shared layout; the IHC notes and audit are not published here |
 
 ## Paper-to-script map
