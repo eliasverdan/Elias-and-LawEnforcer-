@@ -4,7 +4,7 @@ Combined working repo for Elias and LawEnforcer. Each of us works in our own sec
 
 | Section | Owner | What goes in it |
 |---|---|---|
-| [`ihc/`](ihc/) | Elias | Inverted Hypersphere Cosmology (IHC): papers, code, notes, audit |
+| [`ihc/`](ihc/) | Elias | Inverted Hypersphere Cosmology (IHC): the published papers and the code behind them |
 | [`lawenforcer/`](lawenforcer/) | LawEnforcer | LawEnforcer's own projects |
 | [`shared/`](shared/) | Both | Overlaps: joint papers, combined code, notes where the two lines of work meet |
 
