@@ -1,0 +1,265 @@
+TEST HG-L -- THE HETEROTIC GATE AT HIGHER LEVELS: CAN A STRICT-K2 HETEROTIC STRING REACH THE KOSTANT LEVEL SETS?
+(pre-registration, 3 Nov 2026)
+Folder: spectral_route_2026-09/notes/heterotic_higher_levels_2026-11-03/   N = spectral_route_2026-09/notes/
+Frozen by FREEZE.txt (sha256 of this file, the script and its two engine sources). Amendments go below the
+AMENDMENTS line, dated; nothing above that line changes after the freeze.
+Tags: [R] record (file:line), [C] computed by the script, [A] argument here, [L] literature, [I] inference.
+Aliases: HG = N/heterotic_gate_2026-10-28/NOTE.md; HGR = its working/referee.txt; HLC =
+N/heterotic_level4_count_2026-10/NOTE.md; LITA = its working/LIT_A_embeddings.txt; G5 =
+N/gap5_twisted_g3221_2026-11-03/; BP = N/dynamics_blueprint_2026-10/NOTE.md; SPEC = the same folder's SPEC.md;
+TLR = spectral_route_2026-09/RESULTS_2026-09-24_adjoint_parity_tests.md; PTE = spectral_route_2026-09/scripts/
+pt_engine.py.
+
+=====================================================================================================================
+0. WHAT AND WHY
+=====================================================================================================================
+0.1 The item [R]. BP sec. 9.3 (l.1354-1359) lists among HG's residues "level sets beyond k4 <= 5".
+    - HG sec. 3.3 (l.259-272; HGR F1, l.29-56): D5 is the unique tree-level vacuum of the (10,1,3) only if massless X
+      fields in (20',1,5), (35,1,1) and (45,1,3) couple to Delta Delta, their conjugates couple to Dbar Dbar, and
+      nothing couples to Delta Dbar. These are Kostant's quadrics, the non-Cartan components of Sym^2(10,1,3) other
+      than (20',1,1). The referee's positive control finds D5 with exactly these (rc3c, rc3d).
+    - At every set in HLC's window (k4 <= 5) the Sugawara bound forbids all three. (35,1,1) needs k4 >= 9, since
+      h = 12/(k4 + 4) (HG l.289-296; HGR l.48-51).
+    - Nobody has asked whether a heterotic construction reaches such a set at weak coupling. HLC sec. 9 (l.452-458)
+      covers the families P, T, I, F and H, and says uncovered constructions "could only widen the window".
+0.2 The question. Is there a strict-K2, left-right-symmetric level set (k4; k, k) that passes all three of:
+    (S) the Sugawara bound for all three Kostant channels;
+    (C) a realisation of SU(4)_k4 x SU(2)_k x SU(2)_k in a heterotic left-moving internal CFT with c <= 22, in stated
+        construction classes;
+    (G) tree-level gauge-coupling matching to the record's two-loop running, in G5's window with g_s <= 1.5?
+0.3 What a result would mean.
+    - A set passing all three, with a named construction that forces the X fields with nonzero Delta Delta couplings
+      (HGL-LEAD), would be the first known-framework mechanism in the record that outputs input (i), the Majorana
+      vacuum D5, at tree level. If the X fields are allowed but not forced, it is model building (HGL-MB).
+    - A fail (HGL-DEAD) closes the level corner of the heterotic route for input (i), within sec. 8's scope.
+    - No result moves the input count by itself: even a LEAD would need a built model.
+0.4 Discipline.
+    - The script checks this file's sha256 and will not run the test on a mismatch.
+    - Before the freeze only the controls were run (working/prefreeze/). No code evaluated a test level set.
+    - Single-threaded: other sessions share the machine.
+    - One independent referee after the run. Record edits are proposed, not applied. Nothing is committed.
+
+=====================================================================================================================
+1. SETTING
+=====================================================================================================================
+- Premises P1-P4 of HLC sec. 2 (l.95-107) [R]:
+  - a four-dimensional heterotic string in light cone, internal central charges (c_L, c_R) = (22, 9);
+  - a signed, modular-invariant light-cone partition function; (-1)^F the monodromy of psi^mu;
+  - the Pati-Salam currents left-moving, at levels (k4; kL, kR) (P2).
+- Strict K2 [R: HLC sec. 3, l.154-189; SPEC K2 l.95-147]: the total SU(4) level k4 is odd, and kL + kR = 2 (mod 4).
+  With left-right parity (K1), kL = kR = k, so all three levels are odd.
+- Primary weights [R: HG sec. 3 conventions, l.185-190; HLC sec. 2]:
+  h = C2(R)/(k4 + 4) + jL(jL + 1)/(k + 2) + jR(jR + 1)/(k + 2), with C2(4) = 15/8 and C2(adjoint) = 4.
+  A primary weight is a lower bound on any realised weight. So h <= 1 is necessary for a massless state, never
+  sufficient (HG l.188-190).
+- The states.
+  - The Kostant channels, all SU(2)_L singlets: X1 = (20',1,5), X2 = (35,1,1), X3 = (45,1,3). Their conjugates (for
+    Dbar Dbar) and their parity images (for Delta_L Delta_L) have the same weights when kL = kR.
+  - The carriers: Delta_R = (10,1,3), Delta_L = (10bar,3,1), Phi = (1,2,2), HG's conjugate partner (10bar,1,3) of
+    condition (C2), and the families (4,2,1) + (4bar,1,2).
+  - The Delta Dbar channels (1,1,2j+1), (15,1,2j+1) and (84,1,2j+1), j = 0, 1, 2, are reported only. HG's (C3)
+    requires them absent or uncoupled, which is a model condition.
+
+=====================================================================================================================
+2. PART A -- (S) (script working/hgl_scan.py, part_A)
+=====================================================================================================================
+2.1 Pass (S) iff each Kostant channel has h <= 1 and is integrable (SU(4) labels a + b + c <= k4; 2j <= k).
+2.2 Range: every left-right-symmetric strict-K2 set with k4, k <= 99.
+2.3 Why a range is needed. The brief asks for "the level bound that c(G_k) <= 22 allows". There is no such bound:
+    c(SU(4)_k) < 15 and c(SU(2)_k) < 3 at every level, so c(G_k) < 21 [R: HLC sec. 4, l.246-247]. The bound comes
+    from (C) and (G) instead. Sec. 3.6 and sec. 4.6 give analytic statements for all levels, and the scan covers
+    k4, k <= 99.
+2.4 Output: the number of passing sets; the Pareto-minimal ones; the smallest by k4 + 2k; at the Pareto-minimal sets,
+    the exact weights, the slack and the carriers' and Delta Dbar channels' weights. Check: HGR l.49-50's "first"
+    sets (11;9,9), (9;11,11) and (15;7,7) pass.
+
+=====================================================================================================================
+3. PART B -- (C), REALISATION (part_B)
+=====================================================================================================================
+Realisations are compared by c_par, the parent central charge of the gauge factors alone. This is a necessary
+condition: the rest of the internal CFT only adds to c. A set passes (C) in a class iff that class's least c_par at
+the set is <= 22. Diagonal breaking (HLC family H) is the min-plus convolution of single-block costs: SU(4)_k4 is the
+diagonal of blocks whose levels sum to k4, at the sum of their costs, and likewise each SU(2) [R: HLC sec. 5 R6,
+l.324-335].
+3.1 C-H, HLC's realised family H [R: HLC l.327-330]. Blocks: SU(4)_1 (c 3), SU(4)_2 = SU(6)_1/C (5), 3 x SU(4)_1 (9),
+    2 x SU(6)_1 (10); SU(2)_1 (1), SO(3)_1 (3/2), 3 x SU(2)_1 (3), SU(2)_4 = SU(3)_1/C (2), 2 x SU(3)_1 (4). Exact.
+3.2 C-F: untwisted fixed algebras of finite automorphism groups Gamma of free-field level-one parents, Higgsed to the
+    diagonal. The parents are simply-laced lattice algebras A_n, D_n, E_n at level one (c = rank) and free fermions
+    SO(n)_1 (c = n/2).
+    Lemma F [A]. A simple factor su(4) of the Gamma-fixed algebra, at Dynkin index iota, costs c_par >= (5/2) iota,
+    and >= 3 iota if iota is odd. So SU(4)_k4 costs at least (5/2) k4 + 1/2 at odd k4, which is C-H's cost.
+    Proof sketch.
+    (a) Orbits. Gamma permutes the simple blocks. On an orbit of n isomorphic blocks the fixed algebra is the
+        diagonal image of one block's fixed algebra under its stabiliser. Index and cost both scale by n, so the cost
+        per unit of level is that of one block.
+    (b) su(n), c = n - 1. Lift Gamma to unitary and antiunitary maps of C^n. The fixed algebra is the traceless
+        anti-Hermitian part of the commutant, a sum of so(m), u(m) and sp(m) acting on multiplicity spaces, each
+        tensored with an irreducible module (Schur; Frobenius-Schur type). su(4) occurs only as su(M) with dim M = 4,
+        on a support of dimension >= 4 iota (cost >= 4 iota - 1 >= 3 iota), or as so(M) with dim M = 6, at even
+        index iota on a support of dimension >= 3 iota (cost >= 3 iota - 1 >= (5/2) iota). Equality holds only for
+        SU(6)_1 with its Chevalley involution, iota = 2.
+    (c) so(n), c = n/2 (D4 in (d)). Gamma lifts to O(n). The real commutant gives so(m), u(m) and sp(m) on
+        multiplicity spaces. su(4) occurs as so(6) x 1_d (index d, n >= 6d: cost >= 3 iota) or inside u(4) (index d,
+        n >= 8d: cost >= 4 iota).
+    (d) D4 with triality. If Gamma contains an element inducing triality, the fixed algebra lies inside that
+        element's fixed algebra, of rank <= 2 (G2, A2, ...), which contains no su(4).
+    (e) E6, E7, E8. By Dynkin's maximal subalgebras [L-memory], every A3 in E6 or E7 has index 1 or 2, so its cost per
+        unit is >= 3. In E8 the index is 1, 2 or 4, and 4 occurs only through so(16) with 16 = 15 + 1. That A3 is no
+        fixed-algebra factor [A]:
+        - an automorphism fixing su(4) pointwise preserves the isotypic pieces of e8 = 15 + 15' + 45 + 45bar +
+          64 x C^2;
+        - by the Killing form it acts on 15' by +1 or -1, so it preserves so(16) = 15 + 15' + 45 + 45bar and restricts
+          there to Ad(A), A = diag(e 1_15, e') in O(16);
+        - e e' = -1 would be the outer automorphism of so(16), which swaps S+ and S- and so cannot extend to e8;
+        - so Gamma acts trivially on so(16). The fixed algebra contains so(16), and su(4) is not an ideal of it.
+    So within C-F the cheapest SU(4) blocks are HLC's SU(4)_1 (3) and SU(6)_1/C (5), and C-F's SU(4) cost equals
+    C-H's. The SU(2) parts are bounded below by their Sugawara c. The SU(4) part alone decides here (sec. 3.6).
+    The script also recomputes the classical cases (b)-(d) for SU(4) and SU(2) and compares them with C-H.
+3.3 C-A: any embedding into a simple level-one WZW algebra, used as if realisable, Higgsed to the diagonal. This
+    ignores the fixed-algebra lemma and Dienes-March-Russell's adjoint-to-adjoint rule. It is their necessary
+    condition in central-charge form [L: LITA 1.1, 1.3]. Exact enumeration [C]:
+    - SU(n)_1 (c = n - 1, n <= 23) via any n-dimensional representation R, at index 2T(R);
+    - SO(n)_1 (c = n/2, 3 <= n <= 44) via a real R, at index T(R);
+    - Sp(2n)_1 (c = n(2n+1)/(n+2), 2n <= 24) via a pseudo-real R, at index 2T(R);
+    - exceptional [L-memory]: SU(4) in E6 and E7 (index 1, 2), E8 (1, 2, 4) and F4 (1); SU(2) in G2 (1, 3, 4, 28).
+      SU(2) in F4, E6, E7 and E8 is left out: each costs >= 26/5, and sec. 3.6 shows that no (S) set can afford an
+      SU(2) factor above 9/2.
+    Normalisation: T(fundamental of SU(N)) = 1/2, T(spin j) = j(j+1)(2j+1)/3, T_SO(vector) = 1.
+    C-E, the conformal subset, keeps the blocks with c(H_1) = c(G_iota) exactly (level-one blocks included).
+3.4 C-I, everything else: interacting worldsheet CFTs, currents completed by twisted-sector states (CCHL's
+    mechanism), cosets. The only general constraint is c(G_k) <= 22, and it always holds (sec. 2.3). Not excluded;
+    nothing built (HLC l.392-393, l.474-476).
+3.5 Output per (S) set: c(G_k), and c_par in C-H, C-F (bound), C-A and C-E, with pass flags; the decompositions of
+    every C-A and C-E pass.
+3.6 Analytic statements [A], for the scan to confirm.
+    - C-H and C-F: the SU(4) part alone costs >= (5/2) k4 + 1/2 >= 23 > 22 at k4 >= 9. So (C) fails in C-H and C-F
+      at every (S) set, at every level.
+    - C-A: the cheapest SU(4)_9 costs 13 (SO(20)_1 + SU(4)_1, or SO(26)_1 via 20' + 6), and every SU(4)_k4 with
+      k4 >= 11 costs >= 18. So a set can pass C-A only with k4 = 9 and each SU(2)_k at <= 9/2.
+    - (G) fails at the cap at every (S) set, for every Pati-Salam-phase content (sec. 4.6). So no class of (C) decides
+      the verdict, and (C) is reported for what it says about realisability.
+
+=====================================================================================================================
+4. PART C -- (G), MATCHING (part_C)
+=====================================================================================================================
+4.1 Matching [L, as G5 PROTOCOL sec. 3.1]. At the string scale 1/alpha_a = k_a/alpha_s at tree level (Ginsparg
+    1987), so a4/k4 = aL/k = aR/k with a = 1/alpha. g_s^2 = 4 pi k alpha_L at the matching scale mu, and
+    M_s = 5.27e17 g_s GeV (Kaplunovsky 1988). This holds for any construction with left-moving currents.
+4.2 Breaking [R: HG; SPEC J1-J2]. The D5 vacuum of the (10,1,3) breaks Pati-Salam to the Standard Model in one step at
+    m_R. Tree-level matching at m_R: g4 = g3, gL = g2, 1/gR^2 = (5/3)/g1^2 - (2/3)/g3^2 (PTE match_ps_to_sm,
+    inverted).
+4.3 Engines [R], copied verbatim and checked byte for byte (KH-0):
+    - ENGINE-SM: lines 10-126 of N/obstruction_audit_2026-10-28/working/U_work/two_step_line_2loop.py, G5's engine,
+      with its SM inputs;
+    - ENGINE-PS: lines 219-330 of PTE (the committed 24 Sep engine): the PS tables, the general two-loop gauge
+      coefficients ps_gauge_coeffs() and the beta functions ps_rhs(). Top Yukawa only (y_nu = 0), quartics frozen:
+      they do not feed the gauge running.
+    - Added Pati-Salam representations: 10bar, 20', 35, 35bar, 45, 45bar, 84 and SU(2) spin 2, checked against exact
+      group theory (KH-3).
+4.4 Window (G5's): |log10(mu/M_s)| <= 0.3, g_s <= 1.5, m_R < mu <= 1e21 GeV.
+4.5 Contents above m_R. All contain the three families (4,2,1) + (4bar,1,2) as Weyl fermions; scalars are complex.
+    Decisive:
+    - G-min: Phi + Delta_R + Delta_L (HLC sec. 6 item 3; HG's minimal content; the left-right-symmetric analogue of
+      G5's content);
+    - G-conj: G-min + (10bar,1,3) + (10,3,1), HG's (C2) with its parity image. D-flatness at D5 needs it.
+    Sensitivity only (they do not decide):
+    - G-X: G-conj + the X fields light from m_R: (20',1,5), (20',5,1), 2 x (35,1,1), (45,1,3), (45bar,1,3), (45,3,1),
+      (45bar,3,1);
+    - G-asym: Phi + Delta_R only (Delta_L heavy, so parity is broken above m_R, outside K1);
+    - B-fam: no scalars, the families only (the bound check of sec. 4.6).
+    In G-min and G-conj gL = gR holds exactly above m_R. So m_R = m_R0, where gR(m_R) = g2(m_R) on the SM data
+    (KH-2; TLR LR.3: 4.518e13 GeV), and (G) is one equation, a4(mu)/k4 = aL(mu)/k.
+4.6 Analytic bound [A], for every Pati-Salam-phase content between m_R and mu, at one loop. The scan checks it at
+    two loops on B-fam.
+    - Adding fields only raises the b_a. The most asymptotically free content is B-fam, b = (-32/3, -10/3, -10/3).
+    - The cap needs aL(mu) >= 4 pi k/2.25 = 5.585 k, and then a4(mu) = (k4/k) aL(mu) >= 5.585 k4. The window needs
+      mu <= MU_CAP = 10^0.3 x 5.27e17 x 1.5 = 1.577e18 GeV.
+    - With m_R >= M_t, the lowest m_R is the most favourable, since the PS rates (1.698 and 0.531 per e-fold) exceed
+      the SM's (1.114 and 0.504). Then a4(MU_CAP) <= about 72 and aL(MU_CAP) <= about 49.4.
+    - k >= 9: aL <= 49.4 < 50.3, so g_s >= 1.51 > 1.5.
+    - k = 7 (then k4 >= 15) and k = 5 (then k4 >= 39): a4 would need >= 83.8 or >= 218, above 72.
+    - So (G) fails at the cap at every (S) set, at every level, in every content. The scan gives the two-loop numbers
+      and the flip conditions.
+    - If the two-loop check on B-fam fails, the all-level statement is not established, and HGL-DEAD (if found) is
+      stated for k4, k <= 99 only.
+4.7 Solver. One PS path per left-right-symmetric content, from m_R0 to 1e21 GeV (dense output, DOP853, rtol 1e-10).
+    Roots of a4/k4 - aL/k on a 2400-point grid in ln mu, refined by brentq; every root is reported. G-X stops at the
+    first scale where some 1/alpha < 1. G-asym is a two-dimensional solve in (m_R, mu) as in G5: m_R on 48 points in
+    [1e4, m_R0), with mu the first scale above m_R where aL = aR, for the (S) sets with k4, k <= 31.
+4.8 Output, per content: every root for an (S) set; the window points; the flip conditions (the least cap that admits
+    a window point at tolerance 0.3, and the least tolerance at the cap), each with its (C) status; the bound check.
+
+=====================================================================================================================
+5. CONTROLS (all must pass before the test is read; run before the freeze: working/prefreeze/)
+=====================================================================================================================
+ KH-0 The ENGINE-SM and ENGINE-PS blocks are byte-identical to their source lines.
+ KH-1 The SM engine's own validation (asserted at import).
+ KH-2 m_R0 = 4.518e13 GeV, with gL = gR = 0.540744 there (TLR LR.3, l.765 and l.769-770). Tolerance 3 % and 2e-3.
+ KH-3 The PS tables against exact group theory: every SU4R and SU2R entry (dim, T, C2); G-min's
+      b = (-14/3, 11/3, 11/3), B_44 = 1759/6 and B_4L = B_4R = 153/2 (by hand [A]). Tolerance 1e-9.
+ KH-4 TLR LR.3's equal-coupling points from m_R0 (TLR l.765-766): LR (composite + A (15,1,1) + T_R (1,1,3), real,
+      + X_L (4,2,1) + T_L (1,3,1), real) at Lambda = 1.345e15 GeV with g = 0.53447; LR0 (composite + X_L) at
+      1.138e15 GeV with g = 0.53368. Tolerance 10 % in Lambda and 0.5 % in g: TLR's runs carry y_nu and their own top
+      fit, this one the top only.
+ KH-5 Weights: HGR rc1 at (5;5,5): (20',1,5) 32/21, (35,1,1) 4/3, (45,1,3) 74/63, (10,1,3) 11/14. HG l.289-294's
+      ranges over HLC's six rows: 44/35 to 32/21, 4/3 to 12/7, 10/9 to 86/63. Exact.
+ KH-6 C-H reproduces HLC R6's parent-c column (l.338-348) at its nine rows. Exact.
+ KH-7 C-A's conformal single blocks are the known ones [L-memory: Schellekens-Warner 1986; Bais-Bouwknegt 1987]:
+      SU(4) at levels 1, 2, 4, 6, 8 (SU(4)_1, SU(6)_1, SO(15)_1, SU(10)_1, SO(20)_1); SU(2) among the classical H at
+      levels 1, 2, 4, 10 (SU(2)_1, SO(3)_1, SU(3)_1, SO(5)_1 = Sp(4)_1); G2_1 at 28 by c arithmetic. Exact.
+ KH-8 Left-right symmetry: |aR - aL| < 1e-8 along the G-min and G-conj paths.
+
+=====================================================================================================================
+6. VERDICT (rules fixed now)
+=====================================================================================================================
+ HGL-ERROR: a control fails.
+ HGL-DEAD: no (S) set with k4, k <= 99 has a window point at g_s <= 1.5 in G-min or G-conj, and sec. 4.6 holds.
+ HGL-MB: some (S) set has such a point and is not excluded by (C) in some class, and no named construction forces the
+         X fields.
+ HGL-LEAD: as HGL-MB, and a construction in the record or the literature forces massless X fields in all three
+         channels with nonzero Delta Delta couplings (the conjugates to Dbar Dbar, nothing to Delta Dbar). The script
+         can only flag MB candidates. LEAD is decided in REPORT by a literature check (LITA (b), (d): no model above
+         level one is known).
+ The sensitivity contents and the flip conditions are reported and do not decide.
+ Grade: HGL-DEAD closes the level corner of the heterotic route for input (i) within sec. 8; no input moves.
+
+=====================================================================================================================
+7. PREDICTION BY HAND [A], made before the run
+=====================================================================================================================
+- (S): the Pareto-minimal sets are (39;5,5), (15;7,7), (11;9,9) and (9;11,11). HGR's three are the smallest by
+  k4 + 2k; (39;5,5) is new.
+- (C): C-H and C-F fail everywhere, for example 23 + 13 = 36 at (9;11,11) and 28 + 10 = 38 at (11;9,9). C-A passes
+  only at k4 = 9: (9;11,11) at 20, (9;29,29) at 20.6 and (9;35,35) at 21.4. C-E drops (9;35,35), since SU(2)_35 in
+  Sp(6)_1 is not conformal. C-I is not excluded anywhere.
+- (G), one loop, G-min. At m_R0 = 4.5e13, a4 = 38.6 and aL = 43.2; above it a4 rises by 0.743 and aL falls by 0.584
+  per e-fold.
+  - a4/aL starts at 0.89 and rises, so k4/k < 0.89 has no root above m_R0; for 0.89 < k4/k < 1 the roots lie near
+    m_R0, far below M_s.
+  - (11;9,9): mu ~ 8e17, g_s ~ 1.74, log10(mu/M_s) ~ -0.06. It is inside the scale window and over the cap. The least
+    cap admitting a window point at tolerance 0.3 is about 1.74, at (11;9,9).
+  - (13;11,11): mu ~ 3e17, g_s ~ 1.9. (21;17,17): mu ~ 1e18, g_s ~ 2.4.
+- G-conj: aL falls faster, so g_s is larger; the first window points sit at g_s ~ 2.2-2.3.
+- G-X: SU(4) reaches a Landau pole near 1e15 GeV, below any matching.
+- G-asym: a match near 1e18 GeV needs k4/k near 1.08, so k ~ 25 and g_s ~ 2.5.
+- Bound check: aL(MU_CAP) ~ 49 and a4(MU_CAP) ~ 72 on B-fam.
+- Expected verdict: HGL-DEAD, on (G) at every (S) set, and on (C) as well in C-H and C-F.
+- The parent session's guess was DEAD on (C) for level-one constructions and on (G) at the cap. That holds, except
+  that C-A's as-if-realisable conformal embeddings pass (C) at three k4 = 9 sets, all of which fail (G).
+
+=====================================================================================================================
+8. SCOPE, AND WHAT THE TEST CANNOT DO
+=====================================================================================================================
+- Left out, as in HG sec. 2.3: strict-K2 models without a supersymmetric parent; a g-twisted (10,1,3); g-twisted
+  fields with vevs. (G) does not use the parent; (S) and the Kostant set do (HG sec. 3.3).
+- Also left out:
+  - kL != kR, which breaks K1;
+  - right-moving gauge factors (HLC l.448);
+  - one-loop string thresholds beyond the factor 2 in the scale;
+  - g_s > 1.5, including heterotic M-theory, where M_s is not 5.27e17 g_s;
+  - an SU(4)-breaking scale above m_R, since the D5 orbit breaks in one step (sec. 4.2).
+- (S) is a necessary condition. Realised weights are model-dependent.
+- No model is built, no twisted-sector vacuum energy is fixed, and no X coupling is computed.
+
+=====================================================================================================================
+AMENDMENTS (dated; below this line only)
+=====================================================================================================================

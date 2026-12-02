@@ -1,0 +1,147 @@
+FVS_referee_prefreeze.txt -- adversarial pre-freeze referee of Test FVS (27 Sep 2026)
+Protocol draft: RESULTS_2026-09-27_flux_vacuum_stability.md (188 lines). Script: scripts/fvs_run.py (353 lines).
+Specification: notes/ld_fvs_derivations_2026-09-27/FVS_reconcile.txt sec. 3 (+ FVS_A_report, FVS_B_report).
+No repository file was edited. The scored grid at rho* = 1327/1000 and the robustness set were NOT run.
+Checks run (scratchpad scripts, Codex 3.12 + scripts/_deps sympy 1.14.0), all at symbolic rho or at rho = 77/100:
+  (a) keep_index against the spec table of sec. 3.2 and the mode-count formula for 0 <= k, l <= 20: identical.
+  (b) The upper 4x4 block of Mfull against A's general-n Sb formulas (spec 3.2), entry by entry by hand: identical
+      (e.g. Sb[hb5,hb5] = -lt - 8 lam5/5 + 40 - 8 - 16 = nu3 + 13 nu5/5 + 16). The last column of M is zero off the
+      diagonal, so thbar53 decouples with eigenvalue nu5 + nu3; the decision rests on the upper block.
+  (c) The disclosed det M_(k,0) formula equals the script's 3x3 determinant for k = 2..6 (symbolic rho);
+      det M_(0,0) = 256 rho^2/5 = 51.2 rho^2.
+  (d) sympy count_roots semantics: closed interval [inf, sup]; counts DISTINCT roots, not multiplicity
+      ((x-1)^2 (x+2): count_roots() = 2 for degree 3; x^2 (x-3): count_roots(sup=0) = 1). nroots raises
+      NoConvergence on a triple root at n = 15.
+  (e) Structural degeneracy: for every (k, l) with 0 <= k, l <= 20 the discriminant of p(x) (full restricted
+      polynomial, incl. the thbar root) is not identically zero in s = rho^2, and it has NO linear factor over Q
+      with a positive root. Hence at every rational rho (rho*, the robustness set, fsk's binary rational, the band
+      points) no level up to 20 has a repeated root. The distinct-root semantics of (d) is therefore harmless for
+      this run, but the code is not multiplicity-safe as written.
+  (f) Z3 invariant dimensions by k = 0..6: 1, 0, 8, 20, 27, 70, 120 (hand-checked: H^{1,1}, H^{3,0}+H^{0,3},
+      H^{2,2}, H^{4,1}+H^{1,4}, H^{6,0}+H^{0,6}+H^{3,3}). N3-admissible k: 0, 2, 3, 4, 5, 6.
+  (g) Runtime at rho = 77/100: 49 exact levels 1.1 s; 36 tail levels (15..20)^2 1.4 s; 49 float levels 0.02 s
+      (band ~5 s); other_sectors_min < 0.01 s. Whole run is dominated by C3 (~182 s). No runtime problem.
+  (h) other_sectors_min at 77/100: V-T min = -1.8e-15 (the exact 0 of Killing x const in floats), all others > 0.
+
+Quotient review (no change needed in substance):
+  - N's Z2 = simultaneous antipodal map (projective null cone): preserves orientation on both odd spheres, so the
+    fluxes are invariant and the forms must transform by plain pullback. hbar5, hbar3 (traces), cbbar5 = *5 dY,
+    cbbar3 = *3 dY' (orientation-preserving isometry commutes with *), and thbar53 ~ nabla_a Y nabla_i Y' all carry
+    (-1)^{k+l}. Correct. The spin-structure twist of N acts only on spinors; irrelevant here.
+  - N3's Z3: z -> omega z (W_B = exp(4 pi i Y); on the 6 of SU(4) (B-L)/2 = +-1/3 gives omega^{+-2}, same group;
+    T3R gives exp(+-2 pi i) = 1 on S^3, so the Z3 is trivial on S^3). It commutes with z -> -z, so the group is
+    Z6 = Z2 x Z3, acting freely. Invariant subspace of level (k,l) = [k+l even] x (Z3-invariant part of H_k) x H_l.
+    Per-level admissibility is exact because M depends only on (k,l) and all five fields are built from the same
+    harmonic. The admissible() code implements exactly this.
+
+========================================================================================================================
+BLOCKER
+========================================================================================================================
+B1. Inconsistent / unevaluable label rule for a zero root (protocol sec. 3 vs sec. 1.1 vs script vs spec).
+    - Protocol sec. 3: "STABLE if no scalar-sector root is negative, and none is complex or exactly 0";
+      "MARGINAL levels ... do not by themselves make X UNSTABLE". A space whose only defect is a zero root is then
+      neither STABLE nor UNSTABLE: no label exists.
+    - Script (main, labels loop): label = 'STABLE' if not bad, ignoring zero roots -> reports STABLE, contradicting
+      the protocol text.
+    - Spec FVS_reconcile 3.2: "No scalar-sector root may be exactly 0" (i.e. it would signal an error).
+    Fix (text, sec. 3, and script): three-valued label: UNSTABLE if any admissible level has a negative or complex
+    root; else MARGINAL(list) if any admissible level has an exact zero root; else STABLE. In the script:
+    label = 'UNSTABLE' if bad else ('MARGINAL' if marg else 'STABLE'). Also state what MARGINAL means for the
+    "no stable flux vacuum" sentence (it is not stated).
+
+========================================================================================================================
+SHOULD-FIX
+========================================================================================================================
+S1. C0 passes when the hash is not set (fvs_run.py lines 18, 49-52, 61).
+    REC['controls']['C0'].ok = ok and (EXPECTED_SHA is None or h == EXPECTED_SHA) is True when EXPECTED_SHA is None,
+    so a run whose freezing step was forgotten gets a valid (non-INVALID) verdict.
+    Fix: C0 ok requires EXPECTED_SHA is not None and h == EXPECTED_SHA; with None, print "DRAFT" and set the verdict
+    to 'DRAFT/INVALID'. Also record fvs_run.py's own sha256 in the tail (gate order prefix -> script -> tail),
+    since the protocol pins only the prefix and the two derivation scripts.
+
+S2. Sturm counting is not multiplicity-safe, and the protocol does not state the semantics (sec. 1.1 bullets
+    "number of real roots (Sturm; if fewer than the degree ...)"; script level() lines 111-113).
+    sympy's count_roots counts distinct roots on a closed interval. A repeated real root would give
+    n_real < degree -> falsely UNSTABLE-COMPLEX; a double negative root would be counted once; nroots(n=30) can
+    raise NoConvergence on a repeated root and crash the run. Check (e) above shows no repeated root can occur at
+    any rational rho for k, l <= 20, so the outcome is unaffected, but the frozen text should say so.
+    Fix: in level() compute g = sp.gcd(p, p.diff(X)); record squarefree = (g.degree() == 0); count real/negative
+    roots with multiplicity from p.sqf_list() (sum of mult * factor.count_roots(...)); treat not-squarefree as
+    recorded-and-handled, not as complex. In the text: "counted with multiplicity; the characteristic polynomials
+    are square-free at every rational rho for k, l <= 20 (checked before freezing)". The zero subtraction
+    (-1 if p(0) == 0) is correct under distinct counting but must become "- multiplicity of the root 0" under
+    multiplicity counting.
+
+S3. C7 and C8 are tautologies that cannot fail (fvs_run.py lines 243-246).
+    C7 tests abs(8 - sqrt8*sqrt8) and C8 tests 2*(2+4) == 12; neither exercises other_sectors_min, the code path the
+    INVALID rule depends on. Fix: have other_sectors_min return the full value lists, and check that the V-T list at
+    (j = 1, nu = 0) contains 0 (to 1e-12) and 2 c5^2 = 16 and 8 rho^2 (S^3), and that the S-TT list at (k = 2,
+    l = 0) contains 12, at rho* and at 77/100. C9 is a declared formula-level transcription check; say so in its
+    label ("transcription check, cannot fail").
+
+S4. N3 is scored at the wrong ratio, undeclared (protocol sec. 0.1, 1.3, 3).
+    rho* = 1.327 is N's fitted ratio; the protocol itself (sec. 1.3) gives N3's fitted ratios as 1.24-1.28
+    (SYNTHESIS: 1.2444 / 1.2820). The N3 label and its "full unstable list" (an open, pre-registered item) are
+    therefore computed at a ratio N3 does not use. The (2,0) mode is rho-blind, so the N3 label is unaffected, but
+    the list can differ. Fix: either score N3 at a declared N3 ratio (e.g. 1282/1000 or both 12444/10000 and
+    1282/1000) or state explicitly: "N3 is scored at rho*, by convention; its own ratios 1.24 and 1.28 are in the
+    recorded robustness set, whose N3 list is reported beside the label".
+
+S5. The in-script symbolic A = B assertion required by the specification is missing (spec 3.2: "The script must
+    implement B's M and must assert symbolically that it equals A's Sb (R1)").
+    C3 runs FVS_reconcile_check.py, which checks its own copies of the matrices, not fvs_run.Mfull; C2 checks Mfull
+    only numerically at one rho. (I verified the upper 4x4 by hand: correct.) Fix: add to C1/C3 an in-script
+    identity: build Sb from the spec 3.2 general-n formulas with symbolic nu5, nu3, rho (n = (5,3), D = 12, K = 0,
+    lam = -nu, lt = lam5 + lam3, R5 = 1, R3 = 1/rho) and assert P Mfull P^T - Sb == 0 on the 4x4 block (needs a
+    Mfull variant taking symbolic nu5, nu3). Or declare the deviation in sec. 2.
+
+S6. Other sectors evaluated only at rho*, text says "on the grid of sec. 1.3" (protocol sec. 1.2 last paragraph;
+    script main line 272). The INVALID rule then covers only rho*. Fix: evaluate other_sectors_min at every
+    robustness rho and every band rho too (cost < 1 s), and state "INVALID if any value < -1e-12 at any evaluated
+    rho", or change the text to "at rho*".
+
+========================================================================================================================
+NIT
+========================================================================================================================
+N1. Float tolerance of the INVALID rule undeclared: script uses v >= -1e-12 (line 273); the exact zero of V-T
+    Killing x const comes out -1.8e-15. Declare "negative = below -1e-12" in sec. 1.2/3.
+N2. Decoupled forms are not evaluated by the script, but sec. 1.2 says "The script evaluates all of these". Say
+    "all except the decoupled forms (Hodge eigenvalues, >= 0 by construction)".
+N3. V-L and T2 level ranges missing from the protocol text (sec. 1.2): state V-L for k >= 1 and l >= 1, T2 for
+    (k,l) != (0,0) (the (0,0) graviton is massless), as the script does.
+N4. UNSTABLE(list) is required "with the root values" (sec. 3), but the script lists only 'lowest' (for a complex
+    level 'lowest' is a real part and may be positive). Add the negative roots and, for complex levels, the complex
+    pair, and emit the level tag UNSTABLE-COMPLEX(k,l) named in sec. 1.1.
+N5. Eigenvalues are stored to 20 digits (sp.N(r, 20); tail digits=20), protocol says 30; the spec also asks for the
+    full matrix. Store str(sp.N(r, 30)) and str(Mr). Also nroots is computed twice per level (harmless).
+N6. "7 <= k, l <= 20" (sec. 1.3) literally means both >= 7; the script records every (k,l) with max(k,l) >= 7.
+    Write "0 <= k, l <= 20 with max(k, l) >= 7". The tail and robustness records keep only unstable levels; say so
+    or store the lowest eigenvalue per level.
+N7. The "no stable flux vacuum" sentence (sec. 3) is gated in the script also on controls passing and other sectors
+    non-negative; add "and the verdict is not INVALID" to the text.
+N8. Spec deviations to declare in the text: admissible lists are computed in-script although spec 3.4 says they
+    are K1's input and must not be re-derived (the protocol says K1 is not run; call it a deviation); the robustness
+    set is enlarged by 124/100 and 128/100; spec C10 (optional rerun of FVS_A_modecheck.py) is dropped and C10 is
+    re-used for the quotient count. Also note the spec's naming slip (3.4 calls the covering space "N").
+N9. Add to sec. 1.3: the Z3 commutes with the Z2 (group Z6, free), is trivial on S^3 (T3R part of W_B), and the
+    spin-structure twist of N acts on spinors only; the C-fields transform by plain pullback (a sign twist would
+    flip the flux).
+N10. Sec. 5 attribution: in AdS_p x S^q (DeWolfe et al., DFGHM) the k = 2 lumpy mode is above the BF bound; the
+    instability for q >= 5 is the dS/flat one (Bousso-DeWolfe-Myers, and its flat limit, C5 = -2.138). Rephrase.
+N11. The scalar sector was 12D-verified gauge-free only at (2,0) (R2) and at (2,0), (1,1), (2,3) (FVS_A_modecheck);
+    the other special harmonics ((1,0), (0,1), (k,1), (1,l), (0,l)) rest on A = B agreement and the sealing rule
+    tested on other systems. Say so in sec. 1.1 (affects at most the N list at k = 1; N3 has no k = 1).
+N12. Rule 4 says Codex CPython 3.12; the script does not assert the interpreter version. Add an assertion or
+    record-only note. Also wrap nroots in try/except (maxsteps=200) so a NoConvergence is recorded, not a crash,
+    and say in sec. 3 that a crash before the labels means INVALID.
+N13. Band complex flag (imag > 1e-9 from numpy eig on a non-symmetric matrix) can false-positive near crossings;
+    recorded only, but say so.
+
+Items checked and found correct (no action): matrix transcription (protocol = spec = script, all 25 entries);
+keep_index/special-harmonic rule; zero-root subtraction under distinct-root counting; Z2 parity (-1)^{k+l} of all
+five fields; Z3 character omega^{p-q} and dim H^{p,q}; C10 hand values 0, 8, 20; other-sector ranges (j = 1..20,
+levels 0..20), both V-T branches for all j, S-TL nu > 0 and j = 1 upper branch nu + 2c^2, S-TT' three values,
+S-TT TT levels >= 2, T2 excluding (0,0), V-L both levels >= 1; C2 length check; C4-C6 SUMMARY parse matches
+FVS_A_scalar.py's format; subprocess scripts write no files; band range 0.50..2.64 = 215 points; runtime.
+No sector is missing from the stability statement (checked by leg counting against the background F5, F3
+without Chern-Simons terms: every form component coupling to the metric is in V-T, S-TL, S-TT' or the scalar block).

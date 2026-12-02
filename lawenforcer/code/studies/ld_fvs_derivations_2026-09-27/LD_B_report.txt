@@ -1,0 +1,285 @@
+LD_B_report.txt -- Test LD (Gate 0), derivation stage, METHOD B (tensor-index + Schur + hand counting, checked by an
+independent numeric construction). 27 Sep 2026.
+
+Scripts and logs (all in this directory):
+  LD_B_tensors.py        -> LD_B_tensors_output.txt        (items 1-5; my own generators; does not use the engine's)
+  LD_B_engine_checks.py  -> LD_B_engine_checks_output.txt  (items 6-7; imports pt_engine and jl_common, no startup(),
+                                                             no fit, no Q solve, no M_t)
+Engine hashes seen at run time: pt_engine 726a5fa3...7777 (= Test M's ENGINE_SHA), pl_common d3e794ce...3e (= PLC_SHA),
+jl_common 125ebbf0...4a69, mp_common 9b357228...c5f0.
+No existing repository file was edited. No decisive number (no Test-M refit, no M_t with legs) was computed or seen.
+
+==================================================================================================================
+0. CONVENTIONS
+==================================================================================================================
+- Third-family fermions, 16 left-handed Weyl fields: F^c = (4bar,1,2) with components F^c_{al i}, F = (4,2,1) with
+  components F_{al a}; al = 0..3 (al = 3 the lepton), i, a = 0,1.
+  SU(4) generators T (Tr T^A T^B = delta/2) act as T on 4 and as -T^T on 4bar; SU(2)'s as tau/2.
+  B-L = sqrt(8/3) T15 on the 4 (diag 1/3,1/3,1/3,-1); Q = T3L + T3R + (B-L)/2.
+  Checked charges: u^c -2/3, d^c +1/3, nu^c 0, e^c +1; u_L 2/3, d_L -1/3, nu_L 0, e_L -1.
+  nu^c = F^c_{3,1} (T3R = -1/2); nu_L = F_{3,0}.
+- Delta_R = (10,1,3), complex tensor D^{al be, i j} symmetric in (al be) and in (i j). Yukawa and kinetic term:
+      L_Y = -(1/2) f_D sum_{ordered al,be,i,j} F^c_{al i} F^c_{be j} D^{al be i j} + h.c.,
+      L_kin = sum_{ordered} |D_mu D^{al be i j}|^2.
+  So each canonical complex component delta_I = sqrt(mult_I) D[class I] couples through a real symmetric 16x16 matrix T^I
+  with unit Frobenius norm: an orthonormal basis of the (10bar,3) subspace of Sym^2(8). This is the critic's
+  normalisation (it gives Y2 = (30/8) f_D^2). It is also the standard LR-model normalisation:
+  Delta = [[d+/sqrt2, d++],[d0, -d+/sqrt2]] with -(1/2) f psi^T C i sigma_2 Delta psi.
+  Transformation: D transforms as the conjugate of F^c F^c, i.e. T on each SU(4) index and -tau^T/2 on each SU(2)_R index.
+  Delta_L = (10,3,1) is built the same way on F.
+- The engine's reduced Higgs: H = h_u-tilde, a complex SU(2)_L doublet, with -y(al) eps^{ab} F_{al a} F^c_{al 1} H_b,
+  where y = y_t for quarks and y = y_nu for leptons. The engine's h = sqrt2 Re H_1, the component coupling nu_L nu^c.
+- Real scalars: z = (x + i y)/sqrt2 for every complex component.
+- General one-loop formulas (Luo-Wang-Xiao hep-ph/0211440, kappa = 1/2), with L = -(1/2) Y^a_ij psi_i psi_j phi_a and
+  V = lambda_abcd phi^4/4!:
+      16pi^2 beta_Y^a = 1/2[Y2(F)^T Y^a + Y^a Y2(F)]              (legs)
+                        + 2 Y^b Y^a+ Y^b                            (vertex)
+                        + Y^b Re Tr(Y^b+ Y^a)                       (scalar wave function)
+                        - 3[C2(F)^T Y^a + Y^a C2(F)]                (gauge)
+      Y2(F) = sum_b Y^b+ Y^b;  Y2(S)_ab = Re Tr(Y^a+ Y^b)
+      16pi^2 beta_abcd = Lambda2 - 8 kappa H + 3A + LambdaY - 3 LambdaS
+      H = (1/4) sum_perms Tr(Y Y+ Y Y+);  A = (1/8) sum_perms {th,th}{th,th}
+      two-loop gauge Yukawa trace: (1/d(G_a)) Tr[C2_a(F) sum_b Y^b Y^b+]   (the engine's convention; SM check below)
+- ENGINE UNITS (what Test LD must use):
+      s = sqrt2 Re delta^0 (real, canonical), <s> = w
+      L = -f s N N/2, so M_N = f w
+      V4 = (lam_h h^4 + 2 lam_hs h^2 s^2 + lam_s s^4)/4, so lam_ssss = 6 lam_s, lam_hhss = 2 lam_hs, lam_hhhh = 6 lam_h
+  "f" below always means the engine's f unless written f_D.
+
+==================================================================================================================
+1. COMPONENTS, delta^0, W_R MASS, AND THE f MAP
+==================================================================================================================
+[LD_B_tensors_output.txt sec. 1]
+- The 30 classes (al<=be, i<=j) give 30 orthonormal symmetric T^I (orthonormality deviation 2e-16).
+- The span of the T^I is gauge invariant: closure residual 1e-16. The closure-derived Delta generators
+  t_IJ = -<T^I, G^T T^J + T^J G> are Hermitian and equal the tensor-index-rule generators to 2e-16.
+  This is an independent check of the (conjugate) transformation law. The same holds for Delta_L on F.
+- delta^0 is the class (al,be,i,j) = (3,3,1,1). Its T^0 has the single entry (nu^c, nu^c) = 1.
+  Its charges are (T3R, B-L, Q) = (+1, -2, 0). delta_L^0 is (3,3,0,0), with the single entry (nu_L, nu_L) = 1.
+- Monte-Carlo check: 200 random complex Delta_R vevs, random g4 and gR. M_V^2 from three routes agrees to a maximum
+  relative difference of 7e-16:
+  (i)   the complex-form closure generators, M^2_AB = 2 g_A g_B Re[(t_A z)^+ (t_B z)];
+  (ii)  the real form;
+  (iii) the direct tensor-index rule on D.
+- At <s> = w (delta^0 = w/sqrt2), with g4 = 0.70 and gR = 0.45, the vector mass^2 spectrum is:
+      10 zeros (SU(3) x U(1)_Y);
+      W_R^+- 2 x 0.10125 = gR^2 w^2/2;
+      leptoquarks 6 x 0.245 = g4^2 w^2/2;
+      Z' 0.9375 = w^2 (gR^2 + 3/2 g4^2).
+  So M_WR = gR w/sqrt2 and cW = 1/sqrt2 (0.7071067812). M_X = g4 w/sqrt2 and M_Z' = w sqrt(gR^2 + 1.5 g4^2), exactly the
+  engine's heavy_spectrum 'general' branch.
+  [by hand: triplet |m| = 1 gives M_W^2 = g^2 [T(T+1) - m^2] |v_c|^2 = g^2 w^2/2.]
+- The f map. -(1/2) f_D nu^c nu^c delta^0 with delta^0 = (s + i a)/sqrt2 gives M_N = f_D w/sqrt2 (numerically 0.919239
+  at f_D = 1.3, w = 1). Hence:
+      f_engine = f_D/sqrt2    (exact)
+      r = M_N/M_WR = f_D/gR = sqrt2 f/gR
+  The critic's "f_prog = r gR/2" is the (4,1,2) composite convention (cW = 1/2). For the (10,1,3) carrier in engine units,
+  f = r gR/sqrt2.
+
+==================================================================================================================
+2. Y2, AND THE ONE-LOOP YUKAWA BETAS (ENGINE UNITS)
+==================================================================================================================
+[LD_B_tensors_output.txt sec. 2a, 2b]
+- Y2 at f_D = 1:
+  - Delta_R alone: every one of the 8 F^c components has Y2 = 3.750000000000 = 30/8. Off-diagonal 0, spread 0, and
+    Y2(u^c) - Y2(nu^c) = 0.0. F gets 0.
+  - Delta_L alone: every F component has 30/8, and F^c gets 0.
+  - [by hand, nu^c row] (nu nu) 1 + (nu e) 1/2 + (nu u_b) 3 x 1/2 + (nu d_b) 3 x 1/4 = 15/4. Schur: 30 x 1 / 8.
+  - In engine units: Y2 = (30/8) f_D^2 = (15/2) f^2 on every component of F^c (and of F if Delta_L couples).
+- Decomposition of 16pi^2 beta_f / f^3 at y = 0, gauge off (engine units):
+      carrier                      legs   vertex   wave fn   total   (f_D units)
+      singlet (engine, real s)     1      2        1         4       2
+      complex delta^0 only         2      0        1         3       1.5
+      covariant R                  7.5    0        1         8.5     4.25
+      covariant P                  7.5    0        1         8.5     4.25
+  The vertex term 2 Y^b Y^s+ Y^b cancels exactly between Re and Im of each complex component, because the coupling is
+  holomorphic in Delta (Delta* has no F^c F^c coupling: 10bar x 10bar has no singlet). The engine's "4" therefore
+  contains a spurious vertex 2 that belongs to the real-singlet stand-in only.
+  c_Y = 4.25 in f_D units (critic confirmed) = 8.5 in engine units.
+- Full one-loop results, fitted on random couplings. All structure residuals are <= 3e-15 and all fit residuals
+  <= 2e-14. gq denotes 45/4 g4^2 + 9/4 gL^2 + 9/4 gR^2.
+  - SINGLET (control, the engine's reduced set). It reproduces ps_rhs exactly:
+        beta_yt  = yt [9/2 yt^2 + ynu^2 - gq]
+        beta_ynu = ynu[3 yt^2 + 5/2 ynu^2 + 1/2 f^2 - gq]
+        beta_f   = f  [4 f^2 + 2 ynu^2 - 45/4 g4^2 - 9/2 gR^2]
+  - VARIANT R (Delta_R couples, Delta_L Yukawa-free):
+        beta_yt  = yt [9/2 yt^2 + ynu^2 + 15/4 f^2 - gq]              (+3.75 f^2)
+        beta_ynu = ynu[3 yt^2 + 5/2 ynu^2 + 15/4 f^2 - gq]            (1/2 f^2 -> 3.75 f^2, i.e. +3.25 f^2)
+        beta_f   = f  [17/2 f^2 + 2 ynu^2 - 45/4 g4^2 - 9/2 gR^2]      (4 -> 8.5)
+  - VARIANT P (Delta_L couples to F F with f_L):
+        beta_yt  = yt [9/2 yt^2 + ynu^2 + 15/4 f^2 + 15/4 f_L^2 - gq]
+        beta_ynu = ynu[3 yt^2 + 5/2 ynu^2 + 15/4 f^2 + 15/4 f_L^2 - gq]
+        beta_f   = f  [17/2 f^2 + 2 ynu^2 - 45/4 g4^2 - 9/2 gR^2]      (Delta_L does not touch f_R)
+        beta_fL  = fL [17/2 fL^2 + 1 ynu^2 - 45/4 g4^2 - 9/2 gL^2]
+  In f_D units the leg terms are (15/8) f_D^2 per coupled Delta, which confirms the critic's statement.
+- No vertex or wave-function cross terms appear between Delta and y_t or y_nu. They vanish block-wise (Delta_R lives in
+  F^c F^c, Delta_L in F F, H in F F^c) and by holomorphy.
+- DOES f_L RUN LIKE f_R UNDER PARITY? Not in the engine's reduced field set.
+  - The gauge parts agree when gL = gR, and the self terms agree (8.5).
+  - The y_nu term differs: 2 ynu^2 for f_R against 1 ynu^2 for f_L. The reason is that the reduced set keeps one column
+    h_u of the bidoublet, so Y2(nu^c) = 2 ynu^2 but Y2(nu_L) = ynu^2. It is the same asymmetry as Y2(u^c) = 2 yt^2
+    against Y2(Q) = yt^2.
+  - So 16pi^2 d ln(f_L/f_R)/dt = -ynu^2 (at gL = gR), and f_L(k_tr) = f_R(k_tr) does not persist. f_L runs identically
+    to f_R only with the full parity-symmetric bidoublet Yukawa sector, which the engine does not track.
+  - Size [by hand, representative ynu^2 ~ 0.4, Delta t = ln(k_tr/m_R) ~ 11]: f_L/f_R - 1 ~ +3% at m_R, with f_L the
+    larger (running down). Test LD must either carry f_L as a tenth coupling or declare f_L == f_R ("parity legs") as an
+    approximation.
+
+==================================================================================================================
+3. THE OTHER f-DEPENDENT TERMS OF ps_rhs
+==================================================================================================================
+[LD_B_tensors_output.txt sec. 3; test point yt = 0.61, ynu = 0.83, f = 1.07]
+All four terms are UNCHANGED for the covariant carrier, in both R and P:
+- ls * 4 f^2 and lhs * 2 f^2. These are LambdaY with Y2(S)_ss = Re Tr(Y^s+ Y^s) = f^2.
+  - This holds identically in the singlet, R and P cases (1.1449 = f^2).
+  - By Schur, Y2(S) = f^2 x identity on all 60 real components of Delta_R (min = max = 1.1449).
+  - Y2(S)_{s,other} = 0, including Delta_L and H.
+  - So LambdaY_ssss = 4 f^2 lam_ssss, whatever the other components' quartics are.
+- -4 f^4. This is -8 kappa H_ssss/6 (numerically -5.2431840400 = -4 f^4 in all three cases). H_ssss involves only Y^s,
+  which is the same matrix (f on nu^c nu^c) for the singlet and the covariant carrier.
+- -4 f^2 ynu^2. This is -8 kappa H_hhss/2 (numerically -3.1548864400 = -4 f^2 ynu^2 in all three cases). It involves only
+  Y^h and Y^s.
+- Control: -8 kappa H_hhhh/6 = -6 yt^4 - 2 ynu^4, identical in all three cases. So the MPP condition beta_lh(k_tr) = 0,
+  i.e. 6yt^4 + 2ynu^4 = box_h, has no f dependence and is carrier-independent.
+- Caveat (a truncation, not a change of these coefficients):
+  - In the covariant theory, the fermion box also generates the portal quartics lam_{ss ij} between s and the other
+    Delta_R components that contain nu^c: H_{ss ij} != 0 for i, j in the (nu^c x) components.
+  - These feed back into beta_lam_s at second order through Lambda2.
+  - The engine's reduced scalar set drops them. This is the same kind of truncation Test M declared for X_L and T, but
+    here it is driven by f^4 with f ~ 1.
+  - Test LD should declare it.
+
+==================================================================================================================
+4. TWO-LOOP GAUGE-BETA YUKAWA TRACE (1/d(G_a)) Tr[C2_a(F) sum_b Y^b Y^b+], ENGINE UNITS, ORDER (SU4, SU2L, SU2R)
+==================================================================================================================
+[LD_B_tensors_output.txt sec. 4]
+      carrier     y_t^2              y_nu^2             f^2
+      singlet     (1.5, 1.5, 1.5)    (0.5, 0.5, 0.5)    (1/8, 0, 1/4)
+      R           unchanged          unchanged          (15/2, 0, 15)      = (15/4, 0, 15/2) f_D^2
+      P           unchanged          unchanged          (15, 15, 15)       [f_L = f]
+- The singlet values reproduce the engine's PS_YUK2 and yuk2_f exactly.
+  [by hand: SU(4) (15/8) x 8 x (15/2)/15 = 15/2; SU(2)_R (3/4) x 8 x (15/2)/3 = 15.]
+- In P with f_L != f, the trace is (15/2 (f^2 + f_L^2), 15 f_L^2, 15 f^2).
+- SM normalisation check of the convention [by hand]: g3 top term (1/8)[6 (4/3) yt^2 + 3 (4/3) 2 yt^2] = 2 yt^2.
+- WARNING for variant R: if the covariant two-loop trace is switched on, (15/2, 0, 15) is L-R asymmetric. It breaks
+  gL = gR at two loops, and hence Test M's K-M3 check |gL - gR| < 1e-12 and the parity fixing of m_R. With the protocol
+  default yuk2_f = False, the issue does not arise. Variant P (f_L = f) is symmetric.
+
+==================================================================================================================
+5. GAUGE DATA OF THE RADIAL delta^0 MODE (ENGINE NORMALISATION)
+==================================================================================================================
+[LD_B_tensors_output.txt sec. 5]
+Method: my own real-form generators on [Delta_R | Phi (1,2,2) | Delta_L]. h = sqrt2 Re Phi_{a=0,i=1} (neutral).
+- C2(s) = 4.5 g4^2 + 2.0 gR^2, i.e. c4s = 9/2 and cRs = 2 (engine 'general': 4.5, 2).
+- 16pi^2 beta_lam_s gauge box = 3A_ssss/6 = 22.5 g4^4 + 18 g4^2 gR^2 + 9 gR^4, i.e. a44 = 45/2, a4R = 18, aRR = 9.
+  - The independent route 6 Tr M_V^4/w^4 agrees.
+  - [by hand: 6 [2 (gR^2/2)^2 + 6 (g4^2/2)^2 + (gR^2 + 3/2 g4^2)^2] = 45/2 g4^4 + 18 g4^2 gR^2 + 9 gR^4.]
+- 16pi^2 beta_lam_hs gauge box = 3A_hhss/2 = 3.0 gR^4 (0 for gL^4, g4^4, gL^2 gR^2), i.e. hRR = 3.
+  - [by hand: 3 x 2 Tr(M_h^2 M_s^2)/(h^2 w^2) = 3 x 2 x (gR^4/4 neutral + gR^4/4 charged) = 3 gR^4.]
+- Controls:
+  - C2(h) = 3/4 (gL^2 + gR^2).
+  - box_h = 9/8 gL^4 + 9/8 gR^4 + 3/4 gL^2 gR^2 = 3/8 [2gL^4 + 2gR^4 + (gL^2+gR^2)^2] (the engine's box_h).
+  - The same machinery on the composite (4,1,2) carrier gives c4s = 15/8, cRs = 3/4, a44 = 99/32, a4R = aRR = hRR = 9/8
+    and cW = 1/2 [LD_B_engine_checks_output.txt]. These are exactly the engine's 'composite' values.
+- With Delta_L present, every one of these is IDENTICAL (second block of the output): c4s, cRs, a44, a4R, aRR, hRR, and
+  0 for gL^4 on s. The reason: the gauge box with external s (and h) contains only vector lines and the generators
+  acting on s and h, and Delta_L is not reachable from s or h by any generator.
+- Conclusion: the 'general' coefficients (c4s 4.5, cRs 2, a44 45/2, a4R 18, aRR 9, hRR 3, cW 1/sqrt2) are correct for
+  delta^0, with or without Delta_L.
+
+==================================================================================================================
+6. ONE- AND TWO-LOOP b FROM E.ps_gauge_coeffs
+==================================================================================================================
+[LD_B_engine_checks_output.txt]
+- LRT (control): b = (-10, -2, -2), exactly as in Test M's K-M3.
+- LD = [(1,2,2) 1, (10,1,3) 1, (10,3,1) 1, (1,1,3) 1/2, (1,3,1) 1/2]:
+      b = (-4.6666666667, 4, 4) = (-14/3, 4, 4)     (hand expectation confirmed)
+      b_ab = [[293.166667, 76.5, 76.5], [382.5, 204, 3], [382.5, 3, 204]]
+- LD0 (no triplets):
+      b = (-14/3, 11/3, 11/3)
+      b_ab = [[293.166667, 76.5, 76.5], [382.5, 194.666667, 3], [382.5, 3, 194.666667]]
+- [by hand] b_4 = -44/3 + 4 (fermions) + (9 + 9)/3 = -14/3. b_L = b_R = -22/3 + 4 + (1 + 20 + 1)/3 = 4.
+- Both contents are L-R symmetric (b_L = b_R, b_LL = b_RR).
+
+==================================================================================================================
+7. WHAT IN TEST M'S CODE PATH SILENTLY ASSUMES THE (4,1,2) CARRIER; WHAT TEST LD MUST REBIND
+==================================================================================================================
+[LD_B_engine_checks_output.txt, section (7); source lines of pt_engine 726a5fa3]
+(a) jl_common.swap_content(scalars) copies E.CONTENTS['composite'] and replaces ONLY 'scalars' (and recomputes b, bab).
+    Inside swap_content(LD), the following are still the (4,1,2) values:
+        s_rep ('4','1','2'), cW 0.5, c4s 15/8, cRs 3/4, a44 99/32, a4R 9/8, aRR 9/8, hRR 9/8.
+    cfg['content'] is 'composite' throughout Test M (default_cfg; mp_common and pl_common never set it).
+    => Test LD must rebind the whole content entry:
+        scalars = LD (or LD0), s_rep ('10','1','3'), cW 1/sqrt2, c4s 9/2, cRs 2, a44 45/2, a4R 18, aRR 9, hRR 3,
+        b and bab recomputed.
+    Do not use E.CONTENTS['general'] as is: its scalars contain a (6,1,1) and lack Delta_L and the triplets.
+(b) cW enters the SOLVE, not only the diagnostics:
+    - pt_engine l. 648-655 (diagnostics): w = m_R/(cW gR), then M_N = f w, then m_nu3^min. That is the m_nu = 0.050 eV
+      condition of solve_Q.
+    - l. 508 (v3 / W4 branch): w = m_R/(cW gR_mR) for M_s = sqrt(2 lam_s) w and M_N = f w.
+    With cW left at 1/2, w comes out sqrt2 too large, M_N too large at given f, and the solved f too small by 1/sqrt2.
+    The leg terms (proportional to f^2) would then be underestimated by a factor 2.
+(c) heavy_spectrum (l. 371-383) branches on content_name == 'composite' (l. 374), so with the name kept it uses
+    w = 2 m_R/gR, M_X = g4 w/2, M_Z' = w sqrt(gR^2/4 + 3 g4^2/8) and spectrum M_N = f w_composite.
+    - Only the S2 record 'spectrum' is affected; diagnostics overwrites sp['w'] but not sp['M_N'], M_X or M_Z'.
+    - The correct (10,1,3) formulas are the 'general' branch (verified in item 1).
+    - Test LD must rebind heavy_spectrum, or use a content name that selects the non-composite branch while keeping
+      its own swap.
+(d) ps_rhs (l. 274-330) must be rebound for the legs.
+    - The prototype ps_rhs_LD in LD_B_engine_checks.py adds, in engine units:
+          R: dyt += K1 yt 3.75 f^2 ;  dynu += K1 ynu 3.25 f^2 ;  df += K1 f 4.5 f^2
+          P (f_L = f): dyt += K1 yt 7.5 f^2 ;  dynu += K1 ynu 7.0 f^2 ;  df as R
+    - Controls: legs 'off' = E.ps_rhs to 0.0 over 200 random states; R/P differences = (3.75, 3.25, 4.5) and
+      (7.5, 7.0, 4.5); quartic rows untouched.
+    - Rebinding E.ps_rhs by name reaches every caller: _ps_segment and down_run through the module global, and
+      pl_upper_start and lr_run_point through E.ps_rhs. So the Lambda -> k_tr up-run is covered too.
+    - The legs vanish where f is switched off (has_s or has_N false), which is consistent with the engine.
+    - Optional covariant two-loop trace: see item 4, and the gL = gR warning for R.
+(e) Variant P needs a decision on f_L (item 2):
+    - a tenth state variable (every y-list in pt_engine and pl_common is 9 long, so this is a larger rebinding: ps_rhs,
+      upper_start / pl_upper_start, down_run's slicing and the v3 branch);
+    - or the declared approximation f_L == f, with its size estimated [by hand ~3%].
+(f) Weinberg-operator prescription ps_weinberg_gamma (l. 333-336): -3gL^2 + 4lam_h + 6yt^2, used on [m_R, M_N].
+    - In variant P, Delta_L couples to L, so the L legs add +Y2(L) = +7.5 f_L^2 (engine units) to 16pi^2 d ln kappa/dt.
+      The engine omits this. It is a silent (4,1,2)/Yukawa-free-partner assumption that affects m_nu3^min, and through
+      it f. Order of magnitude [by hand]: 7.5 f^2 ln(M_N/m_R)/16pi^2 ~ 5-6% in m_nu for f ~ 1, M_N/m_R ~ 3.
+    - Variant R is unaffected.
+(g) Type II.
+    - Test M declared X_L+ Phi X_R = 0 (no type II). For the (10) carriers the analogue is the quartic
+      beta tr(Delta_L Phi Delta_R+ Phi+). In variant P it is regenerated at one loop by the fermion box, proportional to
+      f_L f_R ynu^2 (nu_L nu_L - Phi - nu^c nu^c).
+    - The engine's neutrino formula is type I only. Test LD must declare this (zero at k_tr, regeneration neglected) or
+      compute it.
+    - Variant R has no such box (f_L = 0).
+(h) Perturbativity and "pole" criteria are in engine units: mp_common.consistency (a) f in (0, sqrt(4pi)) at k_tr and
+    where f is defined; diagnostics' PS_max_yukawa < sqrt(4pi) over (yt, ynu, f). In f_D units the bound is
+    f_D < sqrt(8pi) = 5.01. The protocol should state which unit the BROKEN criterion "f pole below k_tr" uses.
+(i) Unchanged and carrier-independent (checked or by construction):
+    - tree matching match_ps_to_sm (hypercharge embedding);
+    - the Schur complement lam_h - lam_hs^2/lam_s;
+    - the MPP condition beta_lh(k_tr) = 0 (item 3);
+    - M_s = sqrt(2 lam_s) w;
+    - PS_YUK2;
+    - the gauge-fit guesses: one_loop_guess reads C['b'], and content_guess uses swap_content, so the b values follow
+      the swap.
+    - mp_common.CONTENTS has no LD / LD0 entries, so Test LD must supply its own content lists and swap.
+    - v7_shifts raises for non-composite names. It is not in Test M's variant set. The V7 vector-threshold formula
+      happens to be identical for (10,1,3), since M_X/M_WR = g4/gR in both, but its scalar-log statement is not.
+
+==================================================================================================================
+8. SUMMARY OF THE NUMBERS TEST LD NEEDS (ENGINE UNITS, f = f_D/sqrt2, M_N = f w, M_WR = gR w/sqrt2)
+==================================================================================================================
+Variant R:
+    16pi^2 beta_yt  = yt [9/2 yt^2 + ynu^2 + 15/4 f^2 - (45/4 g4^2 + 9/4 gL^2 + 9/4 gR^2)]
+    16pi^2 beta_ynu = ynu[5/2 ynu^2 + 3 yt^2 + 15/4 f^2 - (same)]
+    16pi^2 beta_f   = f  [17/2 f^2 + 2 ynu^2 - (45/4 g4^2 + 9/2 gR^2)]
+Variant P: as R, plus + 15/4 f_L^2 in beta_yt and in beta_ynu, and
+    16pi^2 beta_fL  = fL [17/2 fL^2 + ynu^2 - (45/4 g4^2 + 9/2 gL^2)]      (f_L == f is an approximation)
+Quartic rows: unchanged (4 f^2 ls, 2 f^2 lhs, -4 f^4, -4 f^2 ynu^2).
+Content data: cW 1/sqrt2, c4s 9/2, cRs 2, a44 45/2, a4R 18, aRR 9, hRR 3; b(LD) = (-14/3, 4, 4), b(LD0) = (-14/3, 11/3, 11/3).
+Two-loop trace (optional): f^2 x (1/8, 0, 1/4) singlet, (15/2, 0, 15) R, (15, 15, 15) P.
+Controls for the protocol:
+    - Y2(u^c) = Y2(nu^c) = 30/8 f_D^2 exact (difference 0.0);
+    - c_Y = 4.25 (f_D units) = 8.5 (engine units);
+    - legs off reproduces E.ps_rhs exactly (0.0);
+    - the singlet reproduces 4 f^2 and 1/2 f^2.

@@ -1,0 +1,340 @@
+FVS_B_report.txt -- Test FVS (Protocol K3), DERIVATION stage, METHOD B
+(direct symbolic linearisation of the full nonlinear 12D field equations on a cohomogeneity ansatz)
+27 September 2026
+
+========================================================================================================================
+0. SCOPE, FILES, RULE COMPLIANCE
+========================================================================================================================
+Question prepared for the frozen test: is M4 x S^5(a) x S^3(b), F5 = q5 vol(S^5), F3 = q3 vol(S^3), Lambda tuned to
+flat M4 (option (i) of fsk_run.py) linearly stable against all inhomogeneous perturbations?
+
+Files (all in notes/ld_fvs_derivations_2026-09-27/):
+  FVS_B_ricci_check.py  (+ _output.txt)  brute-force validation of the multiply-warped Ricci formula (PASS, 1e-165)
+  FVS_B_core.py                          the engine: linearised E_MN and Maxwell equations, extraction, structure check
+  FVS_B_reduce.py                        gauge fixing, constraint elimination, reduced mass matrix, gcd-of-minors route
+  FVS_B_derive.py       (+ _output.txt)  all derivations, controls, comparison points (run 4 = the run of record;
+                                         runs 2, 3 kept as FVS_B_derive_run2_output.txt, _run3_output.txt; sec. 9.5)
+  FVS_B_derive_run1_killed_output.txt    run 1, killed by hand at the (2,3) comparison point because the Berkowitz
+                                         gcd-of-minors route was too slow; replaced by exact interpolation of the
+                                         minors (degree <= 2n in nu0, 2n+1 integer nodes, exact rational dets).
+                                         Everything run 1 printed is identical to run 2; nothing of run 1 is used.
+Runtime: Codex CPython 3.12 with the _deps sympy/mpmath. Every number below comes from FVS_B_derive_output.txt
+unless marked [by hand] or [literature].
+I did not read any FVS_A_* file (independence of the two derivations).
+
+Rules: no stability scan, no (k,l) grid, no eigenvalue of our model at the physical ratio except the (0,0) control.
+!!! DISCLOSURE (section 8): while reading the symbolic (k,0) matrix at the mandated (2,0) comparison point I
+!!! noticed a structural fact that decides the (2,0) sector for EVERY rho, including the physical one. Read section 8
+!!! before using this report for the frozen protocol.
+
+========================================================================================================================
+1. CONVENTIONS
+========================================================================================================================
+Action   S = (1/2k^2) Int sqrt(-G) [R - 2 Lambda - F5^2/(2 5!) - F3^2/(2 3!)],  D = 12, mostly plus.
+Field eqs (trace-reversed, same form as fsk_run.py and Brown-Dahlen 1310.6360 eq. 6):
+   R_MN = 2 Lambda/(D-2) g_MN + sum_p 1/(2(p-1)!) [F_M.. F_N^.. - (p-1)/(p(D-2)) g_MN F^2],   d*F5 = d*F3 = 0 (no CS).
+Background (derived in part 1 from the O(eps^0) equations, symbolic):  a^2 = 8/q5^2, b^2 = 4/q3^2,
+   Lambda = q5^2 + q3^2/2  [confirms the task statement].
+Units: a = 1, so every m^2 below is m^2 a^2.  rho = a/b, q5^2 = 8, q3^2 = 4 rho^2, Lambda = 8 + 2 rho^2.
+Harmonics: nu5 = k(k+4) (= -Laplacian eigenvalue on S^5, a = 1),  nu3 = l(l+2) rho^2 (on S^3 of radius b = 1/rho).
+4D mass: Box phi = m^2 phi (so m^2 is the physical mass squared; Minkowski stability = every m^2 >= 0).
+
+Ansatz (method B).  Coordinates t (rest frame), theta (polar on S^5), chi (polar on S^3); the orbits R^3, S^4, S^2 are
+round with radii that may vary with (t, theta, chi).  The 12D metric is a multiply-warped product over the 3D base
+(t, r5 = a theta, r3 = b chi) with background base metric diag(-1, 1, 1).  All three factors are treated uniformly:
+factor A = (radial coordinate r_A, orbit of dimension d_A, warp w_A); for spheres w = a sin(r/a); for M4, w = 1
+(the code also supports dS/AdS M4, used in the Freund-Rubin control).
+Perturbation for one harmonic Psi = phi(t) Y_k(theta) Y_l(chi) (the zonal Gegenbauer harmonics C_k^(2), C_l^(1) enter
+only through their ODEs, used as rewriting rules):
+   h|A-block  = P_A g_A Psi + Q_A nabla_A nabla_A Psi        (A = 0: M4, 5: S^5, 3: S^3)
+   h|AB-mixed = T_AB nabla_A nabla_B Psi                      (T_05, T_03 = h_{t theta}, h_{t chi}; T_53 = h_{theta chi})
+   delta C4 = q5 b5 *_5 d_5 Psi = q5 b5 w5^4 d_{r5}Psi vol(S^4-hat),  delta C2 = q3 b3 *_3 d_3 Psi
+   (orbit components of h follow from the tensor structure: delta(w_A^2)/w_A^2 = P_A Psi + eta_A Q_A (w_A'/w_A) d_A Psi).
+Why the rest-frame SO(3) x SO(5) x SO(3)-invariant sector is exactly the (scalar x scalar) 4D spin-0 content: massive
+spin-2 and spin-1 fields have no rest-frame SO(3)-invariant propagating components (their h_00, A_0 parts are the
+constraints, kept here).  The parity-odd invariants (delta C4 proportional to d^3x ^ {dt, dtheta, dchi}) and the
+C4/C2 components dt^dtheta^vol(S^2), dtheta^dchi^vol(S^2), dt^dtheta, ... decouple at linear order (the background
+fluxes have no 4D legs and share too few indices; no Chern-Simons term) and are closed-form or gauge; they belong to
+the decoupled form sector (section 5).
+Gauge: xi = X_A d_A Psi on each factor (with the induced i_xi F):  dQ_A = 2 X_A, dT_AB = X_A + X_B, db_A = X_A.
+Gauge-invariant variables (= Brown-Dahlen eq. 117 in our notation; B-D: h_i = trace, b_i = q_i beta_i,
+theta^LL = T, phi^LL = Q):
+   hbar_A = n_A P_A - nu_A Q_A + 2 nu_A b_A      (n5 = 5, n3 = 3)
+   cbbar_A = q_A^2 (b_A - Q_A/2)
+   thbar_53 = T_53 - b_5 - b_3
+Auxiliary (constraint) fields: P_0 (4D trace), T_05, T_03 (h_{t a}).  Gauge fixing used for the reduction:
+Q_0 = Q_5 = Q_3 = 0 (generic), b_A = 0 on a k = 1 or l = 1 factor (Q_A absorbed into P_A there).
+
+========================================================================================================================
+2. METHOD (what the code does)
+========================================================================================================================
+(a) Ricci tensor of the ansatz from the multiply-warped-product formula (Dobarro-Unal):
+      Ric(X,Y) = Ric_B - sum_i d_i [Hess phi_i + dphi_i dphi_i],  Ric(V,W)/g = kappa_i(d_i-1)e^{-2phi_i} - Lap phi_i
+                 - <dphi_i, sum_j d_j dphi_j>.
+    Validated against brute-force sympy Ricci tensors of full 6D metrics (generic non-diagonal Lorentzian 3D base,
+    fibres S^2 + R^1, and S^3): max deviation 1.1e-165 and 0 (FVS_B_ricci_check_output.txt).
+(b) Linearisation to first order in eps with the base derivatives realised as derivations on the symbol ring
+    {w, w', F, F'} with the exact rules w'' = -s w, w'^2 = eta kappa - s w^2, F'' = -d (w'/w) F' - nu F.
+    (So the full nonlinear equations are expanded; nothing is taken from a pre-linearised formula.)
+(c) Extraction: every linearised component is expanded in the 8 monomials prod_A (F_A or F_A'); each coefficient must
+    be (known background function) x (constant linear form).  The constants are the algebraic equations; all other
+    monomial coefficients must vanish ("structure check").
+(d) 11 algebraic equations in 11 amplitudes (listed in the log, part 1): e^P, e^Q on each factor (the g Psi and
+    nabla nabla Psi coefficients of each diagonal block), the three mixed blocks T_05, T_03, T_53, and the two
+    Maxwell equations.  Rank 8 (3 gauge + 3 Bianchi).
+(e) Reduction: the constraint rows e^Q_0 (the nabla_mu nabla_nu Psi part of the 4D block) and T_05, T_03 are nu0-free;
+    they are solved for (P_0, T_05, T_03).  The remaining 8 rows are linear in nu0: (A0 + nu0 A1) z = 0; then
+    M = -A1_sel^{-1} A0_sel and A0 + A1 M = 0 is checked exactly on ALL 8 rows (the Bianchi identities).  M is
+    transformed to the gauge-invariant basis x = (hbar5, cbbar5, hbar3, cbbar3, thbar53):  m^2 x = M_x x.
+(f) Independent route at every comparison point: the gauge-fixed full 11 x 8 system (no constraint solving);
+    the gcd of all maximal minors (exact rational arithmetic) is the spectral polynomial.  It must equal the
+    characteristic polynomial of M_x.
+
+========================================================================================================================
+3. RESULT: THE (SCALAR on S^5) x (SCALAR on S^3) SECTOR
+========================================================================================================================
+3.1 Generic harmonic (k >= 2, l >= 2), symbolic (FVS_B_derive_output.txt, part 2).  Basis
+    x = (hbar5, cbbar5, hbar3, cbbar3, thbar53), m^2 x = M_x x, units 1/a^2:
+
+ M_x =
+ [ (5 nu3 + 13 nu5 + 80)/5   -2 nu5 (nu5 - 5)/5    -4 rho^2                       0                          0        ]
+ [ 32/5                      (5 nu3 - 3 nu5)/5      0                             0                          0        ]
+ [ -48/5                      0                    (35 nu3 + 15 nu5 + 84 rho^2)/15  -2 nu3 (nu3 - 3 rho^2)/(3 rho^2)  0 ]
+ [ 0                          0                     8 rho^2/3                    -(nu3 - 3 nu5)/3            0        ]
+ [ -4/5                      (nu5 - 5)/5           -2/3                          (nu3 - 3 rho^2)/(3 rho^2)   nu3 + nu5 ]
+
+ Structure:
+ - Block lower-triangular: thbar53 (the gauge-invariant mixed h_{theta chi} mode) does not feed back.  Its
+   eigenvalue is m^2 = nu5 + nu3 exactly (manifestly positive).  The other four eigenvalues are those of the 4x4
+   (hbar5, cbbar5, hbar3, cbbar3) block S4.  Flux-induced mixing: the hbar-cbbar entries (32/5, -2 nu5(nu5-5)/5 on
+   S^5; 8 rho^2/3, -2 nu3(nu3 - 3 rho^2)/(3 rho^2) on S^3); inter-sphere mixing only through the zero-mode matrix
+   entries -4 rho^2 and -48/5 (the flux of one sphere acting as a negative cosmological term on the other).
+ - Characteristic polynomial of S4 (symbolic in nu5, nu3, rho): printed in the log, part 2 ("det(M_4x4 - m2)").
+ - In closed form the 4x4 block is, sphere by sphere (i = 5, 3; q_i = 5, 3; c_i^2 = q_i^2 = 8, 4 rho^2;
+   R_i^2 = 1, 1/rho^2; nu_tot = nu5 + nu3):
+     m^2 hbar_i  = [nu_tot + 2 (q_i-1)/q_i nu_i] hbar_i + sum_j Mz_ij hbar_j
+                   + (4/c_i^2)(q_i-1)/q_i nu_i (q_i/R_i^2 - nu_i) cbbar_i
+     m^2 cbbar_i = [nu_tot - 2 (q_i-1)/q_i nu_i] cbbar_i + c_i^2 (q_i-1)/q_i hbar_i
+     Mz_ij = delta_ij (q_i c_i^2 - 2(q_i-1)/R_i^2) - q_i (q_j - 1) c_j^2/(D-2)   = [[16, -4 rho^2], [-48/5, 28 rho^2/5]]
+   which is Brown-Dahlen eqs. (109), (118), (119) with each sphere carrying its own q_i -- confirmed as a symbolic
+   identity by method B (section 6).
+3.2 Special low harmonics (part 3; each is exactly the restriction of 3.1, as B-D state for N >= 2):
+   - k = 0: no cbbar5, no thbar (nu5 = 0).   l = 0: no cbbar3, no thbar (nu3 = 0).
+   - k = 1 (conformal scalar, nu5 = 5): Q5 is absorbed into P5, the flux mode is not dynamical (cbbar5 dropped; the
+     hbar5-cbbar5 coupling -2 nu5(nu5-5)/5 vanishes there); the single gauge-invariant is hbar5 = 5 P5 + 10 b5
+     ("flux sloshing against the shift of the sphere").  l = 1 (nu3 = 3 rho^2): the same for S^3.
+   - thbar53 is physical whenever k >= 1 AND l >= 1 (including (1,1), confirmed by the gcd route: degree 3 at (1,1)).
+   Number of 4D scalars per (k,l):  2 + [k>=2] + [l>=2] + [k>=1 and l>=1];  generic 5.
+   Reduced matrices (log part 3):
+     (0,0)     [[16, -4 rho^2], [-48/5, 28 rho^2/5]]                          (= fsk_run moduli, see controls)
+     (1,0)     [[29, -4 rho^2], [-48/5, 5 + 28 rho^2/5]]
+     (0,1)     [[16 + 3 rho^2, -4 rho^2], [-48/5, 63 rho^2/5]]
+     (1,1)     [[29 + 3 rho^2, -4 rho^2, 0], [-48/5, 5 + 63 rho^2/5, 0], [-4/5, -2/3, 5 + 3 rho^2]]
+     (k>=2,0)  [[(13 nu5 + 80)/5, -2 nu5(nu5-5)/5, -4 rho^2], [32/5, -3 nu5/5, 0], [-48/5, 0, nu5 + 28 rho^2/5]]
+     (0,l>=2)  [[nu3 + 16, -4 rho^2, 0], [-48/5, 7(5 nu3 + 12 rho^2)/15, -2 nu3(nu3-3rho^2)/(3rho^2)], [0, 8rho^2/3, -nu3/3]]
+     (k>=2,1), (1,l>=2): 4x4, printed in the log (restrictions of 3.1).
+3.3 The constraint solution (log part 2) gives the 4D trace and the h_{ta} in terms of the dynamical fields, e.g.
+     P_0 = -[(5 nu3 + 4 nu5) P5 + 8 nu5 b5 + (2 nu3 + 3 nu5) P3 + 4 nu3 rho^2 b3 + 2 nu3 nu5 T53] / (3 (nu3 + nu5)),
+   which at (0,0) reduces to the Einstein-frame Weyl shift P_0 = -(5 P5 + 3 P3)/2.
+
+========================================================================================================================
+4. THE COMPLETE CLASSIFICATION (all sectors) AND THEIR MASS FORMULAS
+========================================================================================================================
+Notation (Minkowski, a = 1): nu5 = k(k+4), nu3 = l(l+2) rho^2; co-exact vector harmonics |kappa5| = (j+1)(j+3),
+|kappa3| = (j+1)^2 rho^2 (j >= 1; j = 1 Killing); TT harmonics |tau5| = k(k+4) + 8, |tau3| = (l(l+2) + 4) rho^2 (>= 2);
+c5^2 = 8, c3^2 = 4 rho^2 (and c_i^2 = 2(q_i-1)/R_i^2 on this background).
+Provenance key: [B] = derived by method B here; [H] = derived by hand here (independent argument);
+[BD-gen] = Brown-Dahlen 1310.6360 formula, derived there for equal q, transcribed with each sphere's own (q_i, c_i, R_i);
+NOT re-derived by method B.
+
+ (S1) scalar x scalar (hbar5, cbbar5, hbar3, cbbar3, thbar53): section 3.  [B]; equals [BD-gen] eqs. 109, 118-120.
+ (S2) TT on S^5 x scalar on S^3 (4D scalar):   m^2 = |tau5| - 2(q5-1)/R5^2 + nu3 = k(k+4) + l(l+2) rho^2   (k >= 2).
+      TT on S^3 x scalar on S^5 (4D scalar):   m^2 = |tau3| - 2(q3-1)/R3^2 + nu5 = l(l+2) rho^2 + k(k+4)   (l >= 2).
+      [H]: delta R_ab = (1/2) Delta_L h_ab; the flux term gives +(q^2/2) h_ab (from -4 h^{cd} F_ac.. F_bd.. for F5 and
+      -2 h^{cd} F_ac F_bd for F3); all g_ab-proportional terms cancel by the M4 background equation; so
+      -m^2 + (rough eigenvalue k(k+4)-2) + 10 = 8 (S^5) and -m^2 + (l(l+2)-2) rho^2 + 6 rho^2 = 4 rho^2 (S^3).
+      Agrees with [BD-gen] eq. 147.  No mixing with forms (no symmetric-traceless structure in a form).
+      The U(3)-invariant Hopf squashing of S^5 (eta x eta - g/5, eta the contact form) is a k = 2 TT mode on S^5 with
+      l = 0; it saturates the Lichnerowicz bound (Delta_L = 20) and lies in this sector: formula m^2 a^2 = 12 for all
+      rho (see section 8 for the disclosure status of such formula-level statements).
+ (S3) off-diagonal TT: (co-exact vector on S^5) x (co-exact vector on S^3), 4D scalars, 3x3 (theta^TT, C4 and C2
+      components):  m^2 = |kappa5| + |kappa3|,  |kappa5| + |kappa3| -+ sqrt(c5^2 |kappa5| + c3^2 |kappa3|).  [BD-gen] eq. 151.
+ (S4) off-diagonal TL: (co-exact vector on S_j) x (scalar on S_i, nu_i > 0), 4D scalars, 2x2 (h_{a i} and the flux-j
+      form component):  m^2 = nu_i + |kappa_j| -+ c_j sqrt(|kappa_j|)   (the "mu +- q sqrt(mu)" pairs, shifted by the
+      other sphere's nu_i).  [BD-gen] eq. 159.  The flux-(i) form component with this harmonic decouples from gravity
+      ([H]: e.g. for vector on S^5 x scalar on S^3 the C2 component V ^ dY has F3 legs that share < 2 indices with
+      vol(S^3) and its metric source d(h^{a i} F_i^{jk}) vanishes identically because nabla_a V^a = 0).
+ (V1) 4D vectors, T sector (C_mu^T x vector on S_j x scalar on the other, with the flux-j form):
+      m^2 = nu_i + |kappa_j| -+ c_j sqrt(|kappa_j|);  massless for Killing j = 1 and nu_i = 0 (the SO(6) x SO(4) gauge
+      fields).  [BD-gen] eq. 164.
+ (V2) 4D vectors, L sector (relative h_{mu a} with scalar harmonics, needs nu5, nu3 > 0):  m^2 = nu5 + nu3.
+      [BD-gen] eq. 169.  (V3) harmonic-2-form vectors: none (b2(S^5 x S^3) = 0).
+ (G)  massive spin 2: m^2 = nu5 + nu3 (massless graviton at (0,0)).  [BD-gen] eq. 176.
+ (F)  form components decoupled from gravity (more than singly off-diagonal, parity-odd ones, etc.): m^2 = eigenvalue
+      of the internal Hodge Laplacian on co-exact forms (>= 0); massless for harmonic internal forms (H^0, H^3, H^5,
+      H^8 of S^5 x S^3; e.g. C4 ~ A_mu dx^mu ^ vol(S^3) a massless vector, C2 with an internal 0-form a massless
+      2-form).  [BD-gen] eqs. 180-186.
+ Remark (formula level only; not a stability verdict): in (S2)-(V2), (G), (F) the formulas are manifestly >= 0 given
+ the Lichnerowicz bounds |kappa_j| >= 2(q_j-1)/R_j^2 = c_j^2 [by hand]; the only sector that can carry a tachyon is
+ (S1).  The low-harmonic special cases of (S1) are in 3.2.
+
+========================================================================================================================
+5. LITERATURE: WHAT WAS COMPARED AND WHAT IS COVERED
+========================================================================================================================
+Fetched and read: Brown & Dahlen, arXiv:1310.6360 ("Spectrum and Stability of Compactifications on Product
+Manifolds"), pp. 1-48 (equations 1-186).  DeWolfe, Freedman, Gubser, Horowitz, Mitra, hep-th/0105047: abstract only
+(its AdS_p x S^q coupled-scalar result is quoted by B-D as eq. 130, with the Lambda != 0 generalisation from [5,6]).
+Not consulted: Bousso-DeWolfe-Myers hep-th/0205080, Kinoshita / Kinoshita-Mukohyama, Hinterbichler-Levin-Zukowski
+1310.6353 (B-D reproduce and generalise the N = 1 results of [5,6]; I used B-D as the single literature anchor).
+Coverage of our case: NOT covered by any of them.  B-D: N copies of q-dimensional Einstein spaces, ONE q-form wrapping
+each factor (equal q); our case has q1 = 5, q2 = 3 with two independent forms (F5, F3) and flat M4 by tuned Lambda.
+DFGHM: AdS, single flux.  Method B confirms that B-D's scalar-sector equations generalise factor-by-factor to unequal
+q_i (symbolic identity, section 6); for the other sectors the factor-by-factor generalisation is my transcription.
+Formulas compared (section 6): B-D eq. (109) zero-mode matrix; eqs. (118)-(120) N >= 2 coupled diagonal scalars;
+eqs. (121)-(122) N = 1 2x2 matrix; eqs. (123), (124) N = 1 l = 0 and l = 1 modes; eq. (130) Lambda = 0 AdS eigenvalues.
+Literature note on priors [literature, B-D Figs. 2-3 and sec. 5.2]: for N = 1, a 5-sphere with 5-form flux and
+Lambda > 0 is "unstable" to l >= 2 "lumpiness" modes; for N >= 2 and q >= 4 lumpiness instabilities exist for any
+Lambda, driven by the flux-shape coupling (our hbar-cbbar entries).  Our S^5 factor is of this type.
+
+========================================================================================================================
+6. CONTROLS (all from FVS_B_derive_output.txt unless noted)
+========================================================================================================================
+ C0  multiply-warped Ricci formula vs brute force (2 tests, 3 random points each):  1.1e-165, 0.        PASS
+ C1  O(eps^0) equations: a^2 = 8/q5^2, b^2 = 4/q3^2, Lambda = q5^2 + q3^2/2 (symbolic); all 11 vanish.     PASS
+ C2  structure check: 0 violations (every component has exactly the expected tensor structure).            PASS
+ C3  two-component consistency: radial and orbit components give the same (e^P, e^Q) on S^5 and S^3;
+     4D block radP_0 + fibP_0 divisible by nu0.                                                            PASS
+ C4  gauge invariance of all 15 extracted components under the 3 diffeos (symbolic nu).                      PASS
+ C5  rank 8 of the full 15 x 11 system at two random rational points (3 gauge + 3 Bianchi).                   PASS
+ C6  constraint rows nu0-free; constraint block invertible (det -3(nu3+nu5)^2/4); reduced rows linear in nu0;
+     A0 + A1 M = 0 on all rows (generic and all 8 special cases).                                           PASS
+ C7  (0,0) vs fsk_run: M_x = [[16, -4 rho^2], [-48/5, 28 rho^2/5]]; its characteristic polynomial equals that of
+     fsk's K^{-1} diag(320/a^2, 48/b^2)/2 identically in rho;  at rho = 1.3219063098794765:
+     m^2 a^2 = 4.131765111101, 21.653878124655 vs fsk 4.13176511110088, 21.653878124654508 (< 1e-9).       PASS
+ C8  M_x 4x4 block == Brown-Dahlen (109),(118),(119) with (q1, q2) = (5, 3), symbolic identity in (nu5, nu3, rho).  PASS
+     thbar row: diagonal nu5 + nu3 == B-D (120);  off-diagonal entries == MINUS the B-D (120) entries (in our case
+     and in B-D's own equal-q case C9); eigenvalue-neutral (triangular).  Recorded as a sign-convention difference
+     (or a sign slip in B-D eq. 120); it does not affect any mass.
+ C9  B-D's own case M4 x S^3 x S^3 with F3 on each (D = 10, equal q, no generalisation): 4x4 block == B-D (109),
+     (118), (119) exactly; thbar diagonal == (120).                                                          PASS
+ C10 B-D N = 1, M4 x S^5 with F5 and Lambda (D = 9): 2x2 == B-D (121)-(122), symbolic in lambda.            PASS
+ C11 Freund-Rubin AdS4 x S^q, Lambda = 0, q = 5 and q = 7 (curved-M4 version of the engine): characteristic
+     polynomial == (m^2 - l(l-q+1))(m^2 - (l+q-1)(l+2q-2)) identically in l (B-D eq. 130 = DFGHM);  l = 1 single
+     mode == B-D (124) (45 and 91), l = 0 == B-D (123) (32 and 72); the curved-M4 block passes the same
+     radial/orbit consistency identities.                                                                    PASS
+ Totals (run 4): 57 PASS, 0 FAIL.
+ C12 at every comparison point: route 1 (reduced M_x) and route 2 (gcd of all maximal minors of the gauge-fixed
+     full system) give the same monic spectral polynomial.                                                   PASS
+ Not covered: the synthesis control "Freund-Rubin S^5 x S^3 limit reproduces m^2 L^2 = -18/7" concerns option (ii)
+ (one F8 over the whole internal space), a different flux; this engine only has per-factor top-form fluxes.
+ (fsk_run F2 already gives -18/7 = -18/(q-1) for q = 8, as DFGHM.)
+
+========================================================================================================================
+7. COMPARISON POINTS (the only eigenvalue evaluations of our model).  rho = 77/100 unless stated.  m^2 in 1/a^2.
+========================================================================================================================
+Exact matrices are in the log (part 4); decimals here.  Basis as listed.  Both routes agree at every point (C12).
+
+ (0,0)  rho = 0.77   basis (hbar5, hbar3)
+        [ 16.00000000   -2.37160000 ]
+        [ -9.60000000    3.32024000 ]
+        char. poly in x = m^2 a^2 (monic): x^2 - 19.32024 x + 30.35648  (exact (12500 x^2 - 241503 x + 379456)/12500)
+        m^2 = 1.7252955902, 17.5949444098
+
+ (2,0)  rho = 0.77   basis (hbar5, cbbar5, hbar3)
+        [ 47.20000000  -33.60000000   -2.37160000 ]
+        [  6.40000000   -7.20000000    0.00000000 ]
+        [ -9.60000000    0.00000000   15.32024000 ]
+        char. poly in x = m^2 a^2 (monic): (12500 x^3 - 691503 x^2 + 5815528 x + 21850512)/12500
+        m^2 = -2.7870884202, 14.3253614611, 43.7819669591          <-- NEGATIVE (tachyon) at this comparison point
+
+ (0,2)  rho = 0.77   basis (hbar5, hbar3, cbbar3)
+        [ 20.74320000   -2.37160000    0.00000000 ]
+        [ -9.60000000   14.38770667  -15.81066667 ]
+        [  0.00000000    1.58106667   -1.58106667 ]
+        m^2 = 0.3542141877, 10.1083887846, 23.0872370276
+
+ (1,1)  rho = 0.77   basis (hbar5, hbar3, thbar53)
+        [ 30.77870000   -2.37160000    0.00000000 ]
+        [ -9.60000000   12.47054000    0.00000000 ]
+        [ -0.80000000   -0.66666667    6.77870000 ]
+        m^2 = 6.7787000000 (= nu5 + nu3 = 5 + 3 rho^2), 11.3016097488, 31.9476302512
+
+ (2,3)  rho = 0.77   basis (hbar5, cbbar5, hbar3, cbbar3, thbar53)
+        [ 56.09350000  -33.60000000   -2.37160000    0.00000000    0.00000000 ]
+        [  6.40000000    1.69350000    0.00000000    0.00000000    0.00000000 ]
+        [ -9.60000000    0.00000000   36.07174000  -71.14800000    0.00000000 ]
+        [  0.00000000    0.00000000    1.58106667    9.03550000    0.00000000 ]
+        [ -0.80000000    1.40000000   -0.66666667    4.00000000   20.89350000 ]
+        m^2 = 6.0169213842, 14.4755951457, 20.8935000000 (= nu5 + nu3), 29.3293324361, 53.0723910340
+
+ (3,1)  rho = 0.77   basis (hbar5, cbbar5, hbar3, thbar53)
+        [ 72.37870000 -134.40000000   -2.37160000    0.00000000 ]
+        [  6.40000000  -10.82130000    0.00000000    0.00000000 ]
+        [ -9.60000000    0.00000000   28.47054000    0.00000000 ]
+        [ -0.80000000    3.20000000   -0.66666667   22.77870000 ]
+        m^2 = 1.4519567145, 22.7787000000 (= nu5 + nu3), 27.4564360183, 61.1195472672
+
+ (4,4)  rho = 0.77   basis (hbar5, cbbar5, hbar3, cbbar3, thbar53)
+        [ 113.42960000 -345.60000000   -2.37160000    0.00000000    0.00000000 ]
+        [   6.40000000   -4.97040000    0.00000000    0.00000000    0.00000000 ]
+        [  -9.60000000    0.00000000   68.52264000 -199.21440000    0.00000000 ]
+        [   0.00000000    0.00000000    1.58106667   27.25680000    0.00000000 ]
+        [  -0.80000000    5.40000000   -0.66666667    7.00000000   46.22960000 ]
+        m^2 = 18.3605020241, 37.8567769357, 46.2296000000 (= nu5 + nu3), 56.7513158190, 91.2700452212
+
+ (0,0)  CONTROL at rho = 1.3219063098794765 (the exact binary value 2976668382295959/2^51 of fsk's float)
+        [ 16.00000000   -6.98974517 ]
+        [ -9.60000000    9.78564324 ]
+        m^2 = 4.1317651111, 21.6538781247   vs fsk 4.13176511110088, 21.653878124654508  (agreement < 1e-9)  PASS
+
+ Note for the comparison with method A: the thbar53 row is basis-convention dependent (sign of theta^LL; see C8);
+ compare eigenvalues and the 4x4 (hbar, cbbar) block, which are convention-free once hbar, cbbar are defined as in
+ section 1 (hbar_A = trace of h on S^A + 2 nu_A b_A, cbbar_A = q_A^2 (b_A - Q_A/2), b_A defined by
+ delta C_A = q_A b_A *_A d_A Psi).  A different normalisation of the form mode rescales cbbar and conjugates the
+ block by a diagonal matrix; the eigenvalues do not change.
+
+========================================================================================================================
+8. DISCLOSURE: A DECISIVE-TYPE OBSERVATION (read before freezing)
+========================================================================================================================
+I did NOT run any scan or evaluate any non-(0,0) eigenvalue at the physical ratio.  But the mandated comparison point
+(2,0) at rho = 0.77 is tachyonic (m^2 a^2 = -2.787), and while checking that number against the symbolic (k,0) matrix
+(section 3.2) I saw, by inspection [by hand, from the printed symbolic matrix; not run in any script]:
+   det M_(k,0)(rho) = nu5 [ nu5 (nu5 - 112/5) + rho^2 (28 nu5/5 - 512/5) ]      (nu5 = k(k+4))
+   k = 2 (nu5 = 12):  det M_(2,0) = -(7488 + 2112 rho^2)/5 < 0 for EVERY rho      (check: at rho = 0.77 this is
+                      -1748.04 = the product of the three printed eigenvalues).
+A negative determinant of the 3x3 (2,0) matrix means an odd number of negative m^2 for every rho, i.e. the (2,0)
+harmonic (zonal S^5 lumpiness, l = 0 on S^3) is tachyonic at every radius ratio, in particular at rho = 1.327.
+The mechanism is the uncoupled S^5 (hbar5, cbbar5) block: its determinant nu5 (nu5 - 22.4) is negative for k = 2 and
+k = 3 independently of rho; this is Brown-Dahlen's N = 1 "lumpiness" instability for a 5-sphere with 5-form flux and
+Lambda > 0 (B-D Fig. 2), which the S^3 coupling does not cure at k = 2.  From the same formula I also noticed that
+the (3,0) determinant is negative for rho^2 < 147/76 (rho < 1.391).  I stopped there.
+Consequences for the frozen protocol (my suggestions, not a verdict):
+ - The derivation-stage blinding of Test FVS is compromised for the (k,0) sector: whoever reads section 3.2 can see
+   the (2,0) outcome.  The frozen protocol should say so and state its label rules knowing this.
+ - Under N3 = S^5/Z3 x ...: the k = 2 scalar harmonics form the 20' of SO(6) = 8_0 + 6_2 + 6bar_{-2} under U(3)
+   [by hand]; the charge-0 octet survives any Z3 in the Hopf U(1), and the mass depends only on k, so the triality-0
+   sector contains the same (2,0) mode [inferred].
+So saw_decisive_number = TRUE in the structured output, with this explanation.
+
+========================================================================================================================
+9. OPEN ISSUES
+========================================================================================================================
+ 1. Sectors other than (S1) are given by [BD-gen] transcription (and [H] for the diagonal TT); method B did not
+    re-derive them.  Method A should check (S3), (S4), (V1) with unequal q, in particular which form (C4 or C2)
+    partners which metric component, and the c_j entering the "mu -+ c_j sqrt(mu)" pairs.
+ 2. thbar row sign: ours = -(B-D eq. 120) in both our case and B-D's own equal-q case.  Eigenvalue-neutral.  Either a
+    theta^LL sign convention or a sign slip in eq. 120; not resolved.
+ 3. (1,1) and (k>=2,1), (1,l>=2): thbar53 is a physical mode in our counting (confirmed by the gcd route); B-D's
+    wording ("only applicable when both lambda_i and lambda_j are excited") can be read as l >= 2.  Its m^2 = nu5 + nu3
+    is positive either way.
+ 4. The harmonic lower limits: scalar k >= 0, TT k >= 2, co-exact vectors j >= 1 on each sphere; the Z2-twisted
+    quotient of the null-direction space and N3 select subsets of these; the protocol must state which harmonics are
+    kept (the formulas here are for the covering S^5 x S^3).
+ 5. Run history (all logs kept): run 1 killed (slow minors, section 0); run 2 complete, two FAILs that were a
+    bookkeeping bug in the check itself (the radial/orbit consistency identities of the curved AdS4 factor were
+    tested before substituting the background parameters, where they need not hold; the characteristic polynomials
+    in the same run PASSED); run 3 (background substituted first) killed in part 3 because the same identities for
+    the special harmonics compared against the unsubstituted symbol nu_A; run 4 (nu_A, s_A substituted in the
+    checks too) is the run of record: FVS_B_derive_output.txt.  No physics output changed between runs 1-4.
+ 6. BDM hep-th/0205080, Kinoshita(-Mukohyama) and HLZ 1310.6353 were not consulted; B-D (which generalise [5,6]) were
+    the single literature anchor.

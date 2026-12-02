@@ -1,0 +1,355 @@
+LD-P PRE-FREEZE REFEREE REPORT (28 September 2026)
+=================================================
+Protocol draft : RESULTS_2026-09-28_testLD_P_joint_continuation.md (untracked; CRLF; one marker line)
+Script         : scripts/ldp_run.py  (sha256 0cbfbc1a...2522 at review; EXPECTED_SHA = None)
+Imported       : scripts/ld_run.py 0c10bc35...af70 = LD_RUN_SHA (PASS); pt_engine/pl_common/jl_common/mp_common/
+                 LD_reconcile_check.py all equal to ld_run.PINNED (PASS).
+
+VERDICT OF THIS REVIEW: NOT READY TO FREEZE. Three blockers. The first was demonstrated numerically: the continuation
+jumps silently across the Schur-complement pole (lambda_s = 0).
+
+
+WHAT WAS RUN (all allowed: eps = 0, Test M pass-through, or variant R; nothing for P with eps > 0)
+-----------------------------------------------------------------------------------------------
+Scratch scripts: <home>/AppData/Local/Temp/claude/<project>/
+                 <session>/scratchpad/t_*.py
+ R1 ldp_run.controls(): C-P1 PASS (|G[:6]| 1.7e-8, |G[6]| 2.9e-8; from M_t,in + 1 GeV: M_t = 173.527657);
+    C-P2 PASS (n* = 1.49060, M_t = 178.8429, M_h = 125.2000, |F| 1.4e-13). 11 s in total.
+ R2 One G evaluation takes 34 ms. The P ld_mode at eps = 0 gives I_extra = 0.160 x 0 (factor 1), so P(0) = R(0) = S1.
+ R3 eps0_branch(zS_fit): 76/76 grid starts in 161 s, no folds, 0/150 rank failures. Every start agrees with run 3's
+    S1 scan to 1.7e-6 GeV, INCLUDING the pole jump described under B1.
+ R4 eps_path_at_n for R at n = 1.10, 1.45, 2.50, through a real spawn Pool: all SOLVED in about 30 s each (41-45
+    steps, no folds). They match run 3 to |dM_t| <= 2.2e-7 and |dM_h| <= 1.3e-6 GeV, so C-P4's machinery works.
+    Child-process check: inside ld_mode('P') E.diagnostics is ldp_run.ldp_diag; inside ld_mode('R') it is
+    pt_engine.diagnostics; restored_ok() is True.
+ R5 method_A('R') (record S4): FOLD-BACK after 85 steps (47 s).
+    - Single fold: eps_max = 0.8631 at n = 0.984 (the record says par = 0.8612; see N1).
+    - The curve returns to eps < 0 at n = 0.4545 with lambda_s = +0.0045 throughout. lambda_s decreases
+      monotonically, with no sign change.
+ R6 The second legs-off fit, S1' (eps = 0, P = R = S1 model): n* = 0.45617, M_h = 125.2000, M_t = 198.52 GeV,
+    lambda_s = +0.00452, f(k_tr) = 1.046, f(m_R) = 1.058. It is CONSISTENT: (a), (b), (c) and (d) all True.
+    - Continuity test: M_h(n* +- 1e-4) = 125.3246 / 125.0752, i.e. 0.125 GeV > 0.1. So it fails Test LD's
+      validation by 0.025 GeV. This is a steep but continuous crossing: the same lambda_s sign on both sides and no pole.
+    - Run 3's S1 record ("other_roots": []) missed it because run 3's scan made the same pole jump.
+
+
+BLOCKERS
+--------
+B1. Silent branch jumps across the Schur pole (lambda_s = 0) in every continuation. The ends of Method A are
+    mis-labelled as a result.
+
+    Evidence (R3; the jump reproduced step by step in t_jump.py and t_jump2.py):
+    - On the eps = 0 n-branch (P ld_mode, legs off), step 10 -> 11 goes from n = 0.5483 to n = 0.5338:
+      - lambda_s goes from +0.0895 to -0.0992, and M_h from 186.15 to 191.32;
+      - the corrector converged (|G| < 1e-8), with corrector distance 0.407 ds;
+      - dot(t, t_new) = 0.9995, and no fold was recorded.
+    - The S1-connected lambda_s > 0 sheet does NOT end there. Followed by 0.001 fixed-n steps from the n = 0.55 start:
+      - n = 0.534: lambda_s = +0.0386, M_h = 183.0;
+      - n = 0.500: lambda_s = +0.0107, M_h = 165.7;
+      - n = 0.490: lambda_s = +0.0085, M_h = 158.6.
+    - The branch's start at n = 0.50 (lambda_s = -0.314, M_h = 190.6) lies on a different sheet. That sheet is
+      separated from S1 by the pole layer, where lambda_0 = lam_h - lam_hs^2/lam_s -> -+inf and the SM run fails.
+      At n = 0.55 both sheets exist, with M_t 198.07 vs 198.12 GeV: in z they are about 0.1 scaled units apart.
+
+    Consequences:
+    (i) Method B's eps = 0 starts at n = 0.25-0.50 (6 grid points) are not on the S1-connected branch, contrary
+        to protocol 0.6.1.
+    (ii) The decisive P eps-paths run toward P's eps = 1 branch, where lambda_s = +0.017 to +0.043 (run 3,
+         n = 1.40-3.0). That is pole-adjacent, and below n = 1.35 run 3's failures suggest lambda_s -> 0.
+         - Nothing in eps_path_at_n tracks lambda_s.
+         - A path can therefore cross onto the lambda_s < 0 sheet and be classified SOLVED.
+         - Such paths can create "genuine" brackets (same lambda_s sign, both < 0) whose fits fail only (d), i.e.
+           INCONCLUSIVE. They can equally hide the physical branch's end.
+         - C-P3 can catch this only at n = 1.55, 2.0 and 2.5, and its failure is tolerated whenever C-P4 (variant R)
+           passes.
+    (iii) Method A: POLE fires on the first sign change between converged steps and ENDS the path, and the
+          protocol counts it as a STRUCTURAL end for the FAIL rule.
+          - The fitted curve has M_h pinned at 125.20. On the lambda_s > 0 sheet M_h -> -inf as lambda_s -> 0+
+            (seen in R6's walk), so the curve cannot reach lambda_s = 0 unless lam_hs -> 0 at the same point
+            (codimension 2 on the (n, eps) surface).
+          - A POLE as currently detected is therefore a sheet jump by the corrector, i.e. a numerical event.
+          - Counting it as structural can yield a false P FAIL.
+    (iv) The same jump can happen in refine_brackets (brentq iterates solved from the previous solution), in
+         validate_root (n +- 1e-4) and in the eps = 1 end corrections made from an overshoot point.
+
+    Exact fix (code):
+    - Add lambda_s tracking and make a sign change a step REJECTION. In ldp_run.py:
+        def lam_s_at(prob, y):
+            try:
+                _, r = prob.F(y * prob.sig); return float(r['tr'].yps_m[8])
+            except Exception:
+                return float('nan')
+    - In continue_path:
+      - set lam = lam_s_at(prob, y) before the loop, and store lam_s in hist;
+      - in the inner while loop, after the corrector:
+            lam_new = lam_s_at(prob, y_new) if ok else float('nan')
+            flip = ok and np.sign(lam_new) != np.sign(lam)
+            accept iff ok and dist <= DIST_FAC*ds (see S1) and not flip
+            count consecutive flip-rejections;
+      - when ds < DS_MIN, return end = 'POLE' if the last >= 3 consecutive rejections were flips, else 'NUMERICAL';
+      - on acceptance set lam = lam_new.
+    - Give correct_fixed(prob, y0, fix_index, fix_value, lam_sign=None) the rule that ok also requires
+      np.sign(lambda_s(result)) == lam_sign when lam_sign is given. Use it in:
+      - the eps0 grid corrections, with the common sign of hist[-2] and y (if the two differ, do not correct:
+        that is a pole step, and it is now rejected upstream);
+      - the eps = 1 end corrections of Method A and eps_path_at_n, with the sign of res['y'];
+      - solve_fixed_n_eps as called from refine_brackets.h and validate_root, with the bracket's sign. h raises on a
+        mismatch, and so does the brentq evaluation at b['n']; also require |M_t(b) - table M_t(b)| < 0.01 GeV there.
+    - eps_path_at_n: add `elif res['end'] == 'POLE': out.update(cls='POLE')`.
+    - Method A: the stop function's POLE test becomes redundant (keep it as an assertion). The end label POLE now
+      comes from continue_path.
+    - Record lambda_s (and lam_hs) at every step in S1, S2 and S3, and record the eps0 branch's end (it may now end
+      at a pole below n ~ 0.49).
+
+    Exact fix (protocol text, section 0.4):
+    - Add: "A step also fails if lambda_s at the removal scale (the matching scale) changes sign between the
+      previous and the corrected point: the two sides of the Schur-complement pole are disconnected sheets, and a
+      corrector can land on the far sheet without any error signal (demonstrated pre-freeze on the eps = 0 branch
+      at n ~ 0.54). A path whose steps are rejected for this reason down to ds < 1e-4 ends at the pole (label POLE)."
+    - Section 0.5: redefine POLE accordingly.
+    - Section 0.6.2: add the class POLE (the eps-path at this n reaches the pole before eps = 1).
+    - Section 1: state whether POLE counts as decided (for B) and structural (for A). Recommended: yes, iff the last
+      converged point has 0 < |lambda_s| < 1e-2 and |lambda_s| decreased over the last 3 steps (a verified approach).
+      Otherwise treat it as UNDECIDED/NUMERICAL.
+    - State that "connected to the legs-off model" means connected to S1 within lambda_s > 0.
+      - Fits on a lambda_s < 0 sheet are then outside the question.
+      - Otherwise say how they enter: Test LD section 4 would make them INCONCLUSIVE, not FAIL.
+
+B2. The FAIL rule in the code ignores brackets whose root fails refinement or validation. Code and text disagree.
+
+    - Protocol section 1: FAIL needs "... with no genuine bracket".
+    - Protocol 0.6.3 defines a genuine bracket as any adjacent SOLVED pair with a sign change of M_h - 125.20 and
+      the same lambda_s sign, whether or not its root then validates.
+    - main() builds `fits` only from rt.get('valid') roots. It then applies the FAIL branch (ndec >= 38 and
+      structural) even when rootsP contains brackets whose brentq raised or whose root failed validation.
+    - Relevance: the continuity check is a slope cap (|dM_h/dn| < 1000 GeV per unit n). R6's consistent fit S1'
+      fails it at 0.125 GeV, and P's eps = 1 branch lives even closer to the pole (M_h ~ -3000). A real crossing
+      rejected only by the slope cap would turn into a P FAIL.
+
+    Exact fix:
+    - In main(), replace
+          if ndec >= 38 and structural:
+      by
+          nbr = len(rootsP)            # every genuine bracket, refined or not
+          if ndec >= 38 and structural and nbr == 0:
+    - The else branch's reason must name the unvalidated or failed brackets.
+    - Add to protocol section 1: "A genuine bracket whose root fails refinement or validation makes P INCONCLUSIVE."
+
+B3. FOLDED does not imply what the text says.
+
+    - Protocol 0.6.2: FOLDED = "eps turns back ... and returns below the last maximum eps by 0.05. No eps = 1
+      solution is connected to the legs-off branch at this n."
+    - An S-shaped path (a fold at eps_max < 1, a second fold at lower eps, then eps -> 1) is classified FOLDED, yet
+      it has a connected eps = 1 solution.
+    - FOLDED counts as "decided" toward the 38 needed for FAIL.
+    - Method A's FOLD-BACK is defined correctly: return below eps = 0 closes the arc within the slab 0 <= eps <= 1.
+      R5 showed exactly this: R's fitted curve returns to eps = 0 at S1'.
+
+    Exact fix:
+    - In eps_path_at_n.stop, replace
+          if folds and e < emax[0] - 0.05: return 'FOLDED'
+      by
+          if folds and e < 0.0: return 'FOLDED'
+      (keep eps_max and the folds as records).
+    - A numerical failure after a fold is UNDECIDED.
+    - Protocol 0.6.2 text: "FOLDED: after a fold, eps returns below 0; the arc through the eps = 0 start closes on
+      the legs-off plane without reaching eps = 1."
+
+
+SHOULD-FIX
+----------
+S1. The 2 ds distance test is far too loose, and it let the B1 jump through.
+    - Measured corrector distance / ds on the eps = 0 n-branch: <= 0.016 on normal steps; 0.041 on the step before
+      the jump; 0.407 on the jump; 0.091 on the step after.
+    - Fix: accept only if ||y_new - y_pred|| <= 0.25 ds (DIST_FAC = 0.25; the text of 0.4 changes accordingly), in
+      addition to the lambda_s guard. Record the maximum ratio per path.
+    - A tangent-angle test would NOT have caught the jump (dot = 0.9995).
+
+S2. Blindness and disclosure. The protocol's "known beforehand" list (0.1) must add what this review learned:
+    (1) the eps = 0 branch (and run 3's S1 scan) jumps the Schur pole at n ~ 0.54; the S1-connected lambda_s > 0
+        sheet continues below it (lambda_s = +0.0085 at n = 0.49);
+    (2) the second legs-off fit S1' (R6: n* = 0.45617, M_t = 198.52 GeV, lambda_s = +0.0045, consistent, fails the
+        +-1e-4 continuity test by 0.025 GeV);
+    (3) Method A on R (S4) ends FOLD-BACK at eps_max = 0.863 and returns to S1', so S4 is no longer blind;
+    (4) C-P1, C-P2 and the C-P4 machinery reproduce their targets (R1, R4).
+    Also: section 0.1's "the legs-off fit ... non-perturbative" is no longer the whole story. S1' is perturbative
+    and consistent. Update the priors' "Why" if the author wishes.
+
+S3. No control checks the disclosed change itself.
+    - C-P3 is the only test of P at eps = 1, and its failure is tolerated whenever C-P4 (variant R, which never calls
+      ldp_diag) passes.
+    - Fix: keep `LD_DIAG_ORIG = L.ld_diag` BEFORE the line `L.ld_diag = ldp_diag`, and add a control C-P6. Inside
+      ld_mode('P'), at S1's u (any trajectory will do, a solution is not needed):
+      - set L.S['eps'] = 1, tr = C.run_point(u, cfg)['tr'], and require
+        ldp_diag(tr, cfg)['neutrino']['m_nu3_min_eV'] == LD_DIAG_ORIG(tr, cfg)['neutrino'][...] (rel < 1e-14);
+      - set L.S['eps'] = 0.5 and require that m_nu3 divided by the uncorrected ORIG['diag'] value equals
+        exp(-0.5 I_extra) (rel < 1e-12).
+      - Name it in section 0.7.
+
+S4. The CONSISTENT-FIT stage 2 cannot be run "by the same machinery".
+    - G() builds cfg as C.cfg_pl(n_target=n) with no variant kw (k_tr, ps_gl, match_c, v3, sm_loops, alphas,
+      dlam/dyt, mnu_target).
+    - There is no way to pass ld_mode's scalars (LD0/LD15), w12 or w13.
+    - ldp_diag silently DROPS ld_diag's W13 branch: the Y2_L(l) Weinberg integrand, the class_max perturbativity and
+      info['tm_tN']. So W13-P would run a different model.
+    - "Fixed-n correction" cannot refit n* for a variant, which needs n free with M_h = 125.20.
+    - Fix (either):
+      (a) State in section 1 that stage 2 is a separate frozen addendum, written only if this run reports
+          CONSISTENT-FIT; or
+      (b) implement it now:
+          - G(z, n, eps, kw) with C.cfg_pl(n_target=n, **kw);
+          - Problem carries kw;
+          - ldp_diag becomes a verbatim copy of ld_diag with `fac = math.exp(-S['eps'] * I)`;
+          - each variant is solved by Method A's system (n free, M_h = 125.20) at eps = 1 from the central fit,
+            falling back to Method A's eps-continuation from the variant's legs-off fit;
+          - the label follows Test LD section 4 (cap 4, Delta_th, dev).
+    - In both cases main() must print verdict_LD = 'PENDING (stage 2)', not 'INCONCLUSIVE', when labP ==
+      'CONSISTENT-FIT'.
+
+S5. Fit ranking. Code and text: "consistent preferred, then nearest n = 1.558".
+    - Among inconsistent fits this can pick a non-perturbative one (FAIL) over one that fails only (c)/(d)
+      (INCONCLUSIVE). The tie-break on n then decides FAIL vs INCONCLUSIVE.
+    - Fix: key = (0 if consistent else (1 if a and b else 2), |n - 1.558|), with the text changed to match.
+      (Or keep Test LD's rule, but say explicitly that it is deliberate.)
+
+S6. eps0_branch drops a failed grid correction silently.
+    - The grid value is popped and is later reported as "no eps = 0 start". Nothing records why, and nothing retries.
+    - Fix: on failure, retry from yb (the nearer point) and then from ya. Append nj to a `failed` list saved in
+      REC['records']['S3'], together with the lambda_s at the two bracketing path points.
+
+S7. A finite-difference Jacobian with a failed evaluation is used silently.
+    - Fs returns the 1e3 sentinel, and the column becomes about 1e9. That corrupts the tangent (and the rank test).
+      It happens precisely next to the pole layer, where G fails.
+    - Fix: in jac(), if any perturbed Fs equals the sentinel (np.all(g == 1e3)), raise. continue_path then treats it
+      as a failed step (reject y_new, halve ds); for the initial tangent, abort with NUMERICAL.
+
+S8. Method A starts only from S1.
+    - S1' (R6) is another legs-off fit, and a curve through it is "connected to the legs-off model".
+    - In R the two lie on the same fitted curve. In P they may not.
+    - Fix: also run Method A from S1' (fitted by the eps = 0 corrector from R6's point) in the +eps direction. Count
+      a validated eps = 1 fit from it as a fit, and require the FAIL rule's structural end for both starts. Or state
+      explicitly why only S1 counts.
+
+
+NITS
+----
+N1. A fold records p at the first post-fold point, not the turning-point value (R5: recorded 0.8612, true maximum
+    0.8631). Fix: record max(p_prev, p_new) for a maximum (min for a minimum). Better: linear interpolation of the
+    tangent's p-component to zero between the two steps.
+N2. C-P5 counting:
+    - main() resets RANK_FAIL before Method A, which discards the eps = 0 branch's tangents (150 in R3). Add them
+      before the reset.
+    - eps_path_at_n's early returns (start not converged; eps = 1 correction failed) skip out['rank_fail'] and
+      out['seconds']. Set both in a finally.
+N3. C-P1:
+    - The text says "Test M's stored solved central point", but the code re-solves it (M.fit + L.solve_at, 8 s).
+      Say so.
+    - The target 173.5277 +- 1e-4 uses 43 % of its tolerance (value 173.527657). Use 173.52766 +- 1e-4.
+N4. C-P2 accepts |F| < 1e-6, yet its result is Method A's start, which should satisfy TOL_G = 1e-8. The measured
+    value is 1.4e-13, so this is only a wording fix.
+N5. Section 0.1: "lambda(M_t) ~ -6" should read "-6.0 to -7.7" (M_h from -2910 to -3734 GeV in run 3's P grid,
+    via invert_pole).
+N6. Section 0.4 wording:
+    - the first tangent of the n-branch is oriented in the requested n direction, not toward increasing eps;
+    - state maxfev = 800 (corrector and correct_fixed), and that the difference quotients are forward differences.
+N7. The Method A fit's n is not checked against [0.25, 4.0]. REACHED is tested before EXIT, so a fit at n > 4 could
+    be accepted. Add the range check in the decision.
+N8. The corrector does not check the plane residual. Require |t.(y - y_pred)| < 1e-8 as well.
+N9. main() is fragile:
+    - method_A('P') is not wrapped in try (A_R is);
+    - pool.map is all-or-nothing. Use imap and save after each result.
+N10. The protocol file is CRLF, and the hash is taken over raw bytes. Do not let an editor normalise the line endings
+     between freezing and the run.
+N11. The per-run JSON copy is written only if the environment variable LDP_RUN is set (e.g. LDP_RUN=run1). The log
+     comes from stdout redirection. State both in rule 2, or derive them in the script.
+N12. continue_path's NUMERICAL returns have no 'steps' key.
+N13. Method A's lam_prev starts as None (S1's lambda_s = +1.774 is not seeded) and is reset to None when point_info
+     fails. This is superseded by B1 but should be kept consistent.
+N14. EXPECTED_SHA must be set at freezing. Until then C-P0 FAILS, as intended.
+
+
+CHECKED AND CORRECT
+-------------------
+- correct_fixed index handling: the fixed coordinate is scaled, and 7 (eps or n) and 8 (Method A eps) are right in
+  every call.
+- The plane equation t.(y - y_pred) = 0 is in scaled coordinates.
+- Tangent orientation: the first tangent by par_sign; later ones by the dot product with the previous tangent.
+- The null vector is Vt[-1] of the m x (m+1) SVD, and sv[-1] is the smallest nonzero singular value.
+- Step control matches the text: halve on failure until ds < 1e-4, x1.5 up to 0.5, 400 steps.
+- The eps = 0 n-branch interpolation: hist[-2] is the previous point because hist is appended before stop_fn.
+- The directions split at n*, and folds give "first met".
+- Method A's lambda_s sequence: rows[-1] is the current step (log_fn runs before stop_fn), compared with the
+  previous step.
+- ld_mode resolves `ld_diag` by global lookup, so `L.ld_diag = ldp_diag` takes effect. Verified in the main process
+  and in spawned children: under spawn the module-level rebinding re-executes in __mp_main__ or the imported
+  ldp_run.
+- R keeps the original diagnostics.
+- RANK_FAIL is per task in the workers and summed in the main process.
+- eps really multiplies the exponent: fac = exp(-S['eps'] I). The integrand is identical to ld_diag's non-W13
+  branch, so at eps = 1 (w13 off) ldp_diag is ld_diag.
+- P(eps = 0) = R(eps = 0) = S1: C-P2 reproduces S1 to 2e-5 in n.
+- Run 3's grid tuples (n, h, Mt, lam_s, consistent, error): M_h = h + 125.20 and M_t = r[2] are used correctly.
+  Float keys match (the same round(0.25 + 0.05j, 4) construction).
+- P rows with h = None are filtered out.
+- G's cfg equals mp_common.q_at's cfg with kw = {}.
+- The seventh equation reproduces Test M's fixed point.
+- The ld_solve_Q, ld_heavy and upper_start rebindings do not alter G's model. The carrier and SC_LD content are
+  installed by ld_mode.
+- Runtime is modest: G 34 ms, one R eps-path about 30 s, the eps = 0 branch 161 s, Method A (R) 47 s. With 12 CPUs
+  and 10 workers the full run should take tens of minutes.
+
+
+RE-CHECK (28 September 2026, rewritten protocol and scripts/ldp_run.py)
+=====================================================================
+Runs, allowed ones only (controls, eps = 0, variant R), on the rewritten script. Scratch: r_all.py, r_pole.py.
+- Controls: C-P1, C-P2 and C-P6 PASS (C-P6: relative 0.0 at eps = 1, deviation 0.0 at eps = 0.5; I_extra = 0.1603).
+- eps = 0 branch: 74 starts, no failed corrections.
+  - The + direction ends END at n = 4.026.
+  - The - direction ends POLE at n = 0.3031 (|lambda_s| = 2.96e-4), so 0.30 and 0.25 become NO-SHEET.
+  - C-P5 counts 0 bad tangents out of 149.
+- S1' is found at n = 0.456174 (M_t = 198.5195).
+- R eps-paths at n = 1.10, 1.45 and 2.50 (spawn pool) are all SOLVED and match run 3 to <= 1.2e-6 GeV. Rank and
+  seconds are now also recorded on early returns.
+- Method A on R ends FOLD-BACK from both S1 and S1'. It is the same curve traversed in opposite directions, with
+  folds at eps 0.8631 and 0.8628; the fold now records both sides.
+
+Items B1-B3 and S1-S8 are implemented as described in the coordinator's list, and I found no regressions in the
+guard, the corrections, the brackets, the workers or the controls. Three items remain.
+
+BLOCKER
+RC1. The unvalidated-fit rule is overridden by a non-perturbative valid fit.
+    - Section 1 says that "a genuine bracket or a REACHED fit whose refinement or validation fails makes P
+      INCONCLUSIVE".
+    - In main(), `unvalidated` is consulted only when valid_fits is empty. If a validated fit exists and the best one
+      is tier 2 (non-perturbative), P is labelled FAIL (so the verdict is BROKEN) even though an unvalidated bracket or
+      REACHED fit exists that could be consistent.
+    - Fix, code: in the valid_fits branch, before the tier tests, add
+        if tier(best) > 0 and unvalidated:
+            labP, why = 'INCONCLUSIVE', 'best validated fit is tier %d, and unvalidated brackets/fits exist: %s' % (
+                tier(best), unvalidated)
+      and keep the existing tier logic in the else branch.
+    - Fix, text (section 1): "... makes P INCONCLUSIVE, unless the best validated fit is consistent."
+
+SHOULD-FIX
+RC2. The POLE verification is too loose for a label that counts as decided (Method B) and structural (Method A).
+    - "Rejections of any cause" with 0 < |lambda_s| < 1e-2 and a decreasing |lambda_s| also fits a regular arc.
+    - Evidence: R's Method A curve is a regular arc that ends FOLD-BACK. It spends its last 17 accepted steps at
+      |lambda_s| from 9.9e-3 down to 4.5e-3, decreasing monotonically. Any numerical stall there would be labelled
+      POLE.
+    - The only observed genuine end, the eps = 0 sheet at n = 0.3031, has |lambda_s| = 3.0e-4.
+    - Fix: POLE_LAM = 1e-3, with section 0.4's "0 < |lambda_s| < 10^-2" changed to 10^-3. The known end still
+      qualifies, so 74 starts and 2 NO-SHEET are unchanged.
+    - The change is conservative: an ambiguous stall becomes NUMERICAL or UNDECIDED, not a decided or structural end.
+
+RC3. Section 0.4's "Why 'any cause'" states a mechanism that the draft's own end contradicts.
+    - The text: "the corrector fails because the tree Schur complement lambda_0 = lambda_h - lambda_hs^2/lambda_s
+      diverges and the SM run fails".
+    - Measured over the last 5 accepted steps (n from 0.346 to 0.304):
+      - lambda_s 8.0e-4 -> 3.0e-4, and lambda_hs 1.74e-2 -> 1.09e-2: they vanish together;
+      - lambda_hs^2/lambda_s stays at 0.377-0.392, and lambda_0 stays at -0.349 to -0.364: it does NOT diverge;
+      - the engine does not fail: Fs is finite at predictor probes with ds = 1e-3 and 2e-4, with no sentinel;
+      - what diverges is M_h: -262 -> -789 GeV. lambda(M_t) runs away in the SM segment.
+    - Fix, text: "Near the end of the sheet lambda_s and lambda_hs vanish together (lambda_hs^2/lambda_s ~ 0.39,
+      lambda_0 ~ -0.36), while M_h falls steeply (-262 to -789 GeV over the last five steps). The corrector stops
+      converging with neither sign flips nor engine failures, so rejections of any cause must count."
+    - Also, in section 0.1, add to S1': "it fails Test LD's +-1e-4 continuity validation (0.125 GeV > 0.1)".

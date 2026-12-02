@@ -1,0 +1,282 @@
+REFEREE REPORT -- ADS2.md, "The cavity theorem at every wall radius"
+File refereed: ADS2.md (with PROOF.md, ADS.md section 1 and REFEREE_2026-11-12.txt as verified background)
+Written 12 Nov 2026 (session date 11 Nov). Independent referee. Nothing outside referee\ was edited, nothing was
+committed, no memory file was written. My scripts and logs are referee\ads2_*.
+
+=====================================================================================================================
+VERDICT
+=====================================================================================================================
+1. Lemma Xi, Theorem A and Theorem B are CORRECT as far as I can establish. I re-derived every identity by computer
+   algebra and every sign by hand, and found no counterexample in about 11,500 points of my own (independent solver)
+   and 78 engine runs.
+2. One MUST, of the mildest kind: the case split in the proof of Theorem B is false at one wall radius per large
+   black hole (b(R; 0) = 0; R = 4.118 for r_h = 0.6, R = 6.197 for r_h = 1). The theorem is true there and the
+   repair is one line. Six SHOULD: unproved or mis-stated auxiliary steps, all of which close (I give the proofs).
+3. The item the note leaves numerical can be PROVED: the regular TT solution at mu = 0 is a mass variation plus a
+   radial diffeomorphism in closed form (verified symbolically), so the zero-mode radius is exactly the root of
+   R f(R) = r_h (1 + 3 s r_h^2)^2 / (2 (1 - 3 s r_h^2)), which is d/dm [beta sqrt(f(R))] = 0; it exists, and is
+   unique, iff 3 s r_h^2 < 1. Not proved, and correctly flagged by the note: existence of the negative eigenvalue
+   beyond that radius; flat space on the real axis.
+
+=====================================================================================================================
+FINDINGS
+=====================================================================================================================
+
+---------------------------------------------------------------------------------------------------------------------
+MUST
+---------------------------------------------------------------------------------------------------------------------
+
+M1. Theorem B, proof: the dichotomy "0 in B_R, or m(0; R) < m_p" omits b(R; 0) = 0, which does happen.
+  Location: section 4, "By hypothesis the mu = 0 solution has not crossed m_p before R, so one of two cases holds";
+    also the definition of B_R in section 3 ("event has happened before R").
+  What is wrong: if the zero of b(.; 0) sits exactly at the wall, then 0 is not in B_R (the event has not happened
+    before R), 0 is not in A_R, and m(0; R) is infinite, not below m_p. Neither case of the proof applies. This is
+    not an empty set of radii: from the closed-form mu = 0 solution (finding S1) b(.; 0) has a zero beyond r* for
+    every large black hole, at R = 4.118024 for r_h = 0.6, 6.197349 for r_h = 1, 30.033876 for r_h = 2 (s = 1).
+  How established: by hand; the radii from ads2_num_b4.py (polynomial roots of the closed form). The theorem is
+    true at these radii: the engine gives lowest eigenvalues 0.20394 (r_h = 0.6) and 1.5173 (r_h = 1) at
+    alpha = -0.55, -1.0, -1.95, no eigenvalue with Re mu <= 0.
+  Proposed fix (one line): r_0(mu) is strictly increasing (see C1 for the formula), so if r_0(0) = R then
+    r_0(mu) < R for every mu < 0 for which the zero exists near 0, i.e. mu in B_R for small negative mu, and the
+    down-set property of B_R (S3) puts every mu < 0 in B_R: W > 0 on mu < 0. At mu = 0 itself f b + q c = q c != 0,
+    so there is no zero mode. Equivalently define B_R with "at or before R" and note W = 3R/q > 0 when b(R) = 0.
+  The same sentence is needed in the second sub-case ("some mu_4 in neither: m(R; mu_4) <= m_p"): "in neither"
+    also allows b(R; mu_4) = 0. There it is excluded because mu_4 would be a pole of m(.; R) inside (mu_r, theta),
+    and theta is the first pole above mu_r. Say so.
+
+---------------------------------------------------------------------------------------------------------------------
+SHOULD
+---------------------------------------------------------------------------------------------------------------------
+
+S1. Zero-mode radius = thermodynamic transition radius: the Corollary uses it as if proved; it can be proved.
+  Location: Result ("Numerically its radius is ..."), Corollary second sentence ("For black holes with no
+    thermodynamic transition that is every wall radius"), status table row 5, section 6 item 1.
+  What is wrong: the table is honest (numerical), but the Corollary's second sentence is stated without the
+    caveat and at present rests on four numerical coincidences and a scan to 30 r*.
+  The argument, written out (ads2_zero_mode.py, all identities exact in sympy):
+    Family g_m = f beta(m)^2 dtheta^2/(4 pi^2) + dr^2/f + r^2 dOmega with theta of period 2 pi and
+    beta = 4 pi/f'(r_h). Take h = d/dm g_m + Lie_{xi d_r} g_m. In mixed components, with B = d ln(beta)/dm
+    = (1 - 3 s r_h^2)/(r_h (1 + 3 s r_h^2)^2):
+        a = 2B - 1/(r f) + xi f'/f,    b = 2 xi' - xi f'/f + 1/(r f),    c = 2 xi/r.
+    Tracelessness is (r^2 xi)' = -B r^2; regularity at the bolt fixes the constant, xi(r_h) = 1/(r_h f'(r_h))
+    (the shift of the horizon):
+        xi = [ -B (r^3 - r_h^3) + 3 r_h^2/(1 + 3 s r_h^2) ] / (3 r^2).
+    Then (b, c) solves BOTH equations of the TT system of PROOF.md section 1 at mu = 0 identically, is finite at
+    the bolt with c = -b there, and has c/b = -f(r*) at r*. Since the regular solution is unique up to scale,
+    this IS the regular TT solution at mu = 0. No Birkhoff theorem or gauge-fixing existence argument is needed:
+    it is a verification. And
+        f b + q c = -(2B - 1/(r f)) (r - r_h)(1 + s (r^2 + r r_h + r_h^2))/r,
+    so the pole of W(0; R) is at 2B = 1/(R f(R)), which is d/dm ln[beta^2 f(R; m)] = 0, i.e. dT_loc/dm = 0 at
+    fixed R. Consequences, all now theorems:
+      - the zero-mode radius R_z is the unique root of R + s R^3 - m = r_h (1+3 s r_h^2)^2 / (2 (1 - 3 s r_h^2));
+      - it exists iff 3 s r_h^2 < 1 (R f(R) increases from 0 to infinity); for 3 s r_h^2 >= 1 there is none at
+        any radius, not just out to 30 r*;
+      - flat space: R - r_h = r_h/2, York's radius;
+      - the hypothesis of Theorem B is simply "3 s r_h^2 >= 1, or R < R_z".
+  How established: symbolic (ads2_zero_mode_log.txt). Numerics: my own zero of f b + q c at mu = 0 (collocation)
+    agrees with the root of dT_loc/dr_h (analytic derivative) to between 2e-15 and 4e-12 for r_h = 0.1, 0.2, 0.3,
+    0.4, 0.45, 0.5, 0.55, 0.57 (s = 1) and r_h = 0.2, 0.25 (s = 4), and with the closed form; the authors' four
+    values agree with the closed form to 13 digits (0.31829764181186, 0.51878948988006, ...).
+    (My scan printed a spurious zero at R = 324.7 for r_h = 2; it is an artefact of N = 90 nodes on [2, 325] and
+    disappears at N = 140 and 200. The closed form excludes it.)
+  Proposed fix: put the closed form in the note and upgrade the table row to "proved".
+
+S2. b(r*) != 0 is used twice and never proved.
+  Location: section 3 item 1 ("m(r*) = (mu r*^2 - 2f)/2", which presupposes b(r*) != 0) and the down-set argument
+    ("It cannot leave through r*, where b != 0").
+  What is wrong: the system has a second solution at r*, of exponent 1, with b(r*) = c(r*) = 0:
+    c = x + ..., b = 2 x^3/(3 f(r*) r*^2) + ..., x = r - r* (ads2_sym.py S3d). For it m is infinite at r*, and
+    nothing in the note excludes that the regular solution is a multiple of it for some mu <= 0.
+  Proof that it is not (two lines): on that solution b/c = 2 x^2/(3 f r*^2) + ... > 0 on both sides of r*. By
+    PROOF.md section 5, -inf < m < -1/3 on (r_h, r*) for real mu <= 0, so b/c < 0 just inside r*. Hence
+    b(r*; mu) != 0 for every real mu <= 0. (For Im mu != 0 it follows from Lemma Xi: b(r*) = 0 forces c(r*) = 0
+    and then Xi(r*) = 0, against Xi(r*) = K3(r*) > 0.)
+  With this, the limiting step of the down-set argument is complete: r_0(mu) is monotone on the component, so it
+    has a limit rho in [r*, R) as mu decreases to mu_b; b(rho; mu_b) = 0 by joint continuity; rho > r* contradicts
+    openness of B_R, rho = r* contradicts b(r*; mu_b) != 0. Nothing has to be shown at mu -> -infinity: the claim
+    is precisely that the component has no finite lower end.
+
+S3. The down-set property should be stated as the lemma, for every starting point, not only for mu = 0.
+  Location: section 3 ("if 0 in B_R, every mu <= 0 is in B_R"); section 4 remark ("the same connectedness
+    argument shows m(.; R) has at most one pole").
+  What is wrong: the remark's "at most one pole" does not follow from what is written (the statement proved starts
+    from 0, and 0 is not in B_R on the unstable side). It does follow from the same argument started at any
+    mu' in B_R: B_R is a down-set, B_R = (-inf, theta) or empty or everything. A pole of m(.; R) is a mu with
+    r_0(mu) = R, i.e. the supremum of B_R, so there is at most one, for every R > r* and s > 0.
+  Bonus: with the down-set lemma the second sub-case of Theorem B is immediate (just below theta is in B_R, hence
+    so is mu_r < theta; but mu_r is in A_R), and mu_4, Z_p and the second use of monotonicity are not needed.
+  How established: by hand. Numerics (ads2_num_b3_log.txt, 22 AdS geometries, 190-200 values of mu each, whole
+    trajectories on 1,200 radii): B a down-set in all; never more than one pole; r_0 increasing; no trajectory
+    with both events or with two zeros of b or two crossings of m_p.
+
+S4. Theorem A: the degenerate cases are not all covered, and PROOF.md section 2's "the divisions are safe" does not
+    carry over beyond r* as written.
+  Location: section 2, last sentence; PROOF.md section 2 last paragraph (its reasons are "Im m != 0 off the axis"
+    and "m < -1/3 on it", both false beyond r*).
+  What is missing, and why each case is harmless:
+    - b(R) = 0 with Im mu != 0 cannot happen at any R: then Xi(R) = 0 (every term carries b or conj b), against
+      Xi = K3 > 0. This is stronger than the note's "W = 3R/q is real and positive".
+    - f + q m = 0 with Im mu != 0: needs m real, i.e. a_1 = 0, and then the Lemma gives m > -1/3 > -f/q. So W has
+      no pole off the real axis at any wall radius. The note does not mention this case.
+    - 1 + 3m = 0: W = 0, no root since Re x_lam > 0.
+    - q > 0 always (q = R f'/2 + 2f; beyond r*, q = 2 + 3 s R^2 - 3m/(2R) > 1).
+    - Use the determinant form mu R (b + 3c) phi = 2 phi' (f b + q c) to avoid the divisions altogether.
+    - R = r*: Theorem A and the AdS stability statement hold there too. The wall is umbilic, the determinant
+      factorises as (b + 3c)(2 Phi f/R - mu), and the roots are mu = 2s (from 1 + 3 m_b = 0; positive in AdS,
+      York's zero mode in flat space) and -R/f = x_lam, impossible for Re mu <= 0. The exclusion "R != r*" can be
+      dropped from Theorem A and from the Corollary in AdS.
+  How established: by hand. Signs of section 2 re-derived (ads2_sym.py S6): Im W = R(3f - q) Im m/|f + q m|^2 with
+    3f - q = |Delta|/2; Re W |f + qm|^2/R = (3m + 1)(q m + f) on the real axis, so the disc has diameter
+    [-f/q, -1/3] and lies in Re m <= -1/3; x_lam = c [(D + A'N)/u + B N] has Re > 0 on the closed left half-plane
+    minus 0, including the imaginary axis, and Im x_lam > 0 strictly for Im mu > 0 (D + A'N > 0: in flat space
+    phi is not constant when L != 0). The proof needs only Im x_lam >= 0 in the first case and Re x_lam >= 0 in
+    the second.
+
+S5. Section 3 contains statements that are wrong or stronger than proved; none is used.
+  Location: section 3, the two bullets, and item 2.
+  - "(A) m crosses m_p: it then rises through -1/3 and 0 and stays positive". Not proved and not true as a
+    statement about a trajectory up to a finite R: after crossing m_p the trajectory may still be between m_p and
+    -1/3 at the wall (that is exactly the window W < 0 where the eigenvalue lives). What the barriers give, and
+    what is used: after (A), m > m_p for good, b never vanishes, and each of -1/3 and 0 can be crossed only
+    upward. After (B), 0 < m < infinity for good.
+  - Item 2 is strict for s > 0 at every mu <= 0, and for s = 0 only at mu < 0; at s = 0, mu = 0 the function m_p
+    is an exact solution of the Riccati equation (ads2_sym.py S5h). Items 1 and 3: the barrier at -1/3 is strict
+    for all s >= 0, mu <= 0 (it contains 2 Delta^2 > 0); the barrier at m = 0 and at 1/m = 0 are strict for all
+    s >= 0, mu <= 0; m(r*) < m_p(r*) needs s > 0 or mu < 0. So in flat space at mu = 0 the "crossing" of m_p
+    happens AT r* (the closed form of S1 has f b + q c proportional to (2B - 1/(r f)), which changes sign at
+    r = 3 r_h/2). That is the only thing that happens at r* itself; for s > 0 nothing does. This answers
+    section 6 item 3's worry: the flat real-axis count needs the start of the trajectory redone, not the barriers.
+  - Section 6 item 4 (openness, continuity): correct as far as I can check. Transversality at m = m_p holds for
+    s > 0 (formula verified); the zero of b is simple (b' = -Delta c/(f r) != 0); the solution is analytic in mu
+    uniformly across r* because the Frobenius obstruction vanishes identically in (mu, s, m) (ads2_sym.py S3c),
+    so both solutions at r* are analytic and the transfer across r* is entire in mu.
+
+S6. The remark on the unstable side: two steps are missing; "at most one negative eigenvalue" is then proved.
+  Location: section 4 remark; status table row 6.
+  - "Z < Z_lam at mu = 0" does not follow from Z_lam < Z_p. It is true because x_lam -> +infinity as mu -> 0-
+    in AdS (x_lam = c[(D + A'N)/u + BN] with A' > 0), so Z_lam(0-) = Z_p(0), and 0 in A_R gives Z(0) < Z_p(0).
+  - "At most one pole": see S3.
+  - If there is no pole, Z - Z_lam is still strictly decreasing on (-inf, 0), so there is at most one root in
+    either case. So "at most one negative eigenvalue, and with Theorem A at most one eigenvalue with Re mu <= 0,
+    at every R > r* in AdS" is proved. Existence is not (it needs the pole, or Z - Z_lam > 0 at -infinity), as the
+    note says.
+  - Z_lam increasing in mu: true. x_lam = 2 Phi/u and d/du (Phi/u) = -(D + A'N)/(u^2 R^2 f phi(R)^2) < 0, so
+    x_lam is strictly increasing in mu on the negative axis; Z_lam is a product of two positive increasing
+    factors. (Checked numerically, 22 geometries x 3 alpha.) It is needed only in this remark, not in Theorem B,
+    whose proof uses Z_lam < Z_p and the monotonicity of Z_p alone.
+  - A numerical caution for X3: the pole can be far out. For r_h = 0.2, R = 0.33 it is at mu = -1402 while the
+    eigenvalue is at -2.9; and for R >> r* pole and eigenvalue are within half a percent (r_h = 0.3, R = 2:
+    pole -6.1118, eigenvalue -6.0826), which no fixed grid resolves. My own first root count missed these for the
+    same reason.
+
+S7. The summary sentence after Theorem A claims more than is proved.
+  Location: Result, "So in this sector stability can change only through a real eigenvalue crossing zero".
+  What is wrong: Theorem A excludes complex eigenvalues from the closed left half-plane. A real negative
+    eigenvalue could still arrive from -infinity as R varies; excluding that needs the large-|mu| estimate that
+    the note lists as not done. In AdS below the zero-mode radius Theorem B closes it; in general it is open.
+  Proposed fix: "only through a real eigenvalue" (crossing zero, or entering at -infinity, the latter not
+    excluded here except by Theorem B).
+
+---------------------------------------------------------------------------------------------------------------------
+COULD
+---------------------------------------------------------------------------------------------------------------------
+
+C1. Monotonicity of the wrap radius has a one-line direct proof, which avoids "just above/below a pole". Put
+    b(r_0) = 0 in the real-mu identity: -(mu - 2s) k c (db/dmu) = K3(r_0). With b' = -Delta c/(f r) at the zero,
+        d r_0/d mu = K3(r_0) / ((2s - mu) r_0^2 c(r_0)^2) > 0     (mu < 2s).
+C2. Corollary: "has not passed a zero-mode radius" should be "has not reached": at R = R_z, mu = 0 is an
+    eigenvalue. There is exactly one such radius per small black hole (S1), so "a" can be "the".
+C3. Lemma Xi, statement: Xi is real-analytic in r, not analytic (it contains conj b). The regularity argument is
+    right: Xi = k G with G real-analytic and G(r*) = 0. Say that the solution is analytic at r* for every complex
+    mu (no logarithm) and cite the check; the note only asserts c = m_b b there.
+C4. Z has a pole at mu = 2s as well as at the zeros of b(R; .): at mu = 2s the identity gives
+    m + 1/3 = -K3/(k b^2) != 0. Irrelevant for mu <= 0 in AdS; in flat space it sits at mu = 0 and shows
+    m(R; 0) > -1/3 for every R > r*, a useful start for the flat count.
+C5. Section 2: "The argument uses Lambda <= 0 twice": correct, and worth adding that it uses nothing about
+    thermodynamic stability, which is why it covers unstable cavities.
+C6. Status table, row "Monotonicity of Z; radial barriers: proved": yes, with S2 and S5 applied.
+C7. X2's log line "Im m > 0 at 2645, else Re m > -1/3 at 1459" matches my own proportions (below).
+
+=====================================================================================================================
+WHAT I VERIFIED, AND HOW
+=====================================================================================================================
+"Re-derived" = by hand or with my own fresh code; "read" = read and found plausible only.
+
+Item 1, Lemma Xi.  RE-DERIVED.
+  - (E1), the formula for Xi', and the real-mu identity with d/dmu: exact by computer algebra with b, c split into
+    real and imaginary parts and the mu-derivative carried as an independent pair (ads2_sym.py S1, S2).
+  - Analyticity at r*: residue matrix [[0,0],[-m_b,1]], exponents 0 and 1; the Frobenius obstruction (coefficient
+    of x log x) vanishes identically in mu, s, m; explicit two-parameter series to order 4 (S3). m_b =
+    (mu r*^2 - 2f)/2, f(r*) = 1/3 + s r*^2; the residue factor of Xi is identically zero (S4).
+  - Xi(r_h) = 0 (k = 0, regular solution bounded); integrating the real integrand through r* is legitimate because
+    Xi is real-analytic there and Xi' equals the integrand on both sides.
+  - Numerics with my own solver (ads2_lib.py: Chebyshev collocation of the polynomial-coefficient form of the
+    system on [r_h, R] with the single normalisation b(r_h) = 1; no contour, no series, nothing of the authors'):
+    m(R) agrees with the authors' contour integrator to 2e-9 and with itself (N = 70 vs 120) to 9e-11;
+    Xi = K3 to 7.8e-11 in 112 cases (14 geometries: 3 inside r*, 8 AdS beyond, 3 flat beyond incl. R = 1.013 r*;
+    8 complex mu each, including Im mu = 1e-3 and Re mu > 0); c/b at r* correct to 1e-11; b(R) != 0 in all.
+  - Monotonicity of Z: dZ/dmu equals K3/(k b^2 (mu - 2s)^2) to 1e-6 by central differences (limited by the
+    differencing), positive inside r* and negative beyond, at mu on both sides of 2s. Valid for all real
+    mu != 2s between zeros of b(R; .).
+Item 2, Theorem A.  RE-DERIVED (S4 for the degenerate cases). It does hold for flat space and for
+  thermodynamically unstable cavities: the proof uses only Re mu <= 0, s >= 0, k < 0 and the scalar side.
+Item 3, the radial picture.  RE-DERIVED: Riccati equation, (m - m_p)' at m = m_p, the three barriers, q = (u+3f)/2,
+  m_p + 1/3 = Delta/(6q) (ads2_sym.py S5). Exactly-one-or-neither, at most one zero of b, at most one crossing of
+  m_p: follow from the barriers on the projective line. Openness, disjointness: yes. Down-set: yes after S2.
+Item 4, Theorem B.  RE-DERIVED, with M1. Reduction of a root to Z = Z_lam: m + 1/3 = x(q - 3f)/(3(3R + xq)) (S6c);
+  0 < Z_lam < Z_p; both increasing. The hypothesis is the right one: a pole of W(0; R') is f b + q c = 0 with
+  b != 0, i.e. the transversal upward crossing of m_p by the mu = 0 solution, which happens at most once. mu = 0
+  is handled (f b + q c != 0, including when b(R) = 0).
+Item 5: S6.   Item 6: S1.
+Item 7, numerics.
+  (a) above.
+  (b) Theorem A, my solver, Re mu <= 0 < Im mu, 29 geometries beyond r* (14 AdS and 3 flat from 1.06 r* to
+      6.5 r*, stable and unstable, s = 0.05, 1, 4; 12 more within 0.1 %, 1 % and 5 % of r*), |mu| up to
+      min(300, (22/(R - r_h))^2), Im mu down to 1e-5, the imaginary axis included, plus patches next to each
+      negative eigenvalue found (Im mu/|mu| from 1e-7): 10,070 points; Im m > 0 at 8,357, otherwise
+      Re m > -1/3 at 1,713, neither at 0 (19 further points dropped as unconverged). On 6,594 (point, alpha)
+      pairs the direct test (Re x_lam > 0, Im x_lam > 0, and Im W > 0 or Re W > 0) never fails. The margin is
+      thin, as it must be next to an eigenvalue: min of max(Im W, Re W)/|W| is 6e-6 (ads2_num_b1_log.txt).
+      Separately 1,400 points between the pole of m and the eigenvalue for four unstable AdS cavities, Im mu/|mu|
+      down to 1e-9: Im m > 0 at 1,350, Re m > -1/3 at the rest, and the direct sign test against x_lam (my own
+      Phi, alpha = -0.6, -1, -1.9) never fails (ads2_num_b5_log.txt).
+      Argument principle for H = mu R (b+3c) - 2 Phi (f b + q c) on the boundary of [-X, 0] x [-Y, Y], X = Y up
+      to 40, three alpha: 0 zeros for 8 stable AdS cavities beyond r* (incl. 1.009 r* and 1.01 r*), exactly 1 for
+      4 unstable ones, and 1 for 4 flat cavities beyond r* (ads2_num_b2_log.txt; the flat rows of that log are
+      invalid because H has a trivial zero at mu = 0 on the contour, redone for H/mu in ads2_num_b2f_log.txt).
+      The negative root of my secular function equals the engine's negative eigenvalue to all six digits printed:
+      -3.01188, -3.02396, -3.03703, -3.05161 (r_h = 0.3, R = 0.6, alpha = -0.55, -1, -1.5, -1.95), and likewise
+      for r_h = 0.45 at R = 1.0106, 1.0358, 2.0.
+  (c) Engine (via probe_spectrum.case, engine unchanged), N = 40 and 52, alpha = -0.55, -1.0, -1.5, -1.95,
+      72 runs: r_h = 0.6 at R = 1.3, 1.6, 2.4, 4, 8: lowest eigenvalue 1.629-1.643, 0.896-0.898, 0.3712-0.3713,
+      0.20774, 0.16718; r_h = 1 at R = 3.1, 4, 6, 12: 1.950-1.953, 1.7027-1.7033, 1.5255-1.5256, 1.43064;
+      r_h = 0.45 (R_z = 1.005584) at R = 0.970 R_z, 0.995 R_z: 0.1794-0.1809, 0.02797-0.02817, and at 1.005 R_z,
+      1.03 R_z, R = 2: exactly one eigenvalue with Re mu <= 0, real: -0.0273, -0.154, -1.3157; r_h = 0.3 at 0.495
+      (stable, 1.570) and 0.6 (one, -3.01 to -3.05); r_h = 0.57 (R_z = 3.4546) at 1.5 (0.708) and 4.0 (one,
+      -0.02029). No complex eigenvalue with Re mu <= 0 in any run; N = 40 and 52 agree to the digits printed.
+      Six more runs at the M1 radii, stable. Unexpected: 0.
+  Real-axis structure, my solver (ads2_num_b3_log.txt): see S3. Also in all 11 stable AdS geometries beyond r*,
+  min over mu <= 0 of W is positive and no root of Z = Z_lam; in the 11 unstable ones at most one root per alpha.
+  (Two unstable rows show 0 roots: the root is within one grid cell of the pole, see S6; ads2_num_b4.py finds it.)
+
+=====================================================================================================================
+WHAT I DID NOT CHECK
+=====================================================================================================================
+- Existence of the negative eigenvalue beyond the zero-mode radius (the large-|mu| estimate); I did not attempt it.
+- Flat space on the real axis beyond r* (the count); only Theorem A and the numerics above.
+- PROOF.md's reduction to the secular equation, the scalar-side identity and the TT system were taken from the
+  12 Nov report as verified, apart from the degenerate cases in S4. The agreement of my secular roots with the
+  engine is an end-to-end check of them beyond r*.
+- Large |mu|: my collocation is reliable only while sqrt|mu| (R - r_h) is below about 25-30 (I kept only points
+  converged between two resolutions); beyond that I have no independent data. Theorem A at |mu| above 300 was
+  not scanned by me.
+- ADS.md sections 4-6 (the N_1 sketch), diagonalisability, other dimensions and sectors, Lambda > 0.
+- Rigorous error control: double precision spot checks, not interval arithmetic.
+- The first versions of two of my scripts were wrong or too slow and were replaced (noted in their headers):
+  roots sought as sign changes of W + x_lam (misses the narrow window), an under-resolved collocation for Phi at
+  |L| > 5000, and an unconverged run at |mu| up to 5000. No log from those runs is kept except as overwritten.
+
+Scripts and logs (all in referee\): ads2_sym.py (+ ads2_sym_log.txt), ads2_lib.py, ads2_num_a.py (+ log),
+ads2_num_b.py (+ ads2_num_b1_log.txt, ads2_num_b2_log.txt, ads2_num_b3_log.txt), ads2_num_b2f.py (+ log),
+ads2_num_b4.py (+ log), ads2_num_b5.py (+ log), ads2_zero_mode.py (+ log), ads2_engine.py (+ ads2_engine_log.txt),
+ads2_dbg.py (a diagnostic, no log).

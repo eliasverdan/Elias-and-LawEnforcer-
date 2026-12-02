@@ -1,0 +1,180 @@
+TEST LD -- ADVERSARIAL PRE-FREEZE REFEREE REPORT (27 Sep 2026)
+===================================================================================================================
+Scope: protocol draft RESULTS_2026-09-27_testLD_covariant_majorana.md (prefix), script scripts/ld_run.py, against
+LD_reconcile.txt (spec), the engine (pt_engine, pl_common, jl_common, mp_common) and pbm_common.fit_nstar.
+No Q solve or fit with the legs on was run. No M_t at content LD was computed or seen. Checks run (scratchpad only):
+  (t1) ld_rhs W13 at 40 random NON-covariant states vs the reconciler's closed formula (rows 3-5, f row, all class
+       rows, gauge/quartic rows): max dev 2.7e-15. Drift rates from ld_rhs output at a covariant point:
+       (34/15)(yt^2-yn^2), (46yt^2-56yn^2)/15, (12yt^2-22yn^2)/15, (6/5)(yt^2-yn^2) all reproduced to <= 1e-15.
+  (t2) ld_diag on a synthetic trajectory (stubbed original diagnostics): I_extra = K1 (15/2) int f^2 equals the exact
+       integral to 2e-16 rel.; m_nu scaled once by exp(-I_extra); R leaves diagnostics unwrapped; t_N < t_m gives 0;
+       W13-P uses Y2_L(l) from the class state; class_max enters 'perturbative'.
+  (t3) Guess plumbing: E.gauge_fit(1.5, E.default_cfg()) inside ld_mode('R', eps=0) converges (res 7e-15, 0.2 s);
+       pole_diagnosis runs in R and in W13-P with synthetic f(Lambda) = 0.3 (no hit) and 3.0 (hit recorded).
+       restored_ok() True afterwards.
+Verified OK (no action): the W13 state threads correctly through down_run, _finish, diagnostics, consistency and
+summarize (all index 0..8 or zip-truncate; lr_run_point hard-codes 9 but is never called); ld_upper appends the class
+state; the Weinberg correction is applied exactly once per run_point and is seen by the m_nu condition (_finish reads
+E.diagnostics at call time); W4 gets I_extra = 0 consistently with the f gating; the W12 sign (-g^3 K1^2 Yc F) matches
+the engine's two-loop Yukawa term, is gated on gl >= 2, and yuk2_f = False means nothing is double counted; the
+section-4 decision tree in main() maps one-to-one onto the protocol's PASS/FAIL/INCONCLUSIVE clauses (including the
+Delta_th <= 5 FAIL clause and the cap/5-GeV INCONCLUSIVE clauses); swap_content inside ld_mode keeps the carrier data
+(cW = 1/sqrt2) for LD, LD0 and LD15; diagnostics and the v3 branch read cW from the swapped dict.
+
+===================================================================================================================
+BLOCKER (fix before freezing)
+===================================================================================================================
+B1. Unhandled exceptions from Test M's fit rule abort the run (central) or skip the protocol's scan (variants).
+    Where: ld_run.py fit() line 366 (rec = M.fit(...)); run_fit() line 609 (re-solve); main() line 655 (central
+    run_fit is not in a try).
+    Why: mp_common.fit only guards the bracket search and the grid. Its final brentq(h, ...) and q_at(nstar, ...)
+    (mp_common.py lines 210-211) are unguarded, and q_at raises RuntimeError when a Q solve fails. That is exactly
+    the (k_tr, n) map's failure mode: the rule's brentq walks into the Schur-complement pole, where solves fail.
+    pbm_common wraps the same rule in try/except (_fit_nstar_rule lines 328-331); ld_run does not.
+    Consequence: (i) at a central fit the exception propagates out of main(): no labels, no verdict, and a rerun
+    needs a post-freeze script edit. (ii) At a variant, main's try (line 670) records 'exception: ...' as "no fit"
+    without running the validation scan or the eps-path retry that section 1.6 promises. So the cap count can be
+    inflated spuriously.
+    Fix: in fit(), wrap M.fit in try/except and treat an exception like a rule failure, which falls through to
+    scan_roots. Use the validated s directly instead of re-solving at line 609, or guard that re-solve too. Wrap the
+    central run_fit in main() in try/except that records dict(error=..., pole=pole_diagnosis(...)). Better still,
+    reimplement the rule with an explicit continuation state, as pbm_common._fallback_fit does (see S2).
+
+B2. A FAIL for "no genuine n*" can come from solver non-convergence alone.
+    Where: protocol section 4, FAIL clause 1 ("there is no genuine n* in [0.25, 4.0]"); classify_central() lines
+    620-625; scan_roots() lines 331-335.
+    Why: the scan stops a direction after 3 consecutive failed solves. So if the eps path breaks early (e.g. at
+    eps = 0.25) and the eps = 1 solves from that guess do not converge, "no genuine n*" can rest on about 6 failed
+    solves. Its label (FAIL) is the same as for a genuine absence of a root. The pole diagnosis is only a record, not
+    a gate. The priors give 55 % to "R: FAIL (pole or no fit)", so the most likely decisive outcome currently has
+    the weakest evidential standard.
+    Fix (protocol text + classify_central): "no genuine n*" counts as FAIL only if either
+      (a) the pole diagnosis at the last iterate finds f >= sqrt(4 pi) below k_tr; or
+      (b) the scan solved at least N grid points (say >= 38 of 76, or both directions reached the grid ends) and
+          found no genuine bracket.
+    Otherwise it is INCONCLUSIVE (solver failure). Use scan_info['n_solved'], which is already recorded, and pass
+    it to classify_central. If B1 is fixed by keeping M.fit, also record whether the rule's own grid had any finite
+    values.
+
+===================================================================================================================
+SHOULD-FIX
+===================================================================================================================
+S1. An inconsistent rule root can decide FAIL while a consistent genuine root exists.
+    Where: fit() lines 367-377; protocol 1.6 ("Among genuine roots, a consistent one is preferred") and section 4
+    FAIL clause 3.
+    Why: LD promotes an (a)/(b)-inconsistent central fit from Test M's INCONCLUSIVE to FAIL. But the preference for
+    consistent roots applies only among scan roots. If the rule returns a validated root that is non-perturbative,
+    fit() returns it without scanning. Any consistent genuine root elsewhere in [0.25, 4] is then never looked for,
+    and X FAILS.
+    Fix: if the validated rule root is not CONSISTENT, also run scan_roots and apply the same preference (consistent
+    first, then nearest 1.5). State this in 1.6.
+
+S2. The rule's n* is validated from the fit's starting guess, not from its solution.
+    Where: fit() line 370, valid(content, kw, n, g), where g is the guess passed in (for the central fits, the eps
+    path point at n = 1.5, possibly at eps < 1).
+    Why: pbm_common._valid re-solves from the continuation state at n*, and the protocol claims to follow pbm. mp_common.fit's output has
+    no 'u' (summarize omits it), so ld_run has no handle on the solution. A solve from a distant guess can fail and
+    trigger an unnecessary 76-point scan. Worse, it can converge to a different Q solution at the same n. The
+    recorded M_t/consistency then come from that s, not from the one the rule found.
+    Fix: reimplement Test M's rule inside ld_run with an explicit state dict (verbatim logic of mp_common.fit, as
+    pbm_common._fallback_fit does). Validate from state['u'], state['Mt']. This also gives B1's try/except
+    naturally. Disclose it in 0.2 rule 4.
+
+S3. K-LD7 cannot detect errors in ld_rhs's class weights, wf mixing or Dirac parts.
+    Where: protocol K-LD7 and controls() lines 488-511.
+    Why: the covariant-state test compares only rows 0-8. At covariance only the row sums of W_R/W_L enter, so
+    individual weights and the wf_ue = wf_dn mix are invisible. The Schur test at yt = yn = 0 removes D_R/D_L
+    entirely, so the Dirac parts of every class beta are never tested. K-LD3 validates the reconciler's own formula,
+    not ld_run's implementation. The spec (LD_reconcile Part III, K-LD7 items 3-4) required a non-covariant
+    comparison and the drift rates; the protocol dropped both.
+    Fix: add to K-LD7:
+      (i)  at >= 4 random non-covariant class states, every W13 row of ld_rhs against the closed formula of
+           LD_reconcile S11 (import the formula or restate it), to 1e-12 (observed here 2.7e-15);
+      (ii) the four drift rates computed from ld_rhs's output at a covariant state, to 1e-12 (observed <= 1e-15).
+
+S4. restored_ok() checks less than the protocol's "identity checks".
+    Where: restored_ok() lines 263-266; protocol 0.2 rule 4 and K-LD1b.
+    Why: E.CONTENTS['composite'] is checked only by cW == 0.5, which a leftover swap_content copy also satisfies.
+    mp_common.CONTENTS is checked only by its key set.
+    Fix: at import, record ORIG_COMP = E.CONTENTS['composite'] and ORIG_MPC = dict(M.CONTENTS). Check
+    E.CONTENTS['composite'] is ORIG_COMP and all(M.CONTENTS[k] is v for k, v in ORIG_MPC.items()) with an equal key
+    set. Also check S['eps'] == 1.0, S['w12'] and S['w13'] are False, and S['passthrough'] is False.
+
+S5. K-LD0 passes while the prefix hash is unset.
+    Where: startup() line 78, ok = ok and (EXPECTED_SHA is None or h == EXPECTED_SHA).
+    Why: if EXPECTED_SHA is left at None, K-LD0 records PASS and the verdict counts with an unchecked prefix.
+    Fix: K-LD0 ok requires EXPECTED_SHA is not None and h == EXPECTED_SHA. Set EXPECTED_SHA at freezing, before the
+    run.
+
+S6. The W13 class-spread record contains the quartics.
+    Where: main() line 685, classes_at_matching = tr.yps_m[5:].
+    Why: yps_m[5:] is [f, lam_h, lam_hs, lam_s, classes...], so S3's "spread of the classes" would mix in three
+    quartics.
+    Fix: record [yps_m[5]] + yps_m[9:] with class names, plus (max/min) of the Delta_R classes, and of the Delta_L
+    classes in P. Protocol S3 says "at m_R": use C.couplings_at_mR(tr) (the same as matching only when match_c = 1).
+
+S7. K-LD5 can fail on physics in P and cannot fail in R.
+    Where: point_controls() lines 554-567; protocol K-LD5.
+    Why (P): if the solved point has M_N <= mu_m (t_N <= t_m), I_extra = 0 legitimately. K-LD5-P then FAILS
+    ("segment missing"), and via "any control fails" the whole LD verdict becomes INCONCLUSIVE. That is a physics
+    outcome turned into a control failure.
+    Why (R): in R E.diagnostics is not wrapped, d has no 'ld', and info.get('I_extra', 0.0) == 0 holds trivially.
+    Fix: K-LD5-P: "if t_N > t_m, then I_extra > 0 and it matches the trapezoid; otherwise I_extra = 0 and a flag".
+    K-LD5-R: assert that E.diagnostics is ORIG['diag'] during the R solves (or wrap in R too and check 0.0 exactly).
+
+S8. The robustness cap is likely binding by construction.
+    Where: protocol section 3 ("At most 3 of the 16"); LD_reconcile U1.
+    Why: Test M, with the same machinery, excluded exactly 3 of 14 (W3a (d), W3b no fit, W4 (c)), meeting the cap
+    exactly. LD keeps those three and adds W12 and W13, both of which can fail. INCONCLUSIVE-by-cap is therefore a
+    live outcome that neither the text nor the priors address.
+    Fix: before freezing, either keep 3 of 16 explicitly, with a sentence that Test M met 3 of 14 exactly, or
+    rescale. Add an "INCONCLUSIVE by cap" line to the priors. Either choice is fine; leaving it implicit is not.
+
+===================================================================================================================
+NIT
+===================================================================================================================
+N1. Protocol 1.2 says "eps = 1 in every reported result". But S1 (section 5) reports an eps = 0 fit (main lines
+    718-722). Reword: "eps = 1 in every decisive result; eps = 0 also in the S1 record".
+N2. K-LD1b says "the same M_t as K-LD1". The code instead compares a fresh solve without ld_mode against one with
+    ld_mode, both from g0 at K-LD1's n* (the right test). Reword the protocol to say that.
+N3. Protocol 1.6 calls the validation "the (k_tr, n) map's run-2 procedure". pbm validated the rule's result only by
+    |M_h - 125.20| < 1e-3; the +-1e-4 continuity test applied only to scan roots. LD is stricter (fine), so say so.
+N4. Protocol 1.6 item 2 says E.gauge_fit(1.5, cfg); the code uses E.default_cfg() (spectral quartics and Yukawas),
+    as the spec does. Write E.default_cfg().
+N5. Protocol 1.6 item 1 says "Test M's sibling guess". mp_common.sibling_guess is the composite n = 1.5 point of the
+    Planck-scale Q run (pl_Q_run.json), not Test M's LRT fit. Name it precisely.
+N6. Protocol 5 S1 says "at each n*". The code refits n* with the legs off, as in Test M's S3 sibling refit. State
+    "refit" explicitly, and name the variant (R, eps = 0, so no Weinberg correction).
+N7. pole_diagnosis() line 420 builds P = E.ps_params(c, ...) before entering swap_content (line 426). For LD0/LD15
+    variants it would therefore use LD's b/bab. Move P inside the with block. It also monitors only y[5]: in W13,
+    monitor max |class| too. Its "last iterate" is the last eps-path solution, not the failed root iterate. Say
+    this in 1.6, or record hybr's final u.
+N8. classify_central attributes "f pole below k_tr" whenever f exceeds sqrt(4 pi) on the diagnostic up-run. It does
+    not check that the up-run failure is why no solution was found. The label is unaffected (FAIL either way); the
+    reason text may mislead.
+N9. eps_path() line 295 resets S['eps'] = 1.0 unconditionally. That is harmless now (only called at eps = 1), but
+    fragile: restore the previous value instead.
+N10. Records: S5 (where f leaves the perturbative region on SOLVED trajectories) is not implemented. The
+    "f_D >= sqrt(4 pi) flag" of 1.4 is not an explicit boolean. Variant records omit y_ktr, spectrum and the fit
+    method.
+N11. Rule 2: results/ld_run.json is overwritten by every run, so a failed run's JSON is lost ("failed runs kept"
+    applies to logs). The log file must be produced by redirecting stdout. Write the JSON as ld_run_runN.json, or
+    copy it.
+N12. Section 1.5 item 1 says "the other 58 real components of Delta_R". The (10,1,3) has 60 real components; minus s
+    that leaves 59, of which 9 are eaten, leaving 50 physical. Correct the count or drop the number. No numerical
+    effect.
+N13. K-LD4's "carrier data equal section 1.1's" compares new against CARRIER, the dict it was built from. Compare
+    against E.CONTENTS['general'] (c4s, cRs, a44, a4R, aRR, hRR, cW, s_rep) for an independent check.
+N14. JSON: grids from mp_common.fit can contain NaN, which json.dumps writes as non-standard 'NaN'. Acceptable, but
+    note it.
+N15. Runtime: a full failing path costs, per variant, rule + 76-point scan + eps path + rule + 76-point scan. With
+    32 variants and 10 S4 fits, this may take many hours. Consider persisting per-variant JSON (already saved) and
+    printing timestamps.
+
+===================================================================================================================
+SUMMARY
+===================================================================================================================
+The physics coefficients, the W13 system, the Weinberg correction, the W12 sign, the W4 gating and the decision tree
+are implemented as specified; the unit tests above reproduce them. The blockers are in the fit plumbing. First, an
+exception from mp_common.fit's unguarded brentq kills the central run or silently skips the scan (B1). Second, the
+most probable decisive outcome, FAIL by "no genuine n*", can currently be produced by solver non-convergence (B2).

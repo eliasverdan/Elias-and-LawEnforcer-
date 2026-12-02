@@ -1,0 +1,363 @@
+TEST LD (Gate 0 of majorana_mechanisms_2026-09-27/SYNTHESIS.md, section 2) -- RECONCILIATION AND SPECIFICATION
+==================================================================================================================
+Date: 27 Sep 2026. Derivation stage only. No Test M refit, no Q solve, no M_t with the legs, no decisive number was
+computed or seen. The only Test M numbers used are the published Test M results (M_t = 173.528 GeV, n* = 1.55834,
+m_R = 4.431e13 GeV, M_N = 1.479e14 GeV), which are not decisive for LD.
+Scope: Test LD only. Test FVS is outside this reconciliation.
+
+Inputs reconciled
+  Method A: LD_A_report.txt, LD_A_common.py, LD_A_derive.py (28/28 PASS), LD_A_extra.py.
+  Method B: LD_B_report.txt, LD_B_tensors.py, LD_B_engine_checks.py.
+Reconciler's independent check (built from scratch, imports neither A's nor B's code):
+  LD_reconcile_check.py -> LD_reconcile_check_output.txt: 33/33 PASS.
+Engine hashes at run time: pt_engine 726a5fa3...7777, pl_common d3e794ce...7c3e, jl_common 125ebbf0...4a69,
+mp_common 9b357228...c5f0. These equal the hashes pinned by Test M. No repository file was edited.
+
+CONVENTIONS (the frozen protocol must restate them)
+- All coefficients are in ENGINE UNITS.
+  - f is the engine's f: L = -f s N N/2, M_N = f w, s = sqrt2 Re delta^0 canonical, <s> = w.
+  - delta^0 is the nu^c nu^c component of Delta_R = (10,1,3), with Yukawa -(1/2) f_D Delta_B (C_B)_ij psi_i psi_j + h.c.
+    and orthonormal Clebsches C_B = S4 (x) S2 (the critic's normalisation).
+  - f = f_D/sqrt2 exactly. F = f^2 and F_L = f_L^2, where f_L is the nu_L nu_L coupling of Delta_L in the same units.
+  - The critic's c_Y = 4.25 and Y2 = (30/8) f_D^2 are in f_D units. In engine units they are 17/2 and 15/2 F.
+    Pasting the critic's numbers into ps_rhs unconverted halves the effect.
+- K1 = 1/16pi^2, t = ln mu.
+  - gq = 45/4 g4^2 + 9/4 gL^2 + 9/4 gR^2.
+  - G_R = 45/4 g4^2 + 9/2 gR^2 and G_L = 45/4 g4^2 + 9/2 gL^2.
+- Real-scalar / Weyl general formulas: LWX hep-ph/0211440 with kappa = 1/2, as in the pt_engine header. The two-loop
+  gauge Yukawa term is (1/d(G_a)) Tr[C2_a(F) sum_b Y^b Y^b+].
+- Reduced Dirac sector (engine): h_u only, D(u^c) = 2yt^2, D(nu^c) = 2yn^2, D(Q) = yt^2, D(L) = yn^2, D(d^c) = D(e^c) = 0.
+  D is the Dirac part of Y2.
+- Variants of the carrier coupling:
+  - R: Delta_R couples and Delta_L is Yukawa-free (f_L = 0 is RG-stable, since beta_fL is proportional to f_L).
+  - P: Delta_L couples to F F with f_L = f.
+
+==================================================================================================================
+PART I. ITEM-BY-ITEM COMPARISON
+==================================================================================================================
+(1) Components, delta^0, W_R mass, f map.
+    AGREE. A, B and the reconciler agree on all of the following:
+    - delta^0 = the nu^c nu^c component; (T3R, B-L, Q) = (+1, -2, 0).
+    - M_N = f_D w/sqrt2, hence f = f_D/sqrt2.
+    - Vector spectrum at <s> = w: 12 massless; W_R^2 = gR^2 w^2/2 (x2); leptoquarks g4^2 w^2/2 (x6);
+      Z'^2 = w^2(gR^2 + 3/2 g4^2).
+    - So cW = 1/sqrt2, the engine's 'general' branch.
+    - r = M_N/M_WR = f_D/gR = sqrt2 f/gR. The critic's f = r gR/2 is the (4,1,2) convention.
+    Reconciler: own generators, max deviation 2.2e-16 (check (4)); M_N/w = f to 1e-15 (check (1)).
+
+(2) Y2 and the one-loop Yukawa betas.
+    AGREE on every coefficient.
+    - Y2(any F^c component) = 15/2 F; Y2(any F component) = 15/2 F_L (P); Y2(u^c) = Y2(nu^c) exactly.
+    - Singlet control, split as legs | vertex | wf: 1 + 2 + 1 = 4 (engine), reproducing the engine's 4F and 1/2 F.
+    - Covariant R and P: 15/2 + 0 + 1 = 17/2. The vertex term vanishes because every Delta coupling is holomorphic.
+    - Legs: beta_yt += 15/4 F (+15/4 F_L); beta_ynu: 1/2 F -> 15/4 F (+15/4 F_L); beta_f self term 4 -> 17/2.
+    - beta_fL = fL[17/2 fL^2 + yn^2 - G_L].
+    Reconciler: all reproduced on an explicit construction to 1e-12 (check (1)).
+    f_L versus f_R: AGREE. They do not run identically with the engine's h_u-only Dirac sector:
+      16pi^2 d ln(f_L/f_R)/dt = -yn^2 (A writes d ln(f_R/f_L) = +yn^2, which is the same).
+      With the full parity-symmetric bidoublet they run identically (A, LD_A_extra). The split is therefore an
+      artefact of the engine's truncation.
+    Schur non-universality: only A computed it (34/15). CONFIRMED and EXTENDED by the reconciler.
+      - The 34/15 ratio rate is correct (check (2)).
+      - The protocol needs the drift of each leg relative to the engine's F = f_{nu nu}^2, not only their ratio. At the
+        covariant point:
+          16pi^2 d ln[Y2(u^c)/(15/2 F)]/dt  = (46 yt^2 - 56 yn^2)/15
+          16pi^2 d ln[Y2(nu^c)/(15/2 F)]/dt = (12 yt^2 - 22 yn^2)/15
+          ratio: (34/15)(yt^2 - yn^2); Delta_L: 16pi^2 d ln[Y2(Q)/Y2(L)]/dt = (6/5)(yt^2 - yn^2)
+      - A's proposed fix (an exponential factor on the u^c leg built from the ratio rate) does not correct the nu^c leg,
+        and it ignores the feedback of the self-legs. It is replaced by the exact class-resolved system W13
+        (Part II, S11), which was validated against the explicit LWX tensors at random NON-covariant points
+        (maximum deviation 5.3e-15, and no coupling generated off the ansatz).
+      - New fact found by the reconciler: the Delta_R field (q_a l)(ij sym, i != j) couples to both u^c_a e^c and
+        d^c_a nu^c. Under the reduced Dirac sector these two entries run differently (Dirac rates yt^2 and yn^2).
+        So the resolved system must carry entry classes, not field classes; S11 does.
+
+(3) The other f-dependent terms of ps_rhs (ls*4F, lhs*2F, -4F^2, -4F yn^2).
+    AGREE: unchanged in R and P. Both methods show it on explicit tensors (Y2(S)_ss = F with no mixing; H_ssss and
+    H_sskk involve only Y^s and Y^h, which are identical to the engine's).
+    Reconciler: accepted on that argument. It also holds in W13, where Y^s = f_{nu nu} E_{nu nu} is unchanged.
+
+(4) Two-loop gauge Yukawa trace (SU4, SU2L, SU2R), engine units.
+    AGREE on the numbers:
+      - singlet (1/8, 0, 1/4) F, equal to yuk2_f;
+      - R (15/2, 0, 15) F;
+      - P (15/2 (F + F_L), 15 F_L, 15 F), which is (15, 15, 15) F at F_L = F;
+      - Dirac (3/2, 1/2) per factor, equal to PS_YUK2.
+    Reconciler: confirmed (check (3)).
+    DISAGREE on the recommendation: A puts the covariant trace in the primary, B keeps Test M's default (off).
+    RESOLVED: primary OFF, and variant W12 ON, counted in Delta_th. Reasons:
+      - SYNTHESIS prescribes "exactly two changes".
+      - Test M's frozen convention omitted the carrier's f trace (yuk2_f = False).
+      - The legs-off reproduction control needs it off.
+      - Counting W12 in Delta_th puts its effect in the band rather than silently dropping it.
+      - In R, W12 breaks gL = gR at two loops. That is a genuine consequence of R's L-R asymmetric Yukawas, so the
+        |gL - gR| control applies to the primary only.
+
+(5) Gauge data of the radial mode.
+    AGREE: c4s 9/2, cRs 2, a44 45/2, a4R 18, aRR 9, hRR 3, which equal CONTENTS['general']. Delta_L changes none of
+    them. The (4,1,2) control reproduces CONTENTS['composite'].
+    Reconciler:
+    - The verified spectrum gives the boxes through 6 Tr M_V^4/w^4 [by hand]:
+        6[2(gR^2/2)^2 + 6(g4^2/2)^2 + (gR^2 + 3/2 g4^2)^2] = 45/2 g4^4 + 18 g4^2 gR^2 + 9 gR^4.
+    - The Casimirs C2(10) = 9/2 and C2(3) = 2 are standard.
+
+(6) b coefficients.
+    AGREE: b(LD) = (-14/3, 4, 4); b(LD0) = (-14/3, 11/3, 11/3); b(LRT) = (-10, -2, -2).
+      bab(LD)  = [[293.1667, 76.5, 76.5], [382.5, 204, 3], [382.5, 3, 204]]
+      bab(LD0) = [[293.1667, 76.5, 76.5], [382.5, 194.6667, 3], [382.5, 3, 194.6667]]
+    Reconciler: reproduced (check (5)).
+
+(7) What in Test M's code path silently assumes the (4,1,2) carrier.
+    AGREE:
+    - swap_content replaces only 'scalars', 'b' and 'bab', so cW = 1/2, s_rep and the (4,1,2) Casimirs and boxes
+      survive (reconciler check (5) demonstrates it).
+    - cW enters the SOLVE: diagnostics computes w = m_R/(cW gR), then M_N = f w, then the m_nu = 0.050 eV condition;
+      the v3 branch at l. 508 uses it too. Unrepaired, the solved f comes out 1/sqrt2 too small and the legs a factor 2
+      too small.
+    - heavy_spectrum branches on the name 'composite' and would give M_WR = sqrt2 m_R. The reconciler reproduces this
+      (1.414213562373) and shows that the 'general' branch gives M_WR = m_R exactly.
+    - v7 is composite-only; ps_rhs must be rebound; mp_common has no LD entries; there are the perturbativity units
+      and the guess path.
+    DISAGREE on ps_weinberg_gamma: A (R10) says it is unchanged; B (f) says variant P needs +Y2(L) = +15/2 F_L.
+    RESOLVED: B IS RIGHT.
+    - The Weinberg operator kappa L L h h runs on [m_R, M_N] with the PS prescription, and that segment exists.
+      At Test M's own published central point M_N = 1.48e14 GeV > m_R = 4.43e13 GeV.
+    - Its L legs carry +1/2 Y2(L) each. In P, Y2(L) = 15/2 F_L from Delta_L, which is light down to m_R in the declared
+      content.
+    - There is no Delta vertex correction: the Delta couplings are holomorphic in L L, and a Delta line between the two
+      L legs would need a <psi psi> propagator, which vanishes when the lines are massless [by hand].
+    - So in P, 16pi^2 d ln kappa/dt gains +15/2 F_L. In R there is no change.
+    - ps_weinberg_gamma's signature (gL, yt, lh) cannot see f, so the correction goes through a diagnostics wrapper
+      (S3).
+    Everything else in the two rebinding lists is the union of A's R1-R10 and B's (a)-(i); there are no conflicts.
+
+==================================================================================================================
+PART II. SPECIFICATION FOR THE FROZEN PROTOCOL AND ITS SCRIPT
+==================================================================================================================
+S0. Code path. Test M's path is unchanged: mp_common.fit -> pl_common.solve_Q -> run_point -> E.down_run, with
+    pl_upper_start (from Lambda up to k_tr, quartics zero at k_tr), then E.diagnostics.
+    - pt_engine, pl_common, jl_common and mp_common are imported unchanged (hash-checked).
+    - All LD changes are run-time rebindings, installed and removed by ONE context manager, ld_mode(variant, content,
+      opts). It must restore every original object on exit (identity check).
+    - Rebinding the module attributes E.ps_rhs, E.heavy_spectrum and E.diagnostics reaches every caller:
+      _ps_segment and down_run resolve these as pt_engine module globals at call time, and pl_upper_start,
+      lr_run_point and _finish call them through E.*.
+
+S1. Content entry. Inside ld_mode, E.CONTENTS['composite'] is replaced by a new dict. Keep the NAME 'composite':
+    default_cfg, v7 and heavy_spectrum branch on it. Do NOT use E.CONTENTS['general'] as is: its scalar list carries a
+    (6,1,1) and lacks Delta_L and the triplets. The new dict is:
+      scalars = LD = [('1','2','2',1), ('10','1','3',1), ('10','3','1',1), ('1','1','3',0.5), ('1','3','1',0.5)]
+                (W10: LD0 = the first three entries; W11: LD + [('15','1','1',0.5)])
+      s_rep = ('10','1','3'), cW = 1/sqrt2, c4s = 9/2, cRs = 2, a44 = 45/2, a4R = 18, aRR = 9, hRR = 3
+      b, bab = E.ps_gauge_coeffs(E.FERMIONS_PS, scalars)
+
+S2. ps_rhs (primary = Schur truncation). This is a wrapper: out = ORIG_ps_rhs(t, y, P), then, ONLY IF P['has_s'] and
+    P['has_N'] (the engine's own f gating), with yt, yn, f = y[3], y[4], y[5] and F = f^2:
+      variant R: out[3] += eps K1 yt (15/4 F)
+                 out[4] += eps K1 yn (13/4 F)       [so the 1/2 F becomes 15/4 F]
+                 out[5] += eps K1 f  (9/2 F)        [so 4F becomes 17/2 F]
+      variant P: out[3] += eps K1 yt (15/2 F)
+                 out[4] += eps K1 yn (7 F)
+                 out[5] += eps K1 f  (9/2 F)        (single coupling, f_L = f)
+    - eps = 1 for every reported result. eps < 1 is used only on the guess path (S6).
+    - The gauge rows and the quartic rows are untouched. In particular ls*4F, lhs*2F, -4F^2 and -4F yn^2 stay as they
+      are (item 3).
+    Resulting one-loop system (16pi^2 x):
+      R: beta_yt = yt[9/2 yt^2 + yn^2 + 15/4 F - gq]
+         beta_yn = yn[3 yt^2 + 5/2 yn^2 + 15/4 F - gq]
+         beta_f  = f [17/2 F + 2 yn^2 - G_R]
+      P: the same, with +15/4 F_L added to beta_yt and beta_yn, and F_L = F.
+
+S3. diagnostics wrapper (variant P only; for R it is the identity).
+    - d = ORIG_diagnostics(tr, cfg).
+    - If tN > tm (tN = ln d['neutrino']['M_N']):
+        I_extra = int_{tm}^{tN} K1 (15/2) f(t)^2 dt, with f(t) = E.ps_state(tr, t)[0][5]
+        and quad settings as the engine (limit 200, epsabs 1e-13, epsrel 1e-11).
+      Otherwise I_extra = 0.
+    - Multiply d['neutrino']['m_nu3_min_eV'], ['eta_W'] and ['eta_W_PS_part'] by exp(-I_extra) and record I_extra.
+    - m_nu3_alt_operator_at_mu_m_eV is unchanged.
+    - Under W4 (v3), f is already 0 on the Weinberg segment because N has been removed, so I_extra = 0 (declared,
+      consistent with the gating).
+    - In W13-P, replace (15/2) F by Y2_L(L) of S11.
+    - Because pl_common._finish takes mnu from E.diagnostics, the m_nu = 0.050 eV condition of the Q solve sees the
+      correction.
+
+S4. heavy_spectrum. Rebind it as
+      E.heavy_spectrum = lambda g4, gR, lam_s, f, mR, content_name='composite': ORIG(g4, gR, lam_s, f, mR, 'general')
+    This gives w = sqrt2 m_R/gR, M_WR = m_R, M_X = g4 w/sqrt2, M_Z' = w sqrt(gR^2 + 3/2 g4^2),
+    M_s = sqrt(2 lam_s) w and M_N = f w. These are S2 records only.
+    No further w rebinding is needed: diagnostics (w = m_R/(cW gR)) and down_run's v3 branch read cW from the
+    swapped dict.
+
+S5. Settings kept at Test M's values: v7 = False (v7_shifts under the name 'composite' would silently use (4,1,2)
+    thresholds), yuk2_f = False, scalar_loops = 'reduced', freeze_quartics only on the up-run.
+    - Consistency (a) stays in engine units: f in (0, sqrt(4pi)) at k_tr and at m_R (at M_N in W4).
+      Record f_D = sqrt2 f at both scales, and flag f_D >= sqrt(4pi) as an S-record, not as a consistency condition.
+    - Consistency (b) is the engine's criterion over (yt, yn, f). In W13 it is extended to all class couplings.
+    - Consistency (c) and (d) are unchanged.
+    - "f pole below k_tr" holds iff either:
+      - f(k_tr) >= sqrt(4pi) at a solved point; or
+      - no Q solution exists because the Lambda -> k_tr up-run fails (non-finite values or an integrator failure),
+        diagnosed by re-running that up-run alone at the last iterate and recording where f diverges.
+
+S6. Guess path (guess-only; it does not affect the solution).
+    - (i)   Start from mp_common's sibling guess, with u[5] = f(Lambda) multiplied by sqrt2 (the cW change: at fixed
+            M_N and m_R, f scales as 1/cW).
+    - (ii)  Take the gauge part from E.gauge_fit(1.5, E.default_cfg()) inside ld_mode with eps = 0. mp_common's own
+            CONTENTS has no LD entries, so do not use mp_common.content_guess.
+    - (iii) Solve Q at n = 1.5 with eps = 0, then with eps = 0.25, 0.5, 0.75, 1, each solution seeding the next.
+            Solutions with eps < 1 are logged as convergence information only.
+    - (iv)  Run Test M's n-fit at eps = 1 with the same rules: bracket [1.30, 1.65], widened by 0.15 up to six times,
+            then the grid 0.25..4.0, brentq with xtol 1e-6, n* in [0.25, 4.0].
+
+S7. Variant P declarations.
+    - f_L = f is a single coupling. The h_u-only split 16pi^2 d ln(f_L/f_R)/dt = -yn^2 is a truncation artefact
+      (it vanishes with the full bidoublet). W13-P tracks f_L separately.
+    - Type II is neglected. The quartic tr(Delta_L Phi Delta_R+ Phi+) is zero at k_tr (Planck zero) and its
+      regeneration by the f_L f_R yn^2 fermion box is not tracked. The neutrino mass is type I only, as Test M declared
+      X_L+ Phi X_R = 0.
+    - Delta_L has no vacuum value.
+
+S8. Declared truncations (both variants).
+    (i)   Reduced scalar set. The 58 other real Delta_R components, Delta_L and the triplets enter the gauge running
+          only. The portals are not tracked: the Delta_R-Delta_L gauge box, generated from zero (3A(s,s,l,l)/2 =
+          22.5 g4^4, A), and the s-Delta portals generated by the f^4 box (B).
+    (ii)  Schur truncation of the 30 Delta_R couplings (and the 30 Delta_L couplings) in the primary. Drift rates are
+          as in Part I (2). The truncation is lifted in W13.
+    (iii) The covariant two-loop f trace is off in the primary (W12 turns it on).
+    (iv)  W4 gating. The engine sets f = 0 once s or N is removed. That kills every Delta leg, including the u^c leg's
+          non-nu^c part (13/4 F on beta_yt). This is declared and not repaired.
+
+S9. Decision (SYNTHESIS labels made operational).
+    For each variant X in {R, P}:
+    - X PASSES iff all of the following hold:
+      - the central fit exists and is CONSISTENT ((a)-(d));
+      - at most 3 of the 16 W-variants are inconsistent or have no fit (Test M's cap of 3, kept);
+      - Delta_th(X) <= 1 GeV;
+      - |M_t(X) - 172.57| <= 0.58 + Delta_th(X).
+    - X FAILS iff one of the following holds:
+      - there is no n* in [0.25, 4];
+      - there is an f pole below k_tr (S5);
+      - the central fit is consistent, the cap is met, Delta_th(X) <= 1 GeV, and M_t lies outside the band.
+    - SURVIVES iff R or P passes. BROKEN iff both fail. INCONCLUSIVE otherwise, for example Delta_th > 1 GeV, cap
+      exceeded, or an inconsistent central fit.
+    - Delta_th(X) = max |M_t,W - M_t,central| over the CONSISTENT variants in S10.
+    - k_tr = Mbar_Pl is central. The window scan k_tr in [10^16.12, 10^17.77] is recorded but not decisive.
+
+S10. Variation set (each refits n* to M_h = 125.20 GeV; per variant R and P):
+      - W1a, W1b: k_tr/10 and 10 k_tr.
+      - W2: PS gauge running at one loop.
+      - W3a, W3b: matching at m_R/3 and 3 m_R.
+      - W4: s and N removed at their masses (with the S8(iv) gating).
+      - W5: SM running at three loops.
+      - W6a, W6b: alpha_s = 0.1171 and 0.1189.
+      - W7a, W7b: the Buttazzo theory terms.
+      - W8: m_nu3 = 0.058 eV.
+      - W10: content LD0.
+      - W11: LD + (15,1,1).
+      - W12: covariant two-loop f trace ON. Add -eps g_a^3 K1^2 Yc[a] to out[a], a = 0, 1, 2, with
+             Yc = (15/2 F, 0, 15 F) for R and (15 F, 15 F, 15 F) for P. With yuk2_f = False nothing is subtracted.
+      - W13: class-resolved Delta Yukawas (S11).
+
+S11. W13, the class-resolved system. This is exact at one loop within the Yukawa sector; validated in
+     LD_reconcile_check.py section (2).
+     Couplings.
+     - Each Yukawa ENTRY of a Delta_R field carries the coupling of its fermion-type pair, in engine units. The pairs
+       are uu, ud, dd, un, ue, dn, de, nn, ne, ee (u = u^c, d = d^c, n = nu^c, e = e^c).
+     - f_nn is the engine's f = y[5]. The other 9 classes are extra state components y[9:18], in the order
+       uu, ud, dd, un, ue, dn, de, ne, ee.
+     - W13-P adds the Delta_L classes qq, ql, ll as y[18:21]. Here f_L = f_ll is tracked, and S7's single-f is
+       replaced.
+     - Boundary: every class equals f(Lambda) at Lambda, the scale where Test M's Yukawa unknowns are set (covariance,
+       and parity for Delta_L). There is no new unknown.
+     Weights (f_D-unit Clebsch weights per row; each row sums to 15/4).
+       Y2_R(t) = 2 sum_c W_R[t][c] F_c, with:
+         W_R[n] = {nn: 1, ne: 1/2, un: 3/2, dn: 3/4}
+         W_R[e] = {ee: 1, ne: 1/2, de: 3/2, ue: 3/4}
+         W_R[u] = {uu: 2, ud: 1, un: 1/2, ue: 1/4}
+         W_R[d] = {dd: 2, ud: 1, de: 1/2, dn: 1/4}
+       Y2_L(t) = 2 sum_c W_L[t][c] F_c, with:
+         W_L[q] = {qq: 3, ql: 3/4}
+         W_L[l] = {ll: 3/2, ql: 9/4}
+     Dirac parts: D_R = {u: 2yt^2, d: 0, n: 2yn^2, e: 0} and D_L = {q: yt^2, l: yn^2}.
+     Scalar wave function: wf_c = F_c, except wf_ue = wf_dn = (F_ue + F_dn)/2, because the field (q_a l)(ij sym) carries
+     both entries.
+     Class betas, for c = (a, b):
+       16pi^2 d ln f_c/dt = 1/2[Y2_X(a) + Y2_X(b)] + wf_c + 1/2[D_X(a) + D_X(b)] - G_X   (X = R or L)
+     Engine-row increments:
+       out[3] += K1 yt [1/2 Y2_R(u) + 1/2 Y2_L(q)]
+       out[4] += K1 yn [1/2 Y2_R(n) + 1/2 Y2_L(l) - 1/2 F]
+       out[5] += K1 f  [Y2_R(n) - 3F]
+       out[9:] = the class betas
+     All of these apply only when has_s and has_N. Otherwise the increments and the class derivatives are 0 (the
+     engine's gating).
+     Weinberg (P): I_extra uses Y2_L(l).
+     Implementation.
+     - E.upper_start (already pl_upper_start) must be rebound to an LD copy that appends the class boundary values
+       before the up-run.
+     - down_run, match_ps_to_sm and diagnostics tolerate the longer state: they index only 0..8, and zip truncates.
+     - The two-loop trace stays off in W13.
+
+S12. Records (not decisive).
+     - The decomposition at n*: (i) LD content with legs off (eps = 0), (ii) R, (iii) P, like Test M's S3.
+     - f and f_D at k_tr and m_R; M_N; r = sqrt2 f/gR; I_extra; the rebound spectrum; the class spread in W13;
+       |gL - gR| in W12-R.
+     - The window scan.
+
+==================================================================================================================
+PART III. CONTROLS FOR THE FROZEN SCRIPT (expected values and tolerances)
+==================================================================================================================
+K-LD0  Hashes: the new protocol prefix, plus pt_engine 726a5fa3...7777, pl_common d3e794ce..., jl_common 125ebbf0...,
+       mp_common 9b357228....
+K-LD1  Test M reproduction. Content LRT, composite carrier, ld_mode NOT installed: n* = 1.55834 +- 1e-4 and
+       M_t = 173.528 +- 0.01 GeV. This is tighter than SYNTHESIS's +- 0.02.
+K-LD1b Transparency. With ld_mode installed in pass-through (LRT, composite carrier data, eps = 0, P-wrapper extra
+       forced to 0, heavy_spectrum with its original branch), one solve_Q at K-LD1's n* gives the same M_t to 1e-8 GeV.
+       Leaving ld_mode restores E.ps_rhs, E.heavy_spectrum, E.diagnostics, E.upper_start and E.CONTENTS['composite']
+       (identity checks).
+K-LD2  rhs.
+       - eps = 0 or mode off equals ORIG ps_rhs exactly (difference 0.0) on 200 random states x 4 (has_s, has_N) gatings.
+       - Increments 16pi^2 (dyt, dyn, df)/(yt F, yn F, f F): R = (3.75, 3.25, 4.5) and P = (7.5, 7.0, 4.5), to 1e-10.
+       - Gauge and quartic rows unchanged exactly, with W12 off.
+       Reproduced in LD_reconcile_check.py (5).
+K-LD3  Tensor controls on explicit Clebsches (the script may import LD_reconcile_check's constructions or rebuild
+       them), each to 1e-12:
+       - Y2(u^c) = Y2(nu^c) = 15/2 F;
+       - singlet legs | vertex | wf = (F + 2yn^2) | 2F | F;
+       - R and P = (15/2 F + 2yn^2) | 0 | F, i.e. c_Y = 8.5 (engine units) = 4.25 (f_D units);
+       - the beta_yt and beta_yn increments;
+       - beta_fL Dirac coefficient 1 (against 2 for f_R);
+       - the traces (1/8, 0, 1/4), (15/2, 0, 15), (15, 15, 15) and (3/2, 1/2);
+       - the M_V^2 spectrum, giving cW = 1/sqrt2;
+       - M_N = f w.
+K-LD4  Content.
+       - b(LD) = (-14/3, 4, 4) and b(LD0) = (-14/3, 11/3, 11/3), to 1e-12.
+       - bab(LD) is L-R symmetric exactly.
+       - Inside ld_mode the carrier data equal S1's values.
+       - A demonstration that swap_content alone keeps cW = 0.5 (so that the repair is visible).
+K-LD5  Central point, per variant.
+       - M_WR/m_R = 1 to 1e-12.
+       - M_N/(f(m_R) w) = 1 to 1e-12, with w = sqrt2 m_R/gR(m_R).
+       - In P, I_extra > 0 and it agrees with an independent trapezoid (2000 points) to 1e-6 relative.
+       - In R, I_extra = 0.
+K-LD6  MPP identity at k_tr: 6yt^4 + 2yn^4 = (3/8)[2gL^4 + 2gR^4 + (gL^2 + gR^2)^2] to 1e-8 relative.
+       |gL - gR| < 1e-12 at k_tr and at the matching scale in the primary R and P. This check is not applied in W12-R.
+K-LD7  W13.
+       - At a covariant state (all classes = f), rows 0..8 equal the primary rhs to 1e-14 relative.
+       - With yt = yn = 0 all class log-derivatives are equal (Schur), to 1e-14.
+       - At 4 random non-covariant states the class betas, legs and Y2 equal the explicit LWX evaluation to 1e-12
+         (LD_reconcile_check (2): 5.3e-15).
+       - The drift rates are (34/15)(yt^2 - yn^2), (46yt^2 - 56yn^2)/15, (12yt^2 - 22yn^2)/15 and (6/5)(yt^2 - yn^2),
+         to 1e-12.
+
+==================================================================================================================
+PART IV. REMAINING OPEN POINTS (for the protocol author; none blocks the freeze)
+==================================================================================================================
+U1. The robustness cap was kept at 3. There are now 16 variants against Test M's 14. The author may scale it to 3 of
+    16; this reconciliation keeps 3.
+U2. W4 keeps the engine's gating (S8 iv). A physically finer W4, with the 13/4 F u^c leg kept frozen below M_N, is not
+    specified.
+U3. By-hand size estimates are unverified on a Test-M trajectory and must not be quoted as results: B's ~3% f_L/f_R
+    split and ~5% on m_nu. This was deliberate, to stay short of the decisive computation.
+U4. Parity for Delta_L in W13-P is imposed at Lambda, where the Yukawa unknowns are set. Imposing it at k_tr instead
+    would be a different declaration. Lambda is chosen for consistency with Test M's unknowns.

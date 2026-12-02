@@ -1,0 +1,105 @@
+TEST MP-SC - Test MP made self-consistent in the thresholds (21 Nov 2026)
+=========================================================================
+Author, 21 Nov: "Test MP follow-up" (offered as: referee Test MP, plus the self-consistent solve with the matching
+scale moved to the vacuum's own W_R mass). Written before any script of this test was run.
+N = spectral_route_2026-09/notes. Tags: [R] record, [I] inference.
+
+WHAT THE RECORD ALREADY HAS (read before writing this)
+ - N/meeting_point_run_2026-11-16 (Test MP, 16 Nov, NOT refereed): the start Lambda_b placed at mu_meet, the scale where
+   g_4 = g_L on W1's one-loop up-run from m_R = 4.518e13 GeV (no thresholds): 1.0756e15 GeV (one-loop gauge) and
+   1.0033e15 GeV (two-loop gauge). D5 is the global minimiser of V_4 at 24/24 points; M_WR = 0.708-0.834 m_R. Its NOTE
+   says it is not self-consistent in the thresholds. [R]
+ - N/gl_mechanisms_2026-11-06/glw (Test GL-W, refereed), W-D, protocol s.6: the vacuum's own heavy spectrum; m_R(own)
+   from Hall's one-loop matching with the parity condition (exact parity); the rematch at mu_m = m_R(own) (PS
+   couplings threshold-corrected, y_t from the SM, the fit re-solved); rho' = M_WR'/m_R(own); the own band
+   u = u_spec + u_match. Lambda_b^sc (rho' = 1) = 1.280-1.453e15 GeV for the 12 R3 x fit combos; MP's meeting scales
+   are 0.69-0.84 of these. [R]
+ - GL-W W-G: the window is a one-loop statement, uncertain by about 25 % in M_WR (F = 1.24-1.25). [R]
+ - Not computed anywhere: the meeting point of the REMATCHED (threshold-corrected) couplings. MP placed the start with
+   the un-rematched up-run; GL-W never used its rematch to place the start. GL-W's output files hold the rematched
+   couplings at GL-W's own points; I did not compute a meeting point from them before freezing this protocol.
+
+THE QUESTION
+ With exact parity the gauge data fix the matching scale (m_R(own), with the vacuum's own thresholds). The meeting
+ premise fixes Lambda_b; the gauge loops then fix the vacuum's M_WR'. Self-consistency asks M_WR' = m_R(own). So the
+ premise plus self-consistency over-determines the gauge sector by one: either the data satisfy one further relation,
+ or the premise fails. This test asks which, at the record's one-loop accuracy for the scalar sector. [I]
+
+SETTING (GL-W's, unchanged; glw_lib imported read-only, as MP did)
+ - Content B2 + Sigma, n = 248 real scalars, three families, exact parity, W = glw_lib.GLW('sigma'); strong limit
+   lambda_N = 1e4; MP's 12 combos: R3 cases (0.5681, D), (0.5681, S), (1e-5, H) x fits F:0.5, F:0.7, F:0.8, F':0.5.
+ - su = W.up(case, fit, 3e16): W1's matching at m_R, as GL-W's W-D step 1.
+ - For a trial start Lambda: glw_lib.Thresholds.evaluate(case, pattern, fit, Lambda, su) (GL-W s.6.1-6.4): the GW point
+   at Lambda, the computed light doublet, the own spectrum, m_R(own), and g_4, g_L = g_R, y_t at mu_m = m_R(own).
+ - The rematched up-run su_m = W.up(case, fit re-solved with y_t(mu_m), max(1.5 Lambda, 5e16), g0 = (g_4, g_L, g_L),
+   mR = mu_m), exactly as evaluate builds it, rebuilt from the values evaluate returns (control C3).
+ - mu'_1L(Lambda): the scale above mu_m where g_4 = g_L on su_m. mu'_2L(Lambda): the same on glw_lib.run_up_2L from mu_m
+   with the same g0 and fit. (With exact parity g_R = g_L throughout, so all three couplings meet there.)
+ - Fixed points Lambda*_k = mu'_k(Lambda*_k), k = 1L, 2L: iterate from MP's mu_meet(k) for the combo; converged when
+   |ln(Lambda_(j+1)/Lambda_j)| < 1e-5; at most 12 steps; if not converged, brentq on ln mu'_k(Lambda) - ln Lambda over
+   [ln(0.5 Lambda_0), ln(3 Lambda_0)], xtol 1e-6, if bracketed.
+ - At each Lambda*_k: evaluate with need_u = True -> rho' = M_WR'/m_R(own), u, crossing', B', mR_own_2; at the
+   rematched point (couplings at mu*' if crossing', else at mu_m): W.sph_mins (all directions) and glw_lib.flat_first
+   (36 starts), as GL-W's K-checks.
+ - The scalar sector runs at one loop on su_m in both cases; the two-loop gauge run changes only the start (as in MP).
+
+VERDICTS (fixed here)
+ Per point (12 combos x {1L, 2L} = 24 points):
+  K-checks          B' > 0; spherical-Hessian minimum over all directions >= -1e-9; flat_first's D5_up_to_doublets is
+                    True (stricter than GL-W's flag, as MP's word was; both flags recorded).
+  SC-CONSISTENT     K-checks pass and |ln rho'| <= u.
+  SC-WITHIN-HO      K-checks pass and u < |ln rho'| <= ln 1.25 (GL-W W-G's one-loop uncertainty in M_WR).
+  SC-OUTSIDE        K-checks pass and |ln rho'| > ln 1.25.
+  SC-CHECK-FAIL     some K-check fails (which one is reported).
+  SC-NO-FIXED-POINT no fixed point found by the rule above.
+ Overall:
+  MP-SC-HOLDS       at least one point is SC-CONSISTENT.
+  MP-SC-UNDECIDED   no point is SC-CONSISTENT and at least one is SC-WITHIN-HO.
+  MP-SC-FAILS       otherwise.
+ Reported beside the word, not part of it: the counts per class (all, 1L, 2L); the range of rho'; Lambda*/mu_meet(MP)
+ (how far the thresholds move the meeting point); Lambda*/Lambda_b^sc (GL-W, same combo); M_WR'/m_R; the iterations;
+ mR_own_2/m_R(own) - 1.
+
+READING (fixed here; not part of the word): alpha_s
+ For the three R3 cases with fit F:0.5, at the 2L fixed point: alpha_s^SC, the value of alpha_s(M_Z) (the other SM
+ inputs unchanged) at which rho' = 1, by brentq on ln rho'(alpha_s) over [0.112, 0.130] (xtol 1e-5), with the fixed
+ point re-solved at every alpha_s (glc_thresholds.sm_solution({'alphas': x}) as the SM side, as GL-W's variants did).
+ Reported: alpha_s^SC; the pull (alpha_s^SC - 0.1180)/0.0009; the local slope d ln rho'/d alpha_s and the alpha_s width
+ that ln 1.25 corresponds to. Under the premise plus self-consistency this is the alpha_s the model needs.
+
+CONTROLS (run first, in the same script; the script stops if one fails)
+ C1 This protocol's prefix hash equals the witness's; GL-W's frozen prefix asserts (glw_lib.assert_frozen).
+ C2 MP's mu_meet (1L and 2L) for ((0.5681, D), F:0.5), recomputed from su with this test's meeting finder, equals
+    mp_points.jsonl to 1e-9 relative.
+ C3 The rebuilt su_m reproduces evaluate's MWR_re at MP's 1L start for ((0.5681, D), F:0.5) to 1e-9 relative.
+ C4 evaluate at GL-W's Lambda_b^sc for ((0.5681, D), F:0.5) gives |ln rho'| < 2e-4 (GL-W's root tolerance).
+
+PREDICTIONS (main session, by hand, before any run; hand predictions on this line have often been wrong)
+ Z1 The fixed points converge within 6 steps at all 24 points (the thresholds depend weakly on the start). 90 %.
+ Z2 The thresholds move the meeting point by at most 28 % (|ln Lambda*/mu_meet(MP)| <= 0.25), more likely up than down
+    (the leptoquark vectors' thresholds raise g_4 at mu_m). Up: 60 %.
+ Z3 No point is SC-CONSISTENT: rho' at the fixed points lies in 0.70-0.95, against u of 0.01-0.03. 85 %.
+ Z4 Overall: MP-SC-UNDECIDED 60 %, MP-SC-FAILS 25 %, MP-SC-HOLDS 15 %.
+ Z5 D5 stays first (up to doublets) at all 24 rematched points. 90 %.
+ Z6 alpha_s^SC lies in [0.120, 0.126] for all three cases: consistency needs alpha_s above the measured value by 2-9
+    experimental sigma, within about one higher-order width. 50 %.
+
+WHAT EACH OUTCOME WOULD MEAN
+ HOLDS: for at least one declared combo the meeting premise is compatible with a self-consistent vacuum at the record's
+  threshold precision. Lambda_b is then fixed twice (premise and self-consistency), so one relation among the gauge
+  data follows; the alpha_s reading says how well the data meet it. That would be a candidate prediction of this line,
+  not yet a fall in the count. It supplies none of B1-B3, (ii), (iv), the light doublet or the neutrino side.
+ UNDECIDED: the mismatch lies within the one-loop uncertainty of the scalar sector. Deciding it needs the two-loop
+  quartic functional with 248 scalars, which is not in the record.
+ FAILS: the meeting premise is incompatible with a self-consistent vacuum at one loop, beyond the estimated
+  higher-order uncertainty; MP's pass does not survive the rematch.
+ In every case the declared count is unchanged by this test alone (one declared scale traded for one premise).
+
+NOT IN THIS TEST: two-loop running of the quartics; thresholds at Lambda_b; the light doublet's composition and
+stability; (ii), (iv); the neutrino side; M_W variants.
+
+METHOD: working/mpsc_run.py (expected outcome written in its header before its first run), py -3.11 (SciPy), workers
+in parallel by combo; per-point records in working/mpsc_points_w<k>.jsonl, logs beside them; working/mpsc_analyze.py
+applies the rules above literally. Nothing outside this folder is edited.
+
+----- marker: everything above this line is frozen -----

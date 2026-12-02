@@ -1,0 +1,217 @@
+TEST QFP - gauge-anchored quartics: does the one-loop quartic flow of the strict-K2 scalar sector have an infrared
+quasi-fixed point, and is its vacuum D5?  Protocol, 10 November 2026.
+Framework: ../FRAMEWORK.md (premise P-QFP). Everything above the marker line is frozen; deviations (D1, D2, ...) and
+results (R1, R2, ...) go below it. N = spectral_route_2026-09/notes/. Code and outputs: ../qfp/.
+Before the freeze: no engine number. One back-of-envelope estimate along the norm direction (Standard-Model-like
+discriminant, coefficients from memory) came out borderline; it is not used.
+
+1. Engine and conventions
+- W1's engine, read-only: N/gauge_loop_so77_2026-11-05/w1/ (w1_rg.W1: beta_c, run_up; 37 quartic invariants; content
+  Delta_R (10,1,3), Delta_L (10bar,3,1), Phi (1,2,2); 128 real scalars; no (15,2,2)).
+- Test IRU's library, read-only: N/ir_universality_2026-11-09/iru/ (subspaces E0, E, F of the coefficient space;
+  labels D5 / PHI / OTHER with signature; the frozen global minimiser gmin; the fast exit search of IRU's D1).
+- F(c) := 16 pi^2 beta_c(c; g, fam) = (1/2) Gm(c, c) + d * c + s, with s = F(0) the gauge and Yukawa source and
+  d the diagonal anomalous-dimension term, both read off the engine numerically (s = F(0); d from F(e_k) - F(-e_k)).
+- A zero is a real c* with F(c*) = 0 at fixed (g, fam). J(c*) = Gm(c*, .) + diag(d). With t = ln mu, a deviation
+  obeys 16 pi^2 d(delta)/dt = J delta, so c* is INFRARED-STABLE in a subspace W iff every eigenvalue of J restricted
+  to W has real part > 1e-8 * max|eigenvalue|.
+- Subspaces: E0 (parity-even, PQ-neutral; dim 13), E (parity-even; dim 21), F (all 37). Parity is kinematic (K1),
+  so the framework's requirement is stability in E. Stability in E0 only would need PQ as a declared symmetry and
+  does not count; stability in F is reported.
+
+2. Reference points (g4, gL = gR, y3 at m_R = 4.518e13 GeV: 0.568090, 0.540755, 0.458480; Majorana couplings
+   f_i = f_max * pattern_i with W1's patterns D = (1,1,1), H = (0.01, 0.1, 1); top Yukawa y3 on family 3 only)
+  P1  mu = m_R, (f_max, pattern) = (0.5, D)            central
+  P2  mu = m_R, (0.3, H)
+  P3  mu = m_R, (0.9, D)                               near f's own quasi-fixed point (GL NOTE l.415)
+  P4  mu = 1e16 GeV, couplings from W1's run_up of P1
+  P0  mu = m_R, gauge only (all f = 0, y3 = 0)         diagnostic
+  Scan (diagnostic): mu = m_R, pattern D, f_max in {0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2}, y3 kept.
+
+3. Part A - zeros and their stability (every reference point)
+A1. Algebraic search in W in {E0, E, F}: 4000 starts, direction uniform on the unit sphere of W, |c| = |cN| * 10^u
+    with u uniform in [-3, 0.5]; scipy root 'hybr' then 'lm'. Accept iff |F(c)| <= 1e-9 * (|s| + |c|). Two zeros are
+    the same iff |c - c'| <= 1e-6 (|c| + |c'|). Seeds 20261110 + 10 * (point index) + (0, 1, 2 for E0, E, F).
+    Scan points: 1000 starts, W = E only.
+A2. Stability: eigenvalues of J on W; count of eigenvalues with real part <= tolerance ("unstable directions").
+A3. Flow search in W in {E, F}: 2000 starts (same law, seed + 5), integrate dc/dsigma = -F_W(c) (frozen couplings;
+    sigma = ln(Lambda/mu)/(16 pi^2)) to sigma = 20 with LSODA (rtol 1e-9), stopping if |c| > 1e3 |cN| (RUNAWAY).
+    CONVERGED iff |F| <= 1e-8 * (|s| + |c|) at the end; a converged endpoint is polished by A1's solver and joins
+    the list. Otherwise UNCONVERGED. Scan points: 500 flows, W = E.
+A-result per point and W: number of zeros; number infrared-stable; the fewest unstable directions; A3's counts.
+A-word (at P1): ATTRACTOR iff some zero is infrared-stable in E; NO-ATTRACTOR otherwise.
+
+4. Part B - the potential at an attractor (each zero infrared-stable in E, at each point where one exists; if none
+   exists at P1, B1-B2 are run as a diagnostic on the three zeros of P1 in E with the fewest unstable directions)
+B1. Boundedness: IRU's frozen global minimiser (W1's 11 special starts + 64 Gaussian; gtol 1e-10, ftol 1e-14) on the
+    unit sphere. BOUNDED iff the minimum exceeds 1e-9 * (largest |V| among the polished starts). Label of the
+    minimiser.
+B2. Decuplet sphere: the same minimiser with Delta_L = Phi = 0 held (starts: D5_R, Sinv_R, rank2colour_R, S8_R and
+    64 Gaussian in Delta_R). Label. With a declared negative mass^2 for the decuplet this is the vacuum.
+B3. Persistence: follow c*(mu) from m_R to 1e16 GeV along P1's run_up, by Newton continuation in 60 equal steps of
+    ln mu. PERSISTS iff it stays real and infrared-stable in E at every step.
+
+5. Part C - the approach (only if the A-word is ATTRACTOR and B3 holds)
+C1. W1's full one-loop flow from Lambda_c = 1e16 GeV down to m_R, central pattern.
+C2. Starts: c0 = c*(Lambda_c) + sigma_C |c*(Lambda_c)| Q_E eta, eta uniform on the unit sphere of E (Euclidean in
+    c), sigma_C in {0.3, 1.0}; the first 24 draws of each whose potential is bounded (IRU's acceptance: library
+    prescreen, then the minimum positive). Seeds 20261110 + 500 + (0, 1).
+C3. Stop at the first of: (a) the global minimum of V_c(mu) reaches zero (IRU's exit search, with its final checks)
+    -> label of the first flat direction; (b) mu = m_R -> label of the decuplet-sphere minimiser of V_c(m_R) as in B2,
+    and the contraction kappa = [|c(m_R) - c*(m_R)| / |c*(m_R)|] / [|c0 - c*(Lambda_c)| / |c*(Lambda_c)|];
+    (c) |c| > 1e9 -> RUNAWAY-UNLABELLED.
+C-result: per ensemble, the fractions of D5, PHI, OTHER, and the median kappa.
+
+6. Verdicts (fixed now)
+  QFP-NONE   iff the A-word at P1 is NO-ATTRACTOR, or the attractor does not persist (B3; flag B3).
+             Flag ELSEWHERE if another reference point (P2-P4, not P0 or the scan) has a zero infrared-stable in E.
+  Otherwise, from Part C over the two ensembles:
+  QFP-D5     iff in each ensemble at least 95 % of the labelled starts are D5;
+  QFP-OTHER  iff in each ensemble at least 95 % carry one and the same label that is not D5;
+  QFP-SPLIT  otherwise. Flag SLOW if the median kappa exceeds 0.1 in either ensemble.
+Reading for R5 (fixed now):
+  QFP-D5    : (i) becomes an output of P-QFP; B1 and lambda_N leave the gauge-loop line's premises, and the quartics
+              become functions of g, f and y. CONDITIONAL until refereed and until the attractor passes GL's other
+              tests. With flag SLOW: count conserved (the attractor is not reached over the running available).
+  QFP-SPLIT : count conserved (a declared basin). No input moves.
+  QFP-OTHER : P-QFP gives the wrong vacuum.
+  QFP-NONE  : the gauge-anchored regime has no attractor. With Test IRU, FD s.9.2 row 7's "other relations not
+              examined" is examined at one loop for this content in both regimes: no reduction of the quartics.
+              No input moves.
+
+7. Controls
+K-J    The Jacobian formula against central finite differences of the engine's beta_c at a random c and at P1:
+       relative error below 1e-6. If it fails the test is void.
+K-inv  At each reference point, s lies in W and diag(d) maps W to W (residual below 1e-9), for W = E0, E. A
+       subspace that fails at a point is dropped there and the drop is recorded.
+K-res  Each reported zero is re-found by the solver from two perturbations of relative size 1e-3.
+
+8. Priors (before any engine number)
+QFP-NONE 75 %, QFP-SPLIT 10 %, QFP-OTHER 9 %, QFP-D5 3 %, numerical failure or void control 3 %.
+A real zero exists at P1 in E0: 60 %. If zeros exist, the fewest unstable directions in E is 5 or more: 70 %.
+
+9. Limits
+- One loop. Couplings frozen at each reference point: a zero is a quasi-fixed point, and the true trajectory lags it
+  as g runs.
+- The algebraic search is not exhaustive (up to 2^dim complex solutions). A3 covers attractors: one whose basin
+  holds more than 0.15 % of the start measure is hit at least once in 2000 flows with 95 % probability.
+- Content B2 with the bidoublet; no (15,2,2). Generic to left-right-symmetric Pati-Salam with this content (S4).
+- The vacuum reading in B2 and C3 (b) is the elementary one: a declared negative mass^2 for the decuplet, so (v)
+  stays. This tests (i) only.
+
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS (10 Nov, after the freeze)
+D1 (smoke run). Before the launch the code was run once at P0 (the gauge-only diagnostic point) with 20 starts and 10
+   flows per subspace (qfp/partA_P0_smoke_20starts.json): 0 zeros, 10 of 10 flows RUNAWAY. No other number preceded
+   the run.
+D2 (added control K-pos; qfp/qfp_certificate.py, certificate_run1_output.txt). The frozen run found no zero
+   anywhere, which left K-res empty and the solver untested on a system that has zeros. K-pos scales the source to
+   1e-3 s at P1, where a real zero near c = -s/d must exist. PASS in E0, E and F: A1 converges from 314, 296 and 260
+   of 400 starts, to 14, 33 and 101 distinct zeros, the nearest within 0.11 % of -s/d. None of them is
+   infrared-stable, and 100 of 100 flows run away in each subspace.
+D3 (added certificate; same script). For a field direction phi with invariants p = I(phi),
+       p.F(c) = 16 pi^2 dV_c(phi)/dt = (1/2) c^T A c + b.c + s0,  A = sum_m p_m Gm[m],  b = p*d,  s0 = p.s.
+   (1/2) c^T A c is the scalar loop, a sum of squares of the Hessian's entries, so A is positive semidefinite for
+   every phi; it is positive definite at 100 of 101 sampled library directions, and singular at W1's eleven special
+   directions. Where A is positive definite, p.F(c) >= m(phi) = s0 - (1/2) b^T A^-1 b for every real c. So one
+   direction with m(phi) > 0 proves that F has no real zero at those couplings. Directions tried: IRU's library
+   (W1's special starts and 20000 random unit vectors); the bound was checked against the engine at the minimiser
+   and at 2000 random c.
+D4 (not run). Parts B and C: there is no zero to analyse, at P1 or anywhere else.
+
+RESULTS (10 Nov; unrefereed)
+R1 (controls). K-J PASS: Jacobian against finite differences 7.4e-12, F's formula against the engine 1.3e-16.
+   K-inv PASS at every point (no subspace dropped). K-res empty. K-pos PASS (D2).
+R2 (Part A; qfp/partA_*_run1_output.txt, partA_*.json). At P1, P2, P3, P4 and P0, in each of E0, E and F: 0 zeros
+   from 4000 starts; in E and F, 2000 of 2000 flows RUNAWAY, none CONVERGED or UNCONVERGED. The scan (pattern D,
+   f_max = 0 to 1.2, subspace E): 0 zeros from 1000 starts and 500 of 500 flows RUNAWAY at each of the seven values.
+   A-word at P1: NO-ATTRACTOR.
+R3 (certificate, D3). CERTIFIED at all twelve coupling sets. The best library direction at each set (four random
+   directions in all, indices 14704, 4601, 6863 and 12244; each has label OTHER R8_L8_P1_s0, all three fields on)
+   has min over c of p.F equal to
+     P1 0.249   P2 0.239   P3 0.224   P4 0.232   P0 0.237
+     scan f_max = 0, 0.2, ..., 1.2:  0.237  0.240  0.247  0.249  0.238  0.205  0.140
+   The single direction 14704 certifies all twelve: P3 0.213; scan 0.237, 0.240, 0.247, 0.249, 0.233, 0.182, 0.071.
+   [corrected after refereeing, M1: the first version said "one library direction"]
+   p.s is between 0.21 and 0.41. So at one loop and at these couplings the quartic beta function has no real zero:
+   along such a direction the quartic falls towards the infrared at a rate of at least m/(16 pi^2) per e-fold of
+   scale, whatever the 37 quartics are. The Majorana Yukawa lowers the margin (0.249 at f = 0.6 to 0.140 at
+   f = 1.2). Not computed beyond f = 1.2 in the run. [corrected after refereeing, M2: the first version said "does
+   not remove it inside the perturbative range of f"] Referee, confirmed by qfp_postreferee_checks.py: the library's
+   margin changes sign between f = 1.44 and 1.46 (pattern D); a pure bidoublet direction (Phi_diag; singular A,
+   pseudo-inverse) certifies every f at y3 <= 0.54, with margin 0.043 at y3 = 0.458; for y3 >= 0.6 and f >= 1.5 there
+   is no certificate, and the referee's search finds no zero up to f = 3.5.
+
+VERDICT (frozen rule of s.6)
+   QFP-NONE. No flag (ELSEWHERE: no; B3: not reached).
+   - Prior for QFP-NONE was 75 %. The sub-prior "a real zero exists at P1 in E0: 60 %" was wrong: none exists.
+   Caveats:
+   - One loop, with the couplings frozen at each point; twelve coupling sets, all with W1's gauge couplings.
+     Referee (S4): the certificate also holds for g4 or gL = gR scaled by 0.25 to 4, and gauge-only in both limits.
+   - The certificate is a statement about real zeros of the frozen-coupling beta function. It does not exclude a
+     trajectory on which c/g^2 tends to a constant while g itself runs (Zimmermann's reduction proper), since that
+     adds a term -2 (beta_g/g) c; with b of order 10 and g^2 about 0.3 that shifts d by a few units against a
+     margin set by d between -24 and -2. Not computed.
+   - Content B2 with the bidoublet; no (15,2,2), no added fermions. More content could change the sign of the
+     margin; that would be model building.
+   - The result is a statement about coupling ratios, not about the content. [added after refereeing, M2; confirmed
+     by qfp_postreferee_checks.py] With the gauge couplings switched off the 37 quartics have an infrared-stable
+     zero (three equal Majorana couplings, y3 of order f). By the referee's continuation it survives up to gauge
+     couplings of about 0.27 f times W1's, so at W1's gauge couplings it needs f above about 3.6, beyond sqrt(4 pi):
+     present at f = 4, y3 = 2, absent at f = 3.5, y3 = 2. Its potential is not bounded below and D5 is among its
+     highest directions.
+   - Refereed on 10 Nov (working/referee_qfp.txt: 2 MUST-FIX, 6 SHOULD-FIX, 8 MINOR; working/DISPOSITIONS_QFP.txt).
+
+READING (10 Nov)
+- By s.6: the gauge-anchored regime has no attractor, and no input moves. With Test IRU, FD s.9.2 row 7's "other
+  relations not examined" is now examined at one loop for this content in both regimes: no reduction of the
+  quartics. Scope [added after refereeing, M2]: at the record's couplings, and by certificate or search up to
+  f = 3.5 at W1's gauge couplings; not in the Yukawa-dominated corner (f/g above about 6.5).
+- [rewritten after refereeing, S2 and N1] The mechanism is, loosely, Halperin-Lubensky-Ma's [L]: at these couplings
+  the gauge source outweighs what the scalar loop and the anomalous dimensions can balance. With the couplings
+  frozen, every bounded quartic potential is then driven out of its cone at a finite scale [from the certificate].
+  The certificate bounds that scale only weakly (referee: V along D5 falls by at least 0.28/(16 pi^2) per e-fold,
+  which forces an exit between 1e16 GeV and m_R only for V(D5) <= 0.010). That the exit comes within the running
+  available is NUMERICAL (W1 for B1 starts; referee: 573 of 576 starts). Given classical scale invariance (B3), a
+  Gildener-Weinberg vacuum is generic in that sense; what is not generic is its direction, which depends on the
+  start (IRU) unless the start is shape-neutral (B1).
+- So B1 stays a premise, and the quartics stay declared.
+
+ADDED AFTER THE VERDICT (10 Nov; supersedes the verdict's second caveat, "Not computed")
+D5 (fixed ratios with the reference coupling running; qfp/qfp_reduction_check.py, reduction_check_run1_output.txt;
+   first called "reduction proper", renamed after refereeing, S1). If c = rho g_a^2 with rho
+   constant while g_a runs (16 pi^2 dg_a/dt = -b_a g_a^3; W1's b_4 = 14/3, b_L = b_R = -11/3), then
+   F(c) + 2 b_a g_a^2 c = 0: the frozen-coupling system with d shifted by 2 b_a g_a^2. D3's certificate was repeated
+   with that shift, and on a grid of uniform shifts.
+R4. CERTIFIED for both normalisations at P1-P4 and P0: with the g_4 shift (+3.0; +2.7 at P4) the margin is 0.254 to
+   0.287, with the g_R shift (-2.1; -2.3 at P4) it is 0.200 to 0.220. On the grid the margin stays positive for every
+   uniform shift from -10 to +25 (lowest 0.078, at -10 and P0). So the fixed-ratio equations c = rho g_a^2, with the
+   other couplings at their values, have no real solution at these five points, at one loop. This is the
+   Pendleton-Ross form of the premise. It is not Zimmermann's complete reduction, which does not exist here at one
+   loop (b_4 and b_R have opposite signs; NC s.2.1). [corrected after refereeing, S1: the first version said
+   "Zimmermann-type relations ... for this content"] Referee: certified for uniform shifts from -14 to +55 at all
+   five points, for h = f^2 (+7.3) and y3^2 (+5.5), and for the leading order of a partial reduction (other
+   couplings off). Zeros exist for shifts <= -17.5 (none infrared-stable found) and >= +80 (infrared-stable,
+   potential negative along D5); no coupling of the model runs that fast.
+
+ADDED AFTER REFEREEING (10 Nov)
+D6 (referee's additions to D2, D3 and R1, R2; working/referee_qfp.txt items S3, N2, N3, N6).
+   - D3: where A is singular the bound still holds with the pseudo-inverse if b lies in the range of A. This is so
+     at D5, which certifies P1 with m = 0.291, and at Phi_diag, which certifies every f at y3 = 0.458 with m = 0.043
+     (the Majorana coupling does not enter the bidoublet's source or anomalous dimension). Convex combinations of
+     directions are certificates too; the referee's best at P1 gives 0.358. Confirmed for D5 and Phi_diag by
+     qfp/qfp_postreferee_checks.py (b outside the range of A: below 1e-14).
+   - R2: from the random starts the flow's cap is reached within about 9 to 14 e-folds; most starts are unbounded
+     potentials, which blow up towards the infrared. The flows add little to the certificate.
+   - R1: A3's classifier had no positive control in the run. The referee's: it converges 40 of 40 on a known
+     ultraviolet-stable zero with the flow reversed, and 39 to 51 of 60 on infrared-stable zeros of nearby systems.
+   - qfp_certificate.py's docstring numbers its two additions D1 and D2; they are D2 and D3 here.
+D7 (the main session's checks of the referee's findings; qfp/qfp_postreferee_checks.py,
+   postreferee_checks_run1_output.txt). M1: four best indices (14704, 4601, 6863, 12244); 14704 alone gives 0.071 to
+   0.249 at the twelve sets. M2: the library's best margin is +0.005 at f = 1.44 and -0.010 at f = 1.46. S3: D5 0.2913,
+   Phi_diag 0.0426 at f = 0, 1, 2 and 3.5. The Yukawa corner: gauge off, f = 1, y3 = 1: 19 zeros in E, one
+   infrared-stable in all 37 couplings, its potential unbounded (global minimum -0.077 in units of the mean |V|, at a
+   spread Delta_R + Delta_L direction; D5 high); W1's gauge couplings with f = 4, y3 = 2: 11 zeros, one
+   infrared-stable in all 37, unbounded along the bidoublet; with f = 3.5, y3 = 2: no zero from 300 starts.
+VERDICT AFTER REFEREEING: QFP-NONE stands. The scope is as corrected above: at the record's couplings.

@@ -1,0 +1,182 @@
+CHECK IH: the benchmark's light Higgs during inflation, computed. PROTOCOL, 24 Nov 2026.
+Written before any IH computation. Frozen with the marker below; witness FREEZE_WITNESS_IH.txt.
+
+0. WHY
+ - Check VC (../vacuum_caveats_vc_2026-11-23/, refereed; DISPOSITIONS_VC precede), Part H and F1.
+   - With xi = 1/6 for every scalar (the record's framework, TC l.116-117), inflation de-tunes K1's light Higgs through
+     the D5 vev: m^2 = 2 H^2 (1 - K/2B) = -0.44 H^2 at x = mu/m_R = 1 (one loop, convention F, K/2B = 1.2210).
+   - VC estimated that the light Higgs survives only for H_inf below about 1e9 GeV, 0.05-0.1 of the SM's MS-bar
+     instability scale Lambda_I = 1.0-1.9e10 GeV. That was an ESTIMATE, and it is the SM's bound without a curvature
+     coupling.
+   - F1: K1's recorded history fixes m_phi = 1.3494e10 GeV (GLJN4_REPORT l.152). The record's declared inflatons
+     therefore have H_inf >= m_phi / 2 = 6.747e9 GeV (plateau; a quadratic minimum has H_end = m_phi / sqrt3 =
+     7.79e9 GeV), about 7 times above the estimate.
+ - Check LD (../light_direction_ld_2026-11-23/, refereed): the matching along the one-loop light direction r1. Its
+   quartics and its plane's B and K are the inputs here. By hand from them, (1/6)(1 - K/2B) is -0.0329 at x = 1 (two
+   loops), -0.0247 and -0.0533 at x = 0.5 and 2 (treatment (b)), and -0.0659, -0.0368, -0.0042 at one loop
+   (x = 0.5, 1, 2). The matching-scale spread is the record's B uncertainty (computation CB).
+ - The author, 24 Nov 2026, chose "Inflation calculation": replace VC's estimate by a computation.
+
+1. QUESTION
+ During inflation with xi = 1/6 for every scalar, what is the largest Hubble rate H_max at which K1's light Higgs
+ survives the last N = 60 e-folds, with the one-loop curved-space potential, RG-improved? Does K1's recorded history,
+ H_inf >= H_K1 = 6.747e9 GeV, meet it?
+
+2. METHOD (fixed now)
+ Setting: K1 exactly as in Checks BV, VC and LD. Below the matching scale x m_R the light Higgs is the SM Higgs doublet,
+ with an effective curvature coupling xi_eff; h and H stay far below m_R (h <= 0.2 x m_R). The earlier checks' code
+ (vc_common, ld_x, ld_common, glh_lib) is imported read-only. Nothing outside this folder is edited.
+ 2.1 Part A: the curvature coupling at the matching scale.
+  - Tree level: every scalar has (1/2) xi R |phi|^2 with xi = 1/6 and R = 12 H^2 (exact de Sitter). The D5 vev
+    responds. At linear order in R the light multiplet's mass is m^2 = xi_eff R, with
+    xi_eff = xi_d - (K/2B) xi_D5 = (1/6)(1 - K/2B), K = (1/2) d m_light^2 / d s^2 and B = m_s^2 / (8 s^2) at the
+    vacuum (Check VC's diagnostic).
+  - K and B are the record's, from Check LD's plane along r1:
+    - central: the two-loop values at x = 1 (out/ld_bv_r1.json, x = 1, 'two': K_eff, B_eff; (b) = (a) at x = 1);
+    - variations: the one-loop values at x = 1 ('one'), and treatment (b) at x = 0.5 and 2 (out/ld_btreat.json rows:
+      K, B).
+  - One-loop curvature thresholds delta_thr(x), on Check VC's subspace X at x = 0.5, 1, 2:
+    - Convention H (heavy-only), at X's joint vacuum and tuning with the projection on r1. Check LD's ld_dir.json
+      'joint' points are the starts; light_direction and retune_joint('H') are repeated until s0 and r1 each move by
+      less than 1e-9 (at most 4 rounds).
+    - In curved space the one-loop masses shift (Markkanen, Nurmi, Rajantie, Stopyra, JHEP 06 (2018) 040, Landau
+      gauge):
+      - scalars: M^2 + (xi - 1/6) R, no shift at xi = 1/6;
+      - each real vector field splits into (n, theta, c) = (1, 1/12, 3/2), (3, 1/12, 5/6), (-1, -1/6, 3/2), with mass
+        M^2 + theta R;
+      - each Weyl fermion eigenvalue: (n, theta, c) = (-2, 1/12, 3/2).
+      The R^2 ln M^2 terms are dropped.
+    - Linear in R this adds, over convention H's projected spectra (heavy vector eigenvalues m_v^2, heavy Weyl
+      eigenvalues m_f^2, mu = x m_R):
+      dV_R(y) = R/(64 pi^2) [ sum_v m_v^2 (ln(m_v^2/mu^2) - 2/3) - (1/3) sum_f m_f^2 (ln(m_f^2/mu^2) - 1) ].
+    - The direct response, at H/m_R in {0.005, 0.01, 0.02}:
+      - minimise V_H(y) = V(y) + H^2 |y|^2 [+ dV_R(y) at R = 12 H^2] over (s, s_L) at d = 0, from the vacuum;
+      - m^2(H) is the lowest level of the doublet block of V_H's X-Hessian there (central differences of the analytic
+        gradient, step 1e-4);
+      - xi(H) = m^2 / (12 H^2); xi_dir is the intercept of the least-squares fit xi(H) = xi_dir + a H^2.
+    - delta_thr(x) = xi_dir(with dV_R) - xi_dir(without).
+  - xi_eff(x m_R) = (1/6)(1 - K/2B) + delta_thr(x), with the K and B of the case.
+ 2.2 Part B: the SM below the matching scale.
+  - Two-loop SM running of g1, g2, g3, y_t, lambda (GL-W's beta_sm and sm_init via glh_lib, as Check VC's
+    lambda_sm_trajectory). Central M_t = 172.57 GeV, alpha_s = 0.1180. lambda is fixed in one of two ways:
+    (i) the benchmark: lambda(x m_R) is the case's matched quartic (central: Check LD's two-loop lambda at x = 1,
+        -0.0086458, M_h = 125.17 GeV), with lambda(M_t) solved by brentq;
+    (ii) observed: lambda(M_t) = 0.12604 - 0.00004 (M_t - 173.34) + 0.00206 (M_h - 125.15), M_h = 125.20 GeV (the
+         record's conversion, inverted).
+  - One-loop running of xi from xi(x m_R) = xi_eff(x m_R) downwards:
+    16 pi^2 d xi / d ln mu = (xi - 1/6)(12 lambda + 6 y_t^2 - (9/2) g2^2 - (3/2) g'^2), with g'^2 = (3/5) g1^2.
+ 2.3 Part C: the inflationary potential and survival.
+  - V(h; H) = (1/2) xi(mu) R h^2 + (1/4) lambda(mu) h^4 + [V1(h) - V1(0)], both V1 at the same mu. R = 12 H^2, and
+    mu^2 = h^2 + R (central). V1 = 1/(64 pi^2) sum_i n_i M_i^4 [ln(|M_i^2| / mu^2) - c_i] over (n, M^2, c):
+    - W: (2, g2^2 h^2/4 + R/12, 3/2), (6, g2^2 h^2/4 + R/12, 5/6), (-2, g2^2 h^2/4 - R/6, 3/2);
+    - Z: (1, G h^2/4 + R/12, 3/2), (3, G h^2/4 + R/12, 5/6), (-1, G h^2/4 - R/6, 3/2), with G = g2^2 + g'^2;
+    - top: (-12, y_t^2 h^2/2 + R/12, 3/2);
+    - Higgs: (1, 3 lambda h^2 + (xi - 1/6) R, 3/2); Goldstones: (3, lambda h^2 + (xi - 1/6) R, 3/2).
+    The couplings are taken at mu. The field is not rescaled by its anomalous dimension; Delta V does not change under
+    that rescaling.
+  - Stationary points, on a log grid of h from 1e-2 H to 0.2 x m_R (4000 points), from the sign changes of dV/d ln h
+    (central differences, step 1e-4 in ln h), refined by brentq:
+    - h_min = 0 if dV/dh > 0 at the first grid point; otherwise the first crossing from - to +;
+    - h_bar = the first crossing from + to - above h_min;
+    - no minimum with a barrier above it: B = 0 (classical roll); a minimum with no barrier below 0.2 x m_R: B = inf
+      (flagged as safe within the EFT range).
+  - B(H) = 8 pi^2 [V(h_bar) - V(h_min)] / (3 H^4). The light Higgs survives if B >= 3N, with N = 60, i.e. B >= 180
+    (Check VC's H_M criterion).
+  - H_max: on 101 log-spaced H from 1e7 to 1e12 GeV, take the largest grid H with B >= 180 and the next grid H, then
+    bisect in ln H to 1e-6. H_cl, the largest H with a barrier (B > 0), is found the same way. A non-monotonic B on the
+    grid is flagged.
+ 2.4 Part D: K1's history, and what would rescue it (central inputs unless stated).
+  - H_K1 = 6.747e9 GeV: the ratio H_K1 / H_max; B(H_K1), with h_min and h_bar there.
+  - A small-field inflaton: the needed m_phi / H = 1.3494e10 GeV / H_max.
+  - Curvature couplings: xi_req is the xi(m_R) at which B(H_K1) = 180 (bisection on [xi_eff, 0.3]). Converted with the
+    central K/2B, as a tree-level linear response (the one-loop scalar curvature terms for xi != 1/6 are not included):
+    - xi_d,req = xi_req + (K/2B)/6 - delta_thr, at xi_D5 = 1/6;
+    - xi_D5,req = (1/6 + delta_thr - xi_req)/(K/2B), at xi_d = 1/6.
+  - The top mass: M_t,req is the M_t at which H_max = H_K1, at fixed M_h = 125.20 GeV (way (ii); bisection on
+    [168, 172.57] GeV).
+  - The part of the declared class's range [H_K1, 3e11 GeV] with H <= H_max.
+ 2.5 Variations. Each changes one thing from the central case; with the central case they decide the label.
+  - V1, V2: M_t = 172.28 and 172.86 GeV (PDG +-1 sigma), way (ii) with M_h = 125.20 GeV;
+  - V3, V4: alpha_s = 0.1171 and 0.1189, way (ii);
+  - V5: way (ii) at the central M_t and alpha_s (M_h = 125.20 GeV);
+  - V6: one-loop matching at x = 1 (Check LD's one-loop K_eff, B_eff and lambda -0.0097888, M_h 124.82 GeV);
+  - V7, V8: matching at x = 0.5 and 2 (treatment (b): ld_btreat.json's K, B and lambda_b; delta_thr(x); running from
+    x m_R);
+  - V9: delta_thr = 0;
+  - V10, V11: mu^2 = (h^2 + R)/4 and 4 (h^2 + R);
+  - V12: flat-space loops (theta = 0 for the vectors, the ghost parts and the top; scalar masses kappa h^2 + xi R);
+  - V13, V14: N = 50 and 70 (B >= 150 and 210).
+ 2.6 Readings beside the labels:
+  - xi_eff and delta_thr at each x; xi(mu) at 1e10 GeV;
+  - the flat one-loop turnover Lambda_eff, the lowest h above 1e6 GeV where V(h; R = 0) < 0 (mu = h), against the
+    MS-bar Lambda_I (lambda(mu) = 0) of the same profile and Check VC's values;
+  - H_cl; h_min and h_bar at H_max; every variation's H_max and H_cl.
+
+3. CONTROLS (must pass before any label)
+ - IH-C1 (Check VC reproduced): vc_common.Sub(1.0) with retune_joint('F') gives K/2B = 1.2210 (+-5e-5), and
+   m^2/H^2 = -0.44208 (+-2e-5) at H = 0.005 m_R (vc_h_diag_run1_output.txt).
+ - IH-C2 (the response on X): at x = 0.5, 1, 2 (convention H, no dV_R):
+   - xi_dir agrees with (1/6)(1 - K/2B) from X's own K and B (Check VC's diagnostic method: m_s^2 the (s, s) element
+     of the X-Hessian at the vacuum, K from the lowest doublet level at s0 +- 1e-3) to 1e-3 relative or 2e-5 absolute,
+     whichever is larger;
+   - X's K/2B agrees with Check LD's one-loop plane K_eff / (2 B_eff) at the same x to 2e-3 relative.
+ - IH-C3 (the SM side): with lambda(m_R) = -0.009984 and Check BV's x = 1 one- and two-loop quartics, Lambda_I and
+   lambda(M_t) reproduce Check VC's out/vc_h.json to 1e-8 relative.
+ - IH-C4 (the curved-space V1):
+   - (a) at R = 0 it equals the flat SM CW potential (W 6(ln - 5/6), Z 3(ln - 5/6), top -12(ln - 3/2), Higgs and
+     Goldstones (ln - 3/2)) to 1e-12 relative;
+   - (b) one-loop RG consistency. Take the one-loop beta_lambda, beta_xi above, and the Landau-gauge anomalous dimension
+     gamma = (3 y_t^2 - (9/4) g2^2 - (3/4) g'^2)/(16 pi^2). Then
+     E(h, R) = -2/(64 pi^2) sum n_i M_i^4 + (1/4) beta_lambda h^4 + (1/2) beta_xi R h^2 - gamma (xi R h^2 + lambda h^4)
+     must satisfy |E(h, R) - E(0, R)| <= 1e-10 of its largest term, at five random points.
+ - IH-C5 (dV_R on X):
+   - (a) its analytic gradient matches central differences (step 1e-5) to 1e-6 relative, at the x = 1 vacuum and at
+     one random point of X;
+   - (b) its R-coefficient matches d/dR of the shifted-mass V1 at R = 0 (+-1e-6 m_R^2) to 1e-5 relative.
+ - IH-C6 (the stationary-point finder): on V = -h^2/2 + 5h^4/4 - 2h^6/3 it returns h_min = 1/2, h_bar = 1 and
+   Delta V = 27/192, to 1e-9.
+
+4. LABELS (frozen)
+ - IH-SAFE: H_max >= H_K1 in the central case and in every variation V1-V14.
+ - IH-VIOLATED: H_max < H_K1 in the central case and in every variation.
+ - IH-MARGINAL: otherwise.
+ - Reading for the record:
+   - IH-VIOLATED confirms VC-H-VIOLATED as computed;
+   - IH-SAFE overturns it for the lightest corner of the declared class;
+   - IH-MARGINAL makes it depend on the inputs the failing (or passing) variations name.
+
+5. PREDICTIONS (main session, before any run; scored as written)
+ Q1 The controls pass after debugging (85 %).
+ Q2 xi_eff(m_R) in the central case lies in [-0.045, -0.020] (85 %).
+ Q3 |delta_thr(1)| < 0.005 (70 %).
+ Q4 |xi(1e10 GeV) - xi(m_R)| < 0.005 in the central case (90 %).
+ Q5 The central profile's flat one-loop turnover Lambda_eff is at least 3 times its MS-bar Lambda_I (60 %).
+ Q6 The central H_max lies in [1e9, 1e10] GeV (75 %).
+ Q7 The central H_max exceeds Check VC's estimate of 1e9 GeV (70 %).
+ Q8 The central H_max is below H_K1 (80 %).
+ Q9 Label: IH-VIOLATED 45 %, IH-MARGINAL 50 %, IH-SAFE 5 %.
+ Q10 The needed m_phi / H lies in [2, 15] (65 %).
+ Q11 xi_req lies in [-0.03, +0.03] (65 %).
+ Q12 The curved-space loop terms (V12 against the central case) move H_max by less than 20 % (80 %).
+ Q13 Nothing lowers the input count (99 %).
+
+6. LIMITS (stated now)
+ - The potential: the one-loop curved-space potential (Markkanen et al., Landau gauge), RG-improved with two-loop SM
+   running and one-loop beta_xi.
+   - Two-loop curved-space terms are not included.
+   - The R^2 ln M^2 terms are dropped. They depend on h only through ln M^2 and carry R^2/(64 pi^2).
+   - The field is not rescaled by its anomalous dimension. Delta V does not change under that rescaling; the scale
+     identification it would shift is covered by V10 and V11.
+ - xi_eff: the tree-level response with the record's K and B, plus one-loop curvature thresholds. Two-loop curvature
+   terms are not included. Its spread over the matching scale is the record's B uncertainty, carried by V6-V8.
+ - Inflation: exact de Sitter (constant H) over the last N e-folds.
+   - Slow roll and non-plateau histories H(N) are not modelled. For a quadratic inflaton, H during the last 60 e-folds
+     exceeds H_end, which only tightens the condition.
+   - The criterion is the Hawking-Moss / stochastic exponent B >= 3N (Check VC's H_M). Prefactors, the doublet's h^3
+     measure and the exact light-cone counting shift B by O(ln) units; they are not included.
+ - The EFT below x m_R: the heavy sector enters only through xi_eff and lambda. Operators suppressed by h^2/m_R^2 are
+   dropped. The heavy fields follow adiabatically (m_R >> H, m_phi).
+ - After inflation (reheating, the oscillating R, thermal masses): not computed. Check VC's after-inflation results
+   stand.
+ - Nothing outside this folder is edited before the referee, except memory.
+----- marker: everything above this line is frozen -----

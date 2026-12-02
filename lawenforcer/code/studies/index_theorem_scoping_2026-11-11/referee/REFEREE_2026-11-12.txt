@@ -1,0 +1,235 @@
+REFEREE REPORT -- cavity converse for walls inside the photon sphere
+Files refereed: PROOF.md, ADS.md sections 1-3, WALL.md sections 1-2 (NOTE.md as background)
+Written 12 Nov 2026 (session date 11 Nov). Independent referee; nothing outside referee\ was edited; nothing committed.
+
+=====================================================================================================================
+VERDICT
+=====================================================================================================================
+1. The theorem as worded (4D, static spherical, s >= 0, r_h < R < 3m/2, alpha in (-2,-1/2): no eigenvalue mu != 0
+   with Re mu <= 0) is CORRECT as far as I can establish. I re-derived every step of both proofs and found no error.
+2. No MUST finding. Six SHOULD findings: the mu = 0 gap (which closes in three lines with the authors' own barrier,
+   and which the Corollary needs), unstated steps in the reduction to the secular equation, unstated hypotheses of
+   the representation theorem, an avoidable convergence assumption in the scalar side, two novelty statements that
+   are already in the literature, and one piece of prior art that must be cited (Gregory-Ross).
+3. Independent numerics (my own collocation and initial-value codes, and the 15 Oct engine) agree with the authors'
+   W to 3e-13 and show no violation of any claimed inequality at about 7,400 points, and no eigenvalue with
+   Re mu <= 0 in 35 engine cases with R < 3m/2.
+
+=====================================================================================================================
+FINDINGS
+=====================================================================================================================
+
+MUST: none.
+
+---------------------------------------------------------------------------------------------------------------------
+SHOULD
+---------------------------------------------------------------------------------------------------------------------
+
+S1. mu = 0 is excluded from the theorem but the Corollary and the surrounding text need it; it can be closed.
+  Location: PROOF.md Theorem, Corollary ("positive heat capacity implies stability"), section 8 item 1.
+  What is wrong: "stability under the LMS rule" requires Re mu > 0 for every physical mode. A zero mode is not
+    excluded by the theorem, so the Corollary is not proved as worded. Section 8 item 1 says the flat case "was not
+    re-derived" and says nothing about AdS, where mu = 0 is also excluded by the theorem's wording although the
+    decomposition does not degenerate there.
+  How established, and the fix (I re-derived this by hand; numerics in ref6_zero_mode_thermo.py):
+    A zero mode is by definition on the slice (P^dag h = 0; for mu = 0 this is an assumption, not a consequence).
+    (a) AdS (kappa < 0). The trace lemma gives L = kappa/(1+lam) < 0, t = [(n-1)L - n kappa] phi with a non-zero
+        bracket, h_c = (1+n lam) Hess(phi) (c0 = 0), E(h_c) = 0, and the remainder is the regular TT solution at
+        mu = 0. For L < 0 the regular phi has phi'(R) > 0 (from (r^2 f phi')' = -L r^2 phi), so the two wall
+        conditions force a_T/c_T = (f'/2)/(f/R), i.e. f + q m(R) = 0, i.e. W(0) = infinity. The barrier of
+        section 5 gives m < -1/3 < -f/q. So there is no zero mode.
+    (b) Flat. L = 0, t is a regular radial harmonic function, hence a constant t0. E(t0 g/4) = 0 when kappa = 0,
+        and t0 g/4 is on the slice, so h - t0 g/4 is the regular TT solution at mu = 0. The wall conditions give
+        a_T = c_T = -t0/4, i.e. b + 3c = 0, i.e. m(R) = -1/3. At mu = 0, s = 0 the barrier is strict
+        (9 f r Delta m' = -2 Delta^2 < 0 at m = -1/3), so m(R) < -1/3 for R < r*. No zero mode.
+        Note the flat criterion is m(R) = -1/3, not W(0) = 0: at R = r* numerator and denominator of W vanish
+        together (W -> R/f = 4.5 r_h), which is York's zero mode.
+    Numerics: flat r_h = 1, m(R; mu=0) = -0.9845, -0.8133, -0.4895, -0.3501, -0.3350 at R/r* = 0.733, 0.867,
+        0.967, 0.9967, 0.9997 (tends to -1/3 from below); AdS W(0) finite and below 3R/q in all cases.
+  Proposed fix: add (a) and (b) as a lemma and state the theorem as "no eigenvalue with Re mu <= 0". Then the
+    Corollary is proved as worded (in the static spherical sector, for eigenvalues).
+
+S2. The reduction "eigenmode => root of -W = x_lam" omits steps that the proof needs. All of them hold.
+  Location: PROOF.md section 2; WALL.md section 1 (whose own caveat says the TT-remainder step is assumed).
+  What is missing:
+    (i) The bulk eigen-equation is never written. It is 2E(h) = mu G_lam h with NO Lagrange-multiplier term:
+        Q(Pxi, h) = 0 and G(Pxi, h) = 0 for h on the slice, so the weak equation on the slice extends to all test
+        tensors with Dirichlet data. (The Hessian with the Gibbons-Hawking-York term has no wall term when both
+        arguments have a = c = 0.) Everything else in section 2 rests on this.
+    (ii) The elimination that gives -W = x_lam divides by phi(R), by (f'/2)c_T - (f/R)a_T, and by mu. The
+        invariant statement is the 2x2 determinant
+            -(mu/(n-2)) (c_T - a_T) + Phi [ (f'/2) c_T - (f/R) a_T ] = 0   (times phi(R)).
+        phi(R) = 0 needs L in the Dirichlet spectrum, i.e. L real and positive, i.e. mu real and positive: excluded.
+        The denominator of W cannot vanish in the closed left half-plane (Im m != 0 off the axis; m < -1/3 on it).
+        b(R) != 0 follows from the Green identity (complex mu) and the second barrier (real mu <= 0). R != r* is
+        needed (f'/2 != f/R) and is in the hypothesis.
+    (iii) "t = 0 => h = 0" uses that the system is regular at R (true for R != r*).
+    (iv) The argument that E(h_c) and G_lam h_c are proportional "because both are divergence-free combinations"
+        is correct (div[A phi g + B Hess phi] = [A + B(kappa - L)] grad phi) but is weaker than what is true and
+        fails to fix the factor exactly at the exceptional L. The direct computation is two lines:
+            2E(h_c) = (n-2) c0 [ -Hess phi + (kappa - L) phi g ],   G_lam h_c = (1+n lam)[ Hess phi + (L - kappa) phi g ],
+        so mu = -(n-2) c0/(1+n lam) with c0 = (1+lam)L - kappa. Use that.
+    (v) The tau-odd component h_{tau r}(r) belongs to the static spherical sector and is not mentioned. It is pure
+        gauge (xi_tau = f * integral of k/f, vanishing at the wall after adding a multiple of the Killing field);
+        LMS set it to zero by their eq. (3.24).
+  How established: by hand; (iv) also by computer algebra from a direct linearisation of G_ab + Lambda g_ab
+    (ref1_tt_derivation.py: residual of 2E(h_c) - mu G_lam h_c is [0,0,0,0]; trace and slice condition exact).
+  Proposed fix: state (i)-(v) in section 2. None changes the result.
+
+S3. Section 6 (representation theorem): two hypotheses are used but not established in the text.
+  Location: PROOF.md section 6 (and section 4, last paragraph).
+  What is missing: (a) that W is meromorphic in mu, in particular analytic in a neighbourhood of every point of
+    (-inf, 0] including mu = 0 -- needed to put the support of the measure in (0, inf); (b) that the Mobius map from
+    m to W has no pole for Im mu != 0. Both hold: the regular solution at the bolt is an entire function of mu
+    (Frobenius exponents 0 and -1 for b + c, recursion polynomial in mu; the larger exponent carries no logarithm),
+    b(R) != 0 off the axis by the Green identity, and f + q m != 0 because Im m != 0.
+    Boundedness on the negative axis (0 < W < 3R/q) and the absence of a linear term ARE established: on the
+    negative axis the integral term is monotone and bounded, so beta = 0 and integral dρ/t converges at infinity.
+    The final inequality Re[mu/(t - mu)] <= 0 is right.
+  How established: read and re-derived by hand; numerics: Im W < 0 at 4,368 upper-half-plane points (both quadrants), Re W >= W(0)
+    at 3,072 points, minimum margin -3e-16 (ref4_log.txt).
+  Proposed fix: one paragraph. Alternatively drop section 6 in favour of the second proof (ADS.md section 2), which
+    needs none of this and which I also verified (see the verification list).
+
+S4. The Neumann-to-Dirichlet expansion is unnecessary, and its convergence is listed as assumed.
+  Location: PROOF.md section 3, section 8 item 2; WALL.md section 2.
+  What is wrong: nothing in the conclusion. The expansion is correct (wall factor R^2 f(R), positive weights
+    psi_k(R)^2; I confirmed it numerically with an independent Galerkin Neumann spectrum: 121 terms reproduce
+    1/Phi to 5 digits, convergence like 1/N), and convergence follows from the Herglotz property of 1/Phi and its
+    decay as L -> -inf. But the proof leaves this as an assumption.
+  Proposed fix (replaces the expansion; I derived it): multiply -Lap phi = L phi by conj(phi) and integrate from the
+    bolt (no bolt term for the regular solution):
+        R^2 f(R) conj(phi) phi' |_R = D - L N,   D = int r^2 f |phi'|^2 >= 0,   N = int r^2 |phi|^2 > 0.
+    With -L = A' + B u, A' = |kappa|/(1+lam) >= 0, B = sigma/(1+lam) > 0, u = -mu:
+        x_lam * u * R^2 f |phi(R)|^2/(n-2) = (D + A' N) + B N u.
+    Hence x_lam = const * [ (D + A'N)/u + B N ], which has positive real part for Re u >= 0, u != 0, and
+    x_lam u has argument between arg u and 0. This is the statement of step 2 and the argument bound used in
+    ADS.md section 2, with no series. phi(R) != 0 because D - L N = 0 would need L = D/N real and positive.
+  Signs checked across the window, flat and AdS: 1 + lam in (0, 3/4), 1 + 4 lam in (-3, 0), sigma > 0, B > 0,
+    A_k >= 0 with A_0 = 0 only in flat space, where the k = 0 term is the constant 1/B. Correct.
+
+S5. Two novelty statements are already in the literature.
+  Location: PROOF.md section 8 item 5 ("York's radius equals the photon sphere in every dimension ... York's 1986
+    paper may already note the coincidence ... not checked"), and the framing of the photon sphere as a finding.
+  What I found: the d-dimensional statement is published. Andre and Lemos, arXiv:2101.11010 (PRD 103, 064069),
+    abstract: "The photon sphere radius divides the stability criterion"; the same authors for d = 5 in
+    arXiv:2006.10050. Gregory and Ross (hep-th/0106220, eq. 11 and below) already give the d-dimensional threshold
+    r_b^(d-3) > (d-1)/2 * omega M for negative specific heat. I re-derived the identity myself: both conditions are
+    (n-3) x = 2(1 - x) with x = (r_h/R)^(n-3), so (R/r_h)^(n-3) = (n-1)/2. The claim is true and not new.
+    I could not read York 1986, so whether York himself remarks on the photon orbit is still unchecked.
+  Proposed fix: cite Andre-Lemos and Gregory-Ross; do not present the coincidence as an observation of this note.
+
+S6. Prior art for the TT side must be cited, and it gives the function W a known meaning.
+  Location: PROOF.md sections 1, 4, 5; WALL.md section 1; "Novelty: not checked" in section 8 item 7.
+  What I found (read: Gregory-Ross full text, by PDF extraction): Gregory and Ross reduce the static spherical TT
+    Lichnerowicz problem on Schwarzschild to one ODE, note the singular point at r = 3M and that the solution is
+    regular through it, impose "induced metric fixed up to a displacement of the wall", their eq. (25)
+    H0(b) = M H1(b)/(3M - 2b), and find numerically that a negative mode exists only for r_b > 3M.
+    In the notation here that boundary condition is exactly (f'/2) c - (f/R) a = 0, the vanishing of the
+    denominator of W (I checked: with c = -(a+b)/2 it gives a = M b/(3M - 2R)). So THE POLES OF W ARE THE
+    GREGORY-ROSS EIGENVALUES. Sections 4-5 of PROOF.md therefore contain, as a by-product, an analytic proof of
+    their numerical result on the stable side: for R < 3M their problem has only real positive eigenvalues. I did
+    not verify this identification numerically against their figure.
+  Novelty of the theorem itself: I found no analytic proof in LMS 2310.08555 (read in full text: numerical only;
+    footnote 4 "we do not have an analytic proof" refers to reality of the lowest modes), none in Marolf-Santos
+    2202.11786 (read via ar5iv, first 100,000 of 120,000 characters: numerical; they ask for "a more general
+    abstract argument"), and none in two web searches for later work. The secular equation and the h_c mode I did
+    not find anywhere. This is absence of evidence from a limited search, not a literature review.
+  Proposed fix: cite Gregory-Ross (and Allen 1984, Prestidge for AdS) in sections 1 and 4, and state the
+    by-product.
+
+---------------------------------------------------------------------------------------------------------------------
+COULD
+---------------------------------------------------------------------------------------------------------------------
+
+C1. PROOF.md section 8 item 2, "no eigenvalue" versus stability. In the radial sector the spectrum is the zero set
+    of an analytic secular function, so it is discrete and consists of eigenvalues (possibly with Jordan blocks,
+    which still have eigenvectors). "No eigenvalue with Re mu <= 0" is therefore the right notion for the LMS
+    criterion. Say so. Separately, the LMS rule is only defined when the operator is diagonalisable; the theorem
+    does not address that (LMS's "bubble walls"), and should say it does not.
+C2. State n = 4 in the theorem itself, and that "eigenvalue" means a physical mode (on the slice W-perp, Dirichlet
+    data a = c = 0, regular at the bolt). The LMS wall condition P^dag h = 0 (their 3.30/3.32) is then automatic
+    for mu != 0 by the Bianchi identity, and for mu = 0 by definition of the slice: nothing is lost.
+C3. secular.py comment: the singular solution at the bolt is not "log-divergent"; b + c has a simple pole
+    (exponent -1). Harmless: the regular solution is the one integrated.
+C4. ADS.md section 3 (criterion at any R): needs "W defined (b(R) != 0, f + q m != 0), R != r*, and mu = 0 treated
+    separately" added to its hypotheses.
+C5. PROOF.md section 5: say explicitly that the regular solution has m(r_h) = -1 exactly and is continuous on
+    [r_h, R], so it starts strictly inside (-inf, -1/3) and inside 1/m < 0; the singular coefficient of the
+    Riccati equation at the bolt is u m (1+m)/(f r), which vanishes at m = -1. The barrier argument is valid there.
+C6. ADS.md section 2, last line: "the negative real axis is handled as in PROOF.md section 5" is enough and leaves
+    no gap: on the axis x_lam > 0 is real and 0 < W < 3R/q, so -W = x_lam is impossible. Only section 5 is used,
+    not sections 4 or 6, so the second proof is independent of the representation theorem. Say "section 5 only".
+C7. PROOF.md Result: "In AdS the theorem covers every cavity with R < r*" -- add that every such cavity is
+    thermodynamically stable (I checked dT_loc/dr_h > 0 at 8,000 points with R < r*, s from 0 to 10), so there is
+    no conflict with statement A'.
+
+=====================================================================================================================
+WHAT I VERIFIED, AND HOW
+=====================================================================================================================
+"Re-derived" = by hand or with my own fresh code; "read" = read and found plausible only.
+
+Item 1, the TT system.  RE-DERIVED (ref1_tt_derivation.py, ref1_log.txt).
+  Method different from the authors': perturb the metric, compute Ric(g + eps h) directly, differentiate; for TT h,
+  2 delta(Ric - kappa g) = (Delta_L - 2 kappa) h = (-nabla^2 - 2 Rm) h. Divergence derived by hand and confirmed.
+  - b' = -[(f+u) b + Delta c]/(f r): exact.  c' = [(mu r^2 - 2f) b - 2(Delta+1) c]/(r Delta): exact (from the rr
+    equation, which has no c''). The tau-tau, theta-theta and phi-phi equations vanish identically on the system.
+  - Bolt: exponents 0 and -1 for b + c; regular solution has c = -b, i.e. a = b. First-order coefficients
+    c1 = (mu r_h^2 + 2u_h + 2)/(r_h u_h), b1 = (-4/r_h - c1)/2 re-derived by hand.
+  - Normalisation: with s = -1, m = 0 (static patch of S^4) the same system, regular at pole and horizon, has
+    eigenvalues 10, 28, 54, 88, 130 = l(l+3), l even (ref3_numerics.py N). So mu is normalised as claimed, and
+    the engine's Hess = (h, (Delta_L - 2kappa) h) on TT (checked by hand from its docstring conventions).
+Item 2, decomposition and secular equation.  RE-DERIVED by hand and by computer algebra; see S2.
+  h_c on the slice, trace, eigenvalue mu(L), sign of sigma, exceptional value mu = -kappa(n-2)/(n-1): all correct.
+  Wall components of Hess phi: (f'/2) phi' and (f/R) phi': correct. Secular equation and W in (b, c): correct.
+  LMS boundary conditions read in the LMS paper (eqs. 3.24-3.33): a = c = 0 at the wall, P^dag h = 0 at the wall,
+  a = b and smoothness at the horizon, h_{tau r} = 0. They are correctly represented.
+  With my own W (collocation) and my own Phi, |W + x_lam|/max is below 3e-3 at all of the roughly 170 lowest engine eigenvalues
+  tested and below 1e-6 at most (ref3_log_E.txt); the larger residuals are at the 4th-5th eigenvalue for R near r*
+  and I attribute them to resolution, not checked further.
+Item 3, scalar side.  RE-DERIVED (S4), plus numerics with my own Riccati code (ref5): Re x > 0 and
+  0 <= arg x <= pi - arg mu at 2,380 points (7 geometries, alpha = -0.51 ... -1.99), no failure; fails at 96 of 120
+  points for alpha = -0.3 and -2.3, as it should.
+Item 4, Green identity, Nevanlinna, barriers, representation.  RE-DERIVED.
+  tr M0 = -k'/k, k r/Delta = rho, Riccati equation, both barrier identities: exact by computer algebra.
+  Mobius determinant: dW/dm = R(3f - q)/(f + q m)^2 = -R Delta/(2 (f+qm)^2): by hand. Representation step: S3.
+Item 5, second proof.  RE-DERIVED.
+  (E1) and the monotone quantity: exact by computer algebra. Bolt terms vanish (k ~ f, regular solution bounded,
+  integrands integrable). Formula for Im(mu W): by hand, agrees with the authors'. Chain for P: by hand,
+  (3w-1)(qw-f) expands correctly, uses a1 > 0, j > 1/3, q > 3f. Edge cases: Re mu = 0 is covered (w = j);
+  Im mu -> 0 is not needed because the real axis is separate (C6). Numerics: a1 > 0, j > 1/3 (minimum 0.3988 on my
+  grid), P > 0 at 3,072 points, no failure.
+Item 6: see S1, C1.   Item 7: see S5 and C7; York's flat-space statement checked against Gregory-Ross eq. (8).
+Item 8: see S5, S6.
+
+Numerical spot checks (none uses the authors' integrator except for the comparison in the first line):
+  (a) W(mu): my Chebyshev boundary-value collocation agrees with ads_beyond.solve_bc to 3e-13 and with
+      secular.theta_TT to 1e-8 at 36 points (6 geometries, 6 complex mu each). My own initial-value code
+      (DOP853 and Radau) agrees with the converged collocation at all 477 subsample points where the latter
+      converged (ref4_log.txt).
+  (b) Engine, R < 3m/2: AdS r_h = 1 with R = 2.5, 2.9, 1.3; r_h = 0.3, R = 0.45; r_h = 3, R = 12; flat R = 1.25,
+      1.45; alpha = -0.55, -0.8, -1.0, -1.4, -1.9; N = 36 and 48. n_lms = 0 in all 35 cases; min Re mu identical
+      to 6 digits at both N; smallest value 0.1717 (flat R = 1.45, alpha = -0.55). Complex pairs occur with
+      positive real part. For r_h = 1, R = 2.5: lowest eigenvalue 2.353 to 2.363 across alpha.
+
+A caution about my own logs: ref3_log_WPX.txt (sections P and X) shows "failures". They are artefacts of my
+fixed N = 60 collocation at |mu| up to 3,000 and of an under-resolved Phi; ref4 and ref5 repeat the same tests
+with converged methods and show none. I left the log in place. ref1_log.txt has one "nan" line from a faulty
+check of mine (the bolt residue), done by hand instead.
+
+=====================================================================================================================
+WHAT I DID NOT CHECK
+=====================================================================================================================
+- ADS.md sections 4-6 (beyond r*, the N_1 sketch, W = R/f at r*) beyond confirming c = (mu r*^2 - 2f) b/2 at r*.
+- Statement A' of NOTE.md (the unstable side), the index theorem, statement B. The Corollary's "exactly" rests on
+  the theorem only for the stable direction.
+- Other dimensions, non-spherical or non-static sectors, diagonalisability of the operator.
+- Literature not read: York 1986 (PRD 33, 2092), Allen 1984 (only via Gregory-Ross's account and the abstract),
+  Prestidge hep-th/9907163, Kol hep-th/0608001, Marolf-Santos 2202.12360, the last sixth of 2202.11786, and any
+  citations of LMS beyond two web searches.
+- The identification of the poles of W with Gregory-Ross's eigenvalues was made from their boundary condition by
+  hand, not tested numerically against their figure 2.
+- Rigorous error control: all numerics are double precision spot checks, not interval arithmetic.
+
+Scripts and logs in this folder: ref1_tt_derivation.py (+ ref1_log.txt), ref3_numerics.py (+ ref3_log_WPX.txt,
+ref3_log_E.txt), ref4_diagnose.py (+ ref4_log.txt), ref5_scalar_side.py (+ ref5_log.txt), ref6_zero_mode_thermo.py (+ ref6_log.txt), ref_util.py.

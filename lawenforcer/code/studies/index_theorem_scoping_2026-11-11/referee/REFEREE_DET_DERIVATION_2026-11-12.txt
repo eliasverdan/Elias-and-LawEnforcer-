@@ -1,0 +1,461 @@
+REFEREE REPORT on DET.md and DERIVATION.md (index_theorem_scoping_2026-11-11)
+Independent adversarial referee, 12 November 2026 (session date 11 Nov). Nothing outside referee\ was written;
+no existing file was edited; nothing was committed. Scripts and logs: referee\det_*.
+
+Versions read: DET.md (file time 14:49), DERIVATION.md (14:56), ADS2.md (14:52, the revised, refereed text),
+PROOF.md. A file FIRST_PRINCIPLES.md and canonical_checks.py appeared in the folder while I worked (15:08); they
+are not part of this review and I did not read them.
+
+
+================================================================================================================
+VERDICTS
+================================================================================================================
+
+DET.md
+  1. Everything that is stated as exact is exact: the closed-form zero mode, D_TT = -2 f(R) I''_York(r_h), the
+     Neumann ghost spectrum, the spurious zero at mu = 2s, S(0) = phi'_{L0}(R) D_TT/R, and the equality
+     S~(0)/C_g(0) = -3 f I''/((1+lam) R). I re-derived each one, and it also holds in flat space (not coded there).
+  2. The headline "det L/det G is proportional to that, by Gel'fand-Yaglom" is NOT established in the note and is
+     not meaningful as written: a characteristic function's value at 0 is fixed by a normalisation, not by its
+     zeros, and the two functions have different growth. The missing factor depends on R, r_h and lambda.
+  3. I computed the missing factor (leading WKB, checked numerically to about 0.3 %): with it the statement becomes
+     det L/det G = c(lam) I'' f(R)^(3/4) / sqrt(r_h (1+3 s r_h^2)/2), positive on stable saddles. So the claim
+     survives in a corrected, sharper form, but the note does not contain it, and it is a statement about the
+     gauge-fixed Hessian that does not depend on the LMS rotation.
+
+DERIVATION.md
+  1. The reading of Louko-Whiting is accurate where it quotes them (eq. 5.11, real m, Theta_H = -2 pi i, the
+     Hilbert-space sentence, the photon-orbit remark; pages checked). The Lemma is a correct identity.
+  2. The Verdict ("at one loop in this sector the rule is derived") does not follow. By the note's own Lemma the
+     one-loop value is the same for every convergent contour, so the only content is "the LMS convergence criterion
+     coincides with I'' > 0", which is LMS's own conjecture, proved in PROOF/ADS2 on the stable side only. The
+     "class the Hamiltonian theory selects" is defined by the answer.
+  3. It is a consistency statement (as DET.md section 3 itself says), with three further gaps: Louko-Whiting is flat
+     and is itself calibrated on the Euclidean semiclassical answer; DET.md was AdS-only; and "converges exactly
+     when" uses an unproved half (existence of the negative mode beyond R_z).
+
+
+================================================================================================================
+FINDINGS
+================================================================================================================
+
+---------------------------------------------------------------- MUST
+
+M1. DET.md, Result (lines 9-16), section 3, and the status table row "Cancellation of the scalar factor: exact".
+    The step "det L/det G  prop.  S~(0)/C_g(0)" is asserted ("the Gel'fand-Yaglom relation"), not shown, and as
+    written it has no content.
+
+    What is wrong.
+    (a) S~ and C_g are entire of order 1/2 (genus 0), so by Hadamard each is F(mu) = F(0) prod(1 - mu/mu_i). The
+        zeros fix everything EXCEPT F(0). F(0) is set by the arbitrary normalisations b(r_h) = phi(r_h) = 1 and by
+        the choice of the particular solution h_c (whose normalisation is exactly where the factor (mu - 2s) comes
+        from). Rescale b by any function of (R, r_h, lam) and "S~(0)/C_g(0)" changes by that function while every
+        check in det_checks*.py still passes.
+    (b) Gel'fand-Yaglom equates a ratio of determinants with a ratio of characteristic functions only for two
+        operators in the same spectral parameter with the same leading large-|mu| behaviour. Here the two functions
+        are in different parameters (mu and g) and grow differently:
+            log S~(-M)  ~ (1+nu) ell sqrt(M) - (1/2) log M + c0_S,
+            log|C_g(-G)| ~ ell sqrt(G)/(2 sqrt(1+lam)) - (3/4) log G + c0_C,
+        with ell = int_{r_h}^{R} dr/sqrt f and nu = sqrt(sigma/(1+lam)), sigma = -(1+4 lam)/2. Same order and genus,
+        different type and different power. Nothing in the note matches asymptotics.
+    (c) The correct statement (contour form of Gel'fand-Yaglom; Forman 1987, Kirsten-McKane 2003-04) is
+            log det_zeta = log F(0) - c0,
+        c0 the constant term of the large-M expansion. So the factor the note calls "local, not computed" is
+        exp(c0_C - c0_S), and it is NOT independent of R, r_h, lam.
+
+    How established. Hadamard argument by hand. Then I derived the leading WKB of both functions by hand (Bessel
+    matching at the bolt: phi ~ I_0(K x), b ~ (2/k) I_1(k x)/x in proper distance x; WKB amplitude of b from the
+    Green identity of PROOF.md section 4, A ~ Delta/(r^2 f^(3/4)); c ~ -(f r/Delta) b'), which gives, with
+    ks = f'(r_h)/2,
+        S~(-M)  ->  (3/2) r_h^2 ks e^{(sqrt M + K) ell} / (2 pi sqrt(sqrt(M) K) R^2 f(R)^(1/2)),  K = sqrt(-L(-M)),
+        C_g(-G) ->  - r_h sqrt(ks) e^{K_g ell} / (sqrt(2 pi) K_g^(3/2) R f(R)^(3/4)),              K_g = sqrt(-L(g=-G)).
+    Note the leading term of S is -(mu/2) 3c phi: it factorises into "TT with c = 0 at the wall" times "scalar
+    Dirichlet"; Delta(R) cancels, so nothing special happens at R = r*.
+    Numerical test (det_ref4_asym.py, own integrators): numeric/predicted at M = 400 ... 25,600 tends to 1 like
+    1 + O(1/sqrt M) in 17 of 17 (S~; an 18th overflowed at the largest M) and 18 of 18 (C_g) cases, six AdS
+    cavities, three alpha, stable and unstable, wall inside and beyond r*; Richardson-extrapolated limits within
+    3e-3 of 1 for S~ (worst 0.9956 at alpha = -1.6) and 5e-4 for C_g. Checked on the negative real axis only.
+
+    Result of the correction:
+        det_zeta L / det_zeta G = [S~(0)/C_g(0)] exp(c0_C - c0_S)
+                                = c(lam) * I''_York(r_h) * f(R)^(3/4) / (r_h sqrt(ks)),
+        c(lam) = 8 sqrt(pi) nu^(1/2) (1+lam)^(-1/4),   r_h sqrt(ks) = sqrt(r_h (1 + 3 s r_h^2)/2).
+    So: the non-local, alpha-dependent factor phi'_{L0}(R) does cancel, I'' is what is left, the remaining factor
+    is endpoint data (f at the wall, surface gravity and radius at the bolt), and all alpha-dependence is one
+    numerical constant. The one-loop factor of the sector is (I'')^(-1/2) f(R)^(-3/8) (r_h (1+3 s r_h^2))^(1/4).
+
+    Caveats on MY result, which the authors should check before using it: leading WKB by hand, verified
+    numerically to ~0.3 % and only for real negative mu; the contour theorem is standard for self-adjoint
+    Sturm-Liouville problems but here the problem is a non-self-adjoint two-component pencil with a regular
+    singular endpoint (the bolt) and, beyond r*, an apparent singularity, and I did not prove it in that setting
+    (it needs the asymptotics uniformly in sectors away from the positive axis, and zeros = eigenvalues with
+    algebraic multiplicity); rescaling mu or g changes c(lam) only, because the log-coefficients (-1/2, -3/4) are
+    pure numbers.
+
+    Proposed fix. Replace "prop. by Gel'fand-Yaglom" by the contour statement, add the two asymptotic constants
+    (derive them properly), state the result in the corrected form, and change the table row "local normalisation:
+    not computed" accordingly. Until then the Result line must read "S~(0)/C_g(0) = ..., exact; its relation to
+    det L/det G is conjectural".
+
+M2. DERIVATION.md, Verdict (lines 9-13), section 3 last paragraph, section 4.
+    "At one loop in this sector the rule is derived" and "the rule is one representative of the class that the
+    Hamiltonian theory selects" do not follow from what is shown.
+
+    What is wrong.
+    (a) By the Lemma of section 2 the Gaussian value is +-pi^(n/2) (det Q)^(-1/2) on EVERY convergent totally real
+        contour. Hence step 4 of the table (value agreement, from DET.md) is not a property of the LMS rule at all:
+        det(Hessian on the slice)/det(P^dag P) is the same number for GHP, for LMS at any alpha, or for any other
+        convergent choice. Its alpha-independence up to c(lam) is gauge-parameter independence (P^dag_lam h = 0 is
+        a one-parameter family of gauge conditions), not evidence about the rotation.
+    (b) What is left is step 3: the LMS rule converges iff I'' > 0. That is the Marolf-Santos/LMS stability
+        criterion itself, i.e. the conjecture PROOF.md and ADS2.md set out to prove. Restating it as "LMS is in the
+        class that converges exactly on the stable saddles" defines the class by the thermodynamic answer; the
+        trivial rule "use the diagonalising contour if I'' > 0, else declare failure" is in the same class.
+    (c) "By the lemma it could not be [derived]: it is not observable" is too strong. The Lemma says the Gaussian
+        value does not distinguish contours; a derivation would be a statement about integration cycles (which
+        cycle the canonical integral defines, and which saddles its steepest-descent decomposition contains), and
+        that IS a well-posed question the Lemma does not touch.
+    (d) DET.md section 3 says of the same material "This is a consistency result, not a derivation". The two notes
+        contradict each other in their headline wording; DET.md's wording is the correct one.
+
+    What would have to be added for it to count as a derivation (section 5 of the note lists some of these):
+      1. A construction of the covariant cycle from the canonical integral in this sector: start from the
+         Lorentzian phase-space integral whose trace is Louko-Whiting's (5.9), keep the lapse/shift integrals that
+         impose the constraints instead of solving them classically, and show that the resulting cycle for
+         exp(-I) on metric fluctuations is homologous to the LMS contour (Schleich 1987 does this for linearised
+         gravity on flat space; Marolf arXiv:2203.07421 poses it for black-hole saddles). The bolt degrees of
+         freedom (area, cone angle) are exactly where the note says it did not connect the two.
+      2. The same setting on both sides: Louko-Whiting is flat with a box; DET.md was AdS only (see S7).
+      3. The full equivalence "LMS converges iff I'' > 0", including the unstable side (M3).
+      4. The measure: either show the implied weight (M1) is what a canonical measure gives, or drop the value
+         comparison as vacuous (S8).
+      5. The other static-spherical piece (S3), the tau-dependent and l >= 1 modes, and anything beyond Gaussian.
+
+    Proposed fix. Retitle the Verdict as a consistency statement: "In the static spherical sector at one loop, the
+    LMS criterion and the reduced integral accept the same saddles [status per M3], and the gauge-fixed one-loop
+    determinant is I'' times endpoint factors. No contour is derived." Delete "is derived".
+
+M3. DERIVATION.md section 3, first bullet, and table row 3: "By PROOF.md and ADS2.md that holds exactly when the
+    wall has not passed a zero-mode radius ... The two prescriptions accept and reject the same saddles."
+    Not established by the cited notes in their current form.
+      - ADS2.md (current) proves stability below R_z and for large black holes, and "at most one eigenvalue with
+        Re mu <= 0 beyond R_z"; its table says "At least one beyond R_z: not proved", and section 7 item 3 leaves
+        open a real eigenvalue entering from -infinity outside the range of Theorem B.
+      - Flat space beyond r* (the only case Louko-Whiting covers): "real axis not written out" (ADS2 table);
+        existence of the negative mode rests on statement A' of NOTE.md, "still a sketch" (PROOF.md section 8).
+    So "reject" is unproved in both flat space and AdS. How established: read against the current ADS2.md status
+    table and section 7.
+    Proposed fix (this one can be closed with what is now in hand). S~ is real on the real axis; S~(0) has the
+    sign of I'' exactly (S~(0) = phi'_{L0}(R) D_TT/(-2 s R), phi' > 0 for L0 < 0, D_TT = -2 f I''; flat: by the
+    identity in "verified" item 1c); and S~(-M) > 0 for large M by the asymptotics of M1. Hence for I'' < 0 there
+    is an odd number of negative real eigenvalues, so at least one; with ADS2's "at most one" exactly one. This
+    needs only a proof of the SIGN of the leading asymptotics, which is easier than the constant. Numerically:
+    S~(-M) > 0 in every case of det_ref4, S~(0) < 0 and one negative engine eigenvalue in every unstable case I ran.
+    Until that is written, say "accept the same saddles (proved); reject the same saddles (numerical)".
+
+M4. DERIVATION.md section 2, the sentence after the Lemma: "A prescription therefore carries exactly two pieces
+    of information at one loop: for which saddles it converges, and a sign convention", and its use in section 3.
+    The Lemma is a correct identity (see "verified"), but this consequence is wrong as stated.
+    (a) Every non-degenerate complex symmetric Q has a totally real plane on which Re Q > 0 (diagonalise Q to
+        sum z_i^2 and take the real span). So a CONTOUR never fails to converge; only a RULE (a map from saddles
+        to contours that is sometimes undefined) has a "convergence domain". The Lemma is about contours and
+        therefore says nothing about which rules are admissible. The inference "GHP on all modes is wrong because
+        it converges where it should not" imports the answer.
+    (b) "A sign" hides the physics. The common value +-(det Q)^(-1/2) is imaginary when Q has an odd number of
+        negative directions; that is the Gross-Perry-Yaffe reading of an unstable saddle, not an error. And the
+        prescriptions actually compared (LMS, GHP) drop the Jacobian det B = i^k of the k rotated directions, i.e.
+        they integrate |d^n z|, which is what makes their answer prod mu_i^(-1/2), real and positive on a stable
+        saddle. The Lemma's holomorphic convention differs from that by i^k, which is not a sign, and k is
+        infinite here (the conformal tower), so the phase is regularisation dependent (Polchinski 1989, the phase
+        of the sum over spheres). "A sign convention" understates this.
+    Proposed fix. State the Lemma for the holomorphic form dz^1...dz^n explicitly; replace the consequence by:
+    "the Gaussian value cannot distinguish convergent contours; what distinguishes rules is where they are defined
+    and how they treat the Jacobian phase". Then section 3's conclusion has to be reworded as in M2.
+
+---------------------------------------------------------------- SHOULD
+
+S1. Stale cross-references to ADS2.md (both notes were written against the pre-referee ADS2).
+      - DET.md section 1, last sentence: "This also supplies the proof, missing in ADS2.md section 6 item 1, that
+        the zero-mode radius is the thermodynamic transition radius." In the current ADS2.md the proof is section 5
+        (credited to the ADS2 referee), the table row says "proved", section 6 is "Checks" and the open list is
+        section 7. The sentence should become "This is the solution of ADS2.md section 5 in another normalisation".
+      - DERIVATION.md table row 3: "ADS2.md (not refereed)"; section 5 item 5: "ADS2.md and DET.md are
+        unrefereed". ADS2.md is refereed (one MUST, seven SHOULD, applied).
+      - DERIVATION.md section 3 cites "ADS2.md" for "exactly when": the current ADS2 states explicitly less (M3).
+      - Notation: DET.md's D_TT uses b(r_h) = 1; ADS2 section 5 uses delta m = 1, for which b(r_h) =
+        -2/(r_h (1+3 s r_h^2)). The two closed forms agree after that rescaling (verified symbolically), but a
+        reader comparing the displayed formulas will find them different; say so.
+
+S2. DET.md section 2: "It has one spurious zero at mu = 2s ... so S~ = S/(mu - 2s)", and Result item 3 "S~ has
+    exactly the LMS eigenvalues as zeros". True, but the argument is missing, and "exactly ... with multiplicity"
+    is only tested numerically.
+    What is needed: for mu != 2s every regular solution on the slice is A h_TT + B h_c[phi] (PROOF.md section 2;
+    the algebra there is not restricted to Re mu <= 0), so zeros of S = eigenvalues. At mu = 2s the trace factor
+    (n-1)L - n kappa = -(3/2)(1+4 lam)(mu - 2s)/(1+lam) vanishes, h_c is traceless, on the slice and regular, hence
+    a multiple gamma of h_TT, so S(2s) = 0 for every geometry: real, and spurious. The basis
+    {h_TT, (h_c - gamma h_TT)/(mu - 2s)} is entire in mu, its second member has non-zero trace at mu = 2s, so it
+    spans the regular slice solutions at every mu and its wall determinant is S~ up to a constant. That makes the
+    division legitimate and shows mu = 2s is an eigenvalue iff S~(2s) = 0. Order of zero = algebraic multiplicity
+    is standard (Keldysh) but should be cited; it matters where two real eigenvalues merge into a complex pair.
+    How established: by hand; numerically S(2s) = 1e-13, S'(2s) != 0, the engine has no eigenvalue near 2s, and the
+    argument principle gives (number of zeros of S) = (engine eigenvalues) + 1 in every disc tried
+    (det_ref2_zeros_log.txt).
+
+S3. DET.md throughout: "the static spherical sector" silently means the tau-reflection-even part (a, b, c; xi^r).
+    The static spherical sector also contains h_{tau r}(r) and the gauge field chi(r) d/dtau. Every regular static
+    h_{tau r} equals P(chi d/dtau) with chi(R) = 0 (h_{tau r} = f chi'), so that block is pure gauge: it
+    contributes a factor det(P^dag P | chi)^(1/2) and no fluctuation determinant to cancel it. PROOF.md mentions
+    that LMS set h_{tau r} = 0; DET.md, which claims a determinant, has to account for the Jacobian.
+    My quick analysis (by hand, NOT checked numerically): chi = const is the Killing field, it is the regular
+    solution of P^dag P xi = 0 in that block, so the block's characteristic function at 0 is chi(R)/chi(r_h) = 1,
+    and its determinant is again endpoint data only. So the conclusion probably survives, with one more endpoint
+    factor. It should be computed and stated.
+
+S4. DET.md Result item 2 ("The conformal tower is the ghost tower") and section 3 ("their determinant equals the
+    Faddeev-Popov determinant up to local factors, mode family by mode family").
+    Not supported. (i) S does not factorise into a TT function times a conformal function except at mu = 0 and
+    asymptotically, so "the conformal tower" has no separate determinant. (ii) The towers do not pair: the
+    conformal-type zeros have density nu ell sqrt(mu)/pi, the ghosts ell sqrt(g)/(2 pi sqrt(1+lam)); the ratio
+    depends on alpha. What is true is one identity at spectral parameter 0: the trace-carrying solution at mu = 0
+    is h_c = (1+4 lam) grad grad phi = pure gauge with P^dag P(grad phi) = 0, so the same phi_{L0} appears in both
+    functions. Say that, and drop "mode family by mode family".
+    How established: asymptotics of M1; Weyl tails measured in det_ref3 (first-trace deficit times sqrt(cutoff) =
+    0.65, 1.06-1.10, 0.39, 1.34 against (1+nu) ell/pi = 0.644, 1.079, 0.388, 1.346; ghosts 0.223, 0.374, 0.152,
+    0.441 against ell/(2 pi sqrt(1+lam)) = 0.228, 0.382, 0.155, 0.450).
+
+S5. DET.md section 3, third bullet: "So in this sector the rotation is the prescription under which the covariant
+    one-loop integral reproduces the reduced phase-space one."
+    Overclaim, for the reason in M2(a): the quantity computed is contour-independent. Any convergent prescription
+    reproduces it on the saddles where it converges; the unrotated integral diverges and so reproduces nothing,
+    but that does not single out LMS among rotations. The last sentence of the section ("a consistency result,
+    not a derivation") is right and should govern the bullets above it.
+
+S6. DET.md section 2 "Checks", table row 3, and det_checks*.py.
+    (a) The FAIL of D2 in det_checks_log.txt is a mis-set tolerance, not a discrepancy: the script models the
+        omitted tail as 2 N/|mu_max|; the actual tail is (1+nu) ell/(pi sqrt(cutoff)) (two towers), which matches
+        the observed deficits to a few per cent (numbers in S4). So "supersedes" is fair as to the cause.
+    (b) But det_checks2.py does not replace a failing test by a passing one: it has no pass/fail criterion at all,
+        and no log of it was kept in the folder. I ran it unchanged (referee\det_authors_det_checks2_log.txt); it
+        reproduces the quoted 2.6e-4 and 4.4e-4. No tolerance was relaxed; a tail-insensitive statistic was
+        substituted. With my own code and only resolution-converged eigenvalues the second traces agree to
+        2e-6 ... 2e-5 (LMS) and 5e-5 ... 3e-4 (ghost).
+    (c) Second traces test only the lowest zeros: dropping the 5th eigenvalue changes them by 5e-4 ... 4e-3,
+        dropping the 15th by 1e-5 ... 6e-5, i.e. below the quoted agreement. And they are blind to F(0): they
+        support Result item 3 for the low spectrum, and say nothing about the headline (M1).
+    (d) "complex pairs included": 3 of the 20 cases contain a complex pair among the kept eigenvalues, and only one
+        (r_h = 1, R = 2, alpha = -1.8: 3.279 +- 0.02 i) is low enough to matter in a second trace
+        (det_ref6_complex_log.txt).
+    (e) D1 tests only that each engine ghost eigenvalue is a Neumann eigenvalue, not the converse.
+    Proposed fix: replace by a zero-by-zero comparison plus an argument-principle count, as in
+    det_ref2_zeros.py (roots of S~ against engine eigenvalues to 1e-9 ... 1e-8, first 10-12 each, real, complex
+    and negative; counts exact), and keep the logs.
+
+S7. DERIVATION.md section 1 and table row 1 ("First-principles answer: Louko-Whiting eq. (5.11)").
+    (a) Louko-Whiting is not an independent first-principles benchmark for the Euclidean answer. They state that
+        the evolution parameters are set "to values that, upon taking the trace, would yield a partition function
+        in agreement with the semiclassical estimate to the Euclidean path integral" (p. 15-16): T_B = -i beta,
+        and Theta_H = -2 pi i chosen by "the same logic" as the choice of four-manifold. The trace is divergent
+        and is renormalised (delta(0) -> 2/B, their Appendix A). The note records the Theta_H and measure points
+        but still heads the row "first-principles".
+    (b) Their measure is not completely free as far as their own claims go: the weight must be "sufficiently
+        slowly varying" not to affect the thermodynamics (p. 14).
+    (c) They treat Lambda = 0 only. DET.md states "AdS (s > 0); the flat limit is not coded". So as written the
+        two sides of DERIVATION.md section 3 are never in the same spacetime. For AdS I know of
+        Louko-Winters-Hilt, gr-qc/9602003 (abstract fetched): Reissner-Nordstrom-AdS with ASYMPTOTIC boundary
+        conditions, not a box. I found no reduced Hamiltonian treatment of an AdS black hole in a finite box.
+        Repair: I checked the flat limit of DET.md's exact statements (see "verified" 1c, 5): they hold at s = 0,
+        so the comparison can be made in flat space, where Louko-Whiting lives.
+    (d) York's I in DET.md is I_full/(4 pi) (engine convention, G = 1); Louko-Whiting's exponent is -I_full with
+        r_h = 2m. I''_m = 16 pi I''_{r_h}. Say so once; the "(2 pi/I''_m)^(1/2)" of section 3 is in the other
+        normalisation from DET.md's I''.
+
+S8. DERIVATION.md table row 5 and section 3 "Value": "the reduced theory leaves its measure free, so there is
+    nothing further to match".
+    This makes the value comparison unfalsifiable rather than satisfied. With M1 the rotated side's factor is
+    explicit, f(R)^(-3/8) (r_h (1+3 s r_h^2))^(1/4) (I'')^(-1/2), so the implied weight relative to
+    Louko-Whiting's (2/B) dm can be written down (flat: prop. to B (1 - 2m/B)^(-3/8) m^(1/4), smooth and positive
+    on (0, B/2), integrably singular at m = B/2). But it is the weight of ONE sector; the tau-dependent and
+    l >= 1 determinants are non-local functions of (R, r_h) and are physical one-loop corrections, so no
+    statement about "the measure" can be made from this sector. Say that instead.
+
+S9. Prior art missing from one or both notes (from memory unless marked fetched; verify before citing):
+      - K. Schleich, Phys. Rev. D 36, 2342 (1987), "Conformal rotation in perturbative gravity", and
+        Hartle-Schleich (1987): the conformal rotation derived from the reduced phase-space integral for
+        linearised gravity. This is the direct ancestor of DERIVATION.md's question and of its section 4.
+      - Mazur-Mottola (1990): cited in DET.md section 3; should also be cited in DERIVATION.md section 4, which
+        repeats the mechanism without attribution.
+      - D. Marolf, arXiv:2203.07421 (partition functions and Euclidean saddles from Lorentzian path integrals):
+        the modern form of "which saddles does the canonical integral select".
+      - Marolf-Santos, arXiv:2202.11786 and 2202.12360: origin of the rule and of its match with thermodynamic
+        stability; PROOF.md lists 2202.12360 as not read.
+      - Whiting-York, Phys. Rev. Lett. 61, 1336 (1988): Louko-Whiting's Ref. [28], the Euclidean reduced integral
+        whose measure they compare with; Halliwell-Louko (1989-90) on steepest-descent contours for such
+        minisuperspace integrals.
+      - Gross-Perry-Yaffe (1982) and Polchinski (1989) for the meaning of the phase (M4b).
+      - Forman (1987), Kirsten-McKane (2003, 2004), and Kirsten-Loya-Park for Gel'fand-Yaglom with a regular
+        singular endpoint (M1): the bolt is one.
+      - Reall (2001), Prestidge (2000), Kol (hep-th/0608001): negative mode <-> specific heat through the
+        off-shell family; the closed-form zero mode of DET.md section 1 is that family made explicit.
+      - Louko-Winters-Hilt, gr-qc/9602003 (abstract fetched): see S7c.
+    I did not search for an existing computation of this one-loop sector determinant; one web search found none.
+
+S10. DET.md Result line: the displayed -3 f(R) I''/((1+lam) R) is NEGATIVE on stable saddles (S~(0) > 0,
+    C_g(0) < 0 in every case; det_ref2 log), so "(I'')^(-1/2)" taken literally from it is imaginary. The sign is a
+    normalisation artefact (C_g(-G) is negative at large G, S~(-M) positive); the properly normalised ratio has
+    the sign of I'' (M1). State the sign.
+
+---------------------------------------------------------------- COULD
+
+C1. DERIVATION.md Lemma, proof: "with the principal root" is not right for n >= 3 (the square root of
+    det(B^T Q B) is the product of principal roots of eigenvalues, each in the right half-plane; it need not be
+    the principal root of the product). Harmless for the +- statement. Also say that d^n z is the holomorphic
+    volume form and det B is complex.
+C2. DET.md table: "numerical cross-check 5e-6" is limited by the finite difference in det_checks.py D4; against
+    the closed form the agreement is 1e-11 (det_ref2).
+C3. DET.md section 1: state that xi = -eps r/6 + C/r^2 is xi^r, that eps is 2 delta(ln beta), that the constraint
+    2 dm = eps m + 12 C s is the divergence condition, and give C and the normalising factor
+    (C = -eps r_h^3 (2+3 s r_h^2)/(3 (3 s r_h^2 - 1)); b(r_h) = eps (1+3 s r_h^2)/(3 s r_h^2 - 1) before
+    normalising. The eps-parametrisation is singular at 3 s r_h^2 = 1, where eps = 0 at finite dm; the
+    dm-parametrisation of ADS2 section 5 is regular there and is the better one to print. The normalised
+    (b, c) are regular in either).
+C4. DET.md section 2: say why Neumann (the condition is on xi^r = f psi', not on psi), that psi = const maps to
+    xi = 0, and that g = -4 kappa is not an eigenvalue (box psi = const with Neumann data forces the constant to
+    vanish). All true; one sentence each.
+C5. DERIVATION.md section 1, second bullet: at I'' < 0 the saddle is a local minimum of the real integrand; add
+    that the integral is then dominated by the other saddle or the endpoint m = 0, and quote Louko-Whiting's
+    semiclassical domain (B >> 1, beta/B < 32 pi/27, p. 17).
+C6. Both notes are dated 12 November; the files and this session are dated 11 November.
+
+
+================================================================================================================
+WHAT I VERIFIED, AND HOW
+================================================================================================================
+
+Re-derived (own code or by hand; authors' scripts used only for comparison)
+
+ 1. Closed-form zero mode (det_ref1_sym.py, sympy; independent of zero_mode_closed.py: h is built as
+    d g/dm * dm + eps f dtau^2 + Lie_xi g from the metric, with covariant derivatives computed in the script).
+    a. Mixed components equal DET.md's a, b, c; trace 0 identically; divergence 0 iff 2 dm = eps m + 12 C s; the
+       pair solves both equations of PROOF.md's TT system at mu = 0 with zero residual; regular at the bolt for one
+       C; b + c = 0 there. With b(r_h) = 1, f b + q c equals the formula displayed in DET.md section 1.
+    b. Identity: D_TT(R) / (-2 f(R) I''(r_h)) = 1 identically in (s, r_h, R), including s = 0.
+       Which I: I = beta E - S with G = 1 and the factor 4 pi divided out, E = -R sqrt(f(R))/(4 pi) (any
+       r_h-independent subtraction drops out), S = r_h^2/4; beta is the PROPER period at the wall, held fixed
+       under d/dr_h and then set to its regular value 4 pi sqrt(f(R))/f'(r_h). I' = 0 there. In York's own
+       normalisation I_full = 4 pi I, so D_TT = -f(R) I_full''/(2 pi). Normalisation of (b, c): b(r_h) = 1.
+       Flat: D_TT = (2R - 3 r_h)/(2R), zero at York's radius.
+    c. Flat limit of the ratio (DET.md "not done" item 2): at s = 0, b + 3c = (4/3) D_TT (R^3 - r_h^3)/(R^3 f(R))
+       identically, which is exactly what makes S~(0) = S'(0) proportional to D_TT with
+       S~(0)/C_g(0) = -3 f I''/((1+lam) R); C_g(0) = -(R^3 - r_h^3)/(3 R^2 f). Numerically (det_ref5_flat.py):
+       ratio against formula to 1e-6 at four flat cases, and continuous from s = 1e-2, 1e-3.
+    d. Against the current ADS2.md section 5: the ADS2 pair solves the system; its displayed f b + q c is correct;
+       ADS2's (b, c) divided by its b(r_h) = -2/(r_h (1+3 s r_h^2)) equals DET.md's (b, c) identically. The two
+       closed forms agree; only the normalisation differs (S1).
+    e. Numerically, own integrator through r* on a single complex arc: D_TT against -2 f I'' to 5e-12 ... 2e-11.
+
+ 2. Gauge operator. By hand: P^dag P xi = -2[box xi + (1+2 lam) grad div xi + Ric xi]; for xi = grad psi and
+    Ric = kappa g this is grad[4((1+lam)(-box psi) - kappa psi)]. Every static radial vector field is a gradient;
+    xi^r(R) = 0 is psi'(R) = 0 (Neumann; a Dirichlet condition on psi would constrain nothing geometric);
+    regularity at the bolt is regularity of psi. The integration constant can be absorbed unless g = -4 kappa,
+    which is not an eigenvalue. psi mod constants <-> xi is a bijection, so the map is onto and L = 0 is absent.
+    Numerically (det_ref2): first five roots of phi'_L(R) = 0 give the engine's g to 1e-10 ... 8e-10; the
+    Dirichlet roots do not (e.g. 29.66 against 42.96); the engine's lowest g is not -4 kappa. Flat: 1e-7.
+    One determinant to the power 1/2 is right: Dh = det(P^dag P)^(1/2) Dh_slice Dxi and the Gaussian gives
+    (det L)^(-1/2), so Z ~ (det L/det G)^(-1/2), as the note uses. (But see S3 for the second ghost block.)
+
+ 3. Secular function. S is the wall determinant of PROOF.md section 2 times phi(R) (checked term by term).
+    Entire in mu given analyticity of the regular solutions at r* (ADS2 Lemma, refereed); order 1/2, confirmed by
+    the asymptotics. Zeros against the engine (det_ref2_zeros.py; eigenvalues kept only if N = 44 and N = 56 agree
+    to 1e-6): first 12 by modulus, Newton roots of S~ within 1e-9 ... 1e-8 in the AdS cases completed and the four
+    flat cases, including a negative eigenvalue (flat R = 2: -0.6155, -0.6194) and a complex pair
+    (flat R = 1.3, alpha = -1.6: 1.3896 +- 0.073 i); argument-principle counts of zeros of S in two discs per case
+    equal (engine count) + 1 exactly. S(2s) = 0 to 1e-13, simple. S(0) = phi'_{L0}(R) D_TT/R to 8 digits, and
+    S~(0)/C_g(0) = -3 f I''/((1+lam)R) to 8 digits.
+    AdS unstable cases (r_h = 0.3, R = 0.8, alpha = -0.7 and -1.8): negative eigenvalue -5.2547 / -5.2653 matched,
+    S~(0) < 0 there and > 0 on every stable case.
+    [Addendum after the run finished: det_ref2_zeros.py completed all 7 AdS cases, all consistent, including the
+    last two (r_h = 0.6, R = 2.5, stable, wall beyond r*; r_h = 0.3, R = 3.0, unstable, negative eigenvalue
+    -6.0914 matched): roots to 1e-10, argument-principle counts 6 = 5 + 1 and 11 = 10 + 1, Neumann ghosts to
+    1e-10, S~(0) > 0 on the stable and < 0 on the unstable case.]
+
+ 4. Asymptotic normalisation (M1): derived by hand, tested in det_ref4_asym.py as described there.
+
+ 5. Traces (det_ref3_traces.py, own Cauchy rule and integrators): second traces 2e-6 ... 2e-5 (LMS),
+    5e-5 ... 3e-4 (ghost) at five cases; first-trace deficits equal the Weyl tails. Authors' det_checks2.py re-run
+    unchanged: 2.6e-4 / 4.4e-4 reproduced.
+
+ 6. Lemma of DERIVATION.md: by hand. With dz^1...dz^n restricted to Gamma, the integral is
+    det B * pi^(n/2)/sqrt(det(B^T Q B)), and det(B^T Q B) = (det B)^2 det Q; correct up to the choice of root (C1).
+    Check n = 1, Q = -z^2, Gamma = iR: the integral is i sqrt(pi) = +-sqrt(pi) (-1)^(-1/2). The value is imaginary:
+    this is the point of M4b.
+
+ 7. Louko-Whiting gr-qc/9411017: abstract page and the PDF fetched; pages 13-23 of 31 read.
+      - eq. (5.11), p. 16: Z_ren(beta) = (2/B) int_0^{B/2} dm exp[-(1 - sqrt(1 - 2m/B)) B beta + 4 pi m^2].
+        Quoted correctly. The 2/B replaces delta(0).
+      - real m: p. 14, 0 < m < B/2, Hilbert space L_2([0, B/2]) (5.3). Correct.
+      - Theta_H = -2 pi i: p. 16, "In essence, Theta_H = -2 pi i is a regularity condition". Correct, with the
+        qualification in S7a (chosen to reproduce the Euclidean semiclassics).
+      - "the only truly quantum mechanical input ... was the choice of the Hilbert space": p. 21. Correct; the
+        weight is said there to correspond to the choice of path measure in Whiting-York.
+      - exact agreement with a suitable weight: p. 16 and p. 21. Correct. Qualifier "sufficiently slowly varying"
+        on p. 14 not quoted (S7b).
+      - photon-orbit remark: p. 15, "the box is well within the closed photon orbit". Correct; it is a summary of
+        York and others (their Refs. 15, 16, 21, 28-31, 43), not a result of the paper.
+      - "the exponent is minus York's reduced action": correct by inspection (I_full = beta B (1 - sqrt(1-2m/B))
+        - 4 pi m^2).
+      - "pp. 15-17, 21-22" in the note's table: consistent with where these statements are.
+    NOT read: pages 1-12 (the classical reduction, sections I-IV) and 24-31 (Appendix A on the trace
+    regularisation, Appendices B-C on the RP^3 geon, references). I did not check the note's sentence "the
+    constraints were solved classically before quantising" against sections III-IV, only against the summary on
+    p. 21, which says so.
+
+Read and looks right (not re-derived)
+  - PROOF.md section 2 (decomposition h = TT + h_c, the formula for the wall determinant) and ADS2.md Lemma on
+    analyticity at r*: relied on as refereed background.
+  - The engine (lms_lambda_positive_checks.py): used as a black box; I read spherical_forms, Sector.build and
+    analyze to confirm the field content (a, b, c; Xi dr only) and the boundary rows.
+  - det_checks.py D1, D4 and zero_mode_closed.py: read; consistent with my results.
+
+
+================================================================================================================
+ANSWERS TO THE NUMBERED QUESTIONS, IN BRIEF
+================================================================================================================
+ 1. Correct, all s >= 0 including flat; I = I_full/(4 pi), fixed proper wall period, b(r_h) = 1; agrees with the
+    current ADS2 section 5 up to normalisation.
+ 2. Correct. Neumann because the condition is on xi^r = f psi'. Onto. L = 0 is xi = 0. One determinant, power
+    1/2. A second, omitted ghost block exists (S3).
+ 3. Entire, order 1/2. Zeros = eigenvalues, with the argument supplied in S2 (the note has none). The zero at
+    2s is real and spurious, division legitimate. S(0) formula correct with L0 = kappa/(1+lam).
+ 4. As written, not established (M1). Corrected by the asymptotic constants it becomes
+    c(lam) I'' f(R)^(3/4)/(r_h sqrt(ks)): lam-dependence a pure constant, as gauge independence requires;
+    dependence on R and r_h through endpoint data. Complex pairs with Re mu > 0 are harmless (they are zeros of
+    S~; products over pairs are positive). Power of det G right.
+ 5. Recomputed; they agree, better than quoted. They support the location of the low zeros only (S6).
+ 6. Without the normalisation the headline has no content (M1); with mine it survives in corrected form. The
+    flat limit holds (verified). The tau-dependent modes are untouched: the claim is about one sector, minus the
+    block in S3.
+ 7. Accurate as quoted; see item 7 above and S7 for what is left out.
+ 8. Lemma correct; consequence not (M4).
+ 9. Does not follow; it is "both agree with thermodynamics at one loop", with the unstable half unproved (M2, M3).
+10. S9; overclaims in M1, M2, S4, S5, S7.
+
+
+================================================================================================================
+WHAT I DID NOT CHECK
+================================================================================================================
+  - A proof of the asymptotic expansions of M1 (I have a derivation and a numerical test on the negative real
+    axis, |mu| up to 2.6e4, accuracy ~0.3 %); uniformity in complex directions; the zeta/contour theorem for this
+    non-self-adjoint pencil with a singular endpoint; subleading terms.
+  - The second ghost block (S3) numerically; the engine does not contain it.
+  - Algebraic multiplicities / Jordan blocks; diagonalisability.
+  - Flat-space asymptotics (the formulas are uniform in s, but det_ref4 ran AdS cases only).
+  - Dimensions other than 4; tau-dependent and l >= 1 modes; Lambda > 0.
+  - Louko-Whiting pages 1-12 and 24-31; Whiting-York 1988 (their measure); every reference in S9 except the two
+    marked fetched.
+  - The "11 Nov study" of the bolt directions cited in DERIVATION.md section 5 item 1.
+  - FIRST_PRINCIPLES.md and canonical_checks.py (appeared during the review).
+  - alpha outside (-2, -1/2) and alpha closer to the window's ends than -0.7 and -1.8.
+
+Files: det_lib.py (integrators, engine wrapper), det_ref1_sym.py/+log, det_ref2_zeros.py/+log,
+det_ref3_traces.py/+log, det_ref3b_weyl_log.txt, det_ref4_asym.py/+log, det_ref5_flat.py/+log,
+det_ref6_complex_log.txt, det_authors_det_checks2_log.txt (the authors' script, unchanged, run by me).

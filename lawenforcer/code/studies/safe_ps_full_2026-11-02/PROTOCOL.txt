@@ -1,0 +1,359 @@
+TEST SPS-F: GAUGE-YUKAWA ASYMPTOTIC SAFETY WITH STRICT K2'S FULL PATI-SALAM CONTENT          FROZEN PROTOCOL, 2 Nov 2026
+(Written before any test computation; 0.4 lists the arithmetic done before the freeze. Not edited after the freeze; any
+change is appended below a dated line, with its reason, and reported under Deviations. FREEZE.txt holds the sha256 of
+this file.)
+
+0. WHY
+0.1 The gap.
+- notes/obstruction_audit_2026-10-28/NOTE.md (OA) l.84 and l.382 grade "Gauge-Yukawa asymptotic safety with the full
+  (10,1,3) content, beyond SPS-0's toy" untested, low prior and cheap.
+- notes/framework_design_2026-10-26/NOTE.md (FD):
+  - sec. 9.3: a gauge-Yukawa fixed point is the last named source of rigidity compatible with strict K2;
+  - sec. 9.4 (l.409-439): named Test SPS, its targets (a)-(c) and its kill conditions K-a to K-d;
+  - sec. 9.6 (l.550-602): records Test SPS-0 (RESULTS_2026-10-26_test_sps0.md, refereed). SU(4) only with one 10:
+    NO GAUGE FP; Litim-Sannino multiplicity OUTSIDE CONTROL; C-D5, NOT PREDICTED. Its [I] says the mechanism "cannot
+    use a (10,1,3)-type field as its Yukawa source". l.601-602 leave "the full (10,1,3) with SU(2)_R and family
+    indices" as a remaining option with a low prior.
+- The occasion. On 31 Oct the author asked to keep looking for results that lower the input count, negative ones
+  included. The 1 Nov follow-up named this as the only open gap aimed at numbers.
+0.2 Record facts used.
+- notes/necessary_conditions_2026-10-28/NOTE.md (NC) sec. 2.1 (l.85-104) [C], one-loop b = (b_4, b_L, b_R) with three
+  families:
+  - (14/3, -11/3, -11/3) for (10,1,3) + (10bar,3,1) + complex (1,2,2);
+  - (-2/3, -26/3, -26/3) with a complex (15,2,2) added;
+  - (10, 7/3, 7/3) for the product form.
+  NC concludes "TAF is impossible with strict K2's content"; the SU(2)_R Landau pole lies near 1e51 GeV.
+- SPS-0's engine conventions: scripts/sps0_mv.py (sha256 367910d4...e79d), checked independently by its referee.
+0.3 Observation from reading, before any computation.
+- Adding fields only lowers each b_a. So b_L = b_R <= -11/3 for every content considered here, and neither SU(2) is
+  asymptotically free at the Gaussian point.
+- Take a weakly coupled fixed point that is the ultraviolet limit of a theory with g_L and g_R nonzero in the infrared.
+  At that point each SU(2) needs a non-negative effective one-loop coefficient. It is either interacting there, or
+  asymptotically free in the fixed point's background.
+- Either way, its Yukawa shift must outweigh its two-loop gauge terms. That is a necessary condition, and it can be
+  tested against every Yukawa tensor at once (Part A1), not only against a symmetric ansatz as SPS-0 did.
+0.4 Computed before the freeze (working/prefreeze/; disclosed; none of it is a test-set result).
+- gt_arith.py: b0 and b1 by the formulas of 2.1 for B0, BSr, BSc and the product form.
+  - Its Standard Model control reproduces Machacek-Vaughn's two-loop matrix exactly, and the b0 values reproduce NC's
+    table.
+  - The b1 values in sec. 4 come from here.
+- t2_probe.py: the identity of 2.4, summed over all scalars, holds on 4000 random non-gauge tensors (largest relative
+  error 4.6e-15).
+- t2_adv.py (stopped part-way; its partial output is kept). An adversarial search finds:
+  - inf (Tr Y2^2 + T2)/Tr Y2^2 = 0 already with four real scalars;
+  - T2/Tr Y2^2 >= -1.
+  So the vertex term cannot be dropped in general. This is why 2.4 keeps (B4) and the link sets.
+- Not computed before the freeze: any relaxation LP, any Clebsch tensor of the content, any family-matrix RGE, any
+  fixed point. Sec. 4's numbers are a hand solution of B0's relaxation.
+
+1. QUESTIONS
+- Q1 (decisive; kill condition K-a). Work at the leading weakly coupled order: two-loop gauge, one-loop Yukawa ("2-1").
+  Does any content of the class K (2.2) have a fixed point that can be the ultraviolet limit of a trajectory with all
+  three gauge couplings nonzero in the infrared?
+  - Quartics first enter the gauge and Yukawa running beyond this order, so 2-1 and SPS-0's 2-1-1 agree on Q1.
+- Q2 (only if Q1 finds one; K-b, K-c(c)). Does that point extend to a real, bounded quartic fixed point (one-loop
+  quartics)? On which side of the D5 orbit choice does it put Delta_R, and how many relevant directions does it have?
+- Q3 (only if Q2 passes; K-c(a), K-c(b), K-d). What are its infrared predictions, and are they generic left-right
+  Pati-Salam?
+
+2. DEFINITIONS (fixed now)
+2.1 Conventions. As SPS-0 sec. 0.1 and scripts/sps0_mv.py:
+  - Fields and normalisation:
+    - Weyl fermions psi_i and real scalars phi_a, with L = -1/2 Y^a_ij psi_i psi_j phi_a + h.c. and kappa = 1/2.
+    - G = SU(4) x SU(2)_L x SU(2)_R, with a in {4, L, R}, C_A = (4, 2, 2) and d_a = dim G_a = (15, 3, 3).
+    - alpha_a = g_a^2/16pi^2, Yh = Y/4pi, t = ln mu.
+  - Gauge running:
+      beta(alpha_a) = -2 alpha_a^2 [b0_a + sum_b b1_ab alpha_b + S_a], where
+      S_a := Tr_F[C2^a(F) Yh2]/d_a and Yh2 := sum_a Yh^a+ Yh^a.
+  - Coefficients:
+      b0_a  = (11/3) C_A^a - (2/3) Tr_F[C2^a]/d_a - (1/6) Tr_S[C2^a]/d_a;
+      b1_aa = (34/3) (C_A^a)^2 - Tr_F[2 (C2^a)^2 + (10/3) C_A^a C2^a]/d_a - Tr_S[2 (C2^a)^2 + (1/3) C_A^a C2^a]/d_a;
+      b1_ab = -2 Tr_F[C2^a C2^b]/d_a - 2 Tr_S[C2^a C2^b]/d_a, for a != b.
+    Tr_F runs over Weyl components and Tr_S over real scalar components. b0 > 0 means asymptotically free.
+  - One-loop Yukawa:
+      dYh^a/dt = 1/2 (Yh2^T Yh^a + Yh^a Yh2) + 2 Yh^b Yh^a+ Yh^b + Y2S_ab Yh^b - 3 (Ch^T Yh^a + Yh^a Ch),
+    with Y2S_ab := Re Tr(Yh^a+ Yh^b) and Ch := sum_b alpha_b C2^b(F).
+  - Casimirs: C2(4) = C2(4bar) = 15/8, C2(10) = 9/2, C2(15) = 4; spin j of SU(2): j(j+1).
+  - An eigenvalue theta of a stability matrix is relevant when theta < 0.
+2.2 The class K.
+  - Record fields, always present (FD sec. 9.4; NC sec. 2.1):
+    - three families of psi_L in (4,2,1) and psi_R^c in (4bar,1,2);
+    - Delta_R in (10,1,3), complex; Delta_L in (10bar,3,1), complex;
+    - Phi in (1,2,2), complex.
+  - Bases: B0 (nothing more); BSr (B0 plus a real (15,2,2)); BSc (B0 plus a complex (15,2,2)). Sigma is that (15,2,2).
+  - Vector-like classes. Each is a set of pairs R + Rbar with R = (4, j_L, j_R) and j in {0, 1/2, 1}.
+    - Every member has odd quadrality, so c = exp(3 pi i (B-L)) = -1 on it, as strict K2 requires (FD sec. 9.1, T3).
+    - Each class is closed under left-right parity, which maps (4, j_L, j_R) to (4, j_R, j_L):
+        V1 = {(4,2,1), (4,1,2)};  V2 = {(4,1,1)};  V3 = {(4,2,2)};  V4 = {(4,3,1), (4,1,3)};  V5 = {(4,3,3)};
+        V6 = {(4,2,3), (4,3,2)}.
+    - "N_k copies of class k" means N_k vector-like pairs for each member listed.
+  - Fermion types. Copies of one irrep form one type r, with gauge dimension d_r, multiplicity N_r and Casimirs c_r^a.
+    For example psi_L and V1's (4,2,1) form one type with N_r = 3 + N_1.
+  - Yukawas. Every gauge-invariant coupling of two fermions of the content to Delta_R, Delta_L, Phi or Sigma (or a
+    conjugate), with arbitrary flavour matrices. No other scalars (FD sec. 9.4; SPS-0 [I]).
+  - Sets:
+      K_A1 = each base alone (3);
+             each base x one class with N_k in {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64} (216);
+             each base x all six classes with N_k = 1, and with N_k = 2 (6);
+             225 contents in all.
+      K_A2 = the three bases, plus every content of K_A1 that A1 does not certify (2.4).
+      K_A3 = the three bases.
+2.3 The ultraviolet condition N_UV.
+  - At a fixed point (alpha*, Yh*), let B_a := b0_a + sum_b b1_ab alpha*_b + S_a(Yh*).
+    - If alpha*_a > 0, then B_a = 0 (the fixed-point condition).
+    - If alpha*_a = 0 while g_a is nonzero in the infrared, then B_a >= 0: asymptotic freedom, or marginality, in the
+      fixed point's background.
+  - Normalise by alphahat := alpha*/|alpha*|_1, where |alpha|_1 = sum_b alpha_b, and define
+      L_a := sum_b b1_ab alphahat_b + S_a(Yh*)/|alpha*|_1.
+    L_a is homogeneous of degree zero.
+  - NAF := {a : b0_a < 0}. For a in NAF, B_a >= 0 requires L_a > 0.
+  - N_UV: L_a > 0 for every a in NAF. NAF contains L and R for every content (0.3).
+  - The point alpha* = 0 (a pure-Yukawa fixed point) is treated in A1 separately. N_UV there needs S_a >= -b0_a for
+    every a in NAF.
+  - A content is EXCLUDED if no Yukawa fixed point satisfies N_UV, at any alphahat or at alpha* = 0.
+2.4 Part A1: a relaxation valid for every Yukawa tensor.
+  - Scalar multiplets. sigma runs over Delta_R, Delta_L, Phi and Sigma: the isotypic components of the scalar
+    representation, pairwise inequivalent. Their real dimensions are n_sigma = 60, 60, 8, and 60 (BSr) or 120 (BSc).
+  - Weights.
+    - t_r^(sigma) := Tr(P_r Yh2^(sigma)), with Yh2^(sigma) := sum_{a in sigma} Yh^a+ Yh^a.
+    - T_sigma := sum_r t_r^(sigma) and t_r := sum_sigma t_r^(sigma).
+    - Then S_a = (1/d_a) sum_r c_r^a t_r. Let ch_r := sum_b alpha_b c_r^b.
+  - Lemma P (checked in K4). At any one-loop Yukawa fixed point, for each sigma,
+      6 sum_r ch_r t_r^(sigma) = Tr(Yh2 Yh2^(sigma)) + V_sigma + ||Y2S restricted to sigma||^2,
+    where V_sigma := sum_tau V_sigma,tau and V_sigma,tau := 2 sum_{a in sigma} sum_{b in tau} Tr(Yh^a+ Yh^b Yh^a+ Yh^b).
+    Proof: contract dYh^a/dt = 0 with Yh^a+ and sum over a in sigma. Schur's lemma makes Y2S block-diagonal over sigma.
+  - Bounds (proved in REPORT; checked in K4):
+      (B1) ||Y2S restricted to sigma||^2 >= T_sigma^2 / n_sigma;
+      (B2) Tr((Yh2^(sigma))^2) >= sum_r (t_r^(sigma))^2 / (d_r N_r);
+      (B3) Tr(Yh2^(tau) Yh2^(sigma)) <= sum_r t_r^(tau) t_r^(sigma) / d_r;
+      (B4) |V_sigma,tau| <= 2 Tr(Yh2^(sigma) Yh2^(tau)).
+  - Link sets. The LP needs, for each sigma, a set link(sigma) containing every tau for which V_sigma,tau is not
+    identically zero on the content's gauge-invariant Yukawa tensors. It uses the set given by the rules below. Each
+    rule is a necessary condition for V_sigma,tau != 0, so the set is large enough; a set that is too large only
+    loosens the LP.
+    - Write F+_sigma (F-_sigma) for the set of types that couple to a complex-type sigma (to its conjugate).
+    - For complex-type sigma (Delta_R, Delta_L), tau is in link(sigma) iff tau has a coupling between a type in
+      F+_sigma and a type in F-_sigma. Since F+ and F- are disjoint (4bar-types and 4-types), sigma is never in its
+      own link set.
+    - For real-type sigma (Phi, Sigma):
+      - a real-type tau is in link(sigma) iff the allowed pairs close an alternating four-chain
+        r1 -sigma- r2 -tau- r3 -sigma- r4 -tau- r1;
+      - a complex-type tau is in link(sigma) iff sigma couples a type in F+_tau to a type in F-_tau.
+    - K6 checks the sets against numerical V_sigma,tau.
+  - From Lemma P and (B1)-(B4), for each sigma (REPORT gives the derivation):
+      (R_sigma) 6 sum_r ch_r t_r^(sigma) >= T_sigma^2/n_sigma + delta_sigma sum_r (t_r^(sigma))^2/(d_r N_r)
+                                            - sum_{tau in link(sigma)} sum_r t_r^(tau) t_r^(sigma)/d_r,
+    with delta_sigma := 1 if sigma is not in link(sigma), and 0 otherwise.
+  - The relaxation LP.
+    - Variables:
+      - alpha >= 0 with |alpha|_1 = 1;
+      - a pair weight w_p^sigma >= 0 for each allowed unordered pair p = {r, s} of types for sigma. A diagonal pair
+        {r, r} is allowed only if its gauge Clebsch is symmetric, or antisymmetric with N_r >= 2.
+    - Weights: t_r^(sigma) = sum_{p containing r} w_p^sigma (a diagonal pair counted once), and
+      T_sigma = sum_r t_r^(sigma).
+    - For each sigma, (R_sigma) divided by T_sigma > 0:
+        T_sigma (1/n_sigma + delta_sigma/D_sigma)
+            <= 6 sum_b alpha_b K_sigma^b + sum_{tau in link(sigma)} sum_{r in R_sigma} phi_r,sigma t_r^(tau)/d_r.
+      Here:
+      - R_sigma is the set of types touched by sigma's allowed pairs, and D_sigma := sum_{r in R_sigma} d_r N_r;
+      - phi_r,sigma := 1 if r has an allowed diagonal pair for sigma, and 1/2 otherwise;
+      - K_sigma^b := max sum_r f_r c_r^b over 0 <= f_r <= phi_r,sigma with sum_r f_r = 1.
+      It uses t_r^(sigma) <= phi_r,sigma T_sigma, Cauchy-Schwarz across r, and the fraction bound on
+      sum_r ch_r t_r^(sigma).
+    - Objective: maximise z subject to z <= L_a := sum_b b1_ab alpha_b + (1/d_a) sum_r c_r^a t_r for every a in NAF.
+    - CERTIFIED: HiGHS (scipy.optimize.linprog) reports an optimum z* < -1e-6, with primal and dual objectives
+      within 1e-9. NOT CERTIFIED: z* >= -1e-6, or the LP is unbounded.
+  - The point alpha = 0. Impose the same constraints with alpha = 0 and sum_sigma T_sigma = 1.
+    - If they are infeasible, the only Yukawa fixed point at alpha = 0 has S = 0, so B_L = b0_L < 0 and the point is
+      excluded.
+    - If they are feasible, the point is NOT CERTIFIED.
+  - Pair rules (sec. 4.1 gives the hand table for the bases; K6 checks the rules against Clebsch null spaces):
+    - SU(4): 4bar x 4bar contains 10bar (symmetric); 4 x 4 contains 10 (symmetric); 4 x 4bar contains 1 and 15.
+    - SU(2): j x j' contains J iff |j - j'| <= J <= j + j'. For j = j', the spin-J part has symmetry (-1)^(2j - J).
+    - Which bilinear each multiplet needs:
+      - Delta_R needs (10bar,1,3) for its holomorphic coupling and (10,1,3) for its conjugate;
+      - Delta_L needs (10,3,1) and (10bar,3,1);
+      - Phi and Sigma need (1,2,2) and (15,2,2), each for both.
+2.5 Part A2: direct fixed points in a flavour-democratic ansatz.
+  - Structure-resolved form.
+    - Each allowed (sigma, pair) gets an orthonormal basis of gauge-invariant Clebsch tensors Gamma_k. They are
+      computed as null spaces on single copies, factor by factor; complex scalars use complex coordinates and are
+      converted to real components.
+    - The Yukawa is Yh = sum_k F_k (x) Gamma_k, with flavour matrices F_k.
+    - The one-loop beta function then becomes family-matrix RGEs. Their coefficients are single-copy contractions:
+      the wave-function constants, the vertex constants and the scalar wave-function constants.
+    - K5 checks these RGEs against the explicit engine.
+  - Ansatz.
+    - One size rho, taken from {1, 2, 3} and from the multiplicities N_k present.
+    - F_k = y_k I_rho on the first rho copies of each type it touches. For an antisymmetric diagonal pair (rho even)
+      F_k = y_k J_rho, the symplectic form.
+    - A structure is active only if every type it touches has N_r >= rho. Inactive structures are zero.
+    - The couplings y_k are complex.
+    - The ansatz is the fixed set of O(rho) acting on the active copies, so the beta functions close on it. The
+      closure residual is checked (< 1e-10).
+  - Search, for each content of K_A2 and each rho.
+    - Points: alphahat on the 2-simplex with spacing 1/6 (28 points), at |alpha|_1 = 1. Separately, alpha = 0 with
+      sum |y_k|^2 = 1.
+    - At each point, solve dy/dt = 0 by Levenberg-Marquardt (scipy.optimize.least_squares) from 32 Sobol starts
+      (scipy.stats.qmc, seed 20261102) in the box |Re y_k|, |Im y_k| <= 3.
+    - Accept ||dy/dt|| < 1e-12 (1 + ||y||^3). Deduplicate on the rounded invariants (L_4, L_L, L_R, sum |y_k|^2).
+    - Evaluate L_a for a in NAF at every accepted solution.
+  - EXCLUDED-T (tested): no accepted solution satisfies N_UV. Report the largest min over NAF of L_a.
+  - UNDECIDED: the ansatz fails to close, or the search fails to run. The content is listed with the reason.
+2.6 Part A3: general flavour matrices on the bases (K_A3).
+  - Use the family-matrix RGEs of 2.5 with general complex matrices: symmetric 3x3 for Delta_R and Delta_L, general
+    3x3 for each Phi and Sigma structure.
+  - Search:
+    - alphahat on the spacing-1/6 grid;
+    - 32 random starts per point (seed 20261103), with entries complex Gaussian of variance 1/3;
+    - Levenberg-Marquardt; accept as in 2.5.
+  - Report the largest min(L_L, L_R) found. EXCLUDED-T on a base if no accepted solution satisfies N_UV.
+2.7 Part A4 (only if A2 or A3 finds a solution satisfying N_UV).
+  - From that solution, solve the full 2-1 system (gauge and Yukawa), with the overall scale free.
+  - Require B_a = 0 wherever alpha*_a > 0, and B_a >= 0 for every a with alpha*_a = 0.
+  - Require at least one relevant direction (theta < -1e-8) of the 2-1 stability matrix.
+  - A content with such a point is a CANDIDATE. Otherwise it is EXCLUDED-T, with the reason stated.
+2.8 Part B (only for a CANDIDATE).
+  - The method (quartic basis, one-loop quartic betas, root finding) is fixed by an amendment before any Part B
+    computation. The criteria are fixed now.
+  - Boundedness: V > 1e-8 |phi|^4 on 10^4 random unit directions, and on the rank-one and spread orbits of Delta_R.
+  - D5 side. In Delta_R = Sym^2(C^4) (x) Sym^2(C^2), the minimum of the quartic potential on Delta_R's unit sphere
+    lies on the product, highest-weight orbit u u^T (x) w w^T (colour rank one, SU(2)_R rank one). Found by
+    minimisation from 1000 random starts.
+  - N_rel: the number of eigenvalues theta < -1e-8 of the full gauge, Yukawa and quartic stability matrix.
+  - Verdicts:
+    - B-NONE: no real, bounded quartic fixed point; K-a trips for that content.
+    - B-NO-REDUCTION: N_rel >= 4, that is, one for the scale plus FD sec. 9.4's three targets; K-b trips.
+    - B-ANTI: every bounded fixed point has the anti-D5 minimum; K-c(c) trips.
+    - B-D5: some bounded fixed point has the D5 minimum with N_rel <= 3. It is PREDICTED if no relevant eigenvector
+      has quartic components of norm above 0.1, and NOT PREDICTED otherwise.
+2.9 Part C (only after B-D5).
+  - The method is fixed by amendment before running: vector-like thresholds at M_V >= m_R, the matching, and the
+    running below m_R as in Test LR.
+  - Targets, fixed now:
+    - (a) alpha_3/alpha_2 = 1.12 at m_R = 4.52e13 GeV (minimal_rep sec. 1.6), within 3 %;
+    - (b) |M_t - 172.57| <= 0.58 + Delta_th GeV, with Delta_th built as in Test M;
+    - (c) the D5 side at m_R on the ultraviolet-safe trajectory.
+  - K-d: if the product form (a (4bar,1,2) breaker, with no K2 restriction) gives the same predictions, the result
+    is GENERIC.
+
+3. CONTROLS (all must pass before any test-set result is read; if one fails, stop and report)
+- K1. The Standard Model with the explicit engine: SU(3) x SU(2) x U(1)_Y (GUT normalised), three families, one
+  Higgs doublet, top Yukawa only. All to 1e-10:
+  - b0 = (-41/10, 19/6, 7) for (U(1), SU(2), SU(3)), with 2.1's sign;
+  - -b1_ij = Machacek-Vaughn's [[199/50, 27/10, 44/5], [9/10, 35/6, 12], [11/10, 9/2, -26]];
+  - the top's two-loop gauge coefficients (17/10, 3/2, 2);
+  - beta_yt = y_t (9/2 y_t^2 - 17/20 g1^2 - 9/4 g2^2 - 8 g3^2).
+- K2. SPS-0 reproduced: SU(4) only, one complex 10, N_F vector-like (4 + 4bar) pairs.
+  - b0 = (41 - 2 N_F)/3 and b1(22) = -256.5.
+  - SPS-0 run 2's "both" denominators: -214.28 at N_F = 21 and -231.24 at N_F = 22, to 0.01.
+  - A1 for this toy: link(10) is empty, so T <= 6 ch/(1/20 + 1/(8 N_F)) and S = T/8. This must equal SPS-0's "both"
+    shift (25.13 at N_F = 21, 25.26 at N_F = 22) to 0.01. That would show the relaxation is tight for a vertex-free,
+    democratic coupling.
+- K3. NC sec. 2.1's b0 table and 0.4's b1 values for the three bases, from the explicit engine, to 1e-10.
+- K4. Lemma P, (B1)-(B4) and the link sets.
+  - Contents: B0, BSr, BSc, and B0 with V1, V3 or V6 at N = 2.
+  - Five random gauge-invariant Yukawa tensors per content, with all structures and complex Gaussian flavour
+    matrices.
+  - Required:
+    - Lemma P's relative residual < 1e-10 for every sigma;
+    - (B1)-(B4) hold;
+    - |V_sigma,tau| < 1e-12 Tr(Yh2^(sigma) Yh2^(tau)) for every tau not in link(sigma);
+    - |V_sigma,tau| > 1e-3 Tr(Yh2^(sigma) Yh2^(tau)) for at least one linked pair, so the sets are not vacuous.
+- K5. The family-matrix RGEs of 2.5 against the explicit engine: B0 with three families, and the contents of K4, at 10
+  random points each, relative error 1e-10. Also the ansatz closure < 1e-10.
+- K6. The rules of 2.4 against direct computation, for every type pair and sigma used:
+  - the pair rules (allowed pairs, and the symmetry of each diagonal Clebsch) must agree exactly with the Clebsch
+    null-space dimensions;
+  - every pair (sigma, tau) whose V_sigma,tau is numerically nonzero in K4 must lie in the rule set (required). Rule
+    pairs whose V_sigma,tau vanishes on all of K4's tensors are reported; they are allowed, since they only loosen the
+    LP.
+- K7. linprog on a toy LP with a known optimum. On every certified content, primal and dual objectives agree within
+  1e-9.
+
+4. PREDICTION (made by hand before the run; it decides nothing)
+4.1 Pair rules for the bases (K6 checks them).
+  - Delta_R: {psi_R^c, psi_R^c}, symmetric: 10bar is symmetric, SU(2)_L gives 0 x 0, and SU(2)_R gives 1/2 x 1/2 -> 1,
+    symmetric.
+    - So the flavour matrix f_R is symmetric. F- is empty, and link(Delta_R) is empty.
+  - Delta_L: {psi_L, psi_L}, symmetric; link(Delta_L) is empty.
+  - Phi: {psi_L, psi_R^c}; link(Phi) = {Phi}, plus Sigma when Sigma is present.
+  - Sigma: {psi_L, psi_R^c}; link(Sigma) = {Phi, Sigma}.
+  - Vector-like classes on B0:
+    - V2 has no Yukawa coupling.
+    - V3, V4 and V5 reach the Delta's only through antisymmetric diagonal pairs (N_k >= 2), and never Phi.
+    - V1 adds the Phi pair {(4bar,2,1), (4,1,2)}. It leaves both Delta link sets empty.
+    - V6's (4,2,3) couples to psi_R^c through Phi and Sigma, and to Delta_R's conjugate. So Phi is in link(Delta_R),
+      and by parity in link(Delta_L).
+4.2 B0's A1 by hand. From 0.4: b1_RR = -584/3, b1_R4 = -765/2, b1_RL = -3, and the mirror image under L <-> R.
+  - The constraints give:
+      T_DR <= (720/7) ch_R,   T_DL <= (720/7) ch_L,   T_Phi <= 48 (ch_L + ch_R).
+  - So S_R <= (222/7) ch_R + 6 ch_L = (3960/56) alpha_4 + (666/28) alpha_R + (9/2) alpha_L.
+  - Then L_R <= -311.79 alpha_4 - 170.88 alpha_R + 1.50 alpha_L, and the mirror bound holds for L_L.
+  - z* = -3557/42 = -84.69, at alpha = (alpha_4, alpha_L, alpha_R) = (0, 1/2, 1/2). B0 is CERTIFIED.
+  - There the Yukawa shift is at most 14 % of the two-loop gauge terms: 14.14 against 98.83.
+4.3 Expected elsewhere.
+  - BSr and BSc are NOT CERTIFIED: Sigma is in its own link set, and 1/n_Sigma < 1/16, so its weight is unbounded in
+    the LP.
+    - A2 and A3 should exclude them. Sigma's own two-loop terms grow faster than its Yukawa shift: b1_RR = -227.2 (BSr)
+      or -259.7 (BSc), and b1_R4 = -502.5 or -622.5.
+  - On B0:
+    - V1, V3, V4 and V5 should be certified at every N; V2 adds no Yukawa.
+    - V6 is not certified, since the Phi link lets Delta_R's weight run away. A2 should exclude it.
+  - Every vector-like class on BSr and BSc goes to A2, and A2 should exclude it.
+  - Expected verdict: SPS-F-DEAD. B0 and most of its vector-like extensions certified; the Sigma bases and V6 tested.
+
+5. VERDICTS (fixed now)
+- SPS-F-ERROR: a control fails. Stop and report.
+- SPS-F-DEAD: every content of K_A1 is EXCLUDED (certified by A1, or EXCLUDED-T by A2 or A4), and A3 finds no N_UV
+  solution on the bases.
+  - "SPS-F-DEAD with residue": the same, except that some contents are UNDECIDED (2.5). They are listed, and no claim
+    is made for them.
+  - Readings:
+    - (i) K-a trips. Strict K2's Pati-Salam content has no weakly coupled gauge-Yukawa ultraviolet completion at 2-1
+      order. The triplet carrier's own two-loop terms outweigh any Yukawa shift that its 60 real components can supply.
+    - (ii) FD sec. 9.3's gap becomes a result. Within weakly coupled 4D field theory, no known non-supersymmetric
+      source of rigidity is compatible with strict K2. OA sec. 5 item 4 closes.
+    - (iii) Grades:
+      - B0 and the other certified contents: CLOSED by a bound valid for every Yukawa tensor;
+      - the Sigma bases and K_A2's other contents: CLOSED (tested), within the ansatz and searches of 2.5-2.6.
+    - (iv) K-d. The obstruction is specific to strict K2's content. The product form is asymptotically free (NC sec.
+      2.1), so this is a property of the bundle, not of generic left-right Pati-Salam.
+    - (v) What would change it is listed in sec. 7.
+- SPS-F-CANDIDATE: A4 finds a candidate. Part B follows (its method by amendment), and Part C after B-D5.
+  - The final verdict is SPS-F-KILLED-B (B-NONE, B-NO-REDUCTION or B-ANTI), SPS-F-PASS-B (B-D5 PREDICTED), or
+    SPS-F-ACCOMMODATES (B-D5 NOT PREDICTED). Part C then grades (a)-(c) and K-d.
+- Always reported:
+  - z* for every content of K_A1, as a table, with the extremes;
+  - for each base, the largest min L_a found by A2 and by A3;
+  - the margin: the largest ratio S_R / (-sum_b b1_Rb alphahat_b) over all solutions found.
+
+6. CROSS-CHECKS (reported; a disagreement voids the affected result until resolved)
+- X1. The predictions of sec. 4: B0's z* to 1e-6, the link sets, and the certification pattern.
+- X2. Every A2 and A3 solution obeys Lemma P, (B1)-(B4) and (R_sigma). On B0 its min L_a lies below z*.
+- X3. Left-right symmetry: each solution's L <-> R image is also found.
+- X4. On each base, A3's largest min L_a is at least A2's at rho = 3, since the ansatz lies inside A3's search space.
+  The difference is reported.
+- X5. The SPS-0 limit (K2), with the toy embedded in the new engine.
+
+7. SCOPE (not tested here)
+- Strongly coupled fixed points, and orders beyond 2-1 for existence.
+- Large-N_F resummed fixed points (Molinaro-Sannino-Wang's technique).
+  - FD sec. 9.5 item 3 reports Pinoy-Vatani 2025: such fixed points are not robust across schemes.
+  - A strict-K2 large-N_F model would be a separate, model-building test.
+- New scalars, gauge-singlet scalar matrices included (FD sec. 9.4; SPS-0 [I]).
+- Vector-like fermions in SU(4) representations other than 4 and 4bar, with SU(2) spin above 1, or in mixtures of
+  classes other than those of K_A1. REPORT gives an asymptotic estimate and claims nothing.
+- Gravity. The fixed point is sought in flat-space field theory; gravitational asymptotic safety is FD sec. 9.2 row 5.
+- The spectral action's boundary relations. The test examines strict K2's declared field content only.
+
+8. FILES AND RUNTIME
+- working/:
+  - spsf_common.py (checks this file's sha256 at start) and spsf_groups.py (representations, Clebsch null spaces,
+    pair and link rules);
+  - spsf_engine.py (the explicit Machacek-Vaughn engine for semisimple groups) and spsf_rge.py (family-matrix RGEs);
+  - spsf_run.py (K1-K7, A1-A4, X1-X5), with spsf_run_output.txt and spsf_results.json;
+  - prefreeze/ (0.4).
+- REPORT.txt; REFEREE_BRIEF.txt; referee.txt (an independent referee, as for Tests MC and CN).
+- Runtime: system Python 3.11.9 with numpy and scipy, as for Test CN, run without -I. Seeds 20261102 and up.
+- Not committed before the run. The freeze rests on FREEZE.txt's hash and the file times, as for SPS-0.

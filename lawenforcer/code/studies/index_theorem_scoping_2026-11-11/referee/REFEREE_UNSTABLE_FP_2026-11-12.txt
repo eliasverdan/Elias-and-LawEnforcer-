@@ -1,0 +1,371 @@
+REFEREE REPORT on UNSTABLE.md and FIRST_PRINCIPLES.md (index_theorem_scoping_2026-11-11)
+Independent adversarial referee, 12 November 2026 (session date 11 Nov). Nothing outside referee\ was written; no
+existing file was edited; nothing was committed. Scripts and logs: referee\ufp_*.
+
+Versions read: UNSTABLE.md and FIRST_PRINCIPLES.md (file time 15:44), with unstable_checks.py, canonical_checks.py
+and their logs; PROOF.md and ADS2.md (15:44) and the three earlier referee reports as background.
+
+
+================================================================================================================
+VERDICTS
+================================================================================================================
+
+UNSTABLE.md
+  1. Theorem C and Lemma W are correct. I re-derived every step of Lemma W by hand and symbolically, and found no
+     error in sections 2 and 3. No MUST finding.
+  2. Three small gaps, each closed by one line that is already available in the notes: the reason given for
+     theta < 0 in flat space does not exclude what it has to exclude; the point mu = theta is covered by neither
+     half of the uniqueness argument; and the marginal radius (I'' = 0) is covered by no stated theorem.
+  3. Numerically (own solvers, the 15 Oct engine, real-axis root count and argument principle): Lemma W held on
+     51 of 51 trajectories; the count of eigenvalues with Re mu <= 0 was 1 on all 25 unstable cavities and 0 on
+     all 8 stable controls that I ran, at alpha = -0.55, -1.0 and -1.95, from walls 0.07 % beyond the marginal
+     radius to R = 150 r_h. The bound in Lemma W is sufficient only: the true threshold is 2 to 6 times less
+     negative.
+
+FIRST_PRINCIPLES.md
+  1. Sections 2, 3 and 5 are correct as mathematics in the smooth continuum setting: the constraint C[b, c] and
+     its measure, the one-dimensional constraint surface, the value (1/2) I'' (delta r_h)^2 for every lapse, and
+     the finite-dimensional Lemma. The earlier referee's M2 and M4 are met in the body of the note.
+  2. The bold sentence of the Verdict, "the LMS contour is shown to be equivalent to [the canonical cycle] wherever
+     the LMS contour converges", and "each arrow is an identity", are not established (MUST). The equivalence is
+     proved only for a finite truncation in which the constraint surface modulo gauge carries York's Hessian and
+     nothing else, and no such truncation is exhibited. In the engine's nodal truncation I find the opposite: the
+     truncated constraint surface has a direction whose action goes to minus infinity like N^2 on every saddle,
+     stable or not, so the tilted canonical contour is never admissible there.
+  3. The formula for Re Q on the tilted plane drops a term, and with it the stated admissibility condition
+     ("t large and t' small") is wrong as written; the note's obstacle in section 6 item 1 is real, is at the bolt
+     only, and looks like the singular solution b = K/(r f) that section 3 removes by hand (not a clean
+     identification). The note is otherwise honest about what it does not show.
+
+
+================================================================================================================
+FINDINGS
+================================================================================================================
+
+---------------------------------------------------------------- MUST
+
+M1. FIRST_PRINCIPLES.md, Verdict (bold sentence, "Each arrow is an identity, not a prescription", item 2 "It then
+    gives the same integral"), section 4 last-but-one paragraph, section 5 "So in a finite truncation ...", and
+    table row 5 ("follows from 2-4").
+    The equivalence of the LMS contour with the canonical one is asserted as shown. It is shown only conditionally,
+    and the condition fails in the one truncation that exists.
+
+    What is wrong.
+    (a) The Lemma of section 5 is finite-dimensional. To apply it one needs a finite truncation in which (i) the
+        tilted canonical plane is admissible when I'' > 0 and (ii) the LMS plane is admissible when I'' > 0.
+        Section 4 gets (i) from "Q~ is positive on the kernel of C modulo gauge, that is provided I'' > 0". The
+        "that is" is a continuum statement about smooth fields (section 3). No truncation with that property is
+        constructed in the note.
+    (b) In the engine's nodal truncation (the one in which (ii) is tested and in which every check K1-K5 is run)
+        property (i) is false. The kernel of the interior lapse rows, modulo gauge, is three-dimensional, as
+        section 6 item 1 says. I identified the three directions (ufp_t3b_trunc.py, ufp_t3c_kmode.py; N = 24, 48,
+        96; flat R = 1.2 and 3, AdS r_h = 1, R = 4 and r_h = 0.3, R = 3):
+          - York's tangent. The continuum tangent sampled at the nodes lies in the truncated kernel to 1e-10 and
+            has Q = 32 pi I'' (delta r_h)^2 / P to all printed digits. This part is as the note says.
+          - A zero-norm spike of b at the bolt node, carrying a = b(r_h) x (smooth profile) through the tie
+            a(r_h) = b(r_h). Its metric part vanishes in L2 like 1/N, its action tends to 0 (L2-normalised
+            eigenvalue 6e-6, 4e-7, 5e-8 at N = 24, 48, 80; sign not fixed). In the limit it is a lapse
+            perturbation that does not vanish at the bolt with no metric perturbation: the cone-angle direction.
+          - A direction that grows like 1/(r - r_h) toward the bolt (r f b is constant within a factor of two on
+            the five nodes nearest the bolt, and oscillates beyond), with action NEGATIVE and proportional to N^2
+            at fixed coefficient (flat R = 1.2: Q/K^2 = -6.4e3, -2.6e4, -1.06e5 at N = 24, 48, 96) on all four
+            saddles, stable and unstable alike. This is consistent with the homogeneous solution b = K/(r f) of
+            the constraint, i.e. the integration constant that section 3 sets to zero "because b must be finite
+            at the bolt": the mass perturbation at fixed coordinate horizon. It is not a clean identification
+            (the profile also has a large oscillatory part away from the bolt).
+        Neither extra direction is at the wall. So in this truncation the delta-function evaluation of section 4
+        gives a Gaussian over three directions, one of which is negative with a coefficient that diverges with N,
+        for every saddle; the tilted plane is admissible for no (t, t') (Re Q on the y_r block is
+        t |C y_r|^2 + Q~(y_r), negative on that direction); and the Lemma cannot connect the LMS plane to it.
+        The LMS plane is admissible in the same truncation when I'' > 0 (the engine's count is 0), so there the
+        canonical plane is simply not a member of the admissible family. In the continuum b = K/(r f) has
+        action minus infinity (int b^2 diverges at the bolt with a negative coefficient), so it cannot be
+        dismissed as suppressed: it has to be excluded by the definition of the space.
+    (c) The reason is structural, not an accident of collocation. The multiplier alpha vanishes at the bolt
+        because a is tied to b there, so the delta functional imposes the constraint on the open interval only.
+        A first-order equation for b needs one more condition, regularity at the bolt, and that condition is
+        supplied by the choice of function space (bounded b), not by the integral over the lapse. Any
+        regularisation has to put it in by hand, or untie the pair (integrate over the cone angle, which is what
+        the Lorentzian derivations of Marolf 2203.07421 do before the area integral). The note says this in
+        section 6 item 1 ("I have not done this"); the Verdict does not.
+    (d) "Each arrow is an identity": the first arrow is a quoted, calibrated, flat-space result (section 1); the
+        second is formal (delta functional, the factor J, the regularity condition of (c)); the third is the
+        finite-dimensional Lemma. None is an identity between defined quantities in the continuum.
+    (e) "It then gives the same integral" (Verdict item 2): by the note's own caution in section 5 the LMS
+        prescription integrates |d^n z|, which differs from the holomorphic integral of the Lemma by i^k with k
+        infinite. The Verdict states the equality without that qualification.
+
+    How established. (a), (d), (e) by reading the note against itself. (b) numerically with the engine's Hessian
+    and my own construction of the kernel and of the York tangent (logs ufp_t3_fp_log.txt section F3,
+    ufp_t3b_trunc_log.txt, ufp_t3c_kmode_log.txt); the eigenvalues reproduce those of the 11 Nov study
+    (york_direction_log.txt) to the digits printed. (c) from the exact boundary identity in S5 below.
+
+    Proposed fix. Replace the bold sentence by: "A covariant cycle that reproduces the reduced Gaussian is
+    constructed formally (metric real, lapse imaginary, fields smooth at the bolt). In any finite truncation in
+    which the constraint surface modulo gauge carries York's Hessian and nothing else, the LMS contour, when it
+    converges, lies in the same connected family and gives the same holomorphic integral. No such truncation has
+    been constructed; in the nodal one the comparison fails at the bolt (section 6 item 1)." Change "Each arrow is
+    an identity" to "Each arrow is formal". Table row 5: "formal; fails in the nodal truncation". Add the
+    qualification of (e) to Verdict item 2. Move the first paragraph of section 6 item 1 up to section 4, where
+    the finite-truncation claim is made.
+
+---------------------------------------------------------------- SHOULD
+
+S1. UNSTABLE.md section 3, "by the last point its upper end theta is strictly negative".
+    The "last point" is b(R; mu) != 0 for small |mu|. That excludes a zero of b AT the wall. Membership of B_R is
+    a zero of b BEFORE the wall, at some r0(mu) in (r*, R), and theta = 0 would mean r0(mu) -> rho in (r*, R] as
+    mu -> 0-. What excludes it is b(rho; 0) != 0 for every rho in (r*, R], which the same closed form gives (the
+    cubic is positive for all rho >= 1), together with continuity of b on the compact [r*, R] (b(r*; 0) != 0
+    too). How established: by reading; the closed form and the cubic re-derived (ufp_sym.py). Fix: replace the
+    third bullet's "by continuity b(R; mu) != 0 for small |mu|" by "b(r; 0) != 0 on [r*, R], so for small |mu|
+    b(.; mu) has no zero on [r*, R]".
+
+S2. UNSTABLE.md sections 2 and 3, uniqueness. The two halves of the argument cover (theta, 0) (monotonicity) and
+    mu < theta (B_R, W > 0). The point mu = theta is in neither: b(R; theta) = 0, m is infinite and the Z-form is
+    undefined. It is not a root: in the division-free form mu R (b + 3c) phi = 2 phi' (f b + q c) with b = 0,
+    c != 0 one needs 3 mu R = 2 q Phi, and Phi > 0 for L < 0 while mu < 0. One line; add it. (ADS2.md section 4
+    has the same omission in "below it".) How established: by hand.
+
+S3. UNSTABLE.md Corollary, "For every wall radius". The marginal radius I'' = 0 (R = R_z in AdS, R = r* in flat
+    space) is not covered by any stated theorem: Theorem B assumes R < R_z, Theorem C assumes I'' < 0. What is
+    true there is "exactly one eigenvalue with Re mu <= 0, namely mu = 0". Flat R = r* is in ADS2.md section 2
+    (the factorised condition) with PROOF.md section 6a. AdS R = R_z needs one sentence: the third case of the
+    proof of Theorem B goes through with Z(0) = Z_p(0) in place of Z(0) < Z_p(0), because the chain
+    Z(0) < Z(mu_r) < Z_p(mu_r) < Z_p(0) is still a contradiction, and the first two cases cannot occur since
+    m(R_z; 0) = m_p is finite. Engine at the marginal radius (ufp_t4_misc.py M4): lowest eigenvalue 1e-11 in
+    modulus, the next positive, at alpha = -0.55 and -1.95, flat and two AdS cases. Fix: state the Corollary as
+    "0 if I'' > 0, 1 if I'' <= 0, and for I'' = 0 it is the zero mode".
+
+S4. FIRST_PRINCIPLES.md section 4, the formula for Re Q on the tilted plane.
+    With a = i alpha + t C[y], y = y_r - i t' C^dag alpha and Q = <a, C y> + Q~(y), the real part is
+        Re Q = t |C y_r|^2 + Q~(y_r) + t' |C^dag alpha|^2 - t'^2 Q~(C^dag alpha) - t t'^2 |C C^dag alpha|^2.
+    The last term is missing from the note. It is negative and grows with t, so "positive definite for t large
+    and t' small" is false as stated: one needs t t' |C C^dag| < 1 (roughly), i.e. t' small compared with 1/t.
+    How established: by hand, and on 200 random finite cases (ufp_t3_fp.py F4: the note's formula is off by up to
+    1e4, mine agrees to 3e-12; with |C C^T| = 16, (t, t') = (1000, 1e-4) is not admissible, (1000, 1e-5) is).
+    The conclusion (an admissible tilt exists in finite dimensions when Q~ > 0 on ker C) survives. Two further
+    points on the same paragraph: the tilted a no longer satisfies a(r_h) = b(r_h) unless a real extension is
+    added back; and Q~ vanishes on the gauge directions inside ker C, so Re Q is only semi-definite until a gauge
+    is fixed.
+
+S5. FIRST_PRINCIPLES.md section 2, the displayed form Q = int a C w dr + Q~(b, c).
+    There is a boundary term at the bolt. In the engine's normalisation the part of the Hessian linear in a is
+    exactly
+        4 int a C[b, c] r^2 dr + [J], J = 2 r^2 f (c a' - a c') + 2 r f a b + r Delta a c,
+    so J(R) = 0 on Dirichlet data and J(r_h) = r_h (1 + 3 s r_h^2) a(r_h) c(r_h): the Hessian contains
+    - r_h (1 + 3 s r_h^2) a(r_h) c(r_h). (ufp_sym2.py, symbolic, residual 0; confirmed numerically: changing
+    a(r_h) by 1 on the constraint surface shifts the Hessian by exactly - r_h (1+3 s r_h^2) c(r_h), ufp_t3_fp.py
+    F2.) It is absorbed in "Q~(b, c)" only through the tie a(r_h) = b(r_h). It does not affect section 4 (alpha
+    vanishes at the bolt), and it gives a direct proof of "for every lapse" in section 3: on C = 0 the
+    a-dependence is this boundary term alone. But it is the term through which the cone angle couples to the
+    area, and it is what M1(c) is about; it should be displayed. Also give w: w is proportional to r^2
+    (Hess(u, y) = 2 int u C r^2 dr in engine units for u vanishing with its first derivative at the ends,
+    ratio 2.0000000000 in four geometries).
+
+S6. FIRST_PRINCIPLES.md section 4, "J is the Jacobian of the triangular map b -> C[b, c] and of the gauge fixing.
+    Both are ultralocal." Asserted, not shown, and not true of anything computed here. The map b -> C[b, c] is
+    (1/r^2) d/dr (r f .) with r f vanishing at the bolt; in the nodal truncation it is not square (N + 1 values
+    of b, N - 1 conditions; its kernel is the two extra directions of M1). The gauge-fixing Jacobian is ultralocal
+    for an algebraic gauge on c but not for the LMS slice P^dag h = 0, which is the one LMS normalise against; the
+    earlier referee found the determinant ratio to carry f(R)^(3/4) and r_h-dependent endpoint factors. Since
+    section 6 item 2 already says the measure cannot be tested, write "formally ultralocal in an algebraic gauge;
+    not established" and drop the sentence from the argument.
+
+S7. FIRST_PRINCIPLES.md Verdict item 2 against table row 7 and against UNSTABLE.md. The Verdict says the converse
+    "is proved only as at most one bad eigenvalue; existence is numerical"; the table says "Only when:
+    UNSTABLE.md (unrefereed)"; PROOF.md and ADS2.md now say it is proved. After this report (Theorem C stands)
+    the Verdict sentence is stale. Also section 7, "with the convergence domains proved equal": true in this
+    sector for Lambda <= 0 in four dimensions given Theorem C; say so.
+
+S8. FIRST_PRINCIPLES.md Verdict, "The integration cycle that the reduced Hamiltonian theory defines". The reduced
+    theory defines a one-dimensional integral. Gamma_can is one covariant lift of it: it depends on writing the
+    constraint through the Fourier representation of the delta functional, on the real extension a-bar[b], on
+    the treatment of the gauge directions and of J, and on imposing smoothness at the bolt outside the integral.
+    Nothing shows the lift is unique or that it is what a Lorentzian phase-space integral produces (the note's own
+    section 6 item 5). "A covariant cycle that reproduces the reduced integral" is what is constructed. Related:
+    section 3 does not mention the other static spherical components (h_{tau r} and the gauge field chi d/dtau,
+    the earlier report's S3); they are pure gauge and decouple by tau-reflection, so the count "one-dimensional"
+    is unaffected, but say it.
+
+S9. FIRST_PRINCIPLES.md table row 4 ("exact") and section 3 ("the action must be York's, because ..."). The value
+    Q = (1/2) I'' (delta r_h)^2 is obtained by appeal to York's reduced action plus a numerical check, not
+    derived. The appeal is correct but uses three things that should be stated: (i) every smooth solution of the
+    linearised constraint with the wall data fixed is tangent to a curve of smooth solutions of the full
+    constraint (true here: the constraint is a first-order equation for g_rr solved by quadrature); (ii) the
+    first-order term drops because I'_York = 0 at the saddle; (iii) York's formula needs the bolt smooth at fixed
+    period, which is the tie a(r_h) = b(r_h). My check with non-polynomial c, random lapse and my own I'' (sympy):
+    2.9e-10 relative in 36 cases at N = 48 and 64, six geometries. Status should read "from York's reduction;
+    verified numerically", or the two-line proof via S5 should be added. Same remark for the status table of
+    UNSTABLE.md: fine as it is.
+
+S10. FIRST_PRINCIPLES.md section 6 item 1, "extra directions localised at the ends, one of them with negative
+    action". More precisely (M1(b)): both extra directions are at the bolt, none at the wall; the negative one is
+    not a bounded negative mode but has action going to minus infinity like N^2 (its L2-normalised eigenvalue
+    converges, to -2.00 for flat R = 1.2, only because its norm diverges at the same rate, and does not converge
+    in the other three cases: -5.0, -6.9, -7.7 for AdS r_h = 1, R = 4); the other is null in the limit. "Rotating
+    the tied pair at the bolt" is a proposal, not tested.
+
+---------------------------------------------------------------- COULD
+
+C1. UNSTABLE.md Lemma W. (a) Step (iii): "(f+x)^2 >= x" should be ">" (it is strict for f > 1/4, and x > 1
+    anyway), since the conclusion is d' < 0. (b) Step (ii) uses d(r*) = 0, i.e. b(r*) != 0 (ADS2.md section 3) and
+    analyticity of m at r*; cite them. (c) Say that the hypothesis is sufficient only. Measured: theta/(-bound)
+    between 0.16 and 0.49 in 17 geometries; between theta and the bound, steps (i) and (iii) can fail (they do
+    whenever |mu| r_h^2/2 < 1 at the bolt) while b still vanishes. (d) Lemma W does not use I'' < 0: b vanishes
+    for stable cavities too (four of my 17).
+C2. UNSTABLE.md section 3, second bullet: at mu = 2s the displayed real-mu statement of ADS2.md section 1 (a
+    derivative of y/(mu - 2s)) is singular; the identity behind it, y - (mu - 2s) dm/dmu = -K3/(k b^2), is regular
+    and gives the claim. Simpler: the closed form gives m(rho; 0) + 1/3 = 2 (2 rho - 3)(rho^2 + rho + 1) /
+    (3 (rho^3 - 2 rho^2 - 2 rho + 6)), positive for rho > 3/2 (ufp_sym.py; checked against K3/(|k| b^2) to ten
+    digits at five radii).
+C3. UNSTABLE.md section 2: theta < 0 needs "A_R is open and contains 0"; say it.
+C4. unstable_checks.py U1 tests n' by np.gradient with a 5 % allowance; the integrated form
+    n(r) >= -2/E(r*) + Lam(r) is a cleaner test (it held with margin in all 51 of mine).
+C5. FIRST_PRINCIPLES.md table row 1, "reading confirmed by the referee": the earlier referee read pages 13-23 of
+    Louko-Whiting and did not check "the constraints were solved classically" against their sections III-IV.
+    Say "partly". Section 1 omits their semiclassical domain (earlier report C5).
+C6. FIRST_PRINCIPLES.md section 5, Lemma: add that an admissible plane is automatically totally real
+    (Re Q(iv) = -Re Q(v)), and that "up to orientation" needs a continuous choice of orientation over the
+    (contractible) family; both are true.
+C7. Both notes are dated 12 November; files and session are dated 11 November.
+
+
+================================================================================================================
+WHAT I VERIFIED, AND HOW
+================================================================================================================
+
+Re-derived (by hand and with own code; the authors' scripts used only for comparison)
+
+ PART 1
+ 1. Lemma W (ufp_sym.py, sympy, and by hand).
+    (i)  d' on d = 0 equals Delta[(f+x)^2 - x]/(f r): residual 0. Inside r*, Delta > 0; x >= |mu| r_h^2/2 > 1 at
+         every r in (r_h, r*) since x increases with r; then (f+x)^2 >= x^2 > x. d(r_h) = x(r_h) - 1 > 0.
+         "x > 1" is sufficient, not necessary (only (f+x)^2 > x is used).
+    (ii) Full equation: d' = -2(Delta+1) d/(r Delta) + Delta gamma + d[(f+u)/(f r) + 2 Delta m_b/(f r)]
+         + Delta d^2/(f r): residual 0. Laurent part of the first coefficient at r*: 1/t - 4/(3m); the coefficient
+         of d/t is exactly 1 (r* Delta'(r*) = -2: verified). The forcing Delta gamma is O(t), so there is no
+         logarithm and d = C t + c_2 t^2 + ... with C free and c_2 = (regular) C - kappa_0 gamma(r*). If C = 0,
+         c_2 = -(2/r*) gamma(r*) < 0 strictly (gamma(r*) > 0 because x > 1). So the first non-vanishing term
+         cannot be of higher order than two, C = 0 contradicts (i), and C < 0. Correct.
+    (iii) f(r*) = 1/3 + s r*^2 and f' > 0, so f > 1/3 beyond r* for all s >= 0; (f+x)^2 - x has negative
+         discriminant for f > 1/4. Correct.
+    (iv) n-equation re-derived term by term: residual 0, with p = r f' = Delta + 2f. For -2/E < n < 0 all three
+         terms are non-negative. n(r*) = 1/m_b(r*) = -2/E(r*) > -2/(|mu| r*^2). The n-equation is singular at r*
+         only through (|n|/(r|Delta|))(2 - E|n|), a 0/0 that is non-negative on (r*, r0); the inequality is used
+         on the open interval and n is continuous at r*, so nothing is lost. c != 0 is not assumed: while
+         m < m_b < 0 and b != 0, c = m b != 0; at the zero of b, c != 0 because the solution is non-trivial. The
+         factors in the bound are right.
+    Numerics (ufp_t1_lemmaW.py, own IVP solver ufp_ivp.py: real axis, a local collocation patch across r*, no
+    complex detour; validated against my global collocation solver to 3e-9 (itself within 1e-12 of the closed
+    form at mu = 0), against the closed form at mu = 0 to ten digits, and against the authors' integrator to 2e-9): 17 geometries (flat, AdS with s = 0.01, 1, 25, walls from
+    1.013 r* to 27 r*), mu = 1.0001, 1.3 and 3 times the bound: (i), (iii), the integrated form of (iv), r0 <= r1
+    < R, exactly one zero of b, m > 0 afterwards, in 51 of 51. Above the bound: see C1.
+ 2. Section 2. theta = sup B_R is a pole and theta < 0 (C3); Z -> +infinity at theta+; Z_lambda = |Delta| x /
+    ((18R + 6qx)(2s - mu)) from -W = x (sympy), increasing in x, below Z_p(mu) < Z_p(0); x_lambda = -2 Phi/mu
+    -> +infinity as mu -> 0- in AdS (Phi(L_0) > 0; numerically x_lambda scales like 1/|mu|); x_lambda increasing
+    in mu (d(Phi/u)/du = -(D + A'N)/(u^2 R^2 f phi^2) < 0, by hand); a root of Z = Z_lambda with b(R) != 0 gives
+    f + q m = R(3f - q)/(3R + q x) != 0, hence -W = x_lambda, hence a non-trivial combination of h_TT and h_c
+    (h_c has non-zero trace for mu < 0) with a = c = 0 at the wall, regular at the bolt, on the slice. Correct.
+ 3. Section 3. Strictness from mu < 0: m(r*) < m_p(r*) = -1/3; (m - m_p)' = r mu/Delta > 0 on m = m_p (sympy:
+    the ADS2 formula, residual 0); zeros of b transversal; d r0/d mu > 0 with 2s - mu = -mu > 0; b(r*) != 0 from
+    the strict barrier at -1/3 for s = 0. All used correctly. Closed form b = -2(rho^3 - 2rho^2 - 2rho + 6)/
+    (3 r_h rho^3) derived from ADS2 section 5 at s = 0 (residual 0; the ADS2 pair solves the system for general
+    s); cubic minimum 1.7316 at rho = (2 + sqrt 10)/3. x_lambda -> 2 sigma (R^3 - r_h^3)/(3(1+lam) R^2 f(R)),
+    finite and positive (by hand; numerically approached from below as mu -> 0-, to 5 digits at alpha = -0.55
+    and 3 at alpha = -1.95 by mu = -1e-4). Z -> -infinity at 0-; Z_lambda strictly increasing.
+    Monotonicity sampled on 400 points of (theta, 0) (ufp_t4_misc.py M5): Z decreasing, Z_lambda increasing,
+    one sign change, in every case run.
+ 4. Corollary. I'' < 0 iff R > R_z (AdS, 3 s r_h^2 < 1) or R > r* (flat): by hand (d/dm ln[beta^2 f(R)] =
+    2B - 1/(R f(R))) and on 2,520 grid points with my own I'' (0 disagreements). r* < R_z strictly in AdS:
+    R_z f(R_z) - r* f(r*) = y (1+3y)^3 (5+3y)/(8(1-3y)) r_h > 0, y = s r_h^2 (sympy). Coverage: flat R < r*
+    (PROOF), R = r* (S3), R > r* (UNSTABLE 3); AdS large: all R (PROOF, Theorem B); AdS small: R < r* (PROOF),
+    r* <= R < R_z (Theorem B), R = R_z (S3), R > R_z (UNSTABLE 2). Nothing is left uncovered except the marginal
+    radius, and nothing can enter from minus infinity since the count is fixed at every R.
+ 5. Counts (ufp_t2_count.py; three independent counts per case: engine at N = 48 and 60; roots of the wall
+    function on the negative axis with my solvers; argument principle on the left half-disc).
+    Unstable cavities, 24 geometries x alpha = -0.55, -1.0, -1.95 = 72 cases: flat r_h = 1 with R = 1.501, 1.51,
+    1.6, 2, 4, 12, 40; AdS s = 1 with r_h = 0.3, 0.45, 0.55, each at R = 1.002, 1.05, 2 and 8 times R_z and at
+    R = 30; s = 0.01 (r_h = 1, R = 1.02 R_z) and s = 25 (r_h = 0.05, R = 1.5 R_z).
+      - 60 cases: all three counts give exactly 1, and my root equals the engine's eigenvalue to 7 or more digits
+        (flat R = 1.501: -0.0030010788 both; AdS r_h = 0.3, R = 1.002 R_z: -0.05840183 against -0.05840182;
+        s = 25: -211.19655 both). The root always lies in (theta, 0).
+      - 12 cases, the far walls (flat R = 40; AdS R = 30 for the three r_h): one of MY methods failed there for a
+        numerical reason, and I redid them (ufp_t2b_far.py). (a) The eigenvalue sits extremely close to the pole
+        theta (root - theta = 2e-14 at flat R = 40, 5e-9 at AdS r_h = 0.3, R = 30), which a function carrying
+        the pole cannot resolve; (b) the engine on its uniform grid does not resolve AdS R = 30 (no eigenvalue
+        agrees between N = 48 and 60); (c) for r_h = 0.3, R = 30 my cap on the contour radius left theta outside.
+        Redone with the pole-free determinant D = mu R (b + 3c) - 2 Phi (f b + q c), the contour radius 2|theta|,
+        and the engine on a logarithmic grid (N = 60 and 80), at alpha = -0.55 and -1.95: exactly one sign change
+        of D on the scan, argument-principle count 1, one engine eigenvalue with Re mu <= 0, agreeing with the root
+        to 7 digits, in flat R = 40 and R = 150 and in the three AdS R = 30 cases; root - theta > 0 in each.
+        alpha = -1.0 was not redone for these.
+      As R grows the eigenvalue converges to the pole: in flat space both tend to -0.767657/r_h^2, which is the
+      Gross-Perry-Yaffe value -0.19/M^2.
+    Stable controls, 8 geometries x 3 alpha = 24 cases (flat R = 1.2 and 1.495; AdS at 0.998, 0.95 and 0.9 R_z;
+    AdS r_h = 0.6, 1, 2 with no R_z and the wall beyond r*): 0 by all three counts in all 24.
+    Limits of these counts. Scan of the negative axis: down to 1.05 times the Lemma W bound, except flat R = 1.501
+    (bound 6.7e5, scanned to -9.0e4, theta not reached) and AdS r_h = 2, R = 16 (bound 535, scanned to -115;
+    theta = -238 from ufp_t1). Contour radius M: between 0.15 and 5,500, containing theta except in those two
+    cases; for r_h = 2, R = 16 it was only 0.15, so that control rests on the engine and the scan. An argument
+    principle on a finite half-disc says nothing about |mu| > M; beyond it I rely on Theorem A and on B_R.
+
+ PART 2
+ 6. C[b, c] = delta G^tau_tau for the static spherical ansatz, generic f: identical to the note's expression,
+    sign and normalisation included, and independent of a (ufp_sym.py). Measure and boundary term: S5.
+    Lapse-lapse part of the on-shell density: 0 symbolically (ufp_sym2.py).
+ 7. Section 3. No integration constant: b = (K + int S)/(r f) is bounded at the bolt iff K = 0, and then analytic.
+    Gauge group: a rotationally invariant smooth vector field on the disc vanishes at its centre, xi^r ~ (r - r_h),
+    so "vanishing at the bolt" is right; then delta a = delta b = xi'(r_h) there and the tie is preserved. The
+    mass variation needs xi(r_h) != 0 precisely because it is not a gauge direction: it is the class c(r_h) != 0.
+    b(R) is unconstrained (not part of the induced metric). A constant rescaling of tau is excluded by a(R) = 0
+    at fixed period; h_{tau r} is pure gauge and decoupled (S8). Factor 32 pi/P: d^2 I_full/d eps^2 = P Hess/8 and
+    I_full = 4 pi I, by hand. Numerics: S9.
+ 8. Section 4. Gamma_can is a totally real plane of full dimension in the complexified smooth space. The delta
+    functional imposes C = 0 on the open interval; regularity at the bolt is not imposed by it (M1(c)). J: S6.
+    Tilted family: S4. With t' = 0 the tilted plane is of the form Gamma_can (the real shift t C[y_r] is an
+    admissible choice of a-bar up to end values), so "limit of admissible contours" is right as t' -> 0 at fixed
+    large t.
+ 9. Lemma of section 5: correct. Re Q has signature (n, n); admissible planes are the maximal positive subspaces,
+    graphs of strict contractions, a convex set; symmetric matrices with positive definite real part form a
+    convex set on which det != 0, so the square root is continuous; the square of the value is pi^n/det Q. The
+    orientation statement is right. "Caution on phases" and "What the LMS rule adds" meet the earlier M4(a),
+    M4(b) and M2(b): no sentence there overclaims. The overclaim is in the Verdict (M1, S7, S8).
+10. Section 1 against the earlier report's S7: calibration, renormalised trace, slowly varying weight, flat space
+    only, Louko-Winters-Hilt: all present and accurate as far as that report established. Omitted: C5. Table:
+    rows 2, 6, 8 honest; row 3 correct in the smooth setting; row 4: S9; row 5: M1; row 7: S7; row 1: C5.
+11. The nodal obstacle: M1(b), S10. It does not undermine section 3's continuum statement (York's tangent is in
+    the truncated surface with York's Hessian). It does undermine every "in a finite truncation" sentence of
+    sections 4 and 5, and it is more than a counting mismatch: the extra direction is the K != 0 solution, with
+    unbounded negative action.
+
+Read and looks right (not re-derived)
+  - PROOF.md section 2 (eigenmode = TT + h_c, wall determinant), ADS2.md Lemma Xi and the down-set lemma: relied
+    on as refereed. I re-derived only what UNSTABLE.md uses differently (flat-space strictness).
+  - The engine: used as a black box for spectra and for the Hessian matrix.
+  - canonical_checks.py K4 (random forms): read; consistent with the Lemma. Not re-run.
+
+
+================================================================================================================
+WHAT I DID NOT CHECK
+================================================================================================================
+  - Algebraic multiplicity of the negative eigenvalue; diagonalisability.
+  - Dimensions other than four; time-dependent and non-spherical modes; Lambda > 0.
+  - alpha closer to the ends of the window than -0.55 and -1.95.
+  - Walls closer to the marginal radius than 0.07 % (flat R = 1.501 r_h) and 0.2 % (AdS), other than the
+    marginal radius itself.
+  - Whether the cone-angle integral repairs the truncation (M1(c)): a suggestion, not tested.
+  - Any reference in FIRST_PRINCIPLES.md section 7; Louko-Whiting beyond what the earlier report read.
+  - The second static-spherical block (h_{tau r}) numerically.
+
+Files: ufp_sym.py, ufp_sym2.py (symbolic); ufp_lib.py (collocation), ufp_ivp.py (IVP solver); ufp_t0_validate.py,
+ufp_t0b_validate_ivp.py; ufp_t1_lemmaW.py; ufp_t2_count.py (logs per group: ufp_t2_count_*_log.txt; the 12 lines
+marked MISMATCH there are the far walls explained in item 5), ufp_t2b_far.py; ufp_t3_fp.py, ufp_t3b_trunc.py,
+ufp_t3c_kmode.py; ufp_t4_misc.py; each with its log. Every script had finished when this report was closed; no
+result is missing.
+
+Two notes on my own numerics, for whoever re-runs them. (1) My first solver (one global collocation, ufp_lib.py)
+loses the normalisation at the bolt when the solution grows by more than about e^35 across the cavity; a first
+run of the Lemma W test with it reported spurious failures and spurious zeros of b(R; .). It was replaced by the
+IVP solver for everything quoted here, and is kept only for validation at moderate |mu|. (2) In ufp_t3_fp.py F1
+the test pair (b, c) deliberately does not satisfy c(R) = 0, which is why lapse profiles with non-zero slope at
+the wall give ratios other than 2 there; the boundary identity of S5 accounts for them.

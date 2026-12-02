@@ -1,0 +1,254 @@
+====================================================================================================
+1. FREEZE
+ prefix (before marker) sha256: 16e3668aade5831262fd05f88703199e95031899687846d4e24a422d95d8c135
+ prefix (incl. marker)  sha256: d778be5e94d6d1fb42cd90bc9939b683620c97e4c46cabbe76551c1e9cf578ee
+ whole file sha256            : a762459c394aae1c25d2a4957fb3cd737f12b229fd3e29bfd353e54c3acb18c2
+ bytes 4512 CRLF 0 CR 0 bytes after marker line: 1
+ witness:
+   FREEZE WITNESS, Test HSM protocol (PROTOCOL_HSM.txt)
+   witness written (UTC): 2026-11-21T16:06:04Z
+   protocol file mtime (UTC): 2026-11-21T16:06:00Z
+   prefix sha256 (bytes before the marker line): 16e3668aade5831262fd05f88703199e95031899687846d4e24a422d95d8c135
+   whole-file sha256: a762459c394aae1c25d2a4957fb3cd737f12b229fd3e29bfd353e54c3acb18c2
+   bytes: 4512; CRLF: 0
+   
+====================================================================================================
+2. COPY FIDELITY
+ glhs l.95 : def chain(st, sname, plabel, Lb, cfg, sig, y, s, model, tb_g
+ glhs l.187:     return rec
+ glhs l.218: def search(st, sname, plabel, Lb, cfg, mp, k):
+ glhs l.289:     return sols
+ hsm chain: l.65-156
+ hsm search: l.159-230
+ --- chain: 4 lines removed, 4 added (comments ignored)
+   --- glhs_run.py
+   +++ hsm_run.py
+   @@ -1 +1 @@
+   -def chain(st, sname, plabel, Lb, cfg, sig, y, s, model, tb_grid):
+   +def chain(st, sname, plabel, Lb, cfg, sig, y, s, model, tb_grid, lN):
+   @@ -3 +3 @@
+   -    r = ev.at(st, Lb, cfg, y, s, want_gw=True, lN=LN)
+   +    r = ev.at(st, Lb, cfg, y, s, want_gw=True, lN=lN)
+   @@ -5 +5 @@
+   -               s=s, survivor_point=(sname.split('_')[0], plabel) in SURVIVOR)
+   +               s=s, lN=lN)
+   @@ -25 +25 @@
+   -    rec['self_consistent'] = bool(rec['S1'] and rec['S2'] and S3) or FORCE_SC
+   +    rec['self_consistent'] = bool(rec['S1'] and rec['S2'] and S3)
+ --- search: 12 lines removed, 14 added (comments ignored)
+   --- glhs_run.py
+   +++ hsm_run.py
+   @@ -1 +1 @@
+   -def search(st, sname, plabel, Lb, cfg, mp, k):
+   +def search(st, sname, plabel, Lb, cfg, mp, k, lN):
+   @@ -6 +6 @@
+   -    verr = G.validate_interp(ip, ev, st, Lb, cfg, n=12, seed=seed, lN=LN)
+   +    verr = G.validate_interp(ip, ev, st, Lb, cfg, n=12, seed=seed, lN=lN)
+   @@ -8 +8 @@
+   -    summary = dict(kind='search', setting=sname, point=plabel, Lb=Lb, cfg=cfg, adm_fraction=float(adm_k.mean()),
+   +    summary = dict(kind='search', setting=sname, point=plabel, Lb=Lb, cfg=cfg, lN=lN, adm_fraction=float(adm_k.mean()),
+   @@ -33 +33 @@
+   -            yy = G.refine_G(ev, st, Lb, cfg, sig, rt['tb'], rt['ua'], rt['ub'], LN, flag=rt['flag'])
+   +            yy = G.refine_G(ev, st, Lb, cfg, sig, rt['tb'], rt['ua'], rt['ub'], lN, flag=rt['flag'])
+   @@ -39 +39 @@
+   -            rec = chain(st, sname, plabel, Lb, cfg, sig, yy[0], yy[1], 'G', rt['tb'])
+   +            rec = chain(st, sname, plabel, Lb, cfg, sig, yy[0], yy[1], 'G', rt['tb'], lN)
+   @@ -42,3 +42,4 @@
+   -            print(f"   {sname} {plabel} cfg {cfg} sig {sig:+d} G tb {rt['tb']}: y {yy[0]:.5f} s {yy[1]:.5f} SC "
+   -                  f"{rec.get('self_consistent')} (S1 {rec.get('S1')} |E| {rec.get('Enorm', float('nan')):.2e}) "
+   -                  f"adm {rec.get('admissible')} Mh {rec.get('match', {}).get('Mh')} ({rec.get('sec')} s)", flush=True)
+   +            print(f"   {sname} sig {sig:+d} G tb {rt['tb']}: y {yy[0]:.5f} s {yy[1]:.5f} SC {rec.get('self_consistent')} "
+   +                  f"(S1 {rec.get('S1')} |E| {rec.get('Enorm', float('nan')):.2e}) adm {rec.get('admissible')} "
+   +                  f"two_field {rec.get('match', {}).get('two_field')} Mh {rec.get('match', {}).get('Mh')} ({rec.get('sec')} s)",
+   +                  flush=True)
+   @@ -49 +50 @@
+   -            yy = G.refine_P(ev, st, Lb, cfg, sig, y0, s0, LN)
+   +            yy = G.refine_P(ev, st, Lb, cfg, sig, y0, s0, lN)
+   @@ -54 +55 @@
+   -            rec = chain(st, sname, plabel, Lb, cfg, sig, yy[0], yy[1], 'P', None)
+   +            rec = chain(st, sname, plabel, Lb, cfg, sig, yy[0], yy[1], 'P', None, lN)
+   @@ -57,2 +58,3 @@
+   -            print(f"   {sname} {plabel} cfg {cfg} sig {sig:+d} P: y {yy[0]:.5f} s {yy[1]:.5f} tanb {rec.get('tanb')} SC "
+   -                  f"{rec.get('self_consistent')} adm {rec.get('admissible')} Mh {rec.get('match', {}).get('Mh')}", flush=True)
+   +            print(f"   {sname} sig {sig:+d} P: y {yy[0]:.5f} s {yy[1]:.5f} tanb {rec.get('tanb')} SC "
+   +                  f"{rec.get('self_consistent')} adm {rec.get('admissible')} two_field {rec.get('match', {}).get('two_field')} "
+   +                  f"Mh {rec.get('match', {}).get('Mh')}", flush=True)
+ glhs_run: ['FORCE_SC = False          # True only in the pre-freeze smoke test (glhs_smoke.py), to exercise the whole chain', "rec['self_consistent'] = bool(rec['S1'] and rec['S2'] and S3) or FORCE_SC   # FORCE_SC: smoke test only"]
+ hsm_run : ['- the survivor flags and FORCE_SC are dropped;']
+ glhs_run: ['LN = 1e4']
+ hsm_run : ['- the start coupling lN is an argument (glhs_run used its global LN = 1e4);']
+ glhs_run: ['FLAT = {}']
+ hsm_run : ['FLAT = {}']
+ glhs_run: ['ev = G.Evaluator(hs)']
+ hsm_run : ['ev = G.Evaluator(hs)']
+ glhs_run: ['hs = G.HS(); S = hs.S; H = hs.H']
+ hsm_run : ['hs = G.HS(); S = hs.S; H = hs.H']
+====================================================================================================
+3. SETTINGS
+ Check SO t0* for F:0.8 (so_analyze_run1_output.txt): {'D': 0.748, 'S': 0.548, 'H': 0.459}
+ 0.5681D_mpsc_t0: 1 MP-SC F:0.8 1L record(s) (['mpsc_points_w2.jsonl']); Lb/Lstar-1 0.0e+00; mend/mu_m-1 0.0e+00; mu_m/mR_own-1 0.0e+00; g4 0.0e+00; gL 0.0e+00; gR 0.0e+00; yt 0.0e+00; yb 0.006317396 ytau 0.009765359; t0 0.0 (SO 0); lN 10000 (expected 10000); MP-SC rho_re 0.7560
+     F:0.5   Lstar 1.062307e+15 (+7.53e-04) mu_m 4.461856e+13 (-1.71e-04) g4 0.569420 gL 0.541901 yt 0.458575
+     F':0.5  Lstar 1.062384e+15 (+8.25e-04) mu_m 4.462577e+13 (-9.39e-06) g4 0.569427 gL 0.541908 yt 0.458574
+     F:0.7   Lstar 1.061976e+15 (+4.41e-04) mu_m 4.462340e+13 (-6.27e-05) g4 0.569409 gL 0.541895 yt 0.458574
+     F:0.8   Lstar 1.061508e+15 (+0.00e+00) mu_m 4.462619e+13 (+0.00e+00) g4 0.569394 gL 0.541886 yt 0.458573
+ 0.5681D_mpsc_t1: 1 MP-SC F:0.8 1L record(s) (['mpsc_points_w2.jsonl']); Lb/Lstar-1 0.0e+00; mend/mu_m-1 0.0e+00; mu_m/mR_own-1 0.0e+00; g4 0.0e+00; gL 0.0e+00; gR 0.0e+00; yt 0.0e+00; yb 0.006317396 ytau 0.009765359; t0 0.748 (SO 0.748); lN 0.41233 (expected 0.41233); MP-SC rho_re 0.7560
+     F:0.5   Lstar 1.062307e+15 (+7.53e-04) mu_m 4.461856e+13 (-1.71e-04) g4 0.569420 gL 0.541901 yt 0.458575
+     F':0.5  Lstar 1.062384e+15 (+8.25e-04) mu_m 4.462577e+13 (-9.39e-06) g4 0.569427 gL 0.541908 yt 0.458574
+     F:0.7   Lstar 1.061976e+15 (+4.41e-04) mu_m 4.462340e+13 (-6.27e-05) g4 0.569409 gL 0.541895 yt 0.458574
+     F:0.8   Lstar 1.061508e+15 (+0.00e+00) mu_m 4.462619e+13 (+0.00e+00) g4 0.569394 gL 0.541886 yt 0.458573
+ 0.5681S_mpsc_t0: 1 MP-SC F:0.8 1L record(s) (['mpsc_points_w0.jsonl']); Lb/Lstar-1 0.0e+00; mend/mu_m-1 0.0e+00; mu_m/mR_own-1 0.0e+00; g4 0.0e+00; gL 0.0e+00; gR 0.0e+00; yt 0.0e+00; yb 0.006317396 ytau 0.009765359; t0 0.0 (SO 0); lN 10000 (expected 10000); MP-SC rho_re 0.8084
+     F:0.8   Lstar 1.062683e+15 (+0.00e+00) mu_m 4.461430e+13 (+0.00e+00) g4 0.569307 gL 0.541800 yt 0.458576
+     F:0.5   Lstar 1.063494e+15 (+7.63e-04) mu_m 4.460671e+13 (-1.70e-04) g4 0.569334 gL 0.541816 yt 0.458577
+     F':0.5  Lstar 1.063576e+15 (+8.41e-04) mu_m 4.461388e+13 (-9.24e-06) g4 0.569341 gL 0.541822 yt 0.458576
+     F:0.7   Lstar 1.063159e+15 (+4.48e-04) mu_m 4.461152e+13 (-6.22e-05) g4 0.569323 gL 0.541809 yt 0.458576
+ 0.5681S_mpsc_t1: 1 MP-SC F:0.8 1L record(s) (['mpsc_points_w0.jsonl']); Lb/Lstar-1 0.0e+00; mend/mu_m-1 0.0e+00; mu_m/mR_own-1 0.0e+00; g4 0.0e+00; gL 0.0e+00; gR 0.0e+00; yt 0.0e+00; yb 0.006317396 ytau 0.009765359; t0 0.548 (SO 0.548); lN 0.562816 (expected 0.562816); MP-SC rho_re 0.8084
+     F:0.8   Lstar 1.062683e+15 (+0.00e+00) mu_m 4.461430e+13 (+0.00e+00) g4 0.569307 gL 0.541800 yt 0.458576
+     F:0.5   Lstar 1.063494e+15 (+7.63e-04) mu_m 4.460671e+13 (-1.70e-04) g4 0.569334 gL 0.541816 yt 0.458577
+     F':0.5  Lstar 1.063576e+15 (+8.41e-04) mu_m 4.461388e+13 (-9.24e-06) g4 0.569341 gL 0.541822 yt 0.458576
+     F:0.7   Lstar 1.063159e+15 (+4.48e-04) mu_m 4.461152e+13 (-6.22e-05) g4 0.569323 gL 0.541809 yt 0.458576
+ 1e-05H_mpsc_t0: 1 MP-SC F:0.8 1L record(s) (['mpsc_points_w1.jsonl']); Lb/Lstar-1 0.0e+00; mend/mu_m-1 0.0e+00; mu_m/mR_own-1 0.0e+00; g4 0.0e+00; gL 0.0e+00; gR 0.0e+00; yt 0.0e+00; yb 0.006317396 ytau 0.009765359; t0 0.0 (SO 0); lN 10000 (expected 10000); MP-SC rho_re 0.8338
+     F:0.7   Lstar 1.062630e+15 (+1.12e-03) mu_m 4.461812e+13 (-5.92e-05) g4 0.569270 gL 0.541769 yt 0.458575
+     F:0.8   Lstar 1.061443e+15 (+0.00e+00) mu_m 4.462076e+13 (+0.00e+00) g4 0.569252 gL 0.541763 yt 0.458574
+     F:0.5   Lstar 1.063418e+15 (+1.86e-03) mu_m 4.461674e+13 (-9.01e-05) g4 0.569284 gL 0.541775 yt 0.458575
+     F':0.5  Lstar 1.063925e+15 (+2.34e-03) mu_m 4.461381e+13 (-1.56e-04) g4 0.569295 gL 0.541780 yt 0.458576
+ 1e-05H_mpsc_t1: 1 MP-SC F:0.8 1L record(s) (['mpsc_points_w1.jsonl']); Lb/Lstar-1 0.0e+00; mend/mu_m-1 0.0e+00; mu_m/mR_own-1 0.0e+00; g4 0.0e+00; gL 0.0e+00; gR 0.0e+00; yt 0.0e+00; yb 0.006317396 ytau 0.009765359; t0 0.459 (SO 0.459); lN 0.671946 (expected 0.671946); MP-SC rho_re 0.8338
+     F:0.7   Lstar 1.062630e+15 (+1.12e-03) mu_m 4.461812e+13 (-5.92e-05) g4 0.569270 gL 0.541769 yt 0.458575
+     F:0.8   Lstar 1.061443e+15 (+0.00e+00) mu_m 4.462076e+13 (+0.00e+00) g4 0.569252 gL 0.541763 yt 0.458574
+     F:0.5   Lstar 1.063418e+15 (+1.86e-03) mu_m 4.461674e+13 (-9.01e-05) g4 0.569284 gL 0.541775 yt 0.458575
+     F':0.5  Lstar 1.063925e+15 (+2.34e-03) mu_m 4.461381e+13 (-1.56e-04) g4 0.569295 gL 0.541780 yt 0.458576
+ gls_rg: YB 0.006317396498644488 YTAU 0.009765358636217433 YT 0.45848 MR 45180000000000.0 BAND (27108000000000.0, 76806000000000.0) KQ 0.2886751345948129 KL -0.8660254037844387
+  fit_F(0.5): y 0.736929 s -0.306501
+  fit_F(0.7): y 0.951372 s -0.259040
+  fit_F(0.8): y 1.165188 s -0.242310
+====================================================================================================
+4. RECORDS
+--- 0.5681D_mpsc_t0: nroots {'G+1': 12, 'P+1': 0, 'G-1': 11, 'P-1': 1} nrefined 5 nSC 0 nadm 0 margins {'S1': 0.0001, 'E': 0.0005, 'RG': 0.002} interp_err {RG 1.5e-05, S1m 6.7e-07, E 2.7e-07, n 12} edge {'y_edge': False, 's_edge': False}
+   roots G sig +1: 12 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 0.7177, 0.0039, False, -0.00861, 0.0016), (1.5, 0.8279, 0.0036, False, -0.01237, 0.0023), (2.0, 1.027, 0.0033, False, -0.02112, 0.0035), (3.0, 1.4488, 0.0031, False, -0.05092, 0.0068)]
+   roots P sig +1: []
+   roots G sig -1: 11 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 0.7289, 0.0181, False, -0.00928, 0.002), (1.5, 0.828, 0.0167, False, -0.01239, 0.0023), (2.0, 1.0272, 0.0156, False, -0.02114, 0.0035), (3.0, 1.4492, 0.0147, False, -0.05096, 0.0068)]
+   roots P sig -1: [[0.4446524751782856, 0.6204705843275207]]
+   REFINE_FAIL sig -1 model P tb None interp [0.4446524751782856, 0.6204705843275207]
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.36330 s 0.97784 SC 0 S1 0 S3 1 RG +2.8e-14 RP +1.4e+00 S1m -4.98e-03 |E| 3.2e-05 sig_u 0.302 phi_h 0.698 lam_h 0.10342 | EXT MWR/MR 0.7120 MWR/mu_m 0.7208 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0517 B 0.00882 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.60535 s 0.18548 SC 0 S1 0 S3 1 RG +3.6e-11 RP -9.4e-01 S1m -3.37e-03 |E| 4.2e-05 sig_u 0.518 phi_h 0.482 lam_h 0.10300 | EXT MWR/MR 0.7551 MWR/mu_m 0.7645 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0515 B 0.00886 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.41641 s 0.72465 SC 0 S1 0 S3 1 RG +2.0e-13 RP -2.5e-01 S1m -9.18e-04 |E| 1.8e-05 sig_u 0.360 phi_h 0.640 lam_h 0.10269 | EXT MWR/MR 0.7382 MWR/mu_m 0.7474 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0513 B 0.00884 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.05 tb 0.05 y 0.56823 s 0.27983 SC 0 S1 0 S3 1 RG +7.6e-11 RP +1.5e+00 S1m -2.33e-03 |E| 5.3e-05 sig_u 0.499 phi_h 0.499 lam_h 0.10270 | EXT MWR/MR 0.7541 MWR/mu_m 0.7635 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0514 B 0.00885 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+--- 0.5681D_mpsc_t1: nroots {'G+1': 12, 'P+1': 0, 'G-1': 11, 'P-1': 1} nrefined 5 nSC 0 nadm 0 margins {'S1': 0.0001, 'E': 0.0005, 'RG': 0.002} interp_err {RG 2.1e-04, S1m 1.6e-05, E 1.9e-05, n 12} edge {'y_edge': False, 's_edge': False}
+   roots G sig +1: 12 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 1.2174, 0.0039, False, -0.02105, 0.0002), (1.5, 1.219, 0.0036, False, -0.02108, 0.0002), (2.0, 1.2221, 0.0033, False, -0.02124, 0.0003), (3.0, 1.4488, 0.0031, False, -0.03718, 0.0021)]
+   roots P sig +1: []
+   roots G sig -1: 11 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 1.2087, 0.0181, False, -0.02091, 0.0005), (1.5, 1.2166, 0.0167, False, -0.0211, 0.0003), (2.0, 1.2291, 0.0156, False, -0.02174, 0.0003), (3.0, 1.4547, 0.0147, False, -0.03767, 0.0021)]
+   roots P sig -1: [[0.65953311270834, 0.4578689997058477]]
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.36329 s 0.97871 SC 0 S1 0 S3 1 RG -3.9e-16 RP +1.4e+00 S1m -7.63e-03 |E| 6.4e-05 sig_u 0.458 phi_h 0.542 lam_h 0.08494 | EXT MWR/MR 0.9238 MWR/mu_m 0.9353 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0425 B 0.00706 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.97606 s 0.16059 SC 0 S1 0 S3 1 RG +1.1e-15 RP -1.2e+00 S1m -8.92e-03 |E| 6.7e-05 sig_u 0.818 phi_h 0.182 lam_h 0.08208 | EXT MWR/MR 0.9720 MWR/mu_m 0.9841 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0410 B 0.00712 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.47527 s 0.71782 SC 0 S1 0 S3 1 RG +1.2e-15 RP -2.4e-01 S1m -2.62e-03 |E| 5.2e-05 sig_u 0.610 phi_h 0.390 lam_h 0.08314 | EXT MWR/MR 0.9559 MWR/mu_m 0.9678 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0416 B 0.00710 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.05 tb 0.05 y 0.83290 s 0.27934 SC 0 S1 0 S3 1 RG +9.5e-15 RP +1.5e+00 S1m -3.98e-03 |E| 3.4e-05 sig_u 0.783 phi_h 0.216 lam_h 0.08181 | EXT MWR/MR 0.9724 MWR/mu_m 0.9844 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0409 B 0.00712 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 P tbg None tb 0.03063 y 0.65954 s 0.45787 SC 0 S1 0 S3 1 RG -4.8e-15 RP -3.1e-14 S1m -3.04e-05 |E| 9.3e-07 sig_u 0.724 phi_h 0.275 lam_h 0.08196 | EXT MWR/MR 0.9693 MWR/mu_m 0.9813 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0410 B 0.00712 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+--- 0.5681S_mpsc_t0: nroots {'G+1': 12, 'P+1': 0, 'G-1': 11, 'P-1': 1} nrefined 5 nSC 0 nadm 0 margins {'S1': 0.0001, 'E': 0.0005, 'RG': 0.002} interp_err {RG 8.4e-06, S1m 9.7e-07, E 1.1e-06, n 12} edge {'y_edge': False, 's_edge': False}
+   roots G sig +1: 12 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 0.7177, 0.0039, False, -0.00889, 0.0019), (1.5, 0.8279, 0.0036, False, -0.01257, 0.0024), (2.0, 1.027, 0.0033, False, -0.02135, 0.0036), (3.0, 1.4488, 0.0031, False, -0.05133, 0.0069)]
+   roots P sig +1: []
+   roots G sig -1: 11 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 0.7289, 0.0181, False, -0.00957, 0.0023), (1.5, 0.828, 0.0167, False, -0.0126, 0.0024), (2.0, 1.0272, 0.0156, False, -0.02137, 0.0036), (3.0, 1.4492, 0.0147, False, -0.05137, 0.0069)]
+   roots P sig -1: [[0.4434017305312139, 0.6232761005795977]]
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.36330 s 0.97784 SC 0 S1 0 S3 1 RG +1.2e-13 RP +1.4e+00 S1m -4.98e-03 |E| 3.2e-05 sig_u 0.302 phi_h 0.698 lam_h 0.10406 | EXT MWR/MR 0.7621 MWR/mu_m 0.7717 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0520 B 0.00911 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.60133 s 0.18616 SC 0 S1 0 S3 1 RG -2.1e-11 RP -9.3e-01 S1m -3.33e-03 |E| 4.2e-05 sig_u 0.512 phi_h 0.488 lam_h 0.10367 | EXT MWR/MR 0.8072 MWR/mu_m 0.8174 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0518 B 0.00915 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.41624 s 0.72468 SC 0 S1 0 S3 1 RG +3.3e-12 RP -2.5e-01 S1m -9.01e-04 |E| 1.8e-05 sig_u 0.358 phi_h 0.642 lam_h 0.10334 | EXT MWR/MR 0.7895 MWR/mu_m 0.7995 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0517 B 0.00914 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.05 tb 0.05 y 0.56563 s 0.27984 SC 0 S1 0 S3 1 RG +1.4e-11 RP +1.5e+00 S1m -2.32e-03 |E| 5.4e-05 sig_u 0.494 phi_h 0.505 lam_h 0.10337 | EXT MWR/MR 0.8061 MWR/mu_m 0.8163 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0517 B 0.00915 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 P tbg None tb 0.02295 y 0.44342 s 0.62321 SC 0 S1 0 S3 1 RG -5.1e-11 RP -9.3e-10 S1m -3.85e-05 |E| 8.8e-07 sig_u 0.390 phi_h 0.610 lam_h 0.10320 | EXT MWR/MR 0.7956 MWR/mu_m 0.8057 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0516 B 0.00914 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+--- 0.5681S_mpsc_t1: nroots {'G+1': 12, 'P+1': 0, 'G-1': 11, 'P-1': 1} nrefined 5 nSC 0 nadm 0 margins {'S1': 0.0001, 'E': 0.0005, 'RG': 0.002} interp_err {RG 2.6e-06, S1m 6.0e-08, E 9.6e-09, n 12} edge {'y_edge': False, 's_edge': False}
+   roots G sig +1: 12 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 1.0829, 0.0039, False, -0.01628, 0.0002), (1.5, 1.0848, 0.0036, False, -0.01631, 0.0002), (2.0, 1.0905, 0.0033, False, -0.01659, 0.0003), (3.0, 1.4488, 0.0031, False, -0.04092, 0.0034)]
+   roots P sig +1: []
+   roots G sig -1: 11 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 0; n_near 0; tb>1 roots: [(1.2, 1.0793, 0.0181, False, -0.01648, 0.0006), (1.5, 1.0884, 0.0167, False, -0.01667, 0.0003), (2.0, 1.1092, 0.0156, False, -0.01767, 0.0004), (3.0, 1.4492, 0.0147, False, -0.04096, 0.0033)]
+   roots P sig -1: [[0.6024325796189811, 0.47631994045562825]]
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.36335 s 0.97274 SC 0 S1 0 S3 1 RG +1.1e-16 RP +1.4e+00 S1m -6.96e-03 |E| 5.5e-05 sig_u 0.422 phi_h 0.579 lam_h 0.09000 | EXT MWR/MR 0.9314 MWR/mu_m 0.9432 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0450 B 0.00771 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.88211 s 0.16349 SC 0 S1 0 S3 1 RG -6.7e-15 RP -1.2e+00 S1m -7.21e-03 |E| 6.0e-05 sig_u 0.776 phi_h 0.224 lam_h 0.08778 | EXT MWR/MR 0.9800 MWR/mu_m 0.9925 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0439 B 0.00778 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.45578 s 0.71977 SC 0 S1 0 S3 1 RG -1.0e-15 RP -2.5e-01 S1m -2.36e-03 |E| 4.7e-05 sig_u 0.556 phi_h 0.444 lam_h 0.08858 | EXT MWR/MR 0.9624 MWR/mu_m 0.9746 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0443 B 0.00775 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.05 tb 0.05 y 0.76487 s 0.27942 SC 0 S1 0 S3 1 RG -3.1e-15 RP +1.5e+00 S1m -3.48e-03 |E| 3.6e-05 sig_u 0.740 phi_h 0.259 lam_h 0.08750 | EXT MWR/MR 0.9798 MWR/mu_m 0.9922 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0438 B 0.00777 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 P tbg None tb 0.0295 y 0.60243 s 0.47632 SC 0 S1 0 S3 1 RG -6.6e-15 RP +2.0e-14 S1m -3.31e-05 |E| 9.8e-07 sig_u 0.670 phi_h 0.330 lam_h 0.08764 | EXT MWR/MR 0.9757 MWR/mu_m 0.9880 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0438 B 0.00777 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+--- 1e-05H_mpsc_t0: nroots {'G+1': 14, 'P+1': 0, 'G-1': 12, 'P-1': 1} nrefined 19 nSC 15 nadm 0 margins {'S1': 0.0001, 'E': 0.0005, 'RG': 0.002} interp_err {RG 1.3e-04, S1m 5.7e-06, E 2.1e-06, n 12} edge {'y_edge': False, 's_edge': False}
+   roots G sig +1: 14 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 7; n_near 7; tb>1 roots: [(1.2, 0.715, 0.0039, False, -0.02048, 0.0171), (1.5, 0.8279, 0.0036, False, -0.01723, 0.0115), (2.0, 1.027, 0.0033, False, -0.02296, 0.0115), (3.0, 1.4488, 0.0031, False, -0.04857, 0.0162)]
+   roots P sig +1: []
+   roots G sig -1: 12 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 7; n_near 7; tb>1 roots: [(1.2, 0.7151, 0.0181, False, -0.02049, 0.0171), (1.5, 0.828, 0.0167, False, -0.01725, 0.0115), (2.0, 1.0272, 0.0156, False, -0.02298, 0.0115), (3.0, 1.4492, 0.0147, False, -0.04861, 0.0162)]
+   roots P sig -1: [[0.4877626733636124, 0.7511227480614837]]
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.45851 s 0.24011 SC 1 S1 1 S3 1 RG +6.5e-15 RP -6.7e-01 S1m +1.36e-07 |E| 1.1e-05 sig_u 0.000 phi_h 1.000 lam_h 0.10404 | EXT MWR/MR 0.8325 MWR/mu_m 0.8429 band 1 | ORDER True 2f -0.2114 Lh 0.0199 K 0.0520 lam_h/2 0.0520 B 0.00930 dmf -2.4e-18 d1l -0.0107 lam_mR -0.2221 Mh None iv -0.0145 adm False
+   sol sig +1 G tbg 0.05 tb 0.05 y 0.45915 s 0.06296 SC 1 S1 1 S3 1 RG +7.2e-16 RP -1.3e+00 S1m +2.17e-06 |E| 4.6e-05 sig_u 0.000 phi_h 0.998 lam_h 0.10406 | EXT MWR/MR 0.8340 MWR/mu_m 0.8445 band 1 | ORDER True 2f -0.2114 Lh 0.0199 K 0.0520 lam_h/2 0.0520 B 0.00930 dmf -2.4e-18 d1l -0.0126 lam_mR -0.2240 Mh None iv -0.0145 adm False
+   sol sig +1 G tbg 0.1 tb 0.1 y 0.46086 s 0.03038 SC 1 S1 1 S3 1 RG -5.6e-17 RP -1.4e+00 S1m +9.75e-06 |E| 9.9e-05 sig_u 0.000 phi_h 0.990 lam_h 0.10403 | EXT MWR/MR 0.8341 MWR/mu_m 0.8445 band 1 | ORDER True 2f -0.2109 Lh 0.0200 K 0.0520 lam_h/2 0.0520 B 0.00930 dmf -2.4e-18 d1l -0.0125 lam_mR -0.2234 Mh None iv -0.0144 adm False
+   sol sig +1 G tbg 0.2 tb 0.2 y 0.46766 s 0.01527 SC 1 S1 1 S3 1 RG +0.0e+00 RP -1.5e+00 S1m +4.54e-05 |E| 2.3e-04 sig_u 0.000 phi_h 0.962 lam_h 0.10389 | EXT MWR/MR 0.8341 MWR/mu_m 0.8445 band 1 | ORDER True 2f -0.2089 Lh 0.0203 K 0.0519 lam_h/2 0.0519 B 0.00930 dmf -2.2e-18 d1l -0.0123 lam_mR -0.2212 Mh None iv -0.0141 adm False
+   sol sig +1 G tbg 0.3 tb 0.3 y 0.47877 s 0.01041 SC 1 S1 1 S3 1 RG +0.0e+00 RP -1.5e+00 S1m +1.26e-04 |E| 4.2e-04 sig_u 0.000 phi_h 0.918 lam_h 0.10364 | EXT MWR/MR 0.8340 MWR/mu_m 0.8444 band 1 | ORDER True 2f -0.2058 Lh 0.0207 K 0.0518 lam_h/2 0.0518 B 0.00930 dmf -2.0e-18 d1l -0.0120 lam_mR -0.2178 Mh None iv -0.0136 adm False
+   sol sig +1 G tbg 0.5 tb 0.5 y 0.51270 s 0.00668 SC 1 S1 1 S3 1 RG -1.7e-16 RP -1.5e+00 S1m +6.14e-04 |E| 1.2e-03 sig_u 0.000 phi_h 0.800 lam_h 0.10260 | EXT MWR/MR 0.8338 MWR/mu_m 0.8442 band 1 | ORDER True 2f -0.1961 Lh 0.0217 K 0.0513 lam_h/2 0.0513 B 0.00930 dmf -1.5e-18 d1l -0.0115 lam_mR -0.2076 Mh None iv -0.0120 adm False
+   sol sig +1 G tbg 0.8 tb 0.8 y 0.58726 s 0.00478 SC 1 S1 1 S3 1 RG -1.7e-16 RP -1.6e+00 S1m +5.80e-03 |E| 7.2e-03 sig_u 0.000 phi_h 0.610 lam_h 0.09604 | EXT MWR/MR 0.8333 MWR/mu_m 0.8437 band 1 | ORDER True 2f -0.1568 Lh 0.0228 K 0.0480 lam_h/2 0.0480 B 0.00930 dmf -8.6e-19 d1l -0.0103 lam_mR -0.1671 Mh None iv -0.0045 adm False
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.36070 s 1.55862 SC 0 S1 0 S3 1 RG +1.4e-13 RP +1.5e+00 S1m -2.12e-03 |E| 1.0e-03 sig_u 0.999 phi_h 0.001 lam_h 0.06887 | EXT MWR/MR 0.5273 MWR/mu_m 0.5339 band 0 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0344 B 0.00951 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.05 tb 0.05 y 0.14387 s 1.58650 SC 0 S1 0 S3 1 RG +2.9e-14 RP +1.5e+00 S1m -2.24e-03 |E| 3.4e-03 sig_u 1.000 phi_h 0.003 lam_h 0.06555 | EXT MWR/MR 0.5109 MWR/mu_m 0.5174 band 0 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0328 B 0.00961 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.47994 s 0.71739 SC 1 S1 1 S3 1 RG -4.3e-10 RP +4.9e-02 S1m +5.96e-06 |E| 1.5e-07 sig_u 0.621 phi_h 0.379 lam_h 0.10332 | EXT MWR/MR 0.8146 MWR/mu_m 0.8248 band 1 | ORDER True 2f -0.1948 Lh 0.0231 K 0.0517 lam_h/2 0.0517 B 0.00929 dmf -8.9e-19 d1l -0.0136 lam_mR -0.2084 Mh None iv -0.0116 adm False
+   sol sig -1 G tbg 0.05 tb 0.05 y 0.45884 s 0.28032 SC 1 S1 1 S3 1 RG +5.1e-14 RP +1.5e+00 S1m +2.05e-06 |E| 4.1e-05 sig_u 0.000 phi_h 0.998 lam_h 0.10402 | EXT MWR/MR 0.8319 MWR/mu_m 0.8423 band 1 | ORDER True 2f -0.2113 Lh 0.0199 K 0.0520 lam_h/2 0.0520 B 0.00930 dmf -2.4e-18 d1l -0.0128 lam_mR -0.2240 Mh None iv -0.0145 adm False
+   sol sig -1 G tbg 0.1 tb 0.1 y 0.46085 s 0.14015 SC 1 S1 1 S3 1 RG -4.8e-14 RP +1.5e+00 S1m +9.67e-06 |E| 9.7e-05 sig_u 0.000 phi_h 0.990 lam_h 0.10402 | EXT MWR/MR 0.8336 MWR/mu_m 0.8440 band 1 | ORDER True 2f -0.2108 Lh 0.0200 K 0.0520 lam_h/2 0.0520 B 0.00930 dmf -2.4e-18 d1l -0.0125 lam_mR -0.2234 Mh None iv -0.0144 adm False
+   sol sig -1 G tbg 0.2 tb 0.2 y 0.46766 s 0.07104 SC 1 S1 1 S3 1 RG +5.0e-14 RP +1.5e+00 S1m +4.53e-05 |E| 2.3e-04 sig_u 0.000 phi_h 0.962 lam_h 0.10389 | EXT MWR/MR 0.8339 MWR/mu_m 0.8444 band 1 | ORDER True 2f -0.2089 Lh 0.0203 K 0.0519 lam_h/2 0.0519 B 0.00930 dmf -2.2e-18 d1l -0.0123 lam_mR -0.2212 Mh None iv -0.0141 adm False
+   sol sig -1 G tbg 0.3 tb 0.3 y 0.47877 s 0.04848 SC 1 S1 1 S3 1 RG -3.9e-16 RP +1.6e+00 S1m +1.26e-04 |E| 4.2e-04 sig_u 0.000 phi_h 0.917 lam_h 0.10364 | EXT MWR/MR 0.8339 MWR/mu_m 0.8444 band 1 | ORDER True 2f -0.2058 Lh 0.0207 K 0.0518 lam_h/2 0.0518 B 0.00930 dmf -2.0e-18 d1l -0.0120 lam_mR -0.2178 Mh None iv -0.0136 adm False
+   sol sig -1 G tbg 0.5 tb 0.5 y 0.51270 s 0.03115 SC 1 S1 1 S3 1 RG -5.6e-17 RP +1.6e+00 S1m +6.14e-04 |E| 1.2e-03 sig_u 0.000 phi_h 0.800 lam_h 0.10259 | EXT MWR/MR 0.8338 MWR/mu_m 0.8442 band 1 | ORDER True 2f -0.1961 Lh 0.0217 K 0.0513 lam_h/2 0.0513 B 0.00930 dmf -1.5e-18 d1l -0.0115 lam_mR -0.2075 Mh None iv -0.0120 adm False
+   sol sig -1 G tbg 0.8 tb 0.8 y 0.58726 s 0.02230 SC 1 S1 1 S3 1 RG +0.0e+00 RP +1.6e+00 S1m +5.80e-03 |E| 7.2e-03 sig_u 0.000 phi_h 0.610 lam_h 0.09604 | EXT MWR/MR 0.8332 MWR/mu_m 0.8437 band 1 | ORDER True 2f -0.1568 Lh 0.0228 K 0.0480 lam_h/2 0.0480 B 0.00930 dmf -8.6e-19 d1l -0.0103 lam_mR -0.1671 Mh None iv -0.0045 adm False
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.12785 s 1.58570 SC 0 S1 0 S3 1 RG +4.3e-15 RP -1.1e+00 S1m -2.38e-03 |E| 1.2e-03 sig_u 1.000 phi_h 0.000 lam_h 0.06586 | EXT MWR/MR 0.5121 MWR/mu_m 0.5185 band 0 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0329 B 0.00960 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 1.2 tb 1.2 y 0.71632 s 0.01813 SC 0 S1 0 S3 1 RG -1.1e-16 RP +1.6e+00 S1m -3.49e-02 |E| 1.7e-02 sig_u 0.000 phi_h 0.410 lam_h 0.11949 | EXT MWR/MR 0.8321 MWR/mu_m 0.8426 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0597 B 0.00930 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 P tbg None tb 0.01914 y 0.48780 s 0.75093 SC 1 S1 1 S3 1 RG +4.7e-10 RP -7.5e-10 S1m +1.19e-06 |E| 2.3e-08 sig_u 0.667 phi_h 0.333 lam_h 0.10309 | EXT MWR/MR 0.8120 MWR/mu_m 0.8222 band 1 | ORDER True 2f -0.1938 Lh 0.0231 K 0.0515 lam_h/2 0.0515 B 0.00929 dmf -7.6e-19 d1l -0.0137 lam_mR -0.2074 Mh None iv -0.0113 adm False
+--- 1e-05H_mpsc_t1: nroots {'G+1': 14, 'P+1': 0, 'G-1': 12, 'P-1': 1} nrefined 19 nSC 10 nadm 0 margins {'S1': 0.0001, 'E': 0.0005, 'RG': 0.002} interp_err {RG 2.0e-06, S1m 2.9e-07, E 5.8e-07, n 12} edge {'y_edge': False, 's_edge': False}
+   roots G sig +1: 14 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 7; n_near 7; tb>1 roots: [(1.2, 0.715, 0.0039, False, -0.00769, 0.0064), (1.5, 0.8279, 0.0036, False, -0.00966, 0.0064), (2.0, 1.027, 0.0033, False, -0.01643, 0.0082), (3.0, 1.4488, 0.0031, False, -0.04036, 0.0135)]
+   roots P sig +1: []
+   roots G sig -1: 12 at tb [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2.0, 3.0]; interp S1 pass 7; n_near 7; tb>1 roots: [(1.2, 0.7151, 0.0181, False, -0.0077, 0.0064), (1.5, 0.828, 0.0167, False, -0.00967, 0.0064), (2.0, 1.0272, 0.0156, False, -0.01644, 0.0082), (3.0, 1.4492, 0.0147, False, -0.04039, 0.0135)]
+   roots P sig -1: [[0.6113716699395669, 0.6891158304508069]]
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.60651 s 0.18529 SC 1 S1 1 S3 1 RG -2.6e-11 RP +1.3e+00 S1m +7.23e-07 |E| 3.2e-08 sig_u 0.520 phi_h 0.480 lam_h 0.09108 | EXT MWR/MR 0.9854 MWR/mu_m 0.9977 band 1 | ORDER True 2f -0.1738 Lh 0.0205 K 0.0455 lam_h/2 0.0455 B 0.00811 dmf -5.9e-25 d1l -0.0059 lam_mR -0.1797 Mh None iv -0.0109 adm False
+   sol sig +1 G tbg 0.05 tb 0.05 y 0.60688 s 0.06155 SC 1 S1 1 S3 1 RG +8.5e-10 RP +1.1e+00 S1m +2.87e-08 |E| 2.8e-09 sig_u 0.457 phi_h 0.542 lam_h 0.09114 | EXT MWR/MR 0.9864 MWR/mu_m 0.9988 band 1 | ORDER True 2f -0.1742 Lh 0.0205 K 0.0456 lam_h/2 0.0456 B 0.00811 dmf -2.3e-24 d1l -0.0031 lam_mR -0.1774 Mh None iv -0.0111 adm False
+   sol sig +1 G tbg 0.1 tb 0.1 y 0.60692 s 0.03022 SC 1 S1 1 S3 1 RG +5.7e-10 RP +1.1e+00 S1m +3.46e-09 |E| 6.8e-10 sig_u 0.438 phi_h 0.557 lam_h 0.09115 | EXT MWR/MR 0.9865 MWR/mu_m 0.9988 band 1 | ORDER True 2f -0.1743 Lh 0.0205 K 0.0456 lam_h/2 0.0456 B 0.00811 dmf -2.9e-24 d1l -0.0032 lam_mR -0.1775 Mh None iv -0.0112 adm False
+   sol sig +1 G tbg 0.2 tb 0.2 y 0.60693 s 0.01525 SC 0 S1 1 S3 0 RG -2.1e-08 RP +1.1e+00 S1m +4.68e-10 |E| 1.8e-10 sig_u 0.413 phi_h 0.564 lam_h 0.09115 | EXT MWR/MR 0.9865 MWR/mu_m 0.9989 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0456 B 0.00811 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.3 tb 0.3 y 0.60693 s 0.01040 SC 0 S1 1 S3 0 RG +1.0e-07 RP +1.1e+00 S1m +1.61e-10 |E| 9.7e-11 sig_u 0.383 phi_h 0.567 lam_h 0.09115 | EXT MWR/MR 0.9865 MWR/mu_m 0.9989 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0456 B 0.00811 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.5 tb 0.5 y 0.60693 s 0.00668 SC 0 S1 1 S3 0 RG -9.6e-08 RP +1.3e+00 S1m +6.06e-11 |E| 6.2e-11 sig_u 0.289 phi_h 0.569 lam_h 0.09115 | EXT MWR/MR 0.9865 MWR/mu_m 0.9989 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0456 B 0.00811 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.8 tb 0.8 y 0.60693 s 0.00478 SC 0 S1 1 S3 0 RG -6.5e-08 RP +1.5e+00 S1m +1.48e-10 |E| 1.8e-10 sig_u 0.065 phi_h 0.570 lam_h 0.09115 | EXT MWR/MR 0.9865 MWR/mu_m 0.9989 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0456 B 0.00811 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.02 tb 0.02 y 0.36071 s 1.55580 SC 0 S1 0 S3 1 RG -2.2e-16 RP +1.5e+00 S1m -2.18e-03 |E| 9.8e-04 sig_u 0.999 phi_h 0.001 lam_h 0.05702 | EXT MWR/MR 0.6346 MWR/mu_m 0.6426 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0285 B 0.00801 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig +1 G tbg 0.05 tb 0.05 y 0.14387 s 1.58604 SC 0 S1 0 S3 1 RG +0.0e+00 RP +1.5e+00 S1m -2.35e-03 |E| 3.2e-03 sig_u 1.000 phi_h 0.003 lam_h 0.05371 | EXT MWR/MR 0.6123 MWR/mu_m 0.6200 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0269 B 0.00807 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.61217 s 0.70914 SC 0 S1 0 S3 1 RG +3.4e-13 RP -1.3e-02 S1m -9.82e-07 |E| 4.8e-08 sig_u 0.797 phi_h 0.203 lam_h 0.08951 | EXT MWR/MR 0.9644 MWR/mu_m 0.9764 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0448 B 0.00808 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 0.05 tb 0.05 y 0.60617 s 0.27972 SC 1 S1 1 S3 1 RG -1.9e-12 RP +4.2e-01 S1m +2.20e-06 |E| 1.6e-07 sig_u 0.568 phi_h 0.431 lam_h 0.09097 | EXT MWR/MR 0.9839 MWR/mu_m 0.9962 band 1 | ORDER True 2f -0.1732 Lh 0.0205 K 0.0455 lam_h/2 0.0455 B 0.00811 dmf -1.0e-25 d1l -0.0070 lam_mR -0.1803 Mh None iv -0.0107 adm False
+   sol sig -1 G tbg 0.1 tb 0.1 y 0.60667 s 0.14008 SC 1 S1 1 S3 1 RG +4.8e-11 RP +7.1e-01 S1m +3.32e-07 |E| 5.3e-08 sig_u 0.492 phi_h 0.503 lam_h 0.09111 | EXT MWR/MR 0.9859 MWR/mu_m 0.9982 band 1 | ORDER True 2f -0.1741 Lh 0.0205 K 0.0456 lam_h/2 0.0456 B 0.00811 dmf -1.1e-24 d1l -0.0045 lam_mR -0.1786 Mh None iv -0.0110 adm False
+   sol sig -1 G tbg 0.2 tb 0.2 y 0.60686 s 0.07103 SC 1 S1 1 S3 1 RG -6.7e-10 RP +9.0e-01 S1m +4.72e-08 |E| 1.6e-08 sig_u 0.440 phi_h 0.538 lam_h 0.09114 | EXT MWR/MR 0.9863 MWR/mu_m 0.9987 band 1 | ORDER True 2f -0.1745 Lh 0.0204 K 0.0456 lam_h/2 0.0456 B 0.00811 dmf -2.1e-24 d1l -0.0031 lam_mR -0.1776 Mh None iv -0.0111 adm False
+   sol sig -1 G tbg 0.3 tb 0.3 y 0.60690 s 0.04848 SC 1 S1 1 S3 1 RG +2.3e-10 RP +1.0e+00 S1m +1.65e-08 |E| 9.0e-09 sig_u 0.400 phi_h 0.550 lam_h 0.09115 | EXT MWR/MR 0.9864 MWR/mu_m 0.9988 band 1 | ORDER True 2f -0.1747 Lh 0.0204 K 0.0456 lam_h/2 0.0456 B 0.00811 dmf -2.7e-24 d1l -0.0032 lam_mR -0.1778 Mh None iv -0.0111 adm False
+   sol sig -1 G tbg 0.5 tb 0.5 y 0.60692 s 0.03115 SC 1 S1 1 S3 1 RG +2.8e-09 RP +1.2e+00 S1m +6.21e-09 |E| 6.0e-09 sig_u 0.300 phi_h 0.560 lam_h 0.09115 | EXT MWR/MR 0.9865 MWR/mu_m 0.9988 band 1 | ORDER True 2f -0.1749 Lh 0.0203 K 0.0456 lam_h/2 0.0456 B 0.00811 dmf -3.2e-24 d1l -0.0032 lam_mR -0.1781 Mh None iv -0.0112 adm False
+   sol sig -1 G tbg 0.8 tb 0.8 y 0.60693 s 0.02230 SC 1 S1 1 S3 1 RG +1.5e-10 RP +1.5e+00 S1m +1.47e-08 |E| 1.8e-08 sig_u 0.069 phi_h 0.568 lam_h 0.09115 | EXT MWR/MR 0.9865 MWR/mu_m 0.9989 band 1 | ORDER True 2f -0.1744 Lh 0.0204 K 0.0456 lam_h/2 0.0456 B 0.00811 dmf -3.7e-24 d1l -0.0032 lam_mR -0.1776 Mh None iv -0.0112 adm False
+   sol sig -1 G tbg 0.02 tb 0.02 y 0.12786 s 1.58534 SC 0 S1 0 S3 1 RG +5.6e-17 RP -1.1e+00 S1m -2.48e-03 |E| 1.2e-03 sig_u 1.000 phi_h 0.000 lam_h 0.05398 | EXT MWR/MR 0.6136 MWR/mu_m 0.6213 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0270 B 0.00806 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 G tbg 1.2 tb 1.2 y 0.71632 s 0.01813 SC 0 S1 0 S3 1 RG -1.1e-16 RP +1.6e+00 S1m -1.32e-02 |E| 6.5e-03 sig_u 0.000 phi_h 0.410 lam_h 0.09663 | EXT MWR/MR 0.9854 MWR/mu_m 0.9977 band 1 | ORDER None 2f +nan Lh nan K nan lam_h/2 0.0483 B 0.00811 dmf +nan d1l +nan lam_mR +nan Mh None iv +nan adm None
+   sol sig -1 P tbg None tb 0.02056 y 0.61138 s 0.68910 SC 1 S1 1 S3 1 RG -8.3e-14 RP -1.0e-13 S1m +1.03e-06 |E| 2.1e-08 sig_u 0.787 phi_h 0.213 lam_h 0.08964 | EXT MWR/MR 0.9660 MWR/mu_m 0.9781 band 1 | ORDER True 2f -0.1686 Lh 0.0200 K 0.0448 lam_h/2 0.0448 B 0.00809 dmf -5.6e-25 d1l -0.0060 lam_mR -0.1746 Mh None iv -0.0098 adm False
+--- GL-HS reference: 1e-05H_sc (B1_w1.jsonl) self-consistent solutions
+   1e-05H_sc SC sig +1 G tb 0.02 y 0.49013 s 0.21937 S1m +9.00e-07 |E| 6.0e-08 sig_u 0.238 phi_h 0.762 EXT MWR/MR 0.9954 2f -0.1904 lam_mR -0.1965 iv -0.0129
+   1e-05H_sc SC sig +1 G tb 0.5 y 0.51274 s 0.00668 S1m +1.48e-04 |E| 3.0e-04 sig_u 0.000 phi_h 0.800 EXT MWR/MR 0.9969 2f -0.1883 lam_mR -0.1947 iv -0.0125
+   1e-05H_sc SC sig +1 G tb 0.8 y 0.58730 s 0.00478 S1m +3.34e-03 |E| 4.2e-03 sig_u 0.000 phi_h 0.610 EXT MWR/MR 0.9963 2f -0.1594 lam_mR -0.1639 iv -0.0074
+   1e-05H_sc SC sig -1 G tb 0.02 y 0.53035 s 0.71348 S1m +2.45e-06 |E| 5.3e-08 sig_u 0.711 phi_h 0.289 EXT MWR/MR 0.9714 2f -0.1781 lam_mR -0.1838 iv -0.0111
+   1e-05H_sc SC sig -1 G tb 0.05 y 0.49239 s 0.28013 S1m +2.08e-06 |E| 2.9e-07 sig_u 0.287 phi_h 0.712 EXT MWR/MR 0.9942 2f -0.1888 lam_mR -0.1960 iv -0.0127
+   1e-05H_sc SC sig -1 G tb 0.1 y 0.48811 s 0.14013 S1m +2.06e-07 |E| 1.1e-07 sig_u 0.172 phi_h 0.820 EXT MWR/MR 0.9964 2f -0.1923 lam_mR -0.1986 iv -0.0131
+   1e-05H_sc SC sig -1 G tb 0.2 y 0.48712 s 0.07104 S1m +2.66e-08 |E| 4.0e-08 sig_u 0.104 phi_h 0.861 EXT MWR/MR 0.9970 2f -0.1937 lam_mR -0.1965 iv -0.0133
+   1e-05H_sc SC sig -1 G tb 0.5 y 0.51274 s 0.03115 S1m +1.48e-04 |E| 3.0e-04 sig_u 0.000 phi_h 0.800 EXT MWR/MR 0.9969 2f -0.1883 lam_mR -0.1947 iv -0.0125
+   1e-05H_sc SC sig -1 G tb 0.8 y 0.58730 s 0.02230 S1m +3.34e-03 |E| 4.2e-03 sig_u 0.000 phi_h 0.610 EXT MWR/MR 0.9962 2f -0.1594 lam_mR -0.1639 iv -0.0074
+====================================================================================================
+5. FAMILY READINGS
+ 0.5681D_mpsc_t0 sig +1: stored pts 727 of 727; y>0.85: 195 pts, phi share of h (0.07326762880919806, 0.29087570910368044); tb of those (1.5613519663271762, 3.556940547127422)
+     passing (stored): tb 0.01680 y 0.4466 s 0.6135 S1m +1.41e-06 |E| 9.2e-07 sig_u 0.396 sd -0.290
+     tanb_pass (all): [0.0168]
+ 0.5681D_mpsc_t0 sig -1: stored pts 690 of 690; y>0.85: 194 pts, phi share of h (0.07330790994505307, 0.2905728525989334); tb of those (1.5562598859277308, 3.555175828130375)
+     passing (stored): tb 0.02328 y 0.4467 s 0.6135 S1m +1.90e-06 |E| 4.4e-07 sig_u 0.395 sd +0.975
+     tanb_pass (all): [0.0233]
+ 0.5681D_mpsc_t1 sig +1: stored pts 754 of 754; y>0.85: 494 pts, phi share of h (0.07326723549683127, 0.21157890875826205); tb of those (0.014145285641350243, 3.5568928455452467)
+     tanb_pass (all): []
+ 0.5681D_mpsc_t1 sig -1: stored pts 690 of 690; y>0.85: 431 pts, phi share of h (0.07330371454304062, 0.2115717803628113); tb of those (0.05293100202226929, 3.5540283953615015)
+     tanb_pass (all): []
+ 0.5681S_mpsc_t0 sig +1: stored pts 723 of 723; y>0.85: 195 pts, phi share of h (0.07326823340362168, 0.29087876801523116); tb of those (1.5613682262117314, 3.5569251351498385)
+     passing (stored): tb 0.01681 y 0.4462 s 0.6135 S1m +7.02e-06 |E| 8.3e-07 sig_u 0.393 sd -0.290
+     passing (stored): tb 0.01683 y 0.4456 s 0.6155 S1m +3.13e-06 |E| 9.1e-07 sig_u 0.392 sd -0.288
+     tanb_pass (all): [0.0168]
+ 0.5681S_mpsc_t0 sig -1: stored pts 690 of 690; y>0.85: 194 pts, phi share of h (0.07330863645132989, 0.2905891708458229); tb of those (1.556787080311025, 3.5551661015503626)
+     passing (stored): tb 0.02329 y 0.4463 s 0.6135 S1m +7.10e-06 |E| 8.1e-07 sig_u 0.393 sd +0.975
+     passing (stored): tb 0.02320 y 0.4456 s 0.6158 S1m +2.78e-06 |E| 4.9e-07 sig_u 0.392 sd +0.975
+     tanb_pass (all): [0.0232, 0.0233]
+ 0.5681S_mpsc_t1 sig +1: stored pts 743 of 743; y>0.85: 457 pts, phi share of h (0.07326802529404129, 0.23225211161764162); tb of those (0.017638141584111706, 3.556903569418152)
+     passing (stored): tb 0.01342 y 0.6079 s 0.4685 S1m +1.78e-06 |E| 6.0e-07 sig_u 0.673 sd -0.475
+     passing (stored): tb 0.01342 y 0.6085 s 0.4677 S1m +6.14e-07 |E| 5.2e-07 sig_u 0.673 sd -0.476
+     tanb_pass (all): [0.0134]
+ 0.5681S_mpsc_t1 sig -1: stored pts 690 of 690; y>0.85: 404 pts, phi share of h (0.07330608226148354, 0.2321385407402064); tb of those (0.07216891845297384, 3.554646706359337)
+     passing (stored): tb 0.02998 y 0.6081 s 0.4685 S1m +1.72e-06 |E| 6.5e-07 sig_u 0.673 sd +0.992
+     passing (stored): tb 0.03001 y 0.6085 s 0.4680 S1m +6.52e-07 |E| 7.4e-07 sig_u 0.673 sd +0.992
+     tanb_pass (all): [0.03]
+ 1e-05H_mpsc_t0 sig +1: stored pts 899 of 899; y>0.85: 227 pts, phi share of h (0.06216778323980357, 0.29088753850535565); tb of those (1.561600802298417, 3.884509593507825)
+ 1e-05H_mpsc_t0 sig -1: stored pts 773 of 773; y>0.85: 227 pts, phi share of h (0.06214796280465857, 0.29083706035377116); tb of those (1.5615497337550313, 3.884717829166446)
+ 1e-05H_mpsc_t1 sig +1: stored pts 462 of 462; y>0.85: 227 pts, phi share of h (0.06216778323961537, 0.29088753847881044); tb of those (1.561600802398914, 3.8845095935141027)
+ 1e-05H_mpsc_t1 sig -1: stored pts 467 of 467; y>0.85: 227 pts, phi share of h (0.0621479628023031, 0.2908370600097442); tb of those (1.5615497350573477, 3.8847178292449427)

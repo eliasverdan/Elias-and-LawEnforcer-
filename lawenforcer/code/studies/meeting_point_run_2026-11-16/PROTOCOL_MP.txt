@@ -1,0 +1,66 @@
+TEST MP - the gauge-loop start placed where the Pati-Salam couplings meet (16 Nov 2026)
+=========================================================================================
+Author, 16 Nov: "what if we force them to meet exactly?", then "Yes, set it up" (to "Run the two-loop test with the
+start placed where the couplings meet?"). Written before the script was run.
+
+WHAT THE RECORD ALREADY HAS (read before writing this; N = spectral_route_2026-09/notes)
+ - N/b1_origin_scoping_2026-11-08/SCOPING_REPORT.txt section 4 (T4): the couplings meet at 1.0756e15 GeV at one loop
+   and 1.0033e15 at two loops for the content B2 + Sigma; with the start there, M_WR "about 0.75-0.85 m_R (extended
+   convention) [ESTIMATE: log-interpolation between GL-W's edges]". Look-elsewhere caveat: 23 %.
+ - N/gl_mechanisms_2026-11-06/glw/GLW_REPORT.txt: in W1's convention the window's lower edge is the crossing edge
+   (mu* = m_R), at 1.520-1.695e15 GeV; in the extended convention the band [0.6, 1.7] m_R reaches down to
+   6.71-7.83e14 GeV. Self-consistent threshold points (rho' = 1) lie at 1.280-1.453e15 GeV, with D5 flat first there.
+   D5 is flat first at all 60 window points checked. GL-W's scan grid has points at 9.28e14 and 1.125e15 GeV (M_WR
+   only; no order check there).
+ - So the scale half of the question is answered by interpolation, and the order of the flat directions at the
+   meeting point itself has not been computed. That is this test.
+ - Not blind: from the above I expect M_WR in the band and D5 first. The test can still fail on the order.
+
+WHAT "TWO LOOPS" CAN MEAN HERE
+ The record's engine runs the gauge couplings at two loops (glw_lib.Gauge2L, run_up_2L) and the quartics, Yukawas and
+ Majorana couplings at one loop; a two-loop quartic functional for 248 scalars does not exist in the record. So:
+ the meeting scale is found at one loop and at two loops (gauge), and the scalar sector is run at one loop from each.
+
+SETTING (GL-W's, unchanged; glw_lib imported read-only)
+ - Content B2 + Sigma, n = 248 real scalars, three families, exact parity, W = glw_lib.GLW('sigma').
+ - Strong limit: lambda_N = 1e4 at Lambda_b (GL-W's A1: converged to 1.8e-4 against 1e3).
+ - Combos: GL-W's twelve "R3 x fit" combos, cases (0.5681, D), (0.5681, S), (1e-5, H) and fits F:0.5, F:0.7, F:0.8,
+   F':0.5.
+ - For each combo: su = W.up(case, fit, 3e16) (one-loop up-run from m_R with W1's matching values).
+   mu_meet(1L) = the scale above m_R where g_4 = g_L on su. mu_meet(2L) = the same on run_up_2L.
+ - At Lambda_b = mu_meet(1L) and at Lambda_b = mu_meet(2L): glw_lib.scan_point(W, su, Lambda_b, 1e4), which uses W1's
+   convention if D5's quartic has its zero above m_R and the extended convention (method 2 at m_R) otherwise; then
+   glw_lib.flat_first(W, c) on the couplings c that scan_point returns (the record's global check: 36 starts, L-BFGS
+   on the unit sphere of all 248 fields), and W.sph_mins(c).
+ - Recorded per point: Lambda_b; which convention; M_WR, M_WR/m_R, Lambda_b/M_WR; B; D5's quartic at the evaluation
+   scale; min V_4 over the sphere and the second-lowest value; whether the minimiser is D5 (strict, and up to
+   colour-singlet doublets); the minimiser's orbit data if it is not D5; the spherical Hessian minima.
+
+VERDICTS (fixed here)
+ Order, per point:
+  D5-FIRST      flat_first is True: either no direction has gone negative (min V_4 >= -1e-9) and the global minimiser
+                of V_4 is D5 up to doublets, or the minimiser is D5 up to doublets.
+  OTHER-FIRST   the global minimiser of V_4 is not D5 up to doublets. Report the direction and the margin
+                (V_4(D5) - min V_4) / |V_4(D5)|.
+  Note: glw_lib.flat_first returns True when min V_4 >= -1e-9 whatever the minimiser. In the extended convention
+  every quartic is still positive at m_R, so that clause alone would pass trivially. The word here therefore also
+  requires the minimiser to be D5 up to doublets; both flags are recorded.
+ Scale, per point:
+  IN-BAND       0.6 <= M_WR/m_R <= 1.7.   OUT otherwise.
+ Overall:
+  MP-PASS       every one of the 24 points is D5-FIRST and IN-BAND.
+  MP-ORDER-FAIL at least one point is OTHER-FIRST.
+  MP-SCALE-FAIL at least one point is OUT, none OTHER-FIRST.
+ Reported beside the word, not part of it: the ratio of each mu_meet to GL-W's self-consistent boundary for the same
+ combo (1.280-1.453e15), since a start at the meeting point is not at rho' = 1.
+
+WHAT A PASS WOULD AND WOULD NOT MEAN
+ A pass says that one declared scale, Lambda_b, can be replaced by the premise "the start is at the gauge couplings'
+ meeting point", at one-loop accuracy for the scalar sector. It does not supply B1, B2 or B3, does not make the
+ thresholds self-consistent, and leaves (ii), (iv), the light doublet and the neutrino side as the record has them.
+ It is generic to left-right Pati-Salam models with this content.
+
+NOT IN THIS TEST: thresholds at the vacuum's own spectrum (GL-W's W-D); the light doublet; two-loop running of the
+quartics; the order of flat directions below m_R beyond what the minimiser at m_R indicates.
+
+----- marker: everything above this line is frozen -----

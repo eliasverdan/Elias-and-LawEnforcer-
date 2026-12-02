@@ -1,0 +1,130 @@
+CHECK LD: the benchmark's matching along the one-loop light direction. PROTOCOL, 23 Nov 2026.
+Written before any LD computation. Frozen with the marker below; witness FREEZE_WITNESS_LD.txt.
+
+0. WHY
+ - Check VC (../vacuum_caveats_vc_2026-11-23/, refereed; DISPOSITIONS_VC precede), D3 and F6.
+   - The record tunes the light Higgs along the tree light direction r (own_matching's rdir at the matching scale).
+   - At one loop, in the record's heavy-only convention, the light doublet multiplet of the 16-coordinate doublet block
+     at D5 is rotated from r. r's weight in it is 0.9968, 0.9973 and 0.9709 at x = mu/m_R = 0.5, 1, 2 (0.06, 0.05 and
+     0.17 rad).
+   - With the record's m_t^2 that multiplet sits at -2.2e-3, -1.5e-3 and -1.9e-2 m_R^2.
+ - VC's referee estimated (F6) that tuning that multiplet to zero moves the matched quartic by +0.00016, +0.0008 and
+   +0.0046 at 0.5, 1 and 2 m_R: about +0.05, +0.25 and +1.4 GeV in Check BV's one-loop M_h.
+   - The fix it named: re-run the record's matching (BV's one- and two-loop extraction, RI's aligned plane) with the
+     light direction taken from the one-loop doublet block.
+ - The author, 23 Nov 2026: "yes re run the benchmark".
+
+1. QUESTION
+ With the light direction taken from the one-loop doublet block, where does the benchmark's light Higgs land, and does it
+ stay in the window? This is asked under:
+ - Check BV's fixed-order matching: one loop, two loops (a), and treatment (b);
+ - Check RI's aligned RG-improved matching.
+
+2. METHOD (fixed now)
+ Setting: K1 exactly as in Checks BV, RI and VC.
+ - GL-HE's 191 model, K1's boundary, f_in and sig; the engine's runs; GL-JN's referee run_below below m_R.
+ - The earlier checks' code (bv_common, bv_lib, bv_flow, ri_common, vc_common) and the engines are imported read-only.
+   Nothing outside this folder is edited.
+ 2.1 The one-loop light direction r1 at a point (x, s0, m_t^2). Fields are in m_R units and the couplings at
+     mu = x m_R.
+  - D is the 16 x 16 doublet block of the Hessian of V0 + V1 at s0 n on Check VC's subspace X: vc_common.Sub's
+    potential, and its doublet_hessian (central differences of the analytic gradient, step 1e-4). V1 is in the
+    record's heavy-only convention H.
+  - H's scalar projection removes n, the Goldstones of n, the light direction and its electroweak partners. It is built
+    on the direction being determined, self-consistently:
+    - start from r, own_matching's rdir at x;
+    - build the projection on the current direction;
+    - take the lowest (four-fold) multiplet of D;
+    - the new direction is P_light r / |P_light r|, with P_light the projector on that multiplet. The tree direction r
+      fixes the neutral CP-even member;
+    - repeat until the direction changes by less than 1e-9, for at most 10 rounds.
+  - The eigenvectors are taken at the point given. m_t^2 enters D only through V1's heavy doublet masses.
+ 2.2 Part B: Check BV's scales along r1. At x in {0.5, 1, 2}:
+  - r1(x) is taken at Check BV's one-loop vacuum and tuning at that x (out/bv_run_K1.json, in m_R units).
+  - Check BV's bv_run procedure (PROTOCOL_BV s.2.3-2.4) is unchanged, except that the plane direction is r1(x):
+    - computation CB's PlanePotential(c, g, fam, r1);
+    - BV's one_loop (vacuum, tuning, formula (b));
+    - then vacuum_and_tuning_2 and formula (b) with V2 (treatment (a)).
+  - lambda = two_field_b + dl_mf(r1), where dl_mf is the engine's tree exchange (glhs_lib.tree_multifield_E, zero E)
+    along r1. M_h = mh_of(lambda, mu).
+  - Treatment (b) (PROTOCOL_BV s.2.5 with BV's deviation D2):
+    - stage 1 at x_ext = 2, along r1(2);
+    - stage 2 at x = 0.5 and 2, along r1(x): V0's plane coefficients shifted by (a, b, c) ln x, then the two-loop
+      vacuum, tuning and formula (b). At x = 1, (b) = (a).
+  - x = 4 is not redone (BV found no two-loop vacuum there).
+ 2.3 Part R: Check RI's points along r1. At k in {1/2, 1, 2}:
+  - r1 is taken at Check RI's stored two-loop vacuum (out/ri_run_k<k>.json: s0, m_t^2, tau_vac), with the couplings at
+    tau_vac.
+  - The aligned procedure of RI's referee is unchanged except for the direction (referee_ri/ref_ri_dir.py part F;
+    DISPOSITIONS_RI F1):
+    - RI's FastPlane and RGIPotential along r1;
+    - m_t^2 from the stored two-loop value;
+    - V2 attached at the stored one-loop tau_vac and s0;
+    - vacuum_and_tuning_2 from the stored two-loop s0, then formula (b).
+  - lambda = two_field_b + dl_mf(r1), with the couplings at the new vacuum's tau. M_h = mh_of(lambda, m_R e^tau).
+  - The RG-improved potential's doublet Hessian has an extra term proportional to d_tau V (the scale depends on the
+    field). It is neglected. Its size, kappa = -d_tau V / d_tau V1h at the vacuum, is reported.
+ 2.4 Readings beside the labels:
+  - the rotation angle of r1 from r at every point;
+  - the change of r1 over the self-consistency rounds;
+  - r1 at X's joint vacuum and tuning (Check VC's retune_joint in H, projection on r1), against the r1 used;
+  - the one-loop M_h at x = 0.5, 1, 2, and the spreads;
+  - lambda and M_h against BV's and RI's values;
+  - kappa.
+
+3. CONTROLS (must pass before any label)
+ - LD-C1 (BV reproduced): with the plane along r (rdir), the LD code reproduces BV's one-loop lambda at x = 1
+   (out/bv_run_K1.json) to 1e-7, and BV's dl_mf there to 1e-12.
+ - LD-C2 (Check VC reproduced): with the projection built on r, at BV's one-loop vacuum and tuning, the lowest doublet
+   level and r's weight in it reproduce vc_c3_diag_run1_output.txt to its printed precision (relative 5e-5 in the
+   level, 1e-4 in the weight). The targets at x = 0.5, 1, 2 are -2.2288e-3, -1.5114e-3, -1.8645e-2 m_R^2 and 0.9968,
+   0.9973, 0.9709.
+ - LD-C3 (the direction), at every point:
+   - the self-consistency iteration converges (change < 1e-9);
+   - the lowest level is four-fold (spread < 1e-8 of the gap to the next level);
+   - r1 lies in X's doublet block (norm 1 to 1e-12);
+   - its residual |D r1 - (r1.D.r1) r1| is below 1e-8.
+ - LD-C4 (the plane against X): in Part B, the plane's one-loop vacuum and tuning along r1 agree with X's joint vacuum
+   and tuning with the projection on r1: s0 to 1e-7 relative, and m_t^2 to 1e-7 m_R^2.
+ - LD-C5 (RI reproduced): with the plane along the referee's aligned direction (own_matching's rdir at the stored
+   two-loop tau_vac) at k = 1, the LD code reproduces the referee's part-F result (referee_ri/out/ref_ri_dir_k1.json)
+   to 1e-6 in lambda.
+
+4. LABELS (frozen; window 122.2-128.2 GeV, the record's)
+ - LD-HOLDS: along r1, at x = 1 the one-loop and two-loop (a) M_h both lie in the window, and under treatment (b) the
+   two-loop M_h stays in the window at x = 0.5 and 2.
+ - LD-SHIFTS: along r1, in the window at x = 1 at one and two loops, but at x = 0.5 or 2 the (b) value leaves the
+   window or has no two-loop vacuum.
+ - LD-FAILS: along r1, the one-loop or two-loop M_h at x = 1 lies outside the window, or there is no two-loop vacuum at
+   x = 1.
+ - Second label (RI's rules, along r1):
+   - LD-RI-HOLDS: the two-loop M_h is in the window at k = 1/2, 1 and 2, each with a vacuum;
+   - LD-RI-MARGINAL: k = 1 is in, but k = 1/2 or 2 is out or has no vacuum;
+   - LD-RI-FAILS: k = 1 is out, or has no vacuum.
+
+5. PREDICTIONS (main session, before any run; scored as written)
+ Q1 The controls pass after debugging (85 %).
+ Q2 At x = 1 the one-loop lambda along r1 lies within 1e-4 of Check VC's referee valley quartic after the correct
+    tuning, -0.009788 (70 %).
+ Q3 Along r1 the one-loop M_h rises against BV's at x = 1 and at x = 2: by 0.1-0.5 GeV at x = 1 and by 0.7-2.8 GeV at
+    x = 2 (the referee's estimate within a factor two) (60 %).
+ Q4 The two-loop (a) M_h at x = 2 along r1 exceeds BV's 124.670 GeV (75 %).
+ Q5 The treatment-(b) two-loop spread over x = 0.5, 1, 2 along r1 is below BV's 1.75 GeV (60 %).
+ Q6 Label: LD-HOLDS 85 %, LD-SHIFTS 10 %, LD-FAILS 5 %.
+ Q7 Label LD-RI: HOLDS 85 %, MARGINAL 10 %, FAILS 5 %.
+ Q8 The self-consistency rounds move the direction by less than 1e-3 rad from the first round (85 %).
+ Q9 Nothing lowers the input count (99 %).
+
+6. LIMITS (stated now)
+ - One-loop direction only. The two-loop part of the doublet block is not included, and the r1 found at the one-loop
+   vacuum is also used for the two-loop extraction.
+ - The direction diagonalises the potential's doublet Hessian only. One-loop kinetic (wave-function) mixing between the
+   doublets, of the same order, is not included, as in the record's matching.
+ - Part R uses the fixed-scale doublet block at the vacuum's scale. The RG-improved potential's extra term
+   proportional to d_tau V is neglected; kappa is reported.
+ - x = 4 is not redone.
+ - Treatment (b)'s shift coefficients are extracted along r1(2) and applied along r1(x), as BV applied rdir(2)'s along
+   rdir(x).
+ - Everything else is as frozen in PROTOCOL_BV and PROTOCOL_RI and their dispositions.
+ - Nothing outside this folder is edited before the referee, except memory.
+----- marker: everything above this line is frozen -----

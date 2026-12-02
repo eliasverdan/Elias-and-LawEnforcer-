@@ -1,0 +1,86 @@
+CHECK IH-R: the light Higgs during inflation at the record's RG-improved matching. PROTOCOL, 24 Nov 2026.
+Written before any IH-R computation. Frozen with the marker below; witness FREEZE_WITNESS_IHR.txt.
+
+0. WHY
+ - Check IH (../inflation_higgs_ih_2026-11-24/, refereed; DISPOSITIONS_IH precede) computed the bound at the record's
+   fixed-order two-loop matching: H_max = 3.15e9 GeV, a factor 2.1 below H_K1 = 6.747e9 GeV. Label IH-MARGINAL.
+ - DISPOSITIONS_IH F1: whether K1's history survives is set by the Higgs quartic at 1e10-1e11 GeV. With K1's own
+   matched quartic it needs a matched M_h >= 125.57 GeV (at xi_eff = -0.042).
+   - The RG-improved matching (Check RI, along r1 per Check LD) gives 125.30, 125.89 and 126.18 GeV at k = 1/2, 1, 2.
+     With the central xi_eff they give 0.59, 1.96 and 3.79 H_K1.
+   - But "the xi_eff of those matchings was not computed".
+ - By hand from Check LD's out/ld_ri_k<k>.json ('F'): K/2B = 1.19844, 1.22396 and 1.33585, so (1/6)(1 - K/2B) =
+   -0.0331, -0.0373 and -0.0560.
+ - The author, 24 Nov 2026: "do 1 then 2" (1 = this check).
+
+1. QUESTION
+ At the record's RG-improved matching (Check RI's aligned procedure along r1, k = 1/2, 1, 2), with that matching's own
+ xi_eff and quartic, does K1's light Higgs survive inflation at H_K1 = 6.747e9 GeV?
+
+2. METHOD (fixed now). Check IH's method and code (ih_x, ih_sm_lib, ih_common), imported read-only, applied at
+ Check RI's points. Nothing outside this folder is edited.
+ 2.1 The matching at each k in {1/2, 1, 2}, from Check LD's out/ld_ri_k<k>.json, block 'F' (the RG-improved two-loop
+     vacuum along r1):
+  - the matching scale mu_m = m_R e^tau, with tau = F['tau'];
+  - lambda(mu_m) = F['lam'], whose M_h is F['Mh'];
+  - the tree response (1/6)(1 - K/2B), with K = F['K'] and B = F['B'].
+ 2.2 The curvature threshold delta_thr(k): Check IH's Part A (s.2.1 of PROTOCOL_IH) at x_k = e^tau_vac, with tau_vac
+     Check RI's stored two-loop value (Check LD's ld_dir.json 'ri' entries: x = 0.402335, 0.814851, 1.698814). The Hessian
+     bilinears are cached there.
+  - Start from those entries' s0 and m_t^2. Align (light_direction + retune_joint('H')) until s0 and r1 each move by
+    less than 1e-9 (at most 4 rounds).
+  - Compute xi_dir with and without dV_R at H/m_R in {0.005, 0.01, 0.02}; delta_thr is the difference of the
+    intercepts.
+  - x_k differs from e^F['tau'] by at most 1.5e-4 in ln x; delta_thr changes by about 0.014 per e-fold (Check IH), so
+    this costs at most 3e-6.
+  - xi_eff(k) = (1/6)(1 - K/2B) + delta_thr(k).
+ 2.3 The SM side: Check IH's Parts B and C (PROTOCOL_IH s.2.2-s.2.3) with way (i):
+  - lambda(mu_m) = F['lam'] and xi(mu_m) = xi_eff(k), at M_t = 172.57 GeV and alpha_s = 0.1180;
+  - mu^2 = h^2 + R, curved-space loops, N = 60 (B >= 180);
+  - H_max and H_cl from the same grid and bisection; B(H_K1), with h_min and h_bar there.
+ 2.4 Readings beside the label, at each k:
+  - way (i) with M_t = 172.28, 172.86 GeV and alpha_s = 0.1171, 0.1189 (K1's own quartic held at mu_m);
+  - mu^2 = (h^2 + R)/4 and 4 (h^2 + R);
+  - delta_thr = 0;
+  - M_h,req: the lambda(mu_m) at which H_max = H_K1 (bisection on lambda(mu_m) in [F['lam'] - 0.004, F['lam'] + 0.004];
+    xi_eff(k) and the central SM inputs held), with its M_h;
+  - the ratio H_max / H_K1, H_cl, Lambda_I and Lambda_eff.
+
+3. CONTROLS (must pass before the label)
+ - IHR-C1 (Check IH reproduced): the IH-R pipeline with Check IH's central inputs (x = 1, Check LD's two-loop K, B and
+   lambda, delta_thr(1) from Check IH's out/ih_xi.json) gives Check IH's central H_max = 3.1478848e9 GeV to 1e-6
+   relative.
+ - IHR-C2 (the matching read right): at each k, the profile's M_h from lambda(mu_m) reproduces F['Mh'] to 1e-6 GeV, and
+   the K/2B used equals F['K'] / (2 F['B']) exactly.
+ - IHR-C3 (Part A at RI's points): at each x_k:
+   - the alignment converges (s0 and r1 move by less than 1e-9);
+   - the light level is four-fold (spread below 1e-8 of the gap);
+   - xi_dir without dV_R agrees with X's own (1/6)(1 - K/2B) (Check VC's diagnostic) to 1e-3 relative or 2e-5
+     absolute, whichever is larger.
+
+4. LABEL (frozen; H_K1 = 6.747e9 GeV; Check RI's rule structure)
+ - IHR-HOLDS: H_max >= H_K1 at k = 1/2, 1 and 2.
+ - IHR-MARGINAL: H_max >= H_K1 at k = 1, but not at k = 1/2 or 2.
+ - IHR-FAILS: H_max < H_K1 at k = 1.
+
+5. PREDICTIONS (main session, before any run; scored as written)
+ Q1 The controls pass after debugging (85 %).
+ Q2 xi_eff at k = 1 lies in [-0.060, -0.040] (75 %).
+ Q3 delta_thr lies in [-0.035, -0.020] at k = 1/2, [-0.015, -0.008] at k = 1 and [-0.004, -0.001] at k = 2 (75 %).
+ Q4 H_max >= H_K1 at k = 1 (75 %).
+ Q5 H_max < H_K1 at k = 1/2 (80 %).
+ Q6 H_max >= H_K1 at k = 2 (75 %).
+ Q7 Label: IHR-MARGINAL 60 %, IHR-FAILS 25 %, IHR-HOLDS 15 %.
+ Q8 At k = 1, H_max / H_K1 lies in [1.2, 2.5] (65 %).
+ Q9 At k = 1, every way-(i) SM variation of s.2.4 still has H_max >= H_K1 (60 %).
+ Q10 Nothing lowers the input count (99 %).
+
+6. LIMITS (stated now)
+ - Everything in PROTOCOL_IH s.6 and DISPOSITIONS_IH, as applied there: the one-loop curved-space potential, the tree
+   response plus a one-loop threshold, the omitted Z_hh (below about 0.003 in xi), exact de Sitter, Hawking-Moss, the
+   EFT below mu_m, and no reheating computation.
+ - The RG-improved potential's field-dependent scale adds terms to the light mass and to its response, proportional to
+   d_tau V. As in Check LD (kappa), they are neglected; K and B are the matching's own.
+ - delta_thr is the fixed-scale one-loop threshold at the vacuum's scale.
+ - Nothing outside this folder is edited before the referee, except memory.
+----- marker: everything above this line is frozen -----

@@ -1,0 +1,111 @@
+AUDIT HA: is the record's light-Higgs matching right? PROTOCOL, 22 Nov 2026. Written before any HA computation.
+Frozen with the marker below; witness working/FREEZE_WITNESS_HA.txt.
+
+0. WHY
+ - Author, 22 Nov: "I'm wondering whether maybe the record is wrong in places?" Offered an audit of the light-Higgs
+   matching or a ranking of the mechanisms that already work, the author chose: "yes audit first".
+ - The record's light-Higgs verdicts all pass through one matching formula (GLHSP l.172-176):
+       lambda(m_R) = 4 [Lam_h - K^2/(4B)] + dl_mf + dl_1loop,
+   with K the tree plane coefficient (plus E's first-order part), B the GW coefficient, and dl_1loop the heavy one-loop
+   h^4 term at fixed radial position.
+ - Known weak points in the record:
+   - It omits the one-loop correction dK1 to the scalon-h^2 coupling, "of the same order as Lam_h" in the GW reading
+     (GL NOTE l.665-668), in GL-H, GL-HS, GL-HR, GL-HE, GL-SQ and GL-EB.
+   - The formula without dK1 is not scale-stable: "138 to 78 GeV for mu = m_R/2 to 2 m_R" at GL-EB's headline point
+     (GL NOTE l.668).
+   - The doublet is tuned at tree level, although GL-W's referee says it "must be tuned at one loop" (GLW l.188-193).
+   - The engine may drop a near-degenerate second doublet through heavy_basis's 1e-6 cut (REFEREE_HC M3(a)).
+   - The composition scan is complete only with PQ-exact Yukawas (W1_PROTOCOL l.21, "stated approximation").
+ - GL-T has a two-dimensional valley check of its own matching in the P1 reading (glt_check2d.py). The GW reading, used
+   by every B1 test, has none.
+
+1. WHAT IS AUDITED
+ HA1 The matching formula against a direct one-loop computation (decisive for the matching label).
+  - Points: six of the record's self-consistent B1 solutions at the strong limit:
+    - Test HSM t0 = 0: tan b 0.2, sig +1; and tan b 0.8, sig -1;
+    - Test HSM t0*: tan b 0.1, sig -1; and tan b 0.8, sig -1;
+    - GL-HS B1_w0: the first self-consistent record;
+    - GL-HS B1_w1: the tan b 0.5, sig +1 record.
+    Each is recomputed with glhs_lib (Evaluator.at with its Lb, cfg, y, s, lN; the HSM settings come from the file's
+    setting line), and h comes from glhs_lib.light_from.
+  - Method (units of mu; the plane phi = s n + h r, n = unit D5, r = real_dir(h)):
+       V(s, h) = c.val(phi) + (1/2) s^2 h^2 (r.E1.r) + (1/2) m_t^2 h^2 + V1(s, h).
+    - V1 is the full MS-bar Landau-gauge one-loop potential (glhs_lib.V1_full's formula). Its scalar mass matrix is
+      Hess(c.val)(phi) + s^2 E1 + m_t^2 P_DOUB, with vectors from C.mass2 and fermions from the Yukawas at mu. Every
+      mode is included.
+    - The Hessian, the vector mass matrix and the fermion matrices are built on the plane by the exact bilinear/linear
+      expansion (as glt_lib.Plane).
+    - m_t^2 is the declared uniform mass on the 16 colour-singlet doublet coordinates (glh_lib DOUB). It is tuned at
+      ONE loop: d^2V/dh^2 = 0 at the vacuum (s0, 0), iterated with s0 to 1e-10.
+    - s0 minimises V(s, 0).
+    - The valley: V_val(h) = min_s V(s, h), at h = eps s0 with eps in {0.02, 0.03, 0.04, 0.05, 0.06, 0.08}. Fit
+      V_val(h) - V_val(0) = a2 h^2 + a4 h^4 + a6 h^6 + a8 h^8, where a2 checks the tuning.
+    - lambda_val = 4 a4 + dl_mf. dl_mf is the record's tree exchange of the heavy scalars other than the radial mode
+      (glhs_lib.tree_multifield_E with the record's tree tuning), the same term the record adds.
+  - Comparison at mu = the matching scale (mend):
+    - (a) the record's formula, recomputed at the same point (two_field + dl_mf + dl_1loop, as in hsm_run.chain);
+    - (b) the formula with one-loop pieces, 4 [Lam_eff - K_eff^2/(4 B_eff)] + dl_mf, from V at the vacuum:
+      - B_eff = (1/2) d^2V(s,0)/d(s^2)^2;
+      - K_eff = (1/2) d/d(s^2) [d^2V/dh^2](s, 0);
+      - Lam_eff = (1/24) d^4V/dh^4 (s0, 0), at fixed s.
+      It must agree with lambda_val to 0.003, the consistency check of the method. K_eff - K is the one-loop
+      correction dK1 in this method.
+  - Scale dependence: repeat lambda_val and (a) at mu in {mend, 2 mend, 4 mend}, with c, g and the Yukawas from the
+    record's own running at those scales. All lie inside the integration ranges; nothing is extrapolated.
+ HA2 The light spectrum (decisive for the partner label). At all 46 self-consistent B1 solutions (HSM 25, GL-HS 21):
+  - the tuned M4 spectrum w_i - lam_h (from light_from);
+  - every mode with 0 < w_i - lam_h < 1e-6 (dropped by heavy_basis) and its trilinear J_p = p.(V_4'''(n)[r, r, .]);
+  - the omitted tree exchange -(1/2) J_p^2/(w_p - lam_h) in the record's dl_mf normalisation;
+  - dl_mf recomputed with heavy_basis's cut at 1e-12 in place of 1e-6, against the record's.
+ HA3 The composition floor (decisive for the floor label). At all 46:
+  - w_min, the lowest eigenvalue of the PQ-neutral blocks M_u (+) M_d at the matching scale;
+  - the record's |E| and K;
+  - test of K >= (w_min - |E|)/2 - 1e-6 [A: with h an eigenvector of [[M_u, E], [E^dag, M_d]], lam_h >= w_min - |E|
+    and K = lam_h/2].
+  - If it holds, no choice of composition, and therefore no Yukawa assumption (PQ-exact or not), can bring K below
+    (w_min - |E|)/2.
+ HA4 Bookkeeping, by a record-survey agent (working/HA4_SURVEY.txt; read-only).
+  - For every record test with a light-Higgs number: the reading (GW or P1), the tuning (tree or one loop), whether dK1
+    is included, and the matching scale and convention.
+  - The status of each record claim of a working light Higgs under the dK1 question: GL-HE 126.2 GeV, GL-EB 125.13 GeV,
+    GL-T 122-127 GeV, GL-HR exploratory 126.5 GeV.
+
+2. LABELS (frozen)
+ HA1:
+  - MATCHING-HOLDS: |lambda_val - (a)| <= 0.01 (half the window's width) at all six points at mend.
+  - MATCHING-SHIFTS: larger somewhere, but no point's verdict changes. Unchanged means: still no electroweak vacuum
+    (lambda < -0.122), or still outside the window [-0.0179, +0.0015].
+  - MATCHING-OVERTURNS: some point enters the window, or gains or loses a vacuum.
+  - Scale: STABLE if lambda_val varies by <= 0.01 across mu in {mend, 2 mend, 4 mend}; else UNSTABLE. The same is
+    reported for (a).
+  - Method control: (b) agrees with lambda_val to 0.003, and |a2| <= 1e-3 |a4|. Otherwise HA1 is UNDECIDED.
+ HA2:
+  - PARTNER-NONE: no mode within 1e-6.
+  - PARTNER-INERT: such modes exist, but the omitted |delta lambda| < 0.001 everywhere.
+  - PARTNER-MATTERS: otherwise.
+ HA3: FLOOR-HOLDS if the inequality holds at all 46 points; else FLOOR-FAILS (with the points).
+ Overall:
+  - RECORD-HOLDS: HA1 HOLDS, HA2 NONE or INERT, and HA3 HOLDS.
+  - RECORD-SHIFTS: numbers move beyond 0.01 in lambda, or the partner matters, but no light-Higgs verdict changes.
+  - RECORD-OVERTURNED: some verdict changes.
+
+3. PREDICTIONS (main session, before any run; scored as written)
+ R1 HA1 MATCHING-SHIFTS (60 %); HOLDS 30 %; OVERTURNS 10 %. Where it shifts, lambda_val lies below (a): dK1 > 0 in the GW
+    reading (GL-EB) (65 %).
+ R2 lambda_val is STABLE (65 %); (a) varies by more than 0.03 over the same range (70 %).
+ R3 Method control passes (85 %).
+ R4 HA2 PARTNER-INERT (60 %); PARTNER-MATTERS 25 %; NONE 15 %.
+ R5 HA3 FLOOR-HOLDS (90 %), with (w_min - |E|)/2 = 0.044-0.050 against the window's K ~ 0.025-0.030.
+ R6 HA4 finds GL-HE's 126.2 GeV computed without dK1 (85 %).
+ R7 Overall RECORD-SHIFTS (55 %), RECORD-HOLDS 35 %, RECORD-OVERTURNED 10 %.
+
+4. LIMITS (stated now)
+ - One loop throughout. The valley minimises over the radial direction only. The other heavy scalars enter through the
+   record's tree dl_mf, so their one-loop response is not included.
+ - V1 includes the light modes (h and the Goldstones). Their loops belong to the SM side. h's own loop is estimated and
+   reported, not removed.
+ - E is held at each solution's value. It is tiny at these f = 1e-5 settings.
+ - No two-loop effective potential. No running of the light sector between mend and 4 mend beyond what the record's
+   own flow supplies.
+ - Nothing outside this folder is edited.
+----- marker: everything above this line is frozen -----

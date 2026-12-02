@@ -1,0 +1,57 @@
+--- prefreeze/hgl_scan_run0_reconstructed.py	2026-11-03 17:50:24.643711000 +0100
++++ hgl_scan.py	2026-11-03 15:44:28.117339200 +0100
+@@ -27,7 +27,7 @@
+ SRC_SM = NOTES / 'obstruction_audit_2026-10-28' / 'working' / 'U_work' / 'two_step_line_2loop.py'
+ SRC_PS = NOTES.parent / 'scripts' / 'pt_engine.py'
+ PROTO = HERE.parent / 'PROTOCOL.txt'
+-PROTO_SHA = None          # filled in after the freeze (FREEZE.txt)
++PROTO_SHA = '526806b70ad8c60ec3520cbbdf8b7aa90b6c219b60e1094182b9cc4ec2074eb7'
+ CONTROLS_ONLY = '--controls-only' in sys.argv
+ T_START = time.time()
+ 
+@@ -632,13 +632,19 @@
+                      events=_strong, **OPT)
+ 
+ 
+-def roots(s, k4, k, n=2400):
++def path_grid(s, n=2400):
+     Ls = np.linspace(s.t[0], s.t[-1], n)
+     Y = s.sol(Ls)
+-    F = AI(Y[0]) / k4 - AI(Y[1]) / k
++    return Ls, AI(Y[0]), AI(Y[1])
++
++
++def roots(s, grid, k4, k):
++    """Every root of a4/k4 - aL/k on the path s (PROTOCOL sec. 4.7), from a precomputed path_grid."""
++    Ls, A4, AL = grid
++    F = A4 / k4 - AL / k
+     f = lambda L: AI(s.sol(L)[0]) / k4 - AI(s.sol(L)[1]) / k
+     out = []
+-    for i in range(n - 1):
++    for i in range(len(Ls) - 1):
+         if F[i] == 0.0:
+             out.append(Ls[i])
+         elif F[i] * F[i + 1] < 0:
+@@ -693,7 +699,9 @@
+     Ls = np.linspace(s.t[0], s.t[-1], 1200)
+     Y = s.sol(Ls)
+     D = AI(Y[2]) - AI(Y[1])
+-    for i in range(1, len(Ls) - 1):
++    if D[0] <= 0:                     # m_R >= m_R0: aR <= aL at m_R and the gap only grows, so no crossing above
++        return None
++    for i in range(len(Ls) - 1):
+         if D[i] * D[i + 1] <= 0:
+             g = lambda L: AI(s.sol(L)[2]) - AI(s.sol(L)[1])
+             L = brentq(g, Ls[i], Ls[i + 1], xtol=1e-12) if D[i] * D[i + 1] < 0 else Ls[i + 1]
+@@ -713,9 +721,10 @@
+     for name in ('G-min', 'G-conj', 'G-X'):
+         s = ps_path(MR0, CONT[name])
+         end = math.exp(s.t[-1])
++        grid_s = path_grid(s)
+         pts = []
+         for (k4, k) in S:
+-            for L in roots(s, k4, k):
++            for L in roots(s, grid_s, k4, k):
+                 pts.append(point(k4, k, L, s.sol(L), MR0))
+         print()
+         print('  content %s: path from m_R0 to %.3e GeV%s' % (name, end, ' (stopped: some 1/alpha reached 1)'

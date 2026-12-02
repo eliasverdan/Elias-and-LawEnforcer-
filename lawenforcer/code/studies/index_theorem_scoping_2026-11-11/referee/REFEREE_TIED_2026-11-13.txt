@@ -1,0 +1,344 @@
+REFEREE REPORT on TIED.md ("The tied truncation with a bad eigenvalue: a truncation artefact", 12 Nov 2026)
+Independent adversarial referee, 13 November 2026. TIED.md was not edited.
+
+================================================================================================================
+SUMMARY
+================================================================================================================
+
+Counts: 4 MUST, 7 SHOULD, 8 MINOR.
+
+What TIED.md claims. In the referee's tied truncation of ALPHA.md M2(a) (V_iso of CONE.md section 3 with
+S = (r - R) P_6 plus two bolt-concentrated exponentials, polynomial gauge set M = 60, tie a(r_h) = b(r_h)), the
+LMS operator has one eigenvalue with Re mu <= 0 on a stable saddle for alpha <= -1.9. TIED.md says this is
+spectral pollution: it does not converge, it disappears under refinement, the physical spectrum is unaffected,
+and an independent discretisation (the 15 Oct engine) has no such eigenvalue.
+
+What I did.
+  (1) Reran tied_check.py in both geometries (about 14 s each). The numbers reproduce exactly; the only diff is
+      the E1 header line (MINOR m1).
+  (2) Wrote my own driver (scratchpad, not in the project: ref_tied_scan.py, ref_tied_scan2.py,
+      ref_engine_edge.py) that reuses tied_check.Sys/family but recomputes the slice pencil and also records the
+      inertia of Q_s and G_s, the number of complex eigenvalues and the lowest three positive eigenvalues. I
+      scanned alpha down to -1.999 (the window is (-2, -1/2)), refined fields and gauge jointly, and ran the
+      engine at alpha = -1.99 and -1.999 with N = 32, 48, 64.
+
+Main finding. The eigenvalue does NOT disappear under refinement. It moves. In every truncation with
+bolt-concentrated functions that I ran (P_6, P_12, P_20, P_30 plus 2 exponentials; P_6 and P_12 plus 5
+exponentials; gauge M = 20 to 120), the bad eigenvalue is there on an interval (-2, alpha*_V), and alpha*_V moves
+toward -2 as the polynomial part is refined. TIED.md tested only alpha = -1.9 and -1.97, so it saw the eigenvalue
+leave those two points and called that disappearance. Every bad eigenvalue comes with exactly one extra negative
+direction of the truncated DeWitt metric on the slice (n_-(G_s) = n_-(Q_s) + 1), and it enters through
+mu = -infinity at alpha*_V. That also explains the "orders of magnitude" spread that TIED.md offers as evidence of
+non-convergence: the values are a pole in alpha seen at different distances from a moving onset.
+
+The artefact reading is still the most plausible one, and some of my checks support it more strongly than
+TIED.md's own: the plain polynomial family is clean down to -1.999, the engine is clean down to -1.999 at three
+N, the lowest three eigenvalues agree everywhere to about 1e-5, and the onset converges in the gauge resolution
+and drifts in the field resolution toward the degenerate edge alpha = -2. But the headline as written ("It
+disappears under refinement", "It is spectral pollution") is not what the evidence shows. It must be reworded
+(see the verdict).
+
+================================================================================================================
+REFEREE'S OWN NUMBERS (used below)
+================================================================================================================
+
+Tied, gauge M = 60 unless stated, flat = (r_h, R) = (1, 1.2), AdS = (1, 4) with s = 1. "bad" = eigenvalue with
+Re mu <= 0 (in TIED's 16/P units). nQ, nG = number of negative eigenvalues of Q_s, G_s on the slice.
+
+Onset alpha*_V (where bad first appears scanning down from -1.8):
+  family                  flat                        AdS
+  P_6  + 2 exp, M = 20    in (-1.95, -1.97)           in (-1.98, -1.99)
+  P_6  + 2 exp, M = 60    in (-1.870, -1.875)         in (-1.885, -1.890)
+  P_12 + 2 exp, M = 30    in (-1.95, -1.97)           in (-1.97, -1.98)
+  P_12 + 2 exp, M = 60    in (-1.90, -1.93)           in (-1.90, -1.93)
+  P_20 + 2 exp, M = 40    in (-1.98, -1.99)           in (-1.98, -1.99)
+  P_20 + 2 exp, M = 60    in (-1.97, -1.98)           in (-1.97, -1.98)
+  P_20 + 2 exp, M = 120   in (-1.97, -1.98)           in (-1.97, -1.98)
+  P_30 + 2 exp, M = 60    in (-1.990, -1.995)         in (-1.990, -1.995)
+  P_30 + 2 exp, M = 120   in (-1.990, -1.995)         in (-1.990, -1.995)
+  P_6  + 5 exp (1/10..1/1000)   in (-1.97, -1.98)     in (-1.98, -1.99)
+  P_12 + 5 exp                  in (-1.98, -1.99)     in (-1.99, -1.995)
+  plain P_6, P_12, P_20 (no exp)   none down to -1.999, both geometries
+
+Values at alpha = -1.999, flat: P_6 -89 and -10.8 (two bad, nG = nQ + 2); P_12 -43.6; P_20 -195; P_30 -1364.
+AdS: -51, -86, -251, -1627. They do not settle.
+
+Inertia: in every row with exactly one bad eigenvalue in P_6..P_30, nG = nQ + 1; with none, nG = nQ; with two
+(P_6 flat at alpha <= -1.99), nG = nQ + 2. nQ is independent of alpha (9, 15, 23, 33 for P_6, 12, 20, 30 + 2 exp).
+
+Onset scan, P_6 + 2 exp, M = 60, flat: -4.4e5 at -1.875, -4.6e4 at -1.88, -2.3e4 at -1.885, -1.5e4 at -1.89,
+-8182 at -1.90, -3529 at -1.92, -517 at -1.97. The eigenvalue comes in from -infinity.
+
+Engine (probe_spectrum.case, 15 Oct engine), alpha = -1.99 and -1.999, N = 32, 48, 64: no eigenvalue with
+Re mu <= 0 in either geometry. Flat lowest three 0.05773, 0.19283, 0.40522 at -1.99 (identical in every tied
+truncation above); AdS 1.70334, 2.03403, 2.07253.
+
+Untied, P_6 + 2 exp, M = 60, flat: alpha = -1.9 has one bad eigenvalue, -0.1095 (the ALPHA.md cone-angle
+eigenvalue); alpha = -1.97 has two, -1234 and -0.028. The large one is separate from the cone-angle one.
+
+P_40 + 2 exp, M = 120: bad eigenvalues appear at scattered alpha (flat -1.88, -1.93, -1.95, -1.97; AdS -1.90,
+-1.93) with nQ = nG = 42 (the pattern predicts 43). This is loss of numerical rank, not physics. The basis is
+past its conditioning limit there.
+
+================================================================================================================
+FINDINGS
+================================================================================================================
+
+---------------------------------------------------------------- MUST
+
+M1. Verdict item 3 (TIED.md:23-24), the closing paragraph (TIED.md:31-32), and table rows P_20, P_30 and
+    "5 exponentials" (TIED.md:55-56, 60).
+
+    What is wrong. "With polynomials up to degree 20 or 30 it is gone, at both alpha and in both geometries ...
+    With five exponentials spanning eps = 1/10 to 1/1000 it is gone" holds only at the two values of alpha tested.
+    In the same truncations the bad eigenvalue is present closer to the bottom of the window: P_20 + 2 exp at
+    alpha <= -1.98, P_30 + 2 exp at alpha <= -1.995, P_6 + 5 exp at alpha <= -1.98 (flat), with the matching
+    intervals in AdS (table above). The theorems cover the whole open window (-2, -1/2), so a test at -1.9 and
+    -1.97 says nothing about (-2, -1.97). "This one wanders and then vanishes while everything else stays put"
+    is therefore not what happens. It moves toward alpha = -2 and is still in the window in every truncation run.
+
+    How established. ref_tied_scan.py, ref_tied_scan2.py (referee), alpha grid -1.80 ... -1.999.
+
+    Proposed fix.
+    OLD: "3. **It disappears under refinement.** With polynomials up to degree 20 or 30 it is gone, at both α and
+         in both geometries (at α = −1.9 already at degree 12). With five exponentials spanning ε = 1/10 to 1/1000
+         it is gone."
+    NEW: "3. **It is pushed toward α = −2 under refinement, not removed.** In every truncation with
+         bolt-concentrated functions the bad eigenvalue exists on an interval (−2, α*_V). The onset α*_V moves
+         toward −2 as the polynomial part is refined: in (−1.870, −1.875), (−1.90, −1.93), (−1.97, −1.98),
+         (−1.990, −1.995) at degree 6, 12, 20, 30 (flat; AdS similar). For each fixed α tested it is absent once
+         the degree is high enough. In no truncation run is it absent from the whole window. Five exponentials
+         also move the onset to about −1.98; they do not remove it."
+    And the closing paragraph:
+    OLD: "A genuine eigenvalue of the continuum operator would settle to a value as the truncation is refined.
+         This one wanders and then vanishes while everything else stays put."
+    NEW: "A genuine eigenvalue of the continuum operator would settle to a value at fixed α as the truncation is
+         refined. At every fixed α tested this one is present at low resolution and absent at high resolution;
+         its onset drifts toward the window's edge α = −2, while the low spectrum stays put."
+    Change the table rows to give the onset, or add "(at α = −1.97 only; present for α ≤ −1.98 / −1.995)".
+
+M2. Verdict item 2 (TIED.md:20-22) and table row "gauge M = 20 / 40 / 60" (TIED.md:61).
+
+    What is wrong. The table lists only the case (flat, alpha = -1.97) in which the bad eigenvalue shrinks as the
+    gauge set grows. Its own logs show the opposite direction too: refining the gauge set at fixed fields CREATES
+    the bad eigenvalue at alpha = -1.9.
+      tied_check_log.txt, E2 alpha = -1.90, flat: M = 20 none, M = 40 -1.605e+04, M = 60 -8182.
+      tied_check_ads_log.txt, E2 alpha = -1.90: M = 20 none, M = 40 none, M = 60 -5388;
+                              E2 alpha = -1.97: M = 20 none, M = 40 -360.7, M = 60 -274.9.
+    So "disappears under refinement" is false for one of the two refinement directions the note itself ran. My
+    joint scan shows what is going on: at fixed fields the onset moves UP into the window as the gauge set is
+    resolved and then saturates (P_20: M = 40 onset (-1.98, -1.99), M = 60 and 120 both (-1.97, -1.98); P_30:
+    M = 60 and 120 both (-1.990, -1.995)). This is the CONE.md item 3 / ALPHA.md A2 pattern (an over-resolved
+    gauge set relative to the fields adds a negative direction). The note must report it.
+
+    Proposed fix: add after item 3:
+    NEW: "Refining the gauge set at fixed fields does the opposite: it creates the eigenvalue at α = −1.9 (flat:
+         none, −16050, −8182 at M = 20, 40, 60; AdS: none, none, −5388), and the onset then saturates in M
+         (P_20 and P_30: the same onset at M = 60 and 120). The onset is set by the field space once the gauge set
+         is converged."
+    and replace "−4214, −587, −517 as the gauge set grows" by "−4214, −587, −517 as the gauge set grows at
+    α = −1.97 in flat space, but none → −16050 → −8182 at α = −1.9".
+
+M3. Verdict item 2 as evidence (TIED.md:20-22: "It does not converge. Its value moves by orders of magnitude
+    with details that should not matter").
+
+    What is wrong. The spread is not evidence of non-convergence. The eigenvalue enters through mu = -infinity
+    at the onset alpha*_V (onset scan above: -4.4e5 at -1.875, -8182 at -1.90, -517 at -1.97), so its value at a
+    fixed alpha is controlled by the distance to alpha*_V, which itself depends on the truncation. -8182 versus
+    -517 "at the two alpha" is just a pole seen at two distances. A pole whose position moves with the truncation
+    gives exactly this pattern whether or not the position converges, so the argument does not separate a
+    spurious eigenvalue from a genuine one whose onset is being resolved. What would separate them is the
+    behaviour of alpha*_V under refinement (M1): it drifts toward -2 with no sign of settling inside the window.
+    That is the argument the note should make. A secondary check of non-convergence at fixed alpha is available
+    at the edge: at alpha = -1.999 the values are -89/-10.8, -43.6, -195, -1364 at degree 6, 12, 20, 30 (flat).
+
+    Proposed fix.
+    OLD: "2. **It does not converge.** Its value moves by orders of magnitude with details that should not
+         matter: ..."
+    NEW: "2. **It comes in from −∞ at a truncation-dependent onset.** In every case it is accompanied by exactly
+         one extra negative direction of the DeWitt metric on the slice (n₋(G_s) = n₋(Q_s) + 1), and it enters
+         through μ = −∞ at an α*_V where G_s becomes singular (−4.4·10⁵ at α = −1.875, −8182 at −1.90, −517 at
+         −1.97 for the referee's case). Its value at a given α measures the distance to α*_V, so the spread
+         (−33 to −1.8·10⁴) is not by itself a test of convergence; the drift of α*_V (item 3) is."
+
+M4. The headline (TIED.md:1, 16) and its copies in the record: ALPHA.md:52 ("a truncation artefact; it does
+    not"), ALPHA.md:124-126 ("The eigenvalue does not converge and disappears when the field space is refined"),
+    and DISPOSITIONS_ALPHA_2026-11-12.txt, "ADDED LATER ON 12 NOV" ("disappears with polynomials of degree 20 or
+    30 or with five exponentials ... Verdict: spectral pollution").
+
+    What is wrong. "It is spectral pollution" is stated as a verdict; the evidence is numerical and, after M1-M3,
+    weaker in one respect (no truncation is clean on the whole window) and stronger in others (S3). Limits item 1
+    (TIED.md:67) already says "numerical evidence ... not a proof", but the bold headline and the three record
+    copies do not, and two of the copies repeat the false "disappears" claim. Since a DISPOSITIONS file takes
+    precedence over its report, the DISPOSITIONS addendum in particular must be corrected or it will be cited.
+
+    Proposed fix.
+    OLD (TIED.md:16): "**It is spectral pollution. It does not touch the theorems.**"
+    NEW: "**Numerically, it behaves as a truncation artefact: its onset moves toward the degenerate edge α = −2
+         as the field space is refined, and an independent discretisation never has it. This is evidence, not
+         proof. The proved theorems do not depend on it either way.**"
+    Title: "The tied truncation with a bad eigenvalue: evidence for a truncation artefact".
+    ALPHA.md:52 last cell: "examined in TIED.md (refereed 13 Nov): numerically a truncation artefact whose onset
+    moves toward α = −2 under refinement; not proved; the theorems do not depend on it".
+    ALPHA.md:124-126 and the DISPOSITIONS addendum: replace "disappears when the field space is refined" by
+    "its onset moves toward α = −2 as the field space is refined".
+
+---------------------------------------------------------------- SHOULD
+
+S1. "Why it can happen" (TIED.md:34-39). The mechanism offered is a heuristic and part of it is contradicted by
+    the data: "every lapse direction, dressed by a gauge direction, has negative DeWitt norm there, so the count
+    of negative directions of G depends delicately on how well the gauge set resolves each field". The plain
+    polynomial family has the same dressed lapse directions and is clean down to -1.999 in both geometries
+    (ref_tied_scan2.py: plain P_6, P_12, P_20, M = 60, nQ = nG at every alpha). What is observed is narrower: the
+    bolt-concentrated functions plus the polynomial gauge set give the slice DeWitt metric one negative direction
+    too many below alpha*_V, unmatched by Q_s, so one eigenvalue must cross through infinity. State that as the
+    observation, and call the rest a heuristic. Note the link to ADS2.md, Theorem A remark: "A real eigenvalue
+    can become negative by crossing zero or ... by arriving from −∞". The truncation realises precisely the
+    second route, which is invisible in the low spectrum and controlled by the inertia of G; the continuum
+    theorems (PROOF.md for flat R < r*, ADS2.md Theorem B for 3 s r_h^2 >= 1) exclude it.
+    NEW text: "What is seen: in every case with a bad eigenvalue, n₋(G_s) = n₋(Q_s) + 1 on the slice, and the
+    eigenvalue arrives from −∞ at the α where G_s becomes singular. That is the route by which a real
+    eigenvalue can turn negative without crossing zero (`ADS2.md`, after Theorem A). The proved theorems exclude
+    it in both geometries used here. Why bolt-concentrated functions produce the extra G-negative direction is
+    not derived; the plain polynomial family does not, down to α = −1.999."
+
+S2. Terminology (TIED.md:16, 34-36). In the numerical-analysis literature "spectral pollution" means points
+    that are limits of eigenvalues of a sequence of truncations but are not in the spectrum of the operator
+    (typically in gaps of the essential spectrum). Here no finite limit point is exhibited: at fixed alpha the
+    eigenvalue either leaves through -infinity or is never there. The accurate term is "spurious eigenvalue" or
+    "truncation artefact", or "an artefact of the kind discussed under spectral pollution". Also, the
+    sentence "a finite truncation is not guaranteed to approximate the spectrum from one side" is right but
+    should cite something (see prior art), and should say why: with G indefinite there is no min-max principle
+    for G^{-1}Q, so Galerkin eigenvalues need not be bounds and inertia, not variational monotonicity, controls
+    the count.
+
+S3. The note omits evidence that would strengthen it. Add:
+    (a) the plain polynomial family has no bad eigenvalue anywhere in [-1.999, -1.8] (degrees 6, 12, 20, both
+        geometries); TIED.md:48 tests it only at alpha = -1.0001, n = 12;
+    (b) the engine has no eigenvalue with Re mu <= 0 at alpha = -1.99 and -1.999, N = 32, 48, 64, both
+        geometries (item 5 covers only -1.5, -1.9, -1.97);
+    (c) the lowest THREE eigenvalues, not only the lowest, agree with the engine in every tied variant (flat at
+        -1.97: 0.17347, 0.57970, 1.21957 or ...58; at -1.99: 0.05773, 0.19283, 0.40522; AdS at -1.97: 1.70333,
+        2.10330, 2.21991 or ...94);
+    (d) the onset is converged in the gauge resolution at fixed fields (M2) and drifts only with the field
+        resolution, which is the expected behaviour of a discretisation artefact.
+
+S4. Conditioning (not discussed in TIED.md). The rows that show "none" at high degree sit at the edge of
+    numerical reliability: |G|min/max on the slice is 2e-9 (P_20) and 8e-13 / 9e-13 (P_30) in the logs. At P_40
+    with M = 120 (referee) bad eigenvalues appear at scattered alpha with nQ = nG = 42 instead of the expected 43,
+    i.e. the slice pencil has lost rank. So the Chebyshev basis used cannot be pushed past degree about 30, and
+    the evidence for the drift of alpha*_V to -2 rests on four field resolutions. Say so in Limits, and give
+    |G|min/max for the rows quoted. An orthogonalised basis (or the nodal engine's own field space enriched by
+    the exponentials) would allow the drift to be followed further.
+
+S5. The alternative explanation should be ruled out explicitly. ALPHA.md (S6 of its referee) records that the
+    cone angle is a point value not continuous in the DeWitt norm, so tied fields are dense in the cone-inclusive
+    space, and functions like (r - R) exp(-x/(eps L)) with eps -> 0 are exactly how tied fields approximate
+    untied ones. A reader will ask whether the tied bad eigenvalue is the shadow of the ALPHA.md cone-angle
+    eigenvalue mu ~ C(1 + lam)/(1 + 2 lam). It is not: in the untied version of the same truncation the
+    cone-angle eigenvalue is small (-0.1095 at -1.9, -0.028 at -1.97, flat) and the large one appears separately
+    (-1234 at -1.97). One sentence and these numbers should go into the note.
+
+S6. Precision of the claim (TIED.md:3-4, 8-11, 18-19). State in one place:
+    - the operator: the LMS pencil Q_s v = mu G_alpha,s v on the G_alpha-orthogonal complement of the retained
+      gauge span in V, intersected with a(r_h) = b(r_h) (TIED.md:9 says "the lapse tied to g_rr at the bolt";
+      say a(r_h) = b(r_h) in the notation of CONE.md section 1);
+    - the field space exactly (V_iso of CONE.md section 3 with S = (r - R) P_n + (r - R) exp(-x/(eps L)), York's
+      tangent, gauge xi = r x (r - R) T_k);
+    - the geometries: flat (r_h, R) = (1, 1.2), inside PROOF.md's hypothesis R < r* = 1.5; AdS s = 1,
+      (r_h, R) = (1, 4), 3 s r_h^2 = 3 >= 1, inside ADS2.md Theorem B. Both are covered by proved theorems, which
+      is what makes the comparison meaningful; say so;
+    - the alpha range: the referee's "alpha <= -1.9" is a sampling; the onset in the referee's case is
+      alpha*_V in (-1.870, -1.875) flat and (-1.885, -1.890) AdS.
+    The header line "Four dimensions, static spherical sector, Λ ≤ 0" overstates the coverage: two geometries.
+
+S7. The window edge alpha = -2 is degenerate and the note should say so, since the onset accumulates there. In
+    flat space the whole low spectrum scales with (2 + alpha) (engine: 0.17347 at -1.97, 0.05773 at -1.99,
+    0.00577 at -1.999), and the DeWitt norm on gauge directions carries the factor (1 + lam) (ALPHA.md section 1,
+    referee identity). So "for each fixed alpha in the open window the artefact is absent at high enough
+    resolution" is compatible with the theorems, but no truncation run gives a statement uniform in alpha, and
+    none should be claimed.
+
+---------------------------------------------------------------- MINOR
+
+m1. tied_check_ads_log.txt line 6 reads "E1 the referee's case: flat R = 1.2, ..." in the AdS run. The logs
+    (20:12) predate the last edit of tied_check.py (20:13), which prints the geometry correctly. A rerun gives
+    numerically identical output in both geometries (diff: only that header line). Regenerate both logs.
+
+m2. TIED.md:25-27, "to six digits". Flat agrees to all printed digits; AdS gives 1.703285 vs 1.703284 and
+    1.703328 vs 1.703326 (logs). Say "to 2·10⁻⁶ relative".
+
+m3. TIED.md:47, "2·10⁻¹¹ (AdS)": the log has -2.4e-11. Write "2·10⁻¹¹ in magnitude" or "2.4·10⁻¹¹".
+
+m4. tied_check.py:210 inserts ../lms_positive_lambda_2026-10-15 into sys.path and then imports probe_spectrum,
+    but that folder has no probe_spectrum.py; the module used is the local
+    index_theorem_scoping_2026-11-11/probe_spectrum.py (which loads the 15 Oct engine). Harmless; state in the
+    note which file "the engine" is, and drop the dead path line.
+
+m5. TIED.md:28-29, "The engine, a different truncation": name it (nodal, N = 48, via probe_spectrum.case) and
+    say that it uses smooth (tied) fields, so it is the right independent comparison.
+
+m6. DISPOSITIONS_ALPHA addendum, "-33 to -8182 depending on details": the logs contain -1.836e+04 and
+    -1.833e+04 (flat, -1.9), -1.605e+04 (flat, M = 40) and -1.617e+04 (AdS). Range is -18 to -1.8e4.
+
+m7. TIED.md:43-48 should give the gauge residual (2e-7 at M = 60 flat, 6e-8 AdS) since the docstring of
+    tied_check.py advertises a gauge-invariance validation and the slice is built from the gauge set.
+
+m8. Limits item 3 (TIED.md:71): the referee's P_12 + 3-exponential variant was not rerun. After M1 the more
+    useful missing run is any truncation followed to alpha = -1.999 at higher field resolution than P_30 in a
+    better-conditioned basis (S4).
+
+================================================================================================================
+PRIOR ART the S2 paper could cite (only items I am confident exist)
+================================================================================================================
+
+Spectral pollution, self-adjoint case:
+  - M. Levitin and E. Shargorodsky, "Spectral pollution and second-order relative spectra for self-adjoint
+    operators", IMA J. Numer. Anal. 24 (2004) 393-416.
+  - E. B. Davies and M. Plum, "Spectral pollution", IMA J. Numer. Anal. 24 (2004) 417-438.
+  - M. Lewin and E. Séré, "Spectral pollution and how to avoid it (with applications to Dirac and periodic
+    Schrödinger operators)", Proc. London Math. Soc. 100 (2010) 864-900.
+Non-self-adjoint / essential numerical range:
+  - S. Bögli, M. Marletta and C. Tretter, "The essential numerical range for unbounded linear operators",
+    J. Funct. Anal. 279 (2020).
+Spurious eigenvalues from incompatible discrete spaces in constrained (mixed) eigenproblems, which is the closest
+structural analogue here (slice = constraint against a gauge space; the onset depends on the field/gauge
+balance):
+  - D. Boffi, F. Brezzi and L. Gastaldi, "On the problem of spurious eigenvalues in the approximation of linear
+    elliptic problems in mixed form", Math. Comp. 69 (2000) 121-140.
+  - D. Boffi, "Finite element approximation of eigenvalue problems", Acta Numerica 19 (2010) 1-120.
+Physics analogue (spurious states in finite-basis Dirac calculations, cured by matching the two component
+spaces, "kinetic balance"):
+  - G. W. F. Drake and S. P. Goldman, Phys. Rev. A 23 (1981) 2093.
+  - R. E. Stanton and S. Havriliak, J. Chem. Phys. 81 (1984) 1910.
+Inertia of symmetric pencils with indefinite metric, eigenvalues through infinity, sign characteristics:
+  - I. Gohberg, P. Lancaster and L. Rodman, Indefinite Linear Algebra and Its Applications, Birkhäuser (2005).
+I am not aware of a published treatment of Galerkin spurious modes for the DeWitt-metric LMS operator itself.
+
+================================================================================================================
+VERDICT
+================================================================================================================
+
+TIED.md's numbers are correct and reproduce exactly, and its conclusion that the referee's bad eigenvalue does
+not threaten the proved theorems is right for a simpler reason than the note gives: the theorems are proofs about
+the continuum ODE eigenproblem and do not depend on any truncation. But the note's central empirical claim,
+"it disappears under refinement", is false as stated: it was checked at two values of alpha only, and in every
+truncation with bolt-concentrated functions the eigenvalue persists on an interval next to alpha = -2 whose left
+end moves toward -2 as the fields are refined. Refining the gauge set at fixed fields, which the note also ran,
+creates it at -1.9. The "does not converge" argument is explained by a pole entering from -infinity at a moving
+onset. Four MUST items follow, one of which concerns copies of the claim in ALPHA.md and its DISPOSITIONS file.
+
+The headline is safe for S2 only in this weaker, numerical form:
+
+  "In tied finite truncations that contain bolt-concentrated functions, the LMS operator acquires, on stable
+  saddles, one real eigenvalue with μ < 0 for α in an interval (−2, α*_V). It is accompanied by exactly one excess
+  negative direction of the truncated DeWitt metric on the slice and enters through μ = −∞ at α*_V. As the
+  polynomial part of the field space is refined, with the gauge set converged, α*_V moves toward the degenerate
+  edge α = −2 (from about −1.87 at degree 6 to between −1.990 and −1.995 at degree 30, in a flat and an AdS
+  cavity). Purely polynomial truncations and an independent nodal discretisation show no such eigenvalue down to
+  α = −1.999, and the low spectrum agrees across all of them to 10⁻⁵. We read it as a truncation artefact. This
+  is numerical evidence, limited by conditioning beyond degree 30. The theorems of sections X–Y are proved
+  independently and do not rely on it."
+
+S2 should not use the phrases "spectral pollution" (unless qualified as above), "disappears under refinement",
+or "does not converge" as evidence. Nor should it claim anything uniform in α near −2.
