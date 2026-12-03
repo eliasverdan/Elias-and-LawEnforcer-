@@ -54,4 +54,15 @@ Setting II (IHC's inflaton also present, sequential inflation); Mukhanov–Sasak
 
 ## Results
 
-*(appended after the run)*
+*Appended 2026-12-03 after the run. Scripts: `q7_scan.py` (protocol s.5; log `q7_scan.log`), `q7_checks.py` (control and D1; log `q7_checks.log`). Deviations: `DEVIATIONS.txt` (D1). Not yet refereed.*
+
+**Verdict: FAIL** (s.6), at both the primary and the secondary readings.
+
+- **C2 fails for every shape.** Over 4480 shapes (573 inflate and reach N*), the highest spectral index is n_s = 0.9451 (case a, ξ = 0) and 0.9453 (case b, ξ = 1/6), against the lower 2σ edges 0.9675 (P-ACT-LB) and 0.9565 (Planck 2018). N* = 42–50 for these low-scale histories.
+- **On K1's line it is worse.** With m_φ = 1.35×10¹⁰ GeV imposed exactly (D1), H* = 7×10⁶ to 9×10⁸ GeV, so C1 is met with room, but n_s ≤ 0.9336 (ξ = 0) and ≤ 0.6681 (ξ = 1/6).
+- **Control.** The pure quartic hilltop reproduces n_s = 1 − 3/N* to four decimals (N* = 46.1–47.6).
+- **C3.** Where φ = 0 is a local minimum (s > 0), the Hawking–Moss exponent is at least 1.8×10¹⁰ (ξ = 0) or 2.9×10⁸ (ξ = 1/6): the field never leaves, so the twisted start fails there. Where φ = 0 is the top, C3 holds in 250 (a) and 87 (b) shapes. C4 holds wherever N* is reached.
+
+**Why.** The twisted start forces φ = 0 to be the start of the roll, so the curvature there is zero or negative. A tachyonic quadratic term reddens the spectrum relative to the pure quartic hilltop (1 − 3/N* ≈ 0.936 at N* ≈ 47); the freedom that blues it, a positive mass at φ = 0, makes φ = 0 a minimum the field cannot leave. With LawEnforcer's ξ = 1/6 the conformal term adds +2H² at the top, so the bare potential must be more tachyonic and the spectrum is redder still.
+
+**Scope of the FAIL.** It holds for the frozen family (quadratic and quartic terms, zero-energy vacuum at μ ≤ 2.4, Setting I). A flatter top (higher powers, n_s → 1 − 2(p−1)/((p−2)N*)) or a plateau of Starobinsky type (n_s ≈ 1 − 2/N*) is bounded by about 1 − 2/N* ≈ 0.957 at these N*: at best at Planck's 2σ edge, and more than 5σ below P-ACT-LB. That bound is an estimate from the standard formulas, not part of the scan.
