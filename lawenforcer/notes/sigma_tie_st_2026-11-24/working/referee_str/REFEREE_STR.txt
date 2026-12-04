@@ -1,0 +1,235 @@
+REFEREE REPORT: CHECK ST-R (the Sigma norm with the direction rule re-applied at each boundary). 24 Nov 2026.
+Independent referee (the referee of Check ST). FINAL VERSION (first version 15:50Z: process; second: interim numbers).
+
+GRADES
+ (i)  Labels and numbers: ACCEPT. TIE-R-HOLDS, RULE-KEEPS and "pS not inert under the rule" follow from the frozen
+      rules as written; every number I recomputed agrees to 1e-7 GeV or better; rule_at is the engine's rule exactly.
+      D1 and D2 are accepted (D2 with a corrected diagnosis, F6).
+ (ii) The reading: MAJOR REVISION. Three MUSTs (F1, F2, F4). The headline "pS stays a Higgs lever when the rule is
+      re-applied" is true of one reading of "the rule's setting held" (R6's (y, s)) and false of the other (R6's
+      mixing): with E(m_R) held at K1's value pS = 0.7, 1.0, 1.4 give 125.70, 124.67, 125.18 GeV with all six flags.
+      No frozen label changes.
+
+Read: PROTOCOL_STR, FREEZE_WITNESS_STR, DEVIATIONS_STR, NOTE.md (s.9 in full; s.1-8 and DISPOSITIONS_ST for fidelity),
+working/str_run.py, str_score.py, str_diag_c1.py, the str_*_output.txt logs, out/STR_*.json, out/SCORE_STR.json;
+gljn4_rule.py, gljn4_eng.py, glhe_lib.py, glhr_lib.py (light_eval, s_root), glhs_lib.py (light_from, gw_point),
+glhe_run.py (stage A), gljn4_common.py; GLHE_PROTOCOL (l.8-9, 59-62), GLHR_PROTOCOL (R6, l.205-224), GL NOTE s.6.5,
+6.6, 7.13; gljn4/out/RULE_tied.json.
+My files: working/referee_str/ (ref_str.py, ref_labels_str.py, logs, out/). Nothing else was written or edited.
+
+1. PROCESS
+1.1 Freeze. sha256 of PROTOCOL_STR.txt up to the marker, recomputed: c1726b97338e9998...8a9e1636 = the witness
+    (14:53:48Z). No CR bytes, nothing after the marker. str_run.py asserts it (l.16-18) and was last written
+    14:53:49Z; every out/STR_*.json carries the prefix and str_run.py's sha256 (44b38175...), equal to the file on
+    disk.
+1.2 Order: controls C1 14:54:49Z, C3 14:54:57Z, C2 14:55:44Z (finished 14:57:39Z); str_diag_c1.py 14:57:54Z;
+    DEVIATIONS_STR last written 15:03:15Z; str_score.py 15:03:51Z (before any variant: good); first variants
+    15:05:58Z (four workers); last output 15:33:34Z; score 15:33:44Z, one run, not edited after.
+1.3 Variants: the eight frozen ones with the frozen (lA, pF, pS). ORDER at R100 (103 of 103). It was due at R070 and
+    R140 and not run there because N3 fails (as frozen: "where the six hold"). The note says so.
+1.4 Labels and predictions re-derived by my own script (ref_labels_str.py) from the flags and ORDER rows:
+    R100 holds the six and its lowest end is D5's mirror (-4.7e-16; lowest non-D5 +4.5033e-3) -> TIE-R-HOLDS.
+    Spans 10.106 GeV (rule) and 16.081 GeV (held), ratio 0.628 > 0.5; max |M_h - 124.754| = 5.90 GeV -> RULE-KEEPS.
+    INERT-UNDER-RULE false (R070, R125, R140 fail N3). Q1 T, Q2 F, Q3 F, Q4 T, Q5 T, Q6 T, Q7 T, Q8 F, Q9 T.
+    All as claimed. Every failing variant fails on N3's window alone.
+1.5 D1 (ORDER carries the tightening step). Rightly declared. It was never triggered: no row of R100's ORDER has a
+    first_stop. By design it can only re-classify an end that already lies within 1e-9 of D5, and OR is decided by
+    the lowest value, so it cannot manufacture a pass. The code was in str_run.py one second after the freeze, so the
+    protocol could have said it; harmless. ACCEPTED, no effect on any number.
+1.6 D2 (STR-C1 fails as frozen; the variants were run). RULING: ACCEPTABLE, with the diagnosis corrected.
+    (a) Is anything different between rule_at and gljn4_rule.rule at K1's boundary? No. I ran the engine's own
+        gljn4_rule.rule(R) in three single-threaded processes (hash seeds 0, 0, 1): max |b' - stored| =
+        1.2398415627501436e-13 and max |E_R6 - stored| = 3.7279207498741584e-14 in all three, bit for bit the
+        numbers STR-C1 recorded for rule_at. So rule_at IS the engine's rule at K1, and the miss belongs to the stored
+        file, not to the re-written assembly. My own assembly (own response, own tied vectors, a 4x4 solve) agrees
+        with the engine's to 9e-16 in b' and 3e-16 in E_R6.
+    (b) The diagnosis "not a thread effect ... reproducible to about 1e-12 relative from one process to another, not
+        bit for bit" is wrong as worded. At a fixed BLAS setting the engine is reproducible bit for bit between
+        processes (three of mine and the check's C1 agree to the last digit). Without the single-thread variables the
+        same code gives 3.155e-14 (my run "mt"), which is the deviation's other number, 3.16e-14. So the two numbers
+        ARE the two thread settings, each deterministic; RULE_tied.json was written on 11 Nov under a third
+        configuration. The size (1e-12 relative between configurations) and the conclusion (a tolerance set tighter
+        than the engine's reproducibility across configurations) stand.
+    (c) Was it acceptable to run the variants? Yes. The protocol says a failed control is "reported and fixed before
+        the variants, with a deviation written first". It was reported, the deviation is dated before the first
+        variant, and there was nothing in the code to fix. The two clauses that carry the direction are met (b' to
+        1.2e-13, rank 4), STR-C2 shows K1's record on the reproduced direction to 3e-8 GeV, and (a) shows the path
+        is the engine's own. Reporting the control as failed and not re-scoring it at a looser tolerance was the
+        right choice. The diagnostic's output was not kept (str_diag_c1.py "writes nothing"): MINOR.
+
+2. CODE
+2.1 rule_at against gljn4_rule.rule: the same calls in the same order (restore_setting and the 0.4 D assertion;
+    R6's (y, s); cols = u_vec(j, +1, tied); response; r6_target; solve_direction; the completion). The one change is
+    p (and HE.LN = lA set just before). Bit-identical at K1 (1.6a).
+2.2 glhe_lib.LN: set to lA at the top of rule_at, before response and r6_target (both go through HE.c0_L1); set to
+    the step's lA in cont_solve before solve3; in record_flags before record3; before order; reset to 1 at the start
+    and end of run(). No call at a wrong value. My recomputation never uses LN (poisoned to 777) and agrees.
+2.3 Majorana setting: the rule runs in GL-HE's 0.4 D (asserted), the solve, record and ORDER in K1's f_in
+    (EN.set_majorana(F_IN) after rule_at in variant, C2 and C3). That is GL-JN4's own procedure (rule_job in GL-HE's
+    setting, the chain in the candidate's). Each record's stored setting is K1's.
+2.4 The completion: boundary() stores the four source entries with t84 = 1, sign +1, completed; bvec(fb) is asserted
+    equal to complete(b_src) to 1e-15 in every variant. pdict's q = pS / pF returns pS to 1 ulp.
+2.5 The continuation never took more than one step (every path has one entry, start_index 0): each variant is a
+    direct Newton solve at the final boundary and direction from K1's (a, y, s). Because the amplitude multiplies
+    the rule's un-normalised direction (norm 0.71-1.33 of K1's), the start is 0.7-1.3 of the root in effect. My
+    hybr solves from 0.8 or 1.3 times K1's amplitude land on the same roots to 1e-10 at five boundaries. Roots not
+    connected to K1 are not searched (stated in s.9.6).
+2.6 The amplitude is re-solved, so the NORM of the rule's direction has no effect on any result (control STR-C3 is
+    exactly this statement). Since b85 and b93 are negligible (Check IC), the rule enters the final point through
+    ONE number, b84/b86. This matters for the reading (F3).
+No code finding changes a number.
+
+3. INDEPENDENT RECOMPUTATION (ref_str.py; does not import str_run.py or the rule's functions)
+My own rule assembly (finite differences on my own boundary from glhr_lib's R.c0 with pS as a number; my own tied
+vectors; model G's target through glhr_lib.light_eval and glhs_lib.light_from; a 4x4 solve), my own completion, the
+fit by scipy hybr from another amplitude, the record by gljn2_eng.record2, the parity control.
+
+ point (lA, pF, pS)      start   max|b'-check|  |E_R6|     a            y            M_h dK1 (GeV)  check's     M_WR/m_R    six flags
+ R100 (1, 0.3, 1.0)      1.3 a   7e-17          0.0316407  0.9641407918 0.5262594321 126.395632     126.395632  1.24858471  all True
+ R140 (1, 0.3, 1.4)      0.8 a   7e-16          0.0388468  0.9577288008 0.5256733326 130.655774     130.655774  1.67419780  N3 False
+ K03  (0.3, 0.09, 0.27)  1.3 a   8e-17          0.0213831  0.9780348422 0.5272402966 121.736585     121.736585  1.56121295  N3 False
+ s, (iv), tan beta, |E(m_R)| and the Hessian's lowest level agree to all printed digits at the three points.
+
+ New points on the check's reading (the rule with R6's (y, s) held):
+   pS = 0.77: 122.257 GeV, six flags (inside by 0.06 GeV; EXT convention).  pS = 1.14: 128.217 GeV, N3 False (outside
+   by 0.02 GeV). With the check's neighbours the ends are 0.768 and 1.139: "0.77-1.14 (interpolated)" CONFIRMED.
+
+ The limits s.9.5 leaves open at the rule's tie point (R100's stored direction and (a, y, s) read as data; my
+ boundary and solve; after gljn4_eng.margin3. The same code reproduced K1's row and V7 in my first report):
+   mu' = x m_R                0.5      0.7      0.85     1        1.25     1.5      2
+   B and v held               126.902  126.594  126.462  126.396  126.399  126.513  126.973
+   B recomputed at mu'        125.077  125.415  125.744  126.103  126.724  127.344  128.510
+   V1 (other GW convention) 126.146, V2 (exact spectra) 126.785, V3 126.537 (the fit-spread "usable" flags of
+   margin3 were not evaluated); V4 (M_t + 0.30) 127.146, V5 125.646, V6 (alpha_s + 0.0009) 125.451, V7 127.342.
+ The rule's tie point is inside GL-JN4's "with room" interval on V0-V3 and inside the window on V4-V7. Its scale row
+ is inside up to 1.5 m_R and OUTSIDE at 2 m_R by 0.31 GeV (K1: inside by 0.37 GeV). So it has K1's margins except
+ at 2 m_R.
+
+ ORDER at the rule's tie point, extra starts (seeds 66120301, 66120302; two workers of about 7 minutes):
+ 44 starts, 713 s of minimisation. 28 end on D5 or its mirror (|V| <= 2.6e-14): 11 random in the Delta_R and Sigma
+ blocks, 7 kicks of D5 by 0.3 of a random Sigma vector, 6 by 0.3 of a random Phi vector, 4 random in the two triplet
+ blocks. 16 end on the Phi-only minimum at +4.5033e-3 (the check's value): 7 random Delta_R + Phi, 5 on the whole
+ sphere, 4 with the four blocks equally weighted. None ends below D5. OR at R100 CONFIRMED on this sample.
+
+ Another reading, computed (mode "eheld"): K1's direction with the b84 component and its partner times a factor t,
+ and (a, y, s, t) solved so that the third-family fit closes AND the mixing entry E_ud(m_R) equals K1's stored
+ 0.0282605. Then the record. Post hoc, no ORDER.
+   pS     t (b84 factor)  b84/b86   a        y        tan beta  |E(m_R)|  M_h dK1   M_WR/m_R  (iv)     six flags
+   0.7    1.2670          0.018428  0.96864  0.54406  0.6389    0.02826   125.698   0.9578    +0.0260  all True
+   0.9    1 (K1)          0.014544  0.96668  0.52648  0.5645    0.02826   124.754   1.1445    +0.0334  all True
+   1.0    0.9126          0.013274  0.96582  0.52092  0.5394    0.02826   124.667   1.2477    +0.0362  all True
+   1.4    0.7037          0.010234  0.96269  0.50818  0.4781    0.02826   125.178   1.6699    +0.0454  all True
+ Span 1.03 GeV over pS = 0.7-1.4, against 10.11 GeV (the rule with (y, s) held) and 16.08 GeV (the direction held).
+ By the check's own frozen thresholds this reading would score RULE-REDUCES (0.94 GeV at pS = 0.7 exceeds the 0.5 of
+ RULE-ABSORBS), and the three map points that carry ORDER in the protocol all hold the six flags.
+
+ Two cheaper alternatives, for completeness:
+ - R6's y held and s re-solved on model G at each boundary: immaterial. Model G's top residual at R6's (y, s) is
+   1.6e-15 at P134 and at most 2.6e-7 at the other boundaries.
+ - The target MATRIX held (J(p)^-1 E_R6(P134)) and the amplitude re-solved: b84/b86 = 0.013932 at the tie and
+   0.012229 at pS = 1.4, against the rule's 0.014082 and 0.012632. About -0.3 and -0.8 GeV from the rule's values
+   [ESTIMATE at 30 GeV per unit]: no absorption, because the re-solved amplitude discards the target's norm.
+
+ M_h against |E(m_R)| (ref_labels_str_output.txt). On the held-direction curve M_h(|E|) of Check ST's map, the
+ rule's six points sit at +0.33, +0.13, -0.01, +0.03, +0.11, +0.22 GeV (pS = 0.7 ... 1.4). "Held-direction value
+ + 30 GeV x (b84 factor - 1)" gives 120.97, 122.99, 126.45, 127.91, 129.71, 131.09 against the rule's 120.55, 122.89,
+ 126.40, 127.74, 129.37, 130.66. The lambda_N points do NOT sit on that curve: K03 +2.03, K3 -0.96 (rule); L03
+ +2.24, L3 -1.03 (Check ST, tie line); +2.45 and -1.10 for my two held-direction points at K1's weights.
+
+4. THE READING, SECTION 9 LINE BY LINE
+ Status line and 9.4: the labels are right. "pS not inert under the rule" needs "(R6's (y, s) held)" (F1).
+ 9.1: accurate. "by continuation from K1" is a single Newton solve in every case (2.5).
+ 9.2: the table is right; the sentence under it carries D2's wrong diagnosis (F6).
+ 9.3 table: every entry agrees with the files.
+ 9.3 bullet 1: right, but "its direction turns by at most 0.0023 rad ... what changes is its norm" points the reader
+   at the two things that do not matter. The norm drops out when a is re-solved; the 0.0023 rad contains the 3 %
+   per 10 % change of b84/b86, which is the whole effect (F3).
+ 9.3 bullet 2: right (tan beta 0.5609-0.5678, y 0.5257-0.5272).
+ 9.3 the tie: right. 9.3 the window: right (0.768-1.139; 1.14 itself is 0.02 GeV outside).
+ 9.3 lambda_N: right, and K03 reproduced. Its consequence for sections 1-8 is not drawn (F4).
+ 9.5 bullet 1: sizes right (0.156 and 0.141 GeV per 1 % either side of the tie). The claim is reading-dependent (F1).
+ 9.5 bullet 2 (why): right in substance, wrong in "two places" (F3).
+ 9.5 bullet 3 (the tie's place): right; "open" is now computed (F5).
+ 9.5 bullet 4 (the count): 7 is right by the frozen consequences. "On either slicing pS is a number that moves M_h"
+   is not the whole of it (F1).
+ 9.5 bullet 5 (derivation): overreach, and it puts the fit in the wrong variable (F2).
+ 9.6: the first limit calls any other choice "a fit"; the E-held reading is not a fit to M_h (F2). Add F5 and F7.
+
+5. FINDINGS
+F1 (MUST) "pS stays a Higgs lever when the rule is re-applied" and "the referee's possibility ... is not realised"
+   hold for one reading of the rule's setting only.
+   Evidence. The protocol froze "R6's (y, s) held", and says they "carry the upstream light-Higgs fit". GL-HR
+   defined R6 the other way round: GLHR_PROTOCOL l.205-208, "|E| cap relaxed ... cap 0.03 -> tan b 0.575, |E| 0.0290
+   ... M_h 126.5", and GL-HE's protocol l.8-9, "a DECLARED rank-one up-down mixing |E| = 0.029 at m_R". The number
+   that was moved to reach a light Higgs is the size of the mixing; (y, s) are its coordinates on model G's line at
+   P134. With (y, s) held at another boundary, model G keeps tan beta (0.57476 at every boundary) and re-computes the
+   mixing, which then runs from 0.0222 to 0.0388 across the map: the "target" of the rule changes by 75 %. With the
+   mixing held instead, pS = 0.7, 1.0, 1.4 give 125.70, 124.67, 125.18 GeV with all six flags (section 3): a span of
+   1.0 GeV against 10.1. So the possibility I raised (DISPOSITIONS_ST F3c) is realised on one natural reading and
+   not on the other, and the check tested the other. Both are "the rule re-applied"; the frozen label is the answer
+   to the frozen one.
+   Required: in the status line, 9.4 and 9.5 bullets 1 and 4, say "with R6's (y, s) held (tan beta fixed, the mixing
+   re-computed at each boundary)". Add the E-held points as [referee, post hoc, no ORDER] and state the span on each
+   of the three slicings (16.1, 10.1, 1.0 GeV). Replace "on either slicing pS is a number that moves M_h" by: pS moves
+   M_h on the two slicings that let E(m_R) move with the boundary, and by 1 GeV or less where E(m_R) is held; there
+   the b84/b86 dial takes it up (factor 1.27 to 0.70 across the map). The count stays 7: my points are post hoc and
+   without ORDER, and the band still bounds pS (M_WR 0.958 and 1.670 m_R at the ends). A frozen map on the E-held
+   reading with ORDER is the run that could make q inert (Audit AA's class R); say that it is open.
+F2 (MUST) 9.5 last bullet: "So no choice of boundary norm removes the fit to M_h; it moves through R6's (y, s)".
+   Evidence. (a) "No choice" was not tested: six pS values at one (lambda_N, pF) and two lambda_N points, all on one
+   reading. (b) The fit does not sit in R6's (y, s). It sits in the size of E(m_R): the rule's map lies on the
+   held-direction curve M_h(|E|) to 0.33 GeV or better, and with E_ud(m_R) held M_h stays within 1 GeV while y goes
+   from 0.544 to 0.508 and tan beta from 0.64 to 0.48. So at fixed mixing the boundary norm pS barely enters M_h,
+   and (y, s) move freely. (c) 9.6's "another choice of (y, s) at each boundary could hold M_h fixed by
+   construction; that would be a fit" does not describe the E-held points: nothing there is fitted to M_h, and M_h
+   moves by +0.94, -0.09, +0.42 GeV, not monotonically.
+   Required: replace the bullet by what was shown: GL NOTE 7.13's statement (the light sector is a function of
+   E(m_R)) holds across pS = 0.7-1.4 at lambda_N = 1, pF = 0.3 to about 0.3 GeV on the two frozen slicings and to
+   1 GeV with E held [referee]; the fitted number is the size of the mixing (GL-HR's relaxed cap), and re-applying
+   the rule with (y, s) held re-computes that number at each boundary instead of holding it. Rewrite 9.6's first
+   limit accordingly.
+F3 (SHOULD) The mechanism (9.3 bullet 1, 9.5 bullet 2).
+   "The reduction against the held direction comes from two places: |E| grows more slowly, and the rule lowers
+   b84/b86" counts one thing twice. The rule can act on the final point only through b84/b86 (2.6); the lower ratio
+   lowers the amplitude that closes the fit and hence |E|; and M_h then follows the SAME M_h(|E|) curve as the held
+   direction (to -0.01 ... +0.33 GeV). There is no second contribution of b84/b86 at fixed |E| beyond that 0.3 GeV.
+   The whole of Check ST-R's map is Check ST's map plus the rule's ratio at GL-JN4's 30 GeV per unit, to 0.05-0.44
+   GeV (section 3).
+   Required: say that the norm of the rule's direction is immaterial after the re-solve (STR-C3), that the rule
+   enters through b84/b86 alone, and give the one-curve check. Drop "two places".
+F4 (MUST) lambda_N: section 9 contradicts sections "In short" and 6 without saying so.
+   Evidence. NOTE l.43-44: "At K1's own weights lambda_N = 0.3 and 3 hold the window and the other five flags";
+   l.147-149: "About 3 GeV per decade, on the tie and at K1's weights alike ... not because lambda_N was shown to
+   break the benchmark". Part K (frozen, K03 reproduced by me): with the rule re-applied lambda_N = 0.3 at K1's
+   weights gives 121.74 GeV and FAILS the window by 0.46 GeV. So on the benchmark's own rule lambda_N is not inert
+   over the X1 band, on frozen evidence, which is stronger than my post-hoc held-direction points.
+   "The sign of lambda_N's effect depends on the slicing" is right, and can be said exactly: at fixed |E(m_R)|
+   lambda_N has a direct effect of one sign on every line run, +2.0 to +2.5 GeV at 0.3 and -1.0 to -1.1 GeV at 3
+   (about -3.3 GeV per decade; section 3, last paragraph). The rule's target mixing rises with lambda_N (|E_R6|
+   0.0214, 0.0290, 0.0310) and more than undoes it: -3.0 GeV at 0.3, +0.3 GeV at 3.
+   Required: add this to 9.5, and a pointer at NOTE l.43-44 and l.147-149 that the statement is for the held
+   direction only; I1 stays C, now also because the rule's slicing leaves the window at lambda_N = 0.3.
+   lambda_N is the one boundary number here with a direct effect on M_h at fixed mixing; pS has next to none.
+F5 (SHOULD) 9.5 bullet 3 and 9.6: "its scale row and its M_t and alpha_s variations were not run, so whether it has
+   K1's margins is open". Computed (section 3): V0-V3 126.15-126.79 GeV (inside 123.2-127.2); V4-V7 125.45-127.34
+   GeV (inside the window); scale row 125.08-128.51 GeV, outside at 2 m_R by 0.31 GeV. Required: replace "open" by
+   these [referee]: the rule's tie point has K1's margins except at 2 m_R. The two-loop and RG-improved matchings
+   remain not run.
+F6 (SHOULD) D2's diagnosis (DEVIATIONS_STR and 9.2): see 1.6(b). Required: a correcting line under D2 (the file's
+   earlier text unchanged) and in 9.2: deterministic at a fixed BLAS setting; 3.73e-14 single-threaded (= the
+   engine's own rule()), 3.16e-14 with default threads; the stored rule was written under another configuration.
+F7 (SHOULD) Limits to add to 9.6: (a) the reading of "the rule's setting" is the limit that decides the lever
+   label (F1); (b) K03 and K3 have no ORDER, and with f_in held M_3 is 5.18e13 GeV at K03 (+35 %); (c) R070, R080,
+   K3 and the lower window end are in the engine's EXT convention; (d) Check IC's inert items are again assumed to
+   carry over to the new points.
+F8 (MINOR) 9.5 bullet 2: "a stays within 2 % of K1's" is within 1 % (0.958-0.974 against 0.967). 9.3: the upper
+   window end is 1.139; pS = 1.14 is outside by 0.02 GeV. 9.1: "by continuation" was one Newton step each time.
+   D1 was never triggered. Keep the output of a diagnostic (str_diag_c1.py printed and stored nothing).
+F9 (MINOR) Fidelity of DISPOSITIONS_ST and of sections 1-8 to my first report: faithful in all ten findings, the
+   numbers included. One wording slip: s.7 "the referee's six new points" are five new points and T1 reproduced.
+
+6. WHAT STANDS
+ - TIE-R-HOLDS, RULE-KEEPS, not INERT-UNDER-RULE, as frozen (the rule with R6's (y, s) held); the nine predictions.
+ - Every number of 9.3; the window 0.77-1.14 in pS on that reading; 0.14-0.16 GeV per 1 %.
+ - OR at the rule's tie point on 103 starts and my extra ones.
+ - The count stays 7. Nothing predicts M_h; the upstream fit is the size of the mixing E(m_R).

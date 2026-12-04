@@ -1,0 +1,318 @@
+REFEREE REPORT -- frontier_survey/REPORT.txt and PREREG_DRAFT.txt (31 Oct 2026)
+Independent referee. No existing file was modified. Scripts and outputs: frontier_survey/referee_checks/.
+Tags: [C] computed by the referee, [A] argued by the referee, [R] record-checked by the referee.
+
+READ
+ REPORT.txt (in full), PREREG_DRAFT.txt, ../FRONTIER_PROMPT.txt; ../depth/REPORT.txt (DR), depth_core.py, depth_scan.py,
+ fast_scan.py, patterns.py, relation.py and their outputs; the author's *_output.txt (to locate claims only).
+ Record spot-checks: paper_reading_A/sec7_spectral.tex l.725-745; ITER_05 sec. 3.1 and 4; vacuum_su16_exchange NOTE
+ (sec. 0, l.320-340); heterotic_gate NOTE sec. 0 and l.154; creative_round_so10 NOTE sec. 3.1, 3.9;
+ necessary_conditions NOTE sec. 2.1-2.3; dynamics_blueprint NOTE sec. 9.1 and l.1334-1346; SPEC.md K2, J1, J2, R1-R6;
+ rankone_orientation NOTE sec. 0-1 and l.330-342; k2_uv_screen NOTE sec. 0, 6, 8; framework_design NOTE sec. 9.2, 9.6;
+ anti_selection_audit REPORT sec. 4.
+
+RAN (own code; none imports algebra.py, screens.py, followup.py, lemma_fu.py, sigma_eps.py or bands.py)
+ ref_model.py        own PS generators on C^16 = (4,2,1)+(4bar,1,2); own channel projectors (joint eigenspaces of the
+                     block projectors and the adjoint Casimirs of SU(4), SU(2)_L, SU(2)_R; no partial traces);
+                     own V4, own states D5/E/S/T/Phi.
+ r1_closed_forms.py  projector checks, own V4 vs depth_core.V4, closed forms, window, identities, Phi sphere.
+ r2_lemma_fu.py      Lemma FU by DIRECT depth_core.V4 at the states (no LIN table); differential evolution.
+ r3_closure.py       Lie closures, bracket span, Casimirs, so(10) control.
+ r5_sigma_bands.py   sigma_max, gamma_min, bands, eta ceilings, X10-excess alternative, PREREG outcomes.
+ r6_BG.py            W (H sphere), O (Phi mass matrix), R (true Phi sphere), B, G for five cited passers; own V4 and
+                     analytic gradient (FD-checked 2e-9), BFGS, seed 777, 100 sphere + 200 tuned starts + targeted.
+ r7_dr_largeN.py     DR sec. 5 "large-N adjoint-only" row.
+ r8_so10_split.py    exact so(10) real-form split of the (6,2,2) channel (B/G).
+ r9_f6_singlets.py   the two-sector family F6 with chi_minus at full strength.
+ r10_eta_ceiling.py  largest eta_eff of the flavour-universal family (sigma >= 0; gamma <= 1/16; gamma free).
+ Outputs: referee_checks/*_output.txt.
+
+=====================================================================================================================
+FINDINGS
+=====================================================================================================================
+
+MUST-FIX
+
+M1. Unit error in the one-loop orientation tilt: "-0.377 b" is -0.86 b (and the record's largest is -10.4 b).
+ Where: sec. 5 risk 3 ("+0.06-0.17 b mass-independent, -0.377 b under a momentum cutoff (BP sec. 9.1 item 2).
+ Beating it needs eps >~ 0.15, i.e. Lambda_B/M ~ 1e7, and then sigma <= 0.16"); the note's sec. 6 item S3 ORIENTATION ("For eta to beat the
+ record's one-loop tilt, eps >~ 0.15"); PREREG decision rule (UNDECIDED/PASS-CONDITIONAL threshold 0.377 b, "the
+ largest |one-loop orientation tilt| in the record") and its expected-outcome bullet "eta_eff >= 0.377 b needs
+ eps >~ 0.15".
+ Problem [R]: BP sec. 9.1 item 2 writes "Under a positive momentum cutoff the total is -0.377" with no unit, next to
+ "0.06-0.17 b". Its source RO (rankone_orientation_2026-10/NOTE.md) states it in raw quartic units with b = 0.4365:
+ l.90-91 "the Lambda^2 gauge term, -0.414 (-0.95 b) at Test M ... the total is -0.377"; l.336-340 "-0.414 at w = M_N
+ and -4.61 at w = m_R, that is -0.95 b and -10.6 b ... the full hard-cutoff totals are -0.377 and -4.556". RO's eta
+ is 4[V(E) - V(D5)]/w^4 (RO l.109), the same normalisation as the note's eta_eff = c1 + c3/2 - (3/2)c13 at fixed norm
+ (V_E - Q = eta_eff/4, r1). So the cutoff tilt is -0.377/0.4365 = -0.864 b at w = M_N and -10.4 b at w = m_R.
+ Consequence [C: r5_sigma_bands_output.txt, r10_eta_ceiling_output.txt]:
+ - With chi_minus suppressed but not reversed (sigma >= 0; sigma = 0 is the most favourable case), the largest
+   eta_eff on ANY passer of the flavour-universal family is 0.509 b (eps = 0.242, a = 2.18). There is no band for
+   eps >= 0.25.
+ - With the PREREG's gamma <= 1/16 there are passers only for eps < 0.097, and eta_eff <= 0.282 b (0.215 b at the
+   five PREREG ratios).
+ - Only with a declared gamma > a/16 (chi_minus reversed) does eta_eff approach 0.864 b. That needs eps > 0.5
+   (Lambda_B/M > e^50) and gamma > 0.37 b, six times the spectral chi_minus weight.
+ So no member of the family as defined beats the cutoff-reading tilt at any eps. "eps >~ 0.15" and "sigma <= 0.16
+ (gamma >= 0.09 b)" are wrong as the condition for beating it. In the PREREG, PASS-CONDITIONAL becomes unreachable
+ on the stated expectations.
+ Fix:
+ - Quote "-0.377 in RO's units (b = 0.4365), i.e. -0.86 b at w = M_N; -10.4 b at w = m_R".
+ - Risk 3 and the note's S3: "eta_eff never exceeds ~0.51 b in this family (sigma >= 0), below |tilt| in the cutoff reading;
+   in the mass-independent reading it adds to the +0.06-0.17 b tilt".
+ - PREREG: threshold 0.864 b (say which w); drop "largest in the record" or use 10.4 b. Restate the expected outcome:
+   no PASS-CONDITIONAL is reachable.
+ This strengthens the negative verdict; no headline changes.
+
+M2. Row 18 (gauge-Yukawa asymptotic safety) graded "FAIL ENTRY (K2)": the record says K2 passes.
+ Where: sec. 4 row 18, evidence "framework design / SPS-0 [R]".
+ Problem [R]: framework_design NOTE sec. 9.2 (l.371-378), row 6, "strict K2" column: a tick "if the added vector-like
+ fermions are in odd-quadrality reps (e.g. 4, 4bar); adjoint fermions are excluded". creative_round_so10 NOTE sec. 3.1: "a
+ gauge-singlet Yukawa source ... is strict-K2-compatible"; "Screen. K2: passes for spinorial extras"; and "BP sec. 9.3's
+ 'gauge-Yukawa asymptotic safety with the full (10,1,3)' (BP l.1340), at PS level, is untouched". BP l.1340 lists it
+ among OA's untested gaps. What Test SPS-0 (FD sec. 9.6) shows is: A, no gauge fixed point with the record-faithful
+ content; B, outside control with gauge-charged scalars; C, the sign NOT PREDICTED given a separate singlet sector.
+ Fix: entry pass (c = -1 vector-like extras, gauge-singlet scalars). First failure: fixed-point existence / R2 per
+ SPS-0 (A, C); mark the PS-level version with the full (10,1,3) as UNTESTED (BP l.1340). Sec. 0's "no candidate passes
+ R1-R5" is unaffected.
+
+SHOULD-FIX
+
+S1. Two different "strict K2"s are used.
+ Where: the sec. 4 entry column vs sec. 5 risk 6 and the note's sec. 6 item "S7 INPUTS" ("strict K2: no new fields
+ unless forced").
+ Problem [R]: SPEC.md K2 (l.95-105) is the global form, "every state, at every mass, obeys (-1)^{2s} c = +1". The
+ phrase "no new elementary fields ... unless the framework itself forces them" appears only in FRONTIER_PROMPT
+ l.70-71 and in this note (grep over notes/). The entry column applies SPEC's K2 (the hyperquark check, sec. 5);
+ the note's S7 INPUTS and risk 6 apply the brief's gloss. Under the gloss, rows 1, 2, 3, 15 and 19 (unforced new
+ sectors) would fail at ENTRY.
+ Fix: state at the top of sec. 4 that the entry screen is SPEC's K2, and that "forced or not" is judged under R6.
+ Reword the note's S7 INPUTS accordingly, and add to sec. 8 a correction of FRONTIER_PROMPT l.70-71.
+
+S2. "Hence no subalgebra/coset filtration (... symmetry-breaking cascades ...) can strengthen the (10,2,2) without
+ also strengthening the (15,1,3) and the RR currents" (sec. 0; sec. 2.2) is proved only for two-valued patterns.
+ Problem [C, A]: in a chain with one free weight per stratum, X10 enters in the last stratum and its weight is free.
+ The note's own passing "-++" chains of ps<ps+u1^2<u8^2<u16 (screens F2: 205 passers; followup G4: 204) have
+ c_X10 = w4 > c_R153 = w3. For example screens' verified w = (1.1422, 0.362, 1.0517, 1.21) gives c_X10 = 1.21,
+ c_R153 = 1.05, c_R15 = 1.097, c_R3 = 1.142, t = +0.10 (strata of membership.json).
+ Fix: restrict the sentence to single-subalgebra (two-valued) patterns and monotone chains. Add: "a non-monotone
+ cascade can put the (10,2,2) above the (15,1,3), but only with free stratum weights (R2)".
+
+S3. "What decides every principled family is the two PS-singlet channels" (sec. 0) and "Lemma FU ... locates the
+ obstruction in the chi_minus channel" (sec. 0; sec. 2.4 remarks; the note's S4 "the one item ..."; sec. 8 item 4) overstate.
+ Problem [C]:
+ (a) In the flavour-universal family itself, with chi_minus kept at full strength (c_Sm = F(0) = a), a small (10,2,2)
+     excess over its Casimir value lifts the obstruction. delta_min = 1.5, 3.0, 6.0, 15.6 and 41 % at
+     eps = 0.005, 0.01, 0.02, 0.05 and 0.1 (t = +0.005 to +0.22). The chi_minus suppression needed is
+     1 - sigma_max = 5.8, 11.2, 21, 44 and 69 % [r5]. At small eps the X10 lever is the smaller change.
+ (b) The two-sector family F6 (sec. 3, row 3) passes with chi_minus at full RR strength (c_Sm = a, c_Sp = 0):
+     3246 W&O&R points of 4 M, all with t in [+0.043, +0.488] and l/a >= 1.16 [r9]. That is DR's 5-50 % region. The
+     singlets do not decide F6.
+ (c) The singlets decide exactly the families that tie c_X10 to c_R153 by construction: functions of the total
+     Casimir (sec. 2.1), two-valued membership (2.2) and F5.
+ Fix: "In the families that tie c_X10 to c_R153 (F1, F3, F5 and the uniform class) the chi_minus treatment decides.
+ In general the obstruction can be lifted either by suppressing chi_minus (the note's S4) or by a (10,2,2) excess
+ (DR's route; F6; free-weight chains, S2), and neither is supplied by principle." Sec. 8 item 4: "sits in" -> "can be lifted in". In SU16's uniform class, removing chi_minus gives a
+ depth ratio of (4-3k)^2/(2(8-7k)(2-k)) = 0.50 at k -> 1, but with eta_eff = 0 [A, C: r7].
+
+S4. DR sec. 5's "large-N adjoint-only (Sm=Sp=0)" row is a floating-point artifact, and the note's sec. 8 misses it.
+ Problem [C: r7_dr_largeN_output.txt]: for uniform non-singlet exchange s with both singlets unexchanged,
+ V_E - Q = (2c1 + c3 - 3c13)/8 = 0 exactly. fast_scan prints +-1.1e-16 at scattered s. DR's "W yes, s in
+ 1.125-1.142" and "FAIL depth, min ratio 1.80" are taken on the s values where the rounding happens to be positive.
+ Exactly: the strict W is empty (eta_eff = 0). On the weak window 1 < s < 8/7 the depth ratio is
+ (4-3s)^2/(2(8-7s)(2-s)): 0.50 at s -> 1, below 1 for s < 2 - 2/sqrt5 = 1.1056 (fast and exact agree to 4 d.p.).
+ Read as it stands, the row contradicts the note's thesis that singlet-exempt near-uniform exchange passes depth.
+ The note found the same tie in its G3 rows (sec. 2.3) but not in DR's table.
+ Fix: add to sec. 8 "DR sec. 5, large-N adjoint-only: a floating-point tie; strict W empty; depth ratio 0.5 at the
+ lower edge". Also qualify DR sec. 5's "Such patterns therefore fail depth" and DR sec. 6's "It needs a declared
+ relation, (10,2,2) stronger than ...". The note corrects only DR sec. 4.
+
+S5. PREREG_DRAFT well-posedness.
+ (a) Control 3 is not runnable as frozen. "gamma = a/16" lies outside the frozen grid gamma in [0, 1/16], since every
+     band has a > 1. And bands_output.txt has no rows at the formula's eps (0.0219, 0.0437, 0.0656, 0.1094, 0.1531;
+     it has 0.002-0.2) [C: r5]. Fix: set c_Sm = 0 directly for the control (or extend the gamma grid), and freeze the
+     control numbers by running bands.py at those five eps.
+ (b) The decision rule is ambiguous.
+     - FAIL says "... at every Lambda_B/M", but the expected outcomes are graded per ratio. State whether the verdict
+       is per ratio or global, and how ratios combine (best ratio decides?).
+     - "eta_eff on it": which band (gamma_min + 0.005 or 1/16), and which statistic (min, centre or max)?
+     - "B and G at its centre": centre of which band?
+ (c) The threshold: see M1.
+ (d) Missing model term [A, order-of-magnitude estimate]. The portal kappa Tr(Sigma Phat) itself splits the Sigma
+     masses at one loop through H/Phi loops, by O(kappa^2/16pi^2) ln(Lambda_B/M) per channel. The split depends on the
+     channel, is not Casimir-ordered (the arena is not SU(16)-symmetric; e.g. P_L15 = 0 identically) and is not
+     removed by "no Sigma self-couplings". With a ~ 1 (kappa^2/M^2 ~ b ~ 0.5) it is of the same order as the modelled
+     gauge term, 6 g^2 C2/16pi^2 = 0.0095 C2 per e-fold.
+     Fix: include it in M_r^2 or bound it, and list it under NOT COVERED and REPORT sec. 5 risk 8.
+ The expected-outcome numbers themselves agree with the outputs [C: r5]: gamma_min = 0.0157, 0.0304 and 0.0441
+ (<= 1/16) and 0.0695 and 0.0929 (> 1/16) at the five ratios; eta on the bands 0.0805-0.0863, 0.1493-0.1567 and
+ 0.2091-0.2150 at the first three.
+
+S6. The R5 correction misdescribes DR (sec. 0, sec. 8 items 1-2).
+ Problem [R, C]: "its '5-50 %' is a conditional pass rate, which applies when the singlet channels are drawn at the
+ adjoint strength". The 5-50 % is DR's range of t where passers concentrate, not a pass rate; the conditional pass
+ rates are 4-10 % (t < 0) up to 84-92 % (t in 0.25-0.5). And relation.py draws c_Sp = 0 (noSp), so only chi_minus
+ is "at the adjoint strength". From relation_output.txt, passers with t < 0 are 742 of 10951 (6.8 %) in the factor-2
+ box and about 38 of 139 (27 %) in the one-decade box.
+ The correction itself is fair. DR's sec. 4 states 5-50 % as a description, but DR sec. 6 ("It needs a declared
+ relation") and the brief's R5 ("must exceed") turn it into a necessity that DR's own data (min t = -0.13 and -0.19)
+ contradict.
+ Fix: "with c_Sp = 0 and c_Sm drawn around the adjoint strength, depth passers concentrate at t = 0.05-0.5 (84 % of
+ passers in the factor-2 box); t < 0 passers exist (to t = -0.19)". Apply it to DR sec. 6 as well.
+
+S7. A missing risk for the best candidate: see S5(d). The same portal-loop splitting applies to REPORT sec. 5's
+ concrete forms, the heavy adjoint scalar and the hidden sector's portal.
+
+MINOR
+
+m1. Sec. 1: "L15, L153 and X6 do not enter; they act only on B and G". L15 and L153 vanish IDENTICALLY on the 80-field
+ arena: P_LL = O*O^T = 1_4 (x) F*F^T is a colour singlet, |Pi P|^2/|M|^4 < 1e-18 at 200 random points [A; C: r1]. So
+ they act on nothing, B and G included. Only X6 acts on B and G (DR's "large c_X6" failures agree).
+m2. Sec. 1 R and sec. 2.4 remarks: "The true Phi-sphere minimum is <= this". On this arena the Phi-sphere V4 equals
+ dunit + x (du - dunit) with x = (s1^2 - s2^2)^2/(s1^2 + s2^2)^2 in [0,1], so the minimum is min(du, dunit) EXACTLY
+ [A; C: r1 dev 1e-16, r2 multistart 8e-17, r6]. The fast form is exact, and the "a fortiori" step is unnecessary.
+m3. Sec. 2.4 remark: "p ... cancels in case s <= 1 and only hurts in case s > 1" depends on the sign of p.
+ - In margin units an attractive p > 0 shrinks the failure margin 2 rho A + 4 sigma(2A + sigma), A = 1 - rho - p.
+ - In ratio units a repulsive p < 0 drives the depth ratio to 1+ for every non-uniform F: 1.429, 1.162, 1.046, 1.013,
+   1.0026, 1.00026 at c_Sp = 0, -1, -5, -20, -100, -1000 for (s,t,r,f0) = (1.02, 1.02, 1.05, 1.05) [C: r2].
+ So "equality only at F = 1" (sec. 0) is true of the margin, not of the infimum of the ratio. It is harmless, since
+ c_Sp < 0 is excluded by sec. 2.6, but the wording should say so.
+m4. Sec. 1: "S = 3c1 + c3 + 3c13 > 7 (I5's width cap, sec. 4)". S > 7 follows from (i)-(iii) directly (LP infimum 7
+ at (1,1,1) [C: r1]). I5's cap is the related statement (width + 1) <= 8/7. Cite as "from (i)-(iii); cf. I5 sec. 4".
+m5. Sec. 2.2: "half of each (15,1,1)". The (15,1,1) part of span i[X10, X10] is exactly the diagonal (ps) su(4):
+ principal cosines 1 with it and 0 with L15 - R15 [C: r3]. Say so.
+m6. Sec. 2.8: CR 3.9's centraliser argument is for twists that preserve Spin(10) (resp. PS). The twist group then lies
+ in the centraliser U(1), whose centraliser is U(16) (U(8)). The paraphrase drops "that preserve PS/Spin(10)".
+m7. Sec. 5 risk 4: "the LR block is ghostly and the ordering flips (SU16 S2 ...)". SU16 l.326-327 says the
+ components are ghosts "and the ordering does not flip" (8b k_u = 4 + kappa). Reword: "the doublet ordering is then
+ wrong".
+m8. Sec. 5 risk 3: "eta_eff ~ 4 eps a" is first order only. At eps = 0.1 it gives 0.60 against the exact 0.289
+ [C: r5]. The quoted range 0.04-0.29 is the exact one.
+m9. Sec. 5 risk 1 (gauging U(1)_chi-): the anomalies +2 (SU(2)_L^2) and -2 (SU(2)_R^2) are right, and SU(4)^2, U(1)^3
+ and grav^2 are 0 [A].
+ - "fails" should read "fails without extra fermions". Strict K2 allows only c = -1 spectators, e.g. a mirror 16
+   with opposite charge; (1,2,1) fermions have c = +1 and are excluded.
+ - The eta' remark concerns the pseudoscalar singlet, while the portal couples to Hermitian bilinears (scalar
+   densities). Its bearing on c_Sp is not argued.
+m10. Sec. 2.3: "only the chain where they form their own stratum passes (profile '-++')". The passing profiles are
+ '-++' (204) and '-+-' (14) [followup G4].
+m11. Row 15: R4 "FAIL" while rows 1-2 have R4 "cond" for the same issue (compact kinetic terms are needed; SO(6,4)
+ ones make the theta-odd parts ghosts). The row's candidate is "compact SO(10)". Use "cond". First failure (R2) is
+ unchanged.
+m12. Row 4's footnote ("non-increasing with chi_minus at F(0): Lemma FU") does not cover two of DR's cited patterns.
+ - Large-N adjoint-only has Sm = Sp = 0 and fails R1 (eta = 0 exactly; S4).
+ - Inverse-sqrt-Casimir with Sm = Sp = 0 fails depth (DR: min ratio 1.061) outside Lemma FU's hypothesis.
+ List the reason per pattern.
+m13. Sec. 6 S2: "c_X10 > 2b - c_R3 (about 0.9-1.05 b at the passers)". The parenthesis gives c_X10's values at the
+ passers, not 2 - c_R3 (about 0.45-0.96 there). Sec. 1's "x ~ 0.9-1.05 suffices" mixes the threshold with the
+ observed values in the same way.
+m14. Sec. 3 table, F5 "Sm = a, Sp = 0: min ratio 1.0111". That is followup G1's value; screens F5 gives 1.0121.
+ Cite G1.
+m15. The so(10)-based patterns are modelled with the X6 average (sec. 2.3; the G4 so10 chain passer). so(10) contains
+ one PS-invariant real form V of the 48-dim (6,2,2) channel, so a membership pattern puts c_in on V and c_out on iV.
+ The depth model's single X6 coupling (c_in + c_out)/2 drops the PS-invariant term
+ -(c_in - c_out)/2 (|Pi_V P|^2 - |Pi_iV P|^2). That term is NOT zero on the arena: |D|/|Pi_X6 P|^2 is up to 0.69 at
+ random points [C: r8]. It vanishes at D5 + Phi and on the H sphere, so W, O and R are exact.
+ With the exact split, B and G are unchanged for the cited G4 so10-chain passer (80-sphere min 0.050912, global/(-Q)
+ = 1.0), for a G3 so10 passer (c_in = 1.16, c_out = 1.0175: 0.052219, 1.0) and for the G3 so10 stress point
+ c_in = 1.38, c_out = 0.875 (ratio 0.997: 0.03875, 1.0), identical to the averaged model [C: r8].
+ Fix: state the modelling choice in sec. 2.3. No result changes for the cases checked.
+
+=====================================================================================================================
+CHECKS THAT PASSED
+=====================================================================================================================
+ P1 Lemma FU proof (sec. 2.4), every step by hand [A]:
+    - f0 = r is the best case: only Q depends on f0, and Q falls in f0.
+    - least t = max(s, 2 - s) is a valid upper bound on Q: t enters only Q, (i) and (iii).
+    - r < 1 violates (iii).
+    - r >= 1 gives du <= dunit for any p, with dmin = du = (2 - r - p)/16.
+    - Case s <= 1: 16Q = 4 - 3r - p; Ku = (4 - r - 2s - p)/8 >= (2 - r - p)/8 > 0, so squaring is legitimate;
+      contradiction r < 1.
+    - Case s > 1: 16Q = 1 - 12 sigma - 3 rho - p; 16 du = A; 8 Ku = A - 2 sigma;
+      LHS - RHS = 2 rho A + 4 sigma(2A + sigma) > 0, since A > 2 rho + 12 sigma >= 0.
+    - Equality on the closure only at F = 1 (margin sense; see m3).
+    - p of either sign is covered; neither (i), (ii) nor Kd > Ku is needed. No case is missing.
+ P2 Lemma FU numerically, by direct depth_core.V4 at D5, E, S, T, the Phi directions and the Phi-unit vector, for
+    20 000 random class members with c_Sp in [-40, 1.2]: W&O = 5647, W&O&R = 0, min ratio on W&O = 1.0027 (at
+    c_Sp = -14). Differential evolution, 3 seeds: max margin about -1e-43 at F = 1 [C: r2].
+ P3 Closed forms (sec. 1). Q, Ku, Kd, du, dunit: own projectors vs the note, max dev 8e-16; also by hand. Window:
+    V_E - Q = (2c1 + c3 - 3c13)/8, V_S - Q = (c3 + 3c13 - 4)/8, V_T - Q = (c1 + c13 - 2)/4, i.e. ITER_05's (i)-(iii)
+    (I5 l.245-249) plus Q > 0. No h^3 p terms; du = dd. Own V4 = depth_core.V4 to 1.4e-13 [C: r1; R].
+ P4 Closure (sec. 2.2), own construction [C: r3]:
+    - ps + X10: dim 255, contains Sm, not Sp.
+    - ps + R153: dim 81, identical to su(4)_L + su(2)_L + su(8)_R (81 principal cosines = 1); contains L15, L3,
+      R15, R3, R153.
+    - span i[X10, X10]: dim 112 = L153 + R153 + L3 + R3 + Sm + diagonal su(4).
+    - ps + a PS-invariant real form of (6,2,2): dim 45. Commutant of PS on X6: dim 4 (two copies of a real-type
+      irrep). ps + X6: 255.
+    - Casimirs 4, 2, 6, 4, 2, 6, 4, 6, 0, 0 (C2(10,2,2) = C2(15,1,3) = C2(15,3,1) = 6).
+ P5 Membership consequences 2.2 (a)-(d) for two-valued patterns [A] (see S2 for chains).
+ P6 Singlet identities (sec. 2.5) [C: r1]:
+    - Tr P_LL - Tr P_RR = -|H|^2 (dev 5e-16); Tr P = |H|^2 + |Phi|^2 (2e-16); |Pi_Sm P|^2 = |H|^4/16 on the whole
+      arena.
+    - Li identity V4 = -(c-1) tr G^2 + (c/8)(tr G)^2 at Phi = 0 (1e-15). Li band 1 < c < 8/7 = I5's U(8) band (I5
+      table: c_high = 8b/(4 + 3r) at r = 1).
+ P7 sigma_max(eps) table, recomputed by 1-D optimisation of the explicit largest admissible c_Sm (not bisection)
+    [C: r5]:
+    - every printed value reproduces: e.g. eps = 0.01: 0.88790, a* = 1.04990, gamma_min 0.007356, eta 0.0385;
+      eps = 0.05: 0.55934, 1.24800, 0.034371, 0.1673;
+    - gamma_min minimised over a sits at the same a*;
+    - all eight bands reproduce: e.g. eps = 0.05: [1.24800, 1.34200], width 0.0726, t = -0.0812.
+ P8 B and G re-verified by own multistart for five cited passers [C: r6]: F3 decreasing (t = -0.17), G3 h = ps, G4
+    so10 chain (averaged X6), and F5 band centres at eps = 0.05 and 0.10. In all five:
+    - the H-sphere min equals Q to 1e-16 (W);
+    - Phi-sphere min = min(du, dunit), so the true ratio = the fast ratio (0.74, 0.74, 0.80, 0.70, 0.79) (R);
+    - B holds (80-sphere min 0.0378, 0.0522, 0.0509, 0.0514, 0.0452);
+    - G holds: global/(-Q) = 1.000000000;
+    - the Phi mass spectrum at D5 is 2Ku (x4) < 2Kd (x4), with the up-type column the lightest (O).
+ P9 R5 claim (1) [R, C]: DR's own data contain depth passers with t < 0 (min -0.127, -0.195), so the brief's "must
+    exceed by 5-50 %" is not necessary. The t < 0 passers satisfy Kd > Ku > 0 and R with the true Phi minimum (P8).
+    (Wording issues: S6.)
+ P10 Record citations [R]:
+    - RA sec7_spectral.tex l.735-737: verbatim.
+    - ITER_05 sec. 3.1: (-1)^(#V4 indices); chi_minus = Gamma6789 is the 210's PS singlet. Sec. 4: window theorem
+      and the width cap.
+    - SU16 claim (b) and the S2 ghost qualifier.
+    - HG sec. 0: SUSY-parent scope (a), tree CLOSED, one-loop anti-D5; l.154: O(Delta^6/M_s^2).
+    - CR 3.9 centraliser argument (with m6). NC 2.1 (b_SU(2) = -11/3) and 2.3.
+    - BP sec. 9.1 item 2: +0.06-0.17 b and -0.377 (M1 for the unit).
+    - K2N sec. 6 and 8: type II/I and brane SUSY breaking CLOSED; G4. AS sec. 4 exceptions.
+    - SPEC J1: g ~ 0.5.
+ P11 Physics checks (sec. 5) [A]:
+    - M_r^2(M) = M^2[1 + (6g^2/16pi^2) C2 ln(Lambda_B/M)]: the scalar mass-squared beta-function gauge term is
+      -6 g^2 C2 m^2/16pi^2 (Machacek-Vaughn). The SM Higgs gives -(9/2 g^2 + 3/2 g'^2) = -6(3/4 g^2 + 1/4 g'^2).
+      Running down raises m^2, so sign and coefficient are right; 6(0.25)/16pi^2 = 0.0095.
+    - Hyperquark K2: c(16) = -1 on every component, so mesons have c = +1 at integer spin, and baryons
+      (-1)^{N_h} x (-1)^{N_h} = +1.
+    - Running: 8 Weyl quartets and 8 Weyl doublets of each SU(2) per hypercolour, so Delta b = -(2/3)(8)(1/2) =
+      -8/3 each.
+ P12 Warped KK BC equations (warped_kk.py): (++) and (-+) conditions are correct for f = z[aJ1 + bY1]; the roots are
+    the standard 2.45 and 2.405 [A].
+ P13 Candidate table: rows 1-17 and 19 have first failures consistent with the brief's R1-R6 and the cited evidence,
+    with m11/m12 for rows 15 and 4. Every class the brief names is present: strongly coupled hidden sectors (1-4, 8,
+    19), gauge-Higgs/KK (5-7), heterotic odd levels (9-10), intersecting branes (11), IKKT/BFSS (12), holographic
+    duals (7, 19), emergent gauge (13).
+
+=====================================================================================================================
+OVERALL VERDICT
+=====================================================================================================================
+ - Headline claims that STAND:
+   - Lemma FU, proof and numerics (P1, P2).
+   - The closure facts and Casimir ties (P4).
+   - The singlet identities and the Li-regime identity (P6).
+   - The sigma_max / gamma_min / band tables (P7).
+   - The B/G verifications (P8).
+   - "R5's 5-50 % is not necessary" (P9; wording S6).
+   - "No candidate passes R1-R5".
+ - Fails as stated: the condition for beating the record's one-loop tilt (M1). With the correct units the
+   cutoff-reading tilt (-0.86 b, or -10.4 b at w = m_R) is beyond every member of the best family (max eta_eff 0.51 b).
+   This only strengthens the note's negative verdict, but it changes sec. 5 risk 3, S3 and the PREREG threshold.
+ - One grade is wrong per the record: row 18 (M2).
+ - Needs qualifiers:
+   - headline (2), "the singlet channels decide every principled family" (S3: F6 and the X10-excess route);
+   - the filtration consequence for cascades (S2);
+   - the "two strict K2s" (S1).
+ - The PREREG is not runnable as frozen (S5 a, b) and omits a same-order effect (S5 d, S7).
+ - With M1, M2 and S1-S7 addressed, the survey's conclusions are supported.
+ - Skipped: nothing from checks 1-10. Not done: one-loop corrections, any concrete hidden-sector susceptibility
+   computation, and a literature check of the [L] references beyond titles and venues.

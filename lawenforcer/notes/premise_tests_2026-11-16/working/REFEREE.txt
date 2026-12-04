@@ -1,0 +1,284 @@
+REFEREE REPORT on notes/premise_tests_2026-11-16/NOTE.md, sections 0-10 (16 Nov 2026)
+======================================================================================
+Independent referee. Own scripts and outputs: working/referee/ (ref1 ... ref10). Nothing outside working/referee/ and
+this file was written. The engine (scripts/ty_common.py) was imported read-only on its own interpreter with the thread
+pins; T.startup was not called. Literature items were read through a summarising fetch tool (paraphrase, not quotation).
+Tags: [R1] ref1_output.txt, [R2] ref2_signs_output.txt + ref7_signfit_check.txt, [R3] ref3_output.txt, [R4]
+ref4_output.txt, [R5] ref5_walls_output.txt, [R6] ref6_free_output.txt (stopped early), [R8] ref8_polish_output.txt,
+[R9] ref9_output.txt, [R10] ref10_output.txt and ref10_output_conj.txt.
+
+OVERALL VERDICT: MAJOR REVISION
+-------------------------------
+The bookkeeping is sound: every stored chi2 reproduces, the hashes match, the algebra holds, the frozen words are
+used. Sections 0-7 stand with small corrections. But three results of sections 8-10 do not stand as written, and one
+of them reverses a conclusion:
+ (1) Section 9, "the aligned form fails the data, search converged" is NOT CONFIRMED. The engine restricts H to
+     positive eigenvalues. In the real/Hermitian forms the signature of H is physical, and the engine covers one of
+     the two classes. In the other class, (+,+,-), the aligned form (16 parameters, 18 observables) has a fit with
+     chi2 = 5.93, max pull 1.58 inside the engine's own windows: ACCEPTABLE, so "PT-A FITS" by the protocol's word.
+     It is perturbative (all Yukawa couplings <= 0.38) and has no leading-log regeneration. Section 10.4's "Structural
+     cure: fails the data" has to be withdrawn until this is rerun and refereed.
+ (2) Section 9/10.1, "the leptonic phase is a problem for the tuned solution" is WRONG. t_e, t_D -> -t_e, -t_D
+     conjugates the lepton sector alone; the 62-degree solution has an equally exact partner at 298 degrees.
+ (3) Sections 8 and 10.2: the VEV completion used to turn mass matrices into Yukawa matrices is not the field content
+     whose trace identities are being used. With the scoping's own one-bidoublet formula the numbers fall by one to
+     two orders (c_87 by a factor r/(r^2-1), about 1/70): generic theta-bar 0.04-0.1, not 0.1-1; next order at the
+     tuned point 6e-9, not 3e-7. LOOP-TENSION survives; "three orders above the bound" does not.
+"theta-bar stays a declared input" is still the right reading of what has been established, but after (1) it is no
+longer established that the unforced (aligned) route is closed.
+
+
+MUST FIX
+--------
+M1. Section 9 (NOTE l.214-226, 246-247), section 10.4 (l.326), PROTOCOL_PTA: the aligned form was searched in one of
+    its two sign classes, and its quoted minimum is pinned on the engine's walls.
+    What is wrong.
+    (a) ty_common.Model.matrices has h = exp(X[0:3]) > 0 (ty_common.py l.603; pt_models.py inherits it). For complex
+        symmetric F, G that is no loss: a sign of h_i is removed by psi_i -> i psi_i. For H, F real and G imaginary
+        it is a loss: the form is preserved only by real orthogonal family rotations, which keep the eigenvalues of
+        H, and by the overall sign (H, F, G) -> -(H, F, G). So the signature of H up to overall sign, (+,+,+) or
+        (+,+,-), is a discrete physical datum. PT-H, PT-A, PT-Z, PT-Z2 (and PT-CP, real H) searched (+,+,+) only.
+        The protocol's "F diagonal in the basis where H is diagonal" is the general commuting form; pt_models.py's
+        'HA' is half of it.
+    (b) The (+,+,+) minimum chi2 = 49.4555 is reproduced (seeds 9301 and a third seed 4711) [R2], but it sits on two
+        walls of the engine: Y126 = f_max (v126 at the bottom of its window) and v_t at the lower edge of the
+        leptogenesis band; the Jacobian of the 18 pulls has rank 14 of 16 there [R4, R5]. With the windows released
+        (scales='free') the same basin goes to 19.16 [R8 case C]. So "misses by chi2 = 49 for two degrees of
+        freedom" is a statement about the form plus the record's scale windows, not about the form.
+    Evidence for (a) [R2, R6, R8, R9, R10]. Subclass referee/ref_models.py (signs applied to H after the engine builds
+    the matrices; type-I term recomputed). Programme windows, BUDGET_VARIANT:
+        HA-NO (+,+,-): seed 9301 -> 22.06; 9302 -> 248.8; 4711 -> 108.2; 4713 -> 111.6   (not converged)
+        basin hopping from the 22.06 point (6 rounds x 200 moves) -> chi2 5.928, max pull 1.581: ACCEPTABLE
+        the same with scales free -> chi2 5.491, max pull 1.36
+        HA-IO (+,+,-): seed 9401 -> 285.6 (POOR; (+,+,+) gave 948, 311 and, third seed 4712, 908)
+    The chi2 5.93 point: H = diag(0.00123, 0.02918, -0.42996), F = diag(-0.00230, -0.05540, -0.67342), G' = (5.9e-5,
+    -2.35e-3, -1.14e-2), r = 100.2, s = 0.527, t_u = 3.89, t_e = 33.7, t_D = 12.1, v126 = 2.37 (inside its window),
+    v_t at the lower edge of its band. Pulls: s +1.58, sin^2 theta_12 +1.38, d -1.10, the rest below 0.35.
+    Mass matrices Hermitian to rounding, [H, F] = 0, theta_tree = pi (0 with r < 0). Largest Yukawa couplings 0.38
+    (Dirac), 0.28 (Majorana). All six leading-log coefficients vanish identically. Leptonic phase 344 degrees (inside
+    124-364), lightest mass 3.6e-3 eV, m_bb 4.8e-4 eV, heavy masses 1.1e11, 2.8e12, 3.4e13 GeV. Rebuilt from its 16
+    numbers with no engine code for matrices or observables: chi2 5.9284, all 18 pulls agree [R10; see S13 for the
+    phase convention]. The section-10.2 estimate at this point, same method: theta-bar 2e-8 with the note's
+    completion, 2e-10 with the one-bidoublet completion (M3).
+    Limits of my evidence. One basin, found by one seed of four; chi2 5.9 for 2 degrees of freedom is p = 0.05,
+    ACCEPTABLE not GOOD; with NuFIT 6.1's sigma on sin^2 theta_12 (S6) the same point would sit near the chi2 = 9
+    line; inverted ordering stays POOR on two seeds; nothing here is refereed.
+    Fix. Rerun PT-A with both signatures of H under a new frozen protocol, more seeds and BUDGET_PRIMARY, and report
+    with and without the scale windows. Until then replace "FAILS in both orderings" by "normal ordering: ACCEPTABLE
+    fit found by the referee in the (+,+,-) class, chi2 5.9, unrefereed; (+,+,+): POOR; inverted: POOR on the seeds
+    run", and withdraw l.224-226, l.246-247 and "Structural cure ... Fails the data" in 10.4. PROTOCOL_PTA itself
+    says what a perturbative PT-A pass is: "a result worth a referee, a literature check and a two-loop estimate".
+    Also state the sign-class restriction for PT-H, PT-Z, PT-Z2 and PT-CP (their fits stand; their solution sets and
+    "not predictive" remarks cover half the form).
+
+M2. Section 9 (l.238-241, 249-250, 255), section 10.1 (l.277-278): the leptonic-phase objection is wrong.
+    What is wrong. In the Hermitian form t_e -> -t_e, t_D -> -t_D sends M_e, M_D and the light-neutrino matrix to
+    their complex conjugates and leaves M_u, M_d alone. Every observable is unchanged except delta_PMNS -> -delta.
+    So every solution has an equally good partner at 360 - delta. NuFIT's normal-ordering range 124-364 and its
+    mirror cover the whole circle: in normal ordering the phase criterion can never exclude a solution of this form.
+    Evidence [R1 part D]. Seed 9501 best fit with coordinates 29 and 31 negated: delta 62.22 -> 297.78 degrees,
+    lightest mass, m_bb, invariant and Yukawa couplings unchanged, chi2 7e-10 without re-fitting (the residue is the
+    engine's v126 window, which depends on t_e through its sum rule; it is not a property of the matrices). Seed
+    9506's 351-degree and 9507's 9-degree solutions are such a pair. The note already uses the mirror in section 7
+    ("286 or its mirror 74").
+    Fix. Delete "The leptonic phase is a problem for it" and "disfavoured by data the fit did not see"; in 10.1
+    replace "the phase problem of section 9 belonged to one solution, not to the form" by the mirror statement.
+    Count ALLOWED up to the mirror: all four normal-ordering solutions that fail on the phase alone have an allowed
+    partner (22 of 32 on the note's own counting); in inverted ordering (201-335) the mirror of the 25-degree
+    solution is 335, on the edge.
+
+M3. Section 8 (table l.170-179, l.181-188, 195), section 10.2 (table l.292-297, l.299), PROTOCOL_PTL l.31-33,
+    ptl_loop.py l.42-43, ptz_nextorder.py point(): the completion is not the scoping's field content.
+    What is wrong. The trace identities are for ONE bidoublet with Hermitian Y (on Phi) and Yt (on Phi~) and one
+    (15,2,2) with S, St. In that content each matrix feeds both charges (scoping section 3.1):
+        A_u = k_u Y + k_d Yt,   A_d = k_d Y + k_u Yt     (and the same for B_u, B_d with s_u, s_d).
+    The note sets Y = A_d/k_d and Yt = A_u/k_u with k_u = |r| k_d. Put back into the formula above that gives
+    A_u -> r A_d + A_u/r, not A_u: it is not a point of the model. In effect H/k_d, a coupling of top-Yukawa size, is
+    counted in both Y and Yt (which is why the note's |c_88| = |c_10| and |c_89| = |c_12| column by column).
+    Solving the two linear equations with the engine's own VEV ratios (k_u/k_d = r, s_u/s_d = r s) gives
+    Y = H/k_d + i(...)G', Yt = i r (a_d - a_u) G'/(k_d (r^2 - 1)): Yt has no H part and is 1/r smaller. Then
+    Im Tr(f^2 Y Yt) is the note's value times r/(r^2 - 1); r is 65-140 at the fits.
+    Evidence [R3 part 2 and 3], same response factors, same k_d:
+                                         note's completion        one-bidoublet completion
+        NO, 40 fits: |c_87| median       2.5e-5 to 6.9e-4         3.3e-7 to 1.0e-5
+                     theta-bar median    1.4 (min 3e-3)           0.063 (min 7e-4)
+        IO, 40 fits: theta-bar median    0.21 (min 2e-2)          0.051 (min 5e-3)
+        tuned point, untuned comparison  1.9e-3                   5.8e-5
+        tuned point, after the shift     2.9e-7 (c_87 8e-11)      5.8e-9 (c_87 3e-13, c_12 1.5e-10)
+    The structural statements are untouched: the identity holds for any A, B in the span of H, F, iG'
+    (Im Tr(F^2 A B) = (a_H b_G - a_G b_H)/2 Tr(F^2 [H, G']), checked to 2e-12), so every completion gives multiples
+    of the one invariant, and c_92 = 0. The word LOOP-TENSION is untouched (medians 5e-2 against 1e-9).
+    Not done by either of us: the 1/sqrt12 Clebsch (kq) of the scoping's formula is absorbed in S; the response
+    factors 32 and 3.4e3 are sensitivities at K1's light doublet (Phi_d share 2.8 %), not at these VEVs.
+    Fix. Redo ptl_loop.py and ptz_nextorder.py with the bidoublet formula (or state a different field content and
+    derive its identities); replace the table rows; "order 0.1 to 1" becomes "about 0.05, with the benchmark's
+    response factors"; "three orders above the bound" becomes "one to two orders, on response factors that were not
+    computed for this point".
+
+M4. Section 10.2 title and l.299, section 10.4 l.328-330: what the "next order" number is.
+    What is wrong. It is not a next loop order. It is the second-order leading logarithm of the same one-loop
+    running: the invariant is set to zero at m_R, the matrices are moved by (ln/16 pi^2) x cubic terms, and the
+    one-loop trace is applied again. Two consequences. (i) It is removed by tuning the integral of the invariant
+    over the running instead of its value at m_R; it measures how far the tuning condition moves, not an irreducible
+    theta-bar. (ii) Applying the full shift and then the full logarithm overcounts by about 2 (the source grows
+    linearly along the running). Genuine two-loop terms and thresholds are not in it.
+    Evidence [R3 part 3]. Decomposition of the shift at the tuned point: the trace terms Y_b Tr(Y_b Y_a) regenerate
+    nothing (1e-18: they keep every matrix in the span of H, F, iG'); the f^dag f terms on the Dirac matrices give
+    1e-9; almost all of it is the running of f driven by the Dirac matrices (2.8e-7 of 2.9e-7). Weights: all
+    positive 3.0e-7; U(0.1,1) 1.3e-7; U(1,6) 8.6e-7; half shift 1.4e-7. So robust to the weights within a factor 3,
+    and not robust to the completion (M3: 5.8e-9) or to the response factor (c_12 + c_87 alone: 3e-10).
+    No symmetry protects the zero: at the tuned point Tr([F,H]G'), Tr(F^4 [H,G']), Tr(F^2 [H^3,G']) are 7e-4, 3e-5,
+    2e-4 in normalised units while Tr(F^2 [H,G']) is 2e-17; with H, F non-commuting there is no family
+    transformation fixing H and F and reversing G'.
+    Fix. Call it "the second-order leading log of the one-loop running"; quote 1e-9 to 1e-7 with the completion and
+    response uncertainty; say that it is absorbed by re-tuning; keep "order by order" for the true two-loop terms,
+    which were not estimated.
+
+M5. Section 10.1 and PROTOCOL_PTZ: the script that produced ptz_solutions_output.txt is not in the folder.
+    The frozen count cannot be rerun from the record. My own implementation of the protocol reproduces it exactly:
+    32 listed / 18 ALLOWED (normal), 4 / 1 (inverted), no clipped entry, invariant below 1e-16 [R1 part C]. Fix: add
+    the script. (ptz_run.py's docstring still says "Tests PT-M and PT-CP ... pt_run.py".)
+
+
+SHOULD FIX
+----------
+S1. Section 10.1, "distinct" and "many". The protocol's rule is per job. Across jobs 30 of the 32 are distinct, 27 up
+    to the lepton mirror. Several entries are points of one basin at non-zero chi2 (seed 9508: 325, 325, 327 degrees
+    at chi2 0, 0.03, 0.05). With 18 parameters for 18 observables the Jacobian has rank 18 at every exact solution I
+    tested [R4], so exact solutions are isolated; the exact ones number six up to the mirror (62 and 52 degrees from
+    9501/9505; 351/9; 325; 303; 232). Say "six isolated exact solutions up to the mirror, in ten seeds, in one sign
+    class" rather than "18 of 32".
+S2. Section 10.4 "they predict nothing", section 10.1 "not predictive": no profiles were run, and M1(a) leaves half
+    the form unsearched. "No prediction found on this evidence" is what was computed. Same for section 7's
+    "Not predictive on this evidence" (fine as worded) against 10.4's flat statement.
+S3. Section 7, PT-H in normal ordering: "many distinct exact solutions" is a one-parameter family, as it must be
+    with 19 parameters for 18 observables (Jacobian rank 18 of 19 at each fit [R4]). Say so.
+S4. Section 7 no-go wording (l.107-109). "Only when the VEVs are relatively real" is slightly too strong: an overall
+    phase of M_u with 3 arg r in pi Z (arg r = pi/3) also gives a coupling-independent arg det [R3 part 1]. The
+    conclusion is unaffected (the matrices are real up to overall phases, J = 0). The check scanned two matrices and
+    one phase on a 181-point grid; the protocol's 1c asked for random phases. The exception is exact, not only
+    numerical: det(S + zA) = det S + z^2 q for 3 x 3, so arg det(S + e^{ip} A) is coupling-independent iff e^{2ip}
+    is real.
+S5. Section 7, answer line "yes at one symmetric point": the potential was not examined. The symmetry argument gives a
+    stationary point, and a minimum for one sign of a quartic (the protocol says this, the note drops it). "Not in
+    general; at one symmetric point it is a stationary point by symmetry" is what is shown.
+S6. Data. Ranges 124-364 and 201-335 are NuFIT 6.0 (with SK), confirmed. NuFIT 6.1 (November 2025, with JUNO) exists
+    and is not in the record; a search snippet gives sin^2 theta_12 = 0.3088 +- 0.0067 against the engine's 0.308 +-
+    0.0115. I could not read its delta range. Exact fits are unaffected; any fit with a sin^2 theta_12 pull is
+    (M1's point would move from 1.4 to about 2.4 sigma there). The cosmological bounds 0.023 / 0.024 eV are the
+    record's (bau_common.ML_MAX, 2503.14744); they correspond to sum m_nu of about 0.10 / 0.135 eV, i.e. the
+    ordering-conditioned LambdaCDM limits, not the 0.064 eV headline. Say which.
+S7. Internal numbers.
+    - Section 8 l.195 "tuned to about 1e-8 of its natural size", section 10.4 l.330 "about 1e-7": with the note's
+      own medians (0.2 to 1.4) the factor is 1e-10; at the tuned point 1e-10/2e-3 = 5e-8; with M3, 2e-9 (generic)
+      and 2e-6 (tuned point). Give one number with its point, or the range.
+    - Section 7: normal-ordering lightest mass is 1.9e-3 to 1.2e-2 eV in the stored fits, not 2 to 7e-3 [R4].
+    - Section 2: normal-ordering lightest mass starts at 1.6e-4 eV, not 3e-4 [R4].
+    - Section 9: "62 degrees (one at 52)": 12 of the 20 stored fits are at 62, 8 at 52-53; two exact solutions.
+    - Section 8 l.183: with M3 the "seven orders before any response factor" becomes five to seven.
+S8. Section 8/10.2 response factors. theta = 32|c_12| + 3.4e3|c_87| is a linear response at the benchmark K1. The
+    note says it is outside its range at order one and that it was not recomputed; it should also say that 3.4e3
+    comes from K1's 2.8 % Phi_d share and has no reason to hold at k_u/k_d = r, v126 = 3 GeV. The 10.2 number is
+    3.4e3 x c_87 to within 3 %, so it inherits this in full.
+S9. Sections 1 and 9, scope. PT-M's "Why" is incomplete as an argument ((1 - t_e) G also separates M_d from M_e; it
+    has no diagonal, which is why it does not help the third family). And every failing fit sits on a scale wall
+    [R5]: Mb-IO, Ma-NO, Ma-IO and HA at the bottom of the v126 window, several at an edge of the v_t band. Section 1
+    scopes the failure to "the declared form"; add "and the record's scale windows" for (b)-IO and (a). For
+    (b)-NO I checked: releasing the windows changes nothing (claim 1 below).
+S10. Protocol hygiene. All five whole-file hashes match their witnesses; the prefix hashes I recompute match the ones
+    printed by the runs and stored in every jsonl record (PT 03c88540..., PTH d3feb1d0..., PTA 552320ac..., PTZ
+    1f6a722b...). PTL's script prints no prefix hash (mine: fa240e61...). File times: PROTOCOL_PTL.txt 16:16:46.96,
+    ptl_loop.py 16:16:47.04, output 16:16:49; PROTOCOL_PTH.txt 15:51:36.86, pth_algebra.py 15:51:37.28. The order
+    is right but the scripts existed when the protocols were saved, and PTL's "expectation" paragraph already
+    contains the identity; "frozen before the computation" is true by two seconds. Say "frozen before the run".
+    PROTOCOL_PTA's word for the tuned form ("PT-Z FITS", from the better seed) is not used in section 9.
+    pt_models.py was edited after the PT-H runs (branch 'H' -> 'H','HA','HZ'); the stored PT-H fits reproduce to
+    all digits with the edited file [R1], so nothing was affected.
+S11. Section 10.3, literature table (all through a summarising fetch; none of this is quotable).
+    - Row A: confirmed in substance. Grimus-Kuhbock: abstract confirms spontaneous CP, Hermitian Dirac matrices,
+      18 parameters, both orderings, supersymmetric, type I. Mimura-Mohapatra-Severson 1903.07506: the abstract
+      attributes the tree-level zero to Hermiticity from CP x (a discrete gauge subgroup), and adds a further
+      discrete symmetry G that removes other tree-level sources and makes the one- and two-loop contributions
+      vanish. "Attributed to parity" is incomplete: their protection is supersymmetry plus G. Add it, because it is
+      the literature's answer to exactly the question of sections 8-10.
+    - Flag (i), Mohapatra-Severson 1805.05776. The sentence is in their conclusion; per the fetch they give no
+      derivation. Their tree-level argument (sec. 3.1) is "real superpotential parameters, hence real VEVs, hence
+      Hermitian matrices"; loops are deferred; for the variant with an imaginary VEV (their 3.2) they say it is
+      "not clear" that it solves strong CP. It bears on this note in one way: without supersymmetry nothing makes
+      the VEV phases exactly 0 or pi/2 or keeps them there. That is what section 7 assumes at tree level and
+      sections 8-10 find at one loop. It supports the note's conclusion and removes any novelty from "it does not
+      survive loops without supersymmetry".
+    - Flag (ii), Maiezza-Nemevsek 1407.3678. The statement is Kuchimanchi's one-sentence description of them
+      (1408.6382), not theirs. Per the fetch their paper estimates quantum corrections with Ellis-Gaillard-type
+      formulas from the external quark phases (below 1e-14 at one loop) and a two-loop leptonic term through a
+      Dirac mass insertion; it does not contain the box diagram with the triplet (Majorana) Yukawa coupling that
+      generates Im alpha_2, and its "alpha_2" in the loop estimates is the SU(2) coupling. Kuchimanchi says the
+      earlier works "concluded or assumed" the absence; Senjanovic-Tello (2020) adopt his term. It does not
+      undercut claim 4. It should be stated as "not computed there", not as a dissent.
+    - Row C: Babu-Fong-Saad 2508.14969 confirmed from the abstract (19 parameters, spontaneous CP from a 54). The
+      abstract does not say non-supersymmetric in words.
+    - Rows B and D "NOT FOUND": I found nothing either, on two more searches; no INSPIRE citation search was done
+      by anyone. The single-invariant form is three lines of algebra (S4, M3); do not present it as a result.
+S12. Section 3, "one phase tuned to 1e-10, in place of the thirteen or fourteen CP-odd zeros": the two are not
+    alternatives on the same footing (the zeros are couplings at Lambda_b, the phase is a vacuum property that the
+    potential would have to deliver). Fine as an [I], but section 4's "first form in the record ... from one
+    symmetry statement" should carry "at tree level, with the phase tuned".
+S13. Convention, for whoever rebuilds a fit by hand. The engine's left rotation is for psi^T M chi (U = conj(W),
+    ty_common.py l.365). Rebuilding with the psi-bar_L M psi_R convention gives every observable identical and both
+    CP phases reversed; the fit is then the complex-conjugate point (G' -> -G') [R10]. Self-consistent, no error.
+
+
+CLAIM-BY-CLAIM GRADES
+---------------------
+1. PT-M fails (chi2 70-188): CONFIRMED in the declared form with the record's scale windows. All four chi2 and the
+   leading pulls reproduce from the stored vectors [R1, R4]; (b)-IO was capped while falling, as the note says. One
+   seed each. With the scale windows released, six rounds of basin hopping from the (b)-NO point leave it at
+   70.142 (tau -6.9, b +4.6) [R8 case D]: that failure does not come from the windows. (b)-IO and both (a) fits sit
+   on the v126 wall and were not retried.
+2. PT-CP: CONFIRMED. chi2 2.0e-25 (NO), 0.00174 (IO); |theta_tree| 0.19-3.13 and 0.047-2.97 at the stored fits;
+   post hoc exact form: six jobs, chi2 < 3e-23, |theta_tree| < 1e-14; labelled post hoc in sections 0 and 3.
+   Parameter counts 24 and 23 agree with pt_models.py.
+3. PT-H algebra and fit: (a) CONFIRMED-WITH-CORRECTION (S4). (b) CONFIRMED (analytic; Hermitian to 0, arg det within
+   3e-13 of {0, pi} at all 80 stored fits). (c) CONFIRMED-WITH-CORRECTION: chi2 1e-24, 3e-24, 5e-22, 0.064
+   reproduce; 19 parameters; inverted solutions at 0.049-0.054 eV, above 0.024; but one sign class only (M1a), and
+   the normal-ordering set is a one-parameter family (S3).
+4. PT-L: structure CONFIRMED (identity, its general form, c_92 = 0; the six formulas in ptl_loop.py l.44-45 are the
+   scoping's l.235-237 with its sign convention c_k = + coefficient x 3.503/16 pi^2; ln(1.5e15/4.518e13) = 3.503).
+   Numbers CONFIRMED-WITH-CORRECTION (M3): every table entry reproduces with the note's completion, and the
+   completion is wrong for the content; corrected medians 0.06 (NO), 0.05 (IO). The identities apply to real
+   symmetric f as a special case of complex symmetric F with F_L = conj F. Response factors outside their range of
+   validity (S8); the note says so.
+5. PT-A fails: NOT-CONFIRMED (M1). The parametrisation is not the general commuting form (one signature of H); the
+   49.46 minimum is a property of that half and of the scale windows; in the other half an ACCEPTABLE fit exists.
+   Inverted ordering: POOR on every seed run by either of us (best 285.6).
+6. PT-Z / PT-Z2: counts CONFIRMED (32/18, 4/1, from the jsonl with my own code; ranges of the allowed set as quoted);
+   the reading CONFIRMED-WITH-CORRECTION (M2 mirror; S1 distinctness; S6 data version).
+7. Section 10.2: the note's numbers reproduce with my own implementation (2.9e-7; untuned 1.9e-3; aligned 4.7e-2).
+   Structure CONFIRMED-WITH-CORRECTION (which terms act: M4). "Next order": WRONG NAME (M4). "Three orders above the
+   bound": NOT-CONFIRMED (M3, S8): 1e-9 to 1e-7. No symmetry protection at the tuned point: CONFIRMED.
+8. Literature table: CONFIRMED-WITH-CORRECTION (S11). Flag (i): no reason is given in the source; it supports the
+   note. Flag (ii): not a computation against Kuchimanchi; does not undercut claim 4.
+9. Section 10.4: "theta-bar stays a declared input" is the right reading of what is established. "One invariant
+   tuned to about 1e-7, order by order" should be "1e-9 to 1e-6 depending on the point and the completion, and
+   re-tuned against terms not estimated here" (S7, M4). "Structural cure: fails the data" is NOT-CONFIRMED (M1) and
+   is the one line that could change the reading. New and worth a paragraph: nothing in sections 7-8 and 10 beyond
+   a remark (known mechanism, elementary reduction, known tree-level form). If M1 survives a proper rerun, the
+   aligned Hermitian form (16 parameters, 18 observables, tree-level zero by Hermiticity, no leading-log
+   regeneration, perturbative) is the one item that would deserve more than a paragraph, and it then needs the
+   real beta functions, the vacuum-phase shift and thresholds before any claim.
+
+
+WHAT I DID NOT CHECK
+--------------------
+- No global fit of the note was rerun in full except PT-A (+,+,+) NO (reproduced on two seeds). PT-M, PT-CP, PT-H,
+  PT-Z fits were checked by recomputing chi2, pulls, Hermiticity and arg det from every stored vector (34 jobs x 20
+  fits), by Jacobian ranks, and for one fit from scratch.
+- The (+,+,-) class for PT-H, PT-Z, PT-CP; inverted ordering beyond one seed; any profile.
+- The theta-bar scoping itself (its 48 x 48 construction, its identities, its response factors): taken as given. I
+  did not derive identities for a content with separate 10-, 120- and 126-type scalars, where CP would be
+  spontaneous and the one-loop effect is a shift of the vacuum phase; my three-line estimate says that shift is
+  again proportional to Tr(F^2 [H, G']) (the sign-odd term of Tr[(M M^dag)^2] is -Tr(F^2 [H,G]) Re(phi_10 phi_120^*)),
+  but that is an argument, not a computation.
+- The real one-loop beta functions; two loops; thresholds; the scalar potential.
+- NuFIT 6.1's tables; the PDFs of any paper (fetch summaries only); INSPIRE.
+- Test Y's engine internals (running, data vector) beyond the NuFIT 6.0 entries and the left-rotation convention.

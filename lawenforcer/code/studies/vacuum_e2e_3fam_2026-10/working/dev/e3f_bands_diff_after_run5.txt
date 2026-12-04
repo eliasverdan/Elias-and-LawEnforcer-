@@ -1,0 +1,176 @@
+--- e3f_bands.py (bands runs 1-5)
++++ e3f_bands.py (from bands run 6)
+@@ -1,7 +1,7 @@
+ """E3F ray bands (E3F_FROZEN.txt F7; Q2-Q4, Q6-Q8; Q1j for N2).
+ 
+   python e3f_bands.py <run_id> N1 <config> <texture> [<texture> ...] [--alt-scale]
+-  python e3f_bands.py <run_id> N2 R <texture> [<texture> ...]
++  python e3f_bands.py <run_id> N2 R <texture> [<texture> ...] [--kref-only]
+ 
+ For each texture: the ray criteria RC on the grid kappa = 0.980 ... 1.200 (step 0.005), every transition bisected to
+ 5e-4; the ray band(s); the LL-only edges (Q7); the multi-start task list (kappa_ref if RC holds there, kappa_lo + 0.003,
+@@ -10,6 +10,7 @@
+ u(kappa) = (1 + t (B0 + kappa dB)/16pi^2)(1, 1, 0); portal = lam_spec's. N2: degree-4 Lagrange interpolation through
+ the flow nodes {0.99, 1.03, 1.07, 1.11, 1.15} (n_RK4 = 2) of the H block, the portal block and u.
+ --alt-scale (Q8): r_w = w/(sqrt8 g) instead of w/yhat_max.
++--kref-only (N2, Q3): only the direct flow at kappa_ref = 1.07 (n_RK4 = 2); RC there and its multi-start task.
+ """
+ import sys
+ import time
+@@ -26,15 +27,16 @@
+ TREAT = sys.argv[2]
+ CFG = sys.argv[3]
+ ALT = '--alt-scale' in sys.argv
++KREF_ONLY = '--kref-only' in sys.argv
+ NAMES = [a for a in sys.argv[4:] if not a.startswith('--')]
+-TAG = f'{TREAT}_{CFG}' + ('_alt' if ALT else '')
++TAG = f'{TREAT}_{CFG}' + ('_alt' if ALT else '') + ('_kref' if KREF_ONLY else '')
+ JS = HERE / f'e3f_bands_{TAG}_run{RUN}.json'
+-OUT = dict(protocol_sha256=C.protocol_sha(), treatment=TREAT, config=CFG, alt_scale=ALT, argv=sys.argv[1:],
++OUT = dict(protocol_sha256=C.protocol_sha(), treatment=TREAT, config=CFG, alt_scale=ALT, kref_only=KREF_ONLY,
++           argv=sys.argv[1:],
+            checks=[], textures={})
+ NODES = [0.99, 1.03, 1.07, 1.11, 1.15]
+ GRID = [round(0.98 + 0.005*i, 6) for i in range(45)]
+ TOL = 5e-4
+-ENGINE_JSON = HERE / 'e3f_engine_n1_run1.json'
+ N2_JSONS = sorted(HERE.glob('e3f_engine_n2_run*.json'))
+ 
+ 
+@@ -72,8 +74,21 @@
+     return flows
+ 
+ 
++def engine_rec(name):
++    """The texture's N1 engine record (B0, dB), from the latest e3f_engine_n1_run*.json that has it."""
++    rec = None
++    for p in sorted(HERE.glob('e3f_engine_n1_run*.json'), key=lambda x: int(x.stem.split('run')[1])):
++        d = json.loads(p.read_text(encoding='utf-8'))
++        if 'B0' in d.get('textures', {}).get(name, {}):
++            rec = d['textures'][name]
++    if rec is None:
++        raise SystemExit(f'no N1 engine record for {name}')
++    return rec
++
++
+ class Setup:
+-    """Everything kappa-independent for one texture, treatment and configuration."""
++    """Everything kappa-independent for one texture, treatment and configuration. Tensors are read one at a time;
++    only their ray contractions (Q, K) are kept in memory."""
+ 
+     def __init__(self, name):
+         self.name = name
+@@ -91,15 +106,12 @@
+         self.dirs = ['D5'] + C.RAY_NAMES
+         t = self.cp['t']
+         if TREAT == 'N1':
+-            eng = json.loads(ENGINE_JSON.read_text(encoding='utf-8'))['textures'][name]
++            eng = engine_rec(name)
+             self.B0, self.dB = np.array(eng['B0']), np.array(eng['dB'])
+-            spec = np.load(self.d / 'spec_H.npy')
+-            X = np.load(self.d / 'X_H.npy')
+-            P = np.load(self.d / 'P_H.npy')
+-            Q = np.load(self.d / 'Q_H.npy')
+-            R = np.load(self.d / 'R_H.npy')
+-            self.comps = [spec + t*P/C.P16, X + t*Q/C.P16, t*R/C.P16]
+-            del spec, X, P, Q, R
++            # LH(kappa) = sum over files of weight * coef[component] * tensor, coef = (1, kappa, kappa^2)
++            self.files = [('spec_H.npy', 1.0, 0), ('P_H.npy', t/C.P16, 0), ('X_H.npy', 1.0, 1), ('Q_H.npy', t/C.P16, 1),
++                          ('R_H.npy', t/C.P16, 2)]
++            self.ncomp = 3
+             self.portal = np.load(self.d / 'portal.npy')
+             self.g4 = self.gR = C.G_COUP
+             self.yhat = self.yhat0
+@@ -107,11 +119,13 @@
+             assert CFG == 'R'
+             fl = n2_flows(name)
+             self.flows = fl
+-            keys = [f'k{k:.4f}_n2' for k in NODES]
++            self.nodes = [C.KAP_REF] if KREF_ONLY else NODES
++            keys = [f'k{k:.4f}_n2' for k in self.nodes]
+             missing = [k for k in keys if k not in fl]
+             if missing:
+                 raise SystemExit(f'N2 nodes missing for {name}: {missing}')
+-            self.comps = [np.load(self.d / f'N2_{k}_H.npy') for k in keys]
++            self.files = [(f'N2_{k}_H.npy', 1.0, i) for i, k in enumerate(keys)]
++            self.ncomp = len(keys)
+             self.portals = [np.load(self.d / f'N2_{k}_portal.npy') for k in keys]
+             self.us = [np.array(fl[k]['u']) for k in keys]
+             gws = np.array([fl[k]['g_w'] for k in keys])
+@@ -121,12 +135,24 @@
+             spread = float(max(np.max(np.abs(gws - gws[0])), np.max(np.abs(yws - yws[0]))))
+             check(f'N2 {name}: g(w) and yhat(w) the same at every node (kappa-independent at one loop)', spread < 1e-12,
+                   f'max spread {spread:.1e}; g(w) {gws[0].tolist()}; yhat(w) {yws[0].tolist()}')
+-        self.QK = {nm: [C.QK_of(A, self.named[nm]) for A in self.comps] for nm in self.dirs}
++        self.QK = {nm: [[0.0, np.zeros((72, 72))] for _ in range(self.ncomp)] for nm in self.dirs}
++        for fn, wt, ci in self.files:
++            A = np.load(self.d / fn)
++            for nm in self.dirs:
++                q_, K_ = C.QK_of(A, self.named[nm])
++                self.QK[nm][ci][0] += wt*q_
++                self.QK[nm][ci][1] = self.QK[nm][ci][1] + wt*K_
++            del A
+         log(f'{name} {TREAT} {CFG}: set up (r_w = {self.r_w:.6e}, r_w/r_w(one family) = '
+             f'{self.r_w/(self.cp["w"]*np.sqrt(C.B1)):.5f})')
+ 
+     def coef(self, k):
+-        return np.array([1.0, k, k*k]) if TREAT == 'N1' else lagrange(k)
++        if TREAT == 'N1':
++            return np.array([1.0, k, k*k])
++        if KREF_ONLY:
++            assert abs(k - C.KAP_REF) < 1e-12
++            return np.array([1.0])
++        return lagrange(k)
+ 
+     def pot(self, k, LH=None):
+         c = self.coef(k)
+@@ -140,9 +166,9 @@
+ 
+     def LH(self, k):
+         c = self.coef(k)
+-        out = c[0]*self.comps[0]
+-        for ci, A in zip(c[1:], self.comps[1:]):
+-            out += ci*A
++        out = np.zeros((5184, 5184))
++        for fn, wt, ci in self.files:
++            out += (wt*c[ci])*np.load(self.d / fn)
+         return out
+ 
+     def rays(self, pot, k):
+@@ -196,7 +222,36 @@
+     return out
+ 
+ 
++def run_kref(name):
++    S = Setup(name)
++    rec = dict(family=S.fd, r_w=S.r_w, points={})
++    OUT['textures'][name] = rec
++    r = S.rc(C.KAP_REF)
++    rec['points'] = {f'{C.KAP_REF:.7f}': r}
++    rec['RC_at_kref'] = r['RC']
++    qd, qc = S.QD5_QC4(C.KAP_REF)
++    rec['Q_at_kref'] = dict(Q_D5=qd, Q_C4=qc)
++    log(f'{name} {TAG} ' + summary(r) + f' | Q_D5 {qd:+.5f} Q_C4 {qc:+.5f}')
++    tasks = []
++    if r['RC']:
++        LH = S.LH(C.KAP_REF)
++        f = S.d / f'MS_{TREAT}_{CFG}_{C.KAP_REF:.7f}_H.npy'
++        np.save(f, LH)
++        del LH
++        pot = S.pot(C.KAP_REF)
++        fp = S.d / f'MS_{TREAT}_{CFG}_{C.KAP_REF:.7f}_portal.npy'
++        np.save(fp, pot.portal)
++        tasks.append(dict(texture=name, treatment=TREAT, config=CFG, label='kref', kappa=C.KAP_REF, LH=str(f),
++                          portal=str(fp), u=pot.u.tolist(), g4=S.g4, gR=S.gR, yhat=S.yhat.tolist(),
++                          yhat0=S.yhat0.tolist(), mu2=S.cp['w']**2, mu02=S.cp['mu2'], r_w=S.r_w,
++                          yhat_max=float(S.yhat0.max())))
++    rec['multistart_tasks'] = tasks
++    dump()
++
++
+ def run(name):
++    if KREF_ONLY:
++        return run_kref(name)
+     S = Setup(name)
+     rec = dict(family=S.fd, r_w=S.r_w, points={})
+     OUT['textures'][name] = rec

@@ -1,0 +1,119 @@
+DEPTH TEST (CHANNEL_SCREEN condition C5) FOR NON-UNIFORM ADJOINT EXCHANGE -- 31 Oct 2026
+Folder: <repo>\spectral_route_2026-09\notes\boson_channel_tests_2026-10-31\depth\
+Tags: [R] record, [C] computed here, [A] derived here, [I] inference. Not refereed. Nothing committed.
+
+GRADE: TUNED. A region exists (it is not OBSTRUCTED), but it has measure well below 1% of a natural prior box.
+It also needs a channel relation that no tested strong-coupling pattern supplies. The binding cost is the H-sector
+window (i)-(iv), which was already known to be thin, plus the extra requirement that c_X10 not sit below the RR couplings.
+
+1. QUESTION
+ Exchanged adjoint bosons from a strongly coupled sector have non-uniform couplings across the PS channels of
+ P = M^dag M. Does any pattern keep D5 the strict global minimum with a light top doublet, with ITER_05's window
+ conditions (i)-(iv), without tuning?
+
+2. MODEL [C] (depth_core.py)
+ - The record's 80 fields: H = symmetric 8x8 Y_R (Delta_R + S, 72 real) and the bidoublet Phi (8 real).
+ - M = [[0, Phi (x) 1_4], [., Y]].
+ - V4 = sum_r (b - c_r) |Pi_r P|^2, with orthogonal PS channel projectors:
+     LL: (15,1,1), (1,3,1), (15,3,1)
+     RR: (15,1,1), (1,1,3), (15,1,3)
+     LR: (6,2,2), (10,2,2)
+     singlets: Sm (Tr P_LL - Tr P_RR) and Sp (Tr P).
+ - c_r = 0 is the spectral quartic b Tr P^2. The uniform su(16) case (SU16) is c_r = kappa b for every channel except Sp.
+ - The analytic gradient was checked against finite differences.
+ - The tuned potential is m_H^2 = -2Q and m_phi^2 = -Ku (up doublet massless at D5).
+ - Depth ratio: Ku^2/(4 Q d), which equals the record's k_u^2/(16Qd).
+
+ Closed forms at D5 (b = 1, linear in c) [C] (channel_coefficients_output.txt, fast_scan.py table):
+   Q  = 1 - (3/8)(c_R15 + c_R153) - c_R3/8 - (c_Sm + c_Sp)/16
+   Ku = 1/2 - c_R3/8 - c_X10/4 - c_Sp/8
+   Kd = c_R3/8 - c_Sp/8
+   d_u = d_d = 1/8 - (c_L3 + c_R3)/32 - c_Sp/16
+ - The LL (15,·), (15,3,1) and (6,2,2) channels do not enter at D5.
+ - (10,2,2) is the only channel that moves the top portal Ku alone.
+ - Ordering (Kd > Ku) needs c_R3 + c_X10 > 2.
+
+3. CONTROL [C] (control.py -> control_output.txt). Reproduces the record exactly.
+ - Uniform su(16) ratio: 1.118122, 1.552202, 7.153191 at kappa = 1.01, 1.03, 1.06. This equals
+   2(4-3k)^2/((16-15k)(4-2k)) to 1e-14. d_eff < 0 throughout, so DOUBLET-DEEPER.
+ - The uniform class ties D5 with E (eta_eff = 0). The control therefore uses the weak window.
+ - The record's L-R example (kappa = 1.03, LR couplings + dc):
+   - ratio 0.9449 / 0.6975 / 0.1801 at dc = 0.10 / 0.15 / 0.30, matching the record;
+   - bounded, and the tuned global minimum is D5 in all three (80-field multi-start);
+   - dc = 0.05 fails depth, as the record says.
+ - Window theorem check (window_theorem_check_output.txt): for family F2 the D5 window widths are
+   0.062487 / 0.124080 at r = 0.8 / 0.95, against ITER_05's (3r-2)/(4+3r) = 0.0625 / 0.1241. There is no window at
+   r = 0.6 or 1.2, as ITER_05 says.
+
+4. GENERAL NON-UNIFORM SCAN [C] (fast_scan.py; outputs fast_scan_*_output.txt, relation_output.txt)
+ Method:
+ - The 10 couplings are drawn independently, log-uniform, around the uniform point c = b.
+ - Conditions:
+   W  = ITER_05 (i)-(iii): D5 beats E, the S-invertible decuplet and the rank-two colour T, with Q > 0;
+   O  = ordering, 0 < Ku < Kd;
+   R  = depth, Ku^2 < 4 Q min(d_rank1, d_unitary), with d_eff > 0;
+   B  = (iv), V4 > 0 on the 80-sphere;
+   G  = the tuned global minimum is D5.
+ - B and G were verified on samples by 80-field multi-start.
+
+  prior box                     W&O         W&O&R       verified B&G     full-pass measure
+  one decade (10^±0.5), Sp free  1.2e-5      5e-6        3/5              ~3e-6
+  one decade, Sp = 0 (su(16))    1.3e-4      3.9e-5      7/15             ~2e-5
+  factor 2 (10^±0.15), Sp free   2.9e-5      9e-6        7/9              ~7e-6
+  factor 2, Sp = 0               8.3e-3      2.8e-3      30/30            ~2.8e-3
+
+ - Given the window and the ordering, depth passes 25-34% of the time. The window itself is the main tuning
+   (ITER_05: width <= 1/7, eta_eff > 0 needs 2c1 + c3 > 3c13).
+ - The B/G failures among depth-passers are large c_X6 or small c_Sm. Either one opens a deeper mixed H-Phi vacuum or
+   an unbounded direction, which the D5-only formulas cannot see.
+ - What depth needs (relation_output.txt). The depth pass rate inside the window rises with t = c_X10/<c_RR> - 1:
+     t < 0:          4-10%
+     t in 0-0.05:    33-56%
+     t in 0.05-0.10: 51-68%
+     t in 0.15-0.25: 71-82%
+     t in 0.25-0.50: 84-92%
+   t is bounded above by Ku > 0. So the region is "the (10,2,2) exchange somewhat (~5-50%) stronger than the
+   Delta_R-sector (RR) exchanges", which is the record's L-R repair, now in the general class.
+14 Nov (record update): the 5-50 % describes where this scan's passers concentrate under its c_Sp = 0 prior, not a necessity: 6.8 % (factor-2 box) and about 27 % (one-decade box) of passers have t < 0, down to t = -0.19 (frontier_survey/REPORT.txt sec. 0 and sec. 8; referee S6).
+
+5. STRUCTURED PATTERNS [C] (patterns.py -> patterns_output.txt; c_r = s f_r, s scanned over 0.2-3)
+ Casimirs used: adj SU(4) = 4, 6 -> 5/2, 10 -> 9/2, adj SU(2) = 2, doublet -> 3/4.
+
+  pattern                         D5 window W?          depth on the window
+  uniform su(16) / u(16)          no (ties E)           (record: ratio > 1)
+  large-N adjoint-only (Sm=Sp=0)  yes, s in 1.125-1.142  FAIL, min ratio 1.80
+  Casimir-proportional            no                    --  (eta < 0 side, as KGT)
+  sqrt-Casimir                    no                    --
+  inverse Casimir (singlets 0/1)  no (closes: (iii) s > 1.2 vs Q > 0 s < 8/7)
+  inverse sqrt-Casimir            yes, s in 1.101-1.166  FAIL, min ratio 1.061
+  1/dim, dim (VMD-like)           no                    --
+
+ - No natural pattern gives both the window and depth.
+ - The patterns that open the window put c_X10 at or below the RR couplings. Inverse weights do this because
+   (10,2,2) has the largest Casimir. Such patterns therefore fail depth.
+ - Casimir-proportional weights would raise c_X10, but they put eta < 0 (E is deeper), so the window fails.
+ - So the needed relation runs against both natural orderings: large Casimir must mean strong coupling in the LR
+   block and weak coupling in the (15,1,3) of the RR block.
+
+6. VERDICT AND CAVEATS
+ - TUNED. A region exists:
+   - inside the H window (i)-(iv);
+   - with c_X10 above the RR couplings by about 5-50%;
+14 Nov (record update): not a necessity: t < 0 passers exist, and with a suppressed chi_minus channel c_X10 at or below the RR couplings passes (frontier_survey/REPORT.txt sec. 0 and sec. 8; referee S6).
+   - with c_X6 not much larger.
+ - Its measure is ~3e-6 to 2e-5 of a one-decade log box and at most ~0.3% of a factor-2 box (su(16) Sp = 0 case).
+ - It needs a declared relation, (10,2,2) stronger than (15,1,3)/(1,1,3)/(15,1,1)_R, which no tested strong-coupling
+   pattern supplies.
+ - [R] With the bundle's SO(6,4) kinetic terms, the LR-block components (6,2,2), (10,2,2) are ghosts and their exchange
+   enters with the opposite sign, which raises Ku. The repair direction is then against the bundle's sign, as in SU16
+   sec. 5.
+ - Scope:
+   - tree level, one family, declared tree masses (the mass-tuned light doublet is the declared class);
+   - linear 80-field arena; (1,2,2) bidoublet only, with no (15,2,2);
+   - the W test uses ITER_05's three-rival theorem, which is valid for couplings to pieces of HH^dag; that is
+     exactly the RR channels here;
+   - B and G were checked by multi-start (12 and 24 starts) and are not proved;
+   - sample counts for the B/G verification are small (5-30).
+ - No pre-registered test is proposed, because the grade is not GENERIC.
+
+FILES: depth_core.py, depth_scan.py, control.py, fast_scan.py, patterns.py, relation.py, and *_output.txt.

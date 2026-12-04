@@ -1,0 +1,77 @@
+TEST PT-A3 - a search built for the aligned Hermitian form: charged sector first, then neutrinos (17 Nov 2026)
+==============================================================================================================
+Author, 17 Nov, after the referee read of Test PT-A2: "Run sign-seeded search" / "let's do 2".
+Written before any search of this test. N = spectral_route_2026-09/notes. Form, classes, engine, data, labels and
+the Yukawa completion: as PROTOCOL_PTA2.txt. Model: working/pta2_models.py (checked by the referee).
+
+WHY
+ PT-A2's frozen global search gives PT-A2 FAILS, yet one acceptable solution is known in classes (++-, -1) and
+ (++-, +1), normal ordering (DISPOSITIONS_PTA2.txt). The engine's search is the wrong tool: its informed starts
+ assume positive H and a full F, and its hops cannot cross the sign sectors of F and G'. The referee's sign-seeded
+ searches had low power. Question: with a search that has power, what fits exist in each class and ordering?
+
+DESIGN IDEA [C, counting]
+ The 13 charged observables (9 masses, 4 CKM) depend on 13 parameters only (h 3, f 3, G' 3, r, s, t_u, t_e) and not
+ on t_D, v126, v_t, sII or the ordering. So the exact charged solutions form a discrete set per signature of H, and
+ they can be enumerated once and reused for all four classes and both orderings. The 5 neutrino observables then
+ have 3 parameters (t_D, v126, v_t) on top of each.
+
+PILOT, DISCLOSED (mechanics and timing only; run before this text was frozen; no search)
+ From the known point, a fit with the five neutrino errors multiplied by 1e6 reaches charged chi2 1e-10, and a full
+ refit from there returns chi2 5.92836. Three perturbations of the known point (scales 0.3, 1.0, 1.0) also reach
+ charged chi2 below 1e-6. One fit takes 0.3-0.8 s. This test is NOT blind: the known solution is the calibration.
+
+STAGE A - charged solutions, per signature sigma in {+++, ++-} (minus sign on family index 2)
+ 8000 starts per signature, rng seeds 30001 (+++) and 30002 (++-).
+  Half "diagonal-informed": a_i = +-m_d,i, b_i = +-m_e,i (signs random), h = (3a + b)/4, f = (a - b)/4, each times
+   exp(0.3 x normal), families permuted at random; (h, f) -> -(h, f) if two or three h are negative; kept only if
+   the signature then matches; the minus family moved to index 2.
+  Half log-uniform: |h|, |f| in [1e-4, 3] GeV, random signs of f.
+  Both halves: s log-uniform in [0.05, 20] with random sign; r = m_t / max|h + s f| clipped to [1e-2, 1e4];
+   G' entries log-uniform in [1e-5, 0.1] with random signs; t_u, t_e, t_D log-uniform in [0.1, 100], random signs;
+   v126 coordinate normal(0, 2); v_t coordinate one of -10, 0, 10 plus normal(0, 1).
+ Fit: engine's fit_one, 600 evaluations, data with the five neutrino errors x 1e6 (NuFIT 6.0, normal-ordering table;
+ the charged data do not depend on the ordering).
+ Kept: admissible end points with charged chi2 <= 9, made distinct by rounding to 0.05 the engine coordinates of
+ h, f, G', r, s, t_u and |t_e|; sorted by charged chi2; at most 1500 per signature (the cap is reported if reached).
+
+STAGE B - neutrino scan, per kept charged solution, per class (sigma, sII in {-1, +1}) and ordering (NO, IO)
+ 12 starts: t_D sign +-1 x 6 draws; |t_D| log-uniform in [0.1, 1000]; v126 coordinate uniform in [-6, 6]; v_t
+ coordinate uniform in [-6, 6] (probability 1/2), else -20 or +20 (1/4 each). rng seed 31000 + 10 x class index +
+ (0 for NO, 1 for IO), class index as in PT-A2. Fit: fit_one, 600 evaluations, full data, record windows, NuFIT 6.0.
+
+STAGE C - per class and ordering
+ The 20 best distinct admissible stage-B end points are polished (3000 evaluations). Then PT-A2's basin hopping
+ (same settings, hop seed 20261117) from the best one.
+
+WORDS (fixed here), per class and ordering, from the best admissible point after stage C
+   PT-A3 FITS        GOOD or ACCEPTABLE, every Yukawa coupling of the completion at most sqrt(4 pi)
+   PT-A3 NOT FOUND   otherwise
+ Calibration, one word for the whole test, from stage B + C in class (++-, -1), normal ordering:
+   CALIBRATED     an end point with chi2 <= 6.5 and lightest mass within 10 % of 3.62e-3 eV is reached
+   UNCALIBRATED   otherwise
+ If UNCALIBRATED, every NOT FOUND is reported as "search without demonstrated power" and nothing more is concluded.
+ If CALIBRATED, NOT FOUND in a class means: no fit near any exact charged solution found; it is still a search
+ result and not a proof (a fit could sit far from every exact charged solution, or stage A could be incomplete;
+ the number of distinct charged solutions and whether the cap was reached are reported for that reason).
+
+REPORTED
+ Stage A: number of admissible end points with charged chi2 <= 9 and <= 1e-3, number distinct, cap reached or not;
+ whether the known point's charged solution is among them (distance in the rounded coordinates).
+ Per class and ordering: best chi2, label; the number of distinct end points with chi2 <= 9 after stage B (distinct
+ by lightest mass to 5 % and delta up to the mirror to 5 degrees); for every FITS: parameters, pulls, lightest mass,
+ delta and mirror, window edges, degrees of freedom counted with pinned edges, Yukawa couplings.
+ No theta_12 update and no free scales in this test: those were done post hoc in PT-A2 and are not repeated unless a
+ new solution appears, in which case they are run post hoc and labelled so.
+
+WHAT THE OUTCOMES WOULD MEAN
+ CALIBRATED and only the known solution: the form has, as far as a search with shown power can tell, one fit; the
+  indication stands as it is, with a better-founded "one".
+ CALIBRATED and new solutions (other classes, inverted ordering, or lower chi2): reported; the predictions of 12.5
+  stop being predictions of the form.
+ UNCALIBRATED: the design failed; said so.
+ Nothing here changes the status of theta-bar: the alignment [H, F] = 0 remains a declared condition.
+ My expectation, written now: CALIBRATED; the known solution in both sII classes of (++-), normal ordering; I do not
+ know about (+++) or inverted ordering.
+
+----- marker: everything above this line is frozen -----

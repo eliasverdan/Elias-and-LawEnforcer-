@@ -1,0 +1,175 @@
+SCOPING SYM: does a P-symmetric start reach D5 / its mirror, or the P-symmetric doublet point? (2 Dec 2026)
+REPORT (written as the run proceeded; complete). VERDICT: SYM-TRAPS.
+
+Files: PROTOCOL_SYM.txt (frozen prefix sha256 22790602...d52a), SYM_FREEZE_WITNESS.txt (16:22:57 local), sym.py
+(sha256 cd2aee20...8cc4, unedited after the freeze), sym_selftest_run1_output.txt / sym_selftest.json (pre-freeze
+controls), sym_run1_output.txt / sym_output.json (run 1, the only full run), freeze_sym.py, probe_timing.py (+ output).
+
+Status
+ - [x] PROTOCOL_SYM.txt written
+ - [x] sym.py --selftest run (controls C1-C6: 8 PASS, 0 FAIL)
+ - [x] freeze witness written
+ - [x] full run 1 started 16:23 local
+ - [x] Q1, Q2 results
+ - [x] Q3 results and verdict (run 1 finished after 4620 s; 8/8 controls PASS in run 1)
+
+Pre-freeze activity (disclosed; also in the witness)
+ - probe_timing.py (engineering probe) was started before the protocol was written and stopped during VC's set-up (the
+   machine was shared with two other Python jobs); it printed only its import time. No Q1-Q3 quantity was seen.
+ - sym.py --selftest (run with DT 0.05, N_MAX 2.5 and larger samples): 8/8 controls PASS. It showed what the controls
+   contain (X P-closed; P_X D5 = mirror with P_X[1,0] = +1; V_F P-invariant and even; VC's doublet ratio 3.527059).
+   Only the run constants were then changed (DT 0.1, N_MAX 2.0, K_OD = K_SO = (1,1,4,1), OD_MAXEV 800), for the
+   measured gradient cost; no prediction was edited.
+ - Baseline: git status of vacuum_caveats_vc, rg_improved_matching_ri and gl_joint_nt4 clean before any run.
+
+CONTROLS (run 1)
+ C1a VC-C4 |V_F(mirror) - V_F(D5)| / |V_fv| = 1.9e-13. PASS.
+ C1b joint re-tuning reproduces VC: s = 2.98337552, m_t^2 = -0.2428280880 m_R^2. PASS.
+ C2  doublet-point depth ratio 3.527059 (VC 3.527059), |grad| 2e-10. PASS. (The brief's "about 3.8" is convention H,
+     3.791; in F at x = 1 VC's and this check's number is 3.527.)
+ C3  X is P-closed (|Pm E - E P_X| = 1.3e-17); P_X is an orthogonal involution; P_X D5 = mirror exactly, P_X[1,0] = +1.
+     PASS. Parity source: the engine content's own Content.parity (W1 fields.py l.112-120).
+ C4  V_F P-invariant (5.6e-13) and even under y -> -y (0) on X. PASS.
+ C5  analytic gradient vs central differences: 9e-11. PASS.
+ C6i damped Verlet at h = 0, DT = 0.1: energy drift 4.6e-4 over t = 20. PASS.  C6ii overdamped flow monotone. PASS.
+ C7  see the end (git status after the run).
+ Note: in run 1 one gradient cost 77 ms (the machine was shared), against 41 ms in the selftest.
+
+Q1 PARITY ON X (x = 1, F)
+ - P_X: s <-> s_L (with sign +1); the Phi block (8) and the Sigma block (8) are each mapped into themselves.
+ - dim X+ = 9, dim X- = 9: (s + s_L)/sqrt2 even, (s - s_L)/sqrt2 odd; Phi 4 even + 4 odd; Sigma 4 even + 4 odd; no
+   leakage between blocks.
+ - |Pi- y|: D5 and mirror 2.1096 = s0/sqrt2 (A = +1, -1); origin 0; VC's recorded doublet-point representative 3.4772
+   = 1.166 s0 (A = 0); its P-even representative y_dp+ (V minimised on X+ from Pi+ y_dp) 0, with V(y_dp+) = V(y_dp) to
+   machine precision and full |grad| ~ 0. So the doublet point's gauge orbit contains a P-even (P-fixed) point: the
+   doublet point is P-symmetric, and VC's representative is P-odd only through its gauge orientation.
+ Against the predictions: P1a AS REGISTERED; P1b AS REGISTERED; P1c AS REGISTERED; P1d AS REGISTERED (both parts:
+ VC's representative has |Pi- y| = 1.17 s0 > 0.01, and the orbit contains a P-even point).
+
+Q2 STATIONARY POINTS OF V ON X+ (59/59 attempts converged; 8 distinct values; eigenvalues in m_R^2; m^2/H^2 = eigenvalue
+/ (H/m_R)^2, (H/m_R)^2 = 4.41e-9 at 3e9 GeV and 4.90e-8 at 1e10 GeV)
+  V/V_fv   location                        P-even block                     P-odd block
+  3.5271   s = s_L = 0, |d| 4.011, Phi     0 neg (2 zero; lowest 0.281)     0 neg (1 zero; next 3.05e-3, then 0.286 ..)
+           [27 copies: every random start that reached a minimum on X+ except five]
+  3.4502   s = s_L = 0, |d| 3.972, Phi     0 neg (lowest 0.274)             1 NEG (-2.96e-3; 3 zero)
+           [a local MINIMUM on X+ that is a P-odd SADDLE: 5 random starts end there]
+  2.2039   s = s_L = 0, |d| 3.279, Phi     1 neg (-0.208)                   1 neg (-0.208)
+  1.5677   s = s_L = 0, |d| 2.526, Sigma   4 neg                            5 neg
+  1.4415   s = s_L = 0, |d| 2.443, Sigma   5 neg                            5 neg
+  0.0874   the line minimum s = s_L = 1.177, d = 0 (V - V_fv = +0.2841 m_R^4, VC's Delta V_M reproduced)
+                                           8 neg (-0.205 .. -0.045)         9 neg (-0.210 .. -0.048)
+  0.0140   the origin                      8 neg (-0.2406, -0.2392), +4.1e-3 (the triplet)
+                                                                            8 neg (same), +4.1e-3
+  0.0139   s = s_L = 0.130, d = 0          9 neg                            9 neg
+ Block mixing (P-even x P-odd) <= 9e-13 everywhere, as P-symmetry requires.
+ Doublet point in units of H^2: its lowest nonzero P-odd eigenvalue 3.05e-3 m_R^2 = 6.9e5 H^2 (3e9 GeV), 6.2e4 H^2
+ (1e10 GeV); the rest >= 0.286 m_R^2 (>= 6.5e7 H^2 at 3e9). The one P-odd zero mode is a flat (gauge-orbit) direction
+ of the orbit, not a tachyon.
+ ANSWER: yes, the doublet point is a local minimum in the P-odd directions (and on all of X); it is the deepest point
+ of X and P-symmetric. The line minimum (the only P-symmetric point with the triplets on) is a saddle with 9 P-odd
+ and 8 P-even tachyons of order 0.05-0.21 m_R^2: the P-symmetric triplet configuration is unstable towards the
+ doublets as fast as towards D5 / mirror.
+ Against the predictions:
+  P2a AS REGISTERED (16 negative eigenvalues near m_t^2, -0.2406 / -0.2392, 8 per block).
+  P2b AS REGISTERED (P-odd negative: 9; P-even negative doublet: 8).
+  P2c FAILED: X+ has a second local minimum, the Phi point at 3.4502 (VC's Phi_diag point), which is unstable only in
+      one P-odd direction (-2.96e-3 m_R^2 = -6.7e5 H^2 at 3e9 GeV). Starts that reach it on X+ leave it through a
+      P-odd direction and (Q3) end at the doublet point.
+  P2d AS REGISTERED (both parts: no P-odd eigenvalue below -1e-6; smallest nonzero 3.05e-3 >= 1e-3).
+
+ Basins on X+ (L-BFGS, i.e. steepest-descent-like, from the 30 random P-even starts): 25 end at the doublet point
+ 3.5271, 5 at the P-odd saddle 3.4502; none at a point with the triplets on. Every local minimum of V on X+ is a pure
+ Phi doublet configuration with s = s_L = 0.
+
+Q3 DYNAMICS FROM A P-SYMMETRIC START (V_inf = V_F + h^2 |y|^2)
+ Method. The overdamped flow (the brief's) is invalid for H <= 1e12 GeV: |m^2| / H^2 ~ 5e7 (3e9 GeV) at the origin.
+ It was run as requested and reads as basin geometry only; its N values (1e-6 to 1e-1 e-folds) are not physical.
+ The physical computation is the full second-order equation y'' + 3 h y' + grad V_inf = 0 at H = 1e12 GeV
+ (h = 0.0221) and 2e13 GeV (h = 0.443), and at h = 0.0221 with the noise of 3e9 / 1e10 GeV as PROXIES for those H.
+ There the H^2 term is <= 2e-8 of the doublet mass; a direct run would need ~1e4 oscillations per e-fold.
+ Endpoint classes (n per cell; the same 4 P-even draws (b) at every H, so the b-samples are 4 independent directions):
+   H [GeV]  method          (a) origin   (a') origin+noise  (b) random P-even   (c) doublet pt
+   3e9      overdamped      other 1/1    doublet 1/1        doublet 4/4         doublet 1/1
+   1e10     overdamped      other 1/1    doublet 1/1        doublet 4/4         doublet 1/1
+   1e12     overdamped      other 1/1    doublet 1/1        doublet 4/4         doublet 1/1
+   2e13     overdamped      origin 1/1   origin 1/1         origin 4/4          origin 1/1
+   1e12     second order    other 1/1    doublet 1/1        doublet 4/4         doublet 1/1
+   2e13     second order    origin 1/1   origin 1/1         origin 4/4          origin 1/1
+   3e9 *    second order    other 1/1    doublet 1/1        doublet 4/4         doublet 1/1   (* proxy, h = 0.0221)
+   1e10 *   second order    other 1/1    doublet 1/1        doublet 4/4         doublet 1/1   (* proxy)
+ D5 or mirror: 0 of 56 trajectories. The left-right order parameter |A| = |s^2 - s_L^2| / s0^2 never exceeded 0.003 on
+ any trajectory (0.000 for every H <= 1e12 GeV), so N_LR = never everywhere.
+ "other" (starts (a) only) is the point V/V_fv = 3.4501, |d| 3.965, A = 0, lying in X-. That is forced: V is even and
+ P-invariant, so -P is a symmetry and X- is invariant; a start with P-even part exactly zero can never leave X-.
+ It is the P-odd-coordinate image of the 3.4502 Phi point of Q2, a saddle of X. With any P-even component it falls to
+ the doublet point, as every (a') start does. This is a measure-zero artefact of the exact-zero start, not a P-broken
+ vacuum.
+ N_break (raw |Pi- y| > 0.5 s0; the brief's measure). It is reached only in starts (a) and (a'): overdamped at 1e-6
+ (3e9), 6e-6 (1e10) and 0.031 (1e12) e-folds; second order at 0.27 e-folds (1e12; t = 12.2 / m_R), proxies t = 25.0
+ (sigma of 3e9) and 22.3-22.4 (sigma of 1e10) / m_R, i.e. a physical N = h t ~ 1.7e-3 and ~4.9e-3 e-folds (ESTIMATE).
+ In all of these A stays 0. The raw P-odd amplitude is the gauge orientation of the growing Phi condensate (a
+ Hermitian vs an anti-Hermitian Phi), not a left-right asymmetry: those endpoints are the P-symmetric doublet point
+ (or the X- saddle). Starts (b) and (c) never reach it. The largest raw P-odd excursion in a (b) run, 0.387 m_R
+ (1e12, second order, b3), came from the slow P-odd tachyon at the 3.4502 saddle (-3e-3 m_R^2); the quench then took
+ that run to the doublet point.
+ H = 2e13 GeV: 2 h^2 = 0.39 m_R^2 > |m_t^2| = 0.24 lifts the doublets, and the D5 vev is lost above 0.22 m_R (VC
+ F16). Every start returns to the P-symmetric origin, in both methods. P is not broken during such inflation on X.
+ Against the predictions:
+  P3a AS REGISTERED (b: 4/4 doublet in the overdamped flow at 3e9, 1e10, 1e12 and in the second-order run and both
+      proxies).
+  P3b AS REGISTERED (D5 + mirror 0 %).
+  P3c FAILED as worded: (a') 4/4 doublet, but (a) 4/4 "other" (the X- saddle 3.4501; forced by the -P symmetry, which
+      I had not anticipated when registering).
+  P3d AS REGISTERED. P3e AS REGISTERED. P3f AS REGISTERED (both methods).
+
+VERDICT: SYM-TRAPS
+ Pools (starts a, a', b): overdamped at 3e9 + 1e10 GeV, n = 12: doublet 0.83, D5/mirror with N_LR <= 3: 0.00. Second
+ order at h = 0.0221 including the proxies, n = 18: doublet 0.83, D5/mirror 0.00. The other 0.17 is the X- saddle
+ from the exact-zero starts (a). Excluding (a), the doublet fraction is 1.00.
+
+WHAT IT MEANS FOR EDS's "P BREAKS WITHIN ABOUT ONE E-FOLD OF THE THROAT"
+ - On X, with K1's one-loop potential at mu = m_R, the claim does not hold. A P-symmetric start does not break left-
+   right symmetry at all (A = 0 throughout). It falls into the P-symmetric doublet point, the deepest point of X,
+   within ~1e-3 to 5e-3 e-folds at H = 3e9-1e10 GeV (ESTIMATE). It stays there: the doublet point is P-stable, with
+   its lowest nonzero P-odd mass^2 = 3.05e-3 m_R^2 = 6.9e5 H^2 (3e9) or 6.2e4 H^2 (1e10).
+ - The argued premise is half right. The P-odd directions ARE tachyonic at the P-symmetric triplet configurations,
+   with m^2 of order -0.05 to -0.21 m_R^2 at the line saddle and -0.24 at the origin. But at the same points the
+   P-even doublet directions are tachyonic at the same rate: m_t^2 ~ -0.24 m_R^2 is fixed by tuning the light Higgs
+   massless at D5. The P-even ones are seeded by the free P-even values (order s0); the P-odd ones only by quantum
+   noise H / 2 pi ~ 1e-5 m_R. So the doublets condense first, and they condense into a P-symmetric orbit.
+ - The worry in the brief is therefore confirmed on X. With an EDS start the universe does not reach D5 or its mirror.
+   It reaches the doublet basin, VC's DOUBLET-DEEPER / light-Higgs problem, now as the generic outcome of the start
+   rather than as a tunnelling or inflationary instability. At H >~ 1e13 GeV it sits at the P-symmetric origin
+   instead, and the D5 / mirror choice (and the walls) is deferred to the end of inflation (not computed).
+ - So the EDS chain "P-symmetric start -> P breaks early -> walls inflated away" is not supported by K1 on X. Both
+   the "breaks early" step and the "lands at D5" step fail. Getting to D5 from such a start would need something not
+   in X at one loop. One example is a positive doublet mass during the start (xi > 1/6). Another would be an H large
+   enough to lift the doublets while the D5 vev survives, but that window does not exist here: the doublets are lifted
+   only above h ~ 0.35 (2 h^2 > 0.24), and the D5 vev is gone above h = 0.22. Thermal effects are a third (not
+   computed).
+
+LIMITS
+ - X is 18-dimensional: Sigma's other components, the full triplets and the sextet are not followed; neither are other
+   P-odd directions. One loop at fixed couplings at mu = m_R. No thermal effects, no running of the light quartic
+   (at fixed couplings D5 is only marginally stable along the light direction: VC-H-VIOLATED, not re-examined).
+ - Homogeneous fields; fixed de Sitter background; the noise is one initial kick, not a Langevin source.
+ - Only the P flat sector (EDS M3). The P' = P.(i 1_4, 1, -1_R) sector was not computed. Remark, not computed: in P'
+   an anti-Hermitian Phi is even, and diag(i v1, -i v2) lies on the doublet orbit, so the doublet point is plausibly
+   P'-symmetric too.
+ - SMALL SAMPLES: 56 trajectories in all, but only 4 independent random P-even directions (b), reused at every H.
+   Support for generality comes from Q2: 30 random P-even L-BFGS starts all end at doublet points (25 at 3.5271,
+   5 at 3.4502).
+ - Untested corner: P-even starts ON the symmetric line with the doublets exactly zero (d = 0) plus noise. There the
+   P-even doublet tachyons (-0.205 m_R^2) and the P-odd ones (-0.210 m_R^2) are seeded by equal noise, and the outcome
+   would be a race. It was not sampled. It is a measure-zero set of P-even values.
+ - The second-order runs at 3e9 and 1e10 GeV are proxies (h = 0.0221 with the right noise). Physical N values there
+   are h_phys t (ESTIMATE). The overdamped N values are not physical below 2e13 GeV.
+ - Runs stop at N_MAX = 2 e-folds and are then quenched; the quench decided the class in the runs with a large quench
+   move (b3 at every H, a' and a). The quench is L-BFGS with gtol 1e-10; its end point was not separately checked
+   for stationarity. The classes rely on (A, |d|, V_F) matching the Q2 points to 1e-4 in V/V_fv.
+ - Compute ran over budget: about 77 min for run 1 (19 min of it VC's set-up), on a machine shared with other jobs.
+
+C7 (no file outside this folder written): git status of vacuum_caveats_vc, rg_improved_matching_ri, gl_joint_nt*,
+ benchmark_check_bv, gauge_loop_so77, gl_mechanisms and scalon_stiffness_two_loop is clean after run 1, as before. The
+ frozen hashes re-verified after the run: prefix 22790602...d52a, sym.py cd2aee20...8cc4. PASS.
+Only one full run was made; nothing was recomputed after it. Not refereed.

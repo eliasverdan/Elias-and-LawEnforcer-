@@ -1,0 +1,487 @@
+REFEREE REPORT -- "The signature transition: re-derivation, tests and integration" (NOTE.md, 13 Oct 2026)
+Referee: independent (complex metrics / KSW allowability, QG path integrals, spectral triples)
+Material read: NOTE.md (both the 14:17 and the revised 14:39 version); st_common.py, ST03-ST06, ST09,
+ST10 (+ ST01/02/07 logs, ST08 run1-3 logs/JSON, ST09 dev + run1 logs); drafts/signature_transition_section.tex
+(14:17 and 14:39), drafts/retractions.tex, drafts/restatement_insert.tex; RESULTS_2026-09-18 (Q1),
+RESULTS_2026-09-24 (G.1-G.4); literature_extract.txt items 1-4, 6.
+NOTE: the project files changed while this review ran (ST08 N = 60 finished 14:36; ST09 rerun 9/9 at 14:38;
+NOTE.md and the LaTeX section revised at 14:39). Comments below refer to the 14:39 versions unless marked.
+Referee scratch scripts (not project files):
+  <home>\AppData\Local\Temp\claude\<project>\
+     <session>\scratchpad\referee\  (r1*.py, r3*.py; list in Section 8)
+Tiers below: CORRECT / CORRECT WITH CAVEAT / WRONG.  "MUST-FIX" = must change before the note is cited.
+
+======================================================================================================
+0. SUMMARY OF MUST-FIX ITEMS (details in the numbered sections)
+======================================================================================================
+M1  ST06.d2 is a hard-coded pass (rec.add(..., True, ...)). The claim it carries -- "every convergent
+    family ends on a slice where F/i is positive definite, i.e. (10,0)" (NOTE 0.3(a), 4.1, 4.3; LaTeX
+    prop:kinetic(3); restatement_insert.tex) -- is untested and too strong: the limit can be degenerate
+    (F/i only positive SEMIdefinite; referee R1.g: smallest eigenvalue 1.7e-8 at theta = 3.1415), and the
+    end slice is not unique (complex-orthogonal rotations of the tetrad family converge and end elsewhere,
+    R1.f; even inside the SO(3)-covariant class the scalar block can be boosted, R1d, so "V+ (+) iV-" holds
+    only up to an SO(1,1) choice of (ell, conformal)). Provable: any limit slice has Re F = 0 and F/i >= 0,
+    so the geometric (6,4) slice is never a limit. The 14:39 revision ("inside the SO(3)-covariant
+    ansatz") narrows the claim but keeps "positive definite" and the hard-coded check.
+M2  The tetrad ("canonical") contour converges in Feynman-de Donder gauge (alpha = 1, beta = 1/2) but in
+    none of the other five covariant gauges tested: it diverges already at theta = 2 (referee R1.e), and a
+    contour search found no convergent local contour at all in three of them (R1c). The note's gauge
+    caveat ("in other gauges the shift sector changes; the conformal sector's sign does not") is untested
+    and understates this. The pencil's failure, by contrast, is robust across the gauges scanned (R1.d,
+    R1c: no gauge in the scan rescues it at theta = 1.1, 1.2; de Donder is the best gauge near pi/3).
+M3  (Largely resolved during the review.) In the logs present at 14:21, ST09.7a FAILED ("rerun after
+    ST08") and ST08 had no N = 60 saddle, while NOTE 4.6 and the LaTeX already stated both as shown. The
+    14:36-14:38 runs supply N = 60 and ST09 9/9 (classical 6.64e11 vs one-loop bound 1.6e3), and the quoted
+    e^{8.7e11}, e^{6.6e11} now match the N = 60 table. Remaining: NOTE 4.4 says "the path-independent
+    integral decides allowability" for N >= 10, but that integral is only NECESSARY (NOTE 3.6 says so);
+    allowability at N >= 10 rests on Janssen's slow-roll A (margin 0.976 at N = 60) and on the untested
+    condition arg a > 0 along the extremal curve. Label it "supported", not "shown". The 0-form/one-loop
+    numbers themselves are fine. Lesson: do not write results into the note before the run that supports
+    them has finished.
+M4  "No real structure in the interior for ANY fibre contour" (NOTE 4.2, Thm thm:no-interior(1)) needs
+    three stated hypotheses: (a) the axiom J D J^-1 = lam D itself -- with the equally natural
+    J D J^-1 = -D^dagger for non-normal D, a local J exists at EVERY theta (referee R3b; Section 3.7);
+    (b) J local (order-zero condition) or a compact base -- otherwise non-local antiunitary J with
+    J D J^-1 = e^{i th/2} D exist on R^4 at every theta (R3.a); (c) J fibre-preserving -- otherwise ST10.c's
+    own necessary condition is PASSED in the interior by a natural fibre contour (tetrad lines +
+    pencil-phase conformal mode; R3.b). ST10.c also mixes vector and covector phases (Section 3.5).
+M5  Internal contradiction: Prop. prop:ko-agree / NOTE 3.4 say "every convergent contour ... (6,4) at
+    fibre level ... KO 6", but Prop. prop:endpoint-free / ST05.g say fibre-level limits realise every
+    inertia (p,10-p), i.e. KO classes 10-2p mod 8 (0, 2, 4, 6 all occur).
+M6  "Nor by degeneration" (Prop. prop:bh, tier [P]) rests on the brief's "Route 1", which NOTE row P4
+    says is not in the repo and was not re-verified. Tier must be lowered or the clause removed.
+M7  Theorem prop:allowable: "the Gaussian int_Gamma e^{-F(x,x)} d^N x is the same on all of them" is
+    false with Lebesgue d^N x on the graph chart (it equals pi^{N/2}/det(1+iY)); the invariant statement
+    uses the holomorphic volume form dz_1..dz_N restricted to Gamma (which is what ST05.e computes).
+M8  Novelty claims in NOTE 6 ("new, citable") that are restatements: the V+ (+) iV- endpoint is the 18 Sep
+    Q1 result (R_phys = R_n, Q_E = G(R_n.,.)) written on the KSW path, i.e. the standard tensor Wick
+    rotation plus GHP; the lambda = -1/4 "coincidence" is the same inequality 1 + 4 lambda < 0 twice;
+    the black-hole S^2-phase obstruction is in Liu-Quintin-Afshordi 2411.19311 Sec. 6.2 and Chen-Turiaci
+    2309.03478 App. A (both in the note's own literature extract).
+
+======================================================================================================
+1. Q1 -- ST06 / NOTE 4.3: the derivative factor and the convergent contour
+======================================================================================================
+VERDICT: CORRECT WITH CAVEAT for the convergence criterion; WRONG AS WORDED for "every convergent
+family ends on V+ (+) iV-" and for the canonical status of the tetrad contour beyond Feynman gauge.
+
+1.1 Derivation of c(k) and of the two-endpoint criterion -- correct (for local contours, minimal gauge).
+  - The Fierz-Pauli symbol in ST06.fp_symbol is -(1/2) x the standard FP Lagrangian; adding the de Donder
+    term -v.v (v = h.k - (1/2) k tr h) gives -(1/2) c(k) G(h,h) identically (checked by hand and by the
+    script, 1.8e-15). The overall sign convention (S_E = +(1/2) c F, positive on TT) is the standard
+    Euclidean one, so "allowable = Re > 0" is the right orientation.
+  - Reality structure: for an x-independent real slice Gamma with basis b_a, h(x) = phi^a(x) b_a with
+    phi^a real, so phi^a(-k) = conj phi^a(k). The k/-k pair contributes c(k) w^dag F w with F complex
+    symmetric, and Re(c w^dag F w) = w^dag Re(cF) w because w^dag (Im F) w is real. So per mode the
+    condition is Re(c(k) F|Gamma) > 0 as a real symmetric matrix. Real k gives arg c in [-theta, 0] with
+    both ends attained (k spatial, k temporal), and for theta < pi every e^{i psi}, psi in [-theta, 0], is
+    a positive combination of 1 and e^{-i theta}. Hence "iff Re F > 0 and Re(e^{-i theta}F) > 0". Correct.
+  - Implicit hypotheses that must be stated in NOTE 4.3 and Prop. prop:kinetic: (a) the slice is the same
+    at every x (a local contour; momentum-dependent rotations are excluded -- NOTE 4.1 "Remains" says
+    this, but 0.3(a) and 4.3 state the result without it); (b) the gauge is Feynman-de Donder
+    (alpha = 1, beta = 1/2), i.e. the operator is minimal and every component carries the same c(k).
+  - Pencil numbers reproduced: on V- the pencil has F = e^{-i theta/2}, so Re(e^{-i theta}F) = cos(3theta/2),
+    failing for theta > pi/3; the tetrad contour has F = e^{i theta/2} E (centre of the window). Referee
+    R1.a reproduces ST06 (pencil worst eigenvalue +0.035 at theta = 1.0, -0.040 at 1.1).
+
+1.2 Gauge dependence -- the de Donder qualifier is NOT adequate as written (MUST-FIX M2).
+  Referee R1 (r1_gauge_and_endpoint.py) adds the general covariant gauge-fixing term
+  (1/alpha) |h.g^-1 k - beta k tr(g^-1 h)|^2 (alpha also complex) and samples ~190 real momentum directions:
+  - The pencil's failure is gauge-robust in this family: best worst-eigenvalue over alpha in [0.05, 10],
+    beta in [-1, 1.5], gauge-parameter phase in {0, -th/2, -th, th/2}: -0.099 (theta = 1.3), -0.137 (2.0),
+    -0.061 (2.8). Good for the note: "the pencil diverges" is not a de Donder artefact.
+  - The tetrad contour's success is NOT gauge-robust. Worst Re-eigenvalue at theta = 2.0:
+      (alpha,beta) = (1,1/2): +0.270 | (0.5,1/2): -0.048 | (2,1/2): -0.024 | (1,0): -0.459 | (1,1): -1.177
+    and already at theta = 1.0, (1,1) gives -1.410 and (0.1,1/2) gives -1.955. So "the contour singled out
+    by the kinetic term is the tetrad-real slice" is a Feynman-gauge statement. The note's sentence "in other
+    gauges the shift sector's kinetic form changes; the conformal sector's sign does not" is untested and
+    misleading: in a general gauge the pure-trace coefficient is c[-3 + (1-4beta)^2/alpha] (R1e confirms:
+    -2 in de Donder, +1 at (0.25, 1/2), +15 at (0.5, 1)); only the existence of ONE negative direction in
+    the (theta_ab(k), k_a k_b) scalar sector is gauge invariant, and away from de Donder that direction is
+    k-dependent (non-local in x).
+  - R1c (faster rerun, ~190 momentum directions): the pencil's threshold stays at pi/3 across the gauge
+    scan -- at theta = 1.0, 1.1 the best gauge IS de Donder (+0.035, -0.040), at 1.2 the best is -0.071.
+    A search for ANY convergent local contour at theta = 2 (tetrad lines with free phases and random graph
+    deformations, Nelder-Mead, 10 restarts) found none in gauge (alpha, beta) = (1, 0) (best -0.32; tetrad
+    -0.46) nor in the nearby gauges (0.5, 1/2) (best -0.008; tetrad -0.048) and (2, 1/2) (best -0.017;
+    tetrad -0.024); the remaining cases were stopped for time. Suggestive only: away from
+    Feynman gauge a convergent LOCAL contour may not exist near the Lorentzian end, in which case the KSW
+    interpolation of the field contour is itself a gauge artefact and needs the non-local contours of
+    NOTE 4.1 "Remains".
+  - The exhibited divergent mode (ST06.b2: h01 at k = (1,0,0,0.05)) is within 5.0% of the gauge plane
+    {k (.) xi} (R1.b). It is a near-pure-gauge direction, the analogue of A_0 in Feynman-gauge QED, whose
+    real Lorentzian Gaussian also diverges with a uniform Feynman i-epsilon. Exhibit a trace-sector mode.
+  - The physical spin-2 sector converges on the pencil for every theta < pi: the spatial TT polarisations
+    lie in the static block (F-phase theta/2, window centre); R1.c gives min Re-eig > 0 at all sampled
+    theta. The pencil's divergence lives in the shift (gauge) and trace (conformal) directions only. The
+    note should say this; it sharpens the claim.
+
+1.3 "Every convergent family ends at theta = pi on a slice where F/i is positive definite, i.e. (10,0); inside
+    the SO(3)-covariant ansatz that slice is V+ (+) iV-" (14:39 wording; the 14:17 wording "must end on
+    V+ (+) iV-" was stronger) -- TOO STRONG AS WORDED (MUST-FIX M1).
+  - ST06.d2 is rec.add("ST06.d2", ..., True, ...): a hard-coded pass. The "per-line window width pi - theta"
+    argument only covers slices on which F is diagonal.
+  - Even inside the SO(3)-covariant class the end slice is not unique: a complex-orthogonal "boost"
+    exp(i s X) mixing the two SO(3) singlets (ell and the conformal line) keeps F, convergence and SO(3)
+    covariance (R1d: convergent on [0, pi) for s = 0.3, 1.0) and ends on W+ (+) iW- with
+    W+ = static + (cosh s ell + sinh s c), W- = shifts + (sinh s ell + cosh s c). "V+ (+) iV-" is right only
+    for the phase-line ansatz with the lines fixed, or up to this SO(1,1) choice.
+  - A correct general statement (short proof the note can use): let Gamma(theta) be convergent for theta < pi
+    and Gamma(theta_j) -> Gamma_pi in the Grassmannian (subsequences exist by compactness). With F|Gamma = A + iB,
+    A > 0 and cos(th)A + sin(th)B > 0; in the limit A_pi >= 0 and -A_pi >= 0, so Re F|Gamma_pi = 0 and
+    B_pi >= 0. Hence F/i is positive SEMIdefinite on any limit slice; the geometric slice (F/i of inertia
+    (6,4)) is excluded. That part of the note's claim is right and is the robust content.
+  - Non-uniqueness: in de Donder gauge the criterion depends only on the Gram matrix, which is invariant
+    under complex-orthogonal maps R in O(F,C). R1.f applies R = exp(i s X) (X mixing h12 with h01) to the
+    tetrad family: F is unchanged to 4e-15, convergence holds at theta = 2, 3, pi - 1e-3, and the theta = pi
+    end slice has basis vectors that are neither "static real" nor "shift imaginary". The set of
+    non-degenerate end slices is the 55-dimensional orbit O(10,C)/O(10) of Euclidean real forms of F_pi/i,
+    of which V+ (+) iV- is one point.
+  - Degenerate limits occur: R1.g takes s(theta) = -ln(pi - theta); each member converges, but the limit
+    plane has F/i with smallest eigenvalue 4e-2, 3.5e-3, 5.1e-6, 1.7e-8 at theta = 3.0, 3.1, 3.14, 3.1415.
+    So "positive definite (10,0)" is not forced; the KO-6 conclusion of NOTE 3.4/4.3 holds only for
+    non-degenerate limits (state this as a hypothesis).
+  - Fix: "Every convergent local family has Re F = 0 and F/i >= 0 on any limit slice; for non-degenerate
+    limits F/i is positive definite, so the limit is a Euclidean real form of F_pi/i (one O(10,C)-orbit);
+    the tetrad family ends on V+ (+) iV-. The geometric (6,4) slice is never a limit."
+  - Same fix needed in NOTE 0.3(a), 4.1 ("the endpoint is forced: F/i must be positive (10,0)"), 4.3 and in
+    the LaTeX Prop. prop:kinetic(3) (which already restricts the V+ (+) iV- identification to the tetrad
+    contour, but keeps "positive definite").
+
+1.4 What the result is (context the note should give).
+  In holomorphic Lorentzian components the tetrad contour is CONSTANT along the KSW path: e_0 = e^{-i th/2} d_0
+  and d_0 = e^{-i(pi-th)/2} d_t give e_0 = -i d_t for every theta, so "frame components real + conformal x i"
+  is the Euclidean field contour (h_tt real, h_tj imaginary, h_ij real, trace x i) held fixed while the base
+  slice rotates. This is the standard tensor Wick rotation plus GHP, and it is exactly the 18 Sep Q1 result
+  (R_phys = R_n, Q_E = G(R_n.,.)), whose frozen setting already used the de Donder factorisation
+  G(dh, dh). The note's "derivative-factor correction" is therefore a KSW-path restatement of Q1 plus one
+  genuinely new observation (the pencil, i.e. Test G's covariant path used as a field contour, diverges for
+  theta > pi/3 once momenta are included). NOTE 6 should list it that way (M8).
+
+1.5 Smaller points on ST06.
+  - ST06.a1/a2 are labelled "proved" but are random-point numerical checks of a polynomial identity (fine
+    in practice; label V or cite Schwartz-Zippel). a2 passes with 7.7e-13 against a 1e-12 tolerance.
+  - "Centring the full-kinetic window selects the tetrad contour" (NOTE 4.1, ST06.c3): centring
+    (F = e^{i th/2} x real positive) holds on the whole O(F,C)-orbit of the tetrad contour, so it selects a
+    class, not a slice; and it is a Feynman-gauge statement (1.2).
+
+======================================================================================================
+2. Q2 -- ST05 / NOTE 4.1: the graph lemma and fibre-level boundary limits
+======================================================================================================
+VERDICT: CORRECT (lemma and boundary-limit claim), with three caveats on the scripts and one on wording.
+
+2.1 The lemma is right. If Re F|Gamma > 0 and v = iw in Gamma with w in Gamma_0, then F(v,v) = -F(w,w) < 0, so
+  Gamma meets i Gamma_0 trivially, R^20 = Gamma (+) i Gamma_0, and Gamma is the graph of a unique real Y. With
+  F|Gamma_0 = 1, F((1+iY)x,(1+iY)y) = x.y - Yx.Yy + i(x.Yy + Yx.y), so Re F|Gamma_Y = 1 - Y^T Y > 0 iff ||Y|| < 1.
+  The allowable set is the open operator-norm ball in End(Gamma_0) (dimension 100): convex in this affine
+  chart, contractible in any description. The LaTeX proof (Thm prop:allowable) is the same and is sound.
+2.2 Caveats.
+  (a) ST05.d2 ("transversality") is circular: it builds every test slice as (1+iY) x (random real basis
+      change), i.e. as a graph by construction, then recovers Y. The comment "perturbed" is not implemented.
+      The lemma is carried by the one-line argument above, not by the check. Relabel or replace (e.g. random
+      real 10-planes in R^20 filtered by Re F > 0).
+  (b) ST05.g never constructs a slice: it tests cos(theta/2) > 0 on the diagonal matrices diag(e^{+-i th/2}).
+      The claim is nevertheless true: rotating p of the (mutually F-orthogonal) tetrad lines by e^{-i th/2}
+      realises exactly that Gram matrix, so at theta -> pi every inertia (p, 10-p) of F/i is a boundary
+      limit of fibre-allowable slices. Say so in the script.
+  (c) MUST-FIX M7: "the Gaussian int_Gamma e^{-F(x,x)} d^N x is the same on all of them" (Thm prop:allowable)
+      is false with Lebesgue measure in the graph coordinate x (it equals pi^{N/2}/det(1+iY)). ST05.e
+      correctly includes det(1+iY), i.e. the holomorphic volume form dz_1 ^ ... ^ dz_N restricted to Gamma.
+      The statement must say so. (ST05.e is then the identity det F|Gamma_Y = det(1+iY)^2, not a test.)
+2.3 Wording. "Allowable" for a field slice (Re F|Gamma > 0, st_common docstring) is the note's own notion
+  (convergence of the ultralocal Gaussian), not KSW allowability, which for a complex quadratic form on a
+  real space is sum |arg lambda_i| < pi. Read literally as KSW, the pencil (phases +-theta/2 on 10 lines)
+  and the tetrad contour (theta/2 on 10 lines) both have sum = 5 theta, "allowable" only for theta < pi/5.
+  NOTE 0.2 ("the fibre form is allowable along the whole path") and the LaTeX Thm prop:allowable title
+  should use "convergent"/"Re-positive" for slices and reserve "allowable" for the base metric g_theta.
+2.4 The boundary-limit claim (NOTE 4.1 "limits of allowable contours realise F/i of every signature") is
+  correct and important; it contradicts Prop. prop:ko-agree's "(6,4) at fibre level" (M5, Section 5).
+
+======================================================================================================
+3. Q3 -- ST10 / NOTE 4.2: no real structure in the interior "for any fibre contour"
+======================================================================================================
+VERDICT: CORRECT WITH CAVEAT -- true under the note's axiom J D J^-1 = lam D for J local and
+fibre-preserving; as written it has three loopholes (non-local J, 3.3; base-fibre mixing J, 3.4; the
+choice of axiom, 3.7) and ST10.c has a convention error (3.5). MUST-FIX M4.
+
+3.1 The local argument is sound. For J = C o conj acting pointwise (J d_mu J^-1 = d_mu on a real base),
+  J D J^-1 = e^{+i th/2} C conj(g^0) C^-1 d_0 + C conj(g^j) C^-1 d_j; matching gives C conj(g^j) C^-1 = lam g^j and
+  C conj(g^0) C^-1 = lam e^{-i th} g^0; squaring (all (g^mu)^2 = 1) gives lam^2 = 1 and lam^2 e^{-2i th} = 1, so
+  theta in {0, pi}. ST10.b checks exactly this (SVD null space, 40 x 1440 grid) and is fine.
+3.2 J composed with a real coordinate map (claimed in the ST10 docstring for (b), but NOT implemented in
+  (b)). It survives in 4D, by an argument the note should add: at the symbol level the condition is
+  conj(c(Mk)) = lam^2 c(k) for a real invertible M. The image cones force arg lam^2 = theta, and then
+  (Mk)_0^2 = |lam|^2 |k_s|^2 -- a rank-1 form equal to a rank-3 form, impossible. (In 1+1 dimensions the
+  swap x^0 <-> x^1 does give a J at every theta, so the conclusion is genuinely dimension-dependent.)
+3.3 Loophole 1: non-local J. Referee R3.a constructs, at theta = 0.4, 1.3, 2.2, 3.0,
+  J psi(k) = |det dm|^{1/2} C(k) conj psi(m(k)), m(k0, ks) = (sgn k0 |ks|, |k0| ks/|ks|) (an involution), with
+  C(k) unitary and C conj(D(m(k))) C^-1 = e^{i th/2} D(k) to 4e-12 on 800 samples. On L^2(R^4) (x) C^4 this is
+  an antiunitary J with J D J^-1 = e^{i th/2} D at EVERY theta (J^2 = +-1 can be arranged by setting
+  C(m(k)) = eps conj(C(k))^-1 on half of momentum space). So "admits no antilinear J" is false without a
+  locality hypothesis. Two ways to close it, either of which the note should state:
+    - the order-zero condition [a, J b* J^-1] = 0 for a, b in C^infinity(M) forces J b* J^-1 to be a
+      multiplication operator, i.e. J local (covering a diffeomorphism), reducing to 3.1-3.2; or
+    - on a compact flat torus (the setting of ST06.g) every antiunitary J with J D^2 J^-1 = lam^2 D^2 must map
+      the eigenvalue labelled (a,b) = (n_0^2, |n|^2) to (b,a) with equal multiplicity; the multiplicities
+      n1(a) r3(b) and n1(b) r3(a) differ (e.g. (0,1): 6 vs 2; 50 of the 100 pairs with a,b < 10, R3.c), so
+      no J exists at all. This spectral proof is stronger than the note's and needs no locality.
+3.4 Loophole 2: J mixing base and fibre. "Since the momenta are real ... whatever the fibre contour" uses
+  only horizontal covectors, which is valid if J covers a FIBRE-PRESERVING map (then M preserves the
+  horizontal covectors and 3.2 applies). If J may cover a diffeomorphism of Y^14 mixing base and fibre,
+  ST10.c's own necessary condition (total symbol congruent to its conjugate up to a phase) is PASSED in
+  the interior by a natural slice: the "hybrid" contour = tetrad lines + conformal mode at the pencil phase
+  chi = (pi - theta)/2. With covector phases {-th, 0, 0, 0} (base) and {0 x9, +th} (fibre), the multiset is
+  symmetric under negation; R3.b finds congruence distance ~1e-16 at theta = 0.3, 0.8, 1.0, 2.0. This
+  contour is fibre-convergent for all theta < pi and full-kinetic convergent for theta < pi/3.
+3.5 ST10.c convention error. It combines base phases of g^-1 (covector form) with vertical phases of
+  G_v = F/sqrt(g) (VECTOR form). The symbol squares to the inverse metric, so the vertical phases must be
+  negated. As coded, the hybrid contour spuriously fails (distances 0.15-1.0); with consistent conventions
+  it passes (3.4). The pencil and tetrad verdicts do not change (distance 0.501 at theta = 1.0, 1.000 at 2.0
+  either way), so the printed results stand, but the test is wrong in general.
+3.6 Further remarks. (i) Complex coordinate changes: g_theta on the real base is the restriction of the
+  holomorphic Minkowski metric to the slice t_c = e^{-i(pi-th)/2} x^0. Rotating the base slice back makes D
+  Euclidean with a real structure. So "no real structure in the interior" depends on the base contour in
+  exactly the way NOTE 0.3(b) says the brief's fibre statement depends on the fibre representative. With
+  the base contour fixed, the statement is fine; the note should say it is fixed. (ii) D_theta is not
+  self-adjoint (or even normal) for 0 < theta < pi, so "spectral triple" and "real structure" are used
+  outside Connes' axioms. The "twisted" lam != +-1 is the note's extension; say so once.
+  (iii) "The symbol-level test confirms this for both the pencil and the tetrad vertical slices" (NOTE 4.2)
+  is accurate, but it is not evidence for "any fibre contour" (3.4).
+3.7 Loophole 3 (definitional; the most important conceptual caveat). Any antilinear J maps the operator of
+  g to that of conj(g): C o conj sends D_theta to e^{+i th/2} g^0 d_0 + g^j d_j, the Dirac operator of g_{-theta}
+  (KS: complex conjugation exchanges the two Shilov-boundary copies). Demanding J D J^-1 = lam D therefore
+  demands conj(g) proportional to g, which holds only at the real endpoints -- the "theorem" is close to a
+  restatement of the definition. For a non-normal D the natural condition is the adjoint intertwining
+  J D J^-1 = -D^dagger, which reduces to the usual one where D is anti-self-adjoint (theta = 0). Referee R3b
+  (r3b_adjoint_twist.py): the local J = C o conj with C conj(g^mu) C^-1 = g^mu (unique, J^2 = -1) satisfies
+  J D_theta J^-1 = -D_theta^dagger at every theta (symbol level, 15 angles x 50 momenta, 1e-14). So "the full
+  triple has no real structure in the interior" holds for the note's chosen axiom (J D J^-1 = lam D,
+  |lam| = 1) and fails for this equally natural one. NOTE 4.2 and Thm thm:no-interior must name the axiom
+  and say that the interior has no accepted definition of a real structure (D_theta is neither self-adjoint
+  nor Krein-self-adjoint there).
+
+======================================================================================================
+4. Q4 -- ST09 / NOTE 4.5 and 4.7: scalaron symbol; black-hole interior
+======================================================================================================
+4(a) Jordan-frame R + R^2 conformal sector. VERDICT: CORRECT WITH CAVEAT.
+  - S_E^(2) = -3 Mbar^2 int[(d sigma)^2 + (box sigma)^2/M^2] is right (sqrt(g)R -> 6(d sigma)^2 after parts,
+    R -> -6 box sigma; ST09.6a1 confirms with sympy up to a total derivative). The split 1/k^2 - 1/(k^2+M^2)
+    is right.
+  - Obstruction: for each direction of c (phase psi in [-theta, 0]), arg[c(1 + c/M^2)] runs over [2psi, psi]
+    as |c| grows, so the symbol's phases fill [-2 theta, 0]. A single rotation of one real field works iff
+    this arc is narrower than pi, i.e. iff theta < pi/2. The threshold is exact; ST09.6b's grid (theta in
+    {1.0, 1.4} unobstructed, {1.7, 2.0, 2.8} obstructed, five radii) is consistent with it.
+  - Caveat on wording: the obstruction is for the single-field fourth-order formulation. Any second-order
+    two-field formulation evades it, including the JORDAN frame with the auxiliary scalar
+    (f(R) -> f(chi) + f'(chi)(R - chi)), which is related to the Einstein-frame pair by a local linear change
+    of variables. "The KSW interpolation exists only in the Einstein frame" should read "only in a
+    second-order (two-field) formulation". The Einstein-frame check (ST09.6b) is right: the symbols
+    3 Mbar^2 e^{i th/2} c (conformal x i) and e^{i th/2}(c + M^2) (scalaron, real) have phases in
+    [-th/2, th/2].
+  - The same caveat applies to NOTE 4.3 / Prop. prop:a4-decay(1) (Weyl^2): the single-field
+    fourth-order spin-2 Gaussian has no local contour for theta >= pi/2 (the argument is robust: the TT
+    plane for k in the (0,3) plane is spanned by real tensors, and c(k1)^2 = -1, c(k2)^2 = +1 there); an
+    auxiliary massive spin-2 (ghost) formulation is not covered.
+  - NOTE 4.5 (V): the background phases -0.535 (N = 1) ... -0.069 (N = 20) match ST09.6c and the ST08 JSON.
+    The conclusion "different objects, no identity" is fair.
+
+4(b) Black hole (Kantowski-Sachs interior). VERDICT: CORRECT WITH CAVEAT; not new; one clause unsupported.
+  - The argument is right and in fact stronger than stated. In the real coordinate basis the metric is
+    diagonal, so the KSW lambda_i are the diagonal entries; the two S^2 entries t^2, t^2 sin^2 theta have
+    arg 2 arg t each, so allowability already needs |arg t| < pi/4 (4|arg t| < pi), and any path from t > 0
+    around t = 0 must leave that wedge. ST09.8b only evaluates the S^2 sum at arg t = pi/2 (= 2 pi) and the
+    full sum on one circle; fine as an illustration.
+  - Stated hypothesis (two-sphere real) is essential and correctly flagged; 2511.23338's maps (ii)
+    (t -> i tau, r -> i rho, theta -> i delta) satisfy the criterion precisely by complexifying the angles.
+  - Not new: per the note's own extract (item 6C), Liu-Quintin-Afshordi 2411.19311 Sec. 6.2 make the same
+    S^2-phase argument for a complex interior (the sum reaches 2 pi at a quarter turn, for any path around
+    the branch cut), and per item 4.5 Chen-Turiaci 2309.03478 App. A note that a complex radial contour
+    around r = 0 would violate the criterion. NOTE 6 lists "the black-hole obstruction" as new (M8).
+  - MUST-FIX M6: "Degeneration through det g = 0 is the route the brief's Route 1 had already closed"
+    (NOTE 0.5, 4.7) and "nor by degeneration" (Prop. prop:bh, tier [P]) rest on material that NOTE row P4
+    says is not in the repo and was not re-verified.
+  - "By Birkhoff's theorem there is no smooth spherically symmetric vacuum cap at the singularity": true for
+    holomorphic metrics (complexified Schwarzschild, K = 48 M^2/r^6 with complex M), but say "holomorphic
+    Birkhoff" and keep "spherically symmetric" explicit; it does not exclude caps that break the symmetry.
+
+======================================================================================================
+5. Q5 -- Overclaims and tier errors (sentence by sentence; 14:39 versions)
+======================================================================================================
+5.1 The three items singled out in the brief
+  (a) "KO agreement iff n = 0 mod 4" (NOTE 0.4, 6; ST06.e2; Prop. prop:ko-agree). Arithmetic CORRECT: the
+      Lorentzian DeWitt form at lambda = -1/2 has inertia (N-n, n) for n >= 3 (n-1 shifts plus one negative
+      direction 1 + lambda n < 0 in the diagonal block -- a one-line proof the note should give instead of
+      the n <= 6 numerical check plus "formula otherwise"), and (q - p) for (N-n, n) vs (N, 0) agree mod 8
+      iff 2n = 0 mod 8. OVERCLAIM: "so the spacetime dimension 4 is special" -- the same holds for
+      n = 8, 12, ...; it is the statement that Cl(N-n, n) and Cl(N,0) are Morita equivalent, and it is
+      conditional on the endpoint being (N,0) (M1, M2) and on the Clifford-module reading of the fibre.
+  (b) "The Euclidean contour carries the CCM total KO 2 = 10" (NOTE 0.4, 4.2, 6; Prop. prop:ko-agree).
+      Arithmetic CORRECT (ST10.a verifies additivity with 128 x 128 gammas: 4 + 6 = 10 = 2 mod 8). Its
+      meaning depends entirely on identifying the DeWitt fibre's Clifford module with the CCM finite space
+      (the programme's premise), and (10,0) and (6,4) are already Morita equivalent, so it says no more than
+      "the GHP-rotated Euclidean fibre has the Lorentzian fibre's KO class". Present as a consistency
+      observation, not as a result. The LaTeX cites Barrett2007 for the Euclidean value; Barrett's total is
+      the Lorentzian 0 (the note's own table says so) -- citation mismatch.
+  (c) "Mottola's measure-level sign flip ... exactly at lambda = -1/4, the record's Pati-Salam threshold"
+      (NOTE 0.4, 4.6 tier (P), 6; ST09.7c; rem:measure; restatement_insert.tex). TAUTOLOGY presented as a
+      finding: both are the sign of the same eigenvalue 1 + 4 lambda of the same form G_lambda on the trace
+      (the PS branch is where the Lorentzian inertia goes (7,3) -> (6,4), i.e. the trace direction turns
+      negative). Tier: the arithmetic is P; "the framework's measure supplies the GHP-type rotation" is a
+      literature claim resting on Mottola 1995 equations transcribed through a summarising fetch (the
+      extract warns the convention of his C must be checked; the 1990 Mazur-Mottola paper was read as an
+      abstract only), and on identifying the measure's DeWitt parameter with the action's lambda. Label C
+      (cited), not P, and drop "new, citable" (NOTE 6).
+5.2 Further overclaims in NOTE.md
+  - 0.2 "Item (3) also replaces Test G's 'deformation assumption' with a reason." The phase-matching step
+    ("conformal phase = phase of the coordinate-real shifts") is itself a requirement, not a consequence of
+    the identity G(k.xi, k.eta) = (1/2)(k.k)(xi.eta); NOTE 4.1 concedes that item (3) "does not decide between
+    the pencil and the tetrad contour" (on the tetrad contour all ten lines, shifts and conformal included,
+    have the same phase theta/2); and the contour it selects (the pencil) diverges with momenta for
+    theta > pi/3 (4.3). The better "reason" for Test G's deformation at fibre level is the note's own
+    convexity lemma (any two fibre-convergent paths with common ends are homotopic). Rephrase.
+  - 0.2 / LaTeX Thm prop:allowable title: "the fibre form is allowable along the whole path" -- KSW
+    terminology misapplied (Section 2.3).
+  - 0.3(a), 4.1, 4.3: M1, M2 (and "the contour singled out by the kinetic term is the tetrad-real slice":
+    Feynman-gauge only, and only up to O(F,C)).
+  - 0.3(b), 4.2 "for any fibre contour", tier P/V: M4.
+  - 0.4 / 3.4 "every convergent contour carries ... KO 6, whether (6,4) at fibre level or (10,0) ...; and it
+    is robust": M5 (fibre-level limits have every inertia), plus M1 (degenerate limits have no KO class).
+  - 0.5 / 4.7 "Degeneration through det g = 0 is the route the brief's Route 1 had already closed": M6.
+  - 3.3 "The geometric slice's interior group is the ADM group, the 'shadow' the 18 Sep Q1.3 prediction
+    had expected": fair as a cross-reference, but Q1.3 concerned the joint stabiliser of G_eta and Q_E
+    (which turned out to be 21), not the stabiliser of F on the geometric slice; say they are different
+    objects. so(5) + so(3) here is the stabiliser of a form with three distinct phase blocks.
+  - 4.1 "centring ... selects the tetrad contour": selects an O(F,C)-class, in Feynman gauge (1.5).
+  - 4.3 "Non-perturbative trace ... not defined on the second half of the KSW path": the TRACE with
+    f = e^{-x} diverges; the function theta -> Tr e^{-tD^2} has an analytic continuation past pi/2 (the
+    continued a0 term plus exponentially small Poisson terms). Say "not defined as a trace".
+  - 4.4 "Every history from 1 to 60 e-folds is allowable" (Shown V): see M3 (necessary condition only for
+    N >= 10).
+  - 4.5 "The KSW interpolation therefore exists only in the Einstein frame": only in a second-order
+    two-field formulation (Section 4(a)).
+  - 4.6 (V) one-loop bound: now supported by ST09.7a (run1). The bound uses |ln(V(phi_2)/V(phi_60))|
+    = 0.32 as the change of ln(volume); with the Hubble 4-volume (H^-4) it doubles, with the comoving volume
+    e^{3N} it is ~174. The conclusion (<< 1e11) is robust to that choice, but "< 1e4" is not; quote it as
+    "<= 1e6 for any reasonable volume".
+  - 6 "New, citable": see M8. Of the eight items, the genuinely new ones are (i) the KSW-path form of the
+    record's Euclideanisation with the derivative-factor observation that the pencil (Test G's path as a
+    field contour) diverges for theta > pi/3, (ii) the convexity lemma (standard Siegel-domain-type fact,
+    but useful here), (iii) the endpoint-only real structure statement once its hypotheses are stated (M4).
+5.3 LaTeX draft (signature_transition_section.tex) and inserts
+  - rem:pencil-record: "Here it is fixed by the phase condition and, as Proposition prop:allowable shows,
+    by allowability." WRONG cross-reference: Thm prop:allowable shows the convergent set is a ball;
+    Prop. prop:endpoint-free shows allowability does NOT fix the Lorentzian end. Delete "by allowability".
+  - Thm prop:allowable [P]: M7 (measure in the Gaussian statement).
+  - Prop. prop:kinetic [P]: needs "x-independent slices" and "Feynman-de Donder gauge (alpha = 1,
+    beta = 1/2)" in the statement; item 3 "positive definite" -> "positive semidefinite, definite for
+    non-degenerate limits"; the [P] tier currently rests on a hard-coded check.
+  - Prop. prop:a4-decay [P]: add "single-field (fourth-order) formulation" to item 1.
+  - Thm thm:no-interior [P] item 1: name the axiom J D J^-1 = lam D (Section 3.7) and add the locality
+    (order-zero) and fibre-preserving hypotheses, or replace the locality step by the torus multiplicity
+    proof (Section 3.3); item 3's "twisted" structure needs the same axiom statement.
+  - Prop. prop:ko-agree [P]: M5; Barrett citation; "n = 0 mod 4" fine as arithmetic.
+  - Prop. prop:nb-saddles [C] item 4 "The extremal-curve test agrees": only run at N = 2, 6; say so.
+  - rem:measure [C]: tautology (5.1(c)); cite Mottola 1995, not only MazurMottola 1990.
+  - Prop. prop:bh [P]: M6; add the 2411.19311 precedent; the wedge |arg t| < pi/4 is the sharper statement.
+  - Sec. sigtrans-status: "proved or verified as marked" cannot stand until M1, M4-M7 are fixed.
+  - restatement_insert.tex (optional insert for the restatement paper): "convergence forces the rotation
+    to persist to the Lorentzian end, where the integration slice is V+ (+) iV-, the observer's
+    polarisation" inherits M1 and M2 (gauge, uniqueness); "Corollary cor:conformalsign becomes ... the
+    conformal mode must turn with the shifts" overstates (it is the phase-matching requirement); the last
+    paragraph is the 5.1(c) tautology. Do not apply as written.
+  - retractions.tex item 5: "B-L is broken spontaneously at m_R anyway" is a non sequitur as a reason to
+    retract a black-hole evaporation claim; "unsupported" suffices. Item 7 inherits M4/M5.
+
+======================================================================================================
+6. Q6 -- Consistency with the record
+======================================================================================================
+6.1 "The brief's Results 2-3 restate the 18 Sep Q1 and the 24 Sep Test G.1." VERDICT: CORRECT for Result 3,
+    PARTLY for Result 2.
+  - Result 3: Q1.2-Q1.4 established R_phys = G_eta^-1 Q_E = R_n (an involution, +1 on static + ell, -1 on
+    shifts + conformal), stabiliser so(6) + so(4), and Q_E = G(R_n.,.); G.1 wrote the covariant path
+    P(theta) = 1 (+) e^{-i theta}, commuting with so(6) + so(4) and ending on Q_E. The pencil
+    F/e^{i th/2} = Q_E|V+ (+) e^{-i th} Q_E|V- is that path (ST03.g, 25 points to 1e-13; the referee's
+    derivation below agrees). Fair.
+  - Result 2: only its endpoints are in the record (Q1.1: G_eta(A h A^T, A k A^T) = G_delta(h,k) with
+    A = diag(i,1,1,1)). The interior statements (not real up to a phase; Re F (9,1), Im F (6,4); block
+    determinants; the 30-degree drift of the negative direction) are new. "Most of Results 2-5 was already in
+    the record" is fair only if itemised: Result 4's table is in Reading A/restatement; Result 5's windows
+    of width pi/2 and the two-option selection are new.
+  - The record also anticipates the derivative-factor point: Q1's frozen setting already used the de Donder
+    factorisation G(d h, d h) and the coordinate Wick rotation acting on derivatives, and its conclusion
+    R_phys = R_n is the statement that the convergent (Euclidean) slice, written in Lorentzian components,
+    is V+ (+) iV- with F/i = Q_E (Section 1.4). NOTE 0.3(a)/6 should cite Q1 for that endpoint.
+6.2 The remark on Test G's orientation (NOTE Sec. 1). VERDICT: FAIR, with one wording fix.
+  - Check: on the KSW path x^0 is related to Lorentzian time by t_c = e^{-i(pi - th)/2} x^0 (Feynman
+    direction: t_c = -i tau at theta = 0, consistent with sqrt(det g) = e^{i th/2}). Components transform as
+    h(x^0-comps) = A h_L A^T with A = diag(e^{-i phi}), phi = (pi - th)/2 -- Test G's T. The pencil in
+    holomorphic Lorentzian components is static and ell real, shifts and conformal multiplied by e^{+i phi}:
+    V+ (+) e^{+i phi} V- = P(phi)^-1 applied to the real Lorentzian slice, ending at V+ (+) iV- at the
+    Euclidean end. So Test G's P is the component-map (pullback) orientation and the field contour is its
+    inverse, as the note says. The record's wording is ambiguous (both P and P^-1 "end on Q_E"), but "the
+    same orientation on the shifts as the time rotation [which multiplies the shifts by e^{-i theta}]"
+    supports the note's reading. Co-rotation is invariant under inverting both, and G.4's verdict (the
+    weight is set by the lapse contour; the fibre orientation only touches the prefactor branch) stands.
+  - Wording fix: "The field contour that converges along the Feynman rotation turns the other way" -- the
+    pencil converges only at FIBRE level; with momenta (the note's own 4.3) it diverges for theta > pi/3,
+    and the momentum-convergent tetrad contour does not turn at all in Lorentzian components (it is the
+    constant slice V+ (+) iV-, Section 1.4). Say "the fibre-level field contour (the pencil)".
+6.3 Other record points.
+  - NOTE 4.3 "the record identifies the fibre form with the kinetic form (18 Sep Q1 setting)" -- correct
+    (Q1 frozen block: "G_{-1/2}(d_lambda h, d^lambda h)").
+  - Test G G.1 recorded the deformation to a covariant path as an assumption; on the KSW path the
+    geometric slice is not even fibre-convergent (Re F has inertia (9,1)), so the "physical path" of G.1 was
+    never a convergent family; the convexity lemma is what licenses the deformation at fibre level (5.2).
+
+======================================================================================================
+7. Script-level findings not covered above, and minor points
+======================================================================================================
+7.1 "Suite totals: 97/97 checks pass" (NOTE 2) counts one hard-coded pass (ST06.d2) and one circular check
+    (ST05.d2); ST05.g and ST05.e are identities rather than tests. Say so, or fix them (Sections 1.3, 2.2).
+7.2 ST10 docstring item (b) says "J = C o conj, possibly composed with a real coordinate map"; the code
+    solves only C conj(gamma) C^-1 = mu gamma (no coordinate map). Either implement the M-twisted version or
+    cite the rank argument of Section 3.2.
+7.3 ST10.c: vector/covector phase mismatch (Section 3.5). Also the test is a necessary condition only.
+7.4 NOTE 2, "Each failure was a check-logic or tolerance error, not physics ... two test constructions in
+    ST09": the ST09 dev failure (7a) was missing ST08 data, not a test construction.
+7.5 NOTE 3.6: "The brief's range -0.1 to -0.37 corresponds to N = 4-15": -0.37 lies between N = 2 (-0.476)
+    and N = 4 (-0.311), i.e. N ~ 3. Trivial.
+7.6 ST06.g2's pass condition (grow[2] > 1e3*grow[1] > 1e3*grow[0]/1e3) is a chained comparison that
+    reduces to grow[2] > 1e3 grow[1] and 1e3 grow[1] > grow[0]; it passes, but state the intended growth
+    law exp(t |cos theta| q^2) directly.
+7.7 Checks labelled "proved" that are numerical samplings (ST06.a1/a2, ST09.6b Einstein part, ST04.b's
+    phi-grid, ST05.a-c grids): harmless where an analytic argument exists (it does in each case), but the
+    tier column should then cite the argument, not the sample.
+7.8 Things I checked and found right (no action): ST01 coefficients (incl. det -3 e^{-2i theta}); ST02 inertia
+    (analytic from the block determinants); ST03.a identity (lambda = -1/2 essential) and the sympy pencil
+    identity; ST04 KO labels and convention table; ST05.d1 (1 - Y^T Y); ST06.f1 (C^2 = c^2 h12^2, h12 is TT
+    for k in the (0,3) plane); ST07 (a4 = (1/360)(-18 C^2 + 11 E4), gamma = 0; 125/4 from E = +R/4); ST08
+    numbers in NOTE 3.6/4.4 against ST08_saddles.json and ST08_table.md (N = 1 ... 60, ln|Psi|^2 differences
+    8.743e11 and 6.637e11); ST09.6a/7b; the Kantowski-Sachs diagonal-entry reading of KSW (KS Thm 2.2).
+
+======================================================================================================
+8. Overall assessment and recommended order of fixes
+======================================================================================================
+The note is careful where it re-derives the brief's linear algebra: every fibre-level identity I checked
+(path, mode blocks, item-(3) identity, pencil, stabilisers, KO table, graph lemma, a4 without R^2, saddle
+numbers) is right, and its main negative verdicts on the brief (retire the black-hole story, "alpha ~ 17" is
+the onset, Result 6 concerns a declared sector, "PS persists through the interior" is representative-
+dependent, the pencil diverges once momenta enter) survive scrutiny. The weaknesses are in the positive
+claims it substitutes: they are stated without hypotheses they need (local contours, Feynman gauge,
+non-degenerate limits, the real-structure axiom, locality and fibre preservation of J), one key check is
+hard-coded, two items are tautologies presented as findings, and several "new, citable" items are already in
+the record or the literature. Recommended order:
+  1. Rewrite NOTE 0.3(a)/4.1/4.3 and Prop. prop:kinetic with the hypotheses and the semidefinite endpoint
+     theorem of 1.3; replace ST06.d2 by a real test (e.g. the O(F,C) and degenerate families of R1.f-g, and a
+     Grassmannian-limit check); add the gauge scan (or restrict every sentence to Feynman gauge).
+  2. Restate Thm thm:no-interior / NOTE 4.2 with the axiom, locality (or compact base, with the torus
+     multiplicity proof) and fibre-preservation hypotheses; fix ST10.c's phase convention; drop "for any
+     fibre contour" or prove it in the fibre-preserving class only.
+  3. Remove the fibre-level half of Prop. prop:ko-agree / NOTE 3.4 (M5); demote "n = 0 mod 4 makes 4
+     special" and "CCM total" to remarks; recast the lambda = -1/4 item as one inequality, tier C (cited).
+  4. Fix M6 (Route 1), M7 (holomorphic volume form), the rem:pencil-record cross-reference, the
+     "allowable" terminology for slices, the Barrett citation, and NOTE 4.4's necessary-vs-sufficient logic.
+  5. Rewrite NOTE 6 "new, citable" (M8) and do not apply restatement_insert.tex as written.
+Referee scratch scripts used: r1_gauge_and_endpoint.py (R1.a-g), r1c_fast_gauge.py (R1c), r1d_so3_endpoint.py
+(R1d), r1e_trace_coeff.py (R1e), r3_dirac_loopholes.py (R3.a-c), r3b_adjoint_twist.py (R3b); outputs quoted
+above (r1c_output.txt holds R1c). No project file was edited.

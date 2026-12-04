@@ -1,0 +1,27 @@
+def run_kref(name):
+    S = Setup(name)
+    rec = dict(family=S.fd, r_w=S.r_w, points={})
+    OUT['textures'][name] = rec
+    r = S.rc(C.KAP_REF)
+    rec['points'] = {f'{C.KAP_REF:.7f}': r}
+    rec['RC_at_kref'] = r['RC']
+    qd, qc = S.QD5_QC4(C.KAP_REF)
+    rec['Q_at_kref'] = dict(Q_D5=qd, Q_C4=qc)
+    log(f'{name} {TAG} ' + summary(r) + f' | Q_D5 {qd:+.5f} Q_C4 {qc:+.5f}')
+    tasks = []
+    if r['RC']:
+        LH = S.LH(C.KAP_REF)
+        f = S.d / f'MS_{TREAT}_{CFG}_{C.KAP_REF:.7f}_H.npy'
+        np.save(f, LH)
+        del LH
+        pot = S.pot(C.KAP_REF)
+        fp = S.d / f'MS_{TREAT}_{CFG}_{C.KAP_REF:.7f}_portal.npy'
+        np.save(fp, pot.portal)
+        tasks.append(dict(texture=name, treatment=TREAT, config=CFG, label='kref', kappa=C.KAP_REF, LH=str(f),
+                          portal=str(fp), u=pot.u.tolist(), g4=S.g4, gR=S.gR, yhat=S.yhat.tolist(),
+                          yhat0=S.yhat0.tolist(), mu2=S.cp['w']**2, mu02=S.cp['mu2'], r_w=S.r_w,
+                          yhat_max=float(S.yhat0.max())))
+    rec['multistart_tasks'] = tasks
+    dump()
+
+

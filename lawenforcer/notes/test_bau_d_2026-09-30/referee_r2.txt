@@ -1,0 +1,207 @@
+Test BAU-D (protocol v2) -- independent referee report, round 2 (30 September 2026)
+
+VERDICT: READY WITH FIXES (four MAJOR findings, six MINOR; each fix is a few lines or one small evaluation phase)
+
+Scope. I read the v2 protocol (above the marker), the three rewritten scripts, fix_log_r1.txt and
+dry_controls_v2_output.txt, and I probed the v2 certification and aggregation functions on hand-built evidence
+(r2_logic_probe.py). I checked the disclosure against the recorded JSON (r2_disclosure.py) and followed the v2
+synthetic dry run (dry3) to its end: 112 stage-1 jobs, 1 boundary point, 7 leading candidates and 7 stage-2 jobs, no
+failures. It ended "UNDECIDED" in both histories, with strict-reading misses of 4/4 in each. Scratch files are in
+NOTES/referee_scratch/ (r2_*.py, r2_*_output.txt). I evaluated no T0 point in any cell chart.
+
+The round-1 findings are implemented as the fix log says: known points, cross-history EMPTY, the known-point
+diagnostic, stage 2, clamping and the c <= p assertion, boundary points, witnesses/gap/tier, NO-FLOOR, golden C3,
+eval_point without the fast path, and the seed checks. The problems below are new ones, and most sit in the v2
+rules themselves.
+
+------------------------------------------------------------------------------------------------------------------
+Your question (fix log (e)): may the whole-history void stay a reported "strict reading"?
+------------------------------------------------------------------------------------------------------------------
+Yes. With controls in 25 cells, cross-history EMPTY checks in all 56 cells and stage 2, some stage-1 contradiction
+is close to certain: the v1 synthetic run had 6 of 8, and your own prior is 50 %. A miss next to the edge, which is
+expected, would then void deep and well-confirmed exclusions elsewhere, so a decisive void would make the test
+uninformative by construction. The replacement is acceptable, but only under three conditions:
+ - it must obey its own rule ("an exclusion counts only if both stages exclude and no control contradicts it"),
+   which it does not yet (MAJOR 1);
+ - it must use the cross-history control on the run's own points (MAJOR 2);
+ - it must be gated by the reliability the run itself measures (MAJOR 4).
+
+------------------------------------------------------------------------------------------------------------------
+MAJOR 1. Certification loopholes: a FAIL with no search behind it, stage-1 EMPTYs that are already contradicted
+still become candidates, and mixed stage labels count as confirmation.
+------------------------------------------------------------------------------------------------------------------
+What. Sec. 1.4 certifies FAIL when "both stage labels are FAIL or EMPTY ... and the cell has accepted points in
+history h". cell_status implements this as "if pts: FAIL". candidate() checks s1, strict passes, reaches and the
+diagnostic, but never nonempty. The probes (r2_logic_probe_output.txt), calling the module's own functions:
+ (1) Both stages EMPTY, and the only accepted point is an evaluated recorded point with R_hi 0.05. The status is
+     FAIL, excluded ("certified"), although contradicted() = True. The searches never reached the accepted region,
+     and the whole certification rests on one recorded point. This can happen wherever a cell has recorded points
+     but no same-history known point at or above R_thr/10, since the diagnostic then cannot fire. It is realistic
+     in the thin cells with one or two known points, such as D4 M4, D6 M2 and D7 M3.
+ (2) s1 EMPTY while the cell is known non-empty, then s2 FAIL. The cell is a leading candidate (probe 2b: candidate
+     True before stage 2), and the status is FAIL, excluded, although contradicted() = True. The run's own
+     leading_candidates() behaves the same way (r2_phase_probe_output.txt): H2 D1 M0 is stage-1 EMPTY while the H1
+     search accepted a point there, and it is still chosen for stage 2. The v2 dry run did the same in practice: 5
+     of its 7 leading candidates (H1 D2, D6 and D7 M0; H2 D1 and D4 M0) were stage-1 EMPTY cells that the other
+     history's search had already shown to be non-empty.
+ (3) s1 FAIL, s2 EMPTY. The status is FAIL, excluded: stage 2, with twice the samples, never found the accepted
+     region, so it confirms nothing.
+Why it matters. In (1) and (2) the decisive reading counts exclusions that the protocol's own contradiction test
+flags. In (1)-(3), one search or none supports the exclusion. That breaks the fix log's rule and sec. 5's scope
+statement ("two independent searches ... found no point reaching R_thr/3 or no accepted point").
+Fix.
+ - FAIL (excluded) requires s1 = s2 = FAIL.
+ - EMPTY (excluded) requires s1 = s2 = EMPTY and the cell not non-empty.
+ - Any mix, or EMPTY labels in a non-empty cell, is NOT-CERTIFIED with the reason "a stage missed the accepted
+   region".
+ - candidate() also requires not (s1 = EMPTY and nonempty), so no stage-2 job is spent on a contradicted EMPTY.
+ - Add probes (1)-(3) to C3, each with the golden answer NOT-CERTIFIED.
+
+------------------------------------------------------------------------------------------------------------------
+MAJOR 2. The run's own passes are never evaluated in the other history, although C2 shows that cross-history
+strictness is common.
+------------------------------------------------------------------------------------------------------------------
+What. v2 evaluates the recorded seeds and decisive known points in both histories. C2 then found that six of the
+eight H2 seeds, and H2's decisive known points in D4 M2 and D4 M3, are strict passes in H1. The run applies no such
+check to its own search results. An H1 cell can be certified FAIL while the H2 searches found strict passes in the
+same cell that were never evaluated in H1. Acceptance is history-independent, so such points are accepted in H1;
+only their H1 R is unknown, and the C2 evidence says it often passes.
+Why it matters. This is the cheapest and most potent control available, and it is exactly the logic v2 already
+adopts for recorded points. Without it the likely false exclusions in H1 (H2 passes more often: 106 against 30
+strict passes in Test BAU-S) go untested.
+Fix. Add phase B' (after stage 1, before candidates are chosen) and phase D' (after stage 2):
+ - for every cell that is FAIL or EMPTY in history h, evaluate in h the other history's strict passes in that cell,
+   plus its three highest-R_hi accepted points there;
+ - if a pass sits on a chart edge, evaluate it in h's excluded neighbours too;
+ - count the results as points of the cell (not as search points) in cell_status, contradicted() and the
+   diagnostic of MINOR 5.
+ This costs tens of exact evaluations, a few minutes.
+
+------------------------------------------------------------------------------------------------------------------
+MAJOR 3. ROBUST can be declared when the two histories' delta dependences point in opposite directions.
+------------------------------------------------------------------------------------------------------------------
+What. Sec. 2 asks only that "some delta bin lies in both histories' high sets and some in both low sets". The high
+set is measured against the history's lowest robust pass, the low set against its highest edge. A bin that is in
+both high sets and a bin that is in both low sets therefore need not form a witness pair in either history; one
+bin can even sit in all four sets.
+Probe (r2_logic_probe_output.txt):
+ - H1 is DEPENDENT/MAJOR with D0 high and D7 low; H2 is DEPENDENT/MAJOR with D6 high and D1 low, the opposite halves
+   of the delta range.
+ - aggregate() returns ROBUST = True, carried by D3 (edge 2 meV) and D5 (robust pass 2.6 meV) in both histories.
+ - Yet no pair (a, b) has a robust gap of at least 1 meV in both histories; D3 against D5 gives c < p in each.
+Why it matters. Sec. 5 reads ROBUST as "the statement does not depend on the declared thermal history". Here the
+two statements contradict each other.
+Fix.
+ - ROBUST for DEPENDENT iff some pair (a, b) has Sigma(c_{h,a}) - Sigma(p^rob_{h,b}) >= 1 meV in both histories.
+ - Print the common pairs in the verdict line.
+ - Add this probe to C3 (golden: not ROBUST).
+
+------------------------------------------------------------------------------------------------------------------
+MAJOR 4. The decisive reading needs a reliability gate, and the reported miss count is diluted.
+------------------------------------------------------------------------------------------------------------------
+What.
+ - Stage 2 is the same algorithm as stage 1, with other seeds and one more Sobol step. The two stages share their
+   blind spots, such as thin acceptance slivers and multimodal R. Two agreeing searches are strong evidence only if
+   one search rarely misses in this regime.
+ - The run measures that miss rate, but does not use it: r_h = the fraction of history h's leading candidates whose
+   stage-1 exclusion ends up contradicted (by stage 2, a boundary point, a cross-history point or a known point).
+ - "misses m/n" divides by all stage-1 exclusions. Most of them are never tested (no stage 2, no known point), so it
+   understates the miss rate.
+ - The v2 dry run shows what r_h can be. Stage 2 overturned every leading candidate, including D0 M0, which both
+   histories' stage-1 searches had called EMPTY; stage 2 found accepted points there with R_hi up to 2.7. So r_h = 1
+   in both histories. Its TINY sizes exaggerate, but this is the quantity the decisive reading has to respect; v1
+   would have certified that EMPTY.
+Why it matters. Suppose r_h = 0.3. For a second search of similar power, roughly one surviving exclusion in ten is
+still false, and a four-cell prefix holds a false exclusion about a third of the time. Correlated blind spots make
+this worse. The headline DEPENDENT/MAJOR, and ROBUST, would still be printed.
+Fix.
+ - Print r_h, and m over the tested exclusions: stage-1 exclusions with at least one independent check (stage 2, a
+   known point of h, the other history's search of the cell for EMPTY, or a recorded, cross-history or boundary
+   point).
+ - Report r_h also over the last cell of each phase-B prefix alone. That is the cell that sets c, and overturns
+   concentrate there.
+ - Pre-register a gate: if r_h > 0.2 (over all leading candidates, or over those last cells, whichever is larger),
+   history h's decisive reading is its strict reading. (A softer version: cap the tier at MINOR and turn its T codes
+   into U.)
+ - This keeps your design, and voids a history exactly when the measured reliability says the second search is not
+   enough.
+
+------------------------------------------------------------------------------------------------------------------
+MINOR findings
+------------------------------------------------------------------------------------------------------------------
+5. The known-point diagnostic uses only the recorded R_hi of history h (known_same). Probe (4): an evaluated
+   other-history recorded point with R_hi 0.2, against a search best of 0.01, leaves the cell FAIL. By the
+   diagnostic's own logic (>= R_thr/10 and more than 1.5x the searches' best), every non-search point of h should
+   count: evaluated recorded points of either history, cross-history points (MAJOR 2) and boundary points.
+
+6. Boundary points.
+ - Only strict passes act as sources. Accepted points with R_hi >= R_thr/3 on a chart edge disprove a neighbour's
+   FAIL by the same continuity argument; add them as sources.
+ - Sec. 1.3 says the sources are "the stage-1 strict passes and seeds", but the code uses every strict point of the
+   cell, evaluated decisive known points included. Align the text with the code.
+
+7. column() raises AssertionError in the main process after every phase has run, which loses the JSON (only the
+   checkpoint survives). Catch it and write "Test BAU-D: BROKEN" together with the JSON.
+
+8. C3 gaps. Add:
+ - probes (1)-(3) of MAJOR 1 and the ROBUST counterexample of MAJOR 3;
+ - FLAT in both histories with different k (not ROBUST), and NO-FLOOR in both (ROBUST);
+ - a DEPENDENT grid whose robust witness column differs from its p witness column.
+ leading_candidates, boundary_tasks, update_nonempty and the strict reading (misses, tested, sgrids) live in
+ bau_delta_run.main, so C3 never runs them. Move them into bau_delta_common and test them on fake evidence.
+
+9. Disclosure (sec. 0.2): adequate in substance. H2's decisive known points in D4 M5, D5 M2, D5 M3 and D5 M6 are the
+   seeds' own records (r2_disclosure_output.txt), so the only new facts are D4 M2 (m_1 2.825 meV) and D4 M3
+   (3.735 meV), as stated. Two additions:
+ - State what is fixed before the run:
+   - H1 has C codes in D4, D5 and D7, and H2 in D2, D4 and D5;
+   - H1's lowest robust pass is at most 1.501 meV, so H1/MAJOR needs k* >= 3 in some column;
+   - H2's lowest robust pass is at most 2.815 meV, so H2/MAJOR needs k* >= 4 (c = 4 meV gives a gap of 1.70 meV;
+     c = 3 meV only 0.25 meV).
+ - Consider evaluating all 72 known points outside D2 in both histories (144 evaluations) instead of the 30
+   decisive ones. That removes the selection "decisive = largest R_hi", which was made after seeing C2, at
+   negligible cost.
+
+10. Smaller points.
+ - The synthetic dry run mixes T0 facts into synthetic evidence. The T0 known points make 25 cells non-empty, and
+   their recorded R_hi enter reaches and the diagnostic. Its statuses therefore test code paths, not a coherent
+   texture; say so when citing it.
+ - The verdict line prints witnesses even for labels other than DEPENDENT; print "-" there.
+ - C2 records how many seeds are strict in the other history, but not how many decisive known points are.
+
+------------------------------------------------------------------------------------------------------------------
+Checked and found correct
+------------------------------------------------------------------------------------------------------------------
+- Phases A-D run in the stated order.
+  - Leading candidates are the longest candidate prefix per history and column, chosen after phase B, and stage 2
+    runs on exactly those cells.
+  - Evidence only accumulates (points are appended, nonempty only turns on, the diagnostic can only move from fail to
+    pass as search points are added), so candidacy and the final status stay consistent.
+  - Phase D evaluates stage-2 edge passes in stage-1-excluded neighbours, which continues the check down a prefix.
+  - In the dry run, phase B evaluated the H2 D2 M0 pass that sits at delta = 214 deg in H2 D3 M0, and it came out
+    strict there (R_hi 1.98). That is the round-1 continuity case, now handled. The aggregation, the strict reading
+    and the verdict line all ran through.
+- Boundary points.
+  - boundary_tasks, run on fake evidence (r2_phase_probe_output.txt), maps an m_1-edge pass, a delta-edge pass and a
+    corner pass to the right neighbours and coordinates (1 - 1e-12 or 0 on the crossed edge, the other coordinate
+    kept).
+  - boundary_targets covers edges and corners.
+  - to_chart clips to [0, 1 - 1e-12], and the neighbour's point is the same physical point to about 1e-12 in m_1
+    and 3e-11 deg in delta.
+  - There are no chains, and the grid edges (124 and 364 deg, 1e-7 eV, 6.5 meV) have no neighbours.
+- Clamping keeps c <= p for every column: passes lie only in non-excluded cells, and under the RV variants a strict
+  pass implies R_hi >= R_thr, so it can never sit in an excluded cell either.
+- The code matches sec. 1.4 and sec. 2 wherever the text itself is sound: the known-point diagnostic, contradicted(),
+  the witnesses, the gap and robust gap, the tier, DESI, the global edge, the strict reading as specified, and the
+  rule variants with the primary exclusions.
+- C3's golden values are right for every listed case (checked by hand): 13 status cases, 8 grids, 5 aggregate
+  checks.
+- Sec. 0.2's known-point table (counts and largest R_hi per cell and history) matches my independent tabulation of
+  the recorded JSON (round 1, cell_table_output.txt) in all 25 cells.
+- C2 dry run: 11 seeds and 40 decisive known points reproduced (point 2.2e-16, R 2.4e-11), all accepted in the other
+  history. recorded_eval_points gives 46 points in 25 cells (51 minus 5 seeds that are also decisive).
+- Plumbing.
+  - The scan seeds are checked per job.
+  - There are 7168 distinct scan seeds, disjoint from the earlier tests'.
+  - C1 checks restoration within the same worker, and require_controls compares the source hash.
+  - eval_point records an exception instead of raising it.

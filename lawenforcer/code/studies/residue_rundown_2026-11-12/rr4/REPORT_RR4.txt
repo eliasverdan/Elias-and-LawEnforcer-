@@ -1,0 +1,323 @@
+REPORT RR4 - Test HG-1 of the heterotic first gate (residue run-down, 12 Nov 2026)
+Agent report, appended stage by stage. Protocol: PROTOCOL_RR4.txt, frozen 2026-11-12T19:13:11Z, sha256
+1eb440f79335e4999bbba2efb56caae3ed88a137a211492d2d2babff91322273 (FREEZE_WITNESS.txt).
+N = spectral_route_2026-09/notes/ . HG = N/heterotic_gate_2026-10-28/ . Tags: [R] record, [C] computed here,
+[A] argued here, [I] inference, [L] literature (none read for this item).
+STATUS LINE (updated at each stage): see the last "STATUS" entry at the end of the file.
+
+==== STAGE 0 (19:05-19:13 UTC): reading, feasibility, freeze ====
+Read: the brief; HG/NOTE.md whole (s.0-s.9); working/hg_checks.py; hg_checks_k11b.py and its output;
+working/referee_k11.txt whole; referee_checks outputs rc6a (the Tr H_full^2 identity), rc6f; w1/betacore.py,
+fields.py, ps_model.py, invariants.py (head), w1 control and fit logs; headers of e2e_common.py, gw_common.py,
+bd_common.py. No DISPOSITIONS*.txt exists in HG/ or HG/working/; the dispositions are NOTE.md s.8 and s.9 (read).
+
+FEASIBILITY (protocol s.2; from the code, no run).
+ [R] w1/betacore.py is content-agnostic (class Model needs a basis with val/hess/K/deg/groups, generators, Yukawa
+     structures). [R] w1/fields.py, invariants.py, ps_model.py carry only (10,1,3) + (10,3,1) + (1,2,2) (+ (15,2,2)).
+ [R] The E2E/GW/bidoublet machinery works on q in R^72 = Sym^2(C^8) ((10,1,3) + (6,1,1)), optionally + the bidoublet,
+     with the spectral tree potential; it has no (10bar,1,3), no singlet, no 20', no D/F-form potential, no B.
+ [A][I] The full HG-1 arena (Delta, Delta-bar, both left-right partners, bidoublet, singlet Y, propagating X in
+     (20',1,1)) needs a complete quartic basis on about 350 real dimensions; for Delta + Delta-bar alone the count is
+     49 real invariants (19 with the two phase symmetries) [A, protocol s.2.2]; with everything, hundreds [I, not
+     computed]. Building, checking and scanning it is a job of days; a dense-tensor alternative needs about 120 GB.
+ DECISION: the full test is NOT FEASIBLE within one worker and about 90 minutes. Overall word can only be
+     HG1-PARTIAL or HG1-NOT-RUN. The reduced arena RA (Delta + Delta-bar + singlet Y; SU(4) x SU(2)_R; Majorana
+     coupling to Delta only; (20',1,1) F-terms as boundary weights only) is run with a copy of betacore.py.
+
+==== STAGE 1 (19:13 UTC): control C0 ====
+ [C] hg_checks_k11b_copy.py (sha256 identical to HG/working/hg_checks_k11b.py: 688eb4b9...92b19) run in rr4/ with
+     python 3.11.9 / numpy 2.3.3: output hg_checks_k11b_copy_run1_output.txt is IDENTICAL (diff, every line) to the
+     recorded HG/working/hg_checks_k11b_output.txt. In particular K11b (4): "tree-level F-term only: D5 ... t* 4.933;
+     LK ... t* 4.959 -> first: D5"; "with the F-term in the scalar loops: D5: lambda0 0.1911, b 0.04701, t* 4.066;
+     LK: lambda0 0.1411, b 0.03624, t* 3.895 -> first: LK". C0 PASS.
+ [C] betacore.py copied unchanged (sha256 75d909da...030e, same as w1/betacore.py).
+
+STATUS after stage 1: control C0 passed; engine for the reduced arena not yet built; no result on HG-1 yet.
+If the report ends here: verdict HG1-NOT-RUN (obstacle: engine build not completed), full test not feasible (above).
+
+==== STAGE 2 (19:14-19:19 UTC): the reduced-arena engine and controls C1-C5 ====
+Files: rr4_engine.py (content, 22-invariant basis, boundary condition, flow, sphere minimiser), betacore.py (the
+record's engine, unchanged copy), rr4_controls.py -> rr4_controls_run1_output.txt (first run, no failure).
+ [C] C2 closure. The engine's fits of the scalar, gauge (44, 4R, R4, RR) and fermion functionals onto the basis have
+     worst relative residual 2.2e-15 (full arena, K = 22), 1.0e-15 (light + Y, K = 7), 2.5e-14 (light, K = 5). So the
+     22 invariants are closed under the one-loop flow from the supersymmetric boundary: nothing else is generated.
+     PASS. Engine constants: Y2(Delta) = 0.5 per unit f^2, Y2(Delta-bar) = 0, C2 = 4.5 and 2; gauge b = (4.667, -10)
+     for (SU(4), SU(2)_R) with Delta + Delta-bar, (7.667, -3.333) with the light mode alone.
+ [C] C3 PASS: gauge invariance 6.9e-16; boundary coefficients against the potential written from the fields 7.9e-15;
+     light-direction restriction = x g^2 V_D + |y|^2 (1-x)/4 + w20 g^2 (cos^4 + sin^4) f_20' to 5.6e-16.
+ [C] C1 PASS (the new engine against the recorded K11b, leading-log limit, no anomalous-dimension term):
+       x = 0.1, w = 34.3: D5 lam0 0.1911, b 0.04701, t* 4.066;  LK lam0 0.1411, b 0.03624, t* 3.895
+       x = 1:             D5 b 0.09578;  KB b 0.04769
+     all equal to hg_checks_k11b_output.txt to the printed digits.
+ [C] New in the same output: the anomalous-dimension part of the running, which K11/K11b do not carry, is
+     -0.02241 (D5) and -0.01654 (LK) at x = 0.1 against b = 0.04701 and 0.03624: it halves the initial slope of
+     the running quartic (full slope 0.02460 and 0.01969). It is proportional to the quartic itself (same rate for
+     every direction), so by itself it delays every crossing and keeps their order; it matters once resummed.
+ [C] C4 PASS: the minimiser returns D5 for c = -e_(35,1,5) (Cartan weight 1.00000000, stabiliser 9) and a
+     zero-moment-map direction (value -3e-16, not D5) for V_D.
+ [C] C5 PASS: the stage-1 Hessian reproduces the referee's identity Tr H_full^2 = Tr m_V^4 + x (Tr H_chi^2 -
+     Tr m_V^4 + B2) at D5 and LK, x = 0.3 and 0.1 (87.9, 51.3, 32.4333, 27.0333; agreement 1e-8 or better).
+ [C] A SIGN FROM THE OBJECTS (rr4_controls_run1_output.txt, last block; g^2 = 0.5, f = g, |y| = 1.07 g): the |Y|^4
+     coupling is 0 at tree level (the pure-singlet direction is F-flat and D-flat) and its running is
+     d/dt = -0.0623 per unit t = ln(M_s^2/mu^2): scalar loop only, no gauge, fermion or anomalous part. It is
+     negative at once below M_s. So an exactly massless singlet at zero vev is not a consistent premise in this
+     arena: the first direction to destabilise, at M_s, is the singlet itself, for every y != 0 (confirmed at every
+     grid point below: column "Y4neg"). The map below is therefore conditional on the singlet being held at zero
+     (variant Ya: it gets a mass and leaves with the heavy mode; Yb: light but held at zero by fiat).
+
+==== STAGE 3 (19:19-19:28 UTC): development runs, and deviations from the protocol (all speed-only) ====
+ DEV run 1 (rr4_scan_v1_as_DEV_run1.py, rr4_engine_v1_as_run1.py; 3 points; rr4_scan_DEV_run1_output.txt): 14-35 s
+   per point, too slow for the grid. Kept. DEV runs 2 and 3 (5 points) give the same t_c to all printed digits.
+ Deviations (reason: cost; none changes a rule or a threshold):
+  D1 the minimiser evaluates the quartic on Sym^2(C^30) (465-dim) instead of C^900 (value and gradient checked:
+     1e-16 and 2e-10 against the v1 form).
+  D2 the pool of directions is kept across grid points and seeded with the minimisers of 120 random linear
+     functionals (21 distinct directions at start); the global minimisation starts from the pool's best 8 + 24
+     random points rather than from the whole pool.
+  D3 no certification when the pool already holds a tree-level zero (t_c = 0: nothing can be earlier); the direction
+     reported there is the minimiser at t = 0.02 (4 + 4 starts).
+  D4 the engine's Yukawa beta (betacore.yukawa_beta_matrices) is replaced inside the flow by its cubic form
+     16 pi^2 beta_f = a f^3 - f (c4 g4^2 + cR gR^2), the constants read off the engine's own function per
+     (model, n_f) (a = 5.25 for three families, 4.25 for one; c4 = 11.25; cR = 4.5) and asserted against it at an
+     unrelated point (1e-10). DEV run 3 reproduces DEV run 2 exactly.
+  D5 for D5-first points the 10 % margin is tested as the protocol's rule is meant: all local minima found from
+     12 pool + 24 random starts at t = 1.1 t_c; a non-D5 local minimum (Cartan weight < 0.99) with a negative
+     quartic there means "margin 10 % or less".
+  D6 (addition, post-freeze, exploratory, NOT part of the sub-word's decision): grid YC = variant Yc, no singlet
+     loop at any scale (the singlet heavier than M_s from its own one-loop mass; the F_Y quartic kept). Reason: the
+     sign found in stage 2. Run after the frozen grids.
+ First look (DEV, f = g, n_f = 3, x = 0.1, |y| = 1.07 g, w20 = 0): t_c = 3.830 (Ya), 3.794 (Yb), first direction D5
+   (Cartan weight 1, stabiliser 9); LK crosses at 4.017 / 3.959. The leading-log order of K11b (LK 3.895 before D5
+   4.066) is reversed by the stage-1 loops and the resummation, with a margin of about 4-5 %.
+
+STATUS after stage 3: controls C0-C5 pass; the frozen grids G1 (588 points), G2 (96), C6 (5) and the exploratory YC
+are running in one background process (run_all.sh, log run_all_log.txt). If the report ends here: HG1-PARTIAL with
+only the DEV points; sub-word undecided.
+
+==== STAGE 4 (19:28-19:51 UTC): the frozen grids G1, G2 and controls C6, C7 ====
+Runs (one background process, sequential): rr4_scan.py G1 -> rr4_scan_G1_run1.jsonl / _output.txt (588 points, 0
+errors, 962 s); G2 -> rr4_scan_G2_run1.jsonl (96 points, 0 errors, 213 s); C6 -> rr4_scan_C6_run1.jsonl.
+Tables: rr4_tables.py -> rr4_tables_G1_run1_output.txt, rr4_tables_G2_run1_output.txt. No grid point was dropped.
+ [C] C6 PASS: five grid points rerun with rtol 1e-10, atol 1e-12: t_c changes by at most 6e-8, same first direction.
+ [C] C7 (agreement with the record's generic verdict): at x = 1 (B = 0) D5 is first at 0 of 84 points; a tree-flat or
+     zero-moment-map direction crosses at t_c <= 0.77 (KB-real at t_c = 0 without the 20' weights). Also: at y = 0
+     (B without F-terms) D5 is first at 0 of 84 points, and at x = 0.6 and 0.3 (|B|/|dm^2| = 0.41, 0.76) at 0 of 168.
+     This is the record's "B is necessary", "B alone does nothing" (HG/NOTE.md l.438-440), now with resummed running.
+ [C] THE MAP (G1; entry = first direction, t_c; Ya/Yb agree in the first direction except where marked):
+     f = g, n_f = 3, w20 = 0, Ya:      |y|/g  0.5     0.75    1.07    1.5     2.0     3.0
+       x 0.30 (|B|/dm2 0.76)           KBr     KBr     LK      LK      LK      KBr!
+       x 0.20 (1.00)                   KBr     LK      LK      LK      LK      KBr!
+       x 0.10 (1.50)                   LK      LK      D5 3.83 D5 5.45 D5 6.03 LK!
+       x 0.05 (2.18)                   LK      D5 1.98 D5 3.39 D5 5.14 D5 6.00 D5!
+       x 0.02 (3.50)                   D5 0.87 D5 1.67 D5 3.24 D5 5.13 D5 6.21 D5 5.28
+     with w20 = 1 the D5 region gains x = 0.20 for |y| >= 1.07 g and x = 0.10, 0.05 one step lower in |y|.
+     f/g = 1.633 (n_f 3): D5 first for x = 0.10 at |y| >= 1.5 g (>= 0.75 g with w20 = 1), x = 0.05 at >= 0.75 g,
+       x = 0.02 at >= 0.5 g; t_c 0.94-10.6.  f/g = 2.83 (n_f 1): x = 0.10 at |y| >= 2 g (>= 1.07 g with w20 = 1),
+       x = 0.05 at >= 1.07 g (>= 0.5 g), x = 0.02 at >= 0.5 g; t_c 1.3-11.8.   ("!" = within 15 % of the flow's end.)
+     Counts: D5 first at 172 of 588 points (9 of them marked "!"); in both singlet variants at 77 of 294 pairs.
+     Other first directions: KB-real 169 (+11 "!"), other zero-moment-map directions 116, LK 48, CB 6, others 32;
+     24 points have no first direction (the flow ends, a coupling beyond 30, before any crossing: all in variant Yb
+     or at |y| = 3 g, through the singlet sector).
+ [C] THE SCALE. Every point with a crossing has t_c <= 15.2 < L = 18.66 (the maximum is CB at f/g 2.83, x 0.2,
+     |y| = 2 g, w20 = 1); no grid point keeps every quartic positive down to m_R. Where D5 is first, t_c runs from
+     0.86 to 11.8, i.e. mu_c = M_s exp(-t_c/2) from 3.2e17 down to 1.4e15 GeV: 30 to 7000 times m_R = 4.43e13 GeV.
+     So condition (C7) of the note fails at every grid point: where D5 comes first, it does so radiatively, far
+     above m_R.
+ [C] G2 (f = g, Ya; x in {0.3, 0.1, 0.05, 0.02}, |y|/g in {0.75, 1.07, 2}): the same pattern for g^2 = 0.3, g^2 = 0.7,
+     M_s = 1e17 GeV (identical t_c: only L changes) and the opposite sign of dm^2 (t_c within 0.04 of the main sign):
+     D5 first at 68 of 96 points, never at x = 0.3.
+ [C] THE SINGLET: the |Y|^4 coupling is negative from t <= 0.009 on at 504 of 504 points with y != 0 (and stays so).
+
+STATUS after stage 4: frozen grids complete. D5 comes first in a region of the reduced arena (x <= 0.1-0.2, |y| >~ g),
+always above m_R. Margins by class of competitor (rr4_margin.py), the decomposition (rr4_diag.py) and the
+exploratory grid YC are still to come; the sub-word is decided after the margins.
+
+==== STAGE 5 (19:51-20:13 UTC): exploratory grid YC, the decomposition, the margins by class ====
+ [C] Grid YC (post-freeze, exploratory, deviation D6; rr4_scan_YC_run1.jsonl, rr4_tables_YC_run1_output.txt; 216
+     points, 0 errors, 520 s): with no singlet loop at any scale the map is the same: D5 first at 99 of 216 points, in
+     the same region (f = g, w20 = 0: x = 0.10 for |y| >= 1.07 g, x = 0.05 for >= 0.75 g, x = 0.02 for >= 0.5 g),
+     never at x >= 0.3; no flow breakdown; largest t_c 16.6 (CB) < L. The singlet's loop is not what puts D5 first.
+ [C] THE DECOMPOSITION (rr4_diag.py -> rr4_diag_run1_output.txt; g^2 = 0.5, f = g, n_f = 3, w20 = 0). Crossing times
+     of D5 and LK at the record's benchmark x = 0.1, |y| = 1.07 g:
+       A   light mode only, leading log, no anomalous term (K11b's treatment)   D5 4.068   LK 3.901   LK first
+       A'  the same with the anomalous-dimension term                           D5 7.778   LK 7.180   LK first
+       B   light mode only, resummed one-loop flow                              D5 5.698   LK 5.529   LK first
+       C   two stages, no singlet loop (Yc), t_H = 2.81                         D5 3.935   LK 4.161   D5 first
+       D   two stages, singlet loop in stage 1 (Ya)                             D5 3.830   LK 4.017   D5 first
+       E   two stages, singlet loop in both stages (Yb)                         D5 3.794   LK 3.959   D5 first
+     (A agrees with K11b's 4.066 / 3.895 to the 0.005 step of this script's t grid.) AT THIS BENCHMARK resummation
+     alone does not reverse the record's order; the reversal comes from stage 1, the interval M_H < mu < M_s in
+     which the heavy partner's scalars run in the loop. (Sentence narrowed after stage 7: at x <= 0.05 D5 is first
+     in every treatment, the record's leading log included; the benchmark sits on the edge of the region.)
+     In stage 1 the scalar-loop part of the slope on the light direction is 0.0306 at D5 and 0.0214 at LK,
+     against 0.0089 and 0.0079 for the light mode alone (C1): the heavy partner supplies, per
+     massive vector, one scalar of the same mass (referee G8: "at x = 0 it equals Tr m_V^4, one scalar per massive
+     vector"), and Tr m_V^4 is largest at D5 (33 against 73/3). At x = 0.3, |y| = 2 g LK stays first in every
+     treatment (C: D5 9.25, LK 6.76); at x = 0.05, |y| = 0.75 g B already puts D5 first by 0.4 % (2.828 / 2.840).
+ [C] THE MARGINS BY CLASS (rr4_margin.py -> rr4_margin_G1_run1_output.txt, rr4_scan_G1_run1_margins.json; all 172
+     D5-first points of G1 rerun; no rerun changed a first direction or t_c).
+     The scan's pool (deviation D2) mixes three classes. The table column "margin" of rr4_tables.py is against the
+     whole seeded pool, and its binding member is, at every point, the seed s18: Cartan weight 0.916, V_D 1.078, NOT a
+     local minimum of the running quartic (a start on it descends to D5). A direction that is not a minimum can be
+     found arbitrarily close to D5 in crossing time, so that column is an artefact of D2 and is not used.
+       margin > 10 % against the best named orbit (LK, or CB with w20 = 1):            135 of 172 (median 22 %)
+       margin > 10 % against named + minimisers found by the search (frozen rule):      93 of 172 (median 10.3 %,
+                                                                                         largest 17.8 %)
+       no non-D5 LOCAL MINIMUM with a negative quartic at 1.1 t_c (36 starts):         149 of 172
+       D5 first in both singlet variants: 77 point-pairs; frozen rule > 10 % in both: 35; local-minimum test passed
+       in both: 66; both tests in both variants: 35 (x = 0.02: 23, x = 0.05: 11, x = 0.10: 1, x = 0.20: 0;
+       margins there 10.0-17.8 %, t_c 1.3-9.0).
+
+STATUS after stage 5: by the frozen rule the reduced arena has D5-first points with margin above 10 % in both
+singlet variants (35 pairs, margins 10-18 %). Still to come: who the "found" competitors are (rr4_margin2.py), the
+margins of G2 and YC, and the stress test of the heavy-partner mass (rr4_sens.py).
+
+==== STAGE 6 (20:13-20:24 UTC): who the competitors are; margins of G2 and YC ====
+ [C] rr4_margin2.py -> rr4_margin2_run1_output.txt (10 representative D5-first points, both singlet variants). For
+     each: the five pool directions crossing soonest after D5, and whether each is a LOCAL MINIMUM of the running
+     quartic at its own crossing (a start on it returns to it).
+     - The seeds s18, s13, s19, s17 (Cartan weight 0.80-0.92, stabiliser 4) and the search's own found32 (Cartan
+       weight 0.846, V_D 0.951, stabiliser 4; a global minimiser at another grid point) are NOT local minima at
+       these points: every descent from them ends on D5 (Cartan weight 1.000). They are deformations of D5, and
+       their "margins" (seeded 2-9 %, found 4-18 %) measure how close to D5 a pool member happens to lie.
+     - The only competitor that IS a local minimum at its crossing, at every point examined, is LK (with w20 = 1 the
+       best named orbit is CB). At 1.1 t_c the lowest non-D5 local minimum found from 36 starts is LK
+       (V_D 0.250, stabiliser 6) or none ("every start ends on D5").
+     So the margin that means something is the one against the nearest competing minimum:
+       f = g, w20 = 0, Ya / Yb:  x 0.10, |y| 1.07 g: LK +4.9 % / +4.3 %     x 0.10, |y| 1.5 g: +13.7 % / +10.4 %
+                                 x 0.05, |y| 1.07 g: +25.7 % / +24.4 %     x 0.02, |y| 1.07 g: +39.3 % / +37.6 %
+       f/g 1.633, x 0.10, |y| 1.5 g: LK +8.6 % / +5.9 %;   f/g 2.83, x 0.05, |y| 1.5 g: LK +14.0 % / +11.5 %.
+ [C] rr4_margin.py on G2 and YC (rr4_margin_G2_run1_output.txt, rr4_margin_YC_run1_output.txt): G2: 68 D5-first
+     points, 60 with margin > 10 % against the best named orbit and 60 passing the local-minimum test; YC: 99
+     D5-first points, 82 and 89 (72 by named + found). No rerun changed a first direction.
+
+SUB-WORD FOR THE REDUCED ARENA (decided here, by the protocol's s.4).
+ The frozen rule compares D5 with "the pool's best non-D5 direction", the pool of s.3.7 being the named orbits and
+ the minimisers the search finds. Counted on G1:
+   (i)   named orbits only (the pool the frozen search would have had at these points: it found nothing new
+         there, "it 1" in the scan log):                               margin > 10 % at 135 of 172 D5-first points;
+   (ii)  named + every minimiser the search found anywhere on the grid: 93 of 172; in both singlet variants: 35;
+   (iii) the same plus the 14 speed-up seeds of deviation D2:           1 of 172 (and that one is marked "!");
+   (iv)  the rule's intent, no competing local minimum negative at 1.1 t_c: 149 of 172; in both variants: 66.
+ (iii) is an artefact of a post-freeze speed-up and is set aside, with the reason computed above (its binding member
+ is not a minimum). Under (i), (ii) and (iv) there are grid points where D5 is first in both singlet variants with
+ margin above 10 %. Sub-word: RA-WINDOW. It is stated with its weakest reading: under (ii) the passing pairs have
+ margins of 10.0-17.8 % only, all at x <= 0.05 except one at x = 0.10; the reader who counts the seeds gets
+ RA-WINDOW-FRAGILE. The sub-word is about the reduced arena and is not HG-1's answer.
+
+==== STAGE 7 (20:23-20:38 UTC): stress test of the heavy-partner mass; the leading log revisited; rc6f ====
+ [C] rr4_sens.py -> rr4_sens_run1_output.txt (post-freeze stress test; 144 points). |dm^2| = c n_f f^2 M_s^2/(8 pi^2),
+     c = 0.5 ... 32 (the grids use c = 1; c = 32 puts the heavy partner at M_s: t_H = 0, no stage 1). w20 = 0.
+       f = g:       x 0.10, |y| 1.07 g: D5 first for c <= 4 (t_H >= 1.43), LK for c >= 8; x 0.10, |y| 2 g: D5, all c;
+                    x 0.05 and 0.02, |y| 1.07 g and 2 g: D5 at every c, t_H = 0 included.
+       f/g 1.633:   x 0.10, |y| 1.07 g: D5 only at c = 0.5;  x 0.10, |y| 2 g and x <= 0.05: D5 at every c.
+     Same in variants Ya and Yc. So only the EDGE of the D5 region depends on the uncomputed O(1) in the heavy
+     partner's mass; at x <= 0.05 (|B|/|dm^2| >= 2.2) the region does not need stage 1 at all.
+ [C] rr4_diag2.py -> rr4_diag2_run1_output.txt (light mode only, no stage 1, no singlet loop; treatments LL = frozen
+     slopes without the anomalous term (the record's), LLg = with it, RGq = flow of the quartics at frozen g, f,
+     RG = full flow; "first" certified by a global minimisation). f = g:
+       x 0.10: |y| 0.75 g, 1.07 g: LK in all four;  |y| 2 g: LK in LL (3.922 against D5 3.944) and LLg, D5 in RGq, RG;
+       x 0.05: |y| 0.75 g: LK in LL, LLg, RGq, D5 in RG (2.825 / 2.838);  |y| 1.07 g: D5 in all four (LL: D5 3.557,
+               LK 3.873);  |y| 2 g: D5 in all four (LL 3.676 / 3.796);   x 0.02: D5 in all four at every |y| run.
+     f/g = 1.633: the same pattern (x 0.05, |y| 0.75 g: LK in all four).
+     So at x <= 0.05 and |y| >~ g the record's own leading log, with the F-term in the scalar loops, already puts D5
+     first. That contradicts HG/NOTE.md l.450-451 as written, and was therefore checked against the record's code:
+ [C] rr4_rc6f_check.py -> rr4_rc6f_check_run1_output.txt: the record's rc6f function vacuum() (copies of
+     rc6_common.py and rc6f_singlet.py, sha256 identical to the originals; the driver loop not run), s = 1, sF = 1
+     (F-term in the scalar loops), sY = 0, baseline couplings, on a ladder of singlet weights w:
+       x = 0.10:  w 17 LK | 34.3 LK (t_c 3.895) | 60 D5 (4.597) | 120 LK (3.922) | 300 LK | 1000, 3000 KB-real
+       x = 0.05:  w 17 LK | 34.3 D5 (3.555) | 60 D5 (4.213) | 120 D5 (3.676) | 300 LK | 1000, 3000 KB-real
+     (with sF = 0, the tree-level F-term: D5 from w = 34.3 up at x = 0.10 and from 17 up at x = 0.05, as rc6e.)
+     rc6f's need() tests w = 3000 first and prints "never (w <= 3000)" when D5 is not the vacuum THERE
+     (rc6f_singlet.py l.103-106: the function returns None if vacuum() at hi = 3000 is not D5; it bisects only
+     otherwise). With the F-term in the loops the orbit-blind term 272 kappa^2 grows as w^2, and D5-first is NOT
+     monotone in w: it holds in a band of w (about 60 at x = 0.10, 34-120 at x = 0.05) and fails above it. So
+     [R] "With the singlet's F-term also in chi's one-loop scalar masses ... D5 is never first. This holds for
+     singlet weights up to 3000, at every x tested" (HG/NOTE.md l.450-451; rc6f_singlet_output.txt) is an artefact
+     of that bisection. K11b (4)'s reversal at x = 0.1, w = 34.3 is right (reproduced: C0, C1); it is a statement
+     about one point on the edge. The engine here and rc6f.vacuum agree at the points in common (x 0.05: 3.557 /
+     3.555 and 3.676 / 3.676; x 0.10, w 34.3: LK 3.897 / 3.895).
+     This is a finding about a record statement; no record file was edited.
+
+==== VERDICT ====
+ HG1-PARTIAL.
+ The full test as HG/NOTE.md l.605-615 poses it was NOT run: no engine of the record carries the arena (the E2E/GW
+ machinery lives on Sym^2(C^8) with the spectral tree potential; W1's content files have no conjugate decuplet,
+ singlet or 20'), and a checked quartic basis for Delta, Delta-bar, both left-right partners, the bidoublet, the
+ singlet and a propagating (20',1,1) does not fit one worker and 90 minutes (stage 0).
+ What was run: the resummed one-loop competition on the reduced arena RA = Delta (10,1,3) + Delta-bar (10bar,1,3) +
+ a complex singlet, gauge group SU(4) x SU(2)_R, Majorana coupling to Delta only, strict-K2 fermion content, the
+ supersymmetric-form boundary potential at M_s, B as a parameter through x, two stages (heavy partner out at M_H),
+ 22 running quartics (closure computed, 2e-15) + g4, gR, f, with the record's betacore.py unchanged.
+ Sub-word for RA, by the frozen rule: RA-WINDOW (stage 6; RA-WINDOW-FRAGILE only if the speed-up seeds of deviation D2
+ are counted as competitors, which stage 6 shows they are not).
+
+ DECISIVE FACTS
+ 1 [C] D5 comes first in a connected region of RA: x <= 0.10 (|B|/|dm^2| >= 1.5) with |y| >~ g, widening to
+       |y| >= 0.5-0.75 g at x <= 0.05 and to x = 0.20 with the (20',1,1) weights; 172 of 588 grid points; the same
+       region in the three singlet treatments (Ya, Yb, Yc), for g^2 = 0.3-0.7, both signs of dm^2, and (shrinking
+       with f) for f/g = 1, 1.633, 2.83. Never at B = 0, never without the singlet coupling, never at x >= 0.3
+       (rr4_tables_G1/G2/YC_run1_output.txt). Margin against the nearest competing minimum (LK, or CB): median
+       22 % on G1; 10 % or less at 34 of the 163 D5-first points not marked "!" and 5 % or less at 10 of them (the
+       edge of the region) (rr4_margin_G1_run1_output.txt, rr4_scan_G1_run1_margins.json, rr4_margin2).
+ 2 [C] The scale is wrong for the record's m_R: wherever D5 is first it is first radiatively, at t_c = 0.86-12.3
+       on the frozen grids (mu_c = 1.1e15-3.2e17 GeV; 0.87-12.9 on YC); no grid point keeps every quartic positive
+       down to m_R (largest t_c of any first direction: 15.2 on G1, 16.1 on G2, 16.6 on YC, against L = 18.66).
+       Condition (C7) fails at every point of the map.
+ 3 [C] The record's "D5 is never first once the F-term is in the loops" (HG/NOTE.md l.450-451) does not stand: the
+       record's own rc6f.vacuum gives D5 first at x = 0.10, w = 60 and at x = 0.05, w = 34.3-120; the "never" came
+       from a bisection that tested w = 3000 only (rr4_rc6f_check_run1_output.txt). The note's tree-level estimate
+       of (C4') (l.448-449: |B|/|dm^2| >~ 1.5, |y| >~ 0.7-1.07 g) is what the consistent resummed flow gives.
+ 4 [C] The "massless singlet at zero vev" is not a consistent premise: its own quartic is zero at tree level and
+       runs negative at once (-0.062 per unit t at the benchmark; negative from t <= 0.009 at 504 of 504 points with
+       y != 0). Holding it at zero needs a singlet mass: one more declared datum. For |y| = 3 g the flow breaks down
+       at t = 2.3-3.0 through this sector.
+ CONTROL COMPARISON: hg_checks_k11b copy output identical to the record's, line by line (C0). The new engine
+ reproduces K11b's b(D5) = 0.04701, b(LK) = 0.03624 (x = 0.1, w = 34.3), b(D5) = 0.09578, b(KB) = 0.04769 (x = 1)
+ to the printed digits (C1), the referee's Tr H_full^2 identity (C5), and rc6f.vacuum's t_c at three points.
+
+ WHAT THE REDUCED TEST LEAVES OUT (so that it is not read as HG-1): the left-right partners (10bar,3,1), (10,3,1)
+ and the bidoublet (their loops and their directions); a propagating X in (20',1,1) and its loops (only its F-term
+ weights on Delta Delta and Delta-bar Delta-bar enter, with no cross term); every other allowed X ((1,1,5),
+ (15,1,.), (1,1,3)); mass thresholds beyond step decoupling at M_H; the running of theta, B and the soft masses;
+ two loops; the one-loop string threshold at M_s. [A] Size of the last: an orbit-dependent threshold
+ Dk g^4/(16 pi^2) moves a crossing by Dt = Dk g^4/(16 pi^2 b), about 0.04 Dk with the slope 0.042 per unit t read at
+ the benchmark (lam(D5) = -0.016 at 1.1 t_c); the D5-LK gap is 0.19 there (reversed by Dk of about 5) and 0.87 at
+ x = 0.05, |y| = 1.07 g (Dk of about 20). So the edge is threshold-sensitive, the interior much less; the D-flat
+ limit x -> 0 remains outside the test, as the note says.
+
+ SCREENS (brief, rule 7)
+ - Does it lower the count of declared inputs? No. D5-first needs B (string-scale data; the daughter's field theory
+   does not generate it, HG/NOTE.md l.363-370), a singlet coupling |y| >~ g, a singlet mass, and it still breaks at
+   10^15-10^17 GeV instead of m_R. The bit stays a condition on model data ((C4'), (C5), (C7)).
+ - Does it need a declared datum? Yes: |B|/|dm^2| >= 1.5 (>= 2.2 for the interior), |y|, the singlet's mass, the
+   heavy partner's mass coefficient c on the edge; (C1)-(C3) as before.
+ - Would a generic left-right-symmetric Pati-Salam model give the same? Yes. Nothing in RA is specific to the
+   bundle or to the level (5;5,5): any hard-broken supersymmetric-form model with Delta, Delta-bar and a singlet
+   has this map.
+ - Does it keep strict K2? Yes: the only fermions in any loop are the families (c = -1); no gaugino and no fermion
+   partner of Delta, Delta-bar or the singlet enters (engine content, rr4_engine.py).
+ Against the main session's priors: RR4 PARTIAL was the 40 % case; within it the reduced arena gives a window that
+ is model building by the note's own words ("Any window it finds is model building") and sits at the wrong scale.
+
+ NOT DONE: the full HG-1 (above); margins for the "!" and "brk" points; any run with the partners or the bidoublet;
+ a propagating (20',1,1); a second, independent implementation of the 22-coupling flow (the checks are C1-C6 and
+ the agreement with rc6f.vacuum in the leading-log limit); no referee has read this report.
+ COMPUTING: about 72 minutes in all, one worker process at a time (BLAS threads 2), every run over two minutes in
+ the background with a log (run_all_log.txt, run_post_log.txt, run_post2_log.txt). No run failed; DEV run 1 was too
+ slow and is kept with its scripts (rr4_scan_v1_as_DEV_run1.py, rr4_engine_v1_as_run1.py).
+
+ FILES (all in N/residue_rundown_2026-11-12/rr4/)
+  PROTOCOL_RR4.txt, FREEZE_WITNESS.txt, REPORT_RR4.txt
+  betacore.py (copy, unchanged), rr4_engine.py, rr4_controls.py -> rr4_controls_run1_output.txt
+  hg_checks_k11b_copy.py -> hg_checks_k11b_copy_run1_output.txt (C0)
+  rr4_scan.py (v3 = v2 + the keep option; v2 as run for the grids: rr4_scan_v2_as_grids_run1.py)
+    -> rr4_scan_{G1,G2,C6,YC}_run1.jsonl / _output.txt; DEV runs 1-3
+  rr4_tables.py -> rr4_tables_{G1,G2,YC}_run1_output.txt
+  rr4_margin.py -> rr4_margin_{G1,G2,YC}_run1_output.txt, rr4_scan_*_run1_margins.json
+  rr4_margin2.py -> rr4_margin2_run1_output.txt;  rr4_diag.py -> rr4_diag_run1_output.txt
+  rr4_sens.py -> rr4_sens_run1_output.txt;  rr4_diag2.py -> rr4_diag2_run1_output.txt
+  rc6_common.py, rc6f_singlet_copy.py (copies, unchanged), rr4_rc6f_check.py -> rr4_rc6f_check_run1_output.txt
+  run_all.sh, run_post.sh, run_post2.sh and their logs
+
+STATUS (final): HG1-PARTIAL; reduced arena RA-WINDOW; the full HG-1 not run.

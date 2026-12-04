@@ -1,0 +1,185 @@
+DISPOSITIONS OF THE REFEREE'S FINDINGS ON CHECK M-J-FW (12 November 2026)
+======================================================================================================================
+Written by the main session. This file takes precedence over the RESULTS of CHECK_MJ_FW.txt and over the referee's
+report where they differ.
+
+Referee's report:  referee_fw.txt (this folder); its code, job records and logs: referee_fw/
+Referee's verdict: THE CHECK'S VERDICT STANDS WITH CHANGES. 1 MUST-FIX, 5 SHOULD-FIX, 8 MINOR.
+Outcome:           PARITY-WINDOW-KEPT stands: it is what the frozen rules give, and the windows of F4, F5 and F6
+                   it rests on were recomputed by another route. Two things in the write-up do not stand: the
+                   account of the cells F1 and F2 (M1: the driver lost their curves; "no window was found" was a
+                   statement about the driver), and the reading of the T33n widths as tolerances (S1). All fourteen
+                   findings are accepted; none is rejected.
+Corrections:       additions tagged [REF-FIX ...] below the marker of CHECK_MJ_FW.txt, applied by
+                   apply_referee_fixes_fw.py. No earlier line was removed or altered. Backup:
+                   CHECK_MJ_FW_before_referee_fixes.txt. Diff: apply_referee_fixes_fw.diff. The frozen prefix is
+                   unchanged (sha256 e708a16b...66e5).
+
+Marks: [C-main] computed by check_referee_fw.py (output check_referee_fw_output.txt: ALL CHECKS PASS; standard
+library; it reads the referee's job records and this check's own records and recomputes no solution); [R] read;
+[A] argued.
+
+----------------------------------------------------------------------------------------------------------------------
+0. WHAT THE MAIN SESSION CHECKED BEFORE ACCEPTING
+----------------------------------------------------------------------------------------------------------------------
+- All eight lanes of the referee start from a header that verified the frozen prefix, scripts, pins, inputs and
+  rebindings, with no development switch, thread limits 1, and no fallback start. [C-main]
+- Its five recomputed samples (root in n at fixed k_tr and target, started from the run's grid fits) equal this
+  check's to 3e-7 in n, 4e-6 GeV in M_t and 4e-8 in lambda_s. [C-main]
+- M1 from this check's OWN records: F2's lowest-n solved sample lies above the fold (k_tr rising again); at F2's
+  two failed samples M_h - 125.20 is positive at all 13 evaluations (+0.30 to +1.77 GeV), so the driver stepped down
+  in k_tr with no root below; F1's lowest-n solved sample has lambda_s = -0.00057 and M_t below its neighbour's;
+  collect.json had Mt_monotonic_in_n = false for F1 mode T33. No other trace is non-monotonic and no other solved
+  sample of any trace has lambda_s <= 0. [C-main]
+- M1 from the referee's records: 7 roots of F2 and 9 of F1 with the frozen target, each with M_h on target, valid,
+  (a)-(d), (c) on the light direction, lambda_s > 0, the cell's kappa_H, f_L and target; M_t monotonic in n,
+  continuous with this check's own lambda_s > 0 samples; both M_t edges bracketed; widths recomputed here by linear
+  interpolation: F2 0.142, F1 0.144 decades. A second route (root in n at fixed k_tr) gives the same root in each
+  cell to 7e-7 in n. [C-main]
+- S1: eight roots of F5 at the one target 0.036155 eV, with the lowest k_tr between the two M_t edges; window
+  0.0075 decades from the computed points (the referee's parabola gives 0.0077). S3: fifteen roots of F5 with the
+  target n x T_33, twelve inside the window over 0.35 decades, the last one traced still inside. S4: the jump's
+  solution has M_h 148.427, lambda_s -0.000444 and residual 4e-14, and is the first evaluation of the frozen F3
+  start. S5, m1, m2, m4, m6. [C-main]
+Not checked by the main session: the referee's driver line by line; t33n_check.py (its output was read); any new
+solution.
+
+----------------------------------------------------------------------------------------------------------------------
+1. MUST-FIX
+----------------------------------------------------------------------------------------------------------------------
+M1. F1 and F2 have consistent fits at the top mass with the frozen target; their traces did not end at the edge of
+    the engine's domain.                                                                              ACCEPTED
+    What went wrong: fold_trace.py brackets the root in k_tr assuming M_h rises with k_tr, with no guard on the
+    sign of lambda_s, and it hands the engine's generic fallback start to every solve. Near lambda_s = 0 the
+    matching lam_light = lam_tree - lam_hs_eff^2/lam_s has a pole; a solve that lands on the lambda_s < 0 solution
+    has a large M_h, and the driver then steps down in k_tr until Lambda. That happened at F2 (n = 0.74, 0.72) and
+    F1 (n = 0.75, then 0.73, 0.71). The main session read the result as the curve ending at the domain's edge and
+    wrote that into R1, R3, R6, R7 and four record lines. That reading is WITHDRAWN for mode T33. It had the
+    evidence against it in its own records (sec. 0) and did not look.
+    What is there instead (the referee's roots; post hoc; target 0.0323 eV):
+      F2 (kappa_H 1/3):   window 10^15.256 - 10^15.398 GeV, 0.142 decades (39 % in k_tr), n 0.700 - 0.732,
+                          lambda_s +0.00007 to +0.00015, phi_d mass^2 -0.035 to -0.040 m_R^2
+      F1 (kappa_H 0.128): window 10^15.254 - 10^15.398 GeV, 0.144 decades (39 %), n 0.700 - 0.731,
+                          lambda_s +0.00003 to +0.00006, phi_d mass^2 -0.061 to -0.067 m_R^2
+    Each root satisfies (a)-(d) and (c) on the light direction. The doublet ordering is OUTSIDE the declared
+    potential there (phi_d mass^2 < 0), as at Z1-Z4. The windows lie 0.19 to 0.33 decades above Lambda.
+    These are formal windows: (d) holds by a margin of 3e-5 to 1.5e-4 in lambda_s, and on this branch lambda_s is
+    not free but set by the fit of M_h (lambda_s = lam_hs_eff^2/(lam_tree - lam_light)). The referee argues that
+    with lambda_s ~ 1e-4 the radial mode is far lighter than m_R, so the tree-level matching at m_R is not to be
+    trusted there [A; it did not check the normalisation; neither has the main session].
+    Mode T33n: R3 stands. The traces of F1, F2 and F3 end 0.002 to 0.019 decades above Lambda with lambda_s
+    +0.014, and at F2 (n = 0.74) M_h rises monotonically with k_tr with no other root.
+    Frozen outcome unchanged: F1, F2 UNDECIDED in both modes (rule 3.1 gives exactly that for the frozen records);
+    the verdict is carried by F4, F5 and F6.
+    How it is put on record: the referee's records (referee_fw/outB.jsonl, outD.jsonl, outH.jsonl) are cited as
+    the computed evidence. No second deviation is run with a new driver: the frozen driver has the defect, a
+    corrected one would be another program, and the referee's two routes already give the roots.
+
+----------------------------------------------------------------------------------------------------------------------
+2. SHOULD-FIX
+----------------------------------------------------------------------------------------------------------------------
+S1. A T33n width is not a fixed-target width.                                                         ACCEPTED
+    At the fixed target 0.036155 eV (= T_33(1.19)) F5's root set again has a fold inside the M_t window and the
+    window is 0.0077 decades (1.8 % in k_tr), against 0.0060 with the frozen target and 0.140 in mode T33n. The
+    T33n range is that narrow window moving with the target: the fold moves by 48 decades of k_tr per eV, and
+    T_33(n) changes by 0.0028 eV across F5's T33n window. Its length is first order in the slope of the assumed
+    formula: with n x T_33 instead, F5 has consistent in-window fits over more than 0.35 decades (lower edge not
+    reached). So: "about ten times wider" is WITHDRAWN as a statement about how finely k_tr must be set. At any
+    one value of the seesaw target k_tr must be set to 1.4-1.8 % at F5; the T33n range says where that narrow
+    window goes as the target follows n. Computed at F5 only; F4 and F6 are assumed to behave alike [A].
+
+S2. F3's window (D1) belongs with those of F1 and F2, not with those of F4-F6.                          ACCEPTED
+    It lies wholly on the lower-n side of the fold with lambda_s +0.0024 to +0.0041, tied to lam_hs_eff^2 by the
+    same relation as in M1. With the frozen target, then: F1, F2 and F3 have wide formal windows (0.144, 0.142,
+    0.105 decades) along lambda_s -> 0+ with margins of 3e-5 to 4e-3; only F4, F5 and F6 have a window at the
+    fold with lambda_s of 0.02 to 0.26. In mode T33n F1, F2 and F3 have none. One difference inside the first
+    group: at F3 the phi_d mass^2 is positive (+0.033 to +0.036), at F1 and F2 it is negative.
+    This check does not decide whether a fit with lambda_s between 3e-5 and 4e-3 should count.
+
+S3. "Self-consistent target" overstates T_33(n).                                                       ACCEPTED
+    Confirmed by the referee: t33n.py is K14's construction; the table is right to 7e-16; the interpolation error
+    is 4e-6; every T33n sample carries and achieves the table's value at its own n; the n is the engine's n.
+    But the formula is a hybrid: the share n |(m_I)_33| / m3(n) is computed with M_R and m_II fixed and then
+    multiplied by 0.050 eV as if m3 were still the pass's, while m3(n)/m3(1) is 0.91-0.96 across F4's window,
+    1.04-1.10 across F5's and 1.17-1.22 across F6's. With M_R literally fixed the target would be n x T_33,
+    which differs from T_33(n) by 4 to 18 % in the windows. And the n-scaled matrix does not fit the oscillation
+    data the pass fits (dm21^2/dm31^2 off by a factor of up to 2.3 across F4's window): no BAU-L pass stands
+    behind T_33(n) at n other than 1. The phrase is replaced by "the target of the protocol's C-T0 formula at
+    the fit's own n". Existence at F5 does not hang on the choice between the two formulas; position and length do.
+
+S4. R4's "second Q solution" is the solution with lambda_s < 0.                                          ACCEPTED
+    It is a genuine solution of the Q system (residual 4e-14; f(Lambda) 5.5 % lower, the other five unknowns equal
+    to 3e-4), reached only through the engine's fallback to the generic starting guess; the same jump without the
+    fallback has no solution. It bears on two traces of this check (F1's last T33 sample; F2's two failed T33
+    samples) and on no other. R4's "Every trace reported here lies on the solution the run and the referee
+    followed" is corrected accordingly, and "The other one was not explored" is replaced by what it is.
+    On Test M-J's run the referee supports only this: its fit rule uses the same fallback, so a grid fit near
+    lambda_s = 0 could sit on either solution; condition (d) marks the lambda_s < 0 ones inconsistent, and the
+    engine's own scan refuses a bracket across a change of sign of lambda_s, which fold_trace.py does not. No
+    M-J grid fit was examined for it. NOTED as open.
+
+S5. F5 is not a SLIVER by the frozen rule.                                                              ACCEPTED
+    Rule 3.2 defines the word by the outer bound (0.0101 for F5); collect.json has sliver = false for all ten
+    windows. R2's sentence applied a rule that was not frozen and is withdrawn. F5's window between its M_t edges
+    is 0.0060 decades.
+
+----------------------------------------------------------------------------------------------------------------------
+3. MINOR
+----------------------------------------------------------------------------------------------------------------------
+m1. Lambda is 10^15.08 GeV at the last samples (10^15.0676 is the generic starting guess's).          ACCEPTED
+m2. Two edge samples are farther than 0.002 GeV from their edge: F3 (D1) upper 0.0073, F4 (T33) upper 0.0023.
+    Effect on a width below 0.001 decades.                                                            ACCEPTED
+m3. "0.8 GeV or more below the window" is 0.79 at F2. Superseded by M1.                               ACCEPTED
+m4. R2's lambda_s and phi_d ranges are over the inside points, the widths edge to edge. Edge to edge: lambda_s
+    F3 +0.0024 to +0.0041, F4 +0.020 to +0.031 (both modes), F5 +0.084 to +0.108, F6 +0.197 to +0.264.  ACCEPTED
+m5. "0.13 to 0.15 decades" against 0.155 for F4 (0.1547): 0.155 throughout.                           ACCEPTED
+m6. The record lines omit that the T33 and T33n windows of a cell are disjoint in k_tr, and that kappa_H >= 3 is
+    a declared input.                                                                                 ACCEPTED
+m7. The cross-check had no anchor on F1 or F2 and tested neither the sign of lambda_s nor the monotonicity of
+    M_t. "Written before any result was read" is not verifiable from the records.                      ACCEPTED
+    Both tests are now in check_referee_fw.py. The claim about when check_fw.py was written is the main session's
+    own account and is marked so.
+m8. R6: sec. 4 expected that (d) might end the F1, F2 curves first. It does not; reworded after M1.     ACCEPTED
+
+----------------------------------------------------------------------------------------------------------------------
+4. REMARKS OF THE REFEREE THAT ARE NOT FINDINGS
+----------------------------------------------------------------------------------------------------------------------
+- At every in-window sample it recomputed, the matched light quartic lam_light(m_R) is negative (-0.005 to
+  -0.012).                                                                                             NOTED
+  Main session's reading [A, with one record read]: this is the Standard Model's own quartic at m_R for the
+  measured top mass, which the matching must reproduce for M_h = 125.20; it is negative there because the SM
+  quartic crosses zero near 2e10 GeV (the run's records list that crossing at fits near 172.6 GeV; the grid fit
+  F5 at 10^16.25, with M_t = 169.2, has lam_light = +0.013 and no crossing). It is Test M-J's design (its
+  secs. 0.3, 1.2), not an addition of this check. Not examined further.
+- The referee ran "git status" once, read-only, against the brief.                                      NOTED
+- An asymmetry: sec. 6 allowed a labelled rerun for F1 and F2 too; the main session gave them a "plain reading"
+  instead, and that reading was wrong.                                                                 ACCEPTED
+
+----------------------------------------------------------------------------------------------------------------------
+5. WHAT REMAINS UNCHECKED AFTER THE REFEREE
+----------------------------------------------------------------------------------------------------------------------
+- The engine: its running, its matching, the Q system, the controls.
+- Test BAU's reconstruction behind T_33(n); BAU-L's side of the joint.
+- Any sample of Z5 or Z6, of F4 or F6 in mode T33, of F3 in mode T33n, and the T33n window edges, by another route.
+- The fixed-target width at F4 and F6; the n x T_33 trace beyond n = 1.45 and in any cell but F5.
+- F1 and F2 below n = 0.69; whether the formal windows of F1, F2 and F3 survive any reading variant.
+- Uniqueness of the root in k_tr at more than one n per cell, and at all for F6, Z5, Z6.
+- Whether any grid fit of Test M-J's run sits on the lambda_s < 0 solution.
+- The normalisation of lambda_s behind the remark on the radial mode.
+- The reading variants of Test M-J's Q3, other admixtures, kappa_H off the map.
+
+----------------------------------------------------------------------------------------------------------------------
+6. HOW TO QUOTE THE RESULT NOW
+----------------------------------------------------------------------------------------------------------------------
+Check M-J-FW, refereed once: PARITY-WINDOW-KEPT. In Test M-J's frozen engine at s_min, with the parity image
+f_L = f:
+- kappa_H 3, 7.9, 15.8: a consistent fit of M_h and M_t exists with the frozen seesaw target and with the target of
+  the protocol's C-T0 formula at the fit's own n, at different k_tr. There the light direction is bounded and the
+  doublet ordering sits inside the declared potential. At a fixed target the window is narrow: 0.037, 0.006 and
+  0.0125 decades of k_tr (9, 1.4 and 3 %). The longer ranges found with an n-dependent target (0.13-0.155 decades)
+  are that window moving with the target, not a tolerance.
+- kappa_H 0.128, 1/3, 1: with the frozen target, wide formal windows (0.144, 0.142, 0.105 decades) on the branch
+  where lambda_s tends to zero from above (3e-5 to 4e-3); none with the n-dependent target. Whether such fits count
+  is not decided.
+- No declared input is removed; kappa_H is one of them. No BAU-L pass is known at n other than 1.
+Do not write "ten times wider", "self-consistent target", or "no window at kappa_H 0.128 and 1/3".

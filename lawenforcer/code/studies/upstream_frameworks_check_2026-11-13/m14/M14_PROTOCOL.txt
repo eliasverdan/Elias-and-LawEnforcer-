@@ -1,0 +1,132 @@
+M14_PROTOCOL - conventions and controls for Test M14. 13 Nov 2026. Subagent.
+Written before any computation. Brief: ../BRIEF_M14_LN.txt (Q-a..Q-d, K-14a..K-14d, verdict words: frozen).
+No existing file is edited. Everything new sits in this folder.
+
+----------------------------------------------------------------------------------------------------------------------
+P1. Clifford basis
+----------------------------------------------------------------------------------------------------------------------
+- Signature (p,q): p directions with Gamma^2 = +1, q with Gamma^2 = -1, n = p + q = 2m even.
+  {Gamma_A, Gamma_B} = 2 eta_AB, eta = diag(+1 x p, -1 x q). "(9,1)" is mostly plus; (7,7) is symmetric anyway.
+- Euclidean generators, Jordan-Wigner on m qubits, as in ../../ikkt_2026-10/ikkt_split_algebra.py (copied, not
+  imported): E_{2j} = s3^(x j) (x) s1 (x) 1^(x m-1-j) (real, symmetric), E_{2j+1} = the same with s2 (imaginary,
+  antisymmetric). All E Hermitian, E^2 = 1.
+- Gamma_A = E_a or i E_a. The q negative directions are taken from the odd (s2) generators first, so that i E_odd is
+  a real matrix. For (n/2,n/2) every Gamma_A is then a real integer matrix (entries 0, +1, -1): a real
+  representation of Cl(7,7) on R^128. Otherwise entries lie in {0, +-1, +-i}. All matrix identities are tested
+  exactly (integer / Gaussian-integer arithmetic in floating point is exact at this size; tolerance 0).
+- The assignment of directions to generators is printed by the script. Order of directions: positives first.
+
+----------------------------------------------------------------------------------------------------------------------
+P2. Chirality
+----------------------------------------------------------------------------------------------------------------------
+- Gamma_* = c * Gamma_1 ... Gamma_n with c in {1, i, -1, -i} chosen so that Gamma_*^2 = 1 (first that works, as in
+  the template). In the Jordan-Wigner basis Gamma_* is diagonal, so the Weyl halves S+ and S- are coordinate
+  subspaces: "restriction to a half" is selection of rows and columns, with no change of basis and no rounding.
+- Both halves are reported.
+
+----------------------------------------------------------------------------------------------------------------------
+P3. Charge conjugations
+----------------------------------------------------------------------------------------------------------------------
+- C_+ and C_- are defined by C_+ Gamma_A C_+^-1 = + Gamma_A^T and C_- Gamma_A C_-^-1 = - Gamma_A^T for all A.
+- Construction: Ca = product of the antisymmetric Gammas, Cs = product of the symmetric Gammas (transposition is
+  linear, so symmetry of Gamma_A is that of E_a). The script tests which of them is C_+ and which is C_-, and
+  asserts that exactly one of each is found. It also checks C_- proportional to C_+ Gamma_*.
+- Each C is unique up to a scalar (Schur), so the results below do not depend on how C is built.
+- Reported for each C: epsilon in C^T = epsilon C.
+
+----------------------------------------------------------------------------------------------------------------------
+P4. The test "S_F exists" (Q-a)
+----------------------------------------------------------------------------------------------------------------------
+For C in {C_+, C_-}, half in {S+, S-}, and every A, with M_A = C Gamma_A (a matrix of the bilinear form
+(psi, chi) -> psi^T C Gamma_A chi):
+ (i)  chirality-preserving: the block M_A[half, half] is non-zero and the mixed blocks M_A[half, other] and
+      M_A[other, half] vanish. (Then psi^T C Gamma_A psi does not vanish for a Weyl psi for chirality reasons.)
+ (ii) symmetry on the half: m_A = M_A[half, half]; test m_A^T = + m_A (SYMMETRIC) or m_A^T = - m_A (ANTISYMMETRIC),
+      exactly, for every A. The same sign must come out for all A, or the script stops.
+Rule (to be verified, see P5, not assumed): for an anticommuting adjoint psi the fermion term is non-zero only when
+(i) holds and m_A is SYMMETRIC.
+
+----------------------------------------------------------------------------------------------------------------------
+P5. Direct check of the Grassmann/adjoint logic
+----------------------------------------------------------------------------------------------------------------------
+Independent of the argument in the task text. For N = 2 and N = 3, a Hermitian basis T_a of u(N) (N^2 elements,
+Tr T_a T_b = delta_ab), random Hermitian integer-valued X_A (generic, NOT commuting):
+   S_F = (1/2) Tr psi^T C Gamma^A [X_A, psi] = (1/2) sum psi_a^alpha psi_b^beta Q_{(a alpha),(b beta)},
+   Q = sum_A eta^AA K(X_A) (x) m_A,     K(X)_{ab} = Tr( T_a [X, T_b] ).
+For anticommuting psi only the ANTISYMMETRIC part of Q contributes: S_F = 0 identically iff Q - Q^T = 0.
+The script computes K from the matrices (no use of "f_abc is antisymmetric"), forms Q, and prints
+max|Q - Q^T| and max|Q + Q^T|. S_F EXISTS iff max|Q - Q^T| > 0.
+Doubled spinor (reported as a cost only, not pursued): psi_I, I = 1,2, with Q2 = epsilon_IJ (x) Q.
+
+----------------------------------------------------------------------------------------------------------------------
+P6. Majorana and Majorana-Weyl condition
+----------------------------------------------------------------------------------------------------------------------
+- A real structure is an antilinear map psi -> B psi^* (B a matrix) with B Gamma_A^* B^-1 = s Gamma_A for all A,
+  s = +1 or -1, and B B^* = +1. (B B^* = -1 is a quaternionic structure: no Majorana spinor.)
+- Construction: Br = product of the real Gammas, Bi = product of the imaginary Gammas; the script tests each for
+  s and for B B^* = +-1.
+- Majorana-Weyl: additionally B Gamma_*^* B^-1 = + Gamma_* (the real structure preserves each half).
+- "A real Majorana-Weyl 64 exists for (7,7)" is checked in two ways: (1) the general test above; (2) directly: in
+  the basis of P1 all fourteen Gamma_A are real and Gamma_* is real, so B = 1 works and S+ restricted to real
+  vectors is a real 64 invariant under all Gamma_A Gamma_B.
+- Expected from the standard rule (Majorana-Weyl iff p - q = 0 mod 8) [L, textbook, memory]: yes for (7,7), (9,1),
+  (1,9), (5,5), (3,11), (11,3); no for (10,0), (13,1). The script's answer is what is reported.
+- The symmetry of m_A in P4 is a statement about the complex bilinear form and does not use B. B enters only to
+  say that a single real spinor exists, so that no doubling is implied by reality.
+
+----------------------------------------------------------------------------------------------------------------------
+P7. Controls for Q-a (the script stops if a control fails)
+----------------------------------------------------------------------------------------------------------------------
+ CTRL-1  (9,1): Majorana-Weyl 16 exists; C Gamma_A chirality-preserving and SYMMETRIC on the half; P5 gives
+         max|Q - Q^T| > 0: S_F EXISTS. This is the known IKKT answer. Required.
+ CTRL-2  (1,9) and (5,5): same answer as (9,1) (the symmetry depends on n only).
+ CTRL-3  n = 6, e.g. (5,1): C Gamma_A ANTISYMMETRIC on the half (known: the vector of so(6) is the antisymmetric
+         square of the 4). Not a stop condition for the verdict but reported as the pattern.
+ Pattern run: n = 2, 4, 6, 8, 10, 12, 14, 16, 18 in at least one signature each; n = 14 in (7,7), (11,3), (3,11),
+ (13,1), (14,0).
+ Clifford relations are asserted exactly for every signature used.
+
+----------------------------------------------------------------------------------------------------------------------
+P8. Q-b conventions
+----------------------------------------------------------------------------------------------------------------------
+- so(7,7) generators: (1/2) Gamma_A Gamma_B, A < B (91 of them), in the real 128.
+- Lorentzian spacetime four-planes: k = 1 (one positive, three negative directions) and k = 3. Template functions
+  centraliser_dim and commutant_dim are copied. The centraliser is identified by (a) its real dimension, (b) the
+  span of the internal generators Gamma_a Gamma_b having the same dimension, (c) the signature of the trace form
+  tr(XY) on it (negative on compact, positive on non-compact generators): so(6,4) has (21 compact, 24 non-compact).
+- Decomposition of the 64 = S+: on each spacetime-chirality half (32 states), commutant dimensions of the internal
+  algebra, of the spacetime algebra, of both, and of the maximal compact so(6) + so(4) of the centraliser.
+- Kinetic signs: S_B = -(1/4) Tr [X^A,X^B][X_A,X_B] = +(1/4) sum eta_AA eta_BB ||[X^A,X^B]||^2 for Hermitian X
+  (||Y||^2 = Tr Y^dagger Y). Expanded to second order about X^mu = xbar^mu (four spacetime directions), X^a = 0:
+  the script builds the exact Hessian for N = 3 with a random commuting integer background and tests the identity
+  Hessian[internal a, internal b] = eta_ab * K, K = sum_mu eta_mumu (ad xbar^mu)^dagger (ad xbar^mu), the same K
+  for all ten a. The relative kinetic sign of internal scalar a is then eta_aa. The Moyal case is short algebra [A].
+
+----------------------------------------------------------------------------------------------------------------------
+P9. Q-c conventions and controls
+----------------------------------------------------------------------------------------------------------------------
+- Background X^A = diag(x_i^A), N = 2, x = x_1 - x_2, x^2 = eta_AB x^A x^B. Random integer x with x^2 != 0 of both
+  signs.
+- Bosons: exact Hessian H of S_B on the off-diagonal fluctuations (2D real modes). Test the identities
+  H = c (x^2 eta_AB - x_A x_B) (x) 1_2 (no gauge fixing) and, with the background-gauge term
+  (1/2)||sum_A eta_AA [x^A, a^A]||^2, H_gf = c x^2 eta_AB (x) 1_2. Ghost operator ad(x)^2 = x^2 on the off-diagonal
+  modes. Then per pair: bosons (x^2)^(-D), ghosts (x^2)^(+2): net -(D-2) in the modulus.
+- Fermions: Pfaffian of the off-diagonal block of the antisymmetric part of Q (P5). Exponent k_F defined by
+  |Pf| = const |x^2|^k_F; tested by the constancy of log|det| - 2 k_F log|x^2| over the random x. Also the exact
+  identity (Gamma.x)^2 = x^2.
+- Weight per pair: |x^2|^w with w = -(D-2) + k_F.
+- CTRL-4 (required): (9,1) and (10,0) with one 16: k_F = 8, w = -8 + 8 = 0 (IKKT). If this fails, stop.
+- With the indefinite norm the Gaussian integrals are oscillatory (weight e^{iS}); only the modulus and the
+  exponent are computed. Phases are discussed by short algebra and marked [A].
+
+----------------------------------------------------------------------------------------------------------------------
+P10. Q-d
+----------------------------------------------------------------------------------------------------------------------
+Answered only from what P4-P9 give. No diagonal fermion zero-mode effective action is attempted; if the answer needs
+it, the answer is "not done".
+
+----------------------------------------------------------------------------------------------------------------------
+P11. Files
+----------------------------------------------------------------------------------------------------------------------
+m14_common.py (gammas, C, B, chirality); m14_qa.py -> m14_qa_output.txt; m14_qb.py -> m14_qb_output.txt;
+m14_qc.py -> m14_qc_output.txt; REPORT_M14.txt. Python 3.12 + numpy at the path in the brief. Seeds fixed and printed.

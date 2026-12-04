@@ -1,0 +1,113 @@
+REFEREE REPORT - Scoping EDW (RP^4 weight with left-right content)
+Referee: independent post-run referee, 2 Dec 2026. Own code referee_edw/ref_edw.py, log referee_edw/ref_edw_output.txt
+(32 PASS, 0 FAIL; first runs had 5 FAILs, all bugs in MY tests: float cancellation in arctan2 differences and a
+truncated exponential kernel, fixed by cancellation-free arctan(x/l) and math.fsum). Source read: Peacock-Hall
+fermions_cp.pdf fetched from Zenodo, text-extracted in the session scratchpad (not in this folder).
+Frozen files unedited. Freeze hashes re-verified: prefix 6533 bytes dda3ff9b...2a5c, edw.py 749bde8d...4c01: MATCH.
+
+OVERALL: ACCEPT WITH CORRECTIONS. 2 MUST, 4 SHOULD, 6 MINOR. Label EDW-TRIVIAL stands under the protocol's own
+conventions, but its convention-free content is "light phase on the K lattice (nu even), no right-handed-neutrino
+condition, weight vanishes iff K = 4 mod 8". "Exactly 1" and "the two sectors give the same weight" are conventions.
+
+-----------------------------------------------------------------------------------------------------------------
+1. CONTROLS U1-U4 AND THE TWO CONTROL-STAGE FIXES: SOUND WITH CORRECTIONS (minor only)
+- Fix (1), sign of s+: legitimate and forced. PH eq. (3) gives the s+ sign (-1)^(n-1), n = k+2, i.e. -(-1)^k(k+2);
+  edw.py uses that. Exactly: eta = (2/3)[eta_D(-3) - eta_D(-1)] = (2/3)(-1/8 - 1/4) = -1/4 [R1]. The literal
+  prefix text (0.3 and D2: "(-1)^k (k+2)") is the s- spectrum (gives +1/4) [R1]. U1 itself detects this, which is
+  what a control is for.
+- Fix (2), eta extrapolation: legitimate. For the Gaussian kernel exp(-t l^2), eta(t) = -1/4 - t/4 + O(t^2)
+  exactly (coefficient -(2/3)[eta_D(-5) - eta_D(-3)] = -1/4); edw.py's -0.2502504 (t=1e-3), -0.2500750 (t=3e-4)
+  match this [R1]. PH's "-0.2499999 at t = 1e-3" belongs to a kernel with no O(t) term (exp(-t|l|) gives
+  -0.2499991 [R1]); the original 1e-4 tolerance was simply wrong for the Gaussian kernel.
+- U2 reproduces for the right reason. Writing atan2(l,x) = sign(l) pi/2 - arctan(x/l), the mu-dependent part is
+  an alternating sum of an even analytic function of n, which vanishes up to O(e^{-pi mu}); the light phase is
+  then (pi/2) eta = -pi/8 per Dirac. Reproduced with a different regulator (exponential cutoff, two cutoffs,
+  exact summation): -0.12500, -0.25001, -0.00001 [R2]; PH Prop. 4(ii) (mu < 0 conjugates) and "s- conjugates at
+  the same mu" also reproduced [R2].
+MINOR-1 NOTE should say the prefix's 0.3/D2 sign is the s- sign, superseded by the script (frozen text not edited).
+MINOR-2 U3's CP-type control only checks tr(1) = 2n; U4 is the term-by-term identity atan2(l,m) + atan2(l,-m)
+  = sign(l) pi. Both are tautological reproductions, not independent controls; regrade [D].
+
+2. PRW1 / S1 (swap bookkeeping, gauge invariance): SOUND WITH CORRECTIONS
+- Bookkeeping correct. PH Prop. 2(i): the Pin+ lift T anticommutes with chirality, so T maps psi_L in (4,2,1) to
+  an R-handed field; P (identity on SU(4), L <-> R) sends it to (4,1,2)_R = the conjugate component of
+  lambda_chi. So T x swap is real-linear on Majorana fields, squares to +1 (T^2 = +1, swap^2 = 1). Contrast PH's
+  CP twist, which maps each Weyl field to its own conjugate: one Majorana on one structure.
+- Stronger argument (SHOULD-1, add it): unfolding. Fields on RP^4 with an off-diagonal identification
+  (lambda_psi, lambda_chi)(rx) = X(lambda_psi, lambda_chi)(x) are the same as an unconstrained lambda_psi on S^4.
+  Any off-diagonal involution X = [[0,C],[C^-1,0]] is conjugate to the plain swap by diag(1, C^-1), whatever C
+  contains (constant or P-equivariant gauge transformations, chiral ones like z, PH-type frame changes X -> -X).
+  The Pin+ Dirac spectrum of the pair is the S^4 spectrum = s+ union s-, eta = 0 exactly [R6]; on S^4 any local
+  mass m e^{i theta gamma5} gives det = prod (m^2 + l^2) > 0 [R6]. So eta(RP^4, induced bundle) = 0 for every
+  equivariant connection, not only constant gauge transformations. The trace argument in S1 is the flavour-matrix
+  special case. PH's frame problem (G = 1 vs G = -1 shifting K by 24) does not arise at the counting level: every
+  frame is off-diagonal, count 0.
+- MUST-1: "exactly 1 for every N_gen" depends on the regulator. D2 uses one PV mass mu > 0 for every Majorana, i.e.
+  the Majorana-type regulator mu(psi.psi + chi.chi). That is not covariant under the frame-preserving constant
+  gauge group SU(4) x SU(2)_D: 4 x 4 has no SU(4) singlet [R5]. The covariant P-even choice is the Dirac-type
+  regulator mu psi.chi (4 x 4bar has one singlet [R5]), which gives lambda_+ PV +mu and lambda_- PV -mu. Per pair
+  the light phase is then e^{-i pi/8} [R4], so (-1)^{N_gen} per configuration = K -> K + 8 N_gen. This is a whole
+  number of Z16 units and preserves K mod 8, so the vanishing set and the absence of any neutrino condition are
+  convention-free. The NOTE must state the light phase as "1 up to a whole number of Z16 units (1 with D2's
+  regulator, (-1)^{N_gen} with the residual-covariant one)". Mod-2 version, the convention-free core: nu_+ - nu_-
+  = nu_+ + nu_- (mod 2) = number of light Majoranas = 16 N_gen = 0 (mod 2), while PH's SM has 45 + l.
+- SHOULD-2: the Yonekura analogue. PH need two steps. (a) A gauge-invariant definition exists (Yonekura). Here the
+  substitute is DISPOSITIONS_PG (gauged P anomaly-free; 5D group Z_2 not carried by the 16), graded there
+  "inferred for the reflection and for Pati-Salam". It bears on existence (a carried Z_2 would make the weight
+  ill-defined), not on the value. (b) Frame-preserving gauge transformations act non-chirally, so any definition
+  is free Majoranas up to a Pin+ invertible term. (b) FAILS here: SU(4) x SU(2)_D acts chirally on the unfolded
+  psi in (4,2). The weaker statement survives: covariant regularisations differ by Z16 units (MUST-1). The NOTE's
+  caveat should say this rather than leave the question open. A Yonekura-type theorem is not needed for the
+  verdict as restated, only for the grade of (a).
+MINOR-3 PRW1's [C] check is an identity (same mu on both members cancels; light phases conjugate); its content is
+  [D].
+
+3. S3 MASS ASSIGNMENTS AND F(m): SOUND (one SHOULD)
+- Signs right. m psi.chi = m lambda_psi.lambda_chi = (m/2)(lambda_+ lambda_+ - lambda_- lambda_-) (cross terms
+  cancel by symmetry of the Majorana bilinear): +m on s+, -m on s-. R-invariance forces a real Dirac mass (Hermitian
+  bidoublet). The P-even triplet gives equal masses. Complex P-even triplet phases (theta on psi, -theta on chi) also
+  give 0: after unfolding the mass is local, m e^{i theta gamma5}, with positive determinant [R6] (MINOR-4: add).
+- F(m) reproduced by an independent closed form (zeta/Abel route: arctan(m/n) = int_0^m n/(n^2+x^2) dx, eta_D(-2)
+  = 0, eta_D(0) = 1/2, sum (-1)^(n-1)/(n^2+x^2) = 1/(2x^2) - pi/(2x sinh pi x)):
+      F(m) = (pi/3) int_0^m x(1+x^2)/sinh(pi x) dx,   F(inf) = (pi/3)(1/4 + 1/8) = pi/8,   F ~ m/3 (small m).
+  m/H     0.05     0.2      0.5      1        2        5        20
+  closed  .005302  .021040  .050357  .087620  .118839  .124995  .125000   (x pi)
+  edw.py  .00530   .02104   .05036   .08762   .11884   .12499   .12500
+  own exp-cutoff direct sum agrees to 2e-5 [R3]. The integrand is positive, so monotonicity is a theorem; F is
+  odd in m and independent of mu. A heavy pair contributes exactly one Z16 unit, as PH's "0 or a whole unit".
+- SHOULD-3: S4's assembly omits mixed pairs. In the neutrino sector the P-even triplet (M) and the bidoublet
+  Dirac mass (m) act on the same pair: lambda_+ gets M + m, lambda_- gets M - m, contribution
+  (1/2)[Phi(M+m) - Phi(M-m)], which is neither 0 nor F(m). In general, sum (1/2)Phi over s+ mass eigenvalues minus
+  the same over s-. This is irrelevant when all constants vanish on the saddle (S5), but PRW4's second clause and
+  the NOTE's Yukawa sentence should use the general form.
+
+4. PRW2 FAILURE AND THE NOTE'S CORRECTION: identity SOUND; P.z modelling SOUND WITH CORRECTIONS
+- Phi(m,-mu) = -Phi(-m,mu) is correct for all real m, mu != 0 (term-by-term atan2 identity), and the (+m,-m) pair
+  is regulator-sign independent [R4: reg-reversed = Majorana-reg to 1e-5].
+- MUST-2: the modelling is incomplete. S2 as registered says z "reverses the sign of every mass term". Reversing
+  physical mass and regulator together gives Phi(-m,-mu) pairs = -F(m), the conjugate [R4 "mass-reversed"]. On
+  that reading PRW2 would have passed. The script reversed only mu. Neither reading is meaningful by itself: z is a
+  gauge element acting as -1 on bidoublets and triplets. So in sector P.z the constant masses come from DIFFERENT
+  fields, the anti-Hermitian bidoublet and D_R - D_L (DISPOSITIONS_EDS M3), and the sign of each m_j is a free
+  parameter in both sectors. Correct statement: in P.z the weight has the same form |Pf| cos(sum F(m_j) + pi K/8),
+  with m_j the signed pair masses from P.z-even constants; the light part is identical (and by unfolding,
+  regulator-free mod K). Replace "heavy part FAILS: identical, not conjugated" and "The two sectors give the same
+  weight". The FAIL can stay recorded as registered (section 3: PRW2 does not change the word).
+
+5. VERDICT WORD AND OVERSTATEMENT: EDW-TRIVIAL CORRECTLY APPLIED (with the restatements above)
+- Section 3: PRW1, PRW3a, PRW4 held as registered within D2's conventions; PRW2's FAIL is excluded from the word by
+  the frozen text. Applied correctly.
+- Overstatements in the NOTE: (i) "exactly 1 for any number of families" (MUST-1); (ii) "The two sectors give the
+  same weight" (MUST-2); (iii) "no condition on the neutrino content" is right for light neutrinos and for
+  triplet-only masses, but triplet + Dirac on one pair gives an off-lattice phase when M ~ H (SHOULD-3: say
+  "no counting condition; a mass condition only as for any pair with masses ~ H").
+- SHOULD-4: "vanishes only for K = 4 mod 8" assumes PH's integer K (Z16 Pin+ terms). On the constant flat P-twisted
+  background the free-fermion regularisations differ by Pin+ invertible values (Z16), so this holds there. The
+  counterterm group of the full twisted structure (Pin+ with the P-twisted G_PS bundle) is not computed; say so.
+MINOR-5 PRW3a's "[C, exact]" is 0.5*(Phi(m) - Phi(m)) = 0 identically; regrade [D].
+MINOR-6 S1's "lambda_+ = (lambda_psi + lambda_chi)/sqrt2 lives on s+" omits the spinor factor in X; harmless given D1.
+
+GRADES: 1 SOUND WITH CORRECTIONS (minor) | 2 SOUND WITH CORRECTIONS (MUST-1, SHOULD-1,2) | 3 SOUND (SHOULD-3) |
+4 SOUND WITH CORRECTIONS (MUST-2) | 5 word correctly applied; NOTE overstates (MUST-1, MUST-2, SHOULD-3, SHOULD-4).
+Nothing WRONG in the derivations. The conclusion that P removes Peacock-Hall's odd-l condition is robust: it rests
+on nu being even (16 Majoranas per family, paired by P), which no regulator or frame choice changes.

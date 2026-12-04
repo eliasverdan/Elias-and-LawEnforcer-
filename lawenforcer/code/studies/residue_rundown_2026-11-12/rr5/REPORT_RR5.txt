@@ -1,0 +1,320 @@
+REPORT RR5 - THE D5 BASIN AROUND B1 WITH THE (15,2,2)            (item RR5 of ../BRIEF.txt; 12 November 2026)
+STATUS: COMPLETE (20:58). Appended after every stage; the RESULT block is after Stage 8. Unrefereed. No record file
+was edited. WORD: B1T-NARROW at lambda_N = 1 on 18 of 120 directions; B1T-RAY at GL-W's limit point (3 directions).
+Protocol: PROTOCOL_RR5.txt, frozen 2026-11-12T19:34:27Z, sha256 45f082db...5881 (FREEZE_WITNESS.txt).
+Tags: [R] record, [C] computed here (script, output file), [A] argued here, [I] inference.
+All times UTC. Interpreter: the codex-primary-runtime python 3.12.14, numpy 2.5.3, scipy 1.18.1, PYTHONPATH =
+spectral_route_2026-09/scripts/_deps (as B1T's and GL-W's runs); one worker process, two BLAS threads.
+
+STAGE 0 - what was read and what was fixed before any number (19:23-19:34)
+- [R] B1T_PROTOCOL.txt (whole), DISPOSITIONS_B1T.txt (whole; it takes precedence), b1t_lib.py, b1t_run.py,
+  run_phase.sh, controls_run1_output.txt, summary_W_run1_output.txt; iru_lib.py; GLW_PROTOCOL.txt (whole, with its
+  results R1-R10 and corrections), glw_lib.py (the running, the GW point, flat_first), glw_points.py (header),
+  glw_windows.json (the row (0.5, D), F:0.5); gls_basis.py, gls_model.py, gls_rg.py, gls_controls.py and outputs.
+- Pre-freeze probe [C] (rr5_probe.py, rr5_probe_run1_output.txt; timings and dimensions only, at a point outside
+  every evaluation set): n = 248, K = 83, dim E = 49; batch invariants = GL-S's Basis.val to 3.5e-18; up-run 9.9 s;
+  flow 0.3-1.1 s; GL-S's FastVS build 35.9 s (GL-S recorded 6 s: the machine is loaded); one L-BFGS run 1.9 s.
+- Choices the carrying-over needed, all stated in the protocol before the freeze (s.3):
+  (1) the metric is solved on the parity-even subspace E (49 couplings), not on all 83 (size); it has no free
+      weights; (2) the direction set: B1T's form has 120 directions here and needs about 9 hours on one worker, so
+      a targeted set is run: "named" face-normal directions of the 20 special field directions, ordered by a linear
+      sensitivity, then B1T's random directions; (3) the points: GL-W's window points are at lambda_N = 1e4 and
+      B1T's rule is a rule at lambda_N = 1, so each point is run as a pair, CL (GL-W's own) and C1 (the lambda_N = 1
+      start on the same trajectory); the word is read at C1; (4) the edge is the upper edge; (5) performance: the
+      fast potential is built linearly; the eps scan starts one decade higher than B1T's.
+
+STAGE 1 - control CTL-B1T: B1T's code in the old content (19:35-19:37)
+[C] ctl_b1t_lib.py = b1t_lib.py with one path line changed (diff in the transcript: line 11 only); ctl_b1t_run.py
+carries b1t_run.py's tolerance loop. Output ctl_b1t_run1_output.txt.
+- metric: |M - M_saved|/|M_saved| = 1.9e-14 against b1t/metric_and_directions.npz.
+- the eigenbasis of the degenerate unstable space is NOT reproduced by a rerun (|e_new - e_saved| = 0.52 for "-e17"),
+  as B1T's protocol says ("not canonical ... the vectors used are saved"). The saved vector was used.
+- (b) the metric solved on E only (dim 21) equals B1T's saved M restricted to E to 2.4e-14 after scaling; the null
+  space is one-dimensional (3.3e-6, then 20.7, 25.9). So choice (1) changes nothing in the old content.
+- K-0 at W: D5-FIRST, mu* = 70256164355060.87 GeV, x_D5 = 4.9581923187855415
+            recorded (b1t/controls_run1_output.txt): 70256164355060.37, 4.958192318785549.   AGREE (7e-15).
+- eps* along the saved -e17 at W (the direction that carries B1T's eps_min), fresh search state:
+            eps* = 0.003162277660168382, first failure at 0.004217, NOT-D5, PHI, R0z_L0z_P1_s18,
+            mu* at the last pass 68381740665744.766 GeV, 6 runs
+            recorded (tol_W_w0_run2_output.txt l.12): eps* 0.003162277660168382, ('NOT-D5', 'PHI',
+            'R0z_L0z_P1_s18'), mu* 68381740665745.555, 6 runs.                                  AGREE (exact bracket).
+  CTL-B1T PASSES: B1T's recorded eps_min = 3.1623e-3 at W is reproduced along its direction.
+
+STAGE 2 - control CTL-GLW: GL-W's point computation at the window's central point (19:36-19:40)
+[C] ctl_glw_run.py (glw_lib imported read-only; glw_points.py's lines for one row), ctl_glw_run1_output.txt.
+Point: (0.5, D), F:0.5, Lambda_b = L_c = 1.955459415234e15 GeV, lambda_N = 1e4.
+- M_WR 6.2355291410e13, mu* 5.5526510772e13 GeV, B 0.0080865022: each equal to glw_windows.json's pt_Lc to all
+  eleven printed digits (relative difference 0.0e+00).
+- GL-W's multistart at mu* (36 starts): flat first True, min V_4 = +2.1e-17, minimiser D5 (strict).
+  recorded (glw_points_slow_w0_run1_output.txt l.18): "flat first True (minV +2.1e-17)".            AGREE.
+  (142 s here against 73 s recorded: the machine runs at about half speed today.)
+  CTL-GLW PASSES: "D5 first at the window's central point", by GL-W's own definition, is reproduced.
+
+STAGE 3 - setup in the new content: library, K-lib, K-M, the named directions (rr5_main.py, from 19:40)
+[C] rr5_main_run1_output.txt (first lines).
+- Library: 20 special + 20000 random unit directions of the 248 fields, 83 invariants each (23 s).
+  K-lib (i): batch invariants against GL-S's Basis.val at 6 library points: 1.7e-18.
+- K-M PASS. dim E = 49; E is closed under Gm to 2.5e-14; M_E positive definite (eigenvalues 1.23e-3 to 0.777);
+  the null space of the conditions is one-dimensional (3.95e-6, then 13.5, 27.3); symmetry residual 3.3e-15;
+  a0 = 512.0000000000; spectrum at cN in E: 24/512 x 46, 528/512 x 2, 2 x 1, exactly as s.3.4 expected.
+  |cN|_M = 1.09234 (B1T's content: 1.23091).  [GL-HS's exponent 1 - 24/512 = 0.953 [R] is this spectrum.]
+- Named directions, ordered by the linear sensitivity s (an algebraic number: no flow, no tolerance):
+     dn:Phi_diag 27.59, dn:Phi_up 25.90, up:D5 3.99, dn:Sinv_R 3.99, dn:D5_R+Phi_dn 3.42, dn:D5_R+Phi_up 3.42,
+     dn:D5_R+Sig15_up 3.35, dn:D5_R+Sig_LQ1 3.34, dn:D5_R+Sig_oct 3.34, dn:S8_R 3.19, dn:rank2colour_R 3.04,
+     dn:Sig15_diag 2.93, dn:Sig15_up 2.70, dn:D5_R+D5_L 2.68, dn:Sig_oct 2.49, dn:Sig_LQ1 2.45
+  (16 kept of 20; Phi_dn, Sig15_dn, Sig_LQ2 and D5_L's dual repeat others to 0.999). Over the 20000 random field
+  directions s has maximum 0.269 and median 0.066: a generic field direction is a hundred times less sensitive
+  than the bidoublet's, which is 7 times more sensitive than anything else. [A] This is the bidoublet's small
+  weight in M (8 of 248 fields), the same effect B1T's referee found ("M gives the bidoublet's couplings little
+  weight"). M-overlaps: dn:Phi_diag.dn:Phi_up = 0.69; the bidoublet pair is M-orthogonal to all the rest (0.01);
+  the five "dn:D5_R+..." mixtures have overlap -0.97 to -1.00 with up:D5 (they are, nearly, "lower D5's own
+  quartic"); the Sigma-only directions overlap the Delta ones by 0.06-0.13.
+- OBSERVATION written at 19:43, before any flow or tolerance existed: the frozen order's first six are dn:Phi_diag,
+  dn:Phi_up, up:D5, dn:Sinv_R and two near-repeats of "-up:D5"; no Sigma-only direction is among them (they rank
+  12th to 16th). I tried to stop the job to put dn:Sig15_diag and dn:Sig15_up in place of the two near-repeats;
+  the stop was not permitted by the session's tool rules, so the frozen order runs unchanged. DECLARED NOW
+  (deviation D1, conditional): if computing time is left after the main job, dn:Sig15_diag (the most sensitive
+  Sigma-only direction) is run at C1 and counted in eps_min(C1). If it is not run, "no Sigma-only direction was
+  tested" is a limit of the result.
+- K-lib (ii) PASS: the linear fast potential equals GL-S's FastVS to 4.3e-16 (value and gradient, random
+  couplings); it builds in 0.7 s against 38 s. Its one-off stack cost 253 s and 1.94 GB (more than planned).
+- The points [C] (GL-W's own point routine):
+     CL  lambda_N 1e4, Lambda_b 1.955459415e15: mu* 5.55265108e13 (recorded 5.55265108e13), M_WR 1.3802 m_R
+     C1  lambda_N 1,   Lambda_b 1.686287383e15 (0.86235 L_c): mu* 5.55265108e13, M_WR 1.3610 m_R, B 0.007707
+     EL  lambda_N 1e4, Lambda_b 2.375787672e15: mu* 6.82447903e13 (recorded 6.82447903e13), M_WR 1.7000 m_R
+     E1  lambda_N 1,   Lambda_b 2.048832044e15 (0.86238 L_hi): mu* 6.82447903e13, M_WR 1.6764 m_R
+     E0  lambda_N 1,   Lambda_b 1.389284481e15 (0.86232 LO): mu* 4.52280807e13 (1.001 m_R), M_WR 1.1062 m_R
+  CORRECTION of the protocol's [A] (s.3.8): I expected Lambda_1 near 0.735 L_c (the pure-quartic pole time,
+  16 pi^2/512 = 0.308 e-fold). Computed: 0.862 L_c (0.148 e-fold). The lambda_N = 1 start with the same mu* is
+  therefore NOT on the same trajectory as GL-W's limit point: M_WR differs by 1.4 % and B by 4.7 %. C1 is "the
+  lambda_N = 1 start with the same mu*", inside the band (1.36 m_R); the protocol's words "same trajectory, same
+  M_WR" were wrong. The definition (same mu*) was applied as frozen.
+- K-0 PASS at the three points run first: eps = 0 gives D5-FIRST; mu* against GL-W's method 1 (RK45): C1 +4.1e-9,
+  CL +1.8e-7, E1 +4.5e-9 (B1T's tolerance for this control: 1 %). One passing start costs 37-54 s.
+
+STAGE 4 - C1 (lambda_N = 1; the point where the word is read), named directions (19:48-; rr5_main_run1_output.txt,
+tol_C1.jsonl). PARTIAL, written at 20:00 while the job runs; the table of Stage 6 replaces it.
+     dn:Phi_diag     eps* 2.37e-3   first failure 3.16e-3  NOT-D5, PHI (pure bidoublet, stabiliser 18)
+                     quartic along the failing direction 7.1 % below neutral at the last pass
+     dn:Phi_up       eps* 3.16e-3   first failure 4.22e-3  NOT-D5, PHI (stabiliser 16); 8.9 % below neutral
+     up:D5           eps* 1.33e-3   first failure 1.78e-3  NO-EXIT (D5 no longer flat above m_R); mu* falls to
+                     0.857 mu*(0) at the last pass (mu*(0) = 1.229 m_R at this point)
+     dn:Sinv_R       eps* 1.00e-2   first failure 1.33e-2  NOT-D5, DELTA (rank-2 triplet, stabiliser 12)
+     dn:D5_R+Phi_dn  eps* 0.178     first failure 0.237    UNBOUNDED-START along D5 (mu* 27.6 mu*(0) at the last pass)
+
+STAGE 5 - C1 complete on the frozen order's eight directions; CL and E1 on the three tightest (written 20:23)
+[C] rr5_main_run1_output.txt; tol_C1.jsonl, tol_CL.jsonl, tol_E1.jsonl; rr5_summary.py (output file named in
+Stage 8). eps* is the last passing value on B1T's grid (ratio 1.33); "first failure" is the next grid value.
+"start against neutral" = V_c0/V_cN - 1 on the named field direction, a property of the start (protocol s.3.9).
+
+C1  lambda_N = 1, Lambda_b = 1.6863e15 GeV, mu*(0) = 5.5527e13 GeV = 1.229 m_R             [the word is read here]
+  direction        eps*      first failure and its kind                         start against neutral, last pass
+  up:D5            1.33e-3   1.78e-3  NO-EXIT (D5 not flat above m_R)           D5's own quartic +0.58 % (+0.78 %
+                                      mu*/mu*(0) = 0.857 at the last pass       at the failure); Euclidean 0.11 %
+  dn:Phi_diag      2.37e-3   3.16e-3  NOT-D5, PHI (pure bidoublet, stab. 18)    failing direction -7.1 % (-9.5 %);
+                                                                                Phi_up -4.6 %; Euclidean 0.95 %
+  dn:Phi_up        3.16e-3   4.22e-3  NOT-D5, PHI (stab. 16)                    failing direction -8.9 % (-11.9 %);
+                                                                                Phi_diag -6.5 %; Euclidean 1.3 %
+  dn:Sinv_R        1.00e-2   1.33e-2  NOT-D5, DELTA (rank-2 triplet, stab. 12)  failing direction -4.4 % (-5.8 %);
+                                      mu*/mu*(0) = 1.86                         D5 -2.7 %; Euclidean 1.1 %
+  dn:D5_R+Phi_dn   0.178     0.237    UNBOUNDED-START along D5                  D5 -76 %; mu*/mu*(0) = 27.6
+  dn:D5_R+Phi_up   0.178     0.237    UNBOUNDED-START along D5                  D5 -76 %; mu*/mu*(0) = 27.6
+  r1 (random)      0.562     0.750    UNBOUNDED-START along D5                  D5 -76 %, Phi_diag +146 %
+  r2 (random)      0.0422    0.0562   NOT-D5, OTHER (full rank, all four fields) failing direction -5.5 % (-7.3 %)
+  eps_min(C1) = 1.33e-3 (up:D5, a NO-EXIT failure); the nearest face where ANOTHER direction comes first is the
+  bidoublet's, 2.37e-3. None of the eight below eps_0, none above 10. In the other directions' changes the rms over
+  the 20000 random field directions is 0.0015 to 0.011 % for the four tight directions.
+  Thresholds unchanged: 1e-4 <= 1.33e-3 < 1e-2: B1T-NARROW at C1, on 8 directions (6 named, 2 random) of the 120.
+
+CL  lambda_N = 1e4, Lambda_b = L_c = 1.9555e15 GeV (GL-W's central point itself), same mu*(0)
+  up:D5            2.37e-7   3.16e-7  NO-EXIT                                   lambda_N eps* = 2.4e-3
+  dn:Phi_diag      3.16e-7   4.22e-7  NOT-D5, PHI (stab. 18)                    lambda_N eps* = 3.2e-3; failing
+                                      direction -9.5e-6 relative at the last pass (x lambda_N: 9.5 %)
+  dn:Phi_up        5.62e-7   7.50e-7  NOT-D5, PHI (stab. 16)                    lambda_N eps* = 5.6e-3; -1.6e-5
+  eps_min(CL) = 2.37e-7 on 3 directions. Thresholds unchanged: below 1e-4: B1T-RAY at the limit point.
+  lambda_N eps*: 2.4e-3, 3.2e-3, 5.6e-3 against C1's 1.3e-3, 2.4e-3, 3.2e-3: ratios 1.8, 1.3, 1.8 over four decades
+  of lambda_N (B1T's content: lambda_N eps_min rises by 2.4 over five decades; its exponent 0.912, here 0.953).
+
+E1  lambda_N = 1, Lambda_b = 2.0488e15 GeV (upper edge, M_WR = 1.68 m_R), mu*(0) = 6.8245e13 GeV = 1.511 m_R
+  up:D5            3.16e-3   4.22e-3  NO-EXIT; mu*/mu*(0) = 0.686               D5's own quartic +1.38 % (+1.84 %)
+  dn:Phi_diag      2.37e-3   3.16e-3  NOT-D5, PHI (stab. 18)                    failing direction -7.1 % (-9.5 %)
+  dn:Phi_up        3.16e-3   4.22e-3  NOT-D5, PHI (stab. 16)                    failing direction -8.9 % (-11.9 %)
+  eps_min(E1) = 2.37e-3 (the bidoublet) on 3 directions: B1T-NARROW. The bidoublet tolerances are the same as at
+  C1 to the grid; the NO-EXIT tolerance is 2.4 times C1's, because mu*(0) is farther above m_R (1.51 against 1.23).
+
+FIRST READING [I], to be checked against the remaining stages:
+- At lambda_N = 1 the content with the (15,2,2) gives the same picture as B1T's content: the bidoublet's face at
+  2.4e-3 in M (B1T: 3.2e-3 on its 64 directions, 2.9e-3 along the nearest normal), with the quartic along the failing
+  bidoublet direction 7 to 9 % below neutral at the last pass (B1T: 7.3 %). The protocol's prior argument (a given
+  relative change of the bidoublet's quartic is a smaller M-distance with 248 fields) is what is seen: the same
+  7 % at 2.4e-3 instead of 2.9e-3.
+- New against B1T: at the window's CENTRE the nearest face is NO-EXIT, at 1.33e-3: D5's own quartic raised by 0.6 %
+  (0.8 % fails) pushes its zero below m_R, because the centre has mu* only 23 % above m_R (B1T's W: 56 %; its
+  NO-EXIT face was at 6.7e-3, 1.5 %). This is B1T's "statement about the scale", and it tightens to zero at the
+  window's lower edge, which is the crossing edge (protocol s.3.8; Stage 7 has the one direction run there).
+- The word depends on lambda_N exactly as in B1T: NARROW at lambda_N = 1, RAY (by the unchanged thresholds) at
+  GL-W's own limit point lambda_N = 1e4, while lambda_N eps_min stays between 1.3e-3 and 5.6e-3.
+
+STAGE 6 - K-full (reduced), and the limit point at the upper edge (20:23-20:26)
+[C] rr5_main_run1_output.txt, kfull.json, tol_EL.jsonl.
+- K-full as frozen (the tightest direction at C1, up:D5): GL-W's multistart (36 starts, gtol 1e-10) at the D5 zero
+  of the start at eps*/1.5 = 8.89e-4: flat first True, min V_4 on the sphere +1.2e-14, minimiser D5 (strict:
+  rank one, stabiliser 12, no Phi, no Sigma): D5 is the minimum at its own zero there, so no saddle at that point.
+  At 1.5 eps* = 2.00e-3: no D5 zero above m_R. 2 of 2 agree with the fast test.
+  LIMIT of this control: the frozen rule put it on a NO-EXIT direction, so it did not test a face where another
+  direction comes first. Deviation D2 (declared here, before it is run): the same check on dn:Phi_diag after the
+  main job, if the computing limit allows (rr5_kfull2.py).
+- EL (lambda_N = 1e4, Lambda_b = L_hi = 2.3758e15 GeV). K-0: D5-FIRST, mu* 6.82448024e13 against GL-W's recorded
+  6.82447903e13 (+1.8e-7). up:D5: eps* 4.22e-7, first failure 5.62e-7, NO-EXIT; lambda_N eps* = 4.2e-3 (E1: 3.2e-3).
+  One direction only; thresholds unchanged: below 1e-4.
+
+STAGE 7 - the lower edge, one direction (20:26-20:29), as the protocol's s.3.8 announced
+[C] tol_E0.jsonl. E0: lambda_N = 1, Lambda_b = 1.3893e15 GeV, mu*(0) = 4.5228e13 GeV = 1.001 m_R (GL-W's LO).
+  K-0: D5-FIRST. up:D5: eps* 7.5e-6, first failure 1.0e-5, NO-EXIT (1e-3 fails at once; the scan restarted at 1e-6).
+  D5's own quartic +0.0033 % at the last pass. So at the window's lower edge the unchanged thresholds read
+  B1T-RAY even at lambda_N = 1, on this one direction. [A] This is the edge's definition, not a property of B1: the
+  lower edge is where mu* = 1.001 m_R, and NO-EXIT is "D5's zero has moved below m_R". The distance to the NO-EXIT
+  face goes 7.5e-6 (lower edge), 1.33e-3 (centre), 3.16e-3 (upper edge) as mu*(0)/m_R goes 1.001, 1.229, 1.511.
+  B1T's referee already named NO-EXIT "a statement about the scale, not about another direction".
+
+STAGE 8 - C1 complete on all 16 named directions and 2 random ones; second K-full; the ordering key (20:29-20:57)
+[C] rr5_main_run1_output.txt (job ended by itself at 72.5 min: "done"), tol_C1.jsonl, rr5_summary_run1_output.txt,
+rr5_post_run1_output.txt, rr5_kfull2_run1_output.txt, kfull2.json, rr5_sens_run1_output.txt.
+The main job had time left and ran every remaining named direction at C1 (protocol s.4 item 8). So the
+conditional deviation D1 was not needed: both Sigma-only doublet directions and both coloured ones were run.
+
+C1, all 18 directions, by eps* (lambda_N = 1; the per cent is the start against neutral on the failing direction
+at the last pass, and in brackets at the first failure)
+  up:D5             1.33e-3  NO-EXIT at 1.78e-3                      D5 own quartic +0.58 % (+0.78 %)
+  dn:Phi_diag       2.37e-3  PHI, stabiliser 18, at 3.16e-3          -7.1 %  (-9.5 %)
+  dn:Phi_up         3.16e-3  PHI, stabiliser 16, at 4.22e-3          -8.9 %  (-11.9 %)
+  dn:Sinv_R         1.00e-2  DELTA, rank 2, stab. 12, at 1.33e-2     -4.4 %  (-5.8 %)
+  dn:S8_R           1.33e-2  DELTA, rank 8, stab. 10, at 1.78e-2     -4.6 %  (-6.2 %)
+  dn:Sig15_diag     1.33e-2  SIG (pure Sigma), stab. 12, at 1.78e-2  -4.3 %  (-5.7 %)
+  dn:Sig15_up       1.33e-2  SIG, stab. 10, at 1.78e-2               -3.9 %  (-5.3 %)
+  dn:Sig_oct        1.78e-2  SIG, stab. 10, at 2.37e-2               -5.1 %  (-6.8 %)  [stops on the Sig15_up vector]
+  dn:Sig_LQ1        1.78e-2  SIG, stab. 6, at 2.37e-2                -4.8 %  (-6.3 %)
+  dn:D5_R+D5_L      4.22e-2  DELTA, R and L rank one, at 5.62e-2     -12.3 % (-16.5 %); mu*/mu*(0) = 6.4
+  r2 (random)       4.22e-2  OTHER (all four fields, full rank), at 5.62e-2   -5.5 % (-7.3 %)
+  dn:D5_R+Phi_dn, dn:D5_R+Phi_up, dn:D5_R+Sig15_up, dn:D5_R+Sig_LQ1, dn:D5_R+Sig_oct
+                    0.178    UNBOUNDED-START along D5 at 0.237       D5 -76 to -77 %; mu*/mu*(0) = 27.6 to 27.9
+  dn:rank2colour_R  0.237    UNBOUNDED-START along D5 at 0.316       D5 -83 %; mu*/mu*(0) = 28.7
+  r1 (random)       0.562    UNBOUNDED-START along D5 at 0.750       D5 -76 %
+  eps_min(C1) = 1.33e-3 (up:D5). 3 of 18 below 1e-2, 15 at or above; none below 1e-3, none below eps_0, none above 10.
+  [The labels are those of the vector at which the fast search stopped (B1T's caveat S2). For every named
+  direction that vector is the library's own special direction xi (rr5_post: M-overlap of the run direction with
+  the certificate's normal +1.000; 0.973 for dn:Sig_oct), so "the failing direction" above is xi itself, not a
+  polished minimum. K-full 2 below polishes one case.]
+- What the Sigma adds. Its own faces (the colour-singlet doublets Sig15_diag, Sig15_up; the octet; the leptoquark)
+  lie at 1.3e-2 to 1.8e-2 in M, 5.6 to 7.5 times farther than the bidoublet's nearest, and at the same distance as
+  the other triplet vacua (Sinv_R, S8_R). In terms of the potential they are NEARER than the bidoublet's: the
+  quartic along a Sigma direction may be lowered by 3.9 to 5.1 % (fails at 5.3 to 6.8 %), the bidoublet's by 7 to
+  9 %. The order in M is the order of weights: M gives 8 fields little weight and 120 fields much.
+- K-full 2 (deviation D2, dn:Phi_diag at C1; GL-W's multistart, 36 starts, gtol 1e-10, at the D5 zero):
+     eps*/1.5 = 1.58e-3: flat first True; min V_4 on the sphere -4.5e-17 (zero); minimiser D5 (strict).   agree
+     1.5 eps* = 3.56e-3: flat first False; min V_4 = -5.83e-3 (-0.24 of the mean |V| on the library); the minimiser
+       is the pure bidoublet, stabiliser 18 (no triplet, no Sigma).                                        agree
+  With K-full: 4 of 4 agree with the fast test, and at the two passing points D5 is the minimum at its own zero
+  (no saddle there). The bidoublet face is confirmed by a search that is GL-W's, not B1T's.
+- The ordering key (rr5_sens.py; algebra only). s(xi) on the bidoublet's sphere runs from 24.47 to 27.59 and its
+  maximum is Phi_diag (the family diag(cos t, sin t), and 3000 random pure-Phi directions: maximum 27.578). Mixing
+  Sigma's singlet doublets into the bidoublet lowers s towards 2.2 to 2.9 (five mixing families). 3000 random
+  directions of the 16 colour-singlet doublet coordinates: maximum 21.9. 20000 random field directions: maximum
+  0.27. So no field direction tried is more sensitive than the one run first, and the whole bidoublet sphere lies
+  within 12 % of it. [I] The bidoublet faces therefore form a band, from 2.4e-3 (measured, Phi_diag) to 3.2e-3
+  (measured, Phi_up), as B1T's referee found in B2 ("several nearly flat faces, one for each bidoublet
+  direction").
+
+RESULT (frozen rule of protocol s.5; B1T's thresholds unchanged)
+
+  THE WORD, read at C1 (lambda_N = 1, the start with GL-W's central mu*):
+      B1T-NARROW, on 18 directions (16 named face normals, 2 random) of the 120 of B1T's form.
+      eps_min = 1.33e-3 (first failure 1.78e-3), a NO-EXIT failure: D5's own quartic +0.6 % (fails at +0.8 %).
+      Nearest face where another direction comes first: the bidoublet, 2.37e-3 (fails at 3.16e-3): its quartic
+      along the failing direction 7.1 % below neutral (fails at 9.5 %).
+  At GL-W's central point itself (CL, lambda_N = 1e4), same thresholds, 3 directions: B1T-RAY.
+      eps_min = 2.37e-7 (NO-EXIT); the bidoublet at 3.16e-7. lambda_N eps_min = 2.4e-3. In absolute terms (the
+      relative change times lambda_N): D5's own quartic +1.0 % of the unit-lambda neutral quartic; the bidoublet's
+      -9.5 %.
+  THE TWO WORDS DIFFER, and the reason is B1T's own (its R5 and READING 3): the thresholds are relative departures
+  and eps scales as about 1/lambda_N, so the word follows lambda_N; the absolute departure lambda_N eps does not
+  (1.3e-3 to 5.6e-3 over the three tight directions and four decades). GL-W's window is DEFINED at the limit, so
+  "RAY at GL-W's point" and "NARROW at lambda_N = 1" describe the same region of starts at two scales 0.15 e-fold
+  apart. Neither says "the 1e-6 extends to a lambda_N = 1 start".
+  At the upper edge (E1, lambda_N = 1; 3 directions): B1T-NARROW, eps_min = 2.37e-3, the bidoublet (-7.1 %); NO-EXIT
+      at 3.16e-3 (D5 +1.4 %). At EL (lambda_N = 1e4, 1 direction): 4.2e-7, NO-EXIT; lambda_N eps = 4.2e-3.
+  At the lower edge (E0, lambda_N = 1; 1 direction): 7.5e-6, NO-EXIT (D5 +0.003 %): below 1e-4 by the edge's
+      definition (Stage 7).
+
+  Against B1T's content (B2; [R] B1T_PROTOCOL R2, R6, READING 4 and 6; DISPOSITIONS_B1T):
+      bidoublet face     B2: 3.2e-3 (64 directions), 2.9e-3 (nearest normal), 7.3 %     here: 2.37e-3, 7.1 %
+      NO-EXIT face       B2: 6.7e-3, D5 +1.5 %, with mu*(0) = 1.555 m_R
+                         here: 1.33e-3, +0.6 %, at 1.229 m_R (centre); 3.16e-3, +1.4 %, at 1.511 m_R (upper edge)
+      other vacua        B2: saddle faces from 2.8e-2             here: triplet and Sigma faces at 1.0e-2 to 1.8e-2
+  [I] The (15,2,2) does not change the picture near B1: the same two kinds of nearest face, the bidoublet's at
+  the same 7 % of its quartic. What the window point adds is that its centre sits closer to the matching scale
+  than B1T's W did, so the scale condition (NO-EXIT) is the nearest face there.
+  Priors (protocol s.7): at C1 NARROW 60 %: NARROW. At CL "below 1e-4, lambda_N eps_min within a factor 3 of
+  C1's" 90 %: yes (factor 1.8). Main session's prior: NARROW 55 %.
+
+SENSITIVITY TO THE CHOICES THE CARRYING-OVER NEEDED
+  1. The metric on E instead of on all couplings: no effect in the old content (2.4e-14); in the new content the
+     null space is one-dimensional, so nothing is free. No weight was chosen.
+  2. The direction set: decisive for a short run. The two untargeted (random) directions give 4.2e-2 and 0.56;
+     six named directions that merely repeat "lower D5's quartic" give 0.18 to 0.24. A run of a dozen untargeted
+     directions would probably have reported "no face found below 1e-2". The word NARROW rests on three targeted
+     directions (up:D5 and the two bidoublet normals). As an upper statement it cannot be undone by more
+     directions. Whether something nearer than 1e-4 exists was searched only through the linear key above: a
+     competitor face would have to be 24 times more sensitive than Phi_diag, and nothing above it was found.
+  3. lambda_N = 1 against the limit: changes the word (NARROW / RAY) and not lambda_N eps (factor 1.3 to 1.8).
+  4. Centre against edge: the bidoublet tolerance is the same to the grid; the NO-EXIT tolerance runs from
+     7.5e-6 (lower edge) through 1.33e-3 (centre) to 3.16e-3 (upper edge). If NO-EXIT is set aside as a scale
+     statement, eps_min is 2.37e-3 at the centre and at the upper edge alike.
+  5. The performance choices: the linear fast potential equals GL-S's to 4.3e-16; the scan's higher start was
+     never the binding step except at E0, where the restart at eps_0 worked as written.
+  6. The definition of C1 by "same mu*": M_WR differs from GL-W's by 1.4 %; not varied.
+
+DEVIATIONS AND ERRORS
+  - Protocol s.3.8's [A] "Lambda_1 near 0.735 L_c ... Same vacuum, same M_WR" was wrong (0.862; Stage 3).
+  - D1 (conditional, declared 19:43): not needed. An attempt to stop the job and reorder was refused; nothing
+    was reordered.
+  - D2: K-full 2 on dn:Phi_diag, declared in Stage 6 before it was run.
+  - rr5_post.py and rr5_sens.py are light post-analyses that the protocol does not list (no flow, no search).
+  - The one-off stack of the fast potential cost 253 s, not the half minute planned.
+  - Stage 5's sentence on "the rms over the 20000 random field directions" refers to the starts' changes of V.
+
+WHAT WAS NOT DONE
+  - 102 of the 120 directions of B1T's form: no sweep of a basis +e_i, -e_i; 2 of the 24 random directions; the two
+    weakly stable eigen-directions (528/512) were not run at all (B1T in B2: 5.6e-2 to 0.10).
+  - CL and E1 on three directions only, EL and E0 on one; no point at lambda_N between 1 and 1e4.
+  - B1T's R-mono (is the passing set an interval?), its second Majorana pattern, its ladder, K-full on six.
+  - Other fits (F(0.7), F(0.8), F'(0.5)) and other combos: one fit, one Majorana pattern, one combo.
+  - No polishing of the stop labels beyond K-full 2; no saddle check at the last passes (only at two eps*/1.5).
+  - Parity-odd departures; a tolerance for the window's numbers (M_WR, the light doublet): mu*/mu*(0) at the
+    last pass is reported, nothing more. At C1 it is 0.857 (up:D5), 1.001 to 1.002 (bidoublet), 1.11 to 1.86 (the
+    triplet and Sigma faces).
+  - No referee.
+
+THE FOUR SCREENS (brief rule 7)
+  1. Does it lower the count of declared inputs? No. By B1T's frozen reading a declared region is one declared
+     item, as a declared ray is. The item is now sized in the content where the window sits.
+  2. Does it need a declared datum? Yes, the same ones: B1 itself, now with Sigma inside the norm, to about
+     1e-3 |cN|_M at lambda_N = 1 (sufficient, not necessary: B1T's referee, M1); Lambda_b, lambda_N, B3, the content
+     B2 + (15,2,2); and the matching scale m_R, to which the nearest face (NO-EXIT) is relative.
+  3. Would a generic left-right-symmetric Pati-Salam model give the same? Yes. Every step is one-loop field
+     theory with this content and a parity-even quartic start; nothing uses the bundle ([R] GLW_PROTOCOL s.10).
+  4. Does it keep strict K2? Yes: no field, representation or discrete symmetry is added or changed.
+
+COMPUTING: probe 1 min, CTL-B1T 1.3, CTL-GLW 2.7, main job 72.5, K-full 2 3.2, summaries under 1: about 81 minutes,
+one worker process at a time, two BLAS threads. Peak memory of the main job about 2.6 GB.
+
+FILES (all in this folder)
+  PROTOCOL_RR5.txt, FREEZE_WITNESS.txt, REPORT_RR5.txt
+  rr5_lib.py, rr5_fast.py, rr5_main.py, rr5_summary.py, rr5_post.py, rr5_sens.py, rr5_kfull2.py, rr5_probe.py
+  ctl_b1t_lib.py (copy of b1t_lib.py, one path line changed), ctl_b1t_run.py, ctl_glw_run.py
+  outputs: rr5_probe_run1_output.txt, ctl_b1t_run1_output.txt, ctl_glw_run1_output.txt, rr5_main_run1_output.txt,
+    rr5_summary_run1_output.txt (and rr5_summary_run1_output_partial.txt, the 20:18 state),
+    rr5_post_run1_output.txt, rr5_sens_run1_output.txt, rr5_kfull2_run1_output.txt
+  data: rr5_cache.npz (library), rr5_setup.npz (metric, eigenbases, the directions run), rr5_setup.json (points,
+    K-0), tol_C1.jsonl, tol_CL.jsonl, tol_E1.jsonl, tol_EL.jsonl, tol_E0.jsonl (certificates inside), kfull.json,
+    kfull2.json; report_part_stage8.txt is the text of Stage 8 onward as it was appended.

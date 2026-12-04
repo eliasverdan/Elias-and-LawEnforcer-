@@ -1,0 +1,261 @@
+TEST SRB (breaking the spectral sum rule with states already in the record) -- REFEREE REPORT, 20 Nov 2026
+Independent, adversarial referee of ../REPORT_SRB.txt against ../../PROTOCOL_SRB.txt.  Everything I wrote is in this
+folder (working/referee_srb/).  Nothing else was edited; nothing was committed; no web access was used.
+
+=======================================================================================================================
+0. OVERALL GRADE: MINOR REVISION
+=======================================================================================================================
+Every number I re-derived is right: the control, all twelve M-c rows, the gauge coefficients, the reading-P point, the
+reading-Q and Qp points, the P3 scan point, the M-b runs B4 and B5, the M-d sensitivities -- reproduced with code I
+wrote independently (own group theory, own gauge coefficients, own fit loops, own one-loop tensor RG).  The light-Higgs sum
+rule (R2) is right and the adjudication "P is the spectral action, Q and Qp add an input" is right.  I support the label
+SRB-FAILS.  The MUST items are about scope and interpretation, not arithmetic: the partner-doublet runs of M-b are
+truncations that are not SU(4)-covariant, so they must not be offered as "the faithful value" or as a correction of Test
+A's number; and FAILS holds for the protocol's mechanisms M-a to M-d, not for "every configuration of declared states"
+(a three-family texture route, outside the protocol, plausibly reaches the allowance as FIT-ONLY).
+
+=======================================================================================================================
+1. WHAT I READ
+=======================================================================================================================
+PROTOCOL_SRB.txt; working/REPORT_SRB.txt (all); the compute agent's scripts srb_lib.py, srb_ma_lib.py, srb_00 ... srb_05b
+and their outputs and JSON files (srb_02_beta_output.txt for the two-doublet beta tables); RESULTS_2026-09-24_predictive_
+tests.md (Test A protocol A.1-A.6, results, referee notes, 30 Oct erratum: pole relation at mu = M_t, M_N = sqrt8 M_WR);
+scripts/pt_engine.py (all) and scripts/mp_common.py; big_paper/big.tex Prop. num:prop:spectral, the paragraph after it,
+Remark num:rem:menu and ll. 4695-4730 (doublet ordering, "a second bidoublet", octet and leptoquark doublets degenerate);
+Reading A sec3_triple.tex Prop. prop:higgs (colour-identity Dirac block; span of the fluctuations).
+
+=======================================================================================================================
+2. WHAT I WROTE AND RAN (py -3.11; numpy 2.3.3, scipy 1.16.2; pt_engine sha256 726a5fa3...7777 checked in every run)
+=======================================================================================================================
+ref_lib.py           helpers: SU(N) generators and reps 4, 6, 10, 15 / 2, 3 from explicit matrices, Dynkin indices and
+                     Casimirs computed; my own MV one- and two-loop PS gauge coefficients; content swap; n scan and root;
+                     pole read-out at mu = M_t; general one-loop RG (real scalars, Weyl fermions) in Test A's scheme.
+ref_01_control_mc    group data = engine tables; my b, b_ab = engine (1e-13) = report's one-loop column (3e-15) for all 12
+                     contents; control n* 1.97100, M_t 181.331; all 12 M-c rows: |dM_t| <= 0.0005 GeV, |dn*| <= 5e-6.
+                     Expected outcome: HELD.
+ref_02_sumrule       R2 for 8 random directions in the full 32-direction (1,2,2)+(15,2,2) span: sum y^2 = 4g^2 and
+                     lambda(h) = sum y^4/(4g^2) to 4e-16; R1 coefficients from the trace (lu, ld, l3 = 0, l4) exact;
+                     h_u^+ h_d = 0 on the light direction; reading Q at Q*; sin(beta) from m_b.  Expected: HELD.
+                     (Run 1 crashed in part D on a NameError, kept as ref_02_sumrule_run1_crashed_output.txt; one line
+                     added; parts A-C identical.)
+ref_03_tensor        my tensor RG = pt_engine.ps_rhs to 8e-16; my Yukawas gauge-invariant (SU(3)c, SU(2)L, T3R: 0);
+                     T0 Test A 1.97100 / 181.331; TP at the P1 point: M_h 125.203, M_t 181.446 (report 125.200,
+                     181.445); T5 = B5: n* 2.30897, M_t 178.205 (identical); T4 = B4: 2.38270, 181.086 (identical).
+                     Expected: HELD.
+ref_04_md            sensitivities dM_t/d(delta lambda(m_R)) = -37.663, dM_t/d(delta y_t/y_t at m_R) = +58.066 GeV per
+                     unit (report identical).  The exact closing values failed to bracket in runs 1 and 2 (run 1 kept as
+                     ref_04_md_run1_output.txt); replaced by ref_04b.  Expected: sensitivities HELD.
+ref_04b_md_exact     2-D root (n, delta) -> (M_h, M_t): delta lambda(m_R) = +0.208 (n* 3.149); delta y_t/y_t(m_R) =
+                     -0.134 (n* 1.59).  My expected ranges (+0.23..0.30, -0.14..-0.16) FAILED slightly: the linear
+                     extrapolation overstates the need by about 11 %.  Conclusion unchanged.
+ref_05_span15        ESTIMATE of the item the report left open (octet, leptoquark and down-column doublets of the (15,2,2)
+                     with their SU(4)-fixed spectral couplings): exact one-loop heavy contributions at Lambda, then
+                     Test A's running with those as sources (variants LL, SC, HALF).  Expected: HELD in substance; the
+                     portal sizes came out larger than I wrote (+39..45, not +20..35), and I had not foreseen that
+                     lambda_s is driven negative in every variant.  (Run 1 stalled on a NaN at n = 0 and was stopped;
+                     kept as ref_05_span15_run1_killed_output.txt; a guard and a runaway event were added.)
+ref_06_q_points      Q*: M_h 125.164, M_t 172.530, ld(Lambda) 1.4e-7, ld(m_R) -0.00575; Qp*: 125.167, 172.532,
+                     ld(m_R) +0.3044; P3 (cos beta 0.92): 125.214, 172.599, m_b(M_t) 80.08 GeV.  Report: 125.200 /
+                     172.570 / -0.00575; 172.570 / 0.3044; 172.589 / 80.07.  The 0.04 GeV at Q* is my approximation
+                     (the engine's Test A gauge fit runs the SM phase with y_t, not cos(beta) y_t).  Expected: HELD.
+ref_07_texture_proxy one-family proxy of a misaligned Majorana texture (portal x kappa): (n*, kappa*) = (3.149, 0.764)
+                     gives M_h 125.20, M_t 172.57, PS-bounded, perturbative, m_nu3 about 0.13 eV.  Expected: HELD.
+
+=======================================================================================================================
+3. PER-ITEM VERDICTS (the six items of the brief)
+=======================================================================================================================
+ITEM 1. Control and M-c.  REPRODUCED.
+ - Coefficients checked three ways (by hand, my explicit-matrix code, the engine): (15,2,2) b = (16/3, 5, 5), b_44 adds
+   298.67, b_4L/R 48, b_L4 240; (10,1,3) (3, 0, 20/3); (10,3,1) (3, 20/3, 0); (6,1,1) (1/3, 0, 0); real (1,1,3)+(1,3,1)
+   as multiplicity 1/2 (0, 1/3, 1/3); (4,2,1) (1/3, 2/3, 0); every set total equals the report's table.  The two-loop
+   formula is MV's for Weyl fermions and complex scalars.
+ - M_t values: right to 0.001 GeV (numerical precision).  The physics uncertainty is Test A's Delta_th (0.56 GeV), not
+   needed because nothing comes within 3 GeV.  Caveat: the (15,2,2) in M-c carries no Yukawas; that is a gauge-running
+   sensitivity choice, not the spectral reading when F3 supplies n (MUST 4).
+ITEM 2. Light-Higgs sum rule and readings.  R1 and R2 REPRODUCED (derivation and numerics, ref_02).
+ - Derivation.  The a_4 kinetic term Tr(D_mu Phi D^mu Phi^+) with f_0 = pi^2/(2 g^2) gives the kinetic metric
+   K_XY = Tr(C_X C_Y^+)/(4 g^2) on the fluctuation fields phi_X with coupling matrices C_X; the Dirac quartic is
+   Tr((M M^+)^2)/(4 g^2), M = sum phi_X C_X; the Majorana cross term 2 Tr(M^+ M R R^+)/(4 g^2) is the portal.  For any
+   K-unit direction h (mass eigenstates of a tuned mass matrix are K-orthonormal): sum_f y_f(h)^2 = Tr(C_h C_h^+) = 4 g^2
+   and lambda(h) = Tr((C_h C_h^+)^2)/(4 g^2) = sum_f y_f(h)^4/(4 g^2) (y_f = singular values), lambda_hs(h) = 2 y_nu(h)^2.
+   For the bidoublet, C_u and C_d act on different R^c slots: K is diagonal (no cross term), l3 = lds = 0,
+   l4 = 2 Tr(C_u C_u^+ C_d C_d^+)/(4 g^2), and on the light direction (h_u = c H~, h_d = s H) h_u^+ h_d = 0.
+ - Adjudication: section 6.  M-a cannot lower M_t under P (verified: sin(beta) = 0.0127 from m_b with my SM running,
+   report 0.0129; M_t = 181.446 at P1).  Q is unbounded along h_d, Qp is bounded; both add inputs.
+ITEM 3. M-b.
+ - Boundary: REPRODUCED.  y_t(h) = g c + g s/sqrt3, y_nu(h) = g c - sqrt3 g s; H' couplings (+0.39..0.40, -0.80..-0.83);
+   h and H' trace-orthogonal (3 y_t y_t' + y_nu y_nu' = 0) by hand; the admixture is exactly n on each branch.
+ - Running numbers: REPRODUCED exactly by independent code (B5 178.205, B4 181.086).
+ - Interpretation: WRONG AS STATED where B4/B5 are offered as the faithful or the record's value (MUST 1, 2).  SU(4)
+   invariance of psi_L Sigma^A T^A psi_R ties the couplings of the 8 colour-octet and 6 leptoquark doublets of the
+   (15,2,2) to the T15 coupling that produces n != 1, and the spectral trace fixes each canonical component at 2g per
+   colour-column matrix unit (sqrt2 g, about 0.75, per octet generator); with y_tau != y_b the down column is present
+   too.  B5 makes H' a (1,2,2) with T15-type (SU(4)-breaking) couplings; B4 keeps the whole (15,2,2) in the gauge
+   running but drops these Yukawas and portals.  My estimate of the covariant completion (ref_05): at Lambda the heavy
+   doublets add +9.1..9.4 to 16 pi^2 dln y_t/dt (Test A's total: -3.0..-3.3), +39..45 to 16 pi^2 beta(lam_h) (Test A
+   +2..6), +12..65 to beta(lam_hs), +178..190 to beta(lam_s) (Test A +90..102).  Run with these as sources, lam_s and
+   lam_h are negative at m_R for every n (LL: lam_s about -2.5, lam_h about -0.7; SC: -1.3, -0.45; HALF: -0.15, -0.16):
+   the PS potential is unbounded and no physical Higgs-mass fit exists (the formal HALF crossings, n 0.46 and 1.25,
+   give M_t 190.6 and 182.5 GeV with lam_s < 0).  So the completion does not rescue M_t; it makes things worse.  This
+   is an estimate (heavy couplings frozen, extra two-loop gauge terms dropped), but the effects exceed Test A's own
+   terms by an order of magnitude and have a definite sign (portal squares, legs).
+ - Test A's number: no correction; a rider (section 9).  The exclusion is unchanged.
+ITEM 4. M-d.
+ - Sensitivities REPRODUCED (-37.66, +58.07 GeV per unit).  The closing values printed (+0.233, -15.1 %) are linear;
+   exact: +0.208 and -13.4 % (SHOULD 1).
+ - Computed thresholds (gauge +0.002 GeV; heavy-state Coleman-Weinberg quartic +0.0058 -> -0.22 GeV): not recomputed;
+   the order is credible (a generic one-loop quartic threshold here is lam_hs^2/(16 pi^2) x ln(M_s^2/m_R^2) = 0.010).
+ - The y_t bound (|delta y_t/y_t| <= 3 x 0.0105 = 3.2 %, <= 1.8 GeV) is generous: a one-loop top threshold of this
+   spectrum is about 1 %.
+ - "Insufficient": CORRECT.  Closing the gap needs 20 times a one-loop quartic threshold or 13 % in y_t.
+ITEM 5. Items the report did not do.
+ (a) Top-Yukawa threshold: cannot change the verdict (needs -13.4 %; one loop gives about 1 %; even with the covariant
+     (15,2,2) spectrum at m_R, sum y^2/(32 pi^2) x O(1/2), about 1.3 %, i.e. under 1 GeV).
+ (b) Thresholds at Lambda: cannot (needs about -16 % in y_t(Lambda) or -15 % in g; a one-loop scheme change is 1-2 %).
+ (c) (10,1,3)-carrier sets with M-a/M-b: cannot under P (start at 187.1-187.5 GeV; M-a moves +0.1, the truncated partner
+     -3.1 to -0.2, the covariant partner set destabilises); under Q they would fit with a larger angle and be unbounded.
+ (d) Octet/triplet (and down-column) Yukawas of the (15,2,2): large, as the report suspected, but they destabilise the
+     PS potential rather than lower M_t (item 3).  Cannot rescue; they strengthen FAILS and show that B4/B5 are not the
+     faithful completion.
+ (e) Outside the protocol (report item 11.7): three-family textures.  See MUST 3 and section 7.
+ITEM 6. Predictions and label: sections 7 and 8.
+
+=======================================================================================================================
+4. MUST (statements wrong as written, with corrections)
+=======================================================================================================================
+MUST 1  (Section 6 and summary.)  "The lowest faithful value, B5, is 178.2 GeV" and "for the record ... in the record's own
+        span reading the constrained model's M_t is 178.2-178.7 GeV rather than 181.3" are wrong as written.  B5 (H' a
+        (1,2,2) with couplings proportional to T15) and B4 (the whole (15,2,2) in the gauge running, its octet,
+        leptoquark and down-column doublets without the Yukawas and portals that SU(4) and the trace fix) are
+        truncations; the record's own content has the octet and leptoquark doublets degenerate with the colour-singlet
+        ones (BIG ll. 4719-4720).  Correction: present B2/B4/B5/B6 as "the colour-singlet partner alone" (-3.1 to -0.2
+        GeV), state that the SU(4)-covariant completion was not computed and is estimated (ref_05) to destabilise the
+        PS potential, and drop the proposed 178.2-178.7 GeV replacement of Test A's number.
+MUST 2  (Summary, M-b.)  "(H' inside a full (15,2,2), whose gauge running cancels it, B4)": qualify as "gauge running only;
+        the (15,2,2)'s SU(4)-required Yukawas and portals omitted".
+MUST 3  (Section 10, SRB-FAILS line.)  "No configuration of declared states reaches the allowance, beta fitted included"
+        is broader than what was tested.  Scope it to the protocol's mechanisms M-a to M-d under reading P, and add the
+        rider of section 7: Test A's aligned texture minimises the light quartic at fixed n (Cauchy-Schwarz:
+        lam_light >= [3 Tr A_u^2 - Tr A_nu^2]/(4 g^2), equality iff the Majorana matrix is aligned with A_nu); a fitted
+        Dirac-Majorana misalignment of the existing couplings (no new state) raises it, and in a one-family proxy a
+        portal reduction kappa = 0.76 gives M_h 125.20 and M_t 172.57 at n* = 3.15, bounded, m_nu3 about 0.13 eV
+        (ref_07).  That route would be FIT-ONLY.
+MUST 4  (Section 4.)  "The added multiplets carry no Yukawa or quartic couplings (the record fixes neither ...)": for F3
+        this is not so in the spectral reading once F3 supplies the admixture: SU(4) fixes the colour structure of its
+        couplings and the trace fixes their scale.  State it as a declared gauge-only sensitivity choice.
+
+=======================================================================================================================
+5. SHOULD
+=======================================================================================================================
+SHOULD 1  Section 7: print the exact closing values, delta lambda(m_R) = +0.208 (n* 3.149) and delta y_t/y_t(m_R) =
+          -0.134 (n* 1.59), beside the linear +0.233 and -0.151.
+SHOULD 2  Section 11 item 6: replace "open and possibly large" by the estimate of item 3 (numbers, sign, the loss of
+          boundedness), marked as an estimate.
+SHOULD 3  Section 5 (Q): make the extra input explicit.  At Q* the trace gives h_d a kinetic coefficient 6.5e-4 of the
+          canonical one (99.94 % of h_d's kinetic term would be non-spectral) and the light Higgs's sum of squares is
+          0.750 x 4 g^2.  For a single (quaternionic) doublet the joint trace is R2 itself and has no angle; Q's rescue is
+          entirely the dilution c^2 of the light Higgs's couplings by an almost uncoupled, canonically normalised h_d.
+SHOULD 4  Section 8 (M-b + M-d, "about 174.7 GeV"): it stacks every bound on a truncated configuration; label it
+          illustrative, not a closest approach.
+SHOULD 5  Say in so many words, for the author's question: no state in the record breaks the sum rule (R2 is an identity
+          of the trace for every direction); the one route found to the measured M_t inside the record's field content
+          changes the quartic relation (Majorana misalignment, a fitted texture), not the sum rule.
+SHOULD 6  R2: note that the y_f(h) are the singular values of h's coupling matrix (this matters at three families), and
+          that lambda(h) is the value before the tree Schur complement with s.
+SHOULD 7  The b and tau references "quoted from memory" should carry a source in the record; a 3 % change moves sin(beta)
+          by 3 % and M_t by under 0.01 GeV.
+SHOULD 8  The note that the protocol's "V7 not implemented" is wrong is right (RESULTS l. 412-413); the record should
+          correct the protocol's sentence by a dated note, not leave it.
+
+=======================================================================================================================
+6. ADJUDICATION OF THE READINGS P, Q, Qp
+=======================================================================================================================
+P (each doublet normalised by its own trace) IS the spectral action for the complex bidoublet, and for any span.  It
+follows from the a_4 kinetic term alone (item 2): the two columns occupy different right-handed slots, so the trace has no
+cross term and each canonical doublet's physical couplings satisfy their own sum: 3 y_t^2 + y_nu^2 = 4 g^2 and
+3 y_b^2 + y_tau^2 = 4 g^2.  It adds nothing.  Test A is P with h_d's (order g) Yukawas left untracked (+0.11 GeV).
+Q (one joint trace for both columns, y_b and y_tau small and free) is the single-doublet CCM relation applied to two
+doublets.  It requires a kinetic term for h_d that the trace does not supply (99.94 % of it at Q*), i.e. a new term in the
+action: an input.  It violates R2 for the light Higgs (0.75 x 4 g^2).  It also leaves h_d's quartic at about 1e-7, which
+the gauge boxes drive to -0.0057 at m_R: unbounded (verified).
+Qp (Q's Yukawas, h_d's quartics at the per-doublet values) has no derivation from any single action: h_d is normalised
+one way for its Yukawas and the other way for its quartics.  Two inputs.  Bounded (ld 0.30, verified); a sensitivity
+variant only.
+Under P, light-doublet mixing cannot lower M_t: R2 fixes the light Higgs's boundary data whatever its composition, the
+angle is fixed by m_b (sin(beta) about 0.013), and M_t = 181.45 GeV; reaching 172.6 GeV needs cos(beta) = 0.92 with
+m_b(M_t) = 80 GeV (verified).  The Q and Qp fits (cos(beta)* 0.866 and 0.873) are fits: two parameters for M_h and M_t,
+no prediction left; Q unbounded, Qp bounded; both cost the non-spectral h_d normalisation (and, for Qp, its quartics), and
+m_nu3^min falls to 0.069-0.072 eV (Ua-1).
+
+=======================================================================================================================
+7. VERDICT LABEL I SUPPORT
+=======================================================================================================================
+SRB-FAILS, for the protocol's mechanisms M-a to M-d under reading P (the spectral action), with these riders:
+ R1  Readings Q and Qp reach the allowance only by replacing h_d's spectral normalisation (Q is also unbounded): if the
+     record adopted them, the label would be SRB-FIT-ONLY with cos(beta)* 0.866 / 0.873 and nothing predicted.
+ R2  The M-b partner runs are truncations.  The SU(4)-covariant completion was not computed; the estimate (ref_05) shows
+     it destabilises the Pati-Salam potential and removes any physical Higgs-mass fit, so it does not change the label.
+ R3  Outside the protocol: a fitted three-family texture of the existing couplings (Dirac-Majorana misalignment) keeps
+     the sum rule and plausibly fits both masses (one-family proxy, ref_07); that route would be FIT-ONLY, with no
+     top-mass prediction left, and is covered by the record's existing sentence "further Yukawa structures ... each a
+     new input".
+ R4  Delta_th was computed for no SRB configuration; not needed (the nearest computed configuration is 5.6 GeV above the
+     measurement; the 174.7 GeV stacked-bound figure is not a computation).
+SRB-RECOVERS: not met anywhere.  SRB-UNDETERMINED: not met (the engine decides every configuration that was run; the
+uncomputed covariant completion is not a theory-uncertainty question, and its estimate points to failure).
+
+=======================================================================================================================
+8. PREDICTIONS Z1-Z5 (as written)
+=======================================================================================================================
+Z1  PARTLY HELD.  "None reaches the allowance": held.  "Raises M_t for every multiplet": F6 lowers it by 0.011 GeV (four
+    of five single multiplets and every set raise it); the stated mechanism (larger g(Lambda)) is wrong for F4 and F7.
+    "Most lower m_R and push m_nu3^min up": failed (3 of 8 protocol rows).  Agree with the report.
+Z2  FAILED.  Under P the b mass fixes beta (no relation-free angle) and M_t stays 181.4 GeV; under Q the angle is
+    cos(beta) = 0.866, outside 0.93-0.97, and m_nu3^min falls about 30 %.  "Only by fitting beta, nothing predicted"
+    is right for Q/Qp only.
+Z3  FAILED in substance.  Held at the boundary (exactly n); failed for the running: the colour-singlet partner alone
+    moves M_t by -2.7 to -3.1 GeV, and the covariant partner set (octet, leptoquark, down-column doublets) has effects
+    an order of magnitude larger.
+Z4  HELD for "insufficient"; "at most about 1 GeV" not established (computed -0.22 GeV, the top-Yukawa threshold only
+    bounded at 1.8 GeV).
+Z5  FAILED as written (the label is FAILS, not FIT-ONLY, under the faithful reading); "RECOVERS would surprise me" held.
+
+=======================================================================================================================
+9. DOES THE RECORD'S TEST A NUMBER (181.3-181.7 GeV) NEED A CORRECTION OR A RIDER?
+=======================================================================================================================
+No correction: 181.33 GeV (mu = M_t) and 181.74 GeV (fixed mu) are right for Test A's frozen model and were reproduced to
+0.0005 GeV.  A rider is warranted; proposed text:
+  "Test A's reduced model gives the light bidoublet couplings with y_nu != y_t (n about 1.97) without the partners that
+  an SU(4)-covariant origin of n brings: the orthogonal colour-singlet doublet and the colour-octet and leptoquark
+  doublets of the (15,2,2), and, under the per-doublet spectral normalisation, an h_d with Yukawas of order g.  Test SRB
+  computed partial completions (-3.1 to -0.2 GeV for the colour-singlet partner alone, +0.11 GeV for h_d) and estimated
+  the covariant one, which destabilises the Pati-Salam potential.  The exclusion stands."
+The conclusion (excluded) is unchanged.
+
+=======================================================================================================================
+10. WHAT I DID NOT VERIFY
+=======================================================================================================================
+ - V7 and the gauge-threshold spreads of M-d (+0.002, +-0.026, +-0.77 GeV) and the Coleman-Weinberg quartic threshold
+   (+0.0058, -0.22 GeV): order of magnitude only.
+ - P2 (nd fitted to m_tau), B2, B3, B6, the Q4 combination runs, the m_nu3^min values of M-a and M-b, the secondary-model
+   control (taken from srb_00's engine output).  B4, B5, P1, Q*, Qp*, P3 were reproduced with the same code path, so
+   I expect these too, but did not run them.
+ - The two-doublet beta polynomials of srb_02 were not checked term by term; they are validated indirectly (my
+   independent tensor code reproduces P1, Q*, Qp*, P3).
+ - The covariant (15,2,2) completion (ref_05) is a sourced leading-log estimate, not a computation of the full model;
+   the texture route (ref_07) is a one-family proxy (portal factor kappa), not a three-family computation (several nu_R
+   thresholds, Tr A_nu^2 < (Tr A_nu)^2 at rank > 1, and the neutrino masses of a rank-2 Majorana matrix not followed).
+ - Delta_th (V1-V6) for any SRB configuration.
+
+=======================================================================================================================
+11. MY DEVIATIONS (stated)
+=======================================================================================================================
+ a. ref_02 run 1 crashed in part D (NameError); one import line added, rerun; parts A-C identical (run 1 kept).
+ b. ref_04 was edited between runs 1 and 2 (n-bracket search and the closing-value brackets; header expectations
+    untouched); both runs failed to bracket the exact closing values (sensitivities identical in both); ref_04b, a new
+    script with its own header, replaced that search.
+ c. ref_05 run 1 stalled at n = 0 (NaN source, y_nu = 0) and was stopped; a guard and a quartic-runaway event were added
+    (run 1 kept).  The HALF variant's fit routine stops at the first crossing; the second crossing (n about 1.25,
+    M_t about 182.5 GeV) is read off the scan.
+ d. In ref_03/ref_06 the gauge trajectory and matching are the engine's Test A fit for the stated content (as the
+    compute agent did); at cos(beta) = 0.87 this makes my Q* M_t 0.04 GeV lower than the report's self-consistent fit.

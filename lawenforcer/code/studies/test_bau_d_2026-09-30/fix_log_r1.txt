@@ -1,0 +1,78 @@
+Test BAU-D -- disposition of referee round 1 (NOTES/referee_r1.txt), 30 Sep 2026. Protocol v1 -> v2.
+
+MAJOR 1 (positive controls; acceptance is history-independent; 25 cells with known points). ACCEPTED, and extended.
+  (a) EMPTY is disproved by any accepted point in the cell, from any source, in either history: the searches of both
+      stages, the evaluated recorded points, the boundary points and the known points. Sec. 1.4 calls such a cell
+      "non-empty"; EMPTY (excluded) requires the cell not to be non-empty.
+  (b) FAIL is disproved by any point or known point of history h reaching R_thr/3 (sec. 1.4).
+  (c) The known-point diagnostic, the analogue of seed agreement, is adopted. Candidacy fails if the best known R_hi of
+      history h is at least R_thr/10 and exceeds 1.5 times the searches' best (sec. 1.4).
+  (d) Seeds are evaluated in both histories' jobs. In addition, the decisive known points (the largest recorded R_hi per
+      cell and history) of both histories are evaluated in every stage-1 job of their cell (sec. 1.3). That second part
+      was decided after the C2 dry run showed that H2's decisive known points in D4 M2 and D4 M3 are strict passes in
+      H1. It is disclosed in sec. 0.2, together with the six H2 seeds that are strict passes in H1.
+  (e) Consequence of a disproved exclusion. The v1 rule voided a whole history on one miss (CERT-COMPROMISED). With
+      controls in 25 cells and cross-history checks in all 56, one isolated miss anywhere would void a history,
+      wherever it occurred. v2 instead makes every exclusion that the floor depends on pass a second, independent search:
+      stage 2, the referee's MINOR 4 option, which runs on every leading candidate. Every available control must also
+      agree. This targets the look-elsewhere concern directly: the maximum over columns can only pick exclusions that two
+      searches and all controls support. The v1-style whole-history void is kept as the reported "strict reading"
+      (sec. 2), with the number of contradicted stage-1 exclusions out of all of them.
+  (f) C2 reproduces the 11 seeds and the 40 decisive known points in their own history (R to 1e-9) and checks
+      acceptance in the other history. The dry run passes: point deviation 2.2e-16, R deviation 2.4e-11, all accepted in
+      the other history.
+  (g) The per-cell known-point table is disclosed in sec. 0.2.
+
+MAJOR 2 (one-ulp artefact). ACCEPTED.
+  - The m_1 of a strict pass is clamped to its cell's bin (sec. 1.4). The run asserts c <= p for every column
+    (bau_delta_common.column). The DESI C code is now cell-based (sec. 2).
+  - Boundary points (sec. 1.3). A strict pass on a clipped chart edge is evaluated in each neighbouring cell across that
+    edge whose stage-1 label is FAIL or EMPTY (phases B and D). The result counts as a point of that neighbour.
+  - C3 has the one-ulp status case, and the one-ulp boundary grid (expected: FLAT at k = 5, DESI T).
+
+MAJOR 3 (no magnitude). ACCEPTED.
+  - Sec. 2 adds a witness pair, a gap and a robust gap, and the tier: MAJOR iff the robust gap is at least 1 meV of
+    Sigma. The verdict line prints the witnesses and the gaps.
+  - Sec. 5 treats only DELTA-DEPENDENT/MAJOR as a correlated statement. It states the observational limits: the grid
+    spans at most about 9 meV of Sigma, and sigma(Sigma) is about 15-20 meV.
+  - The priors are revised (sec. 4).
+
+MINOR 4 (search adequacy). ACCEPTED. Stage 2 (independent seeds, one more Sobol step) runs on every leading candidate.
+  M_0 gets one more Sobol step in both stages. The budget is updated (sec. 6).
+MINOR 5 (label semantics). ACCEPTED.
+  (a) FLAT at k = 0 is renamed NO-FLOOR, and FLAT needs k >= 1.
+  (b) ROBUST applies only to: DEPENDENT/MAJOR in both histories with a common direction (the high and low sets); FLAT
+      with the same k; or NO-FLOOR in both. UNDECIDED is never ROBUST.
+  (c) NO-PASS is removed. A history without a strict pass makes the run BROKEN.
+  (d) Columns without a strict pass print ">6.5", with a note.
+MINOR 6 (C3 too narrow). ACCEPTED.
+  - C3 uses golden literal values.
+  - cell_status and contradicted are tested on fake records.
+  - The aggregation now lives in bau_delta_common.aggregate and is tested (tiers, ROBUST, T in both).
+  - The one-ulp cases are added.
+  - The reference implementation is kept for the labels and DESI codes; it now works on clamped statuses.
+MINOR 7 (seed path). ACCEPTED. eval_point no longer calls the fast evaluator, because these points never enter the
+  diagnostics. Exceptions are recorded per point, not raised. C2 calls the run's eval_point.
+MINOR 8 (synthetic seed). ACCEPTED. Rule 4 now states Haar(default_rng(5)) and D = (2e-3, 1, 60) GeV. S_DEV_D is
+  removed.
+MINOR 9 (plumbing). ACCEPTED.
+  - C1's probes check the restored state at the start and at the end of each probe, in the same worker.
+  - Every job checks its scan seeds against rule 4 and fails otherwise.
+  - require_controls compares the source sha256 of bau_delta_common.py.
+  - The freeze helper's script hashes will be recorded in NOTES/freeze_record.txt.
+MINOR 10 (reporting). ACCEPTED.
+  (a) MARGINAL is computed from the final strict passes.
+  (b) Each column reports its lowest robust pass, and the robust gap is reported. Rule-variant floors are reported,
+      with the primary exclusions.
+  (c) Cells with an EMPTY stage label report extra fields (sec. 1.5).
+  (d) The precision-fallback and evaluation-error suffixes are part of the verdict format.
+MINOR 11 (scope of an exclusion). ACCEPTED. Sec. 5 (Scope) states that exclusions hold within Test BAU's vt chart, not
+  within the whole P_F window.
+
+Changes of my own since v1:
+  (i) the seed count (3584 per stage, 7168 for both stages);
+  (ii) the C2 tolerance, now 1e-9;
+  (iii) the R_central KeyError fix, superseded by MINOR 7;
+  (iv) the lowest interior pass (z_start < 2.9), reported only.
+None of these changes follows a T0 search in a cell; none has been made. Before the freeze, the C2 dry runs evaluated
+only recorded points, and what they showed in the other history is disclosed in sec. 0.2.

@@ -1,0 +1,136 @@
+Test BAU-D (protocol v3) -- independent referee report, round 3 (30 September 2026)
+
+VERDICT: READY TO FREEZE (all four round-2 MAJOR findings fixed as stated; no new MAJOR finding; seven MINOR items)
+
+Scope. I read the v3 protocol (above the marker), fix_log_r2.txt and the three scripts. I re-ran my round-2 probes
+against the v3 code (r3_rerun_r2_probe_output.txt, r3_robust_probe_output.txt) and probed the new functions on
+hand-built evidence (r3_probe.py). I read the v3 controls dry run (dry4: C1, C2 and C3 pass; C0 fails only on the
+unpinned prefix) and followed the v3 synthetic run to its end, with no failures:
+ - 112 stage-1 jobs;
+ - phase A2: 896 points (907 known points minus the 11 seeds, as specified);
+ - phase B: 60 cross points (all accepted, 22 strict) and 24 boundary points;
+ - 0 leading candidates, because the cross and boundary points overturned all eight stage-1 exclusions;
+ - it ended "UNDECIDED" in both histories, with witnesses printed as "-".
+Scratch files are in NOTES/referee_scratch/ (r3_*). I evaluated no T0 point in any cell chart.
+
+------------------------------------------------------------------------------------------------------------------
+Round-2 findings: all fixed as stated
+------------------------------------------------------------------------------------------------------------------
+MAJOR 1 (certification loopholes): fixed.
+ - cell_status now needs s1 = s2 = FAIL for FAIL, and s1 = s2 = EMPTY in a cell that is not non-empty for EMPTY.
+   Mixed labels and EMPTY in a non-empty cell are NOT-CERTIFIED. candidate() rejects a stage-1 EMPTY in a non-empty
+   cell.
+ - The round-2 probes now give (r3_rerun_r2_probe_output.txt):
+   - (1) both EMPTY with a recorded point: NOT-CERTIFIED, "a stage missed the accepted region";
+   - (2) EMPTY in a non-empty cell, then FAIL: NOT-CERTIFIED, and (2b) it is no longer a candidate;
+   - (3) FAIL then EMPTY: NOT-CERTIFIED;
+   - (4) an other-history point beating the searches: NOT-CERTIFIED via the diagnostic.
+ - C3 carries all four with golden NOT-CERTIFIED.
+ - Sec. 1.4 matches the code clause by clause. An overturned cell can never be excluded: each contradiction adds a
+   reason in cell_status, and mixed labels add the stage reason.
+
+MAJOR 2 (cross-history evaluation of the run's own points): fixed, and extended.
+ - cross_tasks runs in phases B and D. In every cell and target history it takes the other history's 3 lowest-m_1
+   strict passes, plus its 3 highest-R_hi accepted points where the target's stage-1 label is FAIL or EMPTY.
+ - Only points whose origin is not the target history are used. Probe (c) (r3_probe_output.txt) confirms this: H2's
+   own search pass and an H2-origin boundary point are taken; an H1 known point evaluated in H2 and an H1-origin
+   boundary point are not.
+ - boundary_tasks now reads sources from both histories and writes to both.
+ - Phase A2 evaluates all 907 known points in the other history (seeds excepted).
+
+MAJOR 3 (ROBUST with opposite directions): fixed.
+ - ROBUST needs a common MAJOR pair (a, b).
+ - The round-2 counterexample now gives ROBUST False with no common pairs, while the same grid in both histories gives
+   ROBUST True with pairs such as (0, 7) and (3, 7) (r3_robust_probe_output.txt).
+ - tier() (the robust gap) and "has a MAJOR pair" agree: the largest Sigma(c_a) - Sigma(p^rob_b) is reached at
+   a = argmax c, b = argmin p^rob, and a != b whenever that gap is positive, because p^rob >= c within a column.
+
+MAJOR 4 (reliability gate): fixed.
+ - reliability() computes r over the leading candidates and r_last over the prefix ends, from overturned() =
+   contradicted or FAIL/EMPTY mixed. It fires on max(r, r_last) > 0.2, with a strict inequality.
+ - Probe (d): 1/5 and 1/5 does not fire; 2/10 with 1/4 fires; 1/4 with 0/2 fires.
+ - The decisive reading voids a history when its gate fires. The primary and strict readings are reported, and the
+   strict reading counts misses over tested exclusions.
+
+MINOR 5-10: fixed.
+ - The known-point diagnostic now uses every accepted non-search point (non_search()).
+ - Boundary sources are "reaching" points (strict, or R_hi >= R_thr/3) from any source except boundary points; the
+   text is aligned.
+ - The AssertionError is caught and "BROKEN" is written with the JSON.
+ - The phase helpers moved into bau_delta_common and C3 tests them.
+ - Disclosure (sec. 0.2) lists the two new facts, what is fixed before the run, and the synthetic caveat.
+ - The verdict line prints witnesses for DELTA-DEPENDENT only.
+ - C2 records n_other_known.
+
+------------------------------------------------------------------------------------------------------------------
+New findings (all MINOR)
+------------------------------------------------------------------------------------------------------------------
+1. There is no agreement check between the two stages. Probe (a): both stages FAIL, stage-1 best R_hi 0.01,
+   stage-2 best 0.30 (just below R_thr/3). The cell is certified FAIL and does not count as overturned.
+   - Test BAU requires this kind of agreement between seeds A and B within a stage (diagnostic (a): a factor 1.5, or
+     both below R_thr/10), and the known-point diagnostic applies the same idea to non-search points.
+   - A thirtyfold jump between stages says stage 1 never saw the high-R region, so "two independent searches agree"
+     holds only nominally, and r is understated.
+   - Fix (two lines): FAIL (excluded) also needs the two stages' best R_hi within 1.5x of each other, or both
+     below R_thr/10; a disagreement is NOT-CERTIFIED and counts as overturned.
+
+2. The gate's meaning in sec. 5 does not match its definition. Sec. 5 says "more than a fifth of the tested edge
+   exclusions were overturned". The rule is max(r, r_last) > 0.2, over the leading candidates and the prefix ends.
+   - Reword to: "more than a fifth of the leading candidates, or of the prefix ends, were overturned".
+   - Also say that r_last is deliberately conservative. It counts a stage 2 that merely moves an edge down one cell,
+     and with a few prefixes one overturn fires it (1 of 4 gives 0.25). A fired gate therefore means "edges not stable
+     under a second search", not "exclusions shown false".
+
+3. tested() counts any non-search record, including evaluation-error records (accepted False). Require an accepted
+   non-search point. This is trivial in practice.
+
+4. Phase A2 is an unused in-run check of sec. 0.3. C2 checks history-independent acceptance on 51 points, while A2
+   (896 points, the other 11 being the seeds of phase A) evaluates every known point in the other history, and every
+   one should be accepted. Print A2's accepted count against its task count (minus evaluation errors). In the real run (not SYNTH), declare BROKEN if they differ, because the
+   cross-history EMPTY logic rests on that invariant.
+
+5. Text lagging the code.
+ - Sec. 1.5 lists a pass's source as "stage 1 or 2, recorded point or boundary point"; add cross-history and A2
+   points.
+ - Sec. 1.6 should mention the stored points record (cross, boundary and A2).
+ - The budget line in sec. 6 runs past the wrap width. This is cosmetic and harmless to the hash.
+
+6. The per-history report lines still print witnesses for labels other than DEPENDENT (the verdict line is fixed).
+   Cosmetic.
+
+7. The v3 synthetic run had no leading candidates, so three parts of main were never run end to end in v3: phase C,
+   phase-D boundary, and the gate branch (non-empty prefixes, a fired gate, voided decisive grids).
+ - C3 tests reliability() and voided-grid aggregation on fake evidence, the v2 run exercised phase C with the same job
+   code, and I found no bug in that glue by inspection.
+ - A cheap pre-freeze check would still close the gap. Drive main's post-processing (statuses, reliability, the three
+   readings, rule variants, verdict line) on a small fake evidence set with non-empty prefixes and a fired gate, or
+   add a development-only switch that skips phases B and D in a synthetic run so that stage 2 runs.
+
+------------------------------------------------------------------------------------------------------------------
+Checked and found correct
+------------------------------------------------------------------------------------------------------------------
+- Phase ordering: A (stage 1 with the seeds of both histories), A2, B cross, B boundary, leading candidates, C, D
+  cross, D boundary. update_nonempty runs after every phase, before candidacy and before the final statuses. Evidence
+  only accumulates, so candidacy and status stay consistent.
+- The done set is shared by all phases.
+  - Phase A adds the key (history, cell, u, class) of every seed evaluated in every job, so A2 skips each history's
+    seeds in the other history, and cross_tasks skips re-evaluating seeds.
+  - Keys are added when a task is created, so a failed evaluation is not retried.
+  - Phase D re-selects the top-3 sets over the enlarged evidence and evaluates only the new members.
+  - A physical point reached from both histories produces one boundary task per target cell and history, as C3
+    checks.
+- Origins are always set in the run: search points, seeds, known points, and cross and boundary points (inherited
+  from their source). The e.get('origin', hs) default never meets a None in real records.
+- cell_status, candidate, contradicted, overturned and tested implement sec. 1.4 as written.
+- aggregate, witnesses, tier, pairs, ROBUST and DESI implement sec. 2 as written.
+- BROKEN on c > p: no rule-variant floor can raise it. A variant-strict pass has R_hi >= R_thr (R_hi >= R_seq_hi >=
+  R_seq_lo, the DL2 factor included), so it cannot sit in an excluded cell.
+- C3's golden values are right for every case (checked by hand):
+  - 17 status cases, 8 grids and 9 aggregate checks;
+  - the flags;
+  - the phase helpers: prefix [M0, M1] with the contradicted EMPTY skipped; boundary targets in both histories with
+    u_delta = 0, then deduplicated; cross targets u_lm 0.1, 0.2, 0.3 into H1 only; r 0.5, r_last 1.0, gate on,
+    tested 2, misses 1.
+- C2 (dry4): 11 seeds and 40 decisive known points reproduced (point 2.2e-16, R 2.4e-11), all accepted in the other
+  history. 6 seeds and 6 decisive known points are strict passes there; four of those six known points are the
+  seeds' own records, so D4 M2 and D4 M3 are the only new facts, as sec. 0.2 says.

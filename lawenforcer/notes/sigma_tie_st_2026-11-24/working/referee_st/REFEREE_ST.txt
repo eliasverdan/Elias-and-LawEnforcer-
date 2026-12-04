@@ -1,0 +1,259 @@
+REFEREE REPORT: CHECK ST (the Sigma norm tied to the triplet norm, and lambda_N, at the benchmark). 24 Nov 2026.
+Independent referee. FINAL VERSION (the first version, 14:10Z, held sections 1-2; the second, 14:30Z, interim numbers).
+
+GRADES
+ (i)  Labels and numbers: ACCEPT. TIE-HOLDS and LAMBDA_N NOT-INERT, COMPENSATED follow from the frozen rules as
+      written; every number I recomputed agrees to 1e-7 GeV or better; no code defect found.
+ (ii) The reading: MAJOR REVISION. Four statements must change (F1-F4): the strength of "the tie holds", the pF
+      estimate, the "line of constant M_h" and the "correction" to GL-SQ and Audit AA, and what the lambda_N label
+      says about the benchmark. No label changes.
+
+Read: PROTOCOL_ST, FREEZE_WITNESS_ST, freeze_witness_st.py, DEVIATIONS_ST, NOTE.md (draft), working/st_run.py,
+st_score.py, st_diag17.py, all *_output.txt, out/ST_*.json, out/SCORE_ST.json; ic_run.py; gljn4_eng.py, gljn2_eng.py
+(record2, hess_check), gljn_eng.py (record, dk1, set_majorana), glhe_lib.py, glhr_lib.py (c0, c0_L1), glhs_lib.py
+(gw_point), gls_model.py (header); GL NOTE s.6.5, 6.6, 6.7, 7.13 and the BV and RI riders; GLSQ_REPORT, referee_glsq
+(F5); Audit AA (PROTOCOL, CLASSIFICATION, DISPOSITIONS, NOTE); DISPOSITIONS_IC; GLJN4_REPORT (the scale row, the b84
+table), DISPOSITIONS_GLJN4 l.40; flavour_scoping_2026-10-10 and declared_yukawa_scoping_2026-10-10 (NOTE.md).
+My files: working/referee_st/ (ref_st.py, ref_scale.py, ref_order.py, ref_labels.py, the *_output.txt logs, out/).
+Nothing outside working/referee_st/ was written. No existing file was edited.
+
+1. PROCESS
+1.1 Freeze. sha256 of PROTOCOL_ST.txt up to the marker, recomputed: 5889c7324a1e255f...ac5d0ce2 = the witness. No CR
+    bytes; nothing after the marker but a newline. PROTOCOL_ST.txt was last written 12:56:02Z, the witness 12:56:15Z.
+    st_run.py reads the witness and asserts the hash (lines 16-18); st_score.py does the same. Every out/ST_*.json
+    (except the diagnostic) carries the prefix and the sha256 of st_run.py, and all equal the file on disk
+    (1db0cc7a...), which was last written 12:57:32Z, before the controls. OK.
+1.2 Order of events (utc fields and file times): controls C4 13:00:16Z, C3 13:00:17Z, C1 13:00:53Z, C2 13:02:58Z
+    (finished 13:03:54Z); first variants (T1, W080, L3; three parallel workers) 13:05:17Z. Controls before variants:
+    OK. All four controls PASS and I agree with each criterion as coded. C1 compares N1-N4 only, not F and
+    parity_ok (the same gap as DISPOSITIONS_IC R2; both hold in K1's record). MINOR.
+1.3 The variants run are exactly the frozen ones: T1; W070, W080, W110, W125, W140; L03, L05, L2, L3; T2 and L3r
+    not entered (T1 and L3 pass); L03r entered. The (lA, pF, pS) in each file equal the protocol's. ORDER: 103 of 103
+    starts at T1, L3, L03r; 26 (index % 4 == 0) at L2; not run at L03, L05 (another flag fails) or in part W. As
+    frozen.
+1.4 Labels and predictions re-derived with my own script from the flags and the ORDER rows (ref_labels.py, not from
+    st_score.py): T1 passes (six flags; lowest end D5's mirror at -1.04e-15) -> TIE-HOLDS. L03 False, L05 False,
+    L2 True, L3 True -> NOT-INERT; the one failing end, L03, has a passing re-tune -> COMPENSATED. Q1 T, Q2 F, Q3 T,
+    Q4 T, Q5 F, Q6 T, Q7 T, Q8 F, Q9 F. All equal SCORE_ST.json and the note. Every failing variant fails on N3's
+    window alone. The note's table (s.4) agrees with the files, except L03r's a = 0.8855 printed as 0.886 (MINOR).
+1.5 st_score.py was edited after its first run. Run 1 stopped at 14:06:20Z with KeyError 'prefix' on ST_DIAG17.json
+    (the diagnostic's file has no prefix field), in the load loop, before any label was computed (its stdout is
+    empty). The edit skips ST_DIAG*; run 2 at 14:06:44Z. The pre-edit file is not kept, so the size of the edit
+    cannot be proved, but my independent scoring gives the same labels and predictions. Judged harmless. MINOR: keep
+    the failed version of a script, as failed outputs are kept.
+1.6 DEVIATIONS D1, against out/ST_DIAG17.json: starts 17 and 61 first stop at V = +1.75e-13 and +1.74e-13 with
+    |Phi| 1.6e-6, |Sigma| 8.1e-7, the smaller triplet 5.7e-9, stabiliser 11. The norms already pass the D5 flag's
+    1e-5 test; the flag failed on the stabiliser count (singular-value threshold 1e-6) alone. Tightened: V = +1.4e-17
+    and -1.0e-15, norms 9e-13, stabiliser 12, flag D5; Hessian there 10 zero modes (rank 9 + 1), none negative,
+    lowest non-zero +0.0334447 (the record's value at D5). D1 is rightly a deviation (a run outside the protocol)
+    and rightly without effect on a label: OR is decided by the lowest end, with or without the two rows. The note's
+    +4.53e-3 for the lowest non-D5 end is the right reading. The deviation text (13:45:14Z) was written after the
+    diagnostic's output (13:45:01Z); "expected outcome written before its first run" rests on the script's header.
+    No objection.
+
+2. CODE (st_run.py against ic_run.py and the engine)
+2.1 glhe_lib.LN is read in one place in the whole import chain, glhe_lib.c0_L1 (line 66). Every call traced:
+    cont_solve sets HE.LN = sp[0] before each solve3 (solve3 -> lf_at -> HE.c0_L1, and its final HE.c0_L1);
+    record_at sets it before record3 (-> c0_of -> HE.c0_L1); summarise's square_res sets it to the same lA; finish
+    sets it before order (-> c0_of); retune's trial goes through cont_solve and record_at; run() sets 1.0 before and
+    after. gljn4_eng, gljn2_eng and gljn_eng hold the module (E4.HE is HE: asserted in my script), not a copy of the
+    number. No call is made at a wrong LN. My recomputation sets LN to 777 and never uses it, and reproduces the
+    check to 1e-7 GeV, which closes the question numerically.
+2.2 pdict: q = pS / pF, and the engine multiplies back q * pF: equal to pS to 1 ulp (ST-C4, residual <= 2.2e-16).
+2.3 Flags: F = N3_selfcons (S3), N1 = a GW point with 0.6-1.7 m_R, N2_hess, N3 = S3 and the window and long-lived,
+    N4 = (iv) > 0, parity_ok: the six of ic_run.py lines 135-136. ORDER is skipped only where another flag fails and
+    in part W. OR = the lowest end is flagged D5 (either side), as in ic_run.py.
+2.4 CTX (the shared parity cache) holds seeded field points and basis values, independent of the couplings. Harmless.
+2.5 Majorana setting and (y, s): run() calls EN.restore_setting(); EN.set_majorana(F_IN) before every job; each
+    stored record's 'setting' is K1's f_in (2.95e-10, 7.06e-5, 0.4032), Lb 1.5e15. Every continuation starts from
+    K1's stored (a, y, s) and its bhat_src, t84 = 1, sign +1.
+2.6 The continuation never needed a halving (every path is one step); Newton converged from K1's start each time.
+2.7 The engine's GW convention is 'EXT' at W070 and W080 (and at my pS = 0.81) and 'M1' from K1 upwards
+    (st_run_b_run1_output.txt lines 2, 18). EXT is the engine's fallback when the D5 quartic does not cross zero
+    above m_R (glhs_lib.gw_point, lines 233-250). record3's N1 accepts either, so the flags are as frozen, but the
+    protocol calls M_h "the record's frozen convention" and K1's is M1 (GLJN4_REPORT l.160). The curve is smooth
+    across the switch to about 0.05 GeV (K1's V0 - V1). See F8.
+No code finding changes a number.
+
+3. INDEPENDENT RECOMPUTATION (ref_st.py; does not import st_run.py)
+Boundary built directly from glhr_lib's R.c0(lA, pF, pS, sqrt(lA pF), sqrt(lA pS), sqrt(pF pS)) with pS given as a
+number (no q, no LN, no c0_L1, no c0_of), plus a times my own completion of K1's four source entries (asserted equal
+to K1's stored bhat). Fit solved with scipy's hybr on (y_fit - y, s_fit - s, RG) from 0.8 or 1.3 times K1's
+amplitude. Record: gljn2_eng.record2 on the boundary vector; parity: gljn4_eng.run_parity. Eight records.
+
+ point (lA, pF, pS)        start   a            M_h dK1 (GeV)   check's      M_WR/m_R    check's     (iv)     six flags
+ T1    (1, 0.3, 1.0)       1.3 a   1.10284196   127.401227      127.401227   1.2491680   1.2491680   +0.03978  all True
+ W110  (1, 0.3, 1.1)       0.8 a   1.23641342   129.726227      129.726227   1.3552025   1.3552025   +0.04577  N3 False
+ L05   (0.5, 0.15, 0.5)    0.8 a   1.07231000   128.314297      128.314297   1.4269937   1.4269937   +0.03851  N3 False
+ new   (1, 0.3, 1.03)      1.3 a   1.14316916   128.131         -            1.2808      -           +0.04162  all True
+ new   (1, 0.3, 0.81)      1.3 a   0.84158413   122.253         -            1.0570      -           +0.02677  all True
+ new   (1, 0.338, 1.0)     0.8 a   1.02954478   125.232         -            1.2508      -           +0.03585  all True
+ new   (0.3, 0.09, 0.27)   1.3 a   0.89991605   126.594         -            1.5635      -           +0.03017  all True
+ new   (3, 0.9, 2.7)       0.8 a   0.99918785   123.517         -            1.0485      -           +0.03285  all True
+ (y, s) at T1: 0.5294010655, 0.0059744180 = the check's to all printed digits. Hessian's lowest non-zero level at
+ T1 +0.0334447 (the check's). The last two rows are lambda_N = 0.3 and 3 at K1's OWN weights (pS = 0.9 lambda_N).
+ No ORDER was run at the five new points.
+
+ What the new points say about the draft's interpolated statements:
+ - Window ends at (1, 0.3): pS = 0.81 and 1.03 are both inside, by 0.05 and 0.07 GeV. With the check's neighbours
+   the ends are 0.808 and 1.033. "0.81-1.03 (interpolated)" is CONFIRMED.
+ - pF on the tie at lambda_N = 1: +12.7 % in pF gives 125.23 GeV, not K1's 124.75. The slope is -41.9 GeV per
+   decade (0.18 GeV per 1 %); K1's value needs pF = 0.347, +16 %. "A few per cent" is WRONG (F2).
+ - lambda_N at K1's own weights passes the six flags at both ends of the X1 band (126.59 and 123.52 GeV) (F4).
+
+ The scale row and the M_t, alpha_s variations at T1 (ref_scale.py; after gljn4_eng.margin3 lines 816-855, with my
+ boundary and my solve). Control: the same script at K1 reproduces GLJN4_REPORT's row (122.973 123.635 124.163
+ 124.692 125.552 126.366 127.829) and V7 (125.725) to 1e-3 GeV.
+   mu' = x m_R                0.5      0.7      0.85     1        1.25     1.5      2
+   T1, B and v held           127.962  127.630  127.483  127.401  127.377  127.461  127.853
+   T1, B recomputed at mu'    126.321  126.564  126.831  127.134  127.672  128.216  129.251
+   T1: V4 (M_t + 0.30) 128.147, V5 (M_t - 0.30) 126.657, V6 (alpha_s + 0.0009) 126.463, V7 (alpha_s - 0.0009) 128.341.
+ T1 leaves the window on the scale row from 1.5 m_R (by 0.02 GeV there, 1.05 GeV at 2 m_R) and under V7 (by 0.14
+ GeV). K1 stays inside on both (GL NOTE 7.13: "inside the window throughout"; 123.79-125.73 GeV). T1's V0 is also
+ outside GL-JN4's "with room" interval 123.2-127.2 (N3R; reported at K1, where it holds). See F1.
+
+ ORDER at T1, extra starts (ref_order.py; seeds 55110241, 55110242; two workers of 10 minutes each, 852 s of
+ minimisation in all): 28 starts. 9 random in the Delta_R and Sigma blocks and 5 kicks of D5 by 0.3 of a random
+ Sigma vector all end on D5 (|V| <= 1.7e-14). 6 random Sigma-only, 4 random on the whole sphere and 4 with the four
+ blocks equally weighted all end on the Phi-only minimum at +4.5323e-3 (the check's value). None ends below D5.
+ The tie makes the boundary quartic symmetric between the triplet and Sigma norms, so the mixed Delta_R-Sigma
+ starts were the ones worth adding; they find nothing new. OR at T1 CONFIRMED on this sample.
+
+ M_h against the re-solved amplitude (ref_lever_output.txt; an estimate from stored tables). GL-JN4's b84-factor
+ table (GLJN4_REPORT l.176-178: factor 0.90-1.10, a 0.838-1.121, M_h 121.83-127.81) and Check ST's pS map give
+ nearly one curve M_h(a): at the a of pS = 1.0, 1.03, 1.1 the b84 table gives 127.48, 128.21, 129.78 against ST's
+ 127.40, 128.13, 129.73; at pS = 0.81, 0.8 it gives 121.90, 121.56 against 122.25, 121.97. dM_h/d ln a is 20.6
+ GeV on the b84 table and 18.9 GeV on the pS map (GL-SQ: dM_h/d ln b86 = 19.5 GeV). E_ud(m_R) runs from 0.0200 to
+ 0.0476 across the width map (K1 0.0283, T1 0.0323; out/ST_*.json, lowE). See F3.
+
+4. THE READING, LINE BY LINE
+ "In short", bullet 1 (the boundary): correct. (15,2,2), (10,3,1) and (10bar,1,3) are in the 126 of Spin(10)
+   with (6,1,1); (1,2,2) is in the 10 with (6,1,1). Both doublets also occur in the 120, so "126-type" for Sigma is
+   an assignment (right for a family-diagonal coupling with the Clebsch 1 : -3). See F6 for the Yukawa statement.
+ Bullet 2 (the tie holds): the label is right; the strength is not (F1).
+ Bullet 3 (pS is a Higgs lever) and its table: numbers right. "Strong" needs a scale, and the two sub-bullets on the
+   "thin line" are wrong or unfair as worded (F3). "1 % in pS moves M_h by 0.27 GeV, about what 1 % in b84 does" is
+   correct: 0.25-0.27 GeV against 0.30 GeV (GLJN4_REPORT l.179: 30.0 GeV per unit of the b84 FACTOR, the fit
+   re-solved, the same slicing as here; GL NOTE 7.13's "b84/b86 (30 GeV per unit)" is that number, and -8.7 % /
+   +11.2 % is the same window). For scale: a portal moves M_h by about 4 GeV per 1 % (GL NOTE s.6.6), pF by 0.18.
+ Bullet 4 (lambda_N): numbers right (2.84 GeV per decade on the tie; lower end 0.545). The conclusion drawn for the
+   benchmark is not supported (F4).
+ Bullet 5 (the count): consistent with DISPOSITIONS_AA (T_hard 9: I1, I2, I3, portals, b84/b86, D1, D2, D3, D4) and
+   DISPOSITIONS_IC (9 -> 7: D2, D3 to R). Two qualifications (F5).
+ s.4, last bullet: "about -50 GeV per decade of pF" is the slope at lambda_N = 0.3 near the re-tuned point (-49 to
+   -58; -45 over the whole step). At lambda_N = 1 on the tie I find -41.9. "1 % in pF is about 0.2 GeV": 0.18. Fine.
+ s.5: correct. "(L05 has no re-tune in the protocol)" is the right disclosure.
+ s.6 "What the tie does and does not show": sub-bullets 1 and 2 are fair and the "weak evidence" sentence is the
+   right strength (the tie sits 85 % of the way up the passing interval 0.808-1.033). Sub-bullet 3 is too mild and
+   now superseded by a computed row (F1). Sub-bullet 4 is wrong (F2).
+ s.6 "A correction to how the record reads its line": F3.
+ s.6 "lambda_N": F4.   s.6 "The count": F5.   s.6 "The motivation is a premise": right, and needs one addition (F6).
+ s.7 Limits: three are missing (F7).
+
+5. FINDINGS
+F1 (MUST) "The tie holds" is stated without the limits the record attaches to "in the window" at K1, and the
+   one limit the draft names is understated.
+   Evidence: (a) the draft says K1's scale row "spans about +-2.4 GeV ... if T1's does the same it leaves the window
+   at 2 m_R. Not run." K1's row is -1.78 / +3.08 GeV about V0 (GLJN4_REPORT l.169-170), not +-2.4. Computed here: T1's
+   row is 126.32-129.25 GeV and is outside the window from 1.5 m_R (128.216; 129.251 at 2 m_R). (b) T1 under
+   alpha_s - 0.0009 is 128.341 GeV, outside; K1 is inside under all four variations. (c) V0 = 127.40 is outside
+   GL-JN4's "with room" interval 123.2-127.2. (d) The two-loop and RG-improved matchings of Checks BV and RI were
+   not re-run; K1's values there (123.2-125.2; 124.70-125.79) shifted by T1's +2.65 GeV would end within about
+   0.3 GeV of the upper edge on either side of it [ESTIMATE, not computed].
+   Required: in "In short" and s.6, say that T1 passes the frozen seven flags (the one-loop M_h with dK1 at mu = m_R)
+   and is NOT a benchmark of K1's standing: it fails GL NOTE 7.13's reported limits (scale row from 1.5 m_R; one of
+   the four M_t / alpha_s variations; N3R). Replace the "+-2.4 GeV ... Not run" sentence by the computed row (or by
+   the author's own run of gljn4_eng.margin3 at T1). State that a tie benchmark with K1's margins needs a re-tune
+   (pF + 16 %, or b84 lower by about 9 % [ESTIMATE: 2.65 GeV at 30 GeV per unit]).
+F2 (MUST) "With pF moved up by a few per cent on the tie, M_h returns to K1's value" is wrong, and contradicts the
+   draft's own s.4 (0.2 GeV per 1 % against 2.65 GeV to recover).
+   Evidence: my point (1, 0.338, 1.0), +12.7 %: 125.232 GeV. Slope -41.9 GeV per decade; K1's value needs about
+   pF = 0.347, +16 % (pF/lambda_N 0.347; the check's own re-tune at lambda_N = 0.3 needed +25 %).
+   Required: replace by "about 16 % (computed at +12.7 %: 125.23 GeV)".
+F3 (MUST) The "thin line" sub-bullet and the "correction" paragraph.
+   (a) "The record's thin line q pF = 0.90 is a line of constant M_h as much as of the band" is wrong. Along
+   q pF = 0.90 (pS fixed, pF varying) M_h is not constant: GL-SQ's own three points on it are 128.47, 126.21, 122.22
+   GeV (GLSQ_REPORT s.2), and on K1's slicing pF moves M_h by -42 GeV per decade at fixed pS (my point). The line
+   of constant M_h through the tie is pS ~ pF^0.72 (0.18 against 0.25 GeV per 1 %). What the width map shows is that
+   AT pF = 0.3 the window confines pS to 0.808-1.033 while the band allows at least 0.7-1.4.
+   (b) "GL-SQ and Audit AA describe q pF = 0.90 as the line where the band and ORDER hold" is unfair to both.
+   GL-SQ's statement is at 0.25-decade steps ("one grid step off loses the band or ORDER") and its s.5 says the line
+   "may contain more points (and more M_h values) between grid points". Check ST's 0.7-1.4 lies inside one grid
+   step on either side (the neighbours are pS = 0.51 and 1.6; ST's own M_WR ~ pS^0.82 leaves the band at 1.42), so
+   nothing in GL-SQ is contradicted. GL-SQ also re-solves b84 at fixed b86, without partners or dK1: a different
+   function of pS. Audit AA does not describe the line that way at all: CLASSIFICATION_AA calls it "a constraint the
+   window imposes", and DISPOSITIONS_AA already lists "pF, q" among the hard items that move M_h. So "pS joins
+   b84/b86, pF and the fit choice as a number set with M_h in view" is the record's existing position, not a
+   correction to it.
+   (c) "pS is a Higgs lever, and a strong one" holds on one slicing: K1's direction held, the amplitude re-solved.
+   There the amplitude moves by a factor 2.4 across the map and E_ud(m_R) from 0.020 to 0.048, and M_h follows the
+   same curve M_h(a) as GL-JN4's b84 table to 0.05-0.4 GeV (section 3). GL NOTE 7.13's MUST-FIX says the light
+   sector at this benchmark is a function of E(m_R). So pS acts through the lever the record already has (E(m_R),
+   set by b84/b86), not beside it; with the stage-A rule re-applied at the new boundary it need not be a lever at
+   all. That case was excluded by the protocol (s.6) and not run.
+   Required: delete "a line of constant M_h as much as of the band"; retitle the paragraph as a refinement on K1's
+   slicing and remove the attribution to Audit AA; give the lever's size against b84 (0.25-0.27 against 0.30 GeV
+   per 1 %) and the portals (4 GeV per 1 %) instead of "strong"; add (c) as the reading of the mechanism.
+F4 (MUST) "lambda_N is not inert" and "lambda_N stays hard" are read as statements about the benchmark; the label
+   is a statement about the tie line, and the failure is the tie's offset.
+   Evidence: the protocol's Question 2 asks whether lambda_N is inert "at the benchmark with partners", but part L
+   runs on the tie, where M_h already sits 0.80 GeV below the edge. lambda_N itself moves M_h by 2.84 GeV per decade
+   there, under half the window. At K1's own weights (pS = 0.9 lambda_N, pF = 0.3 lambda_N) my points give 126.594
+   GeV at lambda_N = 0.3 and 123.517 GeV at 3 (K1: 124.754), with all six flags at both (M_WR 1.564 and 1.049 m_R);
+   3.08 GeV per decade. ORDER was not run there, and the points are post hoc.
+   Also: L05 fails by 0.114 GeV. NOT-INERT against INERT-PARTIAL turns on that margin, which is smaller than K1 - K2
+   (0.21 GeV) or any matching variation. The consequence for the count is the same under both words, so only the
+   word is fragile.
+   Required: say that NOT-INERT is the frozen word for the tie line at pF = 0.3 lambda_N; that at K1's own weights
+   the window and the other five flags hold at lambda_N = 0.3 and 3 [referee, post hoc, no ORDER]; that I1 therefore
+   stays C under Audit AA's rule M2 (post-hoc evidence does not reach R) and not because lambda_N was shown to break
+   the benchmark; and that the lever is weak (about 3 GeV per decade, now computed: DISPOSITIONS_AA has "I1 not
+   computed"). Name the 0.11 GeV margin beside the label.
+F5 (SHOULD) The count.
+   (a) Audit AA's frozen rule is "where two classes fit, take the more conservative", and T needs a tie to "a
+   premise already in the baseline count". The tie rests on a premise that is not in the baseline (one norm per
+   Spin(10)-type multiplet, in a Pati-Salam theory without the sextet). DISPOSITIONS_AA M1 classed the weighted
+   square itself as a new premise (X) for the same kind of reason. Under AA's own rules the reading is 7 (a number
+   swapped for a condition); 6 is a reading of the kind AA's dispositions decline ("by readings, none by a tie the
+   record proves"). The draft may keep both readings (the protocol froze both) but should say which one AA's rule
+   selects.
+   (b) The 7 at the tie assumes Check IC's four INERT labels carry over from K1 to T1. IC's scope is "the tested
+   values, at K1's f_in". At T1 the upper margin is 0.80 GeV against IC's largest upward shift of +0.17 GeV, so it
+   is plausible, but it is not tested. Say so.
+   (c) After F1 and F2 the tie benchmark of K1's quality has pF re-set by 16 % with M_h in view: q leaves the list,
+   and pF's standing as a number fitted to M_h hardens. The draft's "(lambda_N, pF) in place of (lambda_N, pF, q)"
+   should carry that.
+F6 (SHOULD) The motivation. PROTOCOL_ST l.8-9 (frozen; cannot be changed) says the 126-type multiplet "already
+   shares one Yukawa matrix in the record's declared forms". The only support is the declared principle P-Y of
+   declared_yukawa_scoping_2026-10-10 s.0 ("declared, not derived"; V1: M_R = v_R Y_126). The record's other
+   statements go the other way: flavour_scoping_2026-10-10 s.0 item 2, "The (15,2,2) and (10,1,3) couplings are
+   independent in every source ... It would have to be declared as a new principle"; and the benchmark itself does
+   not use P-Y: gls_model.py's header gives Sigma "its own Dirac Yukawa coupling", and K1 has s = 0.0061 for Sigma
+   against f3 = 0.403 for the triplets, a factor 66 apart. So inside the benchmark Sigma and the triplets are NOT
+   treated as one multiplet in the Yukawa sector.
+   Required: in s.6 "The motivation is a premise", add that the shared Yukawa matrix is the declared principle P-Y,
+   which is not in force at K1 (s and f3 independent), and that the record's flavour scoping calls the two couplings
+   independent. The multiplet contents stated are correct.
+F7 (SHOULD) Limits missing from s.7.
+   (a) The direction is held: it is the limit that decides the lever statement and the lambda_N label (F3c), and
+   deserves more than a clause. With the stage-A rule re-applied, part W and part L could read differently.
+   (b) f_in held: M_3 is +9 % at T1 but +24 % at L05 and +45 % at L03 and L03r (5.6e13 GeV against 3.85e13), with
+   M_WR at 1.69 m_R. "Passes everything" at L03r means the seven flags of Check IC's kind only. With L05's margin
+   of 0.11 GeV the held f_in could change the word NOT-INERT (to INERT-PARTIAL), not the consequence.
+   (c) ORDER at L2 on 26 starts cannot change a label (NOT-INERT is fixed by L03 and L05 on the window; COMPENSATED
+   and TIE-HOLDS rest on full searches). Worth one line so the reader does not have to work it out.
+   (d) The width map has no ORDER, so "only the Higgs window selects" is a statement about six flags. Inside the
+   passing interval ORDER is known at pS = 0.9 and 1.0 only.
+F8 (MINOR) Say that W070 and W080 (and the lower window end) are in the engine's EXT convention, K1 and above in
+   M1 (2.7); the lower end 0.81 is good to about 0.05 GeV of convention.
+F9 (MINOR) s.6: "+-2.4 GeV" for K1's scale row should be -1.8 / +3.1 GeV about V0 (superseded by F1). s.4: L03r's a
+   is 0.885. s.5: "underestimated the slope by a factor of about three" is nearer 2.4 (Q2's centre +1.1 GeV against
+   +2.65).
+F10 (MINOR) Process: keep the failed version of st_score.py (1.5); C1 should compare all six flags (1.2).
+
+6. WHAT STANDS
+ - TIE-HOLDS; LAMBDA_N NOT-INERT, COMPENSATED; the nine predictions as scored; D1 as a deviation with no effect.
+ - Every number of the note's tables. The window ends 0.81-1.03 in pS at (1, 0.3). The lambda_N row on the tie.
+ - OR at T1, on 103 + 28 starts.
+ - The draft's own caution that the tie is weak evidence, noticed post hoc, and that its motivation is a premise.
+ - Nothing lowers the baseline count; M_h is still fitted.

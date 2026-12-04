@@ -1,0 +1,282 @@
+REFEREE REPORT: DOOR H22-dagger SUB-CASE (g), CS INTEGRALITY AND PARITY (door_h22_g_cs_parity_2026-10-15/NOTE.md)
+15 October 2026. Independent referee (a fresh subagent that did not write the note). This file is the only repo file
+written; nothing was committed. The sha256 of every file in this folder and in door_h22_sector_selection_2026-10/ is
+the same before and after the review, and no __pycache__ was created. Paths are relative to spectral_route_2026-09/
+unless stated.
+
+======================================================================================================================
+0. WHAT I READ, WHAT I RAN
+======================================================================================================================
+
+Read in full: NOTE.md; working/KILL_TEST.txt; g_checks.py, g_checks_output.txt, g_checks.json; g_meh_filters.py and
+its output.
+
+Read in the parts cited:
+- H22 (notes/door_h22_sector_selection_2026-10/NOTE.md): §0, §1.1, §2.5, §2.7, §4.3, §5, §6, §7, §8; working/
+  h22_post_referee_checks_output.txt (block CS), h22_post_referee_meh_gps_output.txt, h22_post_referee_meh_gps.py.
+- TOP: §0, the §1 table, §3. TS: §0.1, §0.3, §1.4.
+- RS (restatement.tex): prop:parity (l.892-915), prop:spinps-exist (l.1437-1450), rem:principles (l.2189-2218),
+  open problem (d) (l.2427-2431), the Test M paragraph (l.2511-2532).
+- BP: §1.1 (𝒦3), the §3.1 table and counts (l.741-794), §3.2 (l.796-828). SPEC: K1, K2, K3, J3, J8, and the §4
+  table (l.264-270).
+
+Ran my own scripts, outside the repo. They used the Codex CPython 3.12 with numpy, sympy and mpmath from
+scripts/_deps, run with -B. None of them imports the note's scripts, except the reproduction in item 6.
+Scratch directory: <home>\AppData\Local\Temp\claude\<project>\
+                   <session>\scratchpad\referee_g\
+1. ref_topo_eta.py (+ _output.txt)
+   - Hirzebruch-Jung plumbings, including two non-minimal fillings of L(3,1) that the note did not use, [4,1] and
+     [1,4]; linking forms; chirality by the Whitehead criterion; S^5/Z3.
+   - eta-invariants by two routes:
+     - F: the Atiyah-Bott/Donnelly fixed-point defect on B^4 with the order-3 spin lift;
+     - N: explicit numerical Dirac matrices 2 sigma.J + 3/2 on C^2 x V_j over SU(2), with a Gaussian regulator
+       extrapolated in eps^2. No Hurwitz zeta and no Abel sums.
+   - G-signature eta; APS on W2 and PA2.
+2. ref_reduce.py (+ _output.txt): the reduction of the 7D CS terms.
+   - Method: sympy expansion of the quartic classes in the cohomology generators of S^2 x S^2 x W, with symbolic
+     fluxes. This is a different implementation from the note's pairing function.
+   - Fillings W1, W2, W3 = [4,1] and W4 = [1,4]; lifts and extension classes.
+   - Terms: own, mixed, single-trace c4(4), p1 c2, and fermions.
+   - FULL/NA per factor and per sector; P-invariance; the relabelling identity; the sector-by-sector parity rule.
+3. ref_scan.py (+ _output.txt; ref_scan_grav_output.txt): an exhaustive scan over all CS level classes mod 3. There
+   are 2187 classes of the 7 gauge levels and 59049 with the 3 p1 c2 levels.
+4. ref_meh.py (+ _output.txt): an independent Haar quench on G and G_PS, N = 2 x 10^5. It uses rejection sampling
+   with the Weyl density and a brute-force search of the A_n lattice.
+5. ref_extra.py (+ _output.txt): spot values (mixed terms in A-I-I and B-I-I; c4 alone; thetas at k_4L = 1).
+6. repro/g_checks_copy.py: the note's script run from a scratch copy, with only the deps path changed. Its output
+   and json are identical to the repo's (76 checks, 0 failed). repro/note_code_rule_output.txt holds the note's own
+   p_violation() run with mixed levels (finding F1).
+One check in ref_reduce reported XX: a "random generic" level draw happened to satisfy k_4L + k_4R = 0 mod 3 and
+2k_4 + k_c4 = 0 mod 3, so it was not generic. The exhaustive scan (item 3) replaces it.
+
+CONFIRMED independently (no finding):
+- The CS values (A 0, B 0, C 2/3, D 1/3; I 0, w 2/3), as int_W c2(F_W) = -CS mod 1 on all four fillings.
+- L(3,1) is chiral: its linking values are {0, 1/3}, those of L(3,2) are {0, 2/3}, and -1 is not a square mod 3.
+  S^5/Z3 is amphicheiral.
+- Independence of filling, lift and extension: 800 variants, including the two fillings the note did not use.
+- The eta-invariants:
+  - route F gives eta(D) = -4/9 and eta(D_w) = eta(D_wbar) = 2/9 on L(3,1), and +4/9, -2/9 on L(3,2);
+  - route N gives 0.444445, -0.222222, -0.222222 on the left quotient (that is L(3,2));
+  - eta_sign(L(3,1)) = -2/9 from the G-signature defect, equal to the cot formula;
+  - APS holds on W2 and on PA2 for all three characters;
+  - the gap is 3/(2R) in every character.
+- The own-term tables (FULL/NA) and theta_h/2pi = -2k CS mod 1.
+- B on W1: 4 c2(E3) - (28/3) c1(E3)^2 exactly. On W2: -8 c2(E3) + (56/3) c1(E3)^2.
+- w: 4k w.w on W2, -2k w.w on W1 (and -8k w.w on W4).
+- The fermion thetas, recomputed from my own eta values: A-I-I 4/9 and 8/9; B-I-I 7/9 and 8/9; for the pair 8/9 and
+  1/9.
+- Lemma P and the relabelling identity: exact for 12 structures (including c4 and fermions); random P-invariant
+  levels are P-consistent in all 16 sectors; in C-I-I, (theta_L, theta_R) = 2pi(-2/3, +2/3).
+- §4: the bosonic bulk density of TS §0.3 has no epsilon tensor. A bulk fermion's 4D masses are
+  sqrt(lambda^2 + m^2) >= 3/(2R), so no zero mode exists for any constant mass.
+- The MEH numbers. Mine, on G and on G_PS:
+  - CS: 0.9485 and 0.9552;
+  - FULL: A-w-w 0.648 and 0.687;
+  - NA: B-w-w 0.614 and 0.728, with P(B-I-I) 0.0368 and 0.0141;
+  - PSYM: C-w-w 0.660 and 0.767, with P(B-I-I) 0.0080 and 0.0004;
+  - no filter: C-w-w 0.476 and B-I-I 0.0033 on G.
+  All are within Monte Carlo error of the note.
+- The record items are accurate except where listed below: the H22 §2.5, §2.7, §4.3 and §6 quotes; TS §0.3; RS
+  prop:parity, (d) and Test M; BP 𝒦3, l.782 and l.792; SPEC K1, K2 (c = -1) and the J3 row at l.268.
+
+======================================================================================================================
+1. FINDINGS
+======================================================================================================================
+
+F1  MUST-FIX. A sector-by-sector parity rule does reproduce the CS filter exactly; the note says it removes W_B.
+    Where:
+    - §3.3, third bullet: "Even a sector-by-sector parity rule ... applied with a parity-violating SU(4) term ...
+      keeps only the A sectors (§2.2, FULL). It removes W_B."
+    - §0, item 1, last bullet: "Either way (ii) fails."
+    - §0, Post hoc: "Replace the CS filter by the θ-filters that the test actually produces ... It then selects
+      against W_B".
+    - §5, Reading: "No filter that the test produces, nor the parity-symmetric restriction, lets the Haar quench
+      select W_B. The 0.95 of (g) needs the CS filter exactly."
+    - §6, "For a new framework".
+    Issue: the note tested only one placement of the P-violation, a lone c2(4)^2 level. KILL_TEST lists the mixed
+    c2(i)c2(j) terms among its operational CS terms. When the P-violation sits in those mixed levels, the same rule
+    keeps exactly {A-I-I, B-I-I}, which is the CS filter, in BOTH readings.
+    Evidence:
+    (a) The note's own code. g_checks.p_violation, run from a scratch copy on W2:
+        - levels {mix_4L: 1}: the P-consistent sectors are ['A-I-I', 'B-I-I'];
+        - the same for {mix_4L: 1, mix_4R: 1} and for {mix_4L: 2, mix_4R: -1, c2sq_L: 1};
+        - {c2sq_4: 1} gives the four A sectors, which is the note's case.
+    (b) Independent code at k_4L = 1. The deciding thetas (W2, mod 1) are:
+        - A-w-w: theta_SU(4) = 1/3. B-w-w: theta_SU(3) = 1/3. C-w-w and D-w-w: 1/3;
+        - C-I-I: theta_L = 1/3 against theta_R = 0. D-I-I: theta_L = 2/3;
+        - the mirror pair A-I-w / A-w-I: theta_SU(4) = 0 / 1/3;
+        - A-I-I and B-I-I: every theta integral, and every mixed term trivial in FULL too.
+    (c) Exhaustive scan mod 3 over the 7 gauge levels (c2(4)^2, c2(L)^2, c2(R)^2, c2(4)c2(L), c2(4)c2(R),
+        c2(L)c2(R), c4(4)):
+        - of the 2187 classes, the NA rule keeps exactly the pair in 486 and the FULL rule in 486. The FULL ones are
+          exactly those with k_c4 = k_4 mod 3. All 486 are P-violating;
+        - k_4L + k_4R != 0 mod 3 is necessary;
+        - with the three p1 c2 levels added, 1458 of 59049 classes keep the pair. Their gravitational levels are
+          exactly the P-invariant classes (k_g4, k_gL, k_gR) = (0,0,0), (0,1,2) and (0,2,1) mod 3;
+        - every P-invariant class keeps all 16 sectors (9 of 9 gauge classes, 27 of 27 with gravity), as Lemma P
+          requires.
+    (d) The kept set is the CS filter, so the Haar quench gives the CS row: 0.948 and 0.955 in the note, 0.9485 and
+        0.9552 here.
+    Consequence: CLOSED still follows (§2 below), but not because the rule "removes W_B". The pair's mechanism can
+    be realised: a fractional CS(rho) goes with a P-violating induced theta, sector by sector. Two things block it:
+    - it needs a bulk term that is declared and breaks P. KILL_TEST's availability clause asks for one "declared
+      without breaking P";
+    - it needs a parity condition imposed only on the induced theta-terms of a P-violating theory. That is not
+      exact parity, and the record has no such rule: θ̄ = O(1) is declared (RS open problem (d)).
+    Fix:
+    - replace the third bullet of §3.3 by the general result: k_4 alone removes W_B; P-violation in the mixed levels
+      keeps exactly {A-I-I, B-I-I} in both readings (give the counts); then the two reasons above;
+    - rewrite the §0 Post hoc paragraph and the §5 Reading: the per-factor theta-filters select against W_B; the
+      sector-level parity rule with P-violating mixed levels reproduces the CS filter, and so its 0.95, but only with
+      a declared P-violating term;
+    - add that rule as a row of the post hoc table (its sector set is the CS filter's, with the same numbers);
+    - soften §6 "For a new framework" to match.
+
+F2  SHOULD-FIX. (i) fails per factor, but holds at the sector level in the NA reading; one §0 sentence is false.
+    Where:
+    - §0: "Each of the test's three kill conditions fires on its own".
+    - §0, item 2: "Mixed, gravitational and fermion-induced terms give fractional θ's in A-I-I and B-I-I as well".
+    - §2.2: the "Sectors kept" table.
+    - §2.4, Reading: "The scoping's filter is the special case "double trace, non-abelian factors only", and even
+      that misses ω."
+    Issue: (i) fails per factor, as pre-registered, and that is correctly reported. But the pair needs only a
+    sector-level equivalence, and that holds in the NA reading once the mixed double traces are counted.
+    - c2(4)c2(L) adds -k_4L CS_L to every non-abelian theta inside SU(4), so the w classes are caught through the
+      SU(4) factor.
+    - Mixed terms are trivial in A-I-I and B-I-I.
+    Evidence:
+    - ref_reduce R4 (sector filter "no structure in the set induces a fractional term", W2):
+      - own terms only: NA keeps {A,B} x {I,w}^2; FULL keeps the A sectors;
+      - own + mixed, and also with c4 added: NA keeps exactly ['A-I-I', 'B-I-I']; FULL keeps ['A-I-I'];
+      - with the p1 c2 terms: nothing is kept.
+    - For single level classes, the plain "no fractional NA theta" filter, with no parity at all, keeps exactly the
+      pair in 162 of 2187 gauge classes (ref_scan).
+    - In A-I-I and B-I-I every mixed term is trivial in both readings (ref_extra §1). The note's own R7 list for
+      mix_4L, mix_4R and mix_LR omits both sectors.
+    So the quoted §0 sentence is false for mixed terms: only the gravitational and fermion-induced terms are
+    fractional there. "Even that misses ω" is false once the mixed double traces are included.
+    Fix:
+    - say that (i) fails as stated, per factor, but that a sector-level analogue holds in NA with mixed levels, so
+      (i) is not an independent kill of the mechanism;
+    - correct the mixed-terms sentence;
+    - label the FULL/NA rows of §2.2 and §0 "own term, per factor".
+
+F3  SHOULD-FIX. The content condition does not fire under KILL_TEST's own verdict rule.
+    Where: §0 ("Each of the test's three kill conditions fires on its own"); §0, item 3 ("The content cannot induce
+    the term").
+    Issue: the two pre-registered texts differ.
+    - The scoping's condition, quoted in KILL_TEST, reads "It dies if ... the construction's content cannot induce
+      such a term."
+    - KILL_TEST's VERDICT RULE asks only that "the term is available: induced by the content, or declared without
+      breaking P".
+    Any declared P-invariant term is "available" in the second sense. Examples: k_4R = -k_4L; p1c2(L) - p1c2(R); the
+    (4,2,1)/(4,1,2) fermion pair that §3.2 itself uses. So under KILL_TEST's rule this condition does not fire; it
+    fires only in the scoping's wording. The note applies the stricter wording without saying so.
+    Fix: state which text is applied. Say that §4 closes the "induced" route and leaves declared terms, whose
+    P-invariant versions are then decided by (ii). With F2, only (ii) is a robust independent kill; drop "each fires
+    on its own".
+
+F4  SHOULD-FIX. The closure is scoped to L(3,1), but §6 generalises it to every Z3 internal space.
+    Where: §0 (the verdict line); §6 (the proposed H22 edits, and "For a new framework": "on a ℤ₃ internal space
+    parity removes exactly the topological term that would have to do the work").
+    Issue: Lemma P rests on the chirality of L(3,1). The record has an S^5/Z3 variant of Test S: H22 §2.5 says
+    "this geometry would hold D5 at least as well". S^5/Z3 is amphicheiral (the note's own T3), so there Lemma P
+    does not exclude a P-even pure-SU(4) CS term (nine-dimensional and quintic; untested). "On a ℤ₃ internal space"
+    is therefore an overgeneralisation. (g) as H22 defined it uses the L(3,1) CS values, so CLOSED for (g) is fine.
+    Fix:
+    - in §6, write "on L(3,1)", or "on any 3-manifold with π₁ = ℤ₃, all of which are ±L(3,1)";
+    - add "for K = L(3,1), as in Test S" to the §0 verdict and to the proposed H22 §0 edit.
+
+F5  MINOR. A TOP quote is misattributed and truncated.
+    Where: §1, "Record items used"; §4 ("sharper than TOP §3").
+    Issue:
+    - "No SU(4)-breaking holonomy keeps complete bulk families … Families must be brane-localised" is TOP §0 item 2
+      (l.41-42), not §3. TOP §3's Families bullet (l.183) reads "0 classes keep a Higgs zero mode and all 16 bulk
+      fermion zero modes while breaking SU(4)".
+    - The quote stops before TOP's alternative: "or compensated by internal Z3 characters (the monolith's K3/APS
+      machinery)".
+    Fix: cite TOP §0 item 2 and §3 l.183. Quote the alternative, and add that it is unavailable on round L(3,1) too,
+    since there are no internal zero modes to compensate with (E3).
+
+F6  MINOR. The pre-registered eta values had the orientation reversed, and the note does not say so.
+    KILL_TEST (c) reads: "A hand Hurwitz evaluation gave eta(D) = 4/9 and eta(D_omega) = -2/9 on round L(3,1)". The
+    scripts, and this referee, put those values on L(3,2) and give -4/9 and 2/9 on L(3,1). Add one line to §2.3 or
+    §7. No verdict depends on the sign.
+
+F7  MINOR. The P-invariant mixed term still separates C and D from A and B.
+    Where: §3.3, first bullet: "It removes the SU(4) term, and with it the only source that could separate C and D
+    from A and B."
+    Issue: at k_4L = -k_4R = 1 the mixed term gives C-I-I (theta_L, theta_R) = 2pi(-2/3, 2/3) and D-I-I 2pi(-1/3,
+    1/3) mod 1, against integral values in A-I-I and B-I-I. It separates them, only P-consistently.
+    Fix: write "the only P-odd source".
+
+F8  MINOR. The §6 propagation list is incomplete.
+    - H22 §0 item 5 (l.98-99, "One sub-case, (g), is UNCLEAR.") also changes.
+    - So does H22 §6, "For a new framework" (l.716-717, "The only one in sight is the pair (g), and it needs a
+      reason for the CS filter").
+    - BP §3.2 item 7 sits in the list headed "Untested or unclear" (l.798, l.811). Once H22† is MODEL-BUILDING
+      with no UNCLEAR sub-case, it belongs under "Open only as declared input" (l.815-818), which already lists
+      "W_B as a declared sector (H22†)". The note's suggested wording keeps it in the "untested or unclear" list.
+
+F9  MINOR. Lemma P could be closed against the obvious readings of "parity". I found no loophole: non-fibre-
+    preserving lifts, outer automorphisms, charge conjugation, the deck inversion, superselection and spontaneous
+    breaking were all checked. Worth adding:
+    (a) Isometries of flat M^4 x round L(3,1) preserve the product (de Rham), so "fibre-preserving" costs nothing.
+    (b) RS prop:parity (l.898-899) also says "Time reversal acts on V as P does, so PT acts trivially". So T gives
+        the same constraint as P, and PT (or CPT) gives none: CS terms are PT-even. CP equals P on the quartic
+        levels (T4).
+    (c) The vanishing of the pure-SU(4) levels needs only that the map reverses the orientation and sends SU(4) to
+        itself, since every quartic invariant is invariant under every automorphism. It does not depend on the
+        details of prop:parity.
+
+F10 MINOR. The single trace was never computed on its own.
+    Lemma P names it, but the note computes c4(4) / tr F^4 only inside the fermion densities. The referee's values
+    (W2, level 1):
+    - NA theta: 0 for A and B, 1/3 for C, 2/3 for D;
+    - in FULL, B-I-I is non-trivial: c4 = c2(E3) + (1/3) c1(E3)^2 on W1.
+    No conclusion changes; say so.
+
+F11 MINOR. The fermion normalisation is not stated.
+    Where: §2.3, "at effective level ε = ±1 ... the phase −πε Σ_χ ind₄(R_χ) η(D_K^χ)".
+    Issue: that phase is the difference between the two signs of the bulk mass, with a Pauli-Villars regulator of
+    fixed sign. A symmetric scheme gives level ±1/2. The quoted ninths (4/9, 8/9, 7/9) depend on this choice; at
+    level 1/2 they are halved. Whether they are fractional, and the P-pairing, do not depend on it.
+    Fix: state the scheme.
+
+F12 MINOR. §0, item 3, "Bulk families do not exist on L(3,1)", should carry the qualifiers of §4: round metric,
+    constant bulk mass, flat twist. §7 already excludes walls.
+
+F13 MINOR. The notation of §3.2, "I_X^{P(s)}(σX) = I_{σX}^s(X)", uses X both for the CS structure and for the 4D
+    configuration. Suggest I^{P(s)}_Q(σ·c) = I^s_{σQ}(c).
+
+F14 MINOR. Citation precision.
+    - TOP's §1 cell reads "L↔R bit via orientation, η phases, Dai–Freed Ω₅^spin(BZ3)"; the note truncates it
+      without an ellipsis.
+    - "The record finds such invariants blind to η-phases" generalises TOP's "every real trace invariant is blind
+      to it" (the L↔R bit). The generalisation is right, since Tr f(D^2) is even in D, but mark it [I].
+    - The header's "76 exact checks": 10 of the 76 are labelled floating-point cross-checks (T3 x2, T4 x2, E1 x6).
+
+======================================================================================================================
+2. OVERALL ASSESSMENT
+======================================================================================================================
+
+Does CLOSED stand? Yes, on narrower grounds than the note states.
+- (ii) fails robustly, for structural reasons, and I verified this independently.
+  - Lemma P holds, and I found no loophole. The relabelling identity is exact.
+  - So a P-invariant 7D action gives P-consistent induced terms in every P-symmetric sector, and degenerate mirror
+    pairs elsewhere.
+  - Exact parity forbids no sector, and it sets every pure-SU(4) level to zero.
+- (i) fails as pre-registered, per factor. Its sector-level analogue holds in the NA reading with mixed levels, so
+  (i) is not an independent kill (F2). The content condition fires only in the scoping's wording, not under
+  KILL_TEST's own verdict rule (F3).
+- The strongest form of the pair is a declared P-violating mixed CS term plus a sector-by-sector parity condition on
+  the induced thetas.
+  - It reproduces {A-I-I, B-I-I} exactly, in both readings, and so P(B-I-I) ≈ 0.95 under the Haar quench (F1).
+  - The pre-registered rule excludes it only because the term must be declared and break P, and because the parity
+    condition is one the record does not have (θ̄ = O(1) is declared).
+  - The note must say this, in place of "it removes W_B" and "the 0.95 needs the CS filter exactly".
+- All numbers reproduce independently: CS values, the eta-invariants, the induced terms, the closed forms and the
+  MEH probabilities. So does the note's own script.
+- The scope should read "K = L(3,1)" (F4).
+
+Counts: 1 MUST-FIX (F1), 3 SHOULD-FIX (F2-F4), 10 MINOR (F5-F14).

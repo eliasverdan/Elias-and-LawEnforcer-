@@ -1,0 +1,33 @@
+LGV FREEZE WITNESS
+frozen at 2026-12-03T12:37:07+01:00
+PROTOCOL_LGV.txt prefix (bytes before the marker line) sha256 066560016bc44cc98d5b7c691259d8ed3d04b4bb62de3dcd56e6d2758f64a431
+lgv.py sha256 0c5c429cad8a870fa11025ae5a167f2538e29bd07392d2d1cb9e51b8a97360c0
+lgv_fast.py sha256 b36e21898690a739af41890949205eb03ea1f6c02bfea4465282b3ab976e06c9
+lgv_engine.py sha256 350f4104864389a4aafd0a167a890a889066e22947e6fc380e633fa5dec53200
+
+DISCLOSURES (everything run before the freeze; all in this folder)
+ 1. probes/probe1_timing.py (no saved output file; console only): exact engine V_and_grad(y, 'F') 43 ms per call at x = 1;
+    the union support of G with |G| > 1e-14 gives 18 scalar blocks (28 x4, 12 x6, 8 x8); nnz fraction of G 0.0073.
+ 2. probes/probe2_fast.py (first version without the round-off cut: one 156-block, no speed-up; second version
+    -> probes/probe2_fast_output.txt): fast engine vs exact max rel diff 1e-15; 0.58-0.61 ms per point batched;
+    Hessian at D5 (V_F, H = 0): 4 zero modes (the tuned light 4-plet), then 0.143 x4, 0.396 x4, 0.555 x4, 0.566, 0.603;
+    at the origin: doublets -0.24057 ... -0.23916, triplets +0.00411 x2.
+ 3. probes/probe3_timing.py -> probes/probe3_timing_output.txt: after replacing einsums by batched matmuls, 0.57-0.76 ms
+    per point (W = 64-2432); eigh dominates.
+ 4. Selftest run 1 (lgv_selftest_run1_output.txt): crashed at the end of the 4-e-fold timing run (survival grid empty
+    for a plateau shorter than 10 e-folds: KeyError) -> fixed (surv.get) and the selftest plateau set to 10 e-folds.
+    Before the crash it printed, at x = 1: C0 5.8e-16; s 2.98337552, m_t^2 -0.2428280880; m2_d0 -0.24057, m2_odd0
+    +4.1064e-3, H_on 0.34682; depth 3.527059; planar saddle dV 0.28410 at (1.1770, 1.1770), V -0.02721; at H = 0.42:
+    18-field saddle dV 0.28410 (|d| at saddle 1e-10), B18 240.29, doublet block along the planar path >= +0.1433,
+    one negative mode, Langer B_eff 233.36 (ln prefactor +5.37), ln(hops in horizon, last 60 e-folds) -54.5; census
+    at H = 0.42: D5, mirror, and the origin (dV +0.307), no doublet-phase minimum; E-start pre-equilibration at
+    H = 0.42 (the 8 LIGHT-E walkers): |d| mean 0.197, max 0.260. These were seen before the freeze; the
+    predictions P7 (written before) were not changed.
+ 5. Selftest run 2 (lgv_selftest_run2_output.txt, lgv_selftest.json): the same statics (identical numbers) plus the
+    10-e-fold timing probe at x = 1, H = 0.42 (8 ALL-O + 8 LIGHT-E walkers): 0/16 reached in 10 e-folds; max |d| before
+    arrival 0.511 (ALL-O), 0.293 (LIGHT-E); constant-H quench of the 10-e-fold states: D5 3, mirror 5, sym 8; 61 s.
+    Seen before the freeze; nothing changed in the protocol in response.
+ 6. Code changes before the freeze (none after): G round-off cut and pair sparsity in lgv_fast.py; batched matmuls;
+    one gradient per BAOAB step (the first version computed it twice); Hessian refresh reuses the step's gradient;
+    worker order (ctl in the first wave).
+ No Langevin plateau longer than 10 e-folds and no cell other than x = 1, H = 0.42 was run before the freeze.

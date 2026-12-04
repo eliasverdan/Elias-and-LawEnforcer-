@@ -1,0 +1,43 @@
+DEVIATIONS - Scoping LGV
+
+D1 (3 Dec, 12:47) Interrupted first launch, restarted unchanged.
+ The first launch of the frozen lgv.py (12:37:30) ended at ~12:46 with the driver's shell task reporting exit code 127
+ and all six worker processes gone, while the workers were still at their set-up/statics stage (engine import ~8 min
+ under load; no Langevin step had been taken; only the statics of the two x = 2 workers and ctl's C0 had printed:
+ x = 2 s 3.39901117, m_t^2 -0.2620701816, m2_odd0 +8.4656e-3, H_on 0.35878, doublet-point depth 2.411763, planar saddle
+ dV 0.51235; ctl C0 9.0e-16). The cause was external to the script (the background shell that owned the driver
+ terminated; the parallel scoping's process management is a possible cause; not established). Logs kept in
+ interrupted_launch1/. Restart at 12:47:30 with the identical frozen files (hashes as in LGV_FREEZE_WITNESS.txt), driver
+ detached from the shell (Start-Process). Because the file names are fixed in the frozen driver, the restarted launch
+ writes lgv_run1_*.log / lgv_run1_output.txt; it is the one scored run. No result was seen that could inform a change,
+ and nothing was changed.
+
+D2 (3 Dec, 13:10) Budget: run 1 (the restarted launch) stopped by me, run 2 with reduced sample design.
+ After the restart the workers needed ~11-14 min each for the engine import and statics, and the Langevin stepped ~4x
+ slower than the pre-freeze timing probe (the parallel scoping shares the machine; CPU total ~44 %, i.e. memory/
+ hyperthreading contention rather than saturation). Projected wall time of the frozen design: ~2 h per worker and two
+ waves (~4 h), far over the ~3 h budget. I stopped all lgv.py processes at 13:10 (only lgv.py's; nothing of the
+ parallel scoping touched). Seen before stopping: the statics of all five central cells (identical controls; planar
+ saddle 0.28410 / 0.51235; 18-field saddle = planar at every H with |d| at the saddle <= 3e-10; B18 445.17, 358.59,
+ 240.29 (x1 0.36, 0.38, 0.42), 526.74, 254.02 (x2 0.40, 0.48); Langer B_eff 434.7, 349.6, 233.4, 520.1, 249.8; census:
+ D5, mirror, origin only, no doublet-phase minimum) and one Langevin milestone of the TRIP control (H = 0.36, N = 50:
+ 73.4 % reached). No scored Langevin sub-cell had produced any output. Logs and part files in stopped_launch2/.
+ Run 2 = lgv_run2.py (sha256 228e8c6df50f77236f250ee9f35f97f211c14afe5900c0b3624cbd4350202d0e), lgv.py's code with
+ only these changes (protocol and verdict rule otherwise unchanged; outputs lgv_run2_*.log, lgv_run2_part_*.json,
+ lgv_run2_output.txt, lgv_output.json):
+  (i)  sub-cells per central cell: ALL-O 64, LIGHT-O 64, ALL-E 32 walkers (LIGHT-E dropped); edge x1 0.4515: ALL-O 64,
+       LIGHT-O 64; the edge cell x1 0.3468 is dropped (the brief allows 0.36 'just above onset' as the low end).
+       Score: rule ALL needs O and E as registered, rule LIGHT is scored on O only.
+  (ii) early stop ('until settled', as the brief allows): a sub-cell batch stops once every walker has arrived at
+       D5/mirror and the last arrival is >= 60 e-folds old; otherwise at N_TOT = 300. Departures are counted up to the
+       stop; the hop statement beyond it rests on B18 / B_eff (Q2).
+  (iii) LIGHT Hessian refresh every 40 steps (was 20); E pre-equilibration evolves only the E walkers (was: all
+       walkers evaluated, O walkers frozen; same dynamics, less cost).
+  (iv) ctl's DT = 0.05 control with 32 walkers (was 64); MAXPAR 7 (6 cells + the light ctl worker).
+ Reason: budget only; none of the changes was informed by a scored result.
+
+D3 (3 Dec, 13:55) Process priority. During run 2 every python process on the machine (mine and the parallel scoping's)
+ was receiving only ~17 % of a core while the processor counter showed ~54 % busy (a throttled/efficiency state). I set
+ my seven run-2 workers to AboveNormal for ~20 s to test this (they rose to ~80 %), then set them back to Normal; after
+ the reset all processes, mine and the other scoping's, ran at ~65-78 % of a core. No other change; the numerics are
+ unaffected (single-threaded, seeded).

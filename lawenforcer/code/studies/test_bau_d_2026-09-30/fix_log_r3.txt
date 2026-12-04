@@ -1,0 +1,38 @@
+Test BAU-D -- disposition of referee round 3 (NOTES/referee_r3.txt: READY TO FREEZE, seven MINOR items), 30 Sep 2026.
+Protocol v3 -> v4.
+
+1. No agreement check between the stages. ACCEPTED.
+   - FAIL (excluded) now also needs the two stages to agree: their best R_hi lie within a factor 1.5 of each other,
+     or both below R_thr/10, as in Test BAU's seed agreement.
+   - A disagreement is NOT-CERTIFIED and counts as overturned (sec. 1.4).
+   - Code: bau_delta_common.best_stage and stages_disagree, used in cell_status and overturned.
+   - C3 adds "FAIL, stages agree" (FAIL) and "FAIL, stages disagree" (NOT-CERTIFIED), plus the overturned flag.
+   - The C3 case "FAIL, known within 1.5x" now has a stage-2 point, as a real stage-2 FAIL always does.
+2. Sec. 5's description of the gate. ACCEPTED. It now reads "more than a fifth of the leading candidates, or of the
+   prefix ends, were overturned", and states that r_last is deliberately conservative: a fired gate means the edges are
+   not stable under a second search, not that the exclusions are shown false.
+3. tested() counted evaluation-error records. ACCEPTED. Only accepted non-search points count. C3 adds "an errored point
+   is no check".
+4. The phase-A2 invariant check. ACCEPTED, with a refinement.
+   - Before: a mismatch would declare the run BROKEN outright. That would turn a knife-edge rounding flip of a recorded
+     point in the cell chart into a false BROKEN after three hours of stage 1.
+   - Now, in the real run, every known point not accepted in the other history (and without an evaluation error) is
+     evaluated again in its own history, in the same cell chart:
+     - if it is accepted there, acceptance depends on the history and the run is BROKEN;
+     - if not, it is reported as not reproduced.
+   - The counts are printed and recorded (a2_check).
+5. Text lagging the code. ACCEPTED. Sec. 1.5 now lists every source of a pass and the history where it was found.
+   Sec. 1.6 mentions the stored point records and the reliability figures. The long lines are wrapped.
+6. The per-history report printed witnesses for non-DEPENDENT labels. ACCEPTED: it now prints them for DELTA-DEPENDENT
+   only.
+7. Phase C, the phase-D boundary step and the gate branch were not run end to end in v3. ACCEPTED.
+   - Two development-only switches were added (rule 7): BAU_D_SYNTH_NOREC=1 drops the recorded T0 points, and
+     BAU_D_SYNTH_NOPOINTS=1 skips the cross-history and boundary points.
+   - A synthetic run with NOREC alone (NOTES/dry_run_v3_synthetic_norec_output.txt) still had no leading candidates:
+     this texture has no stage-1 FAIL cells, and boundary points made its EMPTY cells non-empty.
+   - A synthetic run with both switches (NOTES/dry_run_v4_synthetic_stage2_gate_output.txt) ran end to end with no
+     failure. It found 2 leading candidates (D0 M0 in both histories). Stage 2 labelled both THEORY-LIMITED, which
+     overturned them, and the gate fired in both histories (r = r_last = 1). It then voided the decisive grids and
+     printed the three readings, the rule variants and the verdict line.
+
+None of these changes follows a T0 search in a cell; none has been made.

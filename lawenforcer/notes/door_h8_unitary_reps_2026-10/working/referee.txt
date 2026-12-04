@@ -1,0 +1,438 @@
+REFEREE REPORT: "Door H8, first way: unitary representations of Spin(6,4) beyond the minimal one" (NOTE.md, 16 Oct 2026)
+Independent referee, 16 Oct 2026. Files read: NOTE.md (as of 19:01), the five scripts and their logs, h8_common.py,
+L1_small_reps.txt and L2_general_theory.txt. Record files read: BP sec 0, 1.3, 1.4, 1.5, 2.3, 3.1, 3.2, 8; SPEC K1, K2,
+sec 3 (R1-R6, the companion screens incl. S4); MR (all); H9N sec 0-1; GBM sec 2 (for precedent). My own checks are in
+referee_h8_checks.py, output in referee_h8_checks_output.txt (50/50), cited below as R1-R14. Nothing else was edited.
+
+=====================================================================================================================
+OVERALL ASSESSMENT
+=====================================================================================================================
+The note is careful, well sourced and honestly labelled, and its computations reproduce exactly. Its mathematical
+core is right:
+- the Z4 centre, omega^2 = c, and the four classes;
+- p = (6,2,2) is K-irreducible, and so(6,4) has no colour-singlet SU(2)_L doublet;
+- the Dirac-inequality bounds 23, 85/4 and 15;
+- the lattice argument that good-range and discrete-series infinitesimal characters have |Lambda|^2 >= 30 (165/4 for
+  genuine ones);
+- the discrete-series exclusion;
+- the A_q(lambda) bottom-layer list;
+- the Z4 chirality of fermion towers and the index bookkeeping (Propositions 2-4);
+- the sufficiency sketch (Remark 5).
+I re-derived the computed claims independently (R1-R14) and checked the arguments line by line.
+
+The verdict stands: scalars CLOSED (no protection for a light Higgs rung), fermions OPEN-GENERIC (chirally protected,
+with N_f free). Nothing I found overturns it. Most of the fermion ground is old: the Z4 = Z(Spin(10)) in G_PS with
+z^2 = c is already in the record (GBM sec 2). The scalar proposition is MR sec 4.2 and 4.4 read for a general
+representation. Its "representation-independence" is close to automatic: once masses are only K-invariant, G
+supplies nothing but the list of K-types (finding S1).
+
+Three MUST-FIX items:
+- one misreported computed claim (Blattner multiplicities "1 or 2"; the true set is {1,2,3,4,5,6,12});
+- one headline overstatement ("only in small representations": the "only" is unsupported, and "small" is
+  unestablished for the A_q(lambda) modules, of GK dimension 14-18, and false for the principal series, GK 20);
+- the record proposal of sec 7, which is inconsistent with the blueprint's status vocabulary and its door-0 precedent,
+  and whose claim "the counts do not change" is false.
+The SHOULD-FIX items are mostly about scope and caveats:
+- the loophole list for scalars: supersymmetry with Pati-Salam-charged supercharges is not addressed; the non-compact
+  coset claim over-generalises MR; shift symmetries and composite Higgs are missing;
+- precedents in the record;
+- the scope of VZ Thm 5.3;
+- an integrality caveat in sec 2.3;
+- gauge anomalies and symmetric mass generation for the fermion towers;
+- the subalgebra clause of H8;
+- two new scripts in working/ that the note does not cite.
+
+Reruns (Store Python 3.11.9, SymPy 1.14.0, from working/, output to the scratchpad, logs untouched):
+- h8_group_facts.py: 36/36, byte-identical to run 1 (CR stripped);
+- h8_discrete_series.py: 293/293, identical to run 2 (57 s);
+- h8_aq_modules.py: 240/240, identical to run 1 (6 min 41 s);
+- h8_dirac.py: 25/25, identical to run 1;
+- h8_candidates.py: 49/49, identical to run 2.
+Two scripts not mentioned in the note or the brief appeared in working/ at 19:07-19:08, after NOTE.md (19:01):
+h8_principal.py (30/30) and h8_good_range_minima.py (3/3). I reran both: identical to their run-1 logs (see S11).
+
+Counts: 3 MUST-FIX, 11 SHOULD-FIX, 21 MINOR.
+
+=====================================================================================================================
+MUST-FIX
+=====================================================================================================================
+M1. Sec 3.1, "Rung spacing [C: D4]" (NOTE l.228-229): "with Blattner multiplicities 1 or 2" is wrong.
+  - Evidence. I imported the note's own h8_discrete_series.py (read-only, in a scratchpad probe) and printed the full
+    D4 level-one lists. The distinct level-one multiplicities over the 40 cases are {1, 2, 3, 4, 5, 6, 12}. Examples:
+    - chamber 7 (bos): ([2,3,2],8,4) x12;
+    - chamber 1 (16-class): ([7,1,2],5,4) x5;
+    - chamber 13: ([2,1,2],10,6) x6.
+  - My brute-force partition enumeration (R5, three chambers, code independent of the note's) reproduces the note's
+    routine exactly, e.g. chamber (4,3,1;2,0) at lambda = w(rho+varpi_16): multiplicities 1,1,1,2,1,2,2,5.
+  - Cause: the D4 log prints only the first 58 characters of each list (items[:58]), so the larger multiplicities are
+    cut off, and the note's sentence was read off the truncated display.
+  - The C_K steps "2 to 26" are correct. Nothing downstream depends on the multiplicities.
+  - Fix: "with Blattner multiplicities from 1 to 12 (1 or 2 on the lowest steps)". Print the full lists, or at least
+    the maximum multiplicity, in a run 3 of D4.
+
+M2. Sec 0 item 3 (l.67-69); also sec 3.3 (l.310-311) and the sec 4 "Reading" (l.361-362). Two claims fail.
+  (a) The "only" is unsupported.
+    - "They occur as lowest K-types only in small representations: the minimal representation, eleven fair or weakly
+      fair A_q(lambda), one hyperboloid representation, and principal series."
+    - The unitary dual is not classified, as sec 3.5 itself says. The note surveyed some classes, not all.
+    - The correct general statement is available. L2 item 8 (Vogan; Afgoustidis Thm 3.1) gives a bijection between
+      irreducible tempered representations with real infinitesimal character and K-types. So every SM K-type is the
+      lowest K-type of exactly one tempered irreducible representation. For (1,2,2) that is a constituent of
+      Ind(eps_i (x) e^0); for the family and (10,1,3) it was not computed. The note's "principal series" entry for
+      them is not computed either.
+  (b) "Small" is not established, and is false for the principal series. Small means small GK dimension, or orbit size.
+    - The GK dimension of a non-zero module A_q(lambda) is dim u. For the eleven SM-bottom modules it is 14-18 (R9):
+      - the (1,2,2) modules: 15, 14, 18;
+      - the family modules: 14, 18;
+      - the (10,1,3) modules: 14, 18;
+      - the (15,2,2) module: 17.
+      The maximum, for the discrete series, is 20.
+    - The constituent carrying mu_0 has GK dimension <= dim u, with equality if A_q(lambda) is irreducible. The note
+      leaves irreducibility unsettled.
+    - R14's generalised Blattner count is consistent with large growth: 80 of the 82 class -1 K-types with C_K <= 30
+      occur in the (1,2,2) module with H = (3,1,0;2,0).
+    - Principal series have the maximal GK dimension, 20. Only the minimal representation (7) and the hyperboloid one
+      (8) are small.
+    - Sec 3.3's "No genuine small representation of Spin_0(6,4) itself was located ... The weakly fair A_q(lambda) with
+      bottom layer (4,2,1) in sec 3.2 are such representations" is therefore unsupported. They are genuine, but their
+      modules have GK 14 and 18.
+    - "The singular part of the unitary dual" (sec 4) is also inexact: principal series at generic nu are not singular.
+  Fix: "Among the classes examined, they occur as lowest K-types only in representations with small infinitesimal
+  character (|Lambda|^2 <= 23): the minimal representation (GK 7), the hyperboloid pi_+,1 (GK 8), eleven fair or
+  weakly fair A_q(lambda) (modules of GK dimension 14-18) and principal series (GK 20)". In sec 3.3, replace "such
+  representations" with "genuine representations with an SM bottom layer (modules of GK 14 and 18)".
+
+M3. Sec 7, "BP sec 3.1, the H8 row" (l.491-494): the proposed statuses are inconsistent with BP's vocabulary and
+    precedents, and "Either way the counts do not change" is false.
+  - BP sec 3.1 defines OPEN-GENERIC as "works, but derives nothing from the bundle".
+  - BP sec 0 item 3 (16 Oct) treats a door whose named ways are "closed, blocked or OPEN-GENERIC" as OPEN-GENERIC
+    (door 0). BP split H3 into sub-doors with different statuses.
+  - The H8 row also contains the second way (majorant reduction: coset, soldering), which is closed by tests (BP sec
+    2.3: "CLOSED as a source of numbers").
+  Hence:
+  - option 1, keeping "CLOSED (tested)", would hide a way through the door (fermions) that the note itself classes
+    OPEN-GENERIC;
+  - option 2, "CLOSED (theorem, scalars) with an OPEN-GENERIC residue", is not a status in the vocabulary. It would
+    move the row from the tested to the theorem sub-count (4/7 -> 5/6), and it misgrades the majorant way, which is
+    closed by tests.
+  - Either way the sub-counts or the totals change.
+  Also not mentioned in sec 7:
+  - BP sec 8, "Still open ... H8 (other unitary representations of SO(6,4)): UNTESTED in the table's sense", must be
+    updated;
+  - the BP sec 0 item 3 count summary;
+  - BP sec 3.2's list of untested doors (item 5 leaves it).
+  Fix, recommended (the H3 precedent): split the row into three sub-doors.
+  - "H8, infinite towers, scalars": CLOSED (theorem), with loops [I], as in MR.
+  - "H8, infinite towers, fermions": OPEN-GENERIC.
+  - "H8, majorant reduction": CLOSED (tested).
+  - Rows 30 -> 32. Closed 15 (theorem 5: H1, H2, H6, H9, H8-scalars; data 3; tested 7: H0a, H3-extra, H8-majorant,
+    H14, H15, H20, H24†), MODEL-BUILDING 8, OPEN-GENERIC 4, UNTESTED 5.
+  Fix, alternative (the door-0 precedent): one row graded OPEN-GENERIC. Closed 13 (theorem 4, data 3, tested 6),
+  MODEL-BUILDING 8, OPEN-GENERIC 4, UNTESTED 5, total 30.
+  State in sec 7 which option is proposed and the new counts. Strike "the counts do not change".
+
+=====================================================================================================================
+SHOULD-FIX
+=====================================================================================================================
+S1. Sec 0 item 1, sec 5.1 (Proposition 1, Status) and sec 6: say what the scalar "theorem" proves, and why it is
+    representation-independent.
+  - Problem. The free kinetic term <dPhi, dPhi>_H is invariant under the whole unitary group U(H_pi), not only under
+    G. Any positive K-invariant kinetic form is equivalent to the G-invariant one by a K-equivariant field redefinition
+    (a positive K-invariant square root).
+  - So, with K-invariant masses and K gauge couplings, G enters only through two things:
+    - the list of K-types and their multiplicities;
+    - any G-invariant interactions one chooses to impose (as in the Loops remark).
+  - Item 2 of Proposition 1 therefore uses nothing about pi beyond its K-types. Items 1 and 3 use g alone. That is why
+    it is representation-independent, and also why it is close to tautological: K-invariance never forbids a
+    K-invariant scalar mass, and G leaves no protection behind (no intermediate subalgebra; no Goldstone doublet; no
+    shift symmetry, S4).
+  - The closure also rests on parts that are not theorems: the loop instability [I], and the dismissal of protection
+    from outside G (record rules plus declarations, two of them incomplete: S2, S3).
+  - "CLOSED (theorem)" is consistent with the H9 precedent (BP: "the door leads into another theorem"), but the
+    headline should carry the scope.
+  - Note also the asymmetry with the separated reading. It has the same unprotected Higgs mass (the SM hierarchy
+    problem) and is counted OPEN-GENERIC. "CLOSED" here means "no mechanism for a light Higgs beyond what the separated
+    reading already declares, and heavy coloured rungs that worsen it". Sec 5.1 says this ("the ordinary hierarchy
+    problem"); sec 0 and sec 6 should too.
+  - Fix: sec 0 item 1 and sec 6: "CLOSED (theorem for the symmetry statement; loop instability [I], as in MR;
+    protection from outside G declared or excluded by strict K2)". Add one sentence in sec 5.1 on the vacuity of the
+    G-invariant kinetic form and the field-redefinition argument.
+
+S2. Sec 5.1 Remarks (l.392): "Supersymmetry with Pati-Salam-neutral supercharges is excluded by strict K2" leaves out
+    the case the brief flags, PS-charged supercharges. That case is not excluded by K2 alone, but it is excluded by
+    K2 together with K3.
+  - Argument (for the note):
+    - A supercharge changes (-1)^{2s}, so strict K2 ((-1)^{2s} c = +1 on every state; SPEC K2) forces c(Q) = -1.
+      PS-neutral supercharges are outright inadmissible.
+    - c = -1 requires odd SU(4) quadrality. The global form then requires 2j_L + 2j_R odd. So the smallest G_PS
+      representation with c = -1 is (4,2,1), (4,1,2), (4b,2,1) or (4b,1,2), of dimension 8.
+    - Hence N >= 8, i.e. N = 8. That has no chiral matter, so it contradicts K3 (the chiral 16).
+    - In N = 8 supergravity with SU(4) x SU(2) in SU(8)_R the states do obey K2 (gravitini c = -1, vectors and scalars
+      c = +1, spin-1/2 c = -1), so it is K3 that kills it, not K2.
+    - The rigid-supersymmetry variant would also need PS inside the R-symmetry, which can be gauged only in
+      supergravity.
+  - Fix: replace the sentence with this two-line argument, citing SPEC K2 and K3.
+
+S3. Sec 5.1 Remarks (l.393-394): "a non-compact one brings ghosts back in its ultraviolet completion [R: MR sec 4.4]"
+    over-generalises MR.
+  - MR's ghost return rests on the minimal representation's lack of states: "The ladder cannot supply those states.
+    Its heavy rungs are all coloured, so none can be the colour-singlet isospin-2 state at tree level".
+  - Other towers do carry colour-singlet custodial isospin-2 K-types:
+    - (1,3,3), the bottom of pi_-,0 (Q4);
+    - (1,4,4) at level 2 of the (1,2,2) tower with H = (1,1,0;1,0) (C2);
+    - (1,5,1) (Gross-Wallach k = 6, sec 3.3).
+  - MR's other source, "UV completions are restricted to compact cosets or run into ghosts", is [L, summaries].
+  - Infinite-dimensional unitary completions of a non-compact group carry no ghosts by construction. The nonlinear
+    model on SO(4,1)/SO(4) has a positive metric; only its finite linear completion has a ghost radial mode.
+  - Fix: "a non-compact coset outside the fibre is equally a declared outside group (model building). MR sec 4.4's
+    further point, that the minimal representation cannot supply the colour-singlet isospin-2 states, is specific to
+    it."
+
+S4. Sec 5.1 Remarks: the loophole list should cover four more cases, all closable in one line each.
+  (a) Shift symmetries from the G-action. A G-equivariant affine action Phi -> pi(g)Phi + b(g) needs H^1(G, pi) != 0.
+      Kumaresan's vanishing (VZ Thm 8.1, located in L2 item 3a) gives H^i(g,K;X) = 0 for i < r_G = min dim(u cap p)
+      over proper q. Here r_G = 4 (R11), so H^1 = 0 for every non-trivial irreducible unitary X. Equivalently, SO(6,4)
+      has real rank 4, so property (T) holds (Kazhdan; Delorme-Guichardet). So no tower has a Goldstone-type shift
+      symmetry.
+  (b) Composite Higgs from the fermion towers. With K gauged, the free towers' accidental symmetry is the commutant
+      of K in U(H), that is, the unitary groups of the multiplicity spaces. Its Goldstones are K-singlets. A doublet
+      pseudo-Goldstone needs a new strong force and a declared coset: model building, the same class as "a compact
+      coset outside the fibre". Declared symmetric subspaces of a tower, for example SO(5) rotating (1,1,1) + (1,2,2),
+      are the same class.
+  (c) Conformal symmetry. so(6,4) contains so(4,2), but G is internal. Identifying part of it with spacetime would
+      violate Coleman-Mandula (H7) or give the identified reading (NG-G2). The tower scale breaks scale invariance in
+      any case.
+  (d) A Higgs inside vector or higher-spin towers. In four dimensions a vector field carries no independent Lorentz
+      scalar; it arises only from higher-dimensional gauge fields, which is the KK route already listed.
+
+S5. Precedents in the record (sec 0 item 5 "Known and new"; sec 2.1 and 2.2 labels).
+  - The Z4: GBM sec 2, survey B results (14 Oct): "Spin-Z4 inside G_F. z = (i*1_4, 1, -1) ... acts as i on the whole
+    16 ... And z^2 = c", citing Garcia-Etxebarria-Montero.
+    - This is the note's omega, since (i,1,-1) ~ (-i,-1,1) mod (-1,-1,-1).
+    - The topology/cosmology scoping (C3, d7) also records "in Spin(10) this Z4 is the centre".
+    - New here is only its application to towers (Proposition 2). Add [R: GBM sec 2] to sec 2.1.
+  - "The absence of a colour-singlet doublet in so(6,4)". MR sec 4.4 already has "so(6,4) has no (1,2,2) piece", and
+    "su(3) fixes no vector of R^6, so any choice of e breaks SU(3)_c". F4 sharpens this from PS to SM quantum numbers
+    and from G -> K to every colour-preserving breaking. That is a refinement, not a new fact.
+  - MR sec 4.2's "No symmetry enforces it (K maximal; K allows a constant term; SO(6,4) forces degeneracy)" never used
+    the minimal representation. Proposition 1, items 1-2, is that argument stated for general pi. Say so. Then "This
+    makes MR sec 4.4's 'costs colour' representation-independent" becomes "shows that MR sec 4.2 and 4.4's arguments,
+    which concern g and K alone, were already representation-independent (BP sec 2.3 had read them as specific)".
+  - BP sec 2.5 / KK repair (SYNTHESIS F1, "the tower itself is vectorlike: the Dirac index is 0 (Witten)") is a record
+    precedent for using an index on a tower. It is worth a cross-reference.
+
+S6. Sec 3.2 "Theory" (l.238-245), and the reliance of C4 and Q3b on it: VZ 1984 Thm 5.3 is stated for VZ-admissible
+    lambda.
+  - VZ admissibility, per L2 item 3a, (5.1)(b): <alpha, lambda> >= 0 on Delta(u).
+  - None of the 13 SM-bottom modules is admissible (R9b: each has some alpha in Delta(u) with <lambda, alpha> < 0).
+    For example, (1,2,2) with H = (1,1,0;1,0) has lambda = (-3,-3,0;-3,0) and <lambda, e1+e2> = -6.
+  - So for them three statements do not come from VZ Thm 5.3: the K-type support mu_0 + N.Delta(u cap p), the
+    multiplicity-one bottom layer, and "unique irreducible". They rest on:
+    - KV's Introduction (Thm 0.53, vanishing outside degree S for one-dimensional weakly fair Z);
+    - KV sec V.6, the bottom-layer map (via SRV), stated by Oshima;
+    - Oshima's survey, Facts 2.1-2.2 (generalised Blattner formula, support), which is secondary (L2 3c, 3e).
+  - The note's later bullets cite Oshima, but the support statement is attributed to VZ Thm 5.3, and the C4
+    partner-exclusion argument and Q3b depend on it.
+  - My R14 supports the statement independently. For three of the towers, the generalised Blattner formula, evaluated
+    on every K-type of the class with C_K <= 30, gives:
+    - m(mu_0) = 1;
+    - no negative values;
+    - no positive multiplicity outside mu_0 + N.Delta(u cap p);
+    - the level-one multiplicities of C2;
+    - m = 0 directly on the partner family K-type (4b,1,2).
+  - Fix: add "(Thm 5.3 is for admissible lambda; for the weakly fair modules here the same statements are KV Intro and
+    Oshima's, via L2 3c, 3e)", and cite R14-type checks if adopted.
+
+S7. Sec 2.3 "Consequence" (l.194-195): "They can occur only where the infinitesimal character is small and singular,
+    or not real" needs integrality.
+  - The argument shows: for Lambda in P, |Lambda|^2 < 30 implies Lambda is singular.
+  - Non-integral real infinitesimal characters are not covered: complementary series near nu = 0, or any unitary
+    representation whose Lambda is not in P. They can be regular and small. Example (R7): (5/2,3/2,1,1/2,0) is not in
+    P, is regular, and has |x|^2 = 39/4.
+  - Fix: "only where |Lambda|^2 <= B(mu) < 30: for integral Lambda this forces Lambda singular; non-integral real
+    Lambda (complementary series) and non-real Lambda are not constrained further".
+
+S8. Sec 5.2, the "[I]" bullet after Proposition 2 (l.413-415), and "What it buys": gauge anomalies are not discussed.
+  - A tower of one class is a chiral set of infinitely many PS multiplets. Its SU(4)^3 coefficient, the Witten SU(2)
+    parity and the Spin-Z4 Z16 count (GBM B2) are infinite sums that need regularisation and generically do not
+    cancel. The "towers of one class only" scenario is not consistent without addressing this.
+  - The verdict is unaffected. The realisation of Remark 5 has anomaly-free net content N_f.16, and its heavy part
+    pairs K-type by K-type (vector-like).
+  - Fix: one sentence in each place.
+
+S9. Sec 5.2, Proposition 2 and its reading: the chiral protection is against PS-invariant bilinear masses only.
+  - Symmetric mass generation can gap anomaly-free sets without bilinears, e.g. 16 Weyl fermions under Spin-Z4, since
+    16 = 0 mod 16 (Wang-Wen; Tong).
+  - The record already lists it: GBM B3, "Symmetric mass generation: OPEN-GENERIC".
+  - This reinforces "generic". The protection is the ordinary perturbative chiral protection of the SM's own content.
+  - Fix: add the caveat, citing GBM B3.
+
+S10. Sec 1, "The setting used here": BP's H8 reads "a non-trivial representation of so(6,4), or of a non-compact simple
+     subalgebra of it". The note treats only G.
+  - One line covers the subalgebra case. If the kinetic form is invariant under K (gauge) and under a non-compact
+    g' not contained in k, it is invariant under the algebra they generate, which is g, because k is maximal (sec 2.2).
+    So the matter carries a unitary representation of G, and the note applies.
+  - Fix: add this line, or state the restriction.
+
+S11. Sec 0 script table, sec 3.4, sec 3.2 "Good range", the sec 4 table and sec 8: two exact scripts now in working/
+     are not cited.
+  - h8_principal.py (P1-P4, 30/30) computes the minimal parabolic, M = SO(2) x F, the Frobenius multiplicities (incl.
+    (1,2,2) lowest with multiplicity 1, (6,1,1) at Delta C_K = 2, (15,2,2) x7, (6,3,3) x9), and (S+ - S-)|_M = 0.
+    That upgrades sec 3.4 from [A] to [C].
+  - h8_good_range_minima.py (G1-G2, 3/3) certifies the good-range minima 32, 45, 261/4, 261/4 without a box. That
+    removes the "[C: Q2, box]" caveat in sec 3.2 and sec 4, and the "Box searches" item of sec 8.
+  - Fix: add both to the script table with their logs; relabel; update sec 8.
+
+=====================================================================================================================
+MINOR
+=====================================================================================================================
+m1. Sec 2.1 table (l.148): C_K of (15,2,2) is 11 (= 8 + 3), not 13 (R13; also h8_principal's log; and sec 3.2's step
+    "4: (64,1,1)" needs 11, since C_K(64,1,1) = 15).
+m2. Sec 3.2 (l.249, 252, 285): "u(3,2) + u(1)" has rank 6. The Levi is u(3,2) = su(3,2) + u(1) (the logs:
+    "su(3,2) + u(1)^1").
+m3. Sec 2.1 (l.129): "omega^2 = c ... on every K-type listed below". In fact omega^2 = c is an identity on all of P
+    (R12; it is what "strict K2 holds tower by tower" uses).
+m4. Sec 1 (l.113): "K = Spin(6) x Spin(4)" should be (Spin(6) x Spin(4))/Z2 = G_PS, as in sec 2.1.
+m5. Sec 3.1 (l.224): "(-1)^t" is undefined. Say "t the SU(4) quadrality (number of boxes mod 2)".
+m6. Some labels marked [L] are the literature locators' own INFERENCE, so [L + I]. L1 and L2 mark them so:
+    - Li's r_G = 4 and the "low rank = characters + theta lifts from SL(2)" specialisation;
+    - Knapp's pi'_0 lowest K-type (1,3,1);
+    - the Gross-Wallach ranges for d = 6 (k >= 13 discrete series; k = 4, 6);
+    - the vanishing of the Dirac index for induced representations (L2 6c: "my combination -- INFERENCE");
+    - "the minimal rep is not a weakly fair A_q(lambda)" (L1 1b: inference from subscripts). R10 now supports this
+      computationally: no q and no rung a <= 40 give a weakly fair lambda with infinitesimal character W-conjugate
+      to (1,3,2,1,0).
+m7. Sec 5.2 (l.454): "Gelfand-Kirillov dimension at least 7 [L: KO-II Lemma 4.4]". The lemma gives the minimal
+    representation's value. The lower bound for every infinite-dimensional tower is the minimal-orbit argument: the
+    associated variety contains a non-zero nilpotent K_C-orbit, of dimension >= (1/2) dim O_min = 7.
+m8. Sec 0 item 2 (l.57): "One family needs that excess to be exactly N_f.16" should read "N_f families need".
+m9. Sec 3.4 (l.326-328).
+    - "Genuine principal series contain (4,2,1) for suitable genuine sigma; this was not computed" is immediate by
+      Frobenius: take sigma in (4,2,1)|_M~.
+    - "the K-types are dense" should read "closely spaced, with growing multiplicities" (h8_principal: (15,2,2) x7,
+      (6,3,3) x9 at C_K <= 13).
+m10. Sec 3.2 (l.287): "The steps to mu_0 + beta along these ladders are 8 to 22" comes from Q4, which prints the
+     support only (no multiplicities). Say so. The KO K-type lists confirm the first steps of pi_+,0 and pi_+,1 (8 and
+     10).
+m11. Proposition 4 item 3 (l.433-434). Each good-range A_q(lambda) carries each index K-type with coefficient +-1. So
+     reaching coefficient N_f on all 20 needs at least ceil(20 N_f / 12) = ceil(5 N_f / 3) index-carrying towers
+     (5 for N_f = 3), not just two.
+m12. Sec 6 (l.478-482): "an explicit realisation of Remark 5 ... does not bear on the verdict". It bears on
+     OPEN-GENERIC versus CLOSED for the fermions, though not on "nothing bundle-specific".
+m13. Sec 1 (l.101-107), the record search. Further hits:
+     - gates/500-599/CURVED_FIBRE_SPINOR_OPERATOR_GATE_v94.md and scripts/587_* (22 Sep, GL+(4,R)/SO+(3,1); "the
+       absence of group discrete series for SL(4,R)");
+     - further gates in 200-299 (UNREDUCED_CARTAN_LICHNEROWICZ_DECISION, FULL_CARRIER_WEAK_ACTION_THEOREM,
+       D2_ABSOLUTE_PLANCHEREL_NORMALIZATION);
+     - an external paper, literature/austermann_2026/Paper_5_v8 (Parthasarathy; SL(4,R)).
+     The conclusion is unchanged. "July-August" should read "July-September".
+m14. Proposition 1 item 1 (l.376-377). With multiplicities, a G-commuting M^2 need not be "constant on each
+     irreducible summand"; it acts through the multiplicity spaces. Say "its eigenspaces are G-subrepresentations".
+m15. Proposition 1 item 2 (l.378-380): "commutes with K, the centre": the centre lies in K, so this is redundant.
+m16. Sec 2.2 and Proposition 1 item 3: "keeps colour" should be "keeps SU(3)_c and T3L (in practice the SM group)". The
+     doublet criterion needs T3L to be a good quantum number of the unbroken group.
+m17. Sec 5.1 Loops (l.389-390): "shift it by g^2(C_L + C_R) times the cutoff squared" should be "by a loop factor
+     times g^2 (C_L + C_R) Lambda^2".
+m18. Sec 0 item 1 (l.46): "This makes MR sec 4.4's 'costs colour' representation-independent". See S5: it already was.
+m19. Remark 5: the fermion content must be closed under parity composed with conjugation (P o conj), as the 16 is. That
+     is plausible for Zuckerman's identity, which is natural under automorphisms, but should be stated.
+m20. Q2's lambda-box enumerates lambda = sum t_j B_j with t_j in (1/2)Z over a normalised nullspace basis. That need not
+     reach every lattice point of the character space. This is moot now: h8_good_range_minima.py (exact) agrees.
+m21. D4 output format: the truncated lists (items[:58]) caused M1. Print full lists or the maximum multiplicity.
+
+=====================================================================================================================
+SPECIFIC QUESTIONS OF THE BRIEF, ANSWERED
+=====================================================================================================================
+- Sec 2.1.
+  - Z(Spin_0(6,4)) = Z4 = <omega>, omega^2 = c: correct (R2).
+    - The Smith normal form of the D5 Cartan matrix is diag(1,1,1,1,4), so P/Q is cyclic of order 4.
+    - [P:Q] = 4 and [L_K : Q] = 8.
+    - In a Cl(6,4) model, omega_vol = Gamma_1...Gamma_10 commutes with all 45 bivectors and squares to -1. It maps to
+      -I and equals the product of the five torus elements exp((pi/2) Gamma Gamma). It acts by exp(pi i sum x) on
+      every spinor weight, and it is +i exactly on the 16.
+  - K = G_PS: correct. The classes: correct.
+  - "Strict K2 holds tower by tower": correct, because c = omega^2 is central in G and omega^2 = c holds on all of P.
+- Sec 2.2.
+  - No colour-singlet SU(2)_L doublet: correct. The roots come from the ad(t) spectra on k and on p, computed from
+    10x10 matrices (R1). The weights of Lambda^2(10) have hypercharges +-1/6, +-5/6 on the T3L = +-1/2 weights, all
+    colour (anti)triplets (R3).
+  - The Goldstone consequence: correct, with the T3L wording of m16.
+- Sec 2.3.
+  - Bounds: 23, 85/4 and 15 are confirmed by full weight-multiset decomposition (R4: totals 16384, 32768, 122880).
+  - "Good range implies |lambda+rho|^2 >= |rho|^2 = 30, and 165/4 for genuine": the argument is correct.
+    lambda + rho is in P and regular dominant for Delta+(l) union Delta(u), so <., alpha_i> >= 1 on simple roots, so
+    (lambda + rho) - rho is dominant. R7's lattice scan gives minima 30 at rho and 165/4 at rho + varpi_16(bar).
+  - The integrality caveat is S7.
+- Sec 3.1.
+  - The exclusion test is correct and holds with Knapp's weaker support. Both forms add positive roots of C, and
+    <beta, rho_C> > 0 for every positive root of C, compact ones included.
+  - Recomputed in R8: the per-type maxima are -31, -29, -29, -24, -24, -30, -25.
+  - The multiplicity statement is wrong (M1).
+- Sec 3.2.
+  - Conventions and ranges match KV Defs 0.49 and 0.52 in the VZ normalisation. The good-range test is independent of
+    the choice of Delta+(l), since W(l) permutes Delta(u) and fixes lambda and rho(u).
+  - Non-vanishing, unitarity and multiplicity one in the weakly fair range rest on what L2 located: KV Intro Thms 0.53
+    and 0.54, and the bottom-layer map (KV sec V.6 via SRV), stated for C_lambda by Oshima (secondary). That supports
+    the claim at the [L] level; VZ Thm 5.3 does not apply (S6).
+  - The C4 partner exclusion is correct, given the support statement: <rho(u), beta> > 0 on Delta(u), and the partner
+    has <nu - mu_0, rho(u)> = -3 or -1. R14 confirms m(partner) = 0 directly.
+- Sec 3.4.
+  - The minimal parabolic, M = SO(2) x (Z2)^3 and Frobenius: correct (h8_principal).
+  - Index zero: correct. Clifford multiplication by a unit vector of a commutes with K cap M and swaps S+ and S-.
+- Proposition 1.
+  - It is representation-independent, for the reason given in S1 (almost automatically).
+  - "No symmetry of the setting fixes the mass" is correct for the setting's symmetry group: K including the centre,
+    Lorentz, parity, the K2 grading, and G broken by M^2. It is what BP sec 3.2 item 5 asks.
+  - Loopholes: S2 (charged supersymmetry: closed by K2 + K3), S3 (non-compact coset), S4 (shift symmetries closed by
+    H^1 = 0; composite and declared cosets are model building; conformal and vector towers are closed).
+  - The Dirac-square remark is right: all K-types of S have c = +1 (R4).
+  - Grade: "CLOSED (theorem)" is acceptable on the H9 precedent, with the scope stated (S1).
+- Propositions 2-4 and Remark 5.
+  - Weyl-mass pairing: correct.
+  - The chiral excess: correct. Blocks are finite by admissibility, and a generic a x b block has rank min(a,b).
+  - Index steps: correct.
+    - I is linear on admissible K-characters, and K-type-wise finite, so it applies to chi_net.
+    - I(conj X) = I of the conjugate class.
+    - Support: D^2 = |gamma + rho_c|^2 - |Lambda|^2 makes D invertible off the support, then Huang-Pandzic applies.
+    - rho + varpi_16 is strongly regular, so Salamanca-Riba applies.
+    - HKP gives at most 12 of the 20 K-types (R6: distribution {1:118, 2:54, 3:34, 4:21, 6:18, 8:3, 10:4, 12:3}, by
+      direct count and as |W(l)|/|W(l cap k)|).
+    - B(4,2,1) = 85/4 < 165/4.
+  - Sufficiency: sound at [L + I]. Zuckerman's identity, translation within the regular chamber to rho + varpi_16
+    (which preserves omega = +i), the nu-independence of K-restrictions, and imaginary nu giving unitary tempered
+    towers.
+  - OPEN-GENERIC is justified (BP vocabulary; the S4 screen; the H12† precedent), with the caveats S8 and S9.
+- Sec 6-7: see M3.
+
+=====================================================================================================================
+CLAIMS VERIFIED, AND HOW
+=====================================================================================================================
+1. All five scripts rerun, identical totals: 36, 293, 240, 25, 49. The two later scripts (30, 3) were rerun too,
+   identical.
+2. Z(G) = Z4 cyclic, omega^2 = c, |Z(K)| = 8, Z(G) = the part of Z(K) trivial on p: R2 (Smith normal form, lattice
+   indices, Clifford model); F1.
+3. omega = +-i on the 16 / 16bar; conjugation and parity exchange the classes: R2 (Clifford diagonal), F2, F5.
+4. omega^2 = c on all of P; strict K2 tower by tower: R12, plus the algebra.
+5. p K-irreducible, k maximal; compact and noncompact roots from the matrices: R1.
+6. No (1,2)_Y in g: R1 and R3.
+7. S|_K = the 20 rho_n(C); all K-types of S have omega = +1: R4.
+8. B(1,2,2) = 23, B(4,2,1) = 85/4, B(10,1,3) = 15 by full weight-multiset decomposition: R4. B(6,1,1) = 23 and
+   B(15,2,2) = 15 were checked only via the note's script.
+9. Regular lattice minima 30 and 165/4: R7. Non-integral counterexample to "small => singular": R7.
+10. D3 values (max -24): R8.
+11. Blattner multiplicities. m(Lambda) = 1 and the level-one values agree with the note's routine in three chambers
+    (R5). The full D4 lists, from a read-only import of the note's script, contradict "1 or 2" (M1).
+12. 256 theta-stable q; 15 maximal; |W(l,t)^1| <= 12: R6 and Q1.
+13. The 13 SM bottom layers, their ranges and |Lambda|^2; dim u = 14-18 for the eleven SM-type modules: R9. None is
+    VZ-admissible: R9b.
+14. Generalised Blattner formula: m(mu_0) = 1, non-negative, supported in mu_0 + N.Delta(u cap p) on a window, level-one
+    values as in C2, partner multiplicity 0: R14 (three towers).
+15. The minimal representation is not a weakly fair A_q(lambda) with a rung as bottom layer: R10.
+16. r_G = 4: R11.
+17. The sec 2.1 table: all entries but one (m1): R13.
+18. Record quotes checked against the files: BP sec 1.3 (H8), sec 2.3, sec 3.1 vocabulary and counts, sec 3.2 item 5,
+    sec 8 (incl. the "Still open" bullet); SPEC K2 (statement, consequences, falsifiers) and the companion screens
+    (S4); MR sec 2.1, 2.3, 3, 4.2-4.4, 5, 7; H9N sec 0 item 5; GBM sec 2 (Spin-Z4, B3). All quotes in the note are
+    accurate.
+19. Literature locators. The note's [L] statements match what L1 and L2 report, with the label caveats in m6 and the
+    VZ scope in S6.

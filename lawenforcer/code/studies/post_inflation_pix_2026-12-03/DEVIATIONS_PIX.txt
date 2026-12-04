@@ -1,0 +1,58 @@
+DEVIATIONS - Scoping PIX (3 Dec 2026)
+
+V1 Run 1 stopped in its dynamic phase; run 2 with a changed safe test (pix_run2.py). FORCED.
+ What happened. Run 1 (pix.py, frozen, sha256 0b0b5c59...b8b4) completed its X tables (6 workers), the backgrounds (bg)
+ and the controls/Q1 (ctl) as frozen. In the dynamic phase (12 D workers, K1) patch runs that stay inside the D5 basin
+ under a thermal mass kept oscillating with a frequency ~ T/H that grows like e^(1.1 N): the frozen energy test (E below
+ the FLAT barrier V_bar, with E including the thermal term) does not fire while the thermal energy of the oscillation
+ exceeds V_bar, so these runs ran into the 300 s wall-time guard and were counted 'stuck' (= not safe). Evidence
+ (pix_part_D_*.json, run 1): h_crit bisections ending in fail_status 'stuck' at RI_k0.5 (TI, T0), RI_k1 (TD 1e9 at
+ 0.3468; TI 1e9 at 0.38, 0.42, 0.4515), RI_k2 (TD 5.6e8 at 0.42); single h_crit bisections took 966-2478 s; after
+ 79 min of run time the RI_k1 workers had finished 6-7 of 36 bisections each. Two defects follow: (a) run time - the
+ frozen plan would have taken many hours more; (b) bias - a patch trapped in the thermal well is counted as lost, so
+ h_crit is biased low wherever the thermal mass holds (TI, and TD at high T_RH). The run was stopped at 4752 s (run 1's
+ driver then wrote its partial verdict "PIX-CONDITIONAL" from the cells finished; renamed pix_output_run1_partial.json,
+ pix_run1_output_partial.txt; logs pix_run1_*.log and parts pix_part_D_*.json, pix_part_K1.json kept as evidence).
+ Change (pix_run2.py, sha256 bc7d6082...38bf; diff against pix.py listed below):
+  1. Safe test, added: a whole 0.25-e-fold chunk with max |h| < 0.5 h_bar (flat V_U barrier) counts as safe (outside the
+     osc phase). Reason: inside the flat basin the curvature and thermal terms only deepen the confinement, and the
+     oscillation amplitude in a thermal well falls as a^(-3/2) (m_T)^(-1/2) ~ a^(-1.31) while T and R decrease, so a
+     patch confined to half the barrier distance stays inside; the frozen energy test is kept as well.
+  2. Wall-time guard per patch run 300 s -> 120 s (still counted 'stuck' = not safe; now expected to be rare).
+  3. Run 2 runs only the dynamic workers (12 D workers and K1); it reuses run 1's X tables, bg, ctl parts and caches
+     (their code is unchanged in pix_run2.py; run 1 logs carry the frozen script hash). Outputs: pix_run2_part_*.json,
+     pix_run2_*.log, merged pix_run2_output.txt and pix_output.json (verdict by the frozen score()).
+ Nothing else changed: grids, models, rules, thresholds and score() as frozen.
+ Seen before run 2 (disclosed): the run-1 cells listed in pix_run1_output_partial.txt (T_RH = 1e8 and 5.617e8 at all
+ matchings, some 1e9), among them: RI_k1 TD fails at 1e8-1e9 (u_BD 118-133 vs ~167-170), RI_k1 TI survives at 5.617e8
+ (u_BD 194-215), RI_k2 survives in every finished cell (u_BD ~970-1080), RI_k0.5 fails (u_BD 3-10); the Q1 results of
+ ctl; the selftest cell of PIX_FREEZE_WITNESS A2.
+
+ Diff (pix.py -> pix_run2.py):
+  + RUN2 = True marker line after FROZEN_PREFIX
+  T_GUARD = 300.0 -> 120.0
+  part_name(): D_* and K1 parts -> pix_run2_part_<w>.json
+  run_post(): + "if float(np.max(np.abs(hs))) < 0.5 * fl['h_bar'] and (osc_bg is None or n > osc_bg['N_post'][-1]):
+                 status = 'safe'; break"
+  + run2_workers(); driver launches run2_workers() with logs pix_run2_<w>.log, merges run 1 logs for the other
+    workers, writes pix_run2_output.txt
+
+V2 Run 2 truncated for run time (budget). NOT a change of code.
+ Run 2 ran ~250-1000 s per h_crit bisection on a fully loaded machine (13 workers on 12 logical cores; TI cells slowest).
+ After 74 min (09:09Z) each D worker had finished 4-5 of its 13 word-grid cells. A faster V_SM evaluation was tried
+ (explore/pix_run3_not_used.py, equivalence 2e-6 relative, explore/eq_run3.py) but gave only x1.1-1.6 under load and
+ was NOT used. Instead, six D workers were stopped at 09:09Z: D_RI_k0.5 at H_* = 0.38, 0.42, 0.4515 and D_RI_k2 at
+ 0.3468, 0.38, 0.42, keeping D_RI_k0.5_0.3468 and D_RI_k2_0.4515 (the most favourable H_* for k = 1/2 and the least
+ favourable for k = 2) and all four RI_k1 workers and K1. Their finished rows (T_RH = 1e8 TD/TI/T0, 5.617e8 TD, some
+ TI) stay in pix_run2_part_*.json and enter score() as they are. Pattern at the stop: every finished RI_k2 cell survives
+ (u_BD 970-1080 vs need ~167-169), every finished RI_k0.5 cell fails (u_BD 2.7-10). Readings after the word grid (OFF,
+ osc, xi (ii)/(iii), T-model) are run only as far as time allows; the RI_k1 workers are stopped after their 13 grid
+ cells if the readings would add more than ~30 min. The T-model spread is given by the unscored diagnostic
+ pix_diag_tspread.py (pix.py's own spread()).
+ Consequence: the region map at k = 1/2 and k = 2 is complete only at the kept H_* (and at T_RH <= 5.6e8 elsewhere);
+ the word can still be scored because it needs RI_k1 TD for SURVIVES and any surviving cell for CONDITIONAL.
+ Addendum (09:38Z): the RI_k1 workers finished their 13 grid cells by 09:30Z and the readings OFF (all), osc (TD, TI at
+ 1e10), xi (ii) (TD, TI at 1e10) and xi (iii) (TD at 0.38, 0.4515; TI at 0.38); they were stopped at 09:38Z before
+ the T-model readings. D_RI_k0.5_0.3468 finished 12 of 13 cells (TI at the ceiling not run); D_RI_k2_0.4515 and K1
+ finished. Run 2's driver then merged and scored: PIX-SURVIVES. The osc reading returned 'fell' within 0.21 e-folds even
+ for h0 = 1e9 GeV; this is reported as an unresolved fault of that branch, not as a result (REPORT 4).

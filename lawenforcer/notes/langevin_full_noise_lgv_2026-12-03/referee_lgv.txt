@@ -1,0 +1,160 @@
+REFEREE REPORT - SCOPING LGV (de Sitter noise on all 18 fields of X), 3 Dec 2026
+Independent referee. Read: PROTOCOL_LGV.txt, LGV_FREEZE_WITNESS.txt, freeze_disclosures.txt, freeze_lgv.py,
+DEVIATIONS_LGV.txt, lgv.py, lgv_run2.py, lgv_engine.py, lgv_fast.py, lgv_run2_output.txt / lgv_output.json / part files /
+logs, lgv_summary_output.txt, REPORT_LGV.txt, the interrupted/stopped launch logs, DISPOSITIONS_PIX and REPORT_PIX
+(background numbers). Own code and outputs in referee_lgv/ (list at the end). Nothing written outside this folder.
+CPU: at most 4 single-threaded processes (of 12 logical cores); ../post_inflation_px2_2026-12-03/ not touched.
+
+=====================================================================================================================
+VERDICT: SOUND WITH CORRECTIONS
+=====================================================================================================================
+The frozen rule's word LGV-HOLDS is reproduced and stands. My own integrators (overdamped Starobinsky Euler-Maruyama in
+e-folds, and a second-order OBABO scheme; own seeds) on the C0-checked potential reproduce the decisive cell x1 0.36 ALL:
+median 49-53 e-folds (LGV 53.5), and with 1024 walkers the still-symmetric fraction at N = 238 is measured DIRECTLY, not
+extrapolated: S(238) = 4/1024 = 3.9e-3 (tail estimator 4.7e-3; LGV 5.3e-3). No walker of 1,536 at 0.36 and none of
+768 nearer the onset ever went to the doublet phase. Q2 (B18 = planar B_hop, the Langer arithmetic) reproduces exactly.
+The corrections concern what the report says about the window beyond its central cells:
+ (1) the window's low end is NOT covered by the 0.36 cell: the tail grows steeply toward the onset. At H = 0.35 m_R the
+     criterion fails at N_tot = 300 (S(238) = 0.080 measured, 512 walkers; plateau ~490 e-folds needed for p = 1e-2), at
+     0.3468 S(238) = 0.21 (plateau ~800). For a 300-e-fold plateau the usable window starts at H_* ~ 0.357 m_R, not at
+     0.3468. REPORT's "at the low end of the window it becomes ~275" and "~160-220 elsewhere / ~275-370" must be redone.
+ (2) "No doublet-phase minimum anywhere in the window" is false just above the onset: a shallow doublet-direction
+     minimum exists up to H ~ 0.3505 m_R (x = 1). It is dynamically irrelevant at constant H (depth << noise) and LGV's
+     classes would call it 'other', so no number changes - but the sentence must be restricted.
+
+=====================================================================================================================
+MUST
+=====================================================================================================================
+M1. The plateau requirement diverges toward the onset; the dropped edge cell is where it matters.
+  Evidence (referee_lgv/ref_analyse_output.txt; rule ALL, start O, x = 1, overdamped, dN = 0.04, own seeds):
+     H_*     walkers  median  p90   p99   S(238) measured  tail tau     plateau for p = 1e-2 / 1e-3
+     0.3468    256     118    371   610      0.207         155 +- 14       ~790 / ~1140   (3/256 unarrived at N = 700)
+     0.35      512      76    215   415      0.080          89 +- 6        ~490 / ~690
+     0.36     1024      52    116   198      0.0039         40 +- 2        ~270 / ~360   (LGV: 274 / 368)
+     0.36 (2nd order OBABO, 256)  51 119 198  0 (0/256)      43 +- 4        ~280 / ~380
+  Mechanism consistent with the statics: the origin doublet mass^2 = 2H^2 - 0.2406 m_R^2 falls to 0 at H_on = 0.3468,
+  so the Gaussian ALL-noise spread of the 16 doublets at the origin, <d^2> = 16 x 3H^4/(8 pi^2 m^2), grows 0.17 (0.42) ->
+  0.55 (0.36) -> 2.1 (0.35) -> infinity, and the passage tail time follows (TRIP alone: tau 20.5, unaffected).
+  Interpolating ln p between 0.35 and 0.36: p(238) = 1e-2 at H_* ~ 0.357 m_R. Constant H is slightly pessimistic here
+  (H is 0.2-1.2 % above H_* during e-folds 62-300, see SHOULD S3), which moves this edge down by well under 0.005.
+  Required changes: REPORT s.4(f), s.7 and the one-sentence summary must state the plateau requirement as a function of
+  H_* including [0.3468, 0.36] (the requirement exceeds 300 e-folds below ~0.357 m_R and grows without bound toward the
+  onset; at fixed plateau length the window's lower edge moves up), and must not call 0.36 "the low end of the window".
+  The verdict word is unaffected (edge cells are outside the word by the frozen rule), but DISPOSITIONS should carry
+  either "window x = 1 for a 300-e-fold plateau: H_* >~ 0.357 m_R" or the plateau(H_*) table.
+  On D2: dropping the 0.3468 cell was budget-driven and no scored output had been seen (checked: stopped_launch2/ logs
+  end at the statics and one TRIP milestone; interrupted_launch1/ at engine set-up), so it was not selective in intent;
+  but it removed exactly the cell that carries this result, and the report then generalised from 0.36.
+
+M2. Restrict the "no doublet-phase minimum" claim (REPORT s.2 Findings, s.3 last bullet, s.7 "there is no doublet-phase
+  attractor at constant H anywhere in the window").
+  Evidence (ref_branch_output.txt, ref_branch2_output.txt): (a) the H = 0 doublet-point branch, continued in H, shrinks
+  continuously (|d| 2.17 at H 0.31, 1.24 at 0.34, 0.87 at 0.345) and merges into the origin at the onset (0.3475) - no
+  hysteresis on that branch. (b) A second doublet direction, orthogonal to the doublet point's (overlap 0.000), has a
+  first-order radial profile with a local minimum (3 zero modes, other levels positive) that survives ABOVE the onset:
+  |d| 0.947, 1.6e-3 m_R^4 below the origin at H 0.347; |d| 0.780, 4.1e-5 below at H 0.350; gone at 0.351 (barrier from
+  the origin ~1.7e-4 m_R^4 at |d| ~ 0.2). Random large-doublet quenches find it at 0.3468 (10/25) and 0.35 (16/25), not at
+  0.355; LGV's census at >= 0.36 and P4 ("H >= 0.36") are therefore correct.
+  Weight: in noise units 8 pi^2 dV/(3H^4) it is ~0.07 deep at 0.35 and ~2.9 at 0.3468 - not a trap; it lies 0.305 m_R^4
+  above D5; its |d| < 0.5 s0, so LGV's 'doublet' class would record it as 'other'; no walker of mine stayed in it (all
+  0.35/0.3468 walkers but 6 of 768 arrived; the 6 unarrived were at N = 500/700 caps). So: "no doublet-phase minimum at
+  H >= 0.351 m_R (x = 1); between the onset and 0.3505 a shallow doublet-direction minimum exists, irrelevant to the
+  constant-H dynamics" - and the 'doublet' class threshold (d >= 0.5 s0) should be noted as blind to it.
+
+=====================================================================================================================
+SHOULD
+=====================================================================================================================
+S1. The decisive central cell passes, but thinly - say so with the direct count. My 1024-walker run gives S(238) =
+  3.9e-3 directly (and 4.7e-3 with LGV's estimator); the registered 64-walker design would have returned p > 1e-2 in
+  12 % of repetitions (subsample test, 4000 draws: median 4.3e-3, 16-84 % [1.8e-3, 8.9e-3]). LGV's "1.05e-2 at tau +
+  1 sigma" is a fair warning; the central value is now confirmed at ~4-5e-3 with two independent schemes. The verdict
+  word is robust; the 0.36 cell's plateau(1e-2) is 260-282 with LGV's estimator on my three runs (239-262 from
+  the beyond-p90 tails) vs LGV 274.
+
+S2. N_C derivation is inconsistent with PIX (numbers conservative, reasoning wrong). PROTOCOL s.5(c) and REPORT s.4(c)
+  say "N_C = N_* + 2, N_* ~ 55-60". PIX's backgrounds give N_* = 51.7-51.9 (k_* = 0.05/Mpc, T_RH 1e10, w = 0), and the
+  region that can ever reach us (comoving radius ~4.4-4.5/(a_0 H_0)) exits at N_* + ln(k_*/a_0H_0) + ln 4.5 = N_* + 5.4
+  + 1.5 = 58.7 (about +1 at T_RH ~ 1e11-2.5e11). So N_C = 62 is conservative by ~2-3 e-folds, which also covers the O(1)
+  fuzz of a "single Hubble patch" boundary (a neighbouring patch's domain edge). Fix the text. Also Q2's hop count uses
+  e^(180)/3 (N_C = 60) while Q3 uses 62: unify (at constant H the hop edge is 0.4486 for 60, 0.4450 for 62).
+
+S3. Falling H (brief item 4) - constant H is fair, and the criterion handles the onset crossing; state it. In PIX's
+  E/T alpha-attractors (alpha 0.93-1.87 from r) H(N)/H_* = 1.010-1.020 at N = 300, 1.002-1.004 at N = 62 (ref_hdrift_
+  output.txt): H varies by 1-2 % over the whole tail window, so constant H_* is a good approximation and (passage times
+  shorten with H in 0.35-0.42) slightly pessimistic. H crosses the onset only at N ~ 13 (H_* 0.36), 6 (0.38), <= 4
+  (0.42-0.4515), i.e. after N_C; every patch still symmetric at that crossing was already symmetric at N_C, so it is
+  inside p = S(N_tot - N_C). The drift does not lengthen the tails of cells just above onset; it shortens them a little.
+  (Exception noted: tails are non-monotonic at the top - 0.4515 tau 27.5 vs 0.42 15.8 - irrelevant there since the
+  plateau requirement is smaller.)
+
+S4. The upper edge "moves from 0.4515 to ~0.449 m_R with the Langer prefactor" is a constant-H statement. With H
+  falling (E-model) the hop exponent rises in the last ~15 e-folds where the patch count is largest; integrating rate
+  x e^(3(N_C - N)) over the real H(N) puts the edge (expected hops = 1) at H_* ~ 0.50-0.51 m_R and ln(hops) at 0.4515 at
+  ~ -70 (ref_hops_fallingH_output.txt; prefactor held fixed). Report 0.449 as a conservative constant-H bound, not as the
+  window edge.
+
+S5. D2 should say plainly what each cut does to the rule: LIGHT is scored on O only (the registered (cell, rule) test
+  needs both starts), so the LIGHT half of the word rests on a weaker condition than frozen; MAXPAR 7 exceeds PROTOCOL
+  s.3.9's 6 and D3's priority bump touched machine scheduling (numerics unaffected). Early stop (ii): no effect on the
+  tail fits (no censoring: every walker arrived before its batch stopped) and departures are covered by B_eff. KH 40
+  (1.4-1.8 e-folds between Hessian refreshes) is acceptable. Nothing seen before the change could have informed it
+  (verified in the logs), so D2 is legitimate as a budget deviation; its cost is M1.
+
+S6. "Plateau length" is the time since the fields sat at the symmetric point (start O / E released). Say that the
+  requirement is on that time, conditional on a symmetric start, not on the total plateau if the pre-plateau history
+  left the fields elsewhere.
+
+=====================================================================================================================
+MINOR
+=====================================================================================================================
+m1. Freeze: prefix sha256 066560016b...a431 (13845 bytes, LF only), lgv.py 0c5c429c...60c0, lgv_fast.py b36e2189...06c9,
+    lgv_engine.py 350f4104...3200, lgv_run2.py 228e8c6d...2d0e - all match the witness/D2. diff lgv.py -> lgv_run2.py is
+    exactly D2 (i)-(iv) (cells/sub-cells, NW_E 32, N_SETTLE 60, KH 40, E pre-equilibration on E walkers only, ctl
+    DT05 32, MAXPAR 7, file names). D1 restart unchanged (only engine set-up and x2 statics/C0 had printed). The folder
+    is untracked in git: commit the frozen files with the witness.
+m2. Engine (C0) independently confirmed: Fast vs vc_common.V_and_grad('F') at 30 points from |y| = 0.12 to 28.8 (near
+    the origin, near/at the doublet point, large-doublet, large mixed, D5+mirror+doublet): max rel dV 2.3e-15, gradient
+    <= 2.4e-15 (with LGV's floor-1 norm; 1.1e-6 relative to the ~1e-10 residual gradient AT the stationary doublet point,
+    i.e. round-off); Fast's gradient vs central differences 1.8e-10; with the UNCUT G the off-block entries of the
+    248 x 248 scalar mass matrix are <= 8e-17 of max|M| at random far points, so the 18-block split (28x4, 12x6, 8x8)
+    is exact structure, not an approximation. Scheme: kT = 3H^4/(8 pi^2) with friction 3H gives overdamped diffusion
+    2kT/(3H^2) = (H/2pi)^2 per e-fold and P ~ exp(-8 pi^2 V/3H^4) - correct; OU step sqrt((1-c^2)kT) correct; LIGHT
+    weight = the standard massive-mode stochastic noise at k = sigma a H (w = 0.01 at m^2 = 2H^2 checked), capped at 1
+    for tachyonic modes - defensible as a bracket.
+m3. Independent dynamics agree: TRIP (overdamped, 256) median 34.6, tau 20.5 vs LGV C5 35.9 / 20.6; ALL 0.36 overdamped
+    dN 0.04 vs 0.02 vs second order: medians 52.5 / 49.1 / 51.0, tau 39.7 / 38.2 / 43.3; D5 shares 0.48-0.53; max
+    pre-arrival |d| 1.05-1.15 at 0.36 (LGV 1.04), 1.26 (0.35), 1.36 (0.3468), all below 0.5 s0 = 1.49: zero 'doublet'
+    excursions in 2,304 ALL-noise referee walkers.
+m4. Q2 reproduced by a string-free polar scan: planar dV_hop 0.28410 m_R^4 at theta = pi/4, r 1.6645 (LGV saddle at
+    (1.1770, 1.1770), same point); B_planar 516.9 / 445.2 / 358.6 / 240.3 / 179.9 at 0.3468 / 0.36 / 0.38 / 0.42 /
+    0.4515; doublet block along the path +0.031 / +0.050 / +0.079 / +0.143 / +0.198 (LGV identical). Langer arithmetic
+    B_eff = B18 - ln 2 - ln pref + ln H checked (233.36 at 0.42).
+m5. The origin -> D5 direction has no real barrier (max along the D5 ray 2.0e-5 m_R^4 above the origin at s = 0.149,
+    i.e. 8 pi^2 dV/3H^4 ~ 0.03): the passage is diffusive, the tail is a slowest-mode decay, and the mean-excess-beyond-
+    median estimator is mildly conservative here (beyond-p90 tails give tau 27-36 vs 38-43 at 0.36). REPORT's
+    "doublet fluctuations feed the triplet's effective mass" is plausible and consistent with M1's <d^2> scaling; label
+    it interpretation (as done).
+m6. Q3 logic (brief item 5) is right: p = S(N_tot - N_C) is the probability that our future-reach region's ancestor patch
+    was still symmetric at N_C; if broken, every descendant inherits the sign (B_eff >= 233 in the central cells), so no
+    wall and no doublet-point domain can lie inside it; domains formed later lie outside it, and a deeper-vacuum bubble
+    wall moving at ~c covers at most the remaining conformal time, ~4.4/(a_0H_0) = that region's radius - harmless. The
+    count e^186 is irrelevant to p (a symmetric ancestor contaminates our region with probability ~1). p <= 1e-2 is a
+    stated per-observer acceptance level (a 1 % chance our region is contaminated), defensible as a consistency
+    criterion; give the plateau at 1e-3 alongside (done) and label 1e-2 as a choice.
+m7. REPORT s.4(d) "e^(-62/tau) ~ e^-1.5 to e^-4" fine; s.1 C2 x = 2 "2.411763 (HSL's 2.41)" fine; summary-table header
+    "S(N_TOT - N_C)" is computed from N_TOT = 300 even where the batch stopped earlier - correct by construction (all
+    arrived), worth one sentence.
+
+=====================================================================================================================
+VERDICT WORD UNDER THE PROTOCOL'S OWN DEFINITIONS
+=====================================================================================================================
+LGV-HOLDS stands as scored: every central (cell, rule) satisfies (a)-(d) for the starts scored (ALL: O and E; LIGHT:
+O only per D2 - S5). My larger samples confirm the only thin condition, (c) at x1 0.36 ALL-O (p 3.9-4.7e-3 <= 1e-2). The
+corrections (M1, M2) change the report's statements about the window outside the central cells and the wording of the
+"no minimum" claim, not the word.
+
+Referee files (referee_lgv/): ref_setup.py (+ _x1_output.txt, _x1.json: C0, block check, timing; writes a 7 MB engine
+pickle to ref_cache/, deleted after use - rerun to regenerate), ref_langevin.py (own OD / OBABO integrators; logs
+log_*.txt, results ref_lgv_*.json), ref_analyse.py (+ _output.txt), ref_statics.py (+ output: branch continuation,
+polar-scan barrier, origin), ref_branch.py / ref_branch2.py (+ outputs: doublet minima near the onset), ref_hdrift.py
+(+ output: H(N) in E/T models, onset crossing, N_C), ref_hops_fallingH.py (+ output: hop edge with falling H).

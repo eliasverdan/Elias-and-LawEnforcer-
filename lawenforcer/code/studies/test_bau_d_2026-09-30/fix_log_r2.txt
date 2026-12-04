@@ -1,0 +1,56 @@
+Test BAU-D -- disposition of referee round 2 (NOTES/referee_r2.txt), 30 Sep 2026. Protocol v2 -> v3.
+
+The referee's answer to my question (fix log r1 (e)). A whole-history void may stay a reported strict reading, on three
+conditions: the decisive reading must obey its own rule (MAJOR 1), use the cross-history control on the run's own points
+(MAJOR 2), and be gated by the reliability the run measures (MAJOR 4). All three are adopted.
+
+MAJOR 1 (certification loopholes). ACCEPTED.
+  - FAIL (excluded) now requires FAIL in both stages. EMPTY (excluded) requires EMPTY in both stages and a cell that is
+    not non-empty. Mixed labels, and EMPTY labels in a non-empty cell, are NOT-CERTIFIED ("a stage missed the accepted
+    region"). See sec. 1.4 and bau_delta_common.cell_status.
+  - candidate() rejects a stage-1 EMPTY in a non-empty cell, so no stage-2 job is spent on it.
+  - C3 adds the referee's probes (1)-(3), each with the golden answer NOT-CERTIFIED.
+MAJOR 2 (the run's own passes never evaluated in the other history). ACCEPTED, and extended.
+  - Cross-history points (phases B and D). In every cell and history h, the other history's points found there (not
+    taken from h) are evaluated in h: its 3 lowest-m_1 strict passes and, where h's stage-1 label is FAIL or EMPTY, its
+    3 highest-R_hi accepted points.
+  - Extension: the strict passes are cross-evaluated in every cell, not only in excluded ones. There they can only lower
+    p or turn a cell into PASS, which is the conservative direction for any claim of a high floor.
+  - Boundary sources now come from both histories and reach neighbours in both histories.
+  - Phase A2 evaluates every known point (907, 72 of them outside D2) in the other history. This also implements the
+    referee's MINOR 9 suggestion and removes the post-C2 choice of "decisive" points from the run; that choice is now
+    used only by C2.
+MAJOR 3 (ROBUST with opposite directions). ACCEPTED. ROBUST for DELTA-DEPENDENT now requires a common MAJOR pair (a, b),
+  with Sigma(c_a) - Sigma(p^rob_b) >= 1 meV in both histories. The common pairs are printed. C3 adds the referee's
+  counterexample (golden: not ROBUST).
+MAJOR 4 (reliability gate). ACCEPTED as the referee proposed.
+  - r = the fraction of the leading candidates that are overturned; r_last = the same fraction over the last cells of
+    the prefixes. If max(r, r_last) > 0.2, every exclusion of that history is voided in the decisive reading.
+  - Overturned means contradicted, or FAIL/EMPTY mixed between the stages.
+  - The strict reading now uses the misses over the tested stage-1 exclusions (those with at least one independent
+    check), and prints them.
+  - The verdict line prints the reliability figures, the primary reading (before the gate) and the strict reading.
+MINOR 5 (diagnostic sources). ACCEPTED. The known-point diagnostic uses every non-search point of the history as well as
+  the recorded known R_hi. C3 adds probe (4).
+MINOR 6 (boundary sources). ACCEPTED. Sources are accepted points that are strict passes or reach R_thr/3 (any source
+  except boundary points themselves), in either history. The sec. 1.3 text is aligned with the code.
+MINOR 7 (the AssertionError would lose the JSON). ACCEPTED. The run catches it and writes "Test BAU-D: BROKEN" with the
+  JSON.
+MINOR 8 (C3 gaps). ACCEPTED.
+  - leading_candidates, boundary_tasks, cross_tasks, update_nonempty, reliability and the readings now live in
+    bau_delta_common.
+  - C3 tests candidacy, overturned and tested, and the four phase helpers, on fake evidence.
+  - C3 also tests FLAT with different k (not ROBUST), NO-FLOOR in both (ROBUST), and a robust witness column that
+    differs from the p witness column.
+MINOR 9 (disclosure). ACCEPTED. Sec. 0.2 now states:
+  - that D4 M2 (2.825 meV) and D4 M3 (3.735 meV) are the only new facts; the other H2 decisive known points are the
+    seeds' own records;
+  - what is fixed before the run: the C codes of H1 (D4, D5, D7) and H2 (D2, D4, D5), and that H1/MAJOR needs
+    k* >= 3 and H2/MAJOR needs k* >= 4.
+  All known points are now evaluated in the other history (see MAJOR 2).
+MINOR 10 (smaller points). ACCEPTED.
+  - Sec. 0.2 now warns that the synthetic dry runs mix T0 known points into synthetic evidence.
+  - Witnesses are printed for DELTA-DEPENDENT only.
+  - C2 records how many decisive known points are strict passes in the other history.
+
+None of these changes follows a T0 search in a cell; none has been made.

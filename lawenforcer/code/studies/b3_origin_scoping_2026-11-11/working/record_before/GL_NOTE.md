@@ -1,0 +1,994 @@
+# Making the gauge-loop vacuum work more cleanly: mechanisms and observed physics (6 November 2026)
+
+Exploratory brainstorm, written at the author's request after Workstream 1. Not pre-registered and not refereed.
+§5 (added 6 Nov, evening) records the results of the four follow-ups of §4, which were pre-registered and, except the
+inline neutrino check, refereed. §6 (added 6 Nov, late) records the two window tests with the (15,2,2), GL-W and GL-M,
+also pre-registered and refereed. On 7 Nov §6.3 was updated with GL-N's referee read and Tests GL-HS and GL-Z (all
+refereed), and §6.4–6.5 record light-Higgs tests that another session ran in this folder. §7 (7–8 Nov) records fixes
+1 and 2 (GL-T, GL-EB), Test S2, the B1-origin scoping and Test GL-NR (§7.6, refereed), which corrects GL-N's TENSION
+in §5.1, §6.2 and §6.3 item 3. §7.7 (9 Nov) records Test GL-NT (refereed): with a declared non-thermal leptogenesis
+history, tuned type-I fits readmit the window that §7.6 excludes.
+Tags:
+- [R] record, with the source named;
+- [A] an argument made here;
+- [E] an estimate made here, not a computation of record.
+
+N = `spectral_route_2026-09/notes/`. W1 = Workstream 1 of `N/gauge_loop_so77_2026-11-05/` (protocol and corrections
+in `working/W1_PROTOCOL.txt`; REPORT §4). X-numbers are entries of the closed register,
+`N/vacuum_bit_loop_2026-10/working/B_closed_register.txt`.
+
+The author's request: "we need to think about what mechanisms, or what observed physics exists that we havent
+incorporated into the framework that could make this work more cleanly. it can be anything, even including the CC,
+dark energy, dark matter and other things like this".
+
+## 0. In brief
+
+- **What W1 shows.** Gauge loops, run from a start that does not see the shape of the Majorana mass, select D5 on the
+  decuplet-only carrier. They do so at every grid point, in either reading, with no ghost and no declared sign. No
+  other dynamics in the record does this.
+- **What it doesn't show.** The vacuum reaches the right-handed scale only where the running is out of control. The
+  premises B1–B3 are declared, and the signs (ii) and (iv) come out wrong.
+- **Genericity.** Everything W1 does holds for any left–right-symmetric Pati–Salam model with this content (W1 R11)
+  [R]. What it supports is the content the geometry selects: Pati–Salam, exact parity, and the strict reading's
+  minimal elementary carrier. It does not support the geometry beyond that content.
+- **The reframing [A].** We no longer need physics that selects the shape; the gauge loops do that. We need three
+  other things:
+  1. a reason for a shape-blind start (premise B1);
+  2. a boundary scale of about 200 times the right-handed mass, 0.4–1.5×10¹⁶ GeV (§1);
+  3. the two Higgs-sector signs, (ii) and (iv).
+- **A reversal.** The record's cosmology and gravity results were dead ends because they are shape-blind (X92, X24)
+  [R]. Shape-blindness is exactly what premise B1 asks for. Whether gravity or cosmology can deliver it at the right
+  scale is the question.
+- **Best leads [A]:**
+  - a separate shape-blind strongly coupled sector at about 10¹⁶ GeV (compositeness, §2.1(b));
+  - whether W1's strong-coupling limit is a controlled prediction (§2.4);
+  - the (15,2,2), which the observed fermion masses require, for the signs (§2.3(b)).
+- **Cosmology [E].** Inflation is the only cosmological ingredient that plausibly connects, through the scale: the
+  inflation energy scale for r ≈ 10⁻³–0.03 lies in the window.
+- **Dark energy, the cosmological constant and dark matter** do not attack the open problems (§2.6).
+
+## 1. What the mechanism needs (from W1, all [R] unless marked)
+
+| Need | W1 status | Source |
+|---|---|---|
+| B1: shape-neutral quartic at Λ_b (zero, or λ_N times the squared total norm) | declared | W1 R7 |
+| B2: decuplet-only carrier, no sextet (6,1,1) | declared; it is the strict reading's minimal elementary carrier | crux §11.1, §6; W1 R7 |
+| B3: classical scale invariance (Gildener–Weinberg reading) | declared; unprotected at about 10⁻⁵ | X22; QG scoping |
+| Boundary scale | in band only at the grid's lowest Λ_b = 10¹⁶ GeV | W1 R5, S6 |
+| Self-coupling at Λ_b | λ_N ≈ 0.6–1, within an e-fold of the Landau pole | W1 R5, S2 |
+| Majorana couplings | the largest must be 0.4 or more | W1 R7 |
+| Doublet sign (ii) | wrong, from the Majorana–Dirac Yukawa box; gauge loops do not split the doublets | W1 R9 |
+| (15,2,2) ordering (iv) | wrong (leading-log estimate) | W1 R10 |
+| Robustness | the strongest leg fails: two-loop gauge running with a factor-two scale rise moves every in-band point out | W1 S1 |
+| Light electroweak doublet | the positive norm portal makes it heavy, so it needs a tuning, input (v) | W1; vacuum_gw_bidoublet |
+
+**The key number.** Near the strong-coupling end, the GW vacuum sits at a fixed fraction of the boundary scale:
+- M_WR = 5.1–6.2×10¹³ GeV at Λ_b = 10¹⁶ (λ_N = 30);
+- 1.52×10¹⁴ at 3×10¹⁶;
+- 5.0×10¹⁴ at 10¹⁷ [R: W1 R5, S6].
+
+So M_WR ≈ Λ_b/(160–200). With M_WR in the band [0.6, 1.7] m_R = 2.7–7.7×10¹³ GeV, the strong-coupling reading needs
+**Λ_b ≈ 0.4–1.5×10¹⁶ GeV** [E]. The part below 10¹⁶ is an extrapolation of the ratio; W1 did not run there. The ratio
+is set by the field content: 128 real scalars make the norm coupling run fast and pull it towards a small value at low
+scales. That caps the hierarchy the loops can make [A].
+
+**One premise is not foreign to the framework.** The strict reading of the global form already makes the (10,1,3) the
+minimal elementary carrier, with the parity partner and a bidoublet (crux §11.1) [R]. The sextet appears only on the
+spectral reading's linear field, where the reading dependence enters; V-6, the run with the sextet, was never done.
+
+**One thing W1 already does better than the 20 Oct scale-free test.** There, a zero portal let a mixed D5-plus-doublet
+direction go flat first, breaking electroweak symmetry at the Pati–Salam scale (PHI0-NOWHERE) [R]. Here the
+shape-neutral start gives the bidoublet a positive portal. W1's minimiser on the full sphere, bidoublet included, has
+Δ_L = Φ = 0, and there is no negative direction at D5 at the Gildener–Weinberg scale [R: W1 R2, S4]. The cost is that
+a light doublet is a tuning.
+
+## 2. Candidates
+
+### 2.1 Where a shape-blind start could come from (B1)
+
+**(a) Gravity [A].** Gravity couples to the total stress tensor. The scalar couplings it induces are all O(n)-symmetric,
+which is exactly a shape-neutral start. This covers graviton loops, a curvature coupling ξRφ² that is the same for
+every field, and the fixed-point quartics of asymptotically safe gravity. The record's verdict "index-blind" on
+asymptotic-safety boundary data (X24) [R] names the property B1 needs.
+- **The scale is wrong.** Gravity would set the start at the reduced Planck mass, or at the construction's species
+  scale, 10^17.1–10^17.3 GeV [R: cosmology brainstorm]. W1 has no in-band point for Λ_b ≥ 3×10¹⁶ [R]. A flat
+  Planck-scale potential breaks near 10¹⁹ GeV (X23) [R].
+- Bringing gravity's cutoff down to 10¹⁶ GeV needs about (M̄_Pl/Λ_b)² ≈ 6×10⁴ species [E], far more than the
+  construction has.
+- **Verdict:** right property, scale wrong by a factor 10–100.
+
+**(b) A separate strongly coupled sector: compositeness [A].** Suppose the Pati–Salam scalars are bound states formed at
+Λ_b. The natural boundary condition is then the compositeness limit, with the self-coupling at its strong end (as in
+Bardeen–Hill–Lindner).
+- W1 already shows this limit lands in the band at Λ_b = 10¹⁶ GeV: M_WR → 5.1–6.2×10¹³ GeV [R].
+- So λ_N becomes a limit rather than a chosen number, one fewer free parameter. The result also stops depending on
+  what happens near Λ_b, because the strong end is attracting.
+- **Caveats [R]:**
+  - Compositeness from the Standard Model fermions' own interactions is dead. The sextet channel binds first (X153):
+    the fermion-induced lock again. The binding sector must therefore be separate and shape-blind, and must bind the
+    decuplet and the bidoublet, not the sextet.
+  - The majorant's own strong sector was tried (W5) and gets strong too early, at 3×10¹⁵ GeV or below (W6).
+  - The record lists "a second strong sector" as a way out, and grades it model building (REPORT §11).
+- **Verdict:** the most direct fit to W1's numbers. It stays model building until a sector is named.
+- **Tested 7 Nov [R: GL-Z, §6.3 item 2, refereed]:** a composite of the decuplet itself is closed at one loop. Its
+  strong Majorana coupling brings back the fermion-induced lock, and keeps it even at weak coupling below Λ_f. A
+  shape-blind binding sector must leave the Yukawas perturbative at Λ_b.
+
+**(c) Cosmology [R + A].** Cosmological effects on internal fields are shape-blind (X92: Hubble masses 2H² in every
+direction). But cosmology sets initial conditions and backgrounds, not the couplings at Λ_b. So it cannot supply B1.
+What it can do is make the history consistent:
+- Monopoles require Pati–Salam to break before inflation ends [R: cosmology brainstorm].
+- On the decuplet-only carrier, X83's objection (the sextet goes tachyonic first) does not apply.
+- The consistent picture is: shape-blind Hubble masses during inflation, then the gauge-loop potential takes the fields
+  into D5. This needs no history-based selection and conflicts with nothing. It gives no new number.
+
+### 2.2 Where the scale could come from (Λ_b ≈ 0.4–1.5×10¹⁶ GeV)
+
+**(a) The energy scale of inflation [E].**
+- V^{1/4} ≈ 1.0×10¹⁶ (r/0.01)^{1/4} GeV, from V = (3π²/2) A_s r M̄_Pl⁴ with A_s = 2.1×10⁻⁹.
+- Λ_b = V^{1/4} needs r ≈ 2×10⁻⁴ up to the current bound, 0.036 (BICEP/Keck).
+- Starobinsky (R²) inflation, the record's QG-I route, has V^{1/4} ≈ 7.5×10¹⁵ GeV, inside the window.
+- H_inf ≈ 2.5×10¹³ (r/0.01)^{1/2} GeV, about m_R/2. So the Pati–Salam scale sits near the Hubble rate at the end of
+  inflation.
+- **Testable:** LiteBIRD and CMB-S4 aim at σ(r) ≈ 10⁻³.
+- **Status:** a coincidence, not a mechanism. Many scales sit near 10¹⁶ GeV, so the look-elsewhere effect is large. It
+  becomes a mechanism only if one sector sets both scales, for instance if the strong sector of §2.1(b) also drives
+  inflation.
+- **Conflicts [R]:**
+  - axion dark matter with f_a ≈ v_R would need r ≲ 10⁻¹² (cosmology brainstorm);
+  - the R² route is NEEDS-D5-EXTENSION and in tension with ACT (Test QG-I).
+
+**(b) The top or Higgs mass through criticality [R].**
+- The record's multiple-point fits put the Higgs's critical scale at 10^15.25–10^16.53 GeV (Test M-Sigma), which
+  overlaps Λ_b.
+- But that was in the doublet content. With the (10,1,3) carrier, the Planck-scale version had no M_h fit (Test LD
+  BROKEN).
+- A one-boundary version is untested in W1's content: Higgs criticality and the shape-neutral Pati–Salam start at the
+  same Λ_b. If it worked, one scale would carry m_R and M_t (or M_h), and the count could fall.
+
+**(c) The majorant's strong-coupling scale.** Closed, as Workstream 5 states it (W5, W5C, W6) [R].
+
+**(d) Gauge unification.** The Pati–Salam couplings meet at about 9×10¹⁴–10¹⁵ GeV (W2), not 10¹⁶ [R].
+
+### 2.3 The two Higgs-sector signs
+
+**(a) Sign (iv) on the decuplet carrier [A].**
+- The record's anti-correlation pits (iv) against the sextet: every mechanism monotone in the Casimir gets one of (iv)
+  and the orientation right (crux §14.1, K_krein_graph) [R]. With no sextet there is no orientation to lose.
+- Under a positive momentum cutoff, the Λ² terms make the (15,2,2) heavier, which is what (iv) needs. On the decuplet
+  they are norms (Schur), so they leave D5 alone [R: W1 addendum].
+- But that reading has mass terms, and the GW vacuum needs B3. This is a tension, not a solution.
+
+**(b) The (15,2,2) that the observed fermion masses need [A].**
+- The ratios b/τ, s/μ and d/e need the (15,2,2) with its own Yukawas. W1's basis lacked it; R10 is a leading-log
+  estimate only [R].
+- Those Yukawas add terms to both splittings that do not follow the Casimir.
+- **Test W1-Σ:** do they flip (ii) and/or (iv) at the in-band points?
+
+**(c) The doublet sign is the seesaw's own sign [R].** The up-type doublet couples to the heavy ν_R. This is robust
+(crux ledger (ii); W1 R9). A lighter up-type doublet needs an α₃-type portal of the right sign, which a shape-neutral
+start does not have.
+
+### 2.4 Making the scale robust
+
+**(a) Many scalars help [E].** There are 128 real scalars.
+- The two-loop to one-loop ratio of the norm coupling is (3n+14)/(n+8) × 6λ_N/(16π²) ≈ 0.11 λ_N. That is about 10 % at
+  λ_N = 1 and about 1 % near m_R. Here g = 6λ_N converts W1's normalisation to the O(n) model's V = (g/4!)(φ²)².
+- Because the strong end attracts, M_WR is insensitive to what happens near Λ_b.
+- A check along these lines could upgrade W1's "formal one-loop pass with no robust content", or confirm it.
+
+**(b) Self-consistent thresholds [A].** The GW vacuum predicts its own heavy spectrum: W_R, Z′, the light scalon at
+√(8B)·v_R, ν_R = f·v_R, and the other scalars.
+- Recomputing m_R with that spectrum would replace the ×0.6–1.7 band [R: crux Remark decl:rem:scale] by the scenario's
+  own.
+- M_WR(GW) ≈ 1.1–1.4 m_R at the strong end would then become a sharp consistency test.
+
+### 2.5 Observed physics as cross-checks (each could kill the window)
+
+**(a) Neutrino masses [R + E].**
+- The band needs a largest Majorana coupling of 0.4 or more, so the heaviest ν_R is about 5–7×10¹³ GeV [E].
+- The record's leptogenesis passes have M_3 = 4.8×10¹³–1.88×10¹⁴ GeV (Test BAU run 1, as read out in Test S) [R]. The
+  band's ν_R masses are at the lower end of that range. [Corrected 7 Nov: that range is a superset read-out, and its
+  light edge holds only passes the record has excluded by sign; see §5.1, GL-N.]
+- Pati–Salam ties the Dirac neutrino masses to the up quarks. Type I alone then gives m_3 of order 0.1 eV [E], above
+  DESI DR2's Σ < 0.064 eV. The record's packages also use type II and reach Σ = 60–64 meV (crux §13) [R].
+- **Check:** does an in-band point coincide with a passing package? This takes hours.
+
+**(b) The Higgs mass [A + R].**
+- The shape-neutral start fixes the bidoublet's quartic too, so M_h is not free. That makes it a check.
+- In the GW reading the scalon is light, so the heavy-scalar threshold is near-singular. That is the lesson of Test P
+  [R], so this check is fragile.
+
+**(c) Leptogenesis and reheating [A].**
+- If Pati–Salam breaks during inflation, T_RH must stay below the restoration temperature.
+- Thermal leptogenesis needs T_RH ≳ M_1.
+- QG-I's surviving histories reheat at T_RH ≤ 4.7×10¹⁰ GeV, below every tested leptogenesis history [R].
+
+### 2.6 Dark energy, the cosmological constant, dark matter
+
+**The cosmological constant [R + A].**
+- No route to the scale or the signs.
+- The GW breaking adds a vacuum energy of order −B·v_R⁴ ≈ −(10¹³ GeV)⁴.
+- Henneaux–Teitelboim unimodular gravity, or sequestering, makes vacuum energy non-gravitating. Both are compatible
+  with the construction; the kill audit's item 3 needs an hour's check and is housekeeping that removes no input [R].
+- B3 is often motivated by the hierarchy and cosmological-constant problems. But the record finds it unprotected (X22),
+  and protecting it on the gravity side needs small agravity couplings (QG scoping) [R].
+
+**Dark energy [R].**
+- If DESI's evolving dark energy holds, the construction needs a declared quintessence; no light spectral scalar exists
+  (kill audit C13).
+- A dilaton, which promoting B3 to spontaneously broken exact scale invariance would give, could be that field. The QG
+  scoping found a separate Pati–Salam-singlet dilaton admissible under strict K2, but it adds inputs, and its portal
+  must be ≲ 8×10⁻¹¹ ξ_s.
+
+**Dark matter [R].**
+- R = +1 on every admissible field, so nothing is stable and dark matter is declared (cosmology brainstorm §3).
+- Axion dark matter with f_a ≈ v_R needs r ≲ 10⁻¹², which conflicts with §2.2(a).
+- **The one link to the mechanism [A]:** if §2.1(b)'s separate sector exists, its stable bound states could be dark
+  matter. That is model building, and their stability needs a symmetry the strict reading allows.
+
+**Summary [A].** None of dark energy, the cosmological constant or dark matter attacks the open problems: the scale,
+B1, or the signs. Inflation is the only cosmological ingredient that plausibly connects, through the scale.
+
+## 3. Closed in the record, not re-proposed
+
+- X83, X84, X85, X91, X92: cosmology as the vacuum's selector.
+- X153: compositeness from the Standard Model fermions.
+- X21: the multiple-point principle on the shape, with the sextet.
+- X22: classical scale invariance at w.
+- X23: a flat Planck-scale potential.
+- X24: asymptotic safety fixing the shape.
+- Axion dark matter at the Pati–Salam scale with high-scale inflation.
+- Workstream 5's identification of the boundary with the majorant's strong-coupling scale.
+
+## 4. Next steps, ranked
+
+Each step goes through SPEC, rule R5 and the genericity screen before it runs, with frozen priors.
+
+1. **Cheap cross-check (hours): §2.5(a).** Compare the neutrino packages with W1's in-band Majorana couplings. It can
+   kill the window early.
+2. **Test W1-C (1–2 days): the strong-coupling limit, controlled.**
+   - Content: the large-n two-loop size, and self-consistent thresholds (§2.4).
+   - Output: whether "Λ_b ≈ 200 M_WR" is a controlled prediction, and its band.
+   - Prior that it upgrades W1's pass: about 35–50 % [A].
+3. **Test W1-Σ (a few days): the (15,2,2) with the fermion-mass Yukawas.**
+   - Question: do signs (ii) and (iv) flip at the in-band points?
+   - Prior: about 15–25 % [A]. A flip would lower the count, the first clause of R5.
+4. **Scoping (a day): one sector for Λ_b and V^{1/4}.** What would set both, and what r does it imply?
+5. **One-boundary scoping: Higgs criticality and the shape-neutral Pati–Salam start at the same Λ_b, in W1's content.**
+
+**What a success would buy [A]:**
+- If steps 2 and 5 pass, Λ_b becomes one scale that fixes m_R and perhaps M_t or M_h. The count could then fall by one.
+- If §2.2(a) can be made principled, it gives a prediction: r ≈ 10⁻³–0.03.
+- By R5's second clause any pass would still be generic to left–right-symmetric Pati–Salam with this content. The first
+  clause, a fall in the count, would still count.
+
+## 5. Results of the four follow-ups (6 November 2026)
+
+Run at the author's request ("do all 4 in parallel"). Each step froze its protocol before any decisive number. The
+three agent-run steps were refereed independently with the referees' own code, and the corrections are applied below
+each protocol's marker and in each report. The two referee MUST-FIX findings were re-run in the main session with the
+tests' own code (`working/main_checks/`), and both were confirmed. The inline neutrino check (GL-N) was refereed on
+7 November (`working/referee_gln.txt`). Its MUST-FIX was confirmed in the main session with the record's own pass rule
+(`working/main_checks/check_gln_admitted.py`).
+
+| Step | Question | Result | Files |
+|---|---|---|---|
+| GL-N, §4 step 1 | Do the in-band Majorana couplings fit the record's neutrino spectra? | COMPATIBLE on the frozen range; TENSION against the passes the record still admits at the best-fit angles; PARTIAL with δ and θ₂₃ free (refereed). The TENSION rested on a floor of the record's searches, and the rerun is GL-NR (§7.6) | `working/GLN_PROTOCOL.txt`, `nu/`, `working/referee_gln.txt` |
+| GL-C, step 2 | Is Λ_b ≈ 200 M_WR a controlled prediction? | λ_N removed as a limit; Λ_b is only the one-loop pole; count unchanged | `glc/GLC_REPORT.txt`, `working/GLC_PROTOCOL.txt`, `working/referee_glc.txt` |
+| GL-S, step 3 | Does the (15,2,2) flip (ii) or (iv)? | (ii) UNCHANGED; (iv) UNCHANGED on the frozen grid, MIXED with the fits between; count unchanged | `gls/GLS_REPORT.txt`, `working/GLS_PROTOCOL.txt`, `working/referee_gls.txt` |
+| GL-I, step 4 (scoping) | Can one sector set Λ_b and the inflation scale? | CONFLICT at ξ = 1/6 | `scope/SCOPING_GLI_GLO.txt`, `working/referee_scope.txt` |
+| GL-O, step 5 (scoping) | Higgs criticality and the shape-neutral start at one Λ_b? | FRAGILE as frozen; FAIL within the model | `working/GLO_PROTOCOL.txt`, same referee |
+
+**R5.** No step lowers the count of declared inputs, and every step is generic to left–right-symmetric Pati–Salam with
+this content. R5 is not met.
+
+### 5.1 What each step found [R: the files above]
+
+- **GL-N** (refereed 7 Nov, `working/referee_gln.txt`; its MUST-FIX confirmed in the main session).
+  - In W1's normalisation M_N = f M_WR/g_R exactly. The record's Majorana coupling is G = f/√2.
+  - The in-band M_3 is 4.4–8.1×10¹³ GeV. The frozen rule gives COMPATIBLE: that interval overlaps
+    4.8×10¹³–1.88×10¹⁴ GeV.
+  - But that range is a superset read-out. Its light edge holds only Test BAU run 1's vt < 0 passes, which Test BAU-S
+    excludes by sign.
+  - Every pass the record's searches found at the best-fit angles has M_3 ≥ 8.9×10¹³ GeV, and GL-N read that as
+    TENSION on W1's f grid. The floor was a limit of those searches (GL-NR V2 and its referee, 8 Nov, §7.6): targeted
+    searches find best-fit passes the record admits at M_WR = m_R with M_3 = 6.6×10¹³ and 8.1×10¹³ GeV, in H2 and
+    in H1.
+  - With δ and θ₂₃ free, f_max = 0.5 and 0.5681 meet ten H2 passes of Test BAU-D (6.2–7.7×10¹³ GeV, R_lo ≤ 1.62).
+    f_max = 0.4 meets none that stays inside its P_F size window.
+  - At GL-C's and GL-W's self-consistent threshold points M_3 ≤ 4.6–4.7×10¹³ GeV. That lies below even the frozen
+    range.
+  - Those passes were computed at M_WR = m_R. Carried to the in-band M_WR at fixed masses, they need a type-II
+    coefficient larger by (M_WR/m_R)² or more.
+  - Type I alone gives 0.08–0.15 eV at m_R, against 0.065 eV there. So the type-II term the record already uses is
+    needed.
+- **GL-C (the scale; decuplet-only content B2).**
+  - C1 ASYMPTOTE: at one loop M_WR converges as λ_N → ∞. The windows are Λ_b = 7.65×10¹⁵–1.53×10¹⁶ GeV, with
+    Λ_b/M_WR = 163–201.
+  - C2 CONTROLLED, narrowly: two-loop running of the gauge couplings and quartics, a three-loop estimate and a factor-2
+    scale variation move M_WR by F = 1.165–1.180, against a threshold of 1.25.
+    - W1's wider scale range gives SHIFTED.
+    - Starting the two-loop treatment at λ_N = 2 converges to F = 1.198.
+  - BR-UNCONTROLLED: the two- and four-loop O(128) flows have UV fixed points. So Λ_b is the one-loop pole of the
+    perturbative trajectory, and its relation to a compositeness scale is uncertain by a factor of about 1.4–1.5 either
+    way.
+  - C3 CONSISTENT: the vacuum's own heavy spectrum lowers m_R by 3–4 %, and self-consistent points exist just below
+    C1's windows (Λ_b^sc = 7.1–8.6×10¹⁵ GeV). For (0.5681, D) the point also satisfies W1's own convention, on
+    8.73–8.85×10¹⁵ GeV (referee; confirmed).
+- **GL-S (the signs; content B2 + (15,2,2)).**
+  - D5 is still flat first at W1's points: global multistart at 90 of 90 pairs.
+  - (ii): at first order the only up/down-asymmetric term is the PSD Majorana–Dirac box (THEOREM). Second-order
+    Σ-Yukawa terms of either sign, up to about 10⁻⁵ v², decide only where the box is tiny.
+  - (iv): wrong at every frozen fit; the (3̄,2)₋₁/₆ leptoquark pair lies below the light doublet. The admissible fits
+    between F(0.7) and F(0.9) (y ≈ 1.04–1.5 at m_R) put it above (referee M1; confirmed). There, though, the computed
+    light doublet is pure φ_d, falling towards zero mass, while the fit assumed a Σ-dominated light Higgs. So the flip
+    is not a self-consistent solution.
+- **GL-O.**
+  - Tuning the light up-type doublet with a declared mass destabilises W1's GW vacuum: the record's DOUBLET-DEEPER,
+    recurring in W1's content.
+  - The instability comes from B1's norm portal. Outside B1, M_h becomes an input (128–191 GeV, set by the bidoublet's
+    own quartic).
+- **GL-I.** At ξ = 1/6 the GW well survives the Hubble mass only for Λ_b ≲ 0.4–0.6×10¹⁶ GeV, or r ≲ 10⁻³. Reheating
+  then needs T_RH ≲ 2–5×10¹¹ GeV. No paper sets both scales.
+
+### 5.2 What changed in the picture
+
+- **The window depends on the content [R: GL-S R3, R9, R12; referee S3].** The (15,2,2) is the renormalisable way to
+  split m_b from m_τ at m_R. With it inside the norm, M_WR ≈ Λ_b/27–29 instead of Λ_b/160–200.
+  - W1's band at Λ_b = 10¹⁶ GeV is gone, so W1's frozen K3 would fire on its own grid.
+  - The band reappears at Λ_b ≈ 1–2×10¹⁵ GeV. This is EXPLORATORY (X1), with two points reproduced by the referee.
+  - With Σ outside the norm, every Σ component is tachyonic at D5.
+  - So the shape selection survives the field the fermion masses need, at least at W1's points. At the X1 band points
+    only local stability was checked, not a global multistart. The scale window does not survive: §1's key number,
+    0.4–1.5×10¹⁶ GeV, holds only for B2.
+- **Consequences of the move, by scaling only [E, not computed].**
+  - Inflation: with V^{1/4} = Λ_b, the ratio of 6ξH² to Bv² scales as (Λ_b/M_WR)² Λ_b². It falls by about 2000 at
+    Λ_b ≈ 1.5×10¹⁵ GeV, so GL-I's conflict would likely disappear. So would §2.2(a)'s coincidence: r would be about
+    10⁻⁶–10⁻⁵ there.
+  - The majorant's tree-unitarity scale (3–4×10¹⁵ GeV, W6) lay below the B2 band's starting scales (6.5–7.9×10¹⁵ with
+    the boost thresholds). With Σ it would lie above the band's Λ_b (about 0.7–2.2×10¹⁵ at the strong end, without
+    those thresholds). W5's identification, closed for B2, is therefore not settled for the content with Σ.
+- **The signs and the light Higgs remain the obstruction [R].**
+  - (ii) is fixed at first order by the seesaw's own box.
+  - (iv) comes out right only where the fit is inconsistent with the computed light state.
+  - A light doublet destabilises W1's vacuum under B1.
+- **What the strong limit means [R: GL-C BR].** λ_N is removed as a parameter, but only by trading it for an unnamed
+  strongly coupled boundary, whose scale is a one-loop label.
+
+### 5.3 Open, in the order these results suggest [A]
+
+1. Done: see §6. The window for the content the fermion masses need, frozen: GL-C's limit, thresholds and flat-first checks with Σ
+   inside the norm, plus GL-O's light-doublet stability with Σ. This settles the X1 window and the two scaling
+   consequences of §5.2.
+2. A self-consistent light-Higgs composition for (iv): the fit's assumed state equal to the computed light state. It
+   needs the declared PQ breaking (iii), and so the 191-element basis.
+3. A referee read of GL-N, and the record's neutrino and leptogenesis fit rerun at the in-band M_WR (GL-N's reading).
+
+## 6. The window with the (15,2,2): Tests GL-W and GL-M (6 November 2026, late)
+
+Run at the author's request ("Yes, run it", to §5.3 item 1). Each test froze its protocol before any decisive number,
+and each was refereed independently with the referee's own code. The corrections are applied below each protocol's
+marker and in each report. GL-M's MUST-FIX was re-run in the main session with GL-M's own code and confirmed
+(`working/main_checks/check_glm_largef.py`).
+
+A note on names: another session's older test is also called GL-W ("run candidate 1"; `scope_w/`,
+`working/GLW_PROTOCOL.txt`). It is a different test. This GL-W's protocol is `glw/GLW_PROTOCOL.txt`.
+
+| Test | Question | Result | Files |
+|---|---|---|---|
+| GL-W | Where is the strong-limit window with Σ inside the norm, and does it survive D5, thresholds and a light doublet? | Window Λ_b = 1.52–2.52×10¹⁵ GeV; D5-FIRST; CONSISTENT in the extended convention only; light doublet MIXED; overall SURVIVES, but only through F(0.8), which is not a self-consistent light Higgs | `glw/GLW_REPORT.txt`, `glw/GLW_PROTOCOL.txt`, `working/referee_glw_sigma.txt` |
+| GL-M | Does that window meet the scale where the Spin(7,7) boost sector becomes strongly coupled (W6)? | COINCIDENCE-FAILS, ROBUST on W1's Majorana grid; above the grid it meets for f ≈ 0.77–0.95, a tuning | `glm/GLM_REPORT.txt`, `working/GLM_PROTOCOL.txt`, `working/referee_glm.txt` |
+
+**R5.** Neither test lowers the count of declared inputs. Both windows are one-loop field theory, generic to
+left–right-symmetric Pati–Salam with this content. Only GL-M's comparison scale (W6's) belongs to the framework.
+
+### 6.1 What each test found [R: the files above]
+
+- **GL-W (the window itself).**
+  - The strong limit exists, and every case and fit has a window: Λ_b = 1.52–2.52×10¹⁵ GeV, with Λ_b/M_WR = 29–34. For
+    B2 it was 7.65×10¹⁵–1.53×10¹⁶ GeV and 163–201. At the window's lower edge M_WR = 1.11–1.14 m_R.
+  - D5 is flat first at all 60 window points checked (global multistart). So the gauge loops still pick the right
+    shape where the band is met.
+  - Thresholds: the vacuum's own heavy spectrum gives m_R(own) ≈ 0.98 m_R. Self-consistent points exist only in the
+    extended convention, at Λ_b^sc = 1.28–1.45×10¹⁵ GeV, just below the windows.
+  - The light doublet: tuned light, it leaves D5 the global minimum only for the fit F(0.8) (13 of 60 points). For
+    F(0.5), F(0.7) and F′(0.5) the doublet direction is 2–7 times deeper than D5: GL-O's DOUBLET-DEEPER again. The
+    referee found the same pattern at one loop on the (D5, doublet) plane, and found F(0.8) stable at single
+    threshold-consistent points.
+  - But F(0.8)'s stable doublet is pure φ_d, not the fit's light Higgs, which is mostly Σ. With the fit's Higgs the
+    vacuum is unstable at all 60 points. With PQ exact, a pure φ_d light Higgs gives m_t = 0 and
+    m_b = m_τ = 203 GeV at m_R. So SURVIVES is the literal output of a rule that never asked whether the stable doublet
+    is the fit's Higgs. GL-O's M_h = 160–169 GeV for it is formal.
+  - (iv) is right only for F(0.8), with the same inconsistency. (ii) is unchanged except at f = 10⁻⁵, where it is
+    near-degenerate (about 10⁻⁸ v²).
+  - Inflation: the GW well survives the Hubble mass everywhere, with r = 5×10⁻⁶–4×10⁻⁵.
+  - Higher orders: about 25 % in M_WR, an estimate and not a lower bound.
+- **GL-M (the comparison with the boost sector).**
+  - With Σ in the running, scenario A's equal-coupling point P_A moves to M_b = 1.00×10¹⁵ GeV, f = 2.46×10¹⁵ GeV. The
+    boost sector becomes strongly coupled at R = 3.34–6.17×10¹⁵ GeV. W4's N3 relation has no point at 4πf, and at the
+    NDA cutoff only a degenerate one, at 1.125 m_R.
+  - On W1's Majorana grid (f ≤ 0.568), the window at P_A is 1.52–2.43×10¹⁵ GeV. That is below R by a factor 1.37–1.52
+    in all 27 cases, and the miss survives two-loop gauge running and the 2μ* scale. At the degenerate point the
+    window lies far above. COINCIDENCE-FAILS; W5's frozen form fails too.
+  - Above the grid (referee; confirmed in the main session) the window rises through R. It meets R for f ≈ 0.77–0.95
+    with the three families equal. It is MARGINAL, just above R, at f ≈ 0.97, the one-loop quasi-fixed point. A
+    compositeness start does not bring f there over the running available (GL-Z, §6.3 item 2). Choosing f to meet R is
+    a tuning of a declared input.
+  - The argument that the one-loop pole's uncertainty cannot close the miss is an estimate, made after the result.
+  - The record's B2 points meet R (S3), but they are not self-consistent with Σ. The compact-parent match disappears
+    when the compact parent is compared with its own scale.
+
+### 6.2 What changed in the picture
+
+- **The scale [R].** With Σ, Λ_b ≈ 30 M_WR and the window is 1.52–2.52×10¹⁵ GeV. §1's 0.4–1.5×10¹⁶ GeV and §2.2's
+  Λ_b ≈ 200 M_WR hold only for B2. GL-S's X1 band overlaps the computed window only in its upper part.
+- **§5.2's two scaling consequences, now computed [R].**
+  - Inflation: confirmed. GL-I's conflict disappears, and so does any observable r (about 10⁻⁵).
+  - The majorant: W5's identification is closed for the content with Σ on W1's Majorana grid. It holds only if the
+    Majorana couplings are raised to about 0.77–0.95. A compositeness start does not raise them there (GL-Z, §6.3
+    item 2): it leaves f(m_R) at 1.9–2.9, above D5's weak-coupling threshold of about 0.95, so D5 is lost.
+  - Remark sign:neutral in the crux paper stays true, but its reason reverses. With Σ the window lies below the boost
+    sector's strong-coupling scale, not above it. This is a suggested side remark; no paper has been edited.
+- **The light Higgs is the obstruction in both contents tested [R].** With B2 (GL-O) and with B2 + Σ (GL-W), a doublet
+  tuned light destabilises the GW vacuum through B1's norm portal. The one exception is a fit whose assumed light Higgs
+  is not the computed one. GL-H (§6.4; another session, refereed) makes this a computed result with Σ: on its grid no
+  light Higgs is self-consistent. GL-HS (§6.3 item 1, refereed) extends it to the strong limit: self-consistent states
+  exist there, but none has a long-lived electroweak vacuum within the first-order cap on (iii).
+- **The neutrino side [R: GL-N, refereed 7 Nov; GL-NR, refereed 8 Nov, §7.6].** Rerun at the window's
+  M_WR = 1.14–1.70 m_R, the record's fits admit the window, at the best-fit angles and in H2 and H1, only with the
+  triplet band fixed at [m_R/3, 3 m_R] and the parity boundary of the type-II coefficient near the Planck scale. Every
+  such pass needs M_Δ = 0.20–0.30 M_WR. With the triplet at the breaking scale (M_Δ in [M_WR/3, 3 M_WR]; the window's
+  own spectrum puts every heavy scalar at about 0.63 M_WR or above), or with the parity boundary at the window's Λ_b,
+  which B1 fixes, no admitted pass lies in the window's M_3 range. At the self-consistent threshold points they miss
+  even the old superset range. (GL-N's TENSION at the best fit rested on a floor of the record's searches; §5.1.)
+  (9 Nov: this holds for the thermal histories. With a declared non-thermal history, tuned type-I fits pass inside the
+  window: GL-NT, §7.7.)
+
+### 6.3 Open [A]
+
+1. A self-consistent light-Higgs composition (§5.3 item 2). Closed. GL-H (λ_N ≤ 3, §6.4): none on its grid. GL-HS
+   covers the strong limit λ_N = 10⁴, at GL-W's window and its F(0.8) points (`glhs/GLHS_REPORT.txt`,
+   `working/GLHS_PROTOCOL.txt`; refereed in `working/referee_glhs.txt`, both MUST-FIXes confirmed in the main session
+   with GL-HS's own code, `working/main_checks/check_glhs_corners.py`).
+   - Self-consistent compositions exist: 21 at f = 10⁻⁵ on the frozen tan β grid, and more between its values, also at
+     f ≥ 0.3. None is admissible: Higgs window EMPTY, (iv) WRONG, F(0.8) not self-consistent.
+   - In the bulk of the family the scalon exchange K²/(4B) beats Λ_h ≈ 0.02. K = λ_h/2 ≈ 0.04–0.05 is an identity of
+     the scale-invariant potential, and B ≈ 0.0085, so λ(m_R) = −0.20 to −0.10 within the cap below.
+   - Two corners are closed by other conditions.
+     - Near the Σ-Yukawa edge (s ≈ 1.35–1.6, a strip the frozen search did not cover) the electroweak vacuum would
+       exist and be stable (M_h 136–154 GeV, main session). But S1 fails there (the up state is heavier) and so does
+       (iv).
+     - Near tan β → 1 the cap |E| ≤ 0.01 on the declared (iii) decides. Off the grid there are self-consistent
+       solutions with short-lived vacua (M_h 69–80 GeV). A long-lived vacuum needs |E| ≈ 0.02–0.025, and 125 GeV needs
+       |E| ≈ 0.035: an accommodation by tuning (iii).
+   - At the strong limit only B1 keeps a D5 vacuum, and B1 is an unstable ray of the quartic flow (it must hold to
+     about 10⁻⁶). *10 Nov: that figure is an estimate for the portal coupling at λ_N = 10⁴. At λ_N = 1, without the
+     (15,2,2), the D5-first starts form a region with B1 0.3 % (in the flow's metric) from its nearest face
+     (Test B1T, refereed; §7.9).*
+   - GL-HR (§6.5) finds the same cap at the X1 band setting: 125 GeV needs |E| ≈ 0.03, about three times the
+     first-order regime.
+   - One loop, rank-one E at m_R; the decoupled boundary is ORDER-EXCLUDED (D4).
+2. A compositeness (Bardeen–Hill–Lindner) start. Closed at one loop by GL-Z (`glz/GLZ_REPORT.txt`,
+   `working/GLZ_PROTOCOL.txt`; refereed in `working/referee_glz.txt`, both MUST-FIXes confirmed in the main session
+   with GL-Z's own code, `working/main_checks/check_glz_missed_zero.py`). Verdict NO-COINCIDENCE; GL-M's continuity
+   word COINCIDENCE-FAILS.
+   - f does not reach its quasi-fixed point over the running available: f(m_R) = 1.9–2.9 inside the windows and
+     1.1–1.4 even at Λ_b = 2.4×10¹⁸ GeV, against 0.97 (three families) and 1.08 (one). The 0.97 is the
+     infinite-running value.
+   - The strong Majorana coupling reshapes B1's start within about 0.01 e-fold. Its fermion box lifts D5 eight times
+     more than the fully spread direction, a spread or bidoublet direction goes negative first, and the quartic runs
+     away. This is the record's fermion-induced lock. D5 is flat first at no point checked.
+   - The lock does not need the strong region. At weak coupling D5 stops being the first flat direction above
+     f ≈ 0.95 (three families; 1.25 for one), and the compositeness trajectories stay above that below Λ_f.
+   - The GW windows that the frozen rules count are formal. They form at the onset of a blow-up of the one-loop flow
+     (B from 16 up to 10⁶–10⁹), and F_UV sets their place: above F_UV ≈ 100 they move up with it. Some meet R, but
+     only with F_UV chosen or for a start that does not converge, and never with D5 first. GL-Z's code missed several
+     of them (the D5 zero falls just before the runaway stop); they change no verdict.
+   - The top is accommodated by the composition, not predicted.
+   - So B1's shape-blind start needs a scalar-only pole at Λ_b with perturbative Yukawas. A composite of the decuplet
+     does not supply it.
+3. GL-N's referee read (§5.3 item 3). Done 7 Nov (§5.1). The rerun of the record's neutrino and leptogenesis fit at
+   the in-band M_WR is Test GL-NR (8 Nov, §7.6; refereed, `working/referee_glnr.txt`).
+   - Frozen verdicts: H2 and H1 ADMITTED-BEST-FIT with the record's absolute M_Δ band; P_F EXCLUDED with the band
+     moving with M_WR; overall ADMITTED-BEST-FIT (the union of the classes).
+   - Read with the window's own scales the window is excluded (§6.2): the moving band, the window's computed triplet
+     mass and P_F's boundary at Λ_b each remove every window pass. This holds for the thermal histories; a declared
+     non-thermal history readmits the window with tuned type-I fits (GL-NT, 9 Nov, §7.7).
+   - GL-N's referee item 5 (an H2 pass carries over to M_WR = k m_R with vt → k vt at fixed heavy masses) holds.
+   - The best-fit floor of 8.9×10¹³ GeV that GL-N used was a limit of the record's searches (GL-NR V2). So the
+     sentence that stood here, "at the best-fit angles there is no admitted H2 pass in reach to carry over", was wrong.
+
+### 6.4 Two light-Higgs tests from another session [R: the files named]
+
+Another session ran these two tests in this folder on 6 November, each with a frozen protocol. They are recorded here;
+this session did not run them.
+
+- **GL-W, candidate 1** ("run candidate 1"; `working/GLW_PROTOCOL.txt`, `scope_w/`; no referee read was found). It
+  does not include Σ, so it uses content B2 with Λ_b = 10¹⁶ GeV.
+  - The bidoublet starts with its own couplings: c = λ_N A² + λ_P P² + 2s√(λ_N λ_P) AP. Two conditions must hold: D5
+    flat first, and a positive matched quartic for a light H_u.
+  - Two of the three cases have a GW point (λ_N = 1, patterns D and S). In each of them, 2 of the 21 grid points are
+    admissible, both with s = 0.5: M_h = 133.9 GeV at λ_P = 0.03 and 143.6–143.7 GeV at λ_P = 0.1.
+  - Verdict: WINDOW-EXCLUDES. The range 133.9–143.7 GeV misses 122.2–128.2 GeV.
+  - At s = 1 (B1 literal) the matched quartic is negative. At s = 0 D5 is not flat first.
+  - Its own reading: the positivity rule cuts off the metastable region, where 125 GeV lies (the SM needs
+    λ(m_R) ≈ −0.0086). An interior s would give 125 GeV, but only with s tuned, which is a fit.
+  - GL-H's control C3 reproduces its masses (133.88 and 143.59 GeV).
+- **GL-H** (`glh/GLH_REPORT.txt`, `working/GLH_PROTOCOL.txt`). It was refereed in `working/referee_glh.txt` (2 MUST-FIX,
+  4 SHOULD-FIX, 3 MINOR), and its verdicts stand.
+  - The question: does the light Higgs with Σ work when computed self-consistently? The Yukawa fit is imposed on the
+    computed lowest neutral-doublet state, and the fit is iterated.
+  - Grid:
+    - GL-S's nine X1 band points (Λ_b = 1–2×10¹⁵ GeV, λ_N = 0.3–3), × λ_P/λ_N ∈ {0.3, 1}, × s_b ∈ {0.5, 1}. Σ sits in
+      the light-Higgs norm with Φ.
+    - Two models of the PQ-breaking input (iii), each a rank-one up–down mixing at m_R.
+    - 83-element PQ-neutral running, exact to first order in (iii). The 191-element basis was not run.
+  - Verdicts: Higgs window EMPTY; (iv) NOT-SELF-CONSISTENT. Of 108 records, none is self-consistent.
+  - Why it fails:
+    - The computed lowest up-type state is Σ-dominated (Φ share 0.07–0.35). The exception is a narrow window,
+      |s| ≈ 0.003, which only the B1 point (λ_P = λ_N, s_b = 1) reaches.
+    - Fitting the top on a Σ-dominated state needs y ≈ 15–19 or s ≈ 95.
+    - Inside the window, perturbative fixed points exist (y ≈ 0.83 or 1.45). But there the fitted Higgs is the highest
+      of the four neutral-doublet states. And the matched λ(m_R) = −0.144 to −0.152 has no electroweak vacuum, because
+      the dilaton exchange K²/(4B) (K ≈ 0.042, B ≈ 0.008) outweighs Λ_h ≈ 0.018 (referee).
+  - Not covered: the strong limit λ_N = 10⁴, where GL-W's window and its F(0.8) survivor sit. [A] GL-W's own
+    strong-limit data show both of GL-H's failure modes: the fits' Higgs is unstable at 60 of 60 points, and F(0.8)'s
+    stable doublet is pure φ_d. So EMPTY was expected there as well. GL-HS has since computed it (§6.3 item 1):
+    EMPTY, (iv) WRONG, with the S2 and S1 qualifications.
+- **What the two add [A].**
+  - Without Σ: B1's literal portal (s = 1) leaves no electroweak vacuum, and a halved portal (s = 0.5) gives
+    134–144 GeV. 125 GeV needs s tuned in between.
+  - With Σ: no light Higgs is self-consistent on GL-H's grid.
+  - The common cause is B1's norm portal. It makes the dilaton exchange K²/(4B) as large as a tree coupling, against
+    the GW coefficient B, which is only loop-sized. At the strong limit (GL-HS) the declared (iii) can cancel part of
+    it near tan β = 1, but only with |E| two to four times GL-H's first-order cap.
+  - Neither test lowers the count (R5).
+
+### 6.5 Test GL-HR: what the boundary needs for a correct light Higgs (7 November 2026) [R: `glhr/GLHR_REPORT.txt`, `working/GLHR_PROTOCOL.txt`, `working/referee_glhr.txt`]
+
+The author asked to "figure out what is needed to get the higgs right" and work backwards. GL-HR is the inverse map:
+frozen at 10:25Z (prefix sha256 9436b410…), 177 boundaries at the X1 band setting (1.5×10¹⁵ GeV, λ_N = 1, 0.4D), then
+L2's 36 variants. Refereed twice; all verdicts stand after the corrections.
+
+- **Families.** L0: GL-H's boundary widened (s_b ∈ [−1, 1], λ_P/λ_N 10⁻²–10). L1: one norm per irreducible multiplet
+  (Δ, Φ, Σ) with three portals. L2: small direction-dependent shifts of the light block at m_R.
+- **Verdicts (frozen rules).** L0 EMPTY, L1 EMPTY, L2 EMPTY; overall OBSTRUCTED. The named obstruction is the
+  first-order cap on the PQ input (iii), |E| ≤ 0.01, against M_h at the boundaries where ORDER and the band hold.
+- **What each ingredient does.**
+  - A separate Σ norm with an A–Σ portal fixes the composition: the lowest up state becomes pure Φ, as y_t needs. This
+    gives 18 self-consistent L1 chains, M_h 88.6–151.9 GeV, but every one fails ORDER (a pure-Σ direction lies at
+    V ≈ −0.0095 against V(D5) = +0.019; checked by the referee).
+  - Large Φ and Σ norms with a sizeable A–Φ portal restore ORDER and the band. There the light state is self-consistent
+    along the whole curve, but with |E| ≤ 0.01 the Higgs is only 95–110 GeV (scalon exchange still too strong).
+- **Exploratory (cannot change a verdict).** Relaxing the cap at the best boundary (pF 0.3, q 3, sAF = sAS = sFS = 1):
+  M_h rises from ~95 GeV at |E| 0.01 to 118.5 at 0.019 and 126.5 GeV at 0.029. There C1–C4 all hold: ORDER D5, M_WR
+  1.12 m_R, long-lived vacuum, and (iv) of the right sign (+0.033). This is the first point in the record with all of
+  them together. But E then shifts the light eigenvalue by ~30 % of Λ_h, so the first-order K, the unrun E and E's
+  absence from the running are not controlled; 126.5 GeV is indicative only.
+- **Requirement list [A].** (1) separate Φ and Σ norms; (2) A–Σ and A–Φ portals; (3) a PQ-breaking up–down mixing about
+  three times the first-order regime; (4) the portal or E tuned to land 125 GeV. Cost: at least five boundary numbers
+  beyond λ_N, plus (iii) beyond first order. Accommodation, not prediction; the count rises (R5).
+- **Open.** E's running on the 191-element basis (the control that decides whether the 126.5 GeV point survives); other
+  band settings; which direction wins at the L1 ORDER failures.
+
+### 6.6 Test GL-HE: the GL-HR point with the PQ mixing computed (7 November 2026) [R: `glhe/GLHE_REPORT.txt`, `working/GLHE_PROTOCOL.txt`, `working/referee_glhe.txt`]
+
+- **Method.** The PQ-breaking input (iii) set by PQ-charged boundary couplings at Λ_b; all 191 X-neutral quartics run at
+  one loop, so E(m_R) is computed; matching exact in E. Frozen protocol, refereed (2 MUST-FIX applied).
+- **Verdict (frozen rules): SURVIVES-TUNED.** At GL-HR's best boundary (pF 0.3, q 3, all portals 1), b86 = −0.096 and
+  b84 = −9.2×10⁻⁴ give |E(m_R)| = 0.0283 and C1–C4 all hold: M_h = 126.2 GeV, ORDER D5 (16 random starts, referee),
+  M_WR 1.12 m_R, long-lived vacuum, (iv) right sign (+0.033). E does not tilt D5; the exact K equals the first-order one.
+- **Tuning.** Set by b84 (window width ~20 % of its value); the three portals need ~1.5–2.3 % (a 1 % shift in sAF moves
+  M_h by ~4 GeV). Over nearby points with C1–C3, M_h runs ~109–138 GeV: 125 GeV is accommodated, not predicted.
+- **Cost (R5).** 5 L1 boundary numbers plus PQ couplings (4 under the frozen count, 2 effective). The count rises.
+- **Status [A].** The first self-consistent light Higgs in the record together with the D5 selection, but by fitting.
+  Two-loop effects (~2–3 GeV) are comparable to the window. Not run: sig = −1 branch, other band settings.
+- *Note, 11 Nov 2026 (Test GL-JN's referee, §7.10).* Inherited limits of this matching, found at A as well: with the
+  one-loop B recomputed at the matching scale M_h runs from 123.4 to 128.1 GeV for scales of 0.5–2 m_R; D5 at A is a
+  local minimum of the scale-invariant quartic, but the tuned tree potential has the DOUBLET-DEEPER point below it,
+  and the lifetime criterion is taken on the SM quartic at the matching scale. No bounce has been computed.
+
+## 7. Fixes 1 and 2: Tests GL-T and GL-EB (7–8 November 2026)
+
+After a brainstorm on §6's failures (chat, 7 Nov), the author asked to "do both fix 1 and 2 to see which work". The
+brainstorm traced GL-HS's empty window (§6.3 item 1) to two mechanisms:
+- a loop-soft dilaton (B ≈ 0.0085) against a tree-sized portal (K = λ_h/2 ≈ 0.045);
+- the fermion lock that caps f near 0.95 (GL-Z).
+
+Fix 1 attacks the first mechanism by dropping B3. Fix 2 computes (iii) instead of declaring it. Each test was frozen,
+run by an agent, refereed independently, and its MUST-FIXes were re-checked in the main session.
+
+### 7.1 Test GL-T (fix 1): no classical scale invariance [R: `glt/GLT_REPORT.txt`, `working/GLT_PROTOCOL.txt`, `working/referee_glt.txt`]
+
+- **Question.** Drop premise B3 (the Gildener–Weinberg reading) and use W1's mass-term reading P1: one common
+  shape-neutral mass term, plus the declared doublet tuning (v).
+  - The setting: B1 at λ_N = 10⁴, content B2 + Σ, and Λ_b below GL-W's window, so that V_4(D5; m_R) > 0 and the
+    dilaton has a tree stiffness B_rad.
+  - Is there a controlled light Higgs at 122–128 GeV, with the cap |E| ≤ 0.01 on (iii) kept?
+  - The frozen control criterion is tree unitarity in the O(248)-singlet channel at m_R: |a0| ≤ 1/2.
+- **Verdict (frozen rules): UNCONTROLLED.** Frozen at 18:32Z (b8786c4a…). The referee read found 2 MUST-FIX, 6 SHOULD-FIX
+  and 8 MINOR; both MUST-FIXes were confirmed with GL-T's own code (`working/main_checks/check_glt_mustfix.py`). Every
+  verdict stands.
+  - Window solutions exist in all four cases: M_h 122.3–127.4 GeV at Λ_b ≈ 5.7–8.3 m_R (2.6–3.75×10¹⁴ GeV), model G,
+    tan β 0.02–0.5, |E| ≤ 0.007, long-lived.
+  - None is controlled. a0 = 0.81–0.97 there, and no self-consistent P1 solution has a0 < 0.53. GL-W's own GW windows
+    sit at a0 = 0.44–0.51, at the strict edge.
+  - (iv) is MIXED overall and RIGHT at the window. R5 is NOT MET. With the lenient bound |a0| ≤ 1 the reading is
+    WORKS; with the tree-level cubic it FAILS.
+- **What the referee changed.**
+  - The mechanism is not the one the brief expected. With the tree stiffness alone, K grows along with B_rad, so the
+    exchange K²/(4B_rad) = 0.049–0.061 still beats Λ_h = 0.034–0.042 at every window solution. The window exists only
+    because the one-loop correction makes the cubic coupling 21–29 % smaller, which cuts the exchange by 37–49 %. That
+    correction is four to six window widths in λ.
+  - The matching used two spectra: an untuned ray for B_rad and a tuned plane for the rest. Done consistently, M_h is
+    about 2 GeV lower at fixed Λ_b, and the matching becomes scale-stable to about 1 GeV. A window remains in all four
+    cases, but it is narrower (about 0.2–0.26 e-fold) and lower in Λ_b (upper edge about 7.2–7.4 m_R).
+  - The window's lower edge is set by ORDER, and it is marginal. A pure-Φ direction lies within 0.2–0.5 % of D5 there,
+    and below it at one window solution's own composition.
+  - At record level: GL-H's model of (iii), used by GL-H, GL-HS and GL-T, is not SU(2)_L-invariant. The effect here is
+    negligible.
+- **Reading [A].**
+  - Fix 1 reaches 125 GeV only where the scalar sector is at the edge of perturbative unitarity, and where the matched
+    quartic is a small difference of large one-loop terms. It is not a controlled fix.
+  - It also moves the scale away from W5's identification. The P1 window lies a factor 9–24 below the boost sector's
+    strong range R (GL-M); GL-W's window misses it by a factor of only 1.4–1.5.
+
+### 7.2 Test GL-EB (fix 2): (iii) computed at the strong limit [R: `gleb/GLEB_REPORT.txt`, `working/GLEB_PROTOCOL.txt`, `working/referee_gleb.txt`]
+
+- **Question.** Keep B1 at λ_N = 10⁴ and the GW reading. Make (iii) four PQ-charged boundary couplings at Λ_b and run all
+  191 couplings at one loop, so that E(m_R) is computed. Does GL-HS's tan β → 1 corner then give a feasible light Higgs?
+  This uses a vendored copy of GL-HE's machinery (§6.6).
+- **Verdict (frozen rules): SURVIVES-TUNED.** Frozen at 18:25Z (beda1040…). The referee read found 2 MUST-FIX,
+  6 SHOULD-FIX and 6 MINOR; both MUST-FIXes were confirmed with GL-EB's own code
+  (`working/main_checks/check_gleb_mustfix.py`). The other words stand as the rules' outputs: CONVERGED in λ_N,
+  NO-ATTRACTOR, PQ count 4, (iv) RIGHT over the feasible records, R5 NOT MET.
+  - With the frozen formula, the headline point is feasible: M_h = 125.13 GeV, |E(m_R)| = 0.030 computed, tan β 0.994,
+    with ORDER, GW, band and a long-lived vacuum. There are 12 feasible records at 122.7–126.9 GeV.
+  - The tuning sits in two small couplings, b84 and b85 (< 10⁻³ of the largest). Both are required: with them set to
+    zero there is no fit at all.
+  - The charged couplings' strong-limit exponents are exactly 24 and 528 (one-loop group theory). So the pole region
+    rescales every PQ-charged direction by the same factor and selects none: (iii) stays several numbers.
+- **What the referee changed.**
+  - The matching formula GL-EB inherits from GL-HS omits the one-loop correction dK1 to the cubic coupling between the
+    dilaton and h². In the GW reading B is itself one loop, so this term is of the same order as Λ_h.
+    - At the headline point dK1 = +0.19 K, and M_h falls from 125.1 to 110.8 GeV (109.4 GeV with the tuned stiffness).
+    - GL-HS's formula is not scale-stable: it gives 138 to 78 GeV for μ = m_R/2 to 2 m_R. The corrected one gives
+      109–114 GeV.
+    - With the correction, one of the 23 candidate records stays in the window: P1 at |E(m_R)| ≈ 0.039, 122.6–123.1
+      GeV, at the lower edge and inside the remaining theory error. The second corner point (P2) has none.
+  - (iv): the PQ-charged couplings give the coloured Σ states a holomorphic mass block, which couples conjugate sectors
+    and which GL-HS's iv_at does not see. At the headline point Δ_iv (CW) is +0.003, not +0.018, and the tree value is
+    negative. The word RIGHT stands.
+- **Reading [A].** With the corrected matching, fix 2 reaches the Higgs window at most at its lower edge, on one corner
+  point, at |E(m_R)| ≈ 0.04, with four PQ boundary numbers (two of them tuned). It is an accommodation, generic to
+  left-right-symmetric Pati–Salam; nothing is predicted.
+
+### 7.3 Which fix works [A]
+
+Neither works cleanly.
+- **Fix 1 (GL-T)** reaches 125 GeV without enlarging (iii), but only near the Landau pole, where the singlet-channel
+  amplitude is 0.8–0.97, and only through a one-loop correction four to six window widths in size: UNCONTROLLED.
+- **Fix 2 (GL-EB)** is under perturbative control at m_R (a0 = 0.48), but with the corrected matching it reaches the
+  window only at its lower edge on one corner point, inside the theory error. It costs four PQ numbers, two of them
+  tuned.
+- Neither lowers the count of declared inputs (R5).
+- The one-loop dilaton–h² cubic decides both outcomes, with opposite signs. In GL-T (the P1 reading) it is −0.21 to
+  −0.29 K and raises M_h by tens of GeV. In GL-EB (the GW reading) it is +0.05 to +0.24 K and lowers M_h by 4–19 GeV.
+
+**Record-level findings (from the two referee reads; the other session's files are not edited).**
+1. GL-HS's matching formula omits dK1 in every record that uses it in the GW reading: GL-H, GL-HS, GL-HR, GL-HE, GL-SQ
+   (§6.7, through GL-HE's `full_record`) and GL-EB.
+   - Its size is −0.039 (P1) and −0.012 (P2) in λ(m_R) at GL-EB's corner. GL-T found −0.005 and +0.017 at GL-HS's two
+     bulk records.
+   - The EMPTY verdicts at λ(m_R) ≈ −0.15 do not change.
+   - The other session's results near the window, checked in the main session on 8 Nov
+     (`working/main_checks/check_dk1_other_session.py`, with that session's own code read-only plus GL-T's Wplane):
+     - At GL-HR's L1 boundaries (λ_N = 1–3) dK1 is small, +0.02 to +0.075 K, and moves M_h by −0.4 to −2.1 GeV.
+     - GL-HE's A point goes from 126.21 to 125.10 GeV, still in the window and long-lived. Its (iv) is unchanged: the
+       coloured holomorphic block there is 6×10⁻⁶.
+     - GL-SQ's seven C1–C3 points span 118.0–131.9 GeV (was 119.2–132.7). Four are in the window, as before, but the
+       set changes: (pF, q) = (0.533, 1.69) drops to 120.2 GeV and (0.169, 5.33) enters at 127.8 GeV.
+     - GL-HR's exploratory 126.5 GeV (declared E) is the uncontrolled version of GL-HE's A point and is superseded by it.
+     - So the large shift is specific to B1's strong-limit corner (GL-EB: dK1 = +0.16 to +0.24 K). The other session's
+       accommodations stand, to within about 1–2 GeV.
+2. GL-HS's iv_at reads the coloured mass from the Hermitian sector blocks only. That is exact without PQ-charged
+   couplings (GL-H, GL-HS, GL-HR). With Σ Σ-type charged couplings (GL-HE, GL-SQ, GL-EB) the holomorphic block must be
+   included.
+3. GL-H's model of (iii), Re(E z_u z_d), is not SU(2)_L-invariant (GL-T's referee); the effect on M_h was 0.01 GeV in
+   GL-T.
+4. GL-T's ray used an untuned spectrum for the radial stiffness (GL-T RC2). In the GW reading the same correction to B
+   is small (2–3 %; GL-EB RC3).
+
+### 7.4 After §7.3: Test S2 and the write-ups (8 November 2026) [R: `../spectral_conditions_s2_2026-11-08/REPORT.txt`, `PROTOCOL.txt`, `referee_s2.txt`]
+
+The author asked to "check the results from the other session and see what the state of things is, and where we can go
+from here". §7.3 has the check. The main session then recommended S2 (the one untested survivor of the other session's
+state-principle scoping, `../state_principle_scoping_2026-11-07/`) together with a write-up update, and the author
+answered "yes, let's do your recommendations".
+
+- **Test S2.** Do the Dąbrowski–Sitarz Hodge condition and the second-order condition, imposed on the Pati–Salam
+  finite Dirac operator, single out D5 among the record's 14 Majorana orbits?
+  - Frozen at 11:09Z (81132438…). The referee read found 0 MUST-FIX, 4 SHOULD-FIX and 9 MINOR, all applied below the
+    protocol's marker and in the report. Every verdict stands.
+  - Frozen reading, on A_PS: BLIND (all fail), D5 included, for one family and for three. This follows from three
+    theorems:
+    - the Hodge condition contains the first-order condition;
+    - every nonzero Majorana block breaks the first-order condition on A_PS;
+    - the second-order identity has a block that only the Majorana term reaches, and it forces that term to zero.
+    So the frozen outcome was fixed before any run; on A_PS these conditions are used outside the papers' setting.
+  - Pre-registered reading V-EQ (each orbit on its own first-order-reduced algebra):
+    - the Hodge condition passes D5 and two charge-breaking rivals, CB and CB(1/2);
+    - the second-order condition passes 12 of 14;
+    - D5 is told apart from CB only by the reduced algebra's dimension, which is the record's own premise D5.
+  - Post hoc: the real (not complexified) Clifford algebra passes D5 alone. Within the orbits that pass the complex
+    reading it is exactly "rank one in SU(2)_R", the first clause of the crux's Assumption ass:vacuum. It is input (i)
+    restated, and it uses an algebra that both cited papers explicitly complexify.
+  - Rule R5: net 0 in both readings. Of the scoping's survivors, S1 (MPP) and now S2 are closed; S3 (gauge-loop
+    self-consistency) remains, very weak, with its simplest form already failed (W4/W6).
+- **The crux paper.** Remark `sign:neutral` and the sentences that summarise it now carry §§6–7, refereed (4 MUST-FIX,
+  9 SHOULD-FIX, 14 MINOR, all applied). The build is clean at 84 pp. See `crux_paper/README.md`, 8 Nov.
+- **The vacuum-selection note** (`../vacuum_selection_note_2026-11-07/`, another session's) is not edited. Its proposed
+  update is `VACUUM_NOTE_EDITS_PROPOSED.md` in this folder.
+
+### 7.5 Where could B1 come from? A scoping (8 November 2026) [R: `../b1_origin_scoping_2026-11-08/SCOPING_REPORT.txt`; not refereed, main-session spot check]
+
+The author asked whether to try S3 or something different. The main session advised against S3 (prior about 2 %; its
+simplest form failed in W4 and W6; GL-M's miss). The author chose "both options": this scoping, and Test GL-NR (§7.6).
+
+- **Verdict: nothing survives.** B1 stays declared, so input (i) stays an input. Rule R5 is not met.
+- **The norm observation (THEOREM, checked numerically).** For every scalar that is an inner fluctuation of D_F, the
+  kinetic, mass and curvature terms share one Gram matrix, with no cross terms between multiplets. So in canonical
+  normalisation tr D_F² is a universal multiple of the total norm, and (tr D_F²)² has exactly B1's equal-weight form.
+  - But the record's D_F carries only Φ, Δ_R and the sextet (6,1,1)_R (80 real fields). A ν_L Majorana line would add
+    Δ_L and a second sextet; a 126-type Dirac seed along B−L would add the (15,2,2).
+  - The spectral action has no double-trace term. Its own quartic depends on shape, 5–240 times GL-HS's tolerance, and
+    the f₀ lock ties it to the gauge kinetic terms.
+- **Every induced square has the wrong sign (THEOREM).** A sector that couples to the scalars only through the norm,
+  with a positive measure, gives a concave induced potential: the heavy singlet, the dilaton (−B²/4A) and the fuzzy
+  induced action (−N²/48) are cases. Fermions could give the right sign, but strict K2 excludes Pati–Salam-neutral
+  fermions.
+- **The other candidates are closed.**
+  - A U(1) D-term needs supersymmetry, which strict K2 excludes; the only equal-charge U(1) is W1's PQ.
+  - There is no O(N) ultraviolet fixed point for scalars alone (triviality), and Litim–Sannino's has a negative double
+    trace.
+  - Gravity with many species needs 0.9–2.6×10⁶ species, against the construction's 144–412.
+  - A named fermion-loop compositeness sector (about 2000 extra Weyl fermions) is MODEL-BUILDING; (tr D_F²)² put in by
+    hand, or a maximal-symmetry principle, restates B1.
+- **The coincidence (rule fixed at 16:22Z, before the computation).** With the (15,2,2) in the running, the Pati–Salam
+  gauge couplings meet at 1.08×10¹⁵ GeV at one loop (NEAR, a factor 1.41 below the window) and at 1.00×10¹⁵ GeV at two
+  loops (MISSES, a factor 1.515). W2 already had both numbers. Even a match would tie only Λ_b to the spectral cutoff,
+  not supply B1.
+- **Main-session spot check.** The T4 rule's file predates the T4 code. The meeting scales reproduce W2's output
+  exactly. The trace and sign checks reproduce in the scoping's outputs.
+
+### 7.6 Test GL-NR: the neutrino and leptogenesis fits at the window's M_WR (8 November 2026) [R: `glnr/GLNR_REPORT.txt`, `working/GLNR_PROTOCOL.txt`, `working/referee_glnr.txt`]
+
+Option 2 of the author's "both options" (§7.5). Frozen 95dec6a7 at 16:45:03Z, before any decisive number. Refereed with
+the referee's own frame and reader: 2 MUST-FIX, 5 SHOULD-FIX, 4 MINOR. Both MUST-FIX items and two SHOULD-FIX numbers
+were re-checked in the main session with GL-NR's own code (`working/main_checks/check_glnr_mustfix.py`,
+`check_glnr_should.py`). The corrections X1–X7 are below the protocol's marker.
+
+- **The question.** The record's neutrino and leptogenesis fits (Tests BAU, BAU-S, BAU-D; type I + type II) were run at
+  M_WR = m_R. The window has M_WR = k m_R with k = 1.11–1.70, and M_3 ≤ m3max(k) = 0.5681 k m_R/g_R. GL-NR reruns the
+  fits there, with M_WR = k m_R as run-time overrides of the record's code: 24 targeted searches and 4,859 evaluations.
+- **The frozen verdicts stand.** With the record's triplet band fixed at [m_R/3, 3 m_R] ("absolute"), H2 and H1 are
+  ADMITTED-BEST-FIT: 15 window-pass points, two of them at the best-fit angles, both from the targeted searches. With
+  the band moving with M_WR, P_F is EXCLUDED (search-based). Overall (the union): ADMITTED-BEST-FIT.
+- **Read with the window's own scales, the fits exclude the window [R: referee items 1–2, re-checked].**
+  - B1 makes the quartic shape-blind at Λ_b. The parity-odd couplings that induce the triplet's vev are charged under
+    a separate rephasing of each multiplet and the norm is not, so they vanish there (THEOREM, given B1). That puts
+    the type-II coefficient's boundary at Λ_b ≈ 30 M_WR, not in the record's band up to the Planck scale. Then none of
+    the 79 window-pass evaluations stays inside its size window (margins 0.35–0.60), and readmission would need that
+    boundary 12–22 times higher. Four referee searches in this reading find no strict pass.
+  - Every absolute-band window pass needs M_Δ = 0.20–0.30 M_WR. But the window computes its scalar masses: every heavy
+    scalar except the scalon lies at 0.635 M_WR or above (ESTIMATE, tree level at μ*). There every pass fails by a
+    factor 4.5 or more. The record's band is declared around the breaking scale, so the moving band is the reading to
+    lead with.
+  - The moving band alone excludes the window only thinly: by 6 % in M_3 with the angles free, off GL-NR's k grid
+    (12 % on it), which is a factor 1.25 in the size window. Six referee searches in Test BAU-D's light-pass cells find
+    no lighter pass.
+- **H1 is not an edge effect [R: referee item 3].** The referee found H1 window passes below the cap (M_3/m3max
+  0.846–0.965), so under the frozen rules neither history rests on the running of f and g_R. They fail X1 and X2 like
+  the rest.
+- **GL-N's TENSION was a search floor [R: V2, referee item 4].** At M_WR = m_R itself the two new best-fit points are
+  admitted passes, in H2 and in H1, with M_3 = 6.6×10¹³ and 8.1×10¹³ GeV. That is below the 8.9×10¹³ GeV floor GL-N
+  used, and below the record's H1 floor of 1.08×10¹⁴. So GL-N's TENSION, as a comparison of masses, was wrong; §5.1,
+  §6.2 and §6.3 item 3 are corrected. Its conclusion, that the best-fit neutrino side does not fit the window,
+  survives for the reasons above.
+- **Edges.** The best-fit points sit on three edges at once: vt on the reconstruction's existence edge, the H2 producer
+  at the tail edge z_start = 3, and M_3 at the search cap. Test BAU-E's z_start > 2 check was not run on them.
+- **R5: not met.** It is a cross-check that can only remove the window, generic to left–right-symmetric Pati–Salam with
+  type-I + type-II seesaw. Under the window's own premises it does remove it, as protocol s.9 allowed.
+- **Main-session check.** GL-NR's reader and stored windows (reproduced to 2×10⁻¹⁵), with an own linear interpolation
+  of Λ_b in k: 0 of 79 inside at Λ_β = Λ_b (margins 0.352–0.596; 0.360–0.598 with the top at the largest Λ_b of any
+  window row). `eval_fixed` with the record's Λ band reset to Λ_b excludes all 7 best-fit window-pass evaluations by
+  size. M_Δ,max = 0.197–0.298 M_WR; the scalar floor is 0.6349–0.6555 M_WR, in W1's canonical coordinates; the largest
+  margin there is 0.221. The referee's five below-cap H1 passes and its off-grid gap point (margin 1.0018 at
+  k = 1.2375) reproduce exactly in GL-NR's frame.
+- **The vacuum-selection note** (another session's) states GL-N's floor in its item 5. A replacement is proposed as E6
+  in `VACUUM_NOTE_EDITS_PROPOSED.md`; the note itself is not edited. The crux paper does not state GL-N's tension and
+  is unchanged.
+- **9 Nov pointer.** The exclusion holds for the thermal histories H1 and H2 and for the record's type-II-dominated
+  passes. Under X1 + X2, type-I fits exist inside the window, and they pass with a declared non-thermal history
+  (Test GL-NT, §7.7).
+
+### 7.7 Test GL-NT: non-thermal leptogenesis at the window, under X1 + X2 (9 November 2026) [R: `glnt/GLNT_REPORT.txt`, `working/GLNT_PROTOCOL.txt`, `working/referee_glnt.txt`]
+
+On 9 Nov the author asked whether a pre-big-bang state could supply the vacuum input. The record closes that: initial
+orientations do not survive inflation (X92; §2.1(c)). The one early-universe choice the record declared and never
+varied is the leptogenesis history, and §7.6's exclusion is a shortfall in the asymmetry. GL-NT asks whether a declared
+non-thermal history readmits the window. Frozen 6780e5d1 at 18:04:49Z, before any decisive number. Refereed with the
+referee's own code: 0 MUST-FIX, 6 SHOULD-FIX, 7 MINOR; the verdicts stand. The main session re-checked the referee's
+numbers from GL-NT's stored outputs (`working/main_checks/check_glnt_referee.py`) and corrected one, the type-II share.
+The corrections are below the protocol's marker (Y1–Y8).
+
+- **Gate K0: under its own premises the window has neutrino fits.** With X1 and X2, every k and both angle settings
+  give fits inside the window's cap: 288, all type-I points (branch class 8), with M_1 ≈ 10⁴–3×10⁶, M_2 ≈ 10⁹–3×10¹¹
+  and M_3 = 2.4–15×10¹² GeV. The type-II term is 4×10⁻⁶–4×10⁻⁴ of the heaviest light mass. The fits hold in every
+  reading of the triplet band [R: referee item 1].
+- **They are tuned.** N_2 and N_3 each give 0.8–2.4 eV to the light mass matrix and cancel to about 0.05 eV. K_2 ≈ 10³
+  is the same fact [R: item 6; re-checked; THEOREM for a rank-one term].
+- **The thermal histories fail.** Under H1 and H2 these fits give no strict pass (largest R_lo 3×10⁻⁶ against 0.98).
+- **A declared non-thermal history readmits them: READMITTED-BEST-FIT** (READMITTED-ANGLES-FREE as well). An inflaton
+  decays into N_2 pairs at T_RH ≈ 3–9×10⁹ GeV, with m_φ just above 2M_2 (about 10¹¹ GeV) and a branching ratio of about
+  2×10⁻³. Inside GL-W's computed window the smallest branching ratio is 2.3×10⁻³ at the best-fit angles (k = 1.25) and
+  1.4×10⁻³ with the angles free (k = 1.40); the k = 1.1312 rows lie below the window [R: item 3]. The ratio grows in
+  proportion to m_φ and stays ≤ 1 up to m_φ ≈ 10¹⁴ GeV.
+- **What it rests on** [R: items 2, 4, 5]:
+  - counting the inflaton's decay product as core, a pre-registered choice; the record's tail rule read literally would
+    admit no row;
+  - T_RH ≲ M_2/12 (BR_req 0.80 at z_p = 10, 1.4×10⁻³ at z_p = 15);
+  - an inflaton outside B1's norm and B3's sector, as J9's declared inflaton already is; strict K2 and B2 hold;
+  - D5 surviving inflation, not computed: H_inf below GL-I's bound (0.9–1.4×10¹³ GeV at ξ = 1/6) and, with the
+    coupling at threshold, a small-field inflaton. The coupling shifts N_2's Majorana coupling by λφ/v_R, which reaches
+    GL-Z's limit of 0.95 at φ ≈ 2×10¹⁶–3×10¹⁷ GeV.
+- **The R² scalaron does not do it by itself.** At its mass (3×10¹³ GeV) the branching ratio must be ≥ 0.25 inside the
+  window. A pure scalaron gives at most about 4×10⁻³, and an R² plateau breaks GL-W's own inflation bound, as Test QG-I
+  found (J9) [R: item 4].
+- **What changes.** §7.6's "read with the window's own scales, the fits exclude the window" holds for the thermal
+  histories and for the record's type-II-dominated passes. With a declared non-thermal history, tuned type-I fits
+  readmit the window. The neutrino side returns to "(i) CONDITIONAL on B1–B3", now also conditional on the declared
+  history (four declared parameters where H2 had one) and on the window between GL-W's f grid values (very likely the
+  same; ARGUED).
+- **R5: not met.** Count-neutral as an item: it removes an exclusion, not an input. Generic to left–right-symmetric
+  Pati–Salam with type-I + type-II seesaw and non-thermal leptogenesis.
+- *Note, 11 Nov 2026.* Run at point A in Test GL-JN (§7.10): joint with A's vacuum, Higgs and (iv) by the frozen
+  rule, with the Higgs mass on the window's lower edge at the rule's candidates.
+- *Note, 11 Nov 2026 (scoping RHF, refereed; `../reheating_field_scoping_2026-11-11/REPORT.txt`,
+  `working/DISPOSITIONS_RHF.txt`, which takes precedence).* The history's field is not one of the model's scalars.
+  It needs Γ_total = H(T_RH), about 1e-10 of its mass or less. The scalon's own decay into the producer exceeds
+  that by 26.5 z_p², at least 1.1e3 over every stored admitted row (NUMERICAL); the heavy scalars are wider
+  still; input (iii) is explicit breaking with no PQ field. GL-NT's alternative coupling (a renormalisable
+  portal with mixing into the radial mode; its report) is closed by the same vertex. An outside gauge singlet works with two
+  non-zero numbers (its mass between 2M_2 and 2M_3, one dimension-five coupling), plus a declared flavour
+  alignment, every renormalisable portal declared zero (mixing with the scalon below 7e-7 to 4e-8) and a declared
+  domination; the admission rule bounds η_B and does not fix it. R5 not met. Not computed by anyone: a supercooled
+  Gildener–Weinberg transition, excluded by SPEC J9 as a requirement and by its reheating to 1.4e13 GeV.
+
+### 7.8 Tests IRU and QFP: can the quartics be other than declared? (9–10 November 2026) [R: `../ir_universality_2026-11-09/FRAMEWORK.md`, `working/IRU_PROTOCOL.txt`, `working/referee_iru.txt`, `working/DISPOSITIONS_IRU.txt`; `../quartic_qfp_2026-11-10/FRAMEWORK.md`, `working/QFP_PROTOCOL.txt`, `working/referee_qfp.txt`, `working/DISPOSITIONS_QFP.txt`]
+
+On 9 Nov the author asked for a new framework to test. Two were proposed, each drops B1 and asks whether the flow
+itself fixes the quartics. Both use W1's engine (content B2 with the bidoublet, no (15,2,2)), both were frozen before
+any decisive number, and both were refereed with the referee's own code on 10 Nov. Committed ac35022.
+
+- **Test IRU: a generic strongly coupled scalar sector. IRU-SPLIT, and its kill condition fires by one start.**
+  - No infrared-free fixed ray of the 37-coupling scalar flow is stable (29, 99 and 556 solutions in the three
+    subspaces; at least 7, 13 and 25 unstable directions). The flow is a gradient flow, and 3000 random starts per
+    subspace all end on runaway rays [NUMERICAL].
+  - From the two ensembles run, D5 is the first flat direction in 1 of 48 starts. The pooled 95 % limit is about 10 %.
+  - The strong limit adds nothing: the scalar flow is homogeneous, so the exit does not depend on the size of the
+    start. This agrees with GL-EB's A1 (shape couplings are not washed out).
+  - Beyond the protocol (the referee; 8 to 16 starts per ensemble): the D5 rate depends on the measure and on the
+    distance from B1. Close to B1 in the flow's own metric it is up to 3 of 12. The basin has not been sized.
+    *10 Nov, later: sized along 64 directions by Test B1T (§7.9).*
+- **Test QFP: quartics at an infrared quasi-fixed point of the gauge and Yukawa couplings. QFP-NONE.**
+  - Along a field direction the flow of the quartic is a convex quadratic in the 37 couplings. Its minimum is
+    positive at all twelve coupling sets tested (0.07 to 0.25 for one direction; 0.29 along D5 at the central point).
+    So the one-loop quartic beta function has no real zero there, whatever the quartics are [COMPUTER-ASSISTED].
+  - The same holds for fixed ratios c = ρh with h = g4², gR², f², y3² running.
+  - It is a statement about coupling ratios. With the Yukawa couplings dominant an infrared-stable zero exists (at
+    W1's gauge couplings, f ≈ 3.6–4, above √(4π)); its potential is unbounded below and D5 is among its highest
+    directions.
+  - A by-product for this note: at the central point the quartic along D5 falls towards the infrared at a rate of at
+    least 0.28/(16π²) per e-fold whatever the 37 quartics are. That extends W1's "V₄(D5) < 0 at m_R" from B1 starts
+    to all starts, as a bound; it is weak (it forces an exit between 10¹⁶ GeV and m_R only for V(D5) ≤ 0.010).
+- **What changes here.** Nothing in §§6–7's verdicts. §6.3's "only B1 keeps a D5 vacuum, and B1 is an unstable ray"
+  now has the full coupling space behind it for starts far from B1. B1 stays a premise.
+- **R5: not met**, for both. FD §9.2 row 7 is updated.
+
+### 7.9 Test B1T: how exactly must B1 hold? (10 November 2026) [R: `../b1_tolerance_2026-11-10/working/B1T_PROTOCOL.txt`, `working/referee_b1t.txt`, `working/DISPOSITIONS_B1T.txt`]
+
+Run at the author's request ("Both in parallel", 10 Nov), next to the large-N_F scoping (FD §9.2 row 6). It uses W1's
+engine: content B2 with the bidoublet, no (15,2,2), Λ_b = 10¹⁶ GeV. The protocol was frozen (acb7e82b) before any
+tolerance was computed, and the test was refereed with the referee's own code on 10 Nov (1 MUST, 9 SHOULD, 8 MINOR,
+all applied below the protocol's marker). Not committed.
+
+- **Design.** The start is λ_N(c_N + ε|c_N|_M e), where M is the metric that makes the scalar flow a gradient flow
+  and e runs over 64 parity-even directions. ε\* is the largest ε at which D5 is still the first flat direction
+  above m_R.
+- **Verdict: B1T-NARROW** (frozen rule: 10⁻⁴ ≤ ε_min < 10⁻² at λ_N = 1; prior 50 %).
+  - ε_min = 3.2×10⁻³ over the 64 directions, median 1.8×10⁻². Along the normal of the nearest face it is 2.9×10⁻³
+    (referee).
+  - The referee's linearised minimisation over all directions finds nothing nearer, and the 40 basis results exclude
+    a flat face below 7×10⁻⁴ [NUMERICAL]. The word would change only below 10⁻⁴.
+- **Scaling.** ε_min falls as λ_N^(−0.92) between λ_N = 0.1 and 10⁴, so the absolute departure λ_N ε_min stays at
+  2.3–5.6×10⁻³ |c_N|_M. At λ_N = 10⁴ it is 5.6×10⁻⁷. That is the order of GL-HS's "about 10⁻⁶" (§6.3) but not the
+  same quantity: GL-HS's figure is an estimate for one coupling in the content with the (15,2,2).
+- **What the number is (the referee's MUST-FIX).** It is the distance from B1 to the nearest face of the region of
+  D5-first starts. It is not the size of that region.
+  - The nearest faces are the bidoublet's. With everything else neutral, the bidoublet's quartic may be lowered by
+    7–8 % and raised with no failure found; the portal may be raised by 4 % and at least halved.
+  - Along the family λ_N A² + λ_P P² + 2s√(λ_N λ_P) AP the region reaches M-distances 0.10–0.33 from B1: D5 is first
+    at the perfect squares (s = 1) with λ_P/λ_N from 0.1 to 2. §6.4's GL-W (candidate 1) had three of these points.
+  - So a start that is shape-neutral to ε_min is sufficient for D5, not necessary.
+  - The main session reran this finding with its own script, a larger search and a saddle check
+    (`working/main_check_b1t/`): five far points D5-first, two not, the face at 2.90–2.93×10⁻³, the 7.3 %.
+- **Limits.**
+  - One loop, near the pole. The numbers are in M; in the Euclidean norm of the 37 coefficients 63 of 64 tolerances
+    are 1 % or more.
+  - The fast outcome test cannot see D5 turning into a saddle. That affects 4 of 256 recorded passes, none of which
+    carries a quoted figure.
+  - Seven of the 64 failures at the window are D5 no longer going flat above the fixed scale m_R, which is a
+    statement about the scale.
+  - Not done: the same sizing with the (15,2,2), where the window sits; a tolerance for the window's numbers (μ\*,
+    the light doublet) and not only for D5 coming first.
+- **What changes here.** §6.3's "B1 … must hold to about 10⁻⁶" is the relative figure at the strong limit. At the
+  window B1 lies in a region of D5-first starts, 0.3 % in M from its nearest face. The declared item is a start in
+  that region; B1 is one point of it. Nothing in §§6–7's verdicts changes.
+- **R5: not met.** A declared region is one declared item, as a declared ray is.
+
+### 7.10 Test GL-JN: the non-thermal neutrino history joined to point A (10–11 November 2026) [R: `../gl_joint_nt_2026-11-10/gljn/GLJN_REPORT.txt`, `working/GLJN_PROTOCOL.txt`, `working/referee_gljn.txt`, `working/DISPOSITIONS_GLJN.txt`]
+
+Run at the author's request ("do both neutrinos at point a, and bau-d and m-j", 10 Nov). The record had the window's
+pieces separately: point A (§6.6) with three equal Majorana couplings 0.4, and GL-NT's hierarchical fits (§7.7),
+never run at A. GL-JN asks whether one point on A's boundary has all six of: a GW point in the band; D5 first and a
+local minimum at its flat point; a self-consistent Higgs in the window with dK1 and a long-lived vacuum; (iv) of the
+right sign; an H3-admitted fit in the point's own frame; and Majorana couplings in the running equal to the fit's to
+2 %. The protocol was frozen (6f07ed94) after the controls, and the test was refereed with the referee's own code on
+11 Nov (0 MUST, 8 SHOULD, 9 MINOR, all applied). The dispositions file takes precedence. Not committed.
+
+- **Verdict (frozen rule; stands after refereeing, with changes): GL-JN-JOINT (re-tuned 1), with the Higgs mass on
+  the window's lower edge and unresolved at the rule's candidates.**
+  - Three of the four candidates (f₃ = 0.043–0.075, M₃ = 4–7×10¹² GeV) have all six after one iteration: M_WR =
+    1.154 m_R; D5 first (36 and 44 starts) and a strict local minimum modulo the gauge orbit (the referee's Hessian);
+    (iv) +0.031; BR 2.1–3.9×10⁻³; T_RH 3–5×10⁹ GeV; closure −0.08 %.
+  - The re-tuned number is the amplitude of A's four PQ-charged couplings, 0.973 → 0.812. The third-family fit fixes
+    it, as in GL-HE. With A's boundary untouched the top Yukawa coupling is off by 11 %.
+  - M_h with dK1 is 122.29 GeV, 0.09 GeV above the record's edge 122.2. At the same inputs the engine's second GW
+    convention gives 122.21 and exact heavy spectra 122.42; the missing half of the N₃ threshold adds about +0.2;
+    one standard deviation of M_t or α_s gives 121.5 or 121.3; the scale of the one-loop coefficient B moves M_h by
+    4.3 GeV per e-fold. This order of calculation cannot tell the pass from a fail.
+  - The fourth candidate (f₃ on GL-NT's cap) stops at the neutrino side; without the cap its closure fails by 2.7 %.
+- **The trend, and a post-hoc reading.** On A's boundary family M_h rises with f₃: 122.3 GeV for every f₃ below
+  0.08, 123.1 at 0.24, 125.5 at 0.44, 127.5 at 0.57. The frozen rule's smallest-BR picks have a small f₃ and so
+  land on the edge; they are also tuned type-I points (N₂ and N₃ cancel by 13–22 in the light masses). X5, chosen
+  after the first results (f₃ = 0.444, M₃ = 4.2×10¹³ GeV), has all six at iteration 0, with M_h = 125.50 GeV,
+  amplitude 1.006, BR 2.2×10⁻², T_RH 5×10⁸ GeV and a cancellation of 2.2. It cannot carry the word.
+- **Side results.**
+  - The couplings that induce the left triplet's vev vanish at Λ_b at A by a rephasing of Δ_L, and the Yukawa box
+    alone generates them, at 0.63 of the coefficient the neutrino side uses (inside its band). So §7.6's X1 holds
+    at A's boundary too, and BAU-S's P_F formula is checked in sign and, for one family, in size.
+  - The matching holds half of a heavy neutrino's leading log (it projects the see-saw block). At A this is
+    immaterial (−0.04 GeV).
+  - Every point of the GL-H line (§6.4–§7.2) with λ(m_R) < 0 has the record's DOUBLET-DEEPER point below D5 in the
+    tuned tree potential: 4(Λ_h − K²/4B) < 0 implies K²/4Λ_h > B/2. At C1 it is 2.8 times deeper. "Long-lived" is
+    GL-H's criterion on the SM quartic, whose worst point is the matching scale itself. No bounce has been computed
+    in the two-field potential; a Fubini estimate gives an action of about 1500 (C1) and 3000 (A) against the 400
+    needed [E].
+- **What changes here.** §7.7's "not run at A" is closed as an accommodation: the non-thermal history and point A
+  are compatible on A's boundary family once the amplitude is re-solved. There is room in M_h only if the fit's
+  heaviest Majorana coupling is about 0.35–0.49 (an estimate resting on one post-hoc point). The thermal route at A
+  is another session's Test GL-J (`../gl_joint_2026-11-10/`).
+- **R5: not met**, by construction. One accommodating benchmark. Against A the count rises: the fit's flavour
+  parameters and H3's four numbers replace one Majorana number. Nothing is predicted.
+- **Not done.** A pre-registered rerun whose candidate rule does not prefer a small f₃, closed to iteration 1; two
+  loops; the bounce. The engine's Majorana matrix is diagonal and is not the fit's. GL-NT's limits are carried.
+
+### 6.7 Test GL-SQ: the perfect-square boundary [R: `glsq/GLSQ_REPORT.txt`, `working/GLSQ_PROTOCOL.txt`, `working/referee_glsq.txt`]
+
+(Placed after §7 only because §7 was written meanwhile by another session.) Frozen b62aa46e, 52 of ~106 jobs (scope reduced before the freeze), refereed (0 MUST; every verdict stands).
+- **Verdict: OUTPUT-WIDE-ACCOMMODATES; control INDETERMINATE.** 7/43 perfect-square points hold C1-C3, M_h 119.2-132.7 GeV; 4 hold C1-C4 (3 if job 50 duplicates idx 134). The span comes from the free PQ coupling b86 (dM_h/d ln b86 = 19.5 GeV). The free-portal control (±20 %) has no C1-C3 point, so narrowing cannot be judged.
+- Passing points lie on a thin line lS = q pF = 0.90; one grid step off loses the band or ORDER.
+- **Theory.** A tree-level heavy singlet gives the square with the WRONG sign (a positive square needs a D-term-like auxiliary field or strong coupling). One-loop running does not preserve the square: portals at m_R (0.994, 1.056, 0.986), at or above GL-HE's 1.5-2.3 % widths. Singlet one-loop effects not computed.
+- **R5.** Three portals become one premise; M_h is still a fit. Route (perfect square) weak; b86 remains the open tuning.

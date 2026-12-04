@@ -1,0 +1,422 @@
+REFEREE REPORT: CHECK ST-E (the boundary varied with the mixing E_ud(m_R) held). 24 Nov 2026.
+Independent referee, no prior context. Everything marked [referee] is from my own code in this folder, post hoc and
+outside the frozen protocol. [ESTIMATE] marks a number not computed directly.
+
+GRADES
+ (i)  Labels and numbers: ACCEPT. MIXING-REDUCES, pS INERT-AT-FIXED-MIXING and LAMBDA_N INERT-AT-FIXED-MIXING follow
+      from the frozen rules as written; the seven predictions score as claimed; every number I recomputed agrees
+      (roots to 2.5e-13, M_h to 2e-8 GeV). Three small slips in the note (F10).
+ (ii) The reading: MAJOR REVISION. Three MUSTs (F1 the dK1 bullets, F2 the margins, F5 the count and the derivation
+      bullet), six SHOULDs, two MINORs. No frozen label changes. The lever statement (pS acts on M_h through the
+      mixing) comes out STRONGER than the note says; the words "inert" and "need not be derived" come out weaker.
+
+COUNT (ruling asked by PROTOCOL_STE s.3): T_hard stays 7. q stays class C; lambda_N (I1) stays class C. Neither 6
+      nor 5. What does change is the lever list, not the item list (section 6).
+
+Read: PROTOCOL_STE, FREEZE_WITNESS_STE, freeze_witness_ste.py, DEVIATIONS_STE, NOTE.md (s.10 in full; the header,
+"In short", s.6-9 for consistency), DISPOSITIONS_ST, DISPOSITIONS_STR, PROTOCOL_ST (s.1-3), working/ste_run.py,
+ste_score.py, the seven ste_*_output.txt logs, out/STE_*.json, out/SCORE_STE.json, referee_str/ref_str.py and
+REFEREE_STR.txt; gljn4_eng.py (boundary, record3, order_starts, margin3), gljn_eng.py (dk1, record), gljn2_eng.py
+(record2, hess_check, other_convention), glhe_lib.py (c0_L1, light_fit, evaluate), glhs_lib.gw_point,
+ref_lib.run_below, fastv2.sphere_min_lbfgs; GLJN4_PROTOCOL (s.1), GLJN_PROTOCOL (C2), gljn4/out/S2_c1_it1.json,
+M_c1_it1.json, O_c*, RULE_tied.json; GL NOTE s.7.2 and 7.3 (the dK1 findings), 7.13 and the BV rider;
+benchmark_check_bv NOTE (the direct row);
+Audit AA (PROTOCOL, CLASSIFICATION, DISPOSITIONS); Check IC (PROTOCOL, DISPOSITIONS).
+My files: working/referee_ste/ (ref_ste.py, ref_labels_ste.py, ref_analysis_ste.py, ref_compare_ste.py, their
+*_output.txt logs, out/). Nothing else was written or edited. I ran one read-only "git status" at the end to confirm
+that; no other git command. Computing: about 85 process-minutes, at most three processes at once, single-threaded
+BLAS.
+
+=====================================================================================================================
+1. INTEGRITY (ref_labels_ste.py)
+=====================================================================================================================
+1.1 Freeze. sha256 of PROTOCOL_STE.txt up to the marker, recomputed: 334619ee29a49545...858ebb65 = the witness
+    (16:18:01Z). No CR bytes, nothing after the marker line. Protocol last written 16:17:59Z.
+1.2 Order of events (file times and the outputs' own utc fields):
+    ste_run.py last written 16:08:45Z; controls C1 16:11:01Z, C3 16:12:26Z, C2 16:14:56Z (ended 16:17:25Z);
+    freeze 16:18:01Z; ste_score.py 16:18:31Z; variants started 16:21:27-16:21:32Z (six workers) and later;
+    first variant output 17:37:55Z (E080), last 18:48:51Z (FE045); score 18:49:04Z, one run.
+    So the controls preceded the freeze, every variant followed it, and the scoring script existed 79 minutes before
+    any variant output. DEVIATIONS D2 is accurate.
+1.3 Every one of the ten variant outputs carries the frozen prefix; the three controls carry none (as they should).
+    All thirteen outputs carry the same ste_run.py sha256 (2196676f...57f18b) = the file on disk, and the same
+    provenance set of 30 engine files, every one equal to the file on disk now. SCORE_STE.json's 13 input hashes
+    equal the files on disk.
+1.4 The variants are the frozen ones, with the frozen (lA, pF, pS); ORDER on indices 0..102 at E070, E100, E140,
+    KE03, KE3 and on the 26 multiples of 4 at E080, E110, E125; none in part F. As frozen.
+1.5 DEVIATIONS_STE D1 (the computer slept). ACCEPTED: timing only. Evidence:
+    - each of the six logs has a monotone clock, exactly one "continuation" line and one "===" line per variant, no
+      "exists" line (the driver's skip never fired), no error line, and an empty stderr file;
+    - one gap per worker, from 16:52:54-16:53:43Z to 17:35:24-17:36:51Z (2501-2591 s);
+    - for every output, utc + sec equals the file's write time to 0-6 s, so no file was written twice and none by a
+      second process;
+    - the six ORDER rows that straddle the sleep (sec 2501-2591; random5/6/7 and one mixed start) end on the same
+      Phi-only minimum as their neighbours;
+    - nothing in the path (ste_run.py, record3, the L-BFGS minimiser) reads a clock except for log stamps and "sec".
+    D1 says the tightening step was never triggered: confirmed (no row has a first_stop).
+1.6 Notes, no effect: ste_score.py carries K1's M_h and Check ST's six held-direction values as typed numbers. The
+    six equal the ST files to every digit. Its K1 value is 124.75413983006513 against the stored record's
+    124.75413983823896 (8e-9 GeV), and it measures the 0.5 GeV clause from that number where the protocol writes
+    124.754: 0.94352 against 0.94366 GeV. No label can turn on that.
+
+=====================================================================================================================
+2. LABELS, PREDICTIONS AND THE NOTE'S NUMBERS (ref_labels_ste.py; from out/STE_*.json only)
+=====================================================================================================================
+2.1 Flags re-derived from the records (N3 rebuilt from its three parts and the window from the number; E_ud within
+    1e-9 of the target; OR from the rows, with every D5 end required to sit at V(D5) to 1e-9 and no end below it):
+      E070 E080 E100 E110 E125 E140 KE03 KE3: six flags hold, OR holds, PASS. FE020: six hold. FE045: N3 fails
+      (121.695 GeV, 0.505 below the window), the other five hold.
+    Lever: max |M_h - 124.754| = 0.944 GeV (E070) > 0.5; span with K1 1.0306 GeV; reference span 16.0812 GeV over the
+    seven held-direction values; ratio 0.064 -> MIXING-REDUCES. pS INERT-AT-FIXED-MIXING true; LAMBDA_N
+    INERT-AT-FIXED-MIXING true. Q1 T, Q2 F, Q3 T, Q4 T, Q5 T, Q6 T, Q7 F. All as claimed, and equal to SCORE_STE.
+2.2 Section 10's tables and bullets against the files. I checked every entry of the three tables, the 10.0 bullets,
+    10.1, 10.2, 10.4, and the numbers in 10.5 and 10.6. Everything agrees except:
+    - 10.3 part E, "lowest Hessian level" at pS = 0.7: the file has 0.028247, which is 0.0282, not 0.0283.
+    - 10.5 "M_WR/m_R and M_3 rise by 70 %": +74 % and +72 % (1.6699/0.9578, 5.536/3.227).
+    - 10.4 Q7: both part-F points fail the 1.5 GeV clause (FE020 is +2.06 GeV from K1 with the six flags holding;
+      FE045 is -3.06 GeV and fails the window). The note gives only the second reason.
+    Wording only: 10.3 part F "the window's upper end in pF is near 0.42": M_h meets the window's LOWER edge there
+    (0.4209, linear in ln pF between 0.3 and 0.45); say "the passing interval in pF ends near 0.42".
+    Consistency with section 9's mixing-held table: K1's tan beta and M_WR/m_R are 0.56448 and 1.14448, so section
+    10's 0.564 and 1.144 are right and section 9's 0.565 and 1.145 were rounded from four-digit numbers.
+
+=====================================================================================================================
+3. INDEPENDENT RECOMPUTATION (ref_ste.py; does not import ste_run.py) [referee]
+=====================================================================================================================
+My boundary: glhr_lib's R.c0 with (lA, pF, pS) as numbers, my own tied completion; glhe_lib.LN poisoned to 777 in
+the solves and ORDER runs. Against the engine's own boundary (c0_of with LN set) at four points: max difference 0.0.
+3.1 The four equations by another formulation and another solver, at E070, E140 and KE03:
+    (1) nested: my own Newton (finite-difference Jacobian, Broyden updates) on (a, y, s) at fixed t, then
+        g(t) = E_ud - target scanned at t = 0.5, 0.65, 0.8, 1, 1.25, 1.5, 1.75, 2 and brentq on the sign change;
+    (2) MINPACK lm (the check uses hybr) on the four equations from (0.9 a, y + 0.03, 1.2 s, 0.6) and
+        (1.1 a, y - 0.03, 0.8 s, 1.9);
+    (3) the inner fit at the root t from 0.6 a, 1.5 a, (y + 0.08, s/2), (y - 0.08, 2 s).
+       point  root t (mine)        minus the check's (t, a)   lm, two starts   inner, four starts   sign changes
+       E070   1.2670130127083      +1.0e-13, +1.4e-13         same to 1.4e-13  same to 3.8e-12      1
+       E140   0.7036507166590      +5.1e-14, +1.8e-13         same to 1.8e-13  same to 7.4e-13      1
+       KE03   1.0187925941236      +5.5e-14, +2.5e-13         same to 2.5e-13  same to 2.2e-12      1
+    E_ud(t) - target is monotone increasing over the whole of t = 0.5-2 at all three (the amplitude runs 0.38 to 24
+    across that range). So on the branch connected to K1 the root is unique within GL-JN4's own bounds on the b84
+    factor (0.5, 2), and the three fit conditions have no second root within 40-50 % in amplitude or 0.08 in y.
+    Not searched: t outside (0.5, 2), and branches not connected to K1 (the note's last limit stands).
+3.2 The record at my roots (gljn2_eng.record2 and the parity control):
+       E070  M_h with dK1 125.69766237 (check ...6239), without 124.651002, k 0.9578451828, six flags
+       E140  125.17819721 (check ...9719), 130.122838, k 1.6698785299, six flags
+       KE03  127.20601769 (check ...1769), 131.055449, k 1.5638992458, six flags
+    (iv), tan beta, the Hessian's lowest level and E(m_R) agree to all printed digits.
+3.3 ORDER with my own starts (random vectors in chosen blocks and kicks of D5 or its mirror by 0.3 or 1.0 of a random
+    block vector; seeds 7724010x; none of them is in order_starts):
+       E070, at the record's coefficients (m_R; EXT), 21 starts: 10 end on D5 or its mirror (within 5e-14 of
+             V(D5) = +2.8331e-3), 8 on the Phi-only minimum at +2.4204e-3 above it (the check's value), 3 on a
+             Sigma-only end at +7.78e-3 above. None below D5.
+       E070, at the scale where the D5 quartic crosses zero (0.8409 m_R on the engine's one-loop running continued
+             below m_R, ref_lib.run_below; the engine's "M1-below" convention), 20 starts: 7 on D5 (|V| < 1e-14),
+             10 on the Phi-only minimum at +4.909e-3, 3 on the Sigma-only end at +9.27e-3. None below D5.
+       E140 (M1; mu_e = 1.491 m_R), 36 starts: 25 on D5 or its mirror (|V| < 6e-14), 11 on the Phi-only minimum at
+             +4.0891e-3 (the check's value). None below D5.
+    OR at E070 and E140 CONFIRMED on these samples. Disclosure: run 1 of each search at the record's coefficients
+    stopped at its eighth start on a bug of mine (a start-name parser); the seven finished rows are kept
+    (REFORDER_E070gw, _E140gw) and the searches were rerun with other seeds (..gw2). The counts above are the sums.
+3.4 Scale rows and the engine's other conventions (gljn4_eng.margin3 called on my solutions; KE3 on the check's
+    stored solution). Window 122.2-128.2; "with room" 123.2-127.2 (GL-JN4's N3R).
+                  V0       V1 (other GW conv.)  V2 (exact)  V3       B recomputed at mu' = 0.5 ... 2 m_R
+     K1 (stored)  124.754  124.705              124.712     124.663  122.97 123.64 124.16 124.69 125.55 126.37 127.83
+     E070         125.698  125.398 (M1-below)   125.767     125.468  123.32 124.31 125.02 125.70 126.74 127.67 129.23*
+     E140         125.178  123.834 (EXT)        125.164     123.819  123.56 123.57 123.71 123.92 124.34 124.82 125.86
+     KE03         127.206  126.530 (EXT)        127.192     126.515  125.67 126.01 126.29 126.56 127.02 127.46 128.27*
+     KE3          123.669  123.444 (M1-below)   124.693     124.480  121.53* 122.36 123.01 123.67 124.73 125.72 127.48
+     (* outside the window.) KE03 also: M_t + 0.30 GeV 127.962; alpha_s - 0.0009 128.163 (inside by 0.04 GeV).
+     With B and v held the rows are flat: E070 125.19-127.56, E140 124.80-126.27, KE03 127.17-127.69, KE3
+     123.63-125.19. At KE3 the exact-spectra variant is 1.02 GeV above V0 (K1: 0.04 below), flagged usable.
+3.5 The dial (one spot check, E140): the same four equations with the factor on b86 (and its partner) in place of
+    b84. Root t86 = 1.420949 (1/t86 = 0.703755 against t84 = 0.703651), a t86 = 0.962677 against a = 0.962689.
+    M_h with dK1 125.17793 against 125.17820 GeV; k 1.6698789 against 1.6698785; six flags. The dial is immaterial
+    (0.0003 GeV), as it must be once the amplitude is re-solved and b85, b93 are negligible.
+
+=====================================================================================================================
+4. THE POINTS I WAS ASKED TO TEST
+=====================================================================================================================
+4a. The dK1 correction.
+  What I found (ref_analysis_ste.py; stored numbers only, plus the scale rows of 3.4):
+  (1) dK1 is a logarithm of M_WR over the matching scale. Over all eleven records (K1 and the ten variants)
+      dK1/K = 0.587 ln(k / 1.033), k = M_WR/m_R, with a largest residual of 0.013; over the seven map points
+      0.575 ln(k / 1.032), residual 0.007. It vanishes where the matching scale sits at M_WR.
+  (2) K1's own stored scale row (GL-JN4, M_c1_it1.json) shows the same thing at one boundary: at mu' = 0.5, 0.7,
+      0.85, 1, 1.25, 1.5, 2 m_R, dK1/K = +0.61, +0.30, +0.16, +0.057, -0.072, -0.17, -0.31, and M_h WITHOUT dK1 =
+      133.13, 130.39, 128.33, 126.23, 122.62, 118.81, 110.29 GeV. The formula without dK1 is the one the record
+      already withdrew as not scale-stable (GL NOTE s.7.2, at GL-EB's point: "138 to 78 GeV for mu = m_R/2 to
+      2 m_R"; s.7.3, record-level finding 1).
+  (3) The map at fixed mixing IS that row. Each map point against K1's own row read at the same M_WR/mu
+      (x_eq = 1.1445/k):
+        pS    k       x_eq   M_h without dK1: map, K1's row   dK1/K: map, K1's row   with dK1: map, K1's row (B held)
+        0.7   0.958   1.195  124.65  123.35                   -0.037  -0.046         125.70  124.88
+        0.8   1.049   1.091  125.41  124.82                   +0.010  +0.006         125.14  124.82
+        1.0   1.248   0.917  127.19  127.35                   +0.104  +0.112         124.67  124.74
+        1.1   1.352   0.847  128.05  128.37                   +0.150  +0.164         124.69  124.72
+        1.25  1.510   0.758  129.17  129.55                   +0.218  +0.244         124.88  124.73
+        1.4   1.670   0.685  130.12  130.57                   +0.284  +0.321         125.18  124.75
+      Over the map's range of M_WR/mu, K1's own row without dK1 moves by 7.2 GeV; the map's "without dK1" moves by
+      5.5. So the rise of the uncorrected mass with pS is not a second dependence on pS: it is the known scale
+      dependence of the uncorrected formula, met because pS moves M_WR against a matching scale that stays at m_R.
+  (4) At a matching scale tied to M_WR (mu = M_WR/1.1445, K1's own ratio; interpolated in my scale rows):
+        E070 (mu = 0.837 m_R): 125.49 (B held), 124.96 (B at mu'), 127.20 (without dK1)
+        K1   (mu = m_R):       124.75,          124.69,            126.23
+        E140 (mu = 1.459 m_R): 124.82,          124.75,            125.80
+      Spans over pS = 0.7, 0.9, 1.4: 0.73 GeV (B held), 0.27 GeV (B at mu'), 1.40 GeV without dK1 (against 5.5 GeV at
+      mu = m_R). The flatness survives without leaning on a large dK1, and is tighter.
+  (5) What is NOT flat to 1 GeV is the convention at the high end. At E140 the engine's two GW conventions differ by
+      1.34 GeV (125.18 against 123.83; K1: 0.05 GeV; E070: 0.30; KE03: 0.68). In the other convention the three
+      points fall monotonically, 125.40, 124.70, 123.83 GeV (span 1.56), with no shallow minimum.
+  Answers.
+  - Property of the model or of one correction? Of the model, to about 1.5 GeV in any convention I ran. The
+    correction is doing the job it was introduced for. The note's "leans on dK1 ... whether structural or an accident
+    of one matching is not shown" can be replaced by (1)-(4).
+  - What the record says about dK1: K1 has +0.057 K (-1.48 GeV); GL-HR's L1 boundaries +0.02 to +0.075 K (-0.4 to
+    -2.1 GeV); "the large shift is specific to B1's strong-limit corner" (+0.16 to +0.24 K, a 14 GeV shift there).
+    Check BV confirmed the formula against the direct one-loop matching at m_R (124.56 against 124.75 GeV at K1,
+    where dK1/K is 0.057); away from m_R its direct row runs 122.00, 124.56, 126.16 GeV at 0.5, 1, 2 m_R. Every
+    benchmark record of GL-JN2, 3, 4 has dK1/K between 0.040 and 0.057.
+  - Is +0.28 inside anything tested? As the central value of a benchmark's N3 flag: no. Five of the ten variants
+    (E100, E110, E125, E140, KE03: +0.10 to +0.28) exceed the dK1/K of every benchmark record and of GL-HR's L1
+    boundaries; the only earlier records of that size are GL-EB's corner points, which the record treats as
+    marginal ("at the lower edge and inside the remaining theory error"). As a scale variation: yes,
+    K1's own row has +0.30 at 0.7 m_R, and there the record's two readings already differ: B held 124.74, B at mu'
+    123.64, and BV's direct one-loop row gives about 123.2 at that scale [ESTIMATE: 122.00 and 124.56 at x = 0.5
+    and 1, log-interpolated]. So at pS = 1.25-1.4 "M_h with dK1 = 124.9-125.2" carries a convention spread of
+    1.3-1.6 GeV that K1 does not have. Both conventions stay inside the window.
+  - Should the label stand on the with-dK1 number alone? MIXING-REDUCES stands on any of them: with dK1 1.03 of
+    16.08 GeV; without dK1 5.47 of 20.10 GeV (ratio 0.27); other convention 1.56 GeV at three points; tied scale
+    0.3-0.7 GeV. MIXING-ABSORBS fails on all of them. The two INERT labels use N3 as the record defines it (dK1
+    included); without dK1 E125, E140 and KE03 would be outside (129.17, 130.12, 131.06), and that number is not a
+    usable estimate (2).
+
+4b. ORDER at the EXT points.
+  - The record's N2 is "the pair {D5, mirror} is the lowest orbit found on the unit sphere" at the GW coefficients,
+    and N1 admits "W1's convention M1, else the extended convention EXT at the matching scale" (GLJN4_PROTOCOL
+    s.1). At an EXT point the coefficients are those at m_R, where the D5 quartic has not yet crossed zero. By the
+    letter the flag is defined there and holds.
+  - Precedent: one. GL-JN's C2 was EXT with a D5 quartic of +8.3e-5 at m_R and its ORDER counted (36 starts).
+    GL-JN4's K1 and K2 are M1 (crossing at 1.02 m_R). Check IC ran ORDER at eleven variants, all M1. Check ST ran
+    it at T1, L03r, L2, L3, all M1; its EXT points W070, W080 had none. Check ST-R ran it at R100 only (M1). So
+    Check ST-E is the first ORDER at EXT points since GL-JN, and the first where V(D5) at the search scale
+    (2.83e-3, 1.18e-3, 1.38e-3 at E070, E080, KE3) is of the size of the gap to the next end (2.42e-3, 3.69e-3,
+    3.04e-3). At E070 V(D5) exceeds the gap.
+  - What it means: at m_R the tree quartic is positive everywhere, so "D5 lowest on the sphere" is not yet the
+    Gildener-Weinberg statement (D5 is the ray on which the quartic vanishes while it is positive elsewhere). That
+    statement lives at the crossing scale. I ran it for E070 (3.3): the crossing is at 0.841 m_R, D5 and its mirror
+    are lowest there in 20 starts, and the Phi-only minimum sits 4.9e-3 above, the size of K1's gap (4.6e-3). So
+    the flag means at E070 what it means at K1, on my sample. The gap of 2.4e-3 read at m_R understates it: at
+    the crossing scale the gap is not shrinking towards pS = 0.7 as the check's table suggests (4.6e-3 at K1,
+    then 3.7e-3 and 2.4e-3 read at m_R at pS = 0.8 and 0.7).
+  - Not done: the same at E080 and KE3 (smaller V(D5), larger gap at m_R; I expect the same), and a comparison of
+    the one-loop depths of the two minima.
+
+4c. Margins. No new point has K1's standing on the scale row except E140 (3.4):
+    E070 leaves the window at 2 m_R by 1.03 GeV (129.23); K1 is inside there by 0.37.
+    E140 is inside throughout (123.56-125.86), and inside "with room" in all four conventions.
+    KE03 leaves at 2 m_R by 0.07 GeV (128.27); its V0 (127.206) is outside "with room" by 0.006 GeV; M_t + 0.30 and
+         alpha_s - 0.0009 leave it inside by 0.24 and 0.04 GeV.
+    KE3  leaves at 0.5 m_R by 0.67 GeV (121.53).
+    This is the pattern (3) predicts: at fixed mixing a point with larger M_WR/m_R behaves like K1 read at a lower
+    scale, so the row shifts and one end falls out. V4-V7 were run at KE03 only (V4, V7).
+
+4d. What is held.
+  - E_ud(m_R) is one quartic coupling: in all eleven records E_ud = -(sqrt 3 / 8) c86(m_R) and E_00 = c84(m_R)/4 to
+    ten digits, and c86(m_R) = -0.1305295826 at every variant. "The mixing held" is "c86(m_R) held".
+  - The other entries: E_00 runs from -2.55e-4 (pS = 0.7, +13.7 % on K1) to -1.88e-4 (pS = 1.4, -16.1 %); +15 % at
+    KE03, -14 % and +21 % in part F. E_10 1.8e-6 to 5.6e-6, E_11 1.5e-5 to 1.9e-5. |E| - E_ud is 6e-7 to 1.3e-6,
+    so |E| is constant to 1.5e-5 relative. Holding |E| instead of E_ud would move M_h by about 3e-4 GeV [ESTIMATE
+    at 19 GeV per unit of ln |E|, from W140 against E140]. Immaterial.
+  - What the dial does: across the pS map c86(m_R) = -0.135 a to 0.4 %, with the direction held (Check ST's W
+    points) or not, so there "the mixing held" is, to 0.4 %, "the amplitude held" (a = 0.9627-0.9686; with t = 1 it
+    would be 0.685 at pS = 0.7 and 1.625 at pS = 1.4). The factor depends on lambda_N and pF (-0.140 and -0.130 at
+    lambda_N = 0.3 and 3). b84 does not act on E_ud; it acts on E_00 = c84/4, and through the
+    light state on the amplitude that the top fit needs. So on this slicing the two PQ numbers have exchanged the
+    roles Audit AA gave them: the amplitude carries the Higgs mass, and b84/b86 is what closes the third-family fit
+    at each boundary. Per boundary one PQ number is still fixed by the fit and one by M_h.
+  - Another dial: immaterial (3.5). Another held quantity is not immaterial: holding tan beta (Check ST-R's frozen
+    reading) gives a span of 10.1 GeV. That is the folder's existing result, and section 10 should keep saying
+    which quantity is held wherever it says "inert".
+
+4e. M_WR/m_R = 1.670 at pS = 1.4, and the word "inert".
+  - The band is [0.6, 1.7] m_R. From the last two map points k rises by 1.07 per unit of pS, so N1 fails near
+    pS = 1.43 [ESTIMATE, linear]: 2 % beyond the map's end. The upper end of the passing interval is a flag of the
+    benchmark, not the edge of what was tried. The engine's other convention gives 1.6701 at E140: no relief.
+  - Below 0.7 nothing was run. The points there are EXT with V(D5) at m_R growing (1.2e-3 at 0.8, 2.8e-3 at 0.7).
+  - So what is established is a passing interval of pS at fixed mixing that contains 0.7-1.4 and ends at about
+    1.43: a band a factor of two wide, across which M_WR/m_R moves by 74 %, M_3 by 72 % (-16 % to +44 % on K1's,
+    with f_in held and no neutrino side), tan beta from 0.639 to 0.478, (iv) from +0.026 to +0.045 and c84(m_R) by
+    +14 / -16 %. The note says most of this ("Inert is the flags' word"). Check ST's frozen protocol has the word for
+    it: a band, "no change" (PROTOCOL_ST s.3, INERT-PARTIAL).
+
+=====================================================================================================================
+5. FINDINGS
+=====================================================================================================================
+F1 (MUST) The dK1 bullets (10.0 third bullet; 10.5 second bullet; 10.6 "the flatness leans on dK1").
+   Checked: 4a. Found: the uncorrected mass's 5.5 GeV rise is K1's own scale row (7.2 GeV over the same range of
+   M_WR/mu) and the uncorrected formula is the one the record withdrew; dK1/K = 0.58 ln(M_WR / 1.03 m_R); at a
+   matching scale tied to M_WR the three points agree to 0.3-0.7 GeV; the engine's two conventions differ by
+   1.34 GeV at pS = 1.4 against 0.05 at K1.
+   Required: replace the two bullets by: (a) at fixed mixing pS changes M_WR/m_R, and the uncorrected formula's
+   rise is its known dependence on the matching scale (cite K1's row); (b) dK1 is the logarithm that removes it,
+   0.58 K per unit of ln(M_WR/m_R); (c) [referee] at a scale tied to M_WR the map is flat to 0.3-0.7 GeV; (d) the
+   size of dK1 at the upper end (+0.22 to +0.28 K, and +0.26 at KE03) is beyond that of any benchmark record
+   (0.040-0.057) and of GL-HR's L1 boundaries (at most 0.075), and there the conventions spread by 1.3-1.6 GeV,
+   inside the window. In the table label the row "without dK1" as the record's superseded formula and add the V1
+   values [referee] under it.
+   "Stays within 1.03 GeV" stays, with "in the record's frozen convention".
+
+F2 (MUST) "Passes" needs K1's limits beside it, as DISPOSITIONS_ST F1 required of the tie.
+   Checked: 4c. Found: of the four new points I tested, three leave the window on the scale row (E070 by 1.03 GeV
+   at 2 m_R, KE03 by 0.07 GeV at 2 m_R, KE3 by 0.67 GeV at 0.5 m_R); KE03 is outside "with room" and 0.04 GeV
+   inside under alpha_s - 0.0009. Both lambda_N ends fail the scale row, at opposite ends.
+   Required: add the table of 3.4 [referee] to 10.3; in 10.0 and 10.5 say that every new point passes the seven
+   frozen flags and that none but pS = 1.4 has been shown to have K1's margins; replace 10.6's "no scale row ... at
+   any new point" by the computed rows and "V4-V7 at lambda_N = 0.3 only (two of four); no two-loop or RG-improved
+   matching anywhere".
+
+F3 (SHOULD) ORDER at the EXT points (10.3 last bullet under part E; 10.6).
+   Checked: 4b, 3.3. Found: the flag is defined and holds by the letter; the record has one precedent (GL-JN's C2,
+   V(D5) 34 times smaller); at E070 the search at the crossing scale confirms it with K1's gap.
+   Required: say that pS = 0.7, 0.8 and lambda_N = 3 are the first EXT points with ORDER since GL-JN's C2 and that
+   V(D5) there is of the size of the gap (larger at pS = 0.7); add [referee]: at pS = 0.7, at the scale
+   0.841 m_R where the D5 quartic crosses zero, D5 and its mirror are lowest in 20 starts and the next end is
+   4.9e-3 above; not run at the other two. In the table, mark the gaps at the EXT points as "at m_R".
+
+F4 (SHOULD) What is held (10.1, 10.5, 10.6 first limit).
+   Checked: 4d, 3.5. Found: E_ud = -(sqrt 3/8) c86(m_R) to ten digits; on the pS map the slicing is the amplitude
+   held to 0.4 %; E_00 = c84(m_R)/4 moves by +14 / -16 %; another dial changes M_h by 0.0003 GeV; holding |E|
+   changes nothing.
+   Required: state these; replace "other dials were not tried" by the b86 result [referee] and the reason; add
+   that b84 closes the fit through E_00 and tan beta while the amplitude carries the mixing. "The mixing is held"
+   should read "one entry, E_ud = c86(m_R) up to a factor, is held; E_00 moves by 15 %".
+
+F5 (MUST) The count and the derivation bullet (10.0 last bullet; 10.5 last two bullets). Ruling in section 6.
+   Required: (a) record the ruling: T_hard 7, q C, I1 C. (b) Replace "the light Higgs needs one number from the PQ
+   sector ... plus pF. The Sigma norm need not be derived to get the Higgs mass" by what was shown: over
+   pS = 0.7-1.4 at lambda_N = 1, pF = 0.3, with the third-family fit closed, M_h is a function of c86(m_R) to about
+   1 GeV in the frozen convention (1.6 GeV across conventions); pF and lambda_N act on it directly (0.05-0.075 GeV
+   per 1 % of pF; 3.5 GeV per decade of lambda_N); the portals and the choice of fit were not varied. On the pS
+   map c86(m_R) is the boundary amplitude to 0.4 %, so at a given amplitude M_h does not depend on pS to about
+   1 GeV; closing the fit at that amplitude does (b84/b86 must follow pS), and so does M_WR. What can be dropped
+   is "pS as a separate Higgs lever", not "pS as an input". (c) Reading 1's sentence "the flags depend on one
+   function" is too wide: N1 depends on pS directly (4e). (d) Reading 2's "as in Check ST" should say that Check ST's COMPENSATED was a
+   re-tune of pF to M_h, and that here the compensation follows a rule that is not M_h itself.
+
+F6 (SHOULD) lambda_N (10.0, 10.5).
+   Found: the label is right as frozen. Three things are missing beside it. (a) Section 9's frozen K03: on the
+   benchmark's own rule ((y, s) held) lambda_N = 0.3 at K1's weights fails the window by 0.46 GeV. The present
+   label is for the mixing held and does not undo that. (b) The compensation is small but not zero: t = 1.019 and
+   1.005 move M_h by +0.62 and +0.15 GeV against the held-direction points of Check ST's referee (126.59, 123.52).
+   (c) F2: neither end has K1's margins. Also "3.5 GeV per decade" is 59 % of the window's width; the two ends pass
+   because K1 sits near the middle. At a scale tied to M_WR the effect is 3.7-3.9 GeV [referee], so it is direct
+   and not a scale effect.
+   Required: add (a)-(c) to 10.5's lambda_N bullet.
+
+F7 (SHOULD) "Inert" (status line, 10.0 first bullet, 10.5 third bullet).
+   Found: 4e. Required: wherever the pS label is quoted add "(seven flags; mixing held; a passing interval that
+   ends at pS about 1.43 on the band)", and in 10.6 that with f_in held no variant is a joint point of GL-JN4's
+   kind (DISPOSITIONS_ST F7b's sentence).
+
+F8 (SHOULD) The predictions (10.4).
+   Found: Q1 and Q2 were not blind in substance. The protocol says M_h at E070, E100, E140 was known; with E070 at
+   0.94 GeV MIXING-ABSORBS was already excluded and MIXING-REDUCES needed only the three interior points to stay
+   within 8 GeV. Q5's brackets were set around the earlier referee's estimate. The blind content is Q3 (interior
+   points), Q4 and Q6 (ORDER), Q7.
+   Required: one sentence in 10.4 saying so; correct Q7's reason (2.2).
+
+F9 (SHOULD) Pointers and contradictions with sections 1-9.
+   - The note's header (l.9-11) and "In short" still describe the mixing-held result as "[referee]" and open; 9.0
+     and 9.5 end on "that run is open ... q could be classed inert". Add pointers to section 10 and to the ruling.
+   - Section 8, "the mixing E(m_R), which every one of these numbers acts through": section 10 shows that pF and
+     lambda_N also act directly at fixed mixing. Add a pointer there.
+   - 9.5 "the target is one number, the size of the up-down mixing at m_R": see F5(b).
+
+F10 (MINOR) Numbers: the three slips of 2.2 (0.0282; +74 % and +72 %; Q7's reason) and the "upper end in pF"
+   wording.
+
+F11 (MINOR) Process: ste_score.py holds typed copies of K1's M_h and of Check ST's values (1.6); read them from the
+   files next time. 10.1 "solved in one continuation step" is accurate (every path has one entry).
+
+=====================================================================================================================
+6. THE COUNT: RULING
+=====================================================================================================================
+T_hard stays 7. Separately:
+
+q (pS): unchanged, class C. Reasons, in the record's terms.
+ (a) Audit AA's frozen rule: "where two classes fit, take the more conservative (order C/X > D > T > R)". The
+     protocol itself says two readings fit. That alone gives C. DISPOSITIONS_AA declined reductions of this kind
+     ("all of them by readings, none by a tie the record proves"), and DISPOSITIONS_ST F5(a) applied the same rule
+     to the tie.
+ (b) Class R was given operational content by Check IC: the item is changed, every other listed item is held, and
+     only (a, y, s) are re-solved. Here a listed class-X item, b84/b86, is re-solved by -30 % to +27 %. This
+     folder's first frozen protocol has the word and the consequence for that: COMPENSATED, "no change (... a number
+     traded against pF)" (PROTOCOL_ST s.3). The trade is governed by a rule instead of an M_h re-tune, but holding
+     c86(m_R) holds M_h to 1 GeV, which is the check's own result; it is a re-tune by proxy of the number that the
+     record traces to an upstream light-Higgs fit (GL NOTE s.7.13, "the Higgs flag is by construction").
+ (c) Reading 1 is a change of Audit AA's table, not a result inside it. Stated in boundary numbers (4d), the
+     mixing-held slicing is: hold the PQ amplitude (to 0.4 %) and solve b84/b86 from the third-family fit. Audit
+     AA's frozen table has it the other way round: the amplitude is the number that "closes the third-family fit"
+     (class T) and b84/b86 is "the Higgs lever" (class X). On AA's assignment q is a lever of 16 GeV (Check ST,
+     frozen); on the swapped assignment it moves M_h by 1 GeV (this check). Which PQ number is called the lever is
+     a reading; per boundary one of the two is fixed by the fit and one by M_h on either, so the PQ sector's own
+     count is the same on both, and the only thing the swap moves is the word "inert" onto pS. That is (a) again.
+ (d) On the swapped assignment the benchmark still depends on pS. The fit closes only if b84/b86 is given as a
+     function of pS (0.0184 at 0.7, 0.0102 at 1.4); pS sets M_WR/m_R (0.96-1.67 over the map) and with it M_3,
+     tan beta and (iv); and flag N1 ends its range near 1.43. Class R is for an item over whose range the benchmark
+     survives as a convention: Check IC's eleven variants moved M_h by at most 0.72 GeV, M_WR/m_R and M_3 by 0.03 %
+     and tan beta by 2 % (its stored records). pS at fixed mixing moves M_WR/m_R and M_3 by over 70 % and has a
+     passing band; PROTOCOL_ST s.3 wrote "no change (a band ...)" for that case.
+ (e) The evidence is seven flags at six points. Three of the four points I tested lack K1's margins (F2).
+ On DISPOSITIONS_STR F1 ("the run that could make q inert"): that sentence named a possibility. PROTOCOL_STE then
+ froze two readings and asked for a ruling. Under (a)-(c) the possibility is not realised.
+
+lambda_N (I1): unchanged, class C.
+ (a) The two ends pass, with ORDER, on the mixing-held slicing only. On the benchmark's own rule, frozen, the lower
+     end fails the window (STR K03, 121.74 GeV). On the held direction, which is Check IC's own procedure, the two
+     points exist post hoc and without ORDER (DISPOSITIONS_ST F4), and DISPOSITIONS_AA M2 does not admit post-hoc
+     evidence for R. Two classes fit; the rule gives C.
+ (b) R is "a convention, not a lever". lambda_N moves M_h directly by 3.5 GeV over its band, more than half the
+     window, with no compensation available at fixed mixing. It passes because K1 sits mid-window, and at
+     lambda_N = 0.3 the pass has 0.04 GeV of room under alpha_s and none on the scale row.
+ The clean test for I1 remains open: Check IC's procedure (direction held, a, y, s re-solved, ORDER) at
+ (0.3, 0.09, 0.27) and (3, 0.9, 2.7). Given (b) I would not expect it to move I1 to R under a careful reading.
+
+What is right, since neither reading is. The result belongs in the lever list, not the item list.
+ DISPOSITIONS_AA's line "Hard items that move M_h: pF, q, portals, b84/b86, D3, D4 (I1 not computed)" should become
+ (D3 already went to R in Check IC): "pF (directly, and through the mixing); the portals; D4; ONE combination of q
+ and b84/b86, namely c86(m_R), to about 1 GeV over pS = 0.7-1.4 [Check ST-E, frozen, with ORDER]; I1 weakly
+ (3.5 GeV per decade, direct)." That is one lever fewer, with T_hard unchanged at 7. If the author wants the count
+ itself to follow, the route is a re-audit of AA's list with the PQ item restated at m_R and a rule for which
+ low-energy conditions may be held; that is a decision about Audit AA, and Check ST-E does not make it.
+ 5 is excluded on every reading.
+
+=====================================================================================================================
+7. WHAT STANDS
+=====================================================================================================================
+ - The freeze, the order of events, D1 and D2.
+ - The three frozen labels and the seven predictions as scored.
+ - Every number of 10.3 except one rounding; the roots at E070, E140, KE03 by another formulation, solver and
+   starts; uniqueness of the root in t over (0.5, 2).
+ - OR at E070 (also at the crossing scale) and at E140, on 41 and 36 more starts.
+ - "With the mixing held pS moves M_h by about 1 GeV": confirmed, robust to the dial, to dK1 on or off as far as
+   the label goes, and tighter (0.3-0.7 GeV) at a matching scale tied to M_WR.
+ - "pF is not inert at fixed mixing" and "nothing here predicts M_h".
+
+=====================================================================================================================
+8. WHAT I DID NOT CHECK
+=====================================================================================================================
+ - E080, E100, E110, E125, KE3, FE020, FE045 were not recomputed from scratch (E100 was by the earlier referee; KE3's
+   boundary was rebuilt and its record re-entered through margin3 only).
+ - ORDER: no rerun of the check's 103 starts; my samples are 20-36 starts per point; no plane scan; nothing at E080,
+   E110, E125, KE03, KE3; the crossing-scale search at E070 only; no one-loop depth comparison of D5 and the
+   Phi-only minimum.
+ - Margins: V4-V7 at KE03 only, and only V4 and V7; no scale row at E080-E125 or in part F.
+ - No direct one-loop matching (audit HA / Check BV) at any new point: the figure in 4a is an estimate from K1's BV
+   row. No two-loop or RG-improved matching (BV, RI, LD), no inflation checks (VC, IH).
+ - The neutrino side (N5, N6) at any new point; f_in is K1's throughout.
+ - Check IC's four inert items at the new points; the b85 and b93 dials; t outside (0.5, 2); solution branches not
+   connected to K1.
+ - Whether E_ud = -(sqrt 3/8) c86(m_R) is an identity of the engine: verified numerically on eleven records, not
+   derived.
+ - pS below 0.7 and above 1.4 (the 1.43 is a linear extrapolation).

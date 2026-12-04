@@ -1,0 +1,173 @@
+REPORT PX2 - completing the after-inflation computation for D5, case A (3 Dec 2026)
+Scoping, pre-registered (PROTOCOL_PX2.txt, frozen 2026-12-03T11:31:56Z, prefix sha256 9ed253a1...985c; px2.py
+b99c7bb3...6912; PX2_FREEZE_WITNESS.txt). Three runs (DEVIATIONS_PX2.txt):
+ run 1 (px2.py, frozen): T1 tables, all controls; its T1 cells were lost to a wall-time artefact (V1).
+ run 2 (px2_run2.py, smooth T1 interpolant, guard 240 s): seven central cells on the oscillating background, then
+   stopped for run time under the machine's load (V2).
+ run 3 (px2_run3.py): T3/T4 on the averaged background with T1, plus a measured oscillating-background correction;
+   the word is scored on the corrected margins (V2 - a change of the frozen central construction).
+Outputs: px2_run1_output.txt, px2_run2_output.txt, px2_run3_output.txt, px2_output.json (run 3's driver, all rows),
+px2_summary.py -> px2_summary_output.txt (tables), diag/ (unscored diagnostics). NOT REFEREED. N = spectral_route_2026-09/notes/.
+
+LABEL: PX2-NARROWS (frozen rule s.5, scored by score() in run 3 on the oscillating-corrected margins; DEVIATIONS V2)
+ - Central (reading ii, alpha_th 0.03, T1 on, oscillating background via the measured correction): non-empty at every
+   H_*; window T_RH ~4e10 GeV up to the T_sp ceiling (2.49-2.64e11 GeV).
+ - Full pessimistic (reading iii, alpha_th 0.01, T1, oscillating correction): a sliver at the ceiling only, at H_* 0.3468,
+   0.38, 0.42 (margins +33.0, +14.9, +1.9); EMPTY at H_* 0.4515 (ceiling margin -8.9).
+ - The same cells on the averaged background without the correction give PX2-HOLDS (pessimistic ceilings +67.8, +46.8,
+   +31.6, +19.1). HOLDS vs NARROWS is therefore decided by the oscillating-background correction at H_* 0.4515, where
+   the corrected ceiling margin (-8.9) is about two resolution steps from zero (one bisection step = +-2.2 % in u = +-4
+   in margin; rho is quantised in the same steps; with rho = 0.937, the largest measured ratio, it is -5.1).
+   What is robust: under all pessimistic choices together the window shrinks to at most the last ~20 % below the
+   ceiling (T_RH >~ 2.1-2.5e11 GeV) and closes at the upper end of the H_* window.
+
+In one paragraph: the heavy states' curved one-loop R-terms (T1), the piece S4 feared could move xi_eff by ~0.01, are
+small: along the valley they shift xi_eff by at most 6e-4 (a <= 0.9 m_R, |R| <= 0.4 m_R^2) and during inflation by at
+most 1.8e-3 (R = 12 H_*^2); they move h_crit by at most one bisection step. What narrows the window is the combination
+DISPOSITIONS_PIX S2 left unrun: F2 reading (iii) and slow thermalisation together cut u by ~68 % at 1e11 (320 -> 104
+at H_* 0.4515; each alone ~35-40 %), and the oscillating background takes another ~14 %. Central edge: between 3e10 and 1e11 at every H_* (interpolated 3.5/3.8/4.1/4.4e10 GeV for
+H_* 0.3468/0.38/0.42/0.4515 m_R). Pessimistic edge: 2.1/2.3/2.5e11 GeV, none at 0.4515.
+
+1. CONTROLS (all hard controls PASS)
+ C1 SMR h_crit at RI_k1 H_* 0.35 / 0.42: 1.6784e13 / 1.7693e13 GeV (= PIX's, rel 0).          [run 1]
+ C2 IH-R k = 1: B(H_max = 1.2195451e10) = 179.996.                                              [run 1]
+ C3 referee's repaired osc (reading i, |R|, no T1), H_* 0.42: 1e11 h_crit 0.6528 m_R margin +290.2; 1e10 0.3918,
+    -7.5 - both identical to referee_pix.                                                       [run 1]
+ C4 referee's F2 (ii) averaged cells: 1e11 +193.7 (0.3468), +149.6 (0.4515); ceiling +385.9 (0.4515) - identical.
+ C5 T1's valley vs PIX's X1a valley at R = 0, 0.04, 0.1, 0.2: max rel difference 0 on 176 common nodes.
+ C9 dVR gradient vs central differences: 1.8e-11 (max |g| 7.6e-3).
+ C6 (soft) T1 at a -> 0: delta0 = -0.0086150 = scalar +1.7206e-4 (SMR +1.643e-4, +4.7 %) + vector -0.0087869 (SMR
+    vector+fermion -0.008784, +0.04 %) + fermion -2.3e-7. PASS. (RI k = 1's xi_eff carries -0.011873 at the matching
+    scale; the difference is xi's running and is not touched.)
+ C7 (soft) envelope: first order vs re-minimised: 0.19 % (R 0.1, a 0.2), 0.19 % (0.1, 0.5), 0.22 % (0.1, 0.9),
+    0.86 % (0.4, 0.5). PASS.
+ C8 (soft) AVG0 at 1e11 = C4 (same construction). PASS by construction (AVG0's 1e11 cells are C4 in run 3).
+
+2. T1 - HEAVY STATES' CURVED ONE-LOOP R-TERMS ALONG THE VALLEY
+ Construction (PROTOCOL 2.1): x = 1, convention H (234 heavy scalars, 9 heavy vectors, 3 heavy Weyl fermions), scalar
+ shift (xi - 1/6) R per field (triplet blocks R, L: xi = 0 -> -R/6; bidoublet P and Sigma S: xi = 1/6 -> 0), vectors
+ and fermions as the record's V1_shifted; on the tree valley (envelope, C7); mu = m_R.
+ At a -> 0 it reproduces the thresholds already in xi_eff (C6). Beyond a^2 and beyond linear R:
+   dxi_valley(a; R) = dW / (R a^2 / 2):
+     R (m_R^2)   a = 0.1      0.3        0.5        0.7        0.9        1.2        1.5
+     -0.10      +6.3e-5    +4.3e-5    -6e-6      -8.8e-5    -2.11e-4   -5.1e-4    -1.09e-3
+     -0.04      +2.4e-5    +4e-6      -4.6e-5    -1.29e-4   -2.54e-4   -5.6e-4    -1.14e-3
+     +0.04      -2.8e-5    -4.8e-5    -9.9e-5    -1.84e-4   -3.11e-4   -6.2e-4    -1.21e-3
+     +0.10      -6.7e-5    -8.8e-5    -1.39e-4   -2.25e-4   -3.54e-4   -6.7e-4    -1.26e-3
+     +0.20      -1.33e-4   -1.54e-4   -2.07e-4   -2.95e-4   -4.26e-4   -7.5e-4    -1.35e-3
+     +0.40      -2.67e-4   -2.89e-4   -3.44e-4   -4.36e-4   -5.74e-4   -9.1e-4    -1.54e-3
+   The a-dependence comes from the heavy triplet scalars (their -R/6 shift); the vector part is quadratic in a to
+   ~2e-6. Sign: slightly destabilising (dxi < 0) for R > 0.
+ Inflation (small a): dxi(R) = c(R)/R - delta0 = -2.6e-5 (R 0.04), -6.5e-5 (0.1), -1.3e-4 (0.2), -2.6e-4 (0.4),
+   -5.4e-4 (0.8), -1.14e-3 (1.6), -1.81e-3 (2.4). At the end of inflation (R = 6 H_end^2 = 0.17-0.22 m_R^2, E model)
+   dxi = -1.1 to -1.4e-4; at H_* (R = 12 H_*^2 = 1.44-2.45 m_R^2) -1.0 to -1.8e-3 (~1 % of xi_eff; SMR Q2's inflation
+   survival with xi_eff ~0.155 is not affected at that level - not recomputed).
+ Effect on the cells: sigma_BD/H_end 0.1200 -> 0.1203 (0.3468), 0.1201 -> 0.1205 (0.4515); h_crit changes by 0 or one
+ bisection step: T3C (averaged) vs the same cell without T1: 0.3468 1e10 0.2859 vs 0.2890 m_R (margin -77.3 vs -74.7);
+ 1e11 0.5546 vs 0.5546 (+192.0 vs +193.7); 0.4515 1e10 0.2986 vs 0.3019 (-91.3 vs -88.9); 1e11 0.5793 vs 0.5856
+ (+140.4 vs +149.6). T1's size in margin: 0-9 units, i.e. ~1-3 % in u. S4's "~0.01 in xi_eff" band is closed:
+ the actual band is <= 6e-4 where the decision is made.
+
+3. T2 - THE RG SCALE FOR R < 0
+ Central prescription mu^2 = h^2 + |R| + T^2 (referee's repair). It is used in every oscillating-background cell
+ (C3, run 2's seven T3C cells); C3 reproduces the referee's repaired numbers exactly. The variant mu^2 = h^2 + max(R, 0)
+ + T^2 (T2V) was NOT run (dropped for run time, DEVIATIONS V2). Under the averaged background (R > 0) all
+ prescriptions coincide; run 3's T3/T4 cells therefore do not depend on T2. T2's variant size: not measured.
+
+4. T3 - CENTRAL AND FULL PESSIMISTIC AT RI k = 1
+ Margins (u - ln(1+u) - 3 N_obs) on the averaged background (run 3, T1 on, 10-step bisection) and, in brackets,
+ corrected for the oscillating background (u x rho^2, rho = 0.9268 = the smallest measured h_crit(osc)/h_crit(avg);
+ pairs 0.9268-0.9369, DEVIATIONS V2):
+ CENTRAL (ii, alpha 0.03)  1e10            3e10           1e11            1.5e11          2e11            ceiling
+   H_* 0.3468          -77.3 [-91.1]    +3.7 [-21.7]   +192.0 [+139.7] +291.7 [+225.3] +380.8 [+301.7] +472.6 [+380.5]
+   H_* 0.38            -83.6 [-96.5]    -4.1 [-28.5]   +168.5 [+119.5] +261.8 [+199.6] +345.3 [+271.3] +431.4 [+345.1]
+   H_* 0.42            -87.9 [-100.2]  -15.5 [-38.3]   +152.9 [+106.1] +242.0 [+182.6] +321.8 [+251.0] +391.5 [+310.8]
+   H_* 0.4515          -91.3 [-103.2]  -21.7 [-43.6]   +140.4 [+95.3]  +226.3 [+169.0] +303.1 [+234.9] +370.1 [+292.5]
+   h_crit (m_R, avg)    0.286-0.299     0.388-0.405    0.555-0.579     0.625-0.653     0.682-0.712     0.736-0.760
+ PESSIMISTIC (iii, alpha 0.01)
+   H_* 0.3468         -148.3 [-151.9] -124.6 [-131.8]  -54.8 [-72.1]   -15.1 [-38.1]   +24.2 [-4.4]    +67.8 [+33.0]
+   H_* 0.38           -150.1 [-153.5] -127.0 [-133.9]  -62.9 [-79.1]   -25.8 [-47.3]   +11.0 [-15.8]   +46.8 [+14.9]
+   H_* 0.42           -151.9 [-155.0] -130.5 [-136.8]  -70.7 [-85.8]   -33.0 [-53.5]    -1.8 [-26.8]   +31.6 [+1.9]
+   H_* 0.4515         -152.9 [-155.9] -133.3 [-139.3]  -74.9 [-89.5]   -38.7 [-58.4]    -8.7 [-32.7]   +19.1 [-8.9]
+   h_crit (m_R, avg)    0.157-0.163     0.220-0.228    0.340-0.352     0.392-0.409     0.437-0.451     0.482-0.487
+ (ceiling T_RH 2.637/2.581/2.525/2.489e11 GeV; need 171-175; sigma_BD/H_end 0.1203-0.1205 (ii), 0.1278-0.1283 (iii).)
+ Measured oscillating-background cells (run 2, central, full bisection): H_* 0.3468: 1e10 -91.1, 3e10 -18.3, 1e11 +146.7
+ (h_crit 0.2650, 0.3631, 0.5197 m_R); H_* 0.38: 1e10 -96.5, 3e10 -28.5 - the corrected values above agree with these to
+ within one bisection step (by construction for the pairs). Run 2's 1.5e11 (+139.3) and ceiling (-172.4) cells hit the
+ wall-time guard on their fail side and are not used (DEVIATIONS V2).
+ LOWER T_RH EDGES (lowest grid T_RH from which all higher cells survive; interpolated zero of the margin in ln T_RH):
+   H_*      central, osc-corrected          central, averaged             pessimistic, osc-corrected   pessimistic, avg
+   0.3468   (3e10, 1e11]  3.53e10            (1e10, 3e10]  2.85e10          ceiling only   2.07e11       (1.5e11, 2e11] 1.68e11
+   0.38     (3e10, 1e11]  3.78e10            (3e10, 1e11]  3.09e10          ceiling only   2.28e11       (1.5e11, 2e11] 1.84e11
+   0.42     (3e10, 1e11]  4.13e10            (3e10, 1e11]  3.35e10          ceiling only   2.49e11       (2e11, ceil]   2.03e11
+   0.4515   (3e10, 1e11]  4.38e10            (3e10, 1e11]  3.52e10          EMPTY (max -8.9)              (2e11, ceil]   2.14e11
+ Single-choice anatomy at 1e11 (H_* 0.4515, averaged, margins): (ii)/0.03 +140.4; referee (ii)/0.01 +24.8; referee
+ (iii)/0.03 +8.9; (iii)/0.01 -74.9 (u 320 / ~204 / ~188 / 104): the two pessimistic choices compound.
+
+5. T4 - T-MODEL AND THE TI EDGE (averaged background, T1 on, reading ii; no oscillating correction - DEVIATIONS V2)
+ T-model (T4T): H_* 0.3468: 1e11 h_crit 0.5311 m_R, margin +280.7; ceiling (2.846e11) 0.7277, +683.4. H_* 0.4515:
+   1e11 0.5487, +239.7; ceiling (2.740e11) 0.7437, +590.2. sigma_BD/H_end 0.1205-0.1208. The T-model survives with
+   larger margins than the E model (E: +192.0 / +140.4 at 1e11): its H_end/H_* is smaller (0.35-0.42 vs 0.42-0.49), so
+   sigma is smaller against the same h_crit, and its ceiling is higher. The T-model's own oscillating background was
+   not run (its m_phi/H_end 2.3-2.5; the referee's linear mode check found no resonance there).
+ TI (instantaneous thermalisation) lower edge: H_* 0.3468: 5.617e8 -74.4, 1e9 -43.0, 1e10 +264.7 -> edge (1e9, 1e10],
+   interpolated 1.4e9 GeV; H_* 0.4515: -90.2, -61.5, +203.4 -> (1e9, 1e10], 1.7e9 GeV. PIX's ~6e8 (reading i) moves up
+   by a factor ~2.5-3 with M1 (reading ii) and T1. The osc correction would lower these margins by ~15-40 units; the
+   edge stays in (1e9, 1e10].
+
+6. T5 - RI k = 1/2 AND k = 2 AT THE H_* PIX DID NOT RUN (averaged, reading ii, alpha 0.03, no T1)
+   k = 1/2: H_* 0.38: 1e11 -39.7, ceiling +123.6; 0.42: -49.0, +103.4; 0.4515: -54.1, +86.7 (h_crit 0.383-0.392 at
+            1e11, 0.567-0.573 at the ceiling; sigma/H_end 0.130).
+   k = 2:   H_* 0.3468: 1e11 +713.5, ceiling +1259.9; 0.38: +676.6, +1170.9; 0.42: +639.6, +1112.6 (h_crit 0.82-1.08 m_R).
+ So at k = 1/2 only the ceiling survives (reading ii, central alpha); at k = 2 everything survives with large margins.
+ (k = 1/2 and k = 2 under the full pessimistic combination: not run.)
+
+7. PREDICTIONS (as written in PROTOCOL s.6)
+ P1 hard controls pass: HIT.
+ P2 C6 passes (informed): HIT.
+ P3 |dxi_valley| <= 0.001 for a in [0.1, 0.9] at every R (85 %): HIT (max 5.7e-4 at R 0.4, a 0.9).
+ P4 |dxi(R)| <= 0.002 up to R = 2.4 (75 %): HIT (-1.81e-3).
+ P5 C7 passes (85 %): HIT (<= 0.86 %).
+ P6 AVG1 vs AVG0 within one bisection step (75 %): HIT (0, 1, 1, 1 steps; AVG1 = T3C averaged in run 3, V2).
+ P7 central non-empty at every H_*, edge in (1e10, 1e11], 1e10 fails everywhere (70 %): HIT (osc-corrected and
+    averaged alike).
+ P8 pessimistic 1e11 fails at 0.4515 and the ceiling survives at 0.3468 (55 %): HIT (-89.5; +33.0).
+ P9 verdict HOLDS 40 / NARROWS 45 / CLOSES 15 %: NARROWS (the 45 % branch); HOLDS on the uncorrected averaged cells.
+ P10 T-model survives at 1e11 and ceiling at both H_*, 1e11 margin within 30 % of T3C's (55 %): MISS (survives
+    everywhere, but its margins are 46-71 % larger; also run averaged, not as frozen).
+ P11 TI edge in (5.617e8, 1e10] at both H_* (60 %): HIT ((1e9, 1e10]; averaged background).
+ P12 T2 variant within 15 (70 %): NOT SCORED (T2V not run, V2).
+ P13 k = 2 survives everywhere; k = 1/2 fails at 1e11 at 0.42 and 0.4515 under (ii) (50 %): HIT.
+ P14 nothing lowers the input count: HIT.
+ Score: 11 hit (P1-P8, P11, P13, P14), 1 miss (P10), 1 not scored (P12); P9 came out on its 45 % branch.
+ P2-P6 were informed by the pre-freeze probe (disclosed).
+
+8. LIMITS
+ - The word rests on run 3's change of the central construction (DEVIATIONS V2): T3 on the averaged background, the
+   oscillating background through one measured ratio rho (5 pairs, all central reading (ii), T_RH <= 1e11, H_* 0.3468
+   and 0.38). The ratio is assumed to carry to reading (iii), alpha 0.01, T_RH up to the ceiling and H_* up to 0.4515;
+   the referee's reading-(i) pairs at 0.42/0.4515 (0.927-0.937) support the range, but no pessimistic or high-T_RH osc
+   cell was run. The pessimistic ceilings at 0.42 (+1.9) and 0.4515 (-8.9) are within ~2 resolution steps of zero:
+   HOLDS vs NARROWS is not decided beyond the method's resolution there.
+ - Run 3 cells used PIX's 10-step bisection (ln width 0.011); rho is quantised in the same steps.
+ - T1: one loop, fixed couplings at mu = m_R, heavy projection fixed at D5, first order (C7 <= 0.9 %), T = 0; computed
+   at x = 1 only; a_sp not re-checked with T1. The curved CW forms are used at R up to 2.4 m_R^2 (beyond |R| << m^2 for
+   some heavy states), as the record does for the SM.
+ - T2's variant not measured. T4 on the averaged background only. T5 without T1 and without the pessimistic choices.
+ - Everything else as PIX (homogeneous patch, linear spreads, TD an estimate, W clipped to R in [0, 0.2]).
+ - Run history: run 1's T1 cells lost to a wall-time artefact (V1); run 2 slowed ~5-10x by the machine's load from the
+   parallel scoping and biased by the guard at high T_RH (V2). Wall time of the whole scoping ~4 h against ~3 h
+   budgeted (probes were taken before the parallel run started; disclosed).
+
+9. MEANING (plain)
+ The heavy-state curvature terms were the last unquantified piece of the potential; they turn out to be ~20 times
+ smaller than feared and change nothing. The thing that matters is how pessimistic one is about two inputs that are
+ not fixed by the record: the F2 reading of xi_eff for xi_t = 0 (DISPOSITIONS_PIX M1 says (ii) is the consistent one)
+ and the thermalisation rate. With the consistent F2 reading and the central rate, case A's light Higgs survives the
+ end of inflation for T_RH from ~4e10 GeV up to the T_sp ceiling ~2.5e11 GeV across the whole wall-free H_* window - a
+ factor ~6 in T_RH, wider than DISPOSITIONS_PIX's "~1e11" because 3e10-1e11 now resolves the edge at ~4e10. If one also
+ takes reading (iii), slow thermalisation and the oscillating background together, only a sliver just below T_sp
+ survives at the lower H_*, and nothing at H_* = 0.4515 m_R (r = 6.8e-3) - by a margin at the method's resolution. So
+ case A's after-inflation phase stands on two declared items being near their central values; T_RH is pinned to
+ ~(0.4-2.5)e11 GeV (central) and the upper part of the H_* window is the fragile end. Nothing lowers the input count.
+

@@ -1,0 +1,64 @@
+DEVIATIONS - Scoping PX2 (3 Dec 2026)
+
+V1 Run 1 stopped in its cell phase; run 2 with a smooth T1 interpolation and a longer wall-time guard. FORCED.
+ What happened. Run 1 (px2.py, frozen, sha256 b99c7bb3...6912, launched 11:32Z) completed T1a and T1b (the T1 tables,
+ px2_run1_part_T1a.json / _T1b.json; all T1 controls computed there), C1/C2, C3 (both cells) and C4 (three cells), all
+ equal to the targets. The first four T3C cells (H_* 0.3468; T_RH 1e11, 1.5e11, 2e11, ceiling) then returned
+ h_crit <= 1e9 GeV with lo_status 'stuck': the patch started at 1e9 GeV (two orders below the flat barrier) did not reach
+ N = 3.25 (where the oscillating-background branch first allows the safe test) within the 120 s wall-time guard, and PIX's
+ h_crit counts that as 'not safe'. A diagnostic (diag/diag_stuck.py, unscored; same cell, guard 600 s): the lo patch is
+ SAFE at N = 3.25 both without T1 (30.7 s) and with T1 (132.1 s); one V_U' gradient call costs 1.5x more with T1, the run
+ 4.3x more. Cause: run 1's dW(a; R) is linear in R between the T1 nodes (-0.1, -0.04, 0, 0.04, 0.1, 0.2, 0.4 m_R^2);
+ the oscillating R crosses nodes every cycle, the kinks force step rejections in the adaptive integrator. The 'fails'
+ are a wall-time artefact, not physics (a patch at 1e9 GeV is safe in every cell PIX and the referee ran). Run 1 was
+ stopped at 11:46Z (driver killed; its pool processes ended). Kept as evidence: px2_run1_output.txt, px2_run1_rows.json.
+ Change (px2_run2.py, sha256 3d24770a...aa9d; full diff in diag/diff_px2_run2.txt):
+  1. T1Tab.dW: one C2-smooth bicubic spline (scipy RectBivariateSpline, kx = ky = 3, interpolating, s = 0) of dW/a^2 on
+     the same nodes (R nodes x the 44 a nodes) instead of per-R cubic splines in ln a combined linearly in R; a clipped to
+     the node range as before. Checked against run 1's interpolant (diag/diag_smooth.py): identical at the R nodes,
+     differences <= 1.3e-5 in dW/(R a^2/2) between nodes (the quantity itself is ~1e-4); the lo patch now takes 9 s.
+  2. Wall-time guard per patch run 120 s -> 240 s (still counted 'stuck' = not safe).
+  3. Run 2 reuses run 1's T1 tables (unchanged code; T1 computed once) and run 1's finished rows that do not use dW:
+     C1/C2, C3 (2), C4 (3) (code paths unchanged; marked from_run 1). All other cells of the frozen plan are run in run 2.
+     Outputs: px2_run2_output.txt, px2_run2_rows.json, px2_output.json (verdict by the frozen score()). Budget guard
+     2.0 h from run 2's start (was 2.25 h from run 1's).
+  4. Output folder: run 2's TAG 'run2' writes into this folder (OUTD). A first start of run 2 (sha256 afc95e2f...33d2,
+     without this line) stopped at once on reading run 1's rows from probe/ (FileNotFoundError, before any cell; log
+     kept as diag/px2_run2_failed_start_output.txt); run 2 proper started at ~11:48Z.
+ Nothing else changed: the protocol (prefix sha256 9ed253a1...985c, asserted by px2_run2.py), cell definitions, grids,
+ rules, thresholds and score() as frozen.
+ Seen before run 2 (disclosed): run 1's T1 tables and T1 controls (gradient check 1.8e-11; envelope 0.2-0.9 %; small-a
+ c(R)/R from -0.00861 (R -0.01) to -0.01043 (R 2.4); valley dVR at a = 0.53: +1.22e-4 (R -0.1) ... -5.09e-4 (R 0.4)),
+ C1-C4 (all equal to the targets), the four stuck T3C cells (no physics content), and diag/ outputs (lo patch safe).
+
+V2 Run 2 stopped (run time and a wall-time bias of the oscillating branch at high T_RH); run 3 computes T3/T4 on the
+ averaged background and applies a MEASURED oscillating-background correction. FORCED. This changes the central
+ construction of the frozen protocol (s.2.4: exact oscillating background for N <= 3); it is the largest deviation of
+ this scoping and is carried as such into the report.
+ What happened. Run 2 (px2_run2.py, sha256 3d24770a...aa9d) started 11:48Z at the same moment as the parallel scoping's
+ 6-process run (lgv.py): 12+ busy processes on 8 physical / 12 logical cores. Its osc cells cost 835-2500 s each (probe:
+ 80-500 s). Finished (run 2, central T3C, osc, T1, full bisection): H_* 0.3468: 1e10 h_crit 0.2650 m_R, margin -91.1;
+ 3e10 0.3631, -18.3; 1e11 0.5197, +146.7; 1.5e11 0.5140, +139.3 (fail side 'stuck'); ceiling 0.0573, -172.4 (fail
+ side 'stuck'); H_* 0.38: 1e10 0.2679, -96.5; 3e10 0.3671, -28.5. The two high-T_RH cells show the frozen guard's bias:
+ inside the strong thermal well (T_peak 2-3e12 GeV) a safe patch oscillates with frequency ~T/H, the osc branch allows
+ the safe tests only after N = 3, and under the load these runs exceed the 240 s guard and count as 'not safe'; the
+ ceiling cell's h_crit 0.057 m_R is an artefact (at 1e11 the same construction gives 0.52 m_R; the averaged ceiling cell
+ gives 0.77 m_R, C4). A profile (diag/diag_runtime.py, unscored): the cost is the patch integration itself (one V_U' call
+ ~12 ms under load, ~8000 calls per run), the same with or without T1. Projected: the 48 osc T3 cells would need ~3-4 h
+ of wall time, with growing guard bias at high T_RH. Run 2 was stopped at 12:30Z.
+ Change (px2_run3.py, sha256 f022abda...16a3; diff against px2_run2.py in diag/diff_px2_run3.txt):
+  1. T3C and T3P (full T3 grid, all four H_*), T4T and T4I are run on the AVERAGED background (R = 3H^2; T2's mu
+     prescription is then irrelevant), T1 on, otherwise as frozen (F2 reading, alpha_th, TD/TI, PIX's 10-step bisection
+     from 1e9 GeV). Order interleaved by H_*, decisive T_RH first.
+  2. The oscillating background enters through a measured ratio rho = min over paired cells of h_crit(osc)/h_crit(avg),
+     the pairs being run 2's osc T3C rows without a guard hit (0.3468: 1e10, 3e10, 1e11; 0.38: 1e10, 3e10; relabelled
+     group OSC2) and run 3's averaged T3C rows at the same (H_*, T_RH). Corrected u = rho^2 u_avg; margin recomputed.
+     The word (score(), unchanged otherwise) is taken on the corrected margins; the word on the uncorrected averaged
+     margins is reported next to it (verdict_averaged). Referee_pix's pairs (reading i, no T1: 0.9269 at 1e10, 0.9368
+     at 1e11, H_* 0.42; 0.9268 at 1e10, 0.4515) indicate rho ~0.93.
+  3. T2V dropped (the mu prescription matters only on the oscillating background; T2 is reported from run 1-2's osc
+     cells, which all use the central |R| prescription, and C3). AVG1 = T3C (averaged, T1) now; AVG0 only at 1e10 (its
+     1e11 cells are C4). T5 unchanged (averaged, last). Budget guard 1.25 h from run 3's start (12:31Z).
+ Seen before run 3 (disclosed): the run-2 rows above; the profile.
+ Run 3 finished at 13:11Z (2403 s; no cell skipped by the budget guard; 0 errors). Cosmetic: run 3's log line
+ "run 2: reusing ... rows" is inherited text; it lists run-1 and run-2 rows reused by run 3.

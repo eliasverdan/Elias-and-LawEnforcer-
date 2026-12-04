@@ -1,0 +1,208 @@
+REFEREE B - REPORT_SQO.txt section 6 (D1 run: the mixing released) and the R1/R2 discussion of section 4
+30 Nov 2026, final version (16:57Z). Independent, adversarial. Scope: s.6 (l.171-204), s.4 (l.108-155), bottom-line
+l.18-24. Sections 1-3 and 5 read as background only (Referee A has them). N = spectral_route_2026-09/notes.
+Own code and output: N/square_origin_sqo_2026-11-30/working/referee_b/ (refb_common.py, refb_main.py, refb_af.py,
+refb_rule.py; *_log.txt, *.json). py -3.11; engine imported read-only; no existing file edited, moved or deleted.
+Tags: [COMP] my own computation, [READ] read in the files, [ARG] argued, [E] estimate, [NC] not checked.
+
+VERDICT: SOUND WITH CORRECTIONS. Two rows of the s.6 table, (1, 1, 0.95) and (1, 0.95, 1), reproduce through my own
+path to 5e-8 GeV in M_h with the same flags, and every table entry agrees with the json and log files. The count
+statement is right. The third row, (0.95, 1, 1), needs two corrections that change stated results: the M_h values
+quoted on the t84 < 0 side are an artefact of a sign convention in the engine's light_fit (there is no jump at
+t84 = 0 and no second branch), and the "pass" at the window's edge is a pass only in a corner where the lever is
+switched off and the two lightest doublets are nearly degenerate, so "two of three points keep the flags" and "the
+thinness in sFS and sAF was the frozen lever" overstate sAF. The (iv) interpolation for sAS = 0.95 is inaccurate
+(off by a factor 2 mid-range) but errs in the safe direction: I evaluated (iv) at six lever values across the whole
+M_h window (five new, plus the report's released point) and it is negative at all of them. The reading for sFS (R2 under the flags) and for sAS (held by (iv))
+stands; the reading for sAF and several quoted numbers and labels need rewording.
+
+------------------------------------------------------------------------------------------------------------------
+MUST (errors that change a stated result or a conclusion)
+
+M1 The t84 < 0 numbers at (0.95, 1, 1) are not the light Higgs mass; there is no jump and no second branch.
+   Where: REPORT l.183-185 ("jumps to 124.13 at 0-, where the fit closes only with s < 0 (123.2-124.1 for t84 down
+   to -0.1; 108.8 at -0.59)"), l.202-203 ("the branch with s < 0 and t84 < 0 ... not done"); sqo_release_neg.py
+   l.1-3; release_AF095neg.json steps with t84 < 0; release_AF095neg_log.txt 15:05-15:12.
+   Cause: glhe_lib.light_fit l.100-105 normalises the sign of the down part (d[0] * YD > 0) and of the up part
+   (yuk > 0) of the light state SEPARATELY and writes both flips into lf['h']. For t84 < 0 exactly one flip fires,
+   so lf['h'] is the lowest eigenvector of M4 with its up-down relative sign reversed. That vector is not an
+   eigenvector, and EN.record and dk1 take the quartic and dK1 along real_dir(lf['h']).
+   [COMP: refb_af_log.txt] At the stored point t84 = -0.1 (a 0.37389, s -0.01561): overlap of lf['h'] with the
+   lowest eigenvector 0.926 (1.000 after flipping the down part back); its Rayleigh quotient is 0.0403 against
+   M4's eigenvalues 0.0327, 0.0332. At every t84 > 0 point I looked at (H_b; FS095 at two; AS095 at six; AF095 at
+   0.003, 0.1, 1.0) the overlap is 1 to 1e-15, so the other numbers of s.6 are not affected (Test PM's stored
+   points all have t84 > 0 [READ: pm_table.txt]; I did not recompute their overlaps).
+   With the true lowest eigenvector as the light direction (a wrapper in my process only):
+       t84 = -0.1    : M_h(dK1) 128.50651  (stored 123.153);   mirror point t84 = +0.1, same a, y, -s: 128.50652
+       t84 = -0.0062 : M_h(dK1) 128.1155   (stored 124.128);   stored t84 = +0.0060: 128.1143
+   (t84, s) -> (-t84, -s) is a near-symmetry of the whole evaluation: M4(-) = D M4(+) D with D = diag(1,-1,-1,1)
+   to 1.3e-5 (entries up to 0.085); the couplings at m_R agree in absolute value entry by entry to 7e-7 (26 flip
+   sign); the mirror's fit residuals are 1.2e-5; M_h agrees to 6e-6 GeV. [COMP]
+   Correct statement: "M_h(t84) is even in t84 (to 1e-5 GeV) and continuous; its minimum over the lever, 128.10
+   GeV (about 128.09 extrapolated to t84 = 0 [E]), is at t84 = 0, where the two lightest doublets cross (gap
+   1.35e-5 at t84 = 0.003, 5.1e-4 at |t84| = 0.1; H_b 0.0137). The solutions with t84 < 0, s < 0 are the mirror
+   images of those with t84 > 0, s > 0: no new branch, and no M_h of 123-124 GeV is available at sAF = 0.95."
+   Effect on the row's conclusion: none against it, it is strengthened (no lever value of either sign with
+   |t84| <= 1 gives 124.946). Delete the negative-side numbers; close the "not done" entry at l.202-203; replace
+   "the lever saturates" by "M_h has a minimum in the lever, at b84 = 0".
+   Flag for the engine's owners (outside this report): any stored record point whose light state has opposite
+   signs of its Phi_u and Phi_d components would carry the same error. I did not search the record for such points.
+
+M2 The (0.95, 1, 1) point does not support "a 5 % shift is absorbed by moving the mixing"; its pass is a corner pass.
+   Where: REPORT l.21-24 ("two of three ... keep all seven flags"; "the thinness in sFS and sAF was the frozen lever
+   (R2)"), l.186-187, l.191-193.
+   (a) D1 as defined (l.135-136: "re-solve t84 for M_h = H_b's value") has NO solution at sAF = 0.95; the script's
+       own label is NO-RELEASE-SOLUTION. The lever cannot bring M_h below 128.10 (M1), 3.15 GeV above H_b.
+   (b) N3 is met only for |t84| below about 0.031 (M_h 128.10-128.2; stored 128.170 at 0.024, 128.267 at 0.048), i.e.
+       with b84 switched off, 0.10 GeV inside the window. There the second doublet is at 0.011 m_R (t84 = 0.003;
+       at most about 0.036 m_R over the passing interval [E]) against 0.35 m_R at H_b and 0.50 m_R at the released
+       (1, 1, 0.95) point [COMP/READ: gaps 1.35e-5, 0.0137, 0.0269]. The pipeline's own checks degrade there
+       [READ: release_AF095neg_log.txt 15:14-15:23]: margin3's exact-spectra variants V2, V3 are flagged unusable
+       (fit spread 1.5e-2), V4, V5, V6 do not re-solve (M_h None), N3R_defined = False. The stored fit reproduces
+       only to 7e-9 (its own acceptance is 1e-10) [COMP], and M_h moves irregularly at the 0.01 GeV level between
+       neighbouring t84 (slopes 2.6 to 4.8 GeV per unit over 0.003-0.048 [READ]): a tenth of the 0.10 GeV margin.
+   (c) "Standing lost by 10.9 GeV" (l.186, l.197) is the unusable V2 (138.07 against 127.2). The standing is
+       UNDEFINED at this point. Among the defined entries: V0 128.10 is 0.90 GeV outside the inner room (127.2),
+       the scale row's top 130.79 is 2.59 GeV outside the window.
+   Correct statement: "One of three points (sFS = 0.95) keeps the six flags and ORDER at H_b's M_h with the lever
+   free. At sAF = 0.95 no lever value restores H_b's M_h; the six flags and ORDER hold only within 0.10 GeV of the
+   window's upper edge, in the corner b84 -> 0 where the light and second doublets are nearly degenerate and the
+   standing is undefined. sAS = 0.95 fails (iv)." And in the bottom line: "under the flags the thinness in sFS was
+   the frozen lever (R2); in sAF the M_h window still binds with the lever free (band ends at about 0.95, one
+   point); sAS is held by (iv)".
+
+------------------------------------------------------------------------------------------------------------------
+SHOULD
+
+S1 (l.188-189, the (iv) interpolation; check 4) The two-point line in t84 is not sound as a method: (iv) is convex
+   in t84 and the line is wrong by a factor 2 mid-range. It errs towards the report's conclusion, which I confirm
+   directly. At (1, 0.95, 1), three-equation fit closed to 1e-14 at each point [COMP: refb_main_log.txt]:
+       t84     a        M_h(dK1)   (iv)        N3   N4     line's (iv)
+       1.000   0.2715   124.081   -0.01173     T    F      (rule's own direction)
+       1.107   0.2994   124.949   -0.01081     T    F      (the report's released point; reproduced)
+       1.212   0.3314   125.855   -0.00979     T    F      -0.0084
+       1.300   0.3626   126.664   -0.00881     T    F      -0.0063
+       1.415   0.4113   127.810   -0.00732     T    F      -0.0037
+       1.440   0.4234   128.075   -0.00696     T    F      -0.0031
+       2.002   1.0198   136.110   +0.00999     F    T      (Test PM, mixing held)
+   M_h reaches 128.2 at t84 about 1.452, where (iv) is about -0.0068; below t84 = 1 (iv) keeps falling. So no lever
+   value in the window passes N4. Replace "(iv) > 0 needs t84 above about 1.57, where M_h is about 130 GeV [E]" by
+   "(iv) < 0 at six lever values spanning the window, 124.08-128.08 GeV [C]; it changes sign near t84 = 1.7, where
+   M_h is about 132 GeV [E, quadratic through three points]". The other five flags are true at all six points.
+S2 (l.22, l.179, l.186: "seven flags", "WORKS-FLAGS") In Test WR and Test PM the seventh flag is E_held (PROTOCOL_WR
+   l.57; pm_run.FLAG_ORDER), which a released point fails by construction; R-FLAGS is "the seven flags hold (and the
+   mixing held)". Say "six flags and ORDER, E_held dropped", and do not use Test PM's label WORKS-FLAGS unqualified.
+   Also say that N3 holds BY CONSTRUCTION at a released point (the knob is tuned on M_h), so a pass is five
+   independent flags plus ORDER.
+S3 (l.135-139 against l.199-200) D1's pre-stated criterion reads "If they ... need E_ud outside its band: ... R1
+   stays open". All three points need E_ud far outside it, so by the criterion as written the outcome is R1; the
+   reading concludes R2 for two portals without saying the criterion was set aside. The criterion was ill-posed:
+   the K1 band is the N3 window at K1 re-expressed (20.85 GeV per unit of ln E_ud, DISPOSITIONS_AAR l.44, l.101),
+   so a point that misses the window by 9-11 GeV with the mixing held can never be repaired inside it. State that
+   and withdraw the criterion explicitly. The comparison with the K1 band is not meaningful (check 6): the status
+   summary s.4.2 itself says E_ud against K1's tolerances "means nothing" at H_b, and here N3 is imposed.
+   The percentages also mix references: the moves are quoted from H_b, the band is about K1. From K1 they are
+   +31.9 %, -71.6 %, -69.2 % [COMP from the stored K1 value 0.02826048].
+S4 (l.172-175, what is released; check 1) Say what the release frees. E_ud(m_R) = (0.0267 to 0.0270) x a at every
+   solution I examined (H_b, the three released points, the three rule points) [COMP], so "the mixing" is the PQ
+   amplitude a to 1 %. Under Rule S a is pinned (1.009-1.066 over Test PM's grid [READ]) and t84 absorbs the top
+   equation; in the release a moves by +38 %, -70 %, -68 % and b84's factor by x1.43, x1.11, x0.003. This is
+   neither of the record's two statements of the benchmark (mixing held; the rule's direction re-applied). For
+   completeness, the rule re-applied (t84 = 1, no knob) fails at all three points [COMP: refb_rule_log.txt,
+   refb_main_log.txt]: (1, 1, 0.95) M_h 103.75; (0.95, 1, 1) M_h 137.88; (1, 0.95, 1) M_h 124.08 but (iv) -0.0117.
+S5 (l.183 "no t84 gives 124.946") Established for |t84| <= 1 only. sqo_release.py stepped downward from 0.877 and
+   its secant is clamped to t84 > 0 (l.96-98); M_h is 136.26 at 0.877 and 137.88 at 1.0 [COMP], rising. t84 > 1
+   at this point was not searched by the author or by me. Add the range.
+S6 (l.194-195 "independently of the lever") The lever moves (iv) from +0.010 to -0.011 at sAS = 0.95; the condition
+   is joint. Write "no lever value satisfies N3 and N4 together [C, S1]". Add two caveats on the M_h read there:
+   the cubic correction dK1 is +6.2 GeV (118.71 to 124.95; dK1/K = -0.158) against -1.26 GeV at H_b, and the second
+   doublet sits at 0.12 m_R with all four doublet levels within 0.017 [COMP]. They do not rescue the point.
+S7 (l.197-198, the standing) At the released (1, 1, 0.95) point the scale row is 6.15 GeV wide (122.58-128.72)
+   against 4.85 at H_b and a window 6.0 wide [READ: release_FS095.json, M2H_H_b.json]. No retuning of M_h can put a
+   6.15 GeV row inside a 6.0 GeV window, so the standing is lost there for every lever value, not "by 0.52 GeV"
+   [E: assumes the row keeps its width under a small retune]. The row's width varies strongly across the points
+   (1.15 at (1.015, 1, 1.05), 5.03 at (0.98, 1, 0.98), 4.36 at the tie). "Decides nothing between R1 and R2" is
+   acceptable, but "thin in everything" should give way to this: under the standing D1 returns 0 of 3.
+S8 (l.116-117) "five times less than along a single portal" is wrong. The single-portal one-sided slopes at the
+   square are 187-223 GeV per unit below 1 and 87-321 above (sqo_r1r2_output.txt; pm_table.txt); 115 is about half
+   of the slopes below 1, not a fifth.
+S9 (l.117-118, l.125-126) "above 1 the vacuum is lost" and "the vacuum-order gap along the joint Phi direction"
+   rest on the single point (1.015, 1, 1.05), which is not on the line (s, 1, s): sFS moves 5 %, sAF 1.5 %. Say so.
+   The three-point comparison shows only that the square is not a local maximum of the gap or of the standing
+   margin (each is larger at one neighbour). Both are minima over several branches (competing orbits; 15 margin
+   entries), so a kink at the square is not excluded by three points on two rays. "Pass through it without an
+   extremum" (l.18-20) is supported for M_h on the 0.05 grid (smooth second differences); for the other two
+   quantities write "not maximal at the square". The released points add support: the gap is 7.0e-3, 7.3e-3 and
+   7.2e-3 at the three points below the square against 4.53e-3 on it.
+S10 (the Reading as a whole, l.190-201; check 7) State the scope with the conclusions: three points, all 5 % BELOW
+   1, one portal at a time, lambda_N = 1, (pF, pS) at H_b, K1's neutrino inputs held (N6 not checked), one loop
+   with dK1, ORDER at depth 47 of 127, no two-loop, RG-improved or inflation rider. What follows: (i) under the
+   flags the working set extends at least 5 % below the square in sFS when the PQ amplitude is free; (ii) in sAF it
+   ends at about 0.95 for |t84| <= 1 (one point, M2); (iii) in sAS it ends above 0.95 because of (iv); (iv) under
+   the standing no off-square released point works. "The working set is a thick region" is shown in one direction
+   on one side. Nothing above 1 was run with the lever free.
+
+------------------------------------------------------------------------------------------------------------------
+MINOR
+
+m1 l.191 "half-per-cent thinness": Test PM's slopes give held-mixing flag bands of about -1.6 % / +0.9 % (sAF),
+   -1.5 % / +1.1 % (sAS), -1.5 % / +4 % (sFS) [E]. "Per-cent level" (DEVIATIONS_PM's wording).
+m2 l.125 "+4.5e-3 at the square": correct against Test BS's stored H_b search (4.529e-3, 127 starts, a Phi-only
+   orbit) [READ]; working/sqo_r1r2.py used an estimate from neighbours (4.4e-3). Cite the source.
+m3 sqo_release.py l.49-53 (mh_of) and run() never set PM.CUR_LN to spec[0] and call no setting between solves. No
+   effect here (all POINTS have lambda_N = 1; I printed the engine's setting at load and my H_b control reproduces
+   the stored M_h, M_WR/m_R, (iv) and E_ud to every digit). It would be wrong if reused at lambda_N != 1.
+m4 sqo_release.py: K1's mixing is taken as E_Hb / (1 - 0.037). The stored values are K1 0.028260484, H_b
+   0.027218745 (-3.686 %); the shortcut is 1.4e-4 high. Harmless.
+m5 l.176 "to 3e-8 GeV": correct (0, 0, 2.9e-8).
+m6 l.196 and l.24: "a second, independent condition" for sAS is supported by Test PM's own scan with the mixing
+   held: (iv) falls from 0.0320 at H_b to 0.0100, 0.0029, -0.0010 at sAS = 0.95, 0.9, 0.8 [READ]. Worth citing.
+
+------------------------------------------------------------------------------------------------------------------
+ANSWERS TO THE EIGHT CHECKS, IN SHORT
+ 1 Implemented as described [READ, COMP]. EN.record with do_iv = False, do_t2 = False is faithful for M_h(dK1): the
+   switches only skip (iv) and the type-II coefficient (gljn_eng.record). Settings, lambda_N, Majorana inputs and
+   Lambda_b are Test PM's. The continuation starts from Test PM's stored solution and stays on its branch, except
+   the hop to the mirror image at t84 < 0 (M1). What changes silently: the PQ amplitude (S4); N3 by construction (S2).
+ 2 Every table entry matches the json and log files [READ]. The one misleading entry is "10.9 GeV" (M2c).
+ 3 Done for (1, 1, 0.95) and (1, 0.95, 1), see below.
+ 4 Method unsound, conclusion confirmed at six points (S1).
+ 5 Neither a discontinuity nor a branch of physics: a level crossing at t84 = 0 with a near-symmetry
+   (t84, s) -> (-t84, -s), and a sign-convention artefact in the M_h read on the negative side (M1). It matters for
+   the quoted numbers and for the open "not done" item, not for "no solution". "The lever saturates" is half
+   right: M_h has a minimum in the lever.
+ 6 The reading E_K1 = E_Hb / (1 - 0.037) is right to 1.4e-4; the comparison with K1's band is not meaningful (S3).
+ 7 See M2, S3, S6, S7, S9, S10.
+ 8 Correct: DISPOSITIONS_AAR l.11-15 has T_hard = 7 with the portals (class X) and PQ-M, the mixing (class X),
+   as separate hard items; status summary s.4.2 lists both as hard. Trading one against the other removes neither.
+
+------------------------------------------------------------------------------------------------------------------
+CONFIRMED INDEPENDENTLY [COMP unless tagged]
+ - Control of my path: at H_b the four residuals are below 1e-13 and the record gives M_h(dK1) 124.94552479087167,
+   M_WR/m_R 1.1442055449879422, (iv) 0.032045839197613134, E_ud 0.027218745057533023, six flags: the stored values.
+ - (1, 1, 0.95) released, at the stored (a, y, s, t84): three fit residuals below 1e-15; E_ud 0.0372854706 (+36.98 %
+   from H_b); M_h(dK1) 124.9454829 (stored 124.9454829; difference 5e-8); M_WR/m_R 1.1597526; (iv) +0.0332652; F,
+   N1, N2_hess, N3, N4, parity all true; light state = lowest eigenvector; second doublet at 0.50 m_R.
+ - (1, 0.95, 1) released: residuals 2e-14; E_ud 0.0080311736 (-70.49 %); M_h(dK1) 124.9486532; M_WR/m_R 0.7761010;
+   (iv) -0.0108107; N4 false, the other five true.
+ - (1, 0.95, 1): (iv) negative at t84 = 1.0, 1.212, 1.30, 1.415, 1.44 with M_h 124.08-128.08 (S1).
+ - (0.95, 1, 1): the edge point's fit (to 7e-9) and gap 1.35e-5; the mirror symmetry; the corrected M_h at
+   t84 = -0.1 and -0.0062 (M1); M_h 137.88 at t84 = 1.
+ - The rule's direction (t84 = 1) at all three points (S4).
+ - [READ] All Test PM numbers quoted in s.4 T0 and l.123-127 against working/out/*.json: (0.98, 1, 0.98) 127.32,
+   gap +7.19e-3, margin -2.22; (0.95, 1, 0.95) 130.65; (1.015, 1, 1.05) 126.60, margin +0.54, gap -1.7e-4;
+   134.34, 134.79, 138.38; the sFS scan 100.56, 115.60, 129.27, 129.07, 110.28; the tie's +0.75. All correct
+   (S8's "five times" is arithmetic, not a transcription error).
+ - [READ] The held-mixing column of the s.6 table (115.6, 136.1, 134.8; (iv) +0.00999 at (1, 0.95, 1)).
+
+NOT CHECKED
+ - The vacuum-order searches (ORDER, depth 47) at the released (1, 1, 0.95) point and at the (0.95, 1, 1) edge were
+   NOT rerun: no specific doubt, 15-25 minutes each. "D5 lowest, next orbit +7.0e-3 / +7.3e-3" is taken from the
+   json. Full depth (127 starts) was run by nobody.
+ - margin3 and the standing were not rerun; S7 and M2c are read from the stored json and logs.
+ - What breaks the mirror symmetry at the 1e-5 level (presumably the small b85, b93 [ARG]); whether light_fit's
+   sign issue occurs anywhere else in the record.
+ - t84 > 1 at (0.95, 1, 1); t84 < 1 at (1, 0.95, 1) beyond the trend; any second solution branch of the
+   three-equation fit not connected to H_b.
+ - Points above 1, steps other than 5 %, lambda_N != 1, other (pF, pS), a joint neutrino re-fit, two loops.
+ - Sections 1-3 and 5 of the report, and Test PM's own pipeline beyond the numbers quoted from it.

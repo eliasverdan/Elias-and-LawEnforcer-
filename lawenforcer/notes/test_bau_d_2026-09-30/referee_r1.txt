@@ -1,0 +1,225 @@
+Test BAU-D (draft v1) -- independent referee report, round 1 (30 September 2026)
+
+VERDICT: READY WITH FIXES (three MAJOR findings, eight MINOR; no redesign needed, and every fix is cheap in run time)
+
+Scope. I read the protocol (everything above the marker), bau_delta_common.py, bau_delta_controls.py and
+bau_delta_run.py against bau_common.py, bau_run.py, bau_sign_common.py, the Test BAU and Test BAU-S texts, the
+Test BAU-S run-1 JSON, the dry control log and the synthetic dry run. The synthetic run completed all 112 jobs with
+no failures and ended "DELTA-DEPENDENT, ROBUST" on its non-T0 texture. Scratch files are in NOTES/referee_scratch/
+(*.py and *_output.txt). I evaluated no T0 point in any cell chart. I used only the recorded JSON, the pure
+floor-logic functions, and the checkpoint of the synthetic (non-T0) run.
+
+------------------------------------------------------------------------------------------------------------------
+MAJOR 1. The positive controls ignore two facts already in hand: acceptance does not depend on the history, and
+Test BAU-S recorded accepted points in 25 grid cells.
+------------------------------------------------------------------------------------------------------------------
+What. Sec. 1.3: "CERT-COMPROMISED. If a cell's search label is FAIL or EMPTY although its seed re-evaluates as a
+strict pass ..."; the code has compromised = seed_strict and search_label in EXCLUDED. That gives 11 positive
+controls, each in its own history only. But:
+ (i) Existence, the cap and the P_F sign/size rule never read T_c or init. That holds in Card.point, in the fast_eval
+     acceptance mask, for 'accepted' in exact_from_mhat and in the wrapped_exact_eval rule. So EMPTY ("no ACCEPTED
+     exact point") is a property of the cell, the same in H1 and H2. Only the Sobol draws differ between histories.
+ (ii) bau_sign_run_run1.json holds P_F-accepted points in 25 cells (cell_table_output.txt). Those cells are known
+     non-EMPTY in BOTH histories: D0 M5-M6, D1 M6, D2 M2-M6, D3 M5-M6, D4 M2-M6, D5 M2/M3/M5/M6, D6 M1-M3,
+     D7 M1-M3. Several have a recorded R_hi >= R_thr/3 = 0.327 in the same history, so FAIL is impossible there,
+     yet they carry no same-history seed. H2: D7 M1 (R_hi 3.00; H1's 1.50 meV seed sits in the same cell), D6 M1
+     (0.334), D4 M2 (17.0), D0 M5, D0 M6, D1 M6, D3 M6. H1: D7 M2 (1.63), D4 M3 (1.30), D5 M3 (0.93), D6 M3 (0.330),
+     and D2 M4, D3 M6, D4 M5-M6, D5 M5-M6.
+Why it matters. max_j c_hj picks the most-excluded of 8 columns, which is exactly where a search miss shows up (a
+look-elsewhere effect). Under the draft, suppose the H2 search misses the accepted sliver in D7 M1 (EMPTY or FAIL),
+and D7 M0 is EMPTY and D7 M2 FAIL. Then c(H2, D7) = 3 meV > p = 2.815 meV (the D5 seed): H2 is DELTA-DEPENDENT, with
+the high-edge bin being D7, where H1 passes at 1.50 meV and H2 has a recorded point with R_hi 3.0. The draft would
+count both exclusions as certified.
+The synthetic dry run shows the mechanism at work (synth_cross_history_output.txt). 6 of its 8 excluded cells (all
+EMPTY, all M0) contain accepted exact points found by the other history's search in the same cell. They set most of
+the c = 1 meV edges behind its "DELTA-DEPENDENT, ROBUST"; only D0 M0 is EMPTY in both histories. Its TINY sizes
+exaggerate the miss rate, but the rule that let these cells count is the frozen one.
+Fix (no new search, and almost no new evaluations).
+ (a) EMPTY of (h, j, k) is falsified if the other history's search accepted an exact point in the cell, or if a
+     recorded P_F-accepted Test BAU-S run-1 point lies in the cell (cards S, S-sign with pf_consistent, V3-S, the
+     profile; either history). These are "known points".
+ (b) FAIL of (h, j, k) is falsified if a known point of history h in the cell has recorded R_hi >= R_thr/3.
+ (c) Recommended: the known points of h enter search diagnostic (a) as a third set. FAIL then also needs their best
+     R_hi to be within 1.5x of the search's best, or below R_thr/10; otherwise the cell is SEARCH-LIMITED. Example:
+     H1 D2 M3 has a recorded R_hi of 0.269, the pinned-angle point behind Test BAU-S's SEARCH-LIMITED.
+ (d) Evaluate each of the 11 seeds in both histories' jobs of its cell (11 exact evaluations). A seed that is strict
+     in the other history counts there too.
+ (e) A falsified certification has the sec. 1.3 consequence (CERT-COMPROMISED) and is listed in the verdict line
+     with the number of controls tested. Optionally, pre-register a secondary, non-decisive cell-level reading in
+     which only the falsified cells lose their exclusion.
+ (f) Extend C2 to reproduce the known points used in (a)-(c) outside D2 (about 40 points; to 1e-9 in R_hi and with
+     the accepted flag).
+ (g) Disclose the per-cell known-point table in sec. 0.2. The author read run 1 "in full", so these facts were known
+     before the freeze.
+
+------------------------------------------------------------------------------------------------------------------
+MAJOR 2. A one-ulp artefact makes c > p inside a column and turns DELTA-FLAT or UNDECIDED into DELTA-DEPENDENT.
+------------------------------------------------------------------------------------------------------------------
+What. Sec. 2 says "c_hj <= p_hj always" and "DELTA-DEPENDENT and DELTA-FLAT exclude each other". The code takes
+p = min(e['ml'] ...) in cell_report and compares max(c) > min(p) in floor_label. Card.point returns
+m_1 = 10**(lo + (hi - lo) u). At u = 0, the value Nelder-Mead's clip produces, this gives 0.004248999999999999 in M5
+and 0.0049999999999999992 in M6, below the edges 4.249e-3 and 5e-3 that c uses (fp_edges_output.txt).
+ - This is not hypothetical: the synthetic dry run already produced it (D7 M5 H1, p = 0.004248999999999999,
+   log_m1 = 0.0; ckpt_peek_output.txt).
+ - Boundary optima are common. 69 of the 165 recorded Test BAU-S strict passes sit on a clipped non-periodic
+   coordinate, 11 of them at log_m1 = 0 exactly (profile bins 6-9; seeds_check_output.txt).
+Consequence (floor_ulp_demo_output.txt, calling the module's functions):
+ - Take every column with M0-M4 EMPTY and a strict pass in M5, one of them at log_m1 = 0. floor_label returns
+   DELTA-DEPENDENT; the intended label is DELTA-FLAT with k = 5.
+ - One such column is enough: c = 4.249e-3 > p = 4.249e-3 - 1 ulp.
+ - C3's reference _ref has the same comparison, so C3 passes.
+ - The printed values (meV at %.3g) would show c = p = 4.25 next to a DEPENDENT label.
+Fix.
+ - In cell_report (and in lowest()), clamp every strict pass to its cell's bin: p = min over passes of
+   max(m_1, M1_BINS[k][0]). Alternatively, compare at a declared relative tolerance: DEPENDENT iff
+   max c > min p (1 + 1e-9).
+ - State the rule in sec. 2 and assert c <= p per column at run time.
+ - Add C3 cases whose p is the Card.point boundary value of every bin (expected: FLAT, or at least not DEPENDENT).
+ - Make DESI C explicitly cell-based ("a strict pass in M0-M4"): a clamped M5 pass sits at m_1* but in M5.
+ - Use boundary passes as controls of their neighbours. A strict pass on a clipped edge (log_m1 = 0, or u_delta = 0
+   or 1 - 1e-12) is, within 1e-12, a point of the neighbouring cell, since the bin edges are not physical
+   thresholds. If that neighbour is FAIL or EMPTY, evaluate the point in the neighbour's chart. If it is accepted
+   there with R_hi >= R_thr/3, the neighbour's certification is falsified (MAJOR 1 (e)).
+ - The synthetic run has such a case: an H2 D2 M0 pass at delta = 214.000000 deg sits next to H2 D3 M0, which is
+   EMPTY. Without this check, a column can get a T code while a strict pass sits at m_1 = m_1* (M5 at log_m1 = 0,
+   next to M4 FAIL).
+
+------------------------------------------------------------------------------------------------------------------
+MAJOR 3. DELTA-DEPENDENT carries no magnitude. With the seeds it is close to pre-determined and can mean a sub-meV
+difference in Sigma, yet sec. 5 reads it as a correlated prediction.
+------------------------------------------------------------------------------------------------------------------
+What. Sec. 2 has "DELTA-DEPENDENT iff max_j c_hj > min_j p_hj"; sec. 5 has "T0 with P_F makes a correlated (delta,
+Sigma m_nu) prediction". C2 guarantees min p <= 1.501 meV in H1 (D7, at delta = 364.0 deg, the 3 sigma edge, with
+u_delta on the clip) and <= 2.815 meV in H2 (D5).
+ - H1 becomes DELTA-DEPENDENT as soon as any column certifies M0-M1, which were EMPTY at the pinned angles. The gap is
+   then Sigma(2 meV) - Sigma(1.50 meV) = 61.05 - 60.44 = 0.62 meV.
+ - H2 needs M0-M2 excluded in some column. The minimal gap is 62.38 - 62.13 = 0.25 meV.
+ - The whole grid spans Sigma = 58.78-67.87 meV (sigma_numbers_output.txt).
+ - DELTA-FLAT is nearly unreachable. Given the seeds, FLAT needs k <= 1 (H1) or k <= 2 (H2), that is a strict pass
+   below 2 meV (H1) or 3 meV (H2) in every column. That includes D2, where these m_1 were EMPTY or FAIL at the pinned
+   angles.
+ - The synthetic dry run ended "DELTA-DEPENDENT, ROBUST" with c = 1 meV from EMPTY M0 cells alone, against
+   p = 0.655 meV (H1) and 0.139 meV (H2): gaps of 0.4 and 0.9 meV in Sigma.
+ So the label mostly asks whether D2's pinned-angle exclusions survive. The physically relevant output is the size of
+ the gap and the T/C pattern.
+Fix.
+ - Define the witness pair (j1, j2) = argmax (c_hj1 - p_hj2) and the gap DSigma_h = Sigma(c_hj1) - Sigma(p_hj2).
+ - Print both in the verdict line, with the witness pass's R_lo (robust or MARGINAL), whether it is a seed, and
+   whether its delta sits on a chart edge.
+ - In sec. 5, call DELTA-DEPENDENT a correlated prediction only above a declared gap (for example DSigma >= 1 meV)
+   with a robust witness; otherwise use "DELTA-DEPENDENT (gap < 1 meV)".
+ - Revisit the priors of sec. 4 accordingly.
+
+------------------------------------------------------------------------------------------------------------------
+MINOR findings
+------------------------------------------------------------------------------------------------------------------
+4. Search adequacy (recommended). EMPTY has no diagnostic at all, and FAIL has self-consistency diagnostics only.
+ - The T codes, the most physical output, would come from D0 and D1 M0-M4. No positive control exists there, even
+   after MAJOR 1.
+ - M0 spans 4 decades with the same 2^16 samples: 16384 per decade per class and seed, against 217706 in M1
+   (sigma_numbers_output.txt).
+ - In sparse-acceptance cells, diagnostic (b) fails whenever the only samples with J_fail >= R_thr/10 fall in the
+   second Sobol half. The dry run shows "Jfail max 3.669e+00 (half -inf)". Such cells come out SEARCH-LIMITED. That
+   is conservative, but it limits how informative the test is.
+ Affordable options:
+ - A pre-registered stage 2: re-run every cell that makes a T code, plus the leading exclusions of each DEPENDENT
+   witness column, with independent seed bases and m + 1. An exclusion stands only if stage 2 also gives FAIL or
+   EMPTY, and stage-2 strict passes count. That is roughly 10-30 cells at 100-800 s each, 20-40 min on 8 processes.
+ - Or give the M0-M3 cells m = 16, which is cheap because most of them are EMPTY.
+ Budget. The dry run shows about 5-7 s per exact point: TINY jobs with 12-27 exact points took 50-180 s. A cell
+ with about 220 exact points will take roughly 15-25 min; Test BAU-S's V3-S jobs took 800-1030 s. So expect the
+ upper end of 2.5-3.5 h or more, and keep the machine awake.
+
+5. Label semantics.
+ (a) FLAT at k = 0 means no floor: the edge is below 1 meV at every delta. It is reachable even in a
+     CERT-COMPROMISED history. Sec. 5 reads FLAT as "the common certified edge is a prediction". Name it NO-FLOOR,
+     or restrict FLAT to k >= 1.
+ (b) ROBUST is attached to any equal pair, including UNDECIDED (code: robust = lab['H1'] == lab['H2']). Restrict
+     it to DEPENDENT and FLAT. For DEPENDENT, require a common witness direction, or print both witnesses. The
+     synthetic verdict is "ROBUST" although its witnesses differ: H1 has D0, D2, D6 and D7 above D1; H2 has D0, D1,
+     D3 and D4 above D5.
+ (c) NO-PASS cannot occur once C2 passes, since each history has at least 3 strict seeds, and sec. 5 gives it no
+     meaning. If all 56 cells were excluded, it would hide a flat floor of at least 6.5 meV.
+ (d) Columns with p = inf. Sec. 1.1's reason for not scanning above 6.5 meV ("strict passes up to the acceptance
+     edge") holds at delta = 212 deg, not per bin. No pass at any m_1 is known in H1 D1, D3-D6 or in H2 D0, D3, D6,
+     D7. Mark such columns in the verdict as "no pass below 6.5 meV; higher m_1 not scanned in this bin".
+
+6. C3 is narrower than sec. 3 says. It calls only column, floor_label and desi_code. It never exercises cell_report
+   (final = PASS for a strict seed, the compromised flag, p including the seed) or the aggregation in
+   bau_delta_run.main (comp, global edge, T/C-in-both, ROBUST), although sec. 3 lists "CERT-COMPROMISED". _ref shares
+   the representation and the reading of sec. 2, and it shares the MAJOR 2 flaw. Fix:
+ - put literal expected labels and codes per case (golden values);
+ - drive cell_report with fake exact records and seed_eval dicts;
+ - move the aggregation into a bau_delta_common function and test that;
+ - add the ulp case.
+
+7. The seed path is fragile and C2 does not test it.
+ - eval_point does float(inf['R_central'][0]), but fast_eval sets 'R_central' only when some point is fast-accepted.
+   A seed that is not fast-accepted therefore raises KeyError, and the whole job, search included, is lost
+   (INCOMPLETE).
+ - C2 calls B.exact_eval directly, not eval_point, so the run's seed path has only been exercised on the synthetic
+   card.
+ Fix: use inf.get('R_central', [nan]); catch seed failures separately (record them, and treat the cell as not
+ certifiable); have C2 call D.eval_point.
+
+8. Rule 4 says synthetic draws use "numpy default_rng(20260930800 + k)". Sec. 0.2 and card_kw_synth use
+   default_rng(5), and S_DEV_D is unused. Align them.
+
+9. Plumbing checks.
+ - C1's _after_probe runs pool.map over range(8), which does not guarantee that every worker is visited.
+ - C1 re-implements the seed formula instead of checking the seeds run_card used. Add a per-job check that the set of
+   st['seed'] in res['stats'] equals the cell's 32 expected seeds.
+ - require_controls should compare the controls' source_sha256 of bau_delta_common.py with the run's.
+ - Record the three script hashes printed by the freeze helper in NOTES.
+
+10. Reporting gaps.
+ (a) There is no final MARGINAL flag after seeding: summary['marginal'] uses search points only, so a PASS that comes
+     from the seed alone carries no flag.
+ (b) Add a robust-pass floor (p from passes with R_lo >= 3 R_thr only; H2's D4 M3 seed has R_lo 1.94 and its D2 M4
+     seed 2.80) and the floor under RV-SEQ, RV-HIER10 and RV-TUNE100, reported only.
+ (c) For EMPTY cells, report n_exist, the cap-accepted samples and whether any sample survived P_F
+     (Jfail_max_all > -inf). summarise's "accepted samples" counts cap acceptance before P_F; label it so.
+ (d) The verdict line appends "precision fallback at N exact point(s)", which is not in sec. 2's format. Add it to the
+     text.
+
+11. The scope of an exclusion is Test BAU's |vt| chart, not P_F. The chart stops at |vt| <= 5e-10 GeV (VT_HI, and the
+    existence bound for vt > 0). P_F's own window reaches higher (vt_ceiling_output.txt, recorded P_F-accepted
+    vt > 0 points of Test BAU-S):
+ - the window's upper edge is above 5e-10 at 1768 of 2165 points;
+ - the ceiling binds at 65 points, at m_1 5.06-23 meV, with windows up to 4.1e-9 and R_hi up to 7e4;
+ - no strict pass sits at the ceiling; they sit at the existence edge.
+ So FAIL and EMPTY mean "none within the frozen vt range". State this in sec. 5 (Scope) and wherever "certified edge"
+ is read as a P_F statement.
+
+------------------------------------------------------------------------------------------------------------------
+Checked and found correct
+------------------------------------------------------------------------------------------------------------------
+- The overrides take effect.
+  - Card.point reads OSC_NO_3S, ML_MIN and ML_MAX at call time. They appear only at bau_common lines 363-365, 1508,
+    1513-1514 and 1829; no default argument or closure captures them.
+  - set_cell assigns new dicts and restore() puts back the original objects. The overrides are set per job, restored
+    in finally, and restored again in worker_init.
+  - The P_F wrappers call card.point at call time.
+- Search mechanics.
+  - _top_nocap makes the per-decade bookkeeping (lm) irrelevant.
+  - The Sobol set is 8-dimensional with 2^16 points per class and seed. Calibration uses seed + 7. Polish is clipped
+    to the cell.
+  - The seed record never enters res['exact'], so the diagnostics and statistics use search points only, as sec. 1.3
+    says.
+- The vt chart and the acceptance are history-independent; this is the basis of MAJOR 1.
+- Seeds.
+  - The seed table, re-derived independently from bau_sign_run_run1.json (own strict test and cell assignment),
+    gives the same 11 seeds, cells and m_1 values.
+  - map_to_cell is correct for both source charts: V3-S on [124, 364] deg; the pinned-angle points at u_delta
+    0.9333, u_s23 0.2333.
+  - The dry C2 reproduced the seeds to 4.2e-13 in R.
+- Scan seeds. The 3584 seeds are distinct and disjoint from those of Test BAU, BAU-E and BAU-S. The calibration seeds
+  (+7) end in 7 or 8, so they cannot collide with a scan seed.
+- Floor logic. column, floor_label and desi_code match sec. 2 apart from MAJOR 2. c = 1e-7 at k* = 0 and 6.5e-3 when
+  all seven cells are excluded. A compromised history has k* = 0 everywhere and no T code. The final label and the
+  compromised flag in cell_report match sec. 1.3. On the synthetic grid, the aggregation, the DESI codes, "C in both"
+  and the verdict line agree with sec. 2 (checked by hand for both histories).
+- Outputs. KEEP and KEEP_PF suffice to recompute the pass rule, HIERARCHICAL, TUNED, the RV variants, the three
+  diagnostics, the theory-limited reasons and the floor; 'u' is kept for re-evaluation.
+- The protocol file is ASCII with LF line ends, and the marker occurs once, as the last line, so the freeze helper's
+  asserts hold. The DRY/SYNTH and OUT guards and the BROKEN and INCOMPLETE paths match rules 5 and 7.

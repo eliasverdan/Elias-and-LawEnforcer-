@@ -1,0 +1,148 @@
+REFEREE REPORT - Scoping EDS (metric bundle on elliptic de Sitter space), post-run, 2 Dec 2026
+Independent referee. Read: PROTOCOL_EDS.txt, EDS_FREEZE_WITNESS.txt, eds.py, eds_run1_output.txt, NOTE.md (none edited).
+Own code: referee_eds/ref_eds.py, log referee_eds/ref_eds_output.txt (33 PASS / 0 FAIL). Run as `py -3.11 -I`; numpy
+sits in the user site, which -I drops, so the script adds it explicitly (site.addsitedir); nothing else is imported
+except the engine's field shapes, which I inspected read-only (R,L (4,2,4,2); P (2,2); S (4,4,2,2) traceless; X (4,4)).
+Freeze: prefix sha256 0c6b9bcc...888e (10661 bytes, LF) and eds.py 96a0c928...4059 re-hashed: both MATCH the witness.
+
+OVERALL: ACCEPT WITH CORRECTIONS. Label EDS-PARTIAL CONFIRMED (and it would stand on S5's corrections alone).
+Every computed item reproduces. S5 is sound only under stated assumptions that the NOTE does not state, and it has
+record precedent that the NOTE does not cite. The twist table (S6) and the throat statements (S7) depend on the flat
+sector, which the NOTE's convention sentence leaves out.
+
+1. S1/PR1 - SOUND
+ - Homotopy type. Fix a Riemannian reduction delta of TX. A Lorentzian form g has exactly one delta-positive eigenline.
+   Moving its eigenvalues linearly to +-1 is a deformation retraction. It is continuous, because the 1- and 3-dimensional
+   eigenspaces never cross, and it is O(4)-equivariant. So Y_L deformation-retracts fibrewise onto a subbundle
+   isomorphic to P(TX). This is stronger than "homotopy equivalent", and the argument is right.
+ - Independent check of H^1 (no Leray-Hirsch needed). P(T RP^4) = V_2(R^5)/{(x,v) -> (+-x, +-v)}. Z2 x Z2 acts freely
+   and V_2(R^5) is simply connected, so pi_1 = Z2^2 and H^1(Y_L(RP^4);Z2) = Z2^2. For S^4: V_2(R^5)/Z2 gives pi_1 = Z2.
+   Y_E ~ X gives Z2. These agree with the NOTE.
+ - Independent check of w. T RP^4 + R = 5L, so TY + R = pi* Sym^2(5L) = pi*(15 L^2), which is trivial. TY is stably
+   trivial, which gives w = 1 at once and is stronger than w1 = w2 = 0. Y is connected, so its spin structures form a
+   torsor over H^1(Y;Z2): 4 and 2. The counts are right.
+ - MINOR: eds.py hard-codes h1_X = 1 and t, and the S^4 control is check(..., True) (l.143). That is [D], not [C]; the
+   NOTE says so for H^1. Label the S^4 control [D] as well.
+
+2. S2/PR2 - SOUND WITH CORRECTIONS
+ - The equivariance holds. The outward unit normal n(x) = x is an A-invariant section (dA n(x) = -x = n(-x)), so
+   nu = R and T (x) nu = T equivariantly. Sym^2(T + nu) = Sym^2 T + T + R is then O(5)-equivariant.
+ - The splitting TY = pi*(TX + Sym^2) needs an invariant connection. The round metric's Levi-Civita connection is
+   invariant. MINOR: say so.
+ - Stable and unstable spin structures correspond, because for oriented rank >= 3 the map Spin(E) -> Spin(E + R) is a
+   bijection of H^1-torsors. There is no gap here.
+ - SHOULD: PR2's "[C at 20 random points]" overstates what was computed. In eds.py l.173-176, Fy = -Fx identically, so
+   M = -1_5 at every point (R5 confirms this). The 20 points repeat the single identity Sym^2(-1) = 1. The real content,
+   the equivariant identification and the lifts +-1, is [D]. Grade it [D].
+ - SHOULD (sharpens the analogy with Peacock-Hall's s+-). rho = id + Sym^2 : O(4) -> SO(14) lifts to Pin+(4) -> Spin(14)
+   [R2]. A reflection goes to 4 flipped directions, whose lift squares to +1 in both sign conventions. The 2pi loop has
+   class 1 + 0 (the Sym^2 weights 0,0,1,1,2 sum to an even number). So the lift Pin+(4) -> Spin(14) exists, and no
+   Pin- lift exists. It induces a bijection from RP^4's two Pin+ structures to the two spin structures of Y_E(RP^4),
+   determined up to the sign character of the lift. This turns "the same structure as s+-" into an identification. It
+   also matches 503's w2(TY) = w2(TX), which is the Pin+ obstruction.
+ - The phrase "the gauge-invariant weight is their equal sum" holds only once (-1)^F is gauged. The NOTE states the
+   condition at the end of the paragraph; keep it next to the claim.
+
+3. S3 and the correction of PR3 (NOTE s.2.3) - SOUND (as corrected)
+ - The exact sequence is right: SO(3) -> SO(4) is an isomorphism on pi_1, so pi_1(F) = pi_0(SO(3,1)) = Z2.
+ - R(pi) = diag(-1,-1,1,1) closes the fibre loop. It has det +1 and is time-reversing, so it lies in the PT component
+   [R3].
+ - The correction is right. sigma*t = w1 of the time line. On dS4/Z2 the antipodal map of S^3 preserves orientation,
+   so space is orientable and sigma*t = w1(TX) = a. sigma*: <a,t> -> <a> has kernel {0, a+t}, so the restriction is
+   4 -> 2, two to one.
+ - MINOR: add that PR3 as registered does hold on time-orientable sections (sigma*t = 0). It fails exactly on
+   non-time-orientable sections.
+ - Label. Section 4 requires "the referee finds S5 and S3 sound" for HOLDS. S3, registered with PR3, was not sound,
+   so PARTIAL is the protocol's own word, and the NOTE applies it correctly.
+ - MINOR: the protocol grades S3 [D] in s.2 but calls it "an argued step" in s.4. The NOTE took the conservative
+   reading, which is right.
+
+4. S4/PR4 - SOUND. Reproduced independently [R1].
+ - Method: a G-orthonormal basis taken from numerical eigenvectors of the Gram matrix; the block class read as a
+   component invariant (the sign of det of the ++ and -- blocks) in a RANDOM boosted polarisation; my own Cl(6,4) with
+   Gamma_a^2 = sign G.
+ - The lift is checked as a genuine lift: L Gamma(w) L^-1 = (-1)^k Gamma(Mw).
+ - Results: P1, P and T give (+1,-1), anticommute with chirality, keep spin(6), swap SD and ASD, and have lift^2 = +1.
+   PT is trivial. Improper elements with boosts (boost*P, boost*T) also give (+1,-1), so the claim holds for any
+   improper Lorentz frame map, by pi_0.
+ - The test could not pass trivially: (a) a rotation in V- keeps SD (swap residual 2.0); (b) a (-1,-1)-class element
+   commutes with chirality.
+ - MINOR: PR4b is not independent of PR4a. An odd k is equivalent to det6*det4 = -1, and the swap is equivalent to
+   det4 = -1. Call PR4b a consistency check.
+
+5. S5 (argued) - SOUND WITH CORRECTIONS
+ - The core is right. Along any orientation-reversing loop of dS4/Z2, the transition on V is Sym^2 of an improper
+   O(3,1) map, so its class is (+1,-1) by pi_0. It is odd in Cl(6,4).
+ - Bundle-level form (SHOULD add). On a non-orientable base w1(E+) = 0 and w1(E-) = w1(TX), so the chiral 16-bundle
+   S_E+ does not exist; only the 32 does. This extends the record's vertical-spinor Proposition (N/vertical_spinor_
+   bundle_2026-11-17/NOTE.md l.36, l.73: X oriented), and it is the clean statement that the content must be P-complete.
+ - MUST (a): state the assumptions. The argument needs two:
+   - (i) The matter and Higgs fields are associated to V via the soldering (the D5 identification). With a separate,
+     unsoldered gauge bundle, any orientation-reversing symmetry, CP included, could serve as the transition. That is
+     Peacock-Hall's setting.
+   - (ii) The gauge group is the connected G_PS (H_min). The record also carries H_D (GBM B_holding l.313-318 (ii);
+     N/counting_route_2026-10-27/NOTE.md s.5.1), in which D = C4 o LR is gauged. There the transition is defined only
+     modulo D, so the theory has both P and D, and "not CP" must weaken to "P is required; a C4-type reflection is
+     neither required nor excluded".
+   - Also replace "a CP- or C-type reflection is not available" with "is not what the geometry supplies (under H_min)".
+ - MUST (b): cite the record precedent. S5's conclusion is already in the record as an adopted structure:
+   - GBM B_holding l.313: "the PS bundle must extend over non-orientable X with the outer automorphism LR along
+     orientation-reversing loops".
+   - Counting route s.5.1: H_min, "Z2^LR holonomy equals w1".
+   - PG REPORT s.1.3: "DECIDED: which parity (P-type), the structure group (H_min)"; "HALF-DONE: the non-orientable
+     formulation".
+   - What is new in EDS is the derivation from the Sym^2 transition, where the record adopted it, and the specialisation
+     to RP^4 and dS4/Z2. Say exactly that.
+   - Protocol 0.8 ("no earlier computation ... of Y over a non-orientable base") should also note that 503 covers any
+     base, and that the vertical-spinor note has w1(E) = w1(TX) at l.27.
+ - SHOULD (c): RP^4 has no line field (chi = 1).
+   - At a positive form the DeWitt fibre metric is (9,1), not (6,4) [R1 note]. Relative to (9,1), an O(4) reflection has
+     class (-1,+1).
+   - The (6,4) polarisation and the P-type class on the Euclidean saddle therefore need UNQ's datum (a line Rn), which
+     exists only on RP^4 minus a point. Removing a point leaves pi_1 unchanged, so the loop argument survives.
+   - State this, and in S5 say "dS4/Z2, and RP^4 off one point".
+ - SHOULD (d): the comparison with Peacock-Hall Prop. 7. Their result is not contradicted. The difference has two parts:
+   content (left-right content admits P; SM content does not) and soldering (it fixes which reflection). The NOTE's
+   sentence names both in passing; say plainly that content alone would admit P or CP, and the soldering selects P.
+   Their paper was not re-read here [L].
+ - MINOR (e):
+   - "Principle O" is never defined in the protocol or the NOTE.
+   - "K1's CP violation sits in complex couplings" overstates: K1 as declared is real (CPS NOTE table, l.72). What CPS
+     shows is that parity-complete imaginary couplings (elements 87 and 88 with their parity images) produce a phase.
+     Reword. "No conflict with exact P" rests on the record already adopting exact P (GBM B7.1, l.307).
+
+6. S6/PR6 - SOUND WITH CORRECTIONS
+ - The table is reproduced from the stated maps by my own construction [R4]: R+L 60/60, Phi 4/4, Sigma 60/60,
+   X 12/0, with P^2 = 1. Reading P-even as untwisted holds when the holonomy is exactly the engine's P.
+ - MUST: the convention sentence ("could be changed only by composing P with an internal Z2 that the potential has")
+   is incomplete. The twist assignment depends on the flat sector.
+   - Example: g = (i*1_4, 1, -1_R). Then (Pg)^2 = (-1,-1,-1) = 1 in G_PS. g is not twisted-conjugate to 1 (its SU(4)
+     part is not +-1), and it acts as +1 on the (4,2,1), so the sector is allowed on RP^4 with Pin+.
+   - In that sector the untwisted parts are D_R = -D_L, anti-Hermitian Phi, and the other half of Sigma, and the
+     sextet is 0/12, all twisted [R4, computed].
+   - The sector (i*1_4, 1, 1) is excluded on RP^4: (Pg)^2 = c needs a Pin- lift, and w2 + w1^2 = a^2 != 0.
+   - So say "in the sector with holonomy P (no Wilson line); other P-type sectors exist and twist the sextet and the
+     sign combinations differently".
+
+7. S7/S8 wording
+ - S7 - SOUND WITH CORRECTIONS.
+   - The point is right: only the homogeneous part of a twisted field vanishes at the throat. More precisely, on
+     dS4/Z2, phi(-t,-x) = -phi(t,x) forces the even-l S^3 components to vanish at t = 0 and the odd-l components to have
+     zero time derivative there.
+   - SHOULD: the homogeneous twisted mode is odd in t, so its value vanishes at the throat but its velocity is free.
+     The Euclidean l = 1 mode continues to such a profile. "Starts left-right symmetric" holds for values only.
+   - The throat list (D_L = D_R, Phi Hermitian, the sextet not constrained) holds in the P sector only (item 6).
+   - PR7 remains an estimate, which is fine.
+ - S8 - SOUND. It is trivially true: E_n and the time reflection R_n are even in n.
+   - MINOR: it presupposes a line field, which exists on dS4/Z2 but not on RP^4 (chi = 1).
+
+WHAT THE NOTE OVERSTATES (summary): PR2 graded [C] (tautological check); S5's "not CP" without H_min and the soldering;
+S6's convention sentence (sectors); "K1's CP violation sits in complex couplings"; the NOTE's s.2.4 "lives on RP^4"
+(needs the line-field caveat); no record precedent cited for S5.
+NOT CHECKED: Peacock-Hall papers (not opened); the K1 potential at the P-symmetric point; the H_D anomaly.
+
+MUST (3): S5 assumptions (soldering, H_min; H_D weakens "not CP"); S5 record precedent; S6/S7 sector dependence.
+SHOULD (6): PR2 -> [D]; Pin+ -> Spin(14) identification with s+-; the 16-bundle does not exist on a non-orientable
+            base; RP^4 line field and (9,1); Peacock-Hall contrast in two parts; S7 value vs velocity.
+MINOR (7): S^4 control hard-coded; invariant connection; PR3 holds on time-orientable sections; S3 [D] vs "argued";
+           PR4b is not independent of PR4a; Principle O undefined; K1 as declared is real.

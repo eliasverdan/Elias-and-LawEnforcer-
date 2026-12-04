@@ -1,0 +1,288 @@
+INVENTORY NP2 - engine anatomy, two-loop code, start sensitivity, declared start choices, boundary, derivation pointers
+21 Nov 2026. Static read only: no script, no Python run; nothing edited except this file. Quotes carry file:line;
+my own reasoning is marked [inference]. Aliases: N = spectral_route_2026-09\notes\ ; GLM = N\gl_mechanisms_2026-11-06\ ;
+W1D = N\gauge_loop_so77_2026-11-05\ ; MP = N\meeting_point_run_2026-11-16\ ; MPSC = N\meeting_point_sc_2026-11-21\ ;
+MI = N\missing_ingredients_2026-09-22\working\ ; LN = N\upstream_frameworks_check_2026-11-13\ln\ .
+
+=====================================================================================================================
+A. ENGINE ANATOMY (GLM\glw\glw_lib.py and what it imports)
+=====================================================================================================================
+Imports: glw_lib.py l.23-32 -> gls_rg (GLM\gls\), glc_thresholds + twoloop (GLM\glc\), glo_sm (GLM\scope\), W1 fields,
+pscore. gls_rg -> gls_model -> W1 betacore, invariants, fields; W1 fastv2, w1_rg (gls_rg.py l.18-21; gls_model.py
+l.21-26). glc_thresholds -> glc_common + proton_decay_audit's audit_common/pt_engine (glc_thresholds.py l.18-23).
+
+A1 Quartic couplings
+- V_4 = c.I(phi) with c an 83-vector: "quartics one loop on the 83-element PQ-neutral basis" (gls_rg.py l.5-6;
+  gls_model.py l.13-14). Count: "['R', 'L', 'P', 'S']: X-neutral 191; X- and PQ-neutral 83" (GLM\gls\
+  gls_count_run1_output.txt l.4). The 108 PQ-violating ones are zero in GL-W (GLW_REPORT l.282). A 191-element variant
+  was used by GL-HE/GL-EB (GLM\NOTE.md l.578); GLM\NOTE.md l.57 (229 quartics, 191 X-neutral) refers to that engine.
+- Names: none in words. Each element is a contraction (slots, einsum spec, n_eps, re/im) of a slot type, e.g. RRR~R~,
+  RR~SS~, SSS~S~: "26 X- and PQ-neutral types ... total selected 113, global rank 83" (GLM\gls\gls_basis_run1_output.txt
+  l.15-41); basis file basis_sigma_pq.pkl, sha256 3c16b148... (l.42).
+- Betas are NOT hand-coded per invariant. W1D\w1\betacore.py l.5-8: "One-loop beta functional ... from Machacek-Vaughn
+  / Luo-Wang-Xiao in functional form: 16 pi^2 dV/dt = 1/2 tr(V''^2) + 3/2 tr(M_V^4) - tr[(M_F M_F^dag)^2] + sum_X
+  gamma_X (phi_X . grad_X V) ... fitted exactly (least squares on sample points) onto the basis". Model.fit (l.96-164)
+  evaluates this with the real antisymmetric scalar generators t_A (fields.py l.65-80), the Yukawa structures M_f, M_y,
+  M_s (gls_model.py l.103-119) and the basis Hessians at random points -> structure constants Gm (K x K x K), Tm (per
+  gauge-factor pair), Fm (per Yukawa 4-tuple), Y2, C2, deg (stored gls_fit_sigma.npz). Fit: "182 points, K = 83, worst
+  relative residual 7.64e-14"; "direct beta-functional check ... worst relative difference 1.26e-15"
+  (GLM\gls\gls_fit_sigma_run1_output.txt l.1, l.8).
+- Run time form: "16pi^2 dc/dt = 1/2 Gm(c,c) + 3/2 sum g^2 g^2 T - sum_fam prod(y) F + (deg . gamma) c, gamma = Y2 - 3 C2"
+  (glw_lib.FastBeta l.97-130 = gls_rg.GLS.beta_c l.100-112; equal to 4.6e-16, GLW_REPORT l.273-274).
+
+A2 What runs, at which loop order
+- Gauge, default: one loop, 16 pi^2 dg/dt = -b g^3, b from the content; with Sigma b = (-2/3, -26/3, -26/3) (gls_rg.py
+  l.4, l.90-97, l.114-118). B2 alone: b = (14/3, -11/3, -11/3) (W1D\working\W1_PROTOCOL.txt l.12).
+- Gauge, two-loop option: Gauge2L (glw_lib.py l.495-508) takes b, the two-loop matrix Bm and Y4 per unit coupling^2 of
+  f, y, s from twoloop.gauge_two_loop_coeffs ("product group; MV I / LWX", twoloop.py l.309-336). run_up_2L (glw_lib.py
+  l.511-532): "GL-S's up-run with the two-loop gauge terms added (Yukawas one loop)"; dg = -b g^3/16pi^2 + g^3 (Bm g^2 -
+  y4)/(16pi^2)^2 (l.528). With Sigma: B = [[591.83, 124.5, 124.5], [622.5, 259.67, 48], [622.5, 48, 259.67]],
+  "Y4 = 4 per y, 7.5 per f, 15 per s" (GLW_REPORT l.268-271). So "two-loop" = gauge-gauge terms plus the Yukawa term in
+  the gauge beta only. Used: GL-W W-G(3) with the quartic down-run on the 2L trajectory (glw_higher.py l.102-105); MP to
+  place the 2L start only (PROTOCOL_MP l.19-22); MP-SC (mpsc_run.py l.96-100; "mixed-order" as run, DISPOSITIONS_MPSC
+  l.23-28).
+- Yukawa and Majorana: one loop, general formula projected on structures (betacore.py l.9-11, l.186-214; gls_rg.py
+  l.114-118): f_i (Majorana, family-diagonal, 3 families), y (Phi Dirac) and s (Sigma Dirac) on family 3 only
+  (glw_lib.fam_for l.91-93; GLS_PROTOCOL l.40-46, l.63). Up-run from m_R stops at any coupling = sqrt(4 pi) (gls_rg.py
+  l.133-135).
+- Quartics: one loop, 83 couplings, run down from Lambda_b along the up-run solution (glw_lib.GLW.down l.169-176, RK45,
+  rtol 1e-9, atol 1e-13).
+- SM side (below m_R only): two-loop SM RGE in glc_thresholds.sm_solution (l.29-34, pt_engine) and glo_sm.sm_beta_sq
+  (loops=2 default, 3 optional; glo_sm.py l.60, l.71, l.102).
+
+A3 Two-loop quartic or Yukawa terms
+- The imported module twoloop.py HAS a complete two-loop quartic beta functional: "Luo, Wang, Xiao ... hep-ph/0211440,
+  eq. (sca4) ... which corrects Machacek & Vaughn" (twoloop.py l.3-5); pure-scalar, gauge-scalar and Yukawa terms in
+  functional form (l.9-27), product-group rule (l.28-30); functional_terms l.133-211, wavefunction_Q l.286-294.
+  Validated: SM "all 21 coefficients of Buttazzo et al. reproduced to 8e-13"; O(n) control 2e-12; referee: 2HDM
+  two-loop betas and an SU(4) index form "passed to 1e-14" (GLC_REPORT l.16-17, l.122-127).
+- glw_lib uses only TL.GaugeData and TL.gauge_two_loop_coeffs (glw_lib.py l.502-508). The quartic functional is wired
+  only to B2: glc_common.Model.beta2 fits it onto W1's 37-term basis (glc_common.py l.1-2, l.143-200; GL-C C2,
+  GLC_REPORT l.59-68).
+- For 248 scalars: "Not computed: the two-loop quartic functional with 248 scalars" (GLW_REPORT l.232; l.280-281);
+  "a two-loop quartic functional for 248 scalars does not exist in the record" (PROTOCOL_MP l.20-22); same in MP\NOTE.md
+  l.59-60, MPSC\NOTE.md l.56, MPSC\DISPOSITIONS_MPSC.txt l.86-87, l.92-93.
+- Partial substitutes only: the O(n) norm-coupling series to five loops (Kleinert et al.; glw_lib.on_coeffs/on_b
+  l.549-573), used as estimates (GLW_REPORT l.219-224); Check LN added only "b_2 lam_eff^3 cN ... the O(248)-symmetric
+  part of the two-loop pure-scalar term" (LN\REPORT_LN.txt l.82-83).
+- Two-loop Yukawa: nowhere. "Two-loop Yukawa running (f, y stay one loop)" (GLC_REPORT l.142); GLW_REPORT l.280-281;
+  "not in the record's code" (N\b1_origin_scoping_2026-11-08\SCOPING_REPORT.txt l.407-408).
+
+A4 Start, GW scale, M_WR
+- Start: c(Lambda_b) = lambda_N cN, cN = basis expansion of (phi.phi)^2/4 (gls_fit.py l.38); glw_lib.down l.173:
+  "c0 = lN * (S.cN if inside else S.cN_RLP)" (inside = Sigma inside the norm, the default). Check LN verified "V =
+  (lambda_N/4)(phi.phi)^2, phi real" (LN\REPORT_LN.txt l.55). B1 "read literally", Sigma inside (GLS_PROTOCOL l.68-69;
+  GLW_PROTOCOL l.71-75). Featureless = O(248)-symmetric quartic, all other couplings perturbative.
+- Strong limit: a fixed number in code, not a separate treatment: windows_at_limit(lN=1e4) glw_lib l.614;
+  Thresholds.evaluate(lN=1e4) l.703; LN_N = 1e4 (mpsc_run.py l.32); '"The limit": lambda_N = 1e4' (GLW_PROTOCOL l.86;
+  GLC_PROTOCOL l.38). The one-loop down-run simply integrates from 1e4.
+- Method 1 (W1's convention): mu* = first zero of lambda_D5 = c.vD5 going down (gls_rg.GLS.gw l.167-181); A, B of the
+  one-loop CW potential along n_D5 at mu*, from all scalars (eigenvalues of V''), vectors (x3) and Weyl fermions (x-2)
+  with constants 3/2, 5/6, 3/2 and 1/64pi^2 (cw_AB l.152-165); v = mu* exp(-A/2B - 1/4); M_WR = sqrt(M_V^2[18,18]) at
+  v n_D5 (l.178-180). "(MS-bar, Landau gauge: 3/2 scalars and Weyl fermions, 5/6 vectors), M_WR = gR(mu*) v/sqrt2"
+  (GLM\working\GLC_PROTOCOL.txt l.32-34). Requires mu* >= the matching scale and B > 0 (GLW_PROTOCOL l.87-90).
+  Renormalisation scale = mu*, all couplings at mu*.
+- Method 2 / extended convention: "one-loop potential at mu = e^t with all couplings run to mu: v = mu exp(-(lambda +
+  A)/2B - 1/4)" (glw_lib.method2 l.199-208), used at mu = the matching scale when method 1 gives no crossing above it
+  (glw_lib.point l.210-222). GLC_PROTOCOL l.35-37: "if lambda_D5 does not cross zero above the matching scale, M_WR is
+  taken from method 2 at mu = the matching scale. It is continuous with method 1 where mu* equals the matching scale".
+  All MP and MP-SC points are extended (MP\NOTE.md l.28-29; MPSC\DISPOSITIONS_MPSC.txt l.30-31).
+- Scale-variation estimator u_d: method 2 at mu* 2^(j/4), j = -4..4, mu >= m_R (GLC_PROTOCOL l.101-103; glw_higher.py
+  l.81-87).
+
+A5 Matching at m_R
+- Default (W1): tree level at m_R = 4.518e13 GeV: "g4 = g3(m_R), gL = gR = g2(m_R), y = y_t(m_R), from two-loop SM
+  running" (W1D\w1\w1_rg.py l.6); g4 = 0.568090, gL = gR = 0.540755, y_t = 0.458480, y_b, y_tau (gls_rg.py l.24-29).
+- Self-consistent (Hall, one loop): glw_lib.Thresholds l.677-747. own() l.684-697 -> GLW.spectrum (l.322-361: heavy
+  SM-charged scalar eigenspaces from the tree Hessian at v n_D5; Goldstones, radial mode and light doublet removed;
+  b-vectors from Casimirs) -> glc_thresholds.thresholds_D (l.140-151): D_i = Delta(1/alpha_i), i = 1, 2, 3; scalars
+  -(b_i/2pi) ln(M_S/mu); vectors -(T_i/12pi)(1 - 21 ln(M_V/mu)), T(LQ) = (8/5, 0, 1), T(W_R) = (6/5, 0, 0) (docstring
+  l.6-10) -> glc_thresholds.mR_own (l.154-163): solves (1/a1 - D1) - 0.6 (1/a2 - D2) - 0.4 (1/a3 - D3) = 0 on the
+  two-loop SM solution; returns m_R(own), g4 = sqrt(4pi/(a3 - D3)), gL = sqrt(4pi/(a2 - D2)), y_t(mu). Own band
+  u = u_spec + u_match (kappa in {1/2, 2}); rematch at mu_m = m_R(own) "PS couplings from the threshold-corrected
+  matching, y_t(mu_m) from the SM, y_b and y_tau held at their m_R values (declared), the fit re-solved at mu_m, f as
+  declared" (glw_lib l.730-747; GLW_PROTOCOL l.145-154). rho' = M_WR'/m_R(own).
+
+=====================================================================================================================
+B. SEPTEMBER TWO-LOOP CODE (MI\stage2\)
+=====================================================================================================================
+- Files: MI\stage2\p2_twoloop_scalar.py (+ _output.txt, .json). "Stage D tensor engine" = class Engine in
+  MI\stage2\p2_common.py: "a guarded COPY of the Stage D engine and PS model (from SR/scripts/coupled_running.py,
+  lines 31-258)" (l.1-2); "One-loop RG for real scalars q_A (V = lambda q^4/24), Weyl fermions ..., gauge fields.
+  Verbatim copy of the Stage D engine" (l.27-28). Context: MI\A2_walls.md l.234 ("add the known two-loop quartic
+  beta-function terms (Machacek-Vaughn) to the Stage D tensor engine"); MI\P2_qft.md l.6, l.312-326, l.335.
+- Content: nS = 76 real scalars (p2_common.py l.104): H = Sym^2(C^4 x C^2_R), 72 real = (10,1,3) + (6,1,1) (l.98-102,
+  l.167-175), plus a quaternionic (4 real) bidoublet (l.103, l.110-112). No Delta_L, no Sigma: "Stage D's 76 fields are
+  the linear H plus a *quaternionic* bidoublet" (A2_walls.md l.123; l.84). One 16-Weyl fermion family in Y, nfam = 3
+  in b; SU(4) x SU(2)_L x SU(2)_R (l.114-127). Applied to the spectral (fermion-induced) boundary quartic, G0SQ = 0.28,
+  y_M = sqrt8 g0, contracted on the "cone" (p2_twoloop_scalar.py l.28-36).
+- Terms: pure scalar only. "beta^(2)_abcd = -2 sum_{3 pairings} lambda_abef lambda_cegh lambda_dfgh + sum_legs
+  gamma^(2) lambda, gamma^(2)_ab = (1/12) lambda_acde lambda_bcde ... Gauge and Yukawa two-loop terms are NOT included"
+  (p2_twoloop_scalar.py l.2-5); "[C, partial: pure-scalar two-loop only ...]" (P2_qft.md l.312). So lambda^3 and the
+  two-loop lambda^2 leg term; no lambda^2 g^2, lambda g^4, g^6 or Yukawa terms.
+- Source: the .py names none; A2_walls.md l.234 names Machacek-Vaughn. [inference] It is the standard MV/LWX pure-scalar
+  term (-Lbar^3 plus the Lambda^2 wave-function legs).
+- General vs specific: the formula (contractions, l.9-18) acts on any dense lambda_abcd, but only q-contracted values
+  are computed (l.5); Engine and the model arrays (theta, tauF, nS = 76) are built for that model in p2_common.py.
+- Validation: O(N), N = 1, 2, 4, against (N+8)/3 lambda^2 and -(3N+14)/3 lambda^3, asserted to 1e-10 (l.20-27; output
+  l.1-6 exact). No gauge or Yukawa two-loop validation (no such terms).
+- Applicable to 248? PARTLY [inference]: (1) the pure-scalar formula is content-independent, the 248-content
+  generators exist (fields.Content.t), and lambda_abcd could be built from c.I; (2) as written it needs the dense
+  tensor, 248^4 = 3.8e9 entries (~30 GB in float64), and gamma2 reshapes lam to (n, n^3) (l.16); (3) it lacks every
+  gauge and Yukawa two-loop term, which on B2 were the larger part ("pure-scalar terms -2.3 %; gauge-scalar + Yukawa
+  terms +2.9 % to +5.6 %", GLC_REPORT l.89-90); (4) the record's closer tool is GL-C's twoloop.py (full LWX, evaluated
+  at sample points and fitted onto a basis, no dense lambda), wired only to B2 through glc_common.V3Eval, which uses
+  W1's dense slot tensors (glc_common.py l.47-81); gls_rg.FastVS notes W1's per-invariant dense cache "would need ~3 GB
+  with Sigma" (gls_rg.py l.272-273).
+
+=====================================================================================================================
+C. START SENSITIVITY (and a0)
+=====================================================================================================================
+B2 only (128 scalars):
+- GL-C C1, one loop, lambda_N in {30, 1e2, 1e3, 1e4} (GLM\glc\GLC_REPORT.txt l.56-58): "|M(1e4)/M(1e3) - 1| <= 3.6e-4
+  at all 317 grid points" (l.11-13); "|M(1e3)/M(1e2) - 1| <= 3.3e-3; |M(1e2)/M(30) - 1| <= 7.8e-3; approach
+  ~0.34/lambda_N" (l.76-77).
+- GL-C C2, the strong stretch at two loops: "matched start: the one-loop limit trajectory down to where the norm
+  coupling equals lambda_1 = 1, two loops below" (l.66-68; GLC_PROTOCOL l.75-83, because the two-loop truncation has a
+  UV fixed point at 8.993). F = 1.165-1.180 at lambda_1 = 1; lambda_1 = 0.5: M_abc/M_0 = 1.062, F = 1.184; lambda_1 = 2:
+  1.051, F = 1.245 first order, 1.017 and F = 1.198 converged (l.94-98, l.19-21). Two-loop gauge + quartics: +2 to +4 %
+  in M_WR at fixed Lambda_b (l.42-44); Lambda_b/M_WR 163.5-198.8 (1L) vs 157.5-194.6 (2L) (l.93).
+- GL-C BR: UV fixed points 8.993 (2L), 2.510 (4L); pole-to-lambda_N=1 times 0.581, 0.394, 0.240 e-fold at 1, 3, 5 loops;
+  large n 0.617 (l.101-105). "BR-UNCONTROLLED"; Lambda_b's relation to a compositeness scale "uncertain by a factor of
+  order 1.4-1.5 in either direction" (l.22-27, l.44-48).
+- W1: in-band only at lambda_N >= 0.62, "within an e-fold of the Landau pole ... and 3-10 times above its
+  tree-unitarity estimate (lambda_N <~ 0.1-0.2)" (W1D\REPORT.md l.23-25). W5 (B2 with boost thresholds), M_WR/m_R at
+  S3: 1.575 (lambda_N 1), 1.343 (3), 1.265 (10), 1.242 (30), 1.233 (100), 1.231 (300), 1.230 (1000)
+  (W1D\working\W5_PROTOCOL.txt l.159-160).
+B2 + Sigma (248 scalars):
+- GL-W W-A: "|M(1e4)/M(1e3) - 1| <= 1.755e-4; |M(1e3)/M(1e2) - 1| <= 1.61e-3; |M(1e2)/M(30) - 1| <= 3.92e-3" at the
+  500 crossing points (GLM\glw\GLW_REPORT.txt l.99-103); windows only at 1e4 (l.75-80).
+- GL-W W-G: O(248) b_1..b_5 = +3.2423, -0.36476, +0.61122, -0.52188, +0.98864; UV fixed points 8.889 (2L), 2.169 (4L);
+  pole-to-lambda_N=1 0.308, 0.173, 0.090 e-fold (1, 3, 5 loops); three-loop term +0.19 of one loop at lambda_N = 1
+  (l.219-224). Two-loop gauge M_WR x1.0586-1.0658 (l.225); u_d 0.158-0.162 (l.215-217); "uncertain by about 25 % in
+  M_WR" (l.226-231).
+- GL-T T-4: "lambda_N = 1e3 against 1e4: blocks 1.4e-4, c(m_R) 1.2e-4 (relative), lambda(m_R) -6.8e-6, M_h -0.002 GeV,
+  a0 -1.1e-4" (GLM\working\GLT_PROTOCOL.txt l.361-363).
+- GL-EB E-3 (PQ-charged boundary directions): lambda_N 1e3/1e4/1e5 -> M_h 125.140/125.132/125.130 GeV; "the boundary
+  amplitude grows as lambda_N^0.0468 (3/64 = 0.0469)"; NO-ATTRACTOR (GLM\gleb\GLEB_REPORT.txt l.34, l.40-42, l.144-148).
+- Check LN (unrefereed), L = ln(Lambda_b/M_WR), L0 = 3.362-3.519 (LN\REPORT_LN.txt l.71). Finite boundary coupling at
+  the same Lambda_b: "-0.5 % at lambda_0 = 10, -2.2 % at 2, -4.1 to -4.3 % at 1, -7.9 to -8.2 % at 0.5" (l.75-76).
+  Two loops below lambda_1 = 0.5 ... 8: +0.47 to +3.58 % (l.90-97); 3- and 5-loop pole-type -1.43 to -2.69 % (l.98-99);
+  first 1/n term from lambda_0 = 1e4: +11 to +12 % at response 1 (l.141-144). "Only 0.31 of the 3.4-3.5 e-folds are
+  spent above lambda_N = 1 (9 %), and 0.035 above 8.889 (1 %). The engine's response to time gained or lost at strong
+  coupling is 0.45-0.63" (l.28-31; l.148-157). Norm coupling at mu*: 0.105-0.110 (l.74). Word REACH-UNCERTAIN (l.10).
+- b3 scoping: "All but a factor 10 of the reduction comes from the last 0.31 e-fold below the pole, where the one-loop
+  flow has no meaning" (N\b3_origin_scoping_2026-11-11\SCOPING_REPORT.txt l.44-45; about the norm mass).
+- rho' and the Lambda_b window against lambda_N: no test found; rho' is computed only at 1e4 (GL-C C3, GL-W W-D, MP-SC).
+  [inference] From the M_WR convergence, 1e3 vs 1e4 would move them by ~2e-4.
+a0 as GL-T states it:
+- "a0 = (1/N) Delta^2 V_4 / (32 pi) = c(mu_m).tau/(16 pi N), N = 248 (identical-particle pairs; for V =
+  (l/4)(phi.phi)^2 it is (N + 2) l/(16 pi) ...). CONTROLLED iff |a0| <= 1/2" (GLT_PROTOCOL l.159-162); tau = sum_k tr
+  V_m''(e_k) (GLM\glt\GLT_REPORT.txt l.280). Strict: "the standard perturbative-unitarity bound (|Re a0| <= 1/2, the
+  Argand-circle radius)"; singlet expectation is a lower bound on the coupled-channel maximum (GLT_PROTOCOL l.163-166).
+  Lenient (reading only): "the looser |a0| <= 1 (Lee-Quigg-Thacker's original form)" (l.169). K8: "a0(c_N) = 250/(16 pi)
+  = 4.97359" (l.57).
+- Values: GL-W windows 0.44-0.51 at m_R (GLT_REPORT l.76-78, l.133-134); GL-T window solutions 0.81-0.97 (l.30,
+  l.60-62); MP 0.555-0.566 at m_R (MP\DISPOSITIONS_MP.txt l.46-47); MP-SC 0.556-0.573 at mu_m, "exceeds 1 above about
+  5 mu_m and reaches 2 at about 11 mu_m" (MPSC\DISPOSITIONS_MPSC.txt l.36-37); GL-W Lambda_b^sc 0.510 (l.70-71); GL-EB
+  H*: 0.480 at m_R, above 1 beyond 4.7e14 GeV (GLEB_REPORT l.43-45).
+- [inference] For the pure norm start a0 = 4.97 lambda_N: strict <=> lambda_N <= 0.10, lenient <=> lambda_N <= 0.20
+  (cf. "lambda_N,eff = 16 pi a0/(N + 2)", GLT_PROTOCOL l.319-320); the start lambda_N = 1e4 has a0 ~ 5e4.
+
+=====================================================================================================================
+D. DECLARED START CHOICES (R3 cases and fits)
+=====================================================================================================================
+- Cases = Majorana couplings at m_R = 4.518e13 GeV: "f_max in {1e-5, 0.3, 0.4, 0.5, 0.5681} x patterns S = (0, 0, f),
+  H = (f/100, f/10, f), D = (f, f, f): 15 cases. R3 = {(0.5681, D), (0.5681, S), (1e-5, H)} (the extremes)"
+  (GLM\working\GLC_PROTOCOL.txt l.29-31); "(0.5681 = max(g4, gR) at m_R.)" (W1D\working\W1_PROTOCOL.txt l.31-32). Code:
+  gls_rg.PATS l.32; glw_lib.fam_for l.91-93 (f_i = f_max x pattern_i); mpsc_run.py l.33-35; GLW_PROTOCOL l.78-85.
+  So (0.5681, D): f1 = f2 = f3 = 0.5681; (0.5681, S): only f3 = 0.5681; (1e-5, H): (1e-7, 1e-6, 1e-5). D = "the
+  degenerate Majorana pattern" (W1D\REPORT.md l.21); no record word found for S, H [inference: single, hierarchical].
+- Fits = GL-S prescription at m_R: "Light Higgs h = cos(b) h_u + sin(b) h_d, h_u = cos(th_u) phi_u + sin(th_u) sigma_u,
+  h_d = cos(th_d) phi_d + sin(th_d) sigma_d ... Family F: th_u = th_d = th, sin^2 th in {0.1, 0.3, 0.5, 0.7, 0.9} ...
+  Family F': th_u = 0 (the record's PS relation m_D = m_u), sin^2 th_d in {...}" (GLM\working\GLS_PROTOCOL.txt l.56-62).
+  F:0.5/0.7/0.8 = family F at sin^2 th = 0.5/0.7/0.8; F':0.5 = family F' at sin^2 th_d = 0.5. Each fixes the
+  third-family Dirac couplings y (Phi), s (Sigma) and tan b at m_R from y_t = 0.458480, y_b = 1.099884/174.104,
+  y_tau = 1.700188/174.104 (l.54-55, l.58-60); code gls_rg.fit_F/fit_Fp l.34-56, glw_lib.fit_F_g/fit_Fp_g/fit_by_label
+  l.59-88. F(0.8) added by GL-W (GLW_PROTOCOL l.83-84); y = 0.74, 0.95, 1.17 for F(0.5), F(0.7), F(0.8) (GLW_REPORT
+  l.195). Rematch re-solves the fit at mu_m with y_t(mu_m) (glw_lib l.733).
+- Scale: all at m_R (W1's matching scale); at Lambda_b only the quartics are fixed (A4). Families 1-2 have no Dirac
+  coupling (GLS_PROTOCOL l.63).
+- Declared? R5's declared inputs: "those of crux_paper/crux.tex Table led:tab:inputs, (i)-(vii) plus theta-bar, and the
+  premises that W1 adds: B1, B2, B3, lambda_N and Lambda_b" (GLM\working\BRIEF_COMMON.txt l.56-58); f and the fits are
+  not named there. "Yukawas fixed by Standard Model masses are data, input (vi), and do not count as new inputs; a new
+  free coupling or sign does" (GLM\working\BRIEF_GLS.txt l.70-71). "The composition of h is an assumption of the fit"
+  (GLS_PROTOCOL l.63-64); "its coupling s is fixed only given the declared composition" (GLW_REPORT l.38-39). f: "a
+  tuning of a declared input" (GLM\NOTE.md l.418; GLM\glm\GLM_REPORT.txt l.143-145); "f as declared" (glw_lib l.731).
+  The 12 combos "are declared alternatives that the data do not decide" (MPSC\working\referee_mpsc\REFEREE_MPSC.txt
+  l.118-119; DISPOSITIONS_MPSC S1 l.50-52).
+
+=====================================================================================================================
+E. BOUNDARY AT LAMBDA_B (thresholds, scheme, matching of gauge couplings)
+=====================================================================================================================
+- Engine: no matching or threshold at Lambda_b. Gauge and Yukawa couplings there are the up-run values from m_R; only
+  the quartic start is imposed (GLW_PROTOCOL l.71-75; glw_lib.down l.173).
+- MP/MP-SC: start where g_4 = g_L on W1's up-run "(no thresholds)" (MPSC\PROTOCOL_MPSC.txt l.8-10; PROTOCOL_MP
+  l.29-30). "NOT IN THIS TEST: ... thresholds at Lambda_b" (PROTOCOL_MPSC l.98); "No thresholds at Λ_b" (MPSC\NOTE.md
+  l.78). S3: "ln Lambda* moves by 2 pi/(b_4 - b_L) = 0.785 per unit shift of 1/alpha_L - 1/alpha_4 at the start, i.e.
+  0.62-0.66 in ln rho'; a threshold difference of 0.35 at Lambda_b would carry rho' across the whole band (the infrared
+  thresholds here are D_3 = 0.148-0.166, D_2 = 0.154-0.174, cancelling to 0.007-0.008) ... Any relation among the gauge
+  data from this premise holds for a threshold-free boundary only" (DISPOSITIONS_MPSC l.56-60). Referee: gauge couplings
+  "run perturbatively through the region from about 5 mu_m up to Lambda*, where a0 > 1 ... The quartics first enter the
+  gauge beta function at three loops; that is not controlled there" (REFEREE_MPSC.txt l.134-137).
+- Scheme: MS-bar throughout (CW constants, GLC_PROTOCOL l.33; W1_PROTOCOL l.41-42; Hall "MS-bar constant",
+  glc_thresholds.py l.8). Boundary stated "At Lambda_b, in the MS-bar running of W1" (N\premise_inventory_2026-11-16\
+  working\SCREEN.txt l.50; P3 l.86). Meeting point: "Scheme and loop order must be stated: the two differ by 7 %"
+  (SCREEN.txt l.106-107).
+- Meaning of Lambda_b: "the one-loop-extrapolated pole of the perturbative trajectory" (GLC_PROTOCOL l.82; GLC_REPORT
+  l.66-68). Check LN: "the MS-bar pole, which is the record's Lambda_b, is Lambda exp(c_reg/2 - 1)"; sharp cutoff: pole
+  at 0.607 Lambda_c (dL +14.2 to +14.9 %); hypercubic lattice: 6.66/a (dL -21 to -22 % to pi/a, -54 to -56 % to 1/a)
+  (LN\REPORT_LN.txt l.159-168).
+- Related: GL-SQ (a quartic boundary): "'square at Lambda_b' is scheme- and scale-dependent at the level that matters"
+  (GLM\glsq\GLSQ_REPORT.txt l.21-23). b1 scoping T4: two-loop Yukawa terms ~0.2 % in mu_meet; "Heavy thresholds
+  (m_R(own) = 0.98 m_R, GL-W) move both scales together" (SCOPING_REPORT l.407-409). W5/GL-M put boost-sector gauge
+  thresholds below Lambda_b (W5_PROTOCOL l.151-154); GL-W, MP and MP-SC do not.
+- Not found: any threshold correction or matching condition for the gauge couplings AT Lambda_b from the strongly
+  coupled sector, or any non-MS-bar scheme in the GL engine.
+
+=====================================================================================================================
+F. DERIVATION POINTERS (shape-blind start, no scale, equal couplings, start at the pole)
+=====================================================================================================================
+- b1 scoping (8 Nov, unrefereed): "Nothing survives. Every candidate is CLOSED, DECLARED (B1 restated) or
+  MODEL-BUILDING ... B1, with input (i), stays declared" (N\b1_origin_scoping_2026-11-08\SCOPING_REPORT.txt l.16-17);
+  "the Landau pole as an attractor | CLOSED | absolute shape is not washed out (GL-EB A1)" (l.437); "pointwise constraint
+  (lambda_N = infinity literally) | MODEL-BUILDING, UNCONTROLLED" (l.435); meeting scale T4 NEAR (1L, factor 1.41) /
+  MISSES (2L, 1.515): "Even a coincidence would tie only Lambda_b to the spectral cutoff; it supplies no B1" (l.39-41).
+- b3 scoping (11 Nov, refereed): "Nothing survives; B3 stays declared; rule R5 is not met. The strong limit of B1 does
+  not make B3 an output" (N\b3_origin_scoping_2026-11-11\working\DISPOSITIONS_B3.txt l.8-9); the zeta spectral action
+  "gives B3 and takes away B1" (SCOPING_REPORT l.49-51).
+- Gauge-origin re-screen (16 Nov, unrefereed): "No mechanism on the record delivers the gauge-loop premises" (60 closed,
+  17 silent, 9 contradict, 0 partial or candidate); shape-blind start and no scale "pull against each other" (a tuning
+  of ~1e-4); "No mechanism outputs the boundary scale" (N\gauge_origin_rescreen_2026-11-16\NOTE.md l.14-28). Equal
+  couplings: induced gauge fields from complete 16-type matter make both poles coincide only at the meeting scale, "a
+  consistency, not a derivation" (l.120-123, l.138-141).
+- Premise inventory s.2: P1 (no shape), P2 (no scale), P4 (equal couplings), P6 (start at the pole) "are mutually
+  compatible ... one statement ... What it lacks is C2 for three of its four parts: no known reason forces the
+  shape-blind form, the absence of masses, or the absence of the sextet, and the shape-blind form and the absence of
+  masses work against each other" (N\premise_inventory_2026-11-16\NOTE.md l.75-79; C2 = "PHYSICALLY JUSTIFIED",
+  BRIEF.txt l.20-23). Screen: P4's reason is of a known kind but "the record has no carrier for it that is compatible
+  with B1 and B2" (working\SCREEN.txt l.108-113); P6 precedent Bardeen-Hill-Lindner, a named sector MODEL-BUILDING,
+  continuing through the pole (Test PX) "closed at scoping, not run" (l.155-165). [inference] s.2's list of three names
+  the sextet (B2), not P4 or P6.
+
+=====================================================================================================================
+NOT FOUND / NOT CHECKED
+=====================================================================================================================
+- SR\scripts\coupled_running.py (the original Stage D engine): not opened (outside the allowed folders); described from
+  its verbatim copy MI\stage2\p2_common.py.
+- crux_paper\crux.tex Table led:tab:inputs: not opened; whether f or the fit composition are listed there not checked.
+- N\boundary_sector_scoping_2026-11-11\ (cited by GOR for the B1/B3 tension) and N\b1_tolerance_2026-11-10\: not opened.
+- Read by docstring or grep only: W1 fastv2.py, invariants.py, ps_model.py, pscore.py; glo_sm.py; GL-C c2_higher.py,
+  c2_boundary.py, c3_thresholds.py; pt_engine and audit_common (outside the folders).
+- Referee reports of GL-C, GL-W, GL-T, MP read only at the lines cited; results below the protocol markers in part.
+- No DISPOSITIONS file in GLM\glw\ or GLM\glc\ (Glob; also LN\REPORT_LN.txt l.40-41).
+- Not found: a test of rho' or of the window against lambda_N; a 248-scalar two-loop quartic or any two-loop Yukawa
+  running; gauge-coupling thresholds or matching at Lambda_b; record words for patterns S and H.
+- Noticed, not investigated: gls_fit_sigma_run1_output.txt l.5 prints "N parity-even: 2.0e+00"; gls_fit.py l.40 tests
+  Pm @ cN, while glc_common.py l.138, l.151 symmetrise with Pm.T [inference: a print-convention artefact, not a defect].
+- The caller's own files in this working folder (np2_*) were not read.

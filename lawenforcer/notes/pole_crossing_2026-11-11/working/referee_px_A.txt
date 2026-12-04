@@ -1,0 +1,589 @@
+REFEREE A REPORT ON THE TEST PX DRAFT PROTOCOL (mathematics, physics, design). 11 Nov 2026.
+Draft read: working/PX_PROTOCOL_DRAFT.txt (193 lines, identical to PX_PROTOCOL_DRAFT_before_referee.txt) and
+working/DRAFT_NOTES.txt. Scripts and outputs: working/referee_px_A/ (every output kept as <name>_run1_output.txt).
+I did not write the draft. Referee B checks citations and literature; I did not.
+
+STATUS: COMPLETE.
+
+Labels: THEOREM / COMPUTER-ASSISTED / NUMERICAL / ESTIMATE / ARGUED. Grades: MUST-FIX / SHOULD-FIX / MINOR.
+
+=====================================================================================================================
+0. SUMMARY
+=====================================================================================================================
+Counts: 4 MUST-FIX (M1-M4), 14 SHOULD-FIX (S1-S14), 9 MINOR (m1-m9).
+
+The most important finding (M1). The arc is sound: it is an analytic continuation, the two arcs are conjugate, and the
+result does not depend on the radius. What fails is the next step, "take the real part at t_out and restart the real
+flow" (s.4.4-4.5). At finite n the blow-up is a branch point, not a pole. The discarded imaginary part enters the
+flow quadratically, and near the pole that term is not small. The restarted flow therefore depends on lambda_x, and
+the dependence has no limit as lambda_x grows. The quantity hit is the own quartic of every block outside the pole
+block: the bidoublet's, which decides "bidoublet first or D5 first". Its shift is -sin^2(pi kappa) times its
+pole-driven part at t_in, about -0.022 x 1.03 w^2 lambda_x on content A. At lambda_x = 10 that is 30 to 80 % of the
+positive part the bidoublet has at mu*; at lambda_x = 30 it is 90 % or more. chi stays at 0.5 to 3 % and does not see
+it. On my models the label of the first flat direction changes between lambda_x = 10 and 30, and between the arc and
+X-block, inside a window of the bidoublet's free part.
+
+Said plainly, as the brief asks: with the draft's rule the answer after the pole depends on the rule and on
+lambda_x at order one. That is a MUST-FIX on the design (M1, M2).
+
+Does the crossing rule survive? In a corrected form, yes, as a formal rule. Carry the complex continuation down to
+m_R without a restart and read the real part at every scale ("X-PV" below). That is independent of lambda_x by
+construction, it is the limit of the draft's rule for small lambda_x, and it agrees with a second lambda_x-independent
+rule (slow-manifold matching, "rule B") to a few per cent of the pole-driven parts. It remains tied to one loop: with
+the record's two-loop coefficient the blow-up is a square-root branch point and the rule returns nothing usable.
+
+Can the draft be frozen after corrections? Yes, after M1-M4. S5, S7, S8 and S12 are strongly advised. Sections 4,
+5.4 and 7 are then rewritten wholesale, so a short second read of those three is prudent.
+
+Hard limits kept. No flat start from 1e18 GeV or above with any record engine. No flat start on the content with
+Sigma, and no evaluation of its beta function at zero couplings. No engine flow was continued past a pole: W1's
+engine was run on content A from 1e16, 3e16, 1e17 and 3e17 GeV, with a terminal stop at nu = 3000 (rx5). No file
+outside referee_px_A/ and this report was written. At most two of my python processes at a time. No git
+operation, with one slip: a read-only "git status" on this folder at the very end; nothing was staged or changed.
+
+=====================================================================================================================
+1. WHAT WAS DONE
+=====================================================================================================================
+rx_lib.py, rx_selftest   Own block model: K blocks O(n_a), V = (1/4) sum Lam_ab rho_a rho_b + (1/4) sum g_a sum_i
+                         phi_i^4 (a cubic-anisotropy coupling whose axis direction plays the part of D5), sources,
+                         anomalous dimensions. One-loop beta functions derived by hand and checked against a
+                         brute-force 1/2 tr V''^2 functional to 6e-16. All crossing rules implemented here.
+rx1_one_coupling         One coupling with constant and with running coefficients; the rider of the draft's C4.
+rx2_two_block            O(120) x O(8) and O(120) x O(128): exponents, large-n variant, arcs, path independence,
+                         lambda_x dependence, all rules side by side.
+rx3_race                 (60, 60, 8) with parity (two parameter sets) and (60, 60, 8, 120) with generic sources: which
+                         direction is flat first, per rule and lambda_x, against the bidoublet's source.
+                         (rx3_race_A_run1 was made with the first version of the script: same model, portal
+                         source 0.42 and D5-like source 3.0, a finer scan grid and another s33 list;
+                         "python rx3_race.py A 0.42 3.0" repeats it. A2 = "A 0.265 1.05"; B = "B 0.265 1.05".)
+rx4_w1_readout           Independent read-out of W1's stored Class A records (no engine).
+rx5_w1_engine            W1's engine, content A: the draft's C1; flat starts at 3e17 and 1e17 GeV run to the blow-up
+                         and stopped; block read-out by block Laplacians; exponents at candidate rays from W1's
+                         structure constants.
+rx6_toy_check            Own generators for both contents: the toy's group theory, its four runs, its control.
+rx7_twoloop_and_largeN   The arc with the record's two-loop coefficient; the large-n effective potential.
+rx8_yukawa_holomorphy    Are the engine's beta functions holomorphic in the couplings? Function evaluations on
+                         content A only; no flow. (Runs 1 and 2 stopped on the errors reported in S3; kept.)
+
+=====================================================================================================================
+2. MUST-FIX
+=====================================================================================================================
+
+M1. s.4.4-4.5: "c_out = Re c(t_out)" followed by a real restart is not a rule. Its result depends on lambda_x at
+    order one in the decisive quantities, and has no limit as lambda_x grows.
+
+  What is right [THEOREM + NUMERICAL].
+  - One coupling with a source is a Riccati equation. Its only movable singularities are poles. The arc is exact
+    and real and independent of lambda_x. Checked with constant and with running coefficients: far side reproduced
+    to 1e-10 at lambda_x = 3, 10, 30, 100 (rx1).
+  - The large-n flow of the block matrix, 16 pi^2 dLam/dt = 2 Lam N Lam + S(t), is a matrix Riccati equation:
+    Lam = -A^-1 U' U^-1 with U'' = -A S U / 16 pi^2, A = 2N/16 pi^2. So Lam is meromorphic, with a simple pole of
+    rank-one residue where det U has a simple zero. The arc is exact and real there (rx2 B: |Im|/|Re| = 4e-14).
+  - For the full one-loop system the two arcs are complex conjugates (the vector field is real-analytic; for the
+    engine this needs a holomorphic implementation, S3). The continuation is the same for every radius: the upper
+    arc at lambda_x = 300, carried along the real axis as a complex solution, agrees with the arcs at 100, 30, 10,
+    3, 1 to 4e-12 (rx2 C, rx3). No second singularity lies between the radii.
+
+  What is wrong [THEOREM at leading order + NUMERICAL].
+  - At finite n the blow-up is a branch point. Two blocks, block 1 blowing up, tau = t - t_p:
+      Lam_11 ~ -8 pi^2 / ((n_1+8) tau);  Lam_12 ~ a tau^-kappa, kappa = (n_1+2)/(n_1+8);
+      Lam_22 ~ z0 + (driven part) ~ z0 - D(tau), D ~ (n_1/(n_1-4)) Lam_12^2/|Lam_11| ~ tau^-(2 kappa - 1).
+    Measured slopes at n = (120, 8): -1.000, -0.954, -0.907 (predicted 1, 0.953, 0.906). The weight Lam_12/Lam_11
+    is not a constant: it falls as tau^0.047 (0.043 at tau = 0.1, 0.028 at tau = 1e-5).
+  - The real part of a complex solution is not a solution. d Re c/dt = Q(Re c, Re c) - Q(Im c, Im c) + ... . The
+    restart drops -Q(Im c, Im c) from t_out on. For the other block's own quartic this is
+        Lam_22(restart at R) - Lam_22(continuation) = -sin^2(pi kappa) [D(R) - D(sigma)]  at distance sigma below.
+    D(R) grows as lambda_x^(2 kappa - 1) = lambda_x^0.906. There is no limit lambda_x -> infinity.
+  - Numbers, n = (120, 8), Lam_22 at t_p - 2 (rx2 C): -0.00233 (lambda_x = 1), -0.00241 (3), -0.00267 (10),
+    -0.00333 (30), -0.00542 (100), -0.01084 (300). The continuation itself (X-PV): -0.00229. The formula above
+    reproduces the differences to 2 % for lambda_x >= 3 (5 % at lambda_x = 1). (120, 128) gives the same
+    numbers to 5 %.
+  - The scale at which the small block first turns negative moves with it: 0.52 e-folds below the pole (X-PV),
+    0.50 (3), 0.46 (10), 0.37 (30), 0.23 (100), 0.11 (300).
+  - chi is 0.62 %, 0.59 %, 0.56 % at lambda_x = 3, 10, 30 in the same runs. It does not see the effect (S2).
+  - Size on content A [ESTIMATE from the engine's own exponents and weights: S1, S11, M4]. kappa = 122/128,
+    sin^2(pi kappa) = 0.0215. The bidoublet's pole-driven part is 1.03 w^2 L, with w about 0.12-0.13 and L the
+    pole coupling. The artefact is -0.0215 x 1.03 w^2 lambda_x. The driven part left at mu* is 1.03 w^2 L(mu*),
+    with L(mu*) between 0.26 (the draft's toy) and 0.75 (my estimate). Ratio artefact / driven part at mu*: 0.3 to
+    0.8 at lambda_x = 10, 0.9 to 2.5 at lambda_x = 30, 0.09 to 0.25 at lambda_x = 3. It does not depend on w.
+  - The artefact has one sign. It always lowers the own quartic of a block outside the pole block. So it pushes
+    towards "bidoublet (or Sigma) first", that is towards NOT-D5.
+
+  Two rules that do not depend on lambda_x exist.
+  - X-PV. Do not restart. Carry the complex continuation c_+(t) down the real axis and define the couplings below
+    the pole as Re c_+(t) at every t (the mean of the two continuations, a principal value). lambda_x is then only
+    the radius of the arc. The draft's rule tends to X-PV as lambda_x decreases (rx3: thresholds +0.1137 at
+    lambda_x = 1 against +0.1143 for X-PV).
+  - Rule B (two blocks; rx2 D). In the projective variables p = Lam_12/Lam_11, r = Lam_22/Lam_11 the pole is a
+    fixed point with one slow direction (rate 6/(n_1+8)) and one fast direction (rate 1). The slow manifold r = h(p)
+    is the pole-driven part. Rule B: Lam_11 -> -Lam_11, p kept, the part Lam_11 h(p) of Lam_22 changes sign, the rest
+    (the free finite part) is kept, at mirrored time. It is a map between real solutions, exact for the source-free
+    flow to first order in the free part. It converges: at lambda_x = 30, 300, 3000, 30000 the free part is
+    -0.002216, -0.002223, -0.002224, -0.002224, and the far side agrees to 5 digits.
+  - X-PV and rule B agree to a few per cent of the driven parts: at t_p - 2, Lam_22 = -0.00229 against -0.00226;
+    Lam_12 = 0.01459 against 0.01474 (the factor |cos(pi kappa)| = 0.989). That difference is the genuine finite-n
+    ambiguity. It is small. The restart artefact is not part of it.
+
+  OLD (s.4.4, from "t_out = t_p - R." to the end of the paragraph before "Why this rule", and all of s.4.5):
+    "t_out = t_p - R. c_out = Re c(t_out). The two arcs give complex conjugates, so Re is their mean. Reported:
+     chi = |Im c(t_out)| / |Re c(t_out)| (Euclidean, engine basis)."
+    "4.5 Below the pole. The real flow from t_out, with c_out and the up-run's couplings, down to m_R."
+  NEW:
+    "t_out = t_p - R. The lower arc gives the complex conjugate (a theorem, not a test).
+     4.5 Below the pole. The complex solution c_+(t) of the upper arc is carried on from t_out down the real axis
+     to m_R, with the up-run's real gauge and Yukawa couplings. There is no restart. Below the pole "the couplings"
+     are c(t) = Re c_+(t), the mean of the two continuations at that t, and every quantity of s.5 is computed from
+     c(t). The result does not depend on lambda_x; lambda_x = 10 only fixes the radius.
+     Test of that (NUMERICAL if it fails): the run with lambda_x = 100, carried to t_out of the run with
+     lambda_x = 3, agrees with it to 1e-8 in every coupling.
+     Reported: Re and Im of V_c on the special directions at t_out and at mu*.
+     4.5a Variant X-restart (reported): c_out = Re c_+(t_out) and a real flow from t_out, at lambda_x = 3 and 10.
+     It differs from 4.5 by the term -Q(Im c, Im c), which lowers the own quartic of a block of weight w outside
+     the pole block by about sin^2(pi kappa) x 1.03 w^2 lambda_x and has no limit as lambda_x grows."
+  With this change R-lx (s.6) becomes the numerical test above and is no longer a variant.
+
+M2. s.7: the word is taken "from R-main only". R-lx and R-rule enter only the grade of one word (PX-IN-BAND).
+
+  With the draft's rule the word itself can turn on lambda_x. Models (rx3; the D5-like direction is the axis of a
+  cubic anisotropy in the decuplet blocks; the bidoublet's own source s33 is scanned; the entry is the largest s33
+  for which the D5-like direction is still first) [NUMERICAL]:
+                                     X-PV     arc+restart at lambda_x = 3 / 10 / 30 / 100      X-block at 3 / 10 / 30
+    (60,60,8), weights (1,1,0.12)   +0.114        +0.108 / +0.088 / +0.034 / -0.137           +0.092 / +0.034 / -0.121
+    (60,60,8,120), generic sources  +0.257        +0.250 / +0.229 / +0.171 / -0.029           +0.216 / +0.118 / -0.163
+  Inside the spread the label depends on the rule. Examples from the first model: at s33 = +0.05 the D5-like
+  direction is first at lambda_x = 3 and 10 (1.93 e-folds below the pole) and the bidoublet is first at lambda_x = 30
+  (1.57) and under X-block at 10 (1.56). At s33 = +0.10 the arc gives D5-like at lambda_x = 3 and the bidoublet at
+  lambda_x = 10 (1.66). In a third model with a larger D5 excess the label is stable up to lambda_x = 30 and flips
+  at 100 (rx3_race_A_run1). The draft's own R-lx values, 10 and 30, sit on either side.
+  Because the artefact has one sign, a NOT-D5 from R-main can be an artefact. In no model run here did it turn a
+  NOT-D5 into a D5.
+
+  OLD (s.7, first line and the grade):
+    "7. Verdict (fixed now), per content and per reading, from R-main only" ... "Grade of PX-IN-BAND: ROBUST iff one
+     combination is D5-IN in R-main, in both runs of R-lx, under X-block, and (if it is an R3 case) in R-2L;
+     otherwise FORMAL."
+  NEW:
+    "7. Verdict (fixed now), per content and per reading. The word is computed with the rule of s.4.5 and, beside
+     it, with X-restart at lambda_x = 3 and at lambda_x = 10 (s.4.5a). If the three words agree, that is the
+     verdict. If they differ: PX-RULE-DEPENDENT, with the three words listed; the reading of s.8 is then "not
+     decided at this order".
+     Grade of PX-IN-BAND: ROBUST iff the same combination is D5-IN under all three, and in R-2L (run for every
+     combination that is D5-IN in R-main, not only the R3 cases), and is not marked UNCONTROLLED (s.5.5);
+     otherwise FORMAL."
+  (X-block is not a suitable third rule: S4.)
+
+M3. s.5.4 and s.7: the rule is neither exhaustive nor exclusive. Inputs with two words or none:
+  (a) PX-VOID has no precedence. 30 % NUMERICAL and one D5-IN: PX-VOID and PX-IN-BAND both apply.
+  (b) No admissible combination at k_tr (possible on content B, where gL = gR grow with b = 26/3 and F(0.8) has
+      y = 1.17 at m_R): "every admissible combination is NO-POLE" is true vacuously. The word would be PX-NO-POLE.
+  (c) 13 NO-POLE and 3 NUMERICAL (under a quarter): PX-NO-POLE fails ("every"), and PX-NOT-D5 needs "some
+      combination has a pole", which a NUMERICAL combination neither has nor lacks. No word applies.
+  (d) lambda_D5 already negative at t_out. s.5.1 defines mu* as "the first zero going down from t_out"; there is
+      none. GL-S's gw() would return tstar = t_out with a non-zero lambda and feed it to the formula for a zero.
+      No outcome is defined. (With M1's fix the continuation can be read as close to the pole as one likes, so
+      this case can be resolved instead of excluded.)
+  (e) No zero of lambda_D5 above m_R ("extended convention"). Then mu* does not exist, and 5.2(i)-(iii), which are
+      stated "from t_out to ln mu*" and "at mu*", are undefined. D5-LOW "includes the extended convention" but
+      also requires "5.2 holds".
+  (f) "ROBUST iff one combination ...": the same combination in every run, or any? And R-2L is asked only of R3
+      cases, so a non-R3 combination needs less than an R3 one.
+  NEW (s.5.4, additions): "NOT-D5 also if a direction of L other than D5 or its mirror is negative at the first
+    scale below the pole that is read (the arc of radius lambda_x = 100), or if lambda_D5 has no zero above m_R
+    while another direction of L is negative at m_R. D5-LOW by the extended convention requires: no direction of L
+    negative at m_R, checks 5.2(ii)-(iii) made at m_R, B > 0."
+  NEW (s.7, the words, in this order):
+    "PX-VOID      a control of s.9 fails, or fewer than three combinations are admissible at k_tr, or more than a
+                  quarter of the admissible combinations are NUMERICAL. PX-VOID overrides every other word.
+     Otherwise the NUMERICAL combinations are dropped and listed, and among the rest:
+     PX-IN-BAND    at least one is D5-IN;
+     PX-SCALE-MISS else, at least one is D5-HIGH or D5-LOW (sides stated);
+     PX-NOT-D5     else, at least one is NOT-D5;
+     PX-NO-POLE    else (all are NO-POLE)."
+
+M4. s.5.1, s.7, s.10: the band is tested with the one-loop Gildener-Weinberg formula at mu*. By the record's data
+    mu* lies within about one e-fold of the pole, and v lies at or above the largest field value for which the cited
+    large-n potential exists. The grade ROBUST must not be available there, and the limits must say what stands
+    behind "not tested".
+
+  (a) Where mu* sits on content A [ESTIMATE; engine data up to the pole only, rx5; nothing was continued].
+      Flat start (1e-5, H) at 3e17 GeV, 0.1 e-folds above the pole: the decuplet sector is O(120)-symmetric to
+      5-9 %, with pole coupling x = (Lam_RR + Lam_RL)/2 = -6.11, and lambda_D5 = 4 V(D5) = -7.03. So D5's quartic is
+      x - 0.92: -0.28 from the R/L difference and -0.64 from D5's own shape, both growing only as tau^-0.094.
+      If the pole part returns as +8 pi^2/(128 tau') and the -0.92 keeps its sign, D5 is flat 0.82 e-folds below
+      the pole, where the pole coupling is L = 0.75 and runs at (n+8) L/8 pi^2 = 1.2 per e-fold. The stored record
+      for a start at 2.435e18 GeV shows the same excess at the same distance (4 (V(D5) - V(S8)) = -0.63 against
+      -0.65). The draft's toy has 2.6 e-folds and L = 0.26; it has no block structure (S10).
+      Then v = mu* exp(-A/2B - 1/4) = 1.9 to 2.7 mu* = 0.84 to 1.2 Lambda_pole. The vacuum expectation value is at
+      the pole scale.
+  (b) The large-n potential [THEOREM at leading large n, own derivation, rx7; Coleman-Jackiw-Politzer 1974,
+      Abbott-Kang-Schnitzer 1976, Bardeen-Moshe 1983 are cited from memory and were not re-read]. With the coupling
+      of this protocol, 1/lambda(mu) = (n/8 pi^2) ln(Lambda_pole/mu) in MS-bar, and chi the mass^2 of the n fields:
+        V(phi, chi) = chi phi^2/2 + (n/64 pi^2) chi^2 (ln(chi/Lambda_pole^2) - 3/2),
+        gap equation: phi^2 = (n/16 pi^2) chi ln(e Lambda_pole^2/chi).
+      Two branches. The one connected to small fields ends at phi_max = sqrt(n) Lambda_pole/(4 pi): 0.87 Lambda_pole
+      for n = 120, 0.90 for 128, 1.25 for 248. Beyond it the gap equation has no real solution. On that branch V
+      rises monotonically. The second branch returns to phi = 0 at chi = e Lambda_pole^2 with
+      V = -n e^2 Lambda_pole^4/(128 pi^2): -0.70 Lambda_pole^4 for n = 120, -1.45 for n = 248. A Gildener-Weinberg
+      vacuum at v has depth -B v^4/2, at most a few per cent of v^4.
+      So in the model the premise cites there are no field values "above the pole" whose lifetime could be tested:
+      the potential ends at phi_max, and a lower state exists at zero field. On content A the estimated v, 0.84 to
+      1.2 Lambda_pole, is at or beyond phi_max = 0.87 Lambda_pole. With the toy's numbers for content B
+      (Lambda_pole/mu* = 3.8) v is 0.76 Lambda_pole against phi_max of 0.87 (pole block of 120) to 1.25 (248).
+  (c) In the standard reading the same flow has V_4 < 0 in every direction for all scales between Lambda_pole and
+      k_tr, and the first flat direction of a flat start is at k_tr itself (W1 S3; X23). The RG-improved quartic
+      jumps from +infinity to -infinity at the pole.
+  Is "not tested" acceptable? As a limit of a formal computation, yes. It is not acceptable that a point with v at
+  the pole can be graded ROBUST, or that s.8 can write "(B1, lambda_N, Lambda_b) CONDITIONAL on P-flat + P-cross"
+  without saying that P-cross then also contains a premise about which state is the vacuum.
+
+  NEW (s.5.5, to add): "Control of the Gildener-Weinberg step. Reported per run: Lambda_pole/mu*, Lambda_pole/v,
+    v/phi_max with phi_max = sqrt(n_p) Lambda_pole/4 pi and n_p = sum_a n_a u_a^2 (4.6), the pole coupling L at mu*
+    and its rate (n_p + 8) L/8 pi^2 per e-fold, and the scalar, vector and fermion parts of B. A D5 outcome with
+    Lambda_pole/v < 10 is marked UNCONTROLLED: its M_WR comes from a formula used outside its range. It keeps its
+    class; it cannot be graded ROBUST."
+    (Lambda_pole/v >= 10 corresponds to a rate below about 0.3 per e-fold at mu*. W1's window on content A has
+    Lambda_b/M_WR = 163-201 and passes; GL-W's on content B has 29-34, about 12 in v, and passes narrowly.)
+  NEW (s.10, to replace "the lifetime of the low vacuum against field values above the pole" in s.8 and to add):
+    "- The rule continues the couplings, not the potential. In the large-n O(n) model with this coupling the
+       potential has two branches. The branch connected to small fields ends at phi_max = sqrt(n) Lambda_pole/4 pi
+       (0.87 Lambda_pole for n = 120, 1.25 for 248), and the second branch returns to zero field at
+       V = -n e^2 Lambda_pole^4/128 pi^2, below any vacuum this test can find (the tachyon of
+       Coleman-Jackiw-Politzer and Abbott-Kang-Schnitzer [L, from memory, not checked]). The proposal cited
+       under P-cross is about that model; this test takes no position on it. Between Lambda_pole and k_tr the
+       continued quartics are negative in every direction; in the standard reading a flat start has its first
+       flat direction at k_tr (W1 S3).
+     - P-cross therefore includes a premise about the state: that the vacuum is the one read off below the pole.
+     - mu* is expected within about one e-fold of the pole, where the pole coupling runs at order one per e-fold
+       and v is of the order of Lambda_pole (s.5.5). The band is tested with a formula that is not valid there."
+
+=====================================================================================================================
+3. SHOULD-FIX
+=====================================================================================================================
+
+S1. s.4.4 "Why this rule". Two statements need correcting, and the true structure should be stated.
+  - "the inverse of the matrix of block couplings, which the scalar flow moves linearly": linear only without
+    sources. With sources the inverse is not linear; the solution is still meromorphic (M1) [THEOREM].
+  - "A part scaling as |t - t_p|^(-kappa) returns multiplied by cos(pi kappa)": true of each term of the complex
+    solution at t_out [THEOREM]. Not true of the restarted flow, whose pole-driven parts are regenerated with
+    cos^2(pi kappa) while the rule supplies cos(2 pi kappa) (M1).
+  - The exponents on content A [COMPUTER-ASSISTED: eigenvalues of Gm(rho, .) from W1's structure constants at the
+    exact rays, residual 1e-13, all real; rx5 s.4]:
+      isotropic O(128) ray (B1):          2 (x1), 1.0588 (x4), 0.0882 (x32). Four directions grow faster than
+                                          the pole, so a flat start does not approach B1's ray (the draft's 0.2(b)).
+      decuplet ray, O(120) (R + L):       2 (x1), 1.0625 (x1, parity-odd: |R|^2 - |L|^2; absent here), 0.9531 (x3,
+                                          portals),
+                                          0.0938 (x15, decuplet shapes, D5's excess among them), 0.0156 (x11),
+                                          0 (x6, the bidoublet's own quartics).
+      one decuplet alone, O(60):          2, 0.9118 (x4), 0.1765 (x4), 0.0294 (x7), 0 (x21).
+    The engine confirms the decuplet ray: on the last decade before the stop the measured slopes are -1.0002
+    (pole), -0.9564 (portal), -0.912 (the bidoublet block), and the decuplet directions agree to 0.1 %.
+    No exponent lies between 0.1 and 0.9 and none is complex, so no part is "half returned". No integer resonance
+    for n_1 = 120 ((n_1+8)/6 = 21.33); n_1 = 124 would give logarithms.
+  - Consequences of the cos(pi a) factors on content A: portals x -0.989; the bidoublet's driven part x -0.957;
+    D5's excess, which sets mu*, x +0.957 with an imaginary part of 0.30 of it; free parts x 1.
+  OLD: "Why this rule. Where the leading behaviour is a simple pole (one coupling; or, at large n, the inverse of
+    the matrix of block couplings, which the scalar flow moves linearly) the arc is exact and real, and it is the
+    cited rule. A part scaling as |t - t_p|^(-kappa) returns multiplied by cos(pi kappa): parts that grow with the
+    pole (kappa near 1) change sign with it, parts that do not (kappa near 0) keep their value."
+  NEW: "Why this rule. For one coupling, and for the block matrix at large n (a matrix Riccati equation, whose
+    solutions are meromorphic with a rank-one pole), the arc is exact and real, and it is the cited rule. At finite
+    n the blow-up is a branch point. Only the pole block's own coupling has a 1/tau pole; a portal goes as
+    tau^-kappa, kappa = (n_p+2)/(n_p+8); the own quartic of another block as tau^-(2 kappa - 1) plus a free
+    constant; the shapes of the pole block as tau^-12/(n_p+8). A term tau^-a of the continuation comes back
+    multiplied by cos(pi a). On content A (n_p = 120): -0.989 for the portals, -0.957 for the bidoublet's driven
+    part, +0.957 for D5's excess, 1 for the free parts. These 1/n factors are this protocol's extension."
+
+S2. s.4.4, s.6, s.10: chi is not a measure of the ambiguity [NUMERICAL]. It divides by the pole part. Two blocks:
+  chi = 0.6 % at every lambda_x while the small block's quartic moves by 16 % (lambda_x = 10), 45 % (30), 137 %
+  (100). Three and four blocks: 1.5 to 3 %. And at mu* the direction that matters has a real part of zero by
+  definition and an imaginary part of about 0.3 of D5's excess (S1).
+  OLD (s.10): "chi and C7 measure its ambiguity and do not justify it."
+  NEW: "The spread of the outcome between s.4.5 and X-restart, and Im V_c on the special directions at mu*,
+    measure its ambiguity and do not justify it."
+
+S3. s.5.4 NUMERICAL and DRAFT_NOTES s.3: one test is empty and one implementation note is wrong.
+  - "the two arcs are not conjugate to 1e-8": the lower arc is the exact conjugate of the upper arc's arithmetic.
+    In every run of mine the difference is 0.0e+00. The test cannot fail. Path independence between two radii (M1)
+    is the test that can.
+  - DRAFT_NOTES s.3: "the joint system needs the gauge and Yukawa betas with complex arguments (polynomial, so no
+    change of formula)". Not for the engine's code [COMPUTER-ASSISTED, rx8; function evaluations only, no flow].
+    betacore.yukawa_beta_matrices conjugates the Yukawa tensors together with their couplings (Y.conj() in Y2F,
+    term2 and T), uses T.real, and projects with np.real(np.vdot) (betacore.py l.186-214). Evaluated at
+    y (1 + 1e-4 i) on content A: the Yukawa betas come back exactly real (the holomorphic continuation has an
+    imaginary part of 5.8e-7), the Cauchy-Riemann defect is 1.0, and the projection residual rises from 1e-16 to
+    1e-4, above the admissibility bound 1e-8. The same holds in the gauge couplings, through the projection.
+    W1.beta_c and GLS.beta_c raise a TypeError on complex gauge or Yukawa couplings (gam is a real array);
+    glw_lib.FastBeta, which the draft names, has neither problem (read, not run), and W1.beta_c is holomorphic in
+    the quartics (defect 2.5e-13).
+    So the joint complex system cannot be run as drafted: the draft's own check "the gauge and Yukawa couplings at
+    t_out differ from the real up-run solution by more than 1e-8" would fail (the error is of order
+    pi (R beta_y/y)^2, 1e-6 to 1e-5 at lambda_x = 10 [ESTIMATE]), and a quarter of NUMERICAL outcomes is PX-VOID.
+    Remedy: at one loop the gauge and Yukawa couplings do not depend on the quartics. Continue them apart: the
+    gauge couplings in closed form, the Yukawas by a polynomial fit of the real solution around t_p (R is 0.03 to
+    0.3 e-folds; they vary over tens of e-folds), checked at t_out against the real solution. Only the quartic
+    system goes round the arc, with FastBeta.
+
+S4. s.4.7 and C7: X-block and C7's comparator are themselves lambda_x-dependent; X-odd and X-even are not variants
+  of the rule [NUMERICAL, rx2 D].
+  - X-block leaves unflipped, in "every other part", the piece of the driven part that is not in the top
+    eigenvector, 4/(n_1-4) of it. That is an error of 8/(n_1-4) = 6.9 % of the square, against the arc's 2.2 %.
+    First negative direction at 0.50 (lambda_x = 3), 0.38 (10), 0.23 (30) e-folds below the pole, against 0.54 for
+    rule B. It also inherits the bias of t_p (S5): it
+    places the flipped couplings at t_in - 2R with R overestimated.
+  - "The continuation that is linear in the inverse block matrix" (C7): Lam_12 on the far side comes out 15 %
+    (lambda_x = 3), 16 % (10) and 37 % (30) low, and Lam_22 at t_p - 0.5 is -0.0012, -0.0031, -0.0136 against
+    +0.0002. C7 would compare the arc with something worse.
+  - X-odd reverses the free finite parts as well. A spectator block with no portal would have its quartic
+    reversed. In the models the D5-like direction then never goes flat.
+  - X-even makes the flow blow up again at once when the pole is not in the singlet channel (couplings of 1e88
+    within one e-fold).
+  NEW (s.4.7): "Variants (reported): X-restart at lambda_x = 3 and 10 (s.4.5a); X-block at lambda_x = 10."
+  NEW (C7): "on C5's model, the rule of s.4.5 against rule B (slow-manifold matching) at lambda_x = 3e3 and 3e4:
+    the finite-n difference of the far-side couplings one e-fold below the pole, for n = (120, 8) and (120, 128).
+    Referee A's values: Lam_22 -0.00128 against -0.00123, Lam_12 0.02890 against 0.02919."
+
+S5. s.4.2-4.3: the trigger and the estimate of t_p [ARGUED + NUMERICAL].
+  - nu is -4 min V over the library. Near the pole the minimum is D5, whose quartic is the pole coupling plus a
+    finite excess (0.92 on content A, M4). So 1/nu is not linear in t, and R = s/s' is overestimated by the factor
+    nu/|x|: 1.43 at lambda_x = 3, 1.10 at 10, 1.03 at 30. t_p and Lambda_pole are biased low by 0.12, 0.007 and
+    0.001 e-folds. Harmless for the continuation (any path round the pole gives the same value); not harmless for
+    X-block, and Lambda_pole is a reported number. In a model with excess 0.74 the trigger at lambda_x = 1 fires
+    so early that t_out lands below the D5-like zero (rx3_race_A_run1, column arc1).
+  - The 2000 random vectors never set the minimum. A random unit vector has rho_R + rho_L near 120/128, so its V is
+    about 0.89 of the block value, above every decuplet special direction. The trigger rests on the 11 (+9) special
+    directions. That is enough, because the pole block is O(n_p)-symmetric at the pole.
+  - s' is taken across possible changes of the minimising direction.
+  NEW (4.2-4.3): "nu = minus the eigenvalue of largest magnitude of Lam (4.6). t_in: the first t with nu =
+    lambda_x. t_p: from a linear fit of 1/nu at nu = lambda_x and 3 lambda_x. The library is used in s.5 only."
+
+S6. s.5.2(i): look at t_out and in between [ESTIMATE, content A, engine data up to the pole].
+  The bidoublet's quartic is not the square's. Block read-out, flat start at 3e17 GeV:
+  Lam_PP = h Lam_RP^2/x + z0 with h = 120/116 and a free part z0 = -0.006 for the block, 0.000 +- 0.001 along Phi_up
+  and -0.016 along Phi_diag, stable from 2 down to 0.1 e-folds above the pole. The stored record for a start at
+  2.435e18 GeV gives about -0.008 and -0.025 (rx4; less certain, the block matrix was not stored).
+  A sign flip of the square leaves the free part negative. Along Phi_diag the bidoublet then turns negative when
+  1.03 w^2 L falls below 0.016 to 0.025: 0.4 to 0.7 e-folds below the pole, before D5 (0.8).
+  Answers to the brief: (i) nothing is negative at t_out itself for lambda_x >= 3 (the square there is 0.03 to
+  0.35); (ii) a return is not expected, because the square only falls and the free part drifts by 1e-3 per e-fold
+  [ARGUED]; (iii) checks at 0.9 and 0.999 of the way are enough only under (ii).
+  NEW (5.2(i)): "No direction of L is negative at 21 scales equally spaced in t from the first scale read below
+    the pole to ln mu* (library only), the last at 0.999 of the way."
+
+S7. s.5.3 GW-Delta is not a second reading of the vacuum [ARGUED].
+  - It was added after 0.2(b) showed the bidoublet might come first (DRAFT_NOTES s.1 says so). That is disclosed.
+  - A positive mass does not remove a direction with a negative quartic. It lifts the would-be minimum only if
+    m^2 > B_Phi v_Phi^2. With B_Phi about 120 (w L)^2/64 pi^2 = 0.003-0.006 and v_Phi about Lambda_pole, that is a
+    mass of 0.15 to 0.4 M_WR [ESTIMATE]. Not zero; classical scale invariance (B3) is then given up for part of
+    the content.
+  - It conflicts with the light doublet. Below the pole the decuplet-bidoublet portal is positive. A light doublet
+    then needs a NEGATIVE declared mass, -K v^2 (GL-O's P2; GL-W s.7). The doublet's quartic is the one that is
+    negative here. So the doublet direction is not removed from the race, and GL-W's stability test W-E would
+    fail for the same reason GW-all does. "The hierarchy tuning (v) is untouched" does not hold in this reading.
+  - On content B it needs two masses, or one and a declared equality.
+  - It is also the cell most likely to land in the band (section 6, P3). All the more reason to fix its status now.
+  OLD: "5.3 Flat first, reading GW-Delta (reported with its own word). The same three checks on the unit sphere of
+    (Delta_R, Delta_L) alone: Phi and Sigma are removed from the race by a declared positive mass, which is one
+    more declared item."
+  NEW: "5.3 Decuplet-sector diagnostic (reported; not a reading of the vacuum; its outcomes are written DELTA-HIGH,
+    DELTA-IN, DELTA-LOW and never enter a PX word). The three checks of 5.2 on the unit sphere of (Delta_R,
+    Delta_L) alone. It says where the scale would fall if the direction were granted. It is not consistent with a
+    light doublet: the portal is positive below the pole, so a light doublet needs a negative mass term and its
+    direction stays in the race."
+  And in s.8: OLD "In reading GW-Delta one declared mass is added, and the count does not fall." NEW "The
+    decuplet-sector diagnostic lowers no count and supports no CONDITIONAL statement."
+
+S8. s.3, s.7, s.10: the start scale. The convention range is wider than the band.
+  M-bar_Pl to M_Pl is a factor 5.01, 1.61 e-folds. The band is a factor 2.83, 1.04 e-folds. The outcome scales
+  about linearly with k_tr (toy: x 6.7 and x 4.6 for x 5.0). So no combination can be D5-IN at both scales
+  [ARGUED]. s.10 says "a word that holds only in V-ktr is not a pass"; the same holds the other way round. The
+  headline word is therefore tied to one value inside a convention, and k_tr is a declared scale, as Lambda_b was.
+  NEW (s.6): "R-ktr: every combination at k_tr = 1.2209e19 GeV and at 5.45e18 GeV (the geometric mean)."
+  NEW (s.7, reported): "k_tr*, the start scale at which M_WR = m_R, by interpolation in ln k_tr, per combination."
+  NEW (s.8): see S9.
+
+S9. s.8: the weight of the coincidence and the count.
+  - "the pole could lie anywhere in the 10.9 e-folds ... the band is 1.04 e-folds wide, so about one chance in
+    ten per content": fair arithmetic for one combination. But the combinations differ in a declared input. The
+    Majorana couplings move the pole by 0.24 e-folds: 9.479 e-folds for (1e-5, H) against 9.715 for (0.5681, D)
+    [NUMERICAL, engine, start 3e17]. The target is about 1.3 e-folds: one in eight. Then: two contents, the start
+    scale (S8), the rule.
+  - The count. Replaced: B1's form, lambda_N, Lambda_b. Added: P-flat's form, k_tr, P-cross. Three for three.
+  OLD: "PX-IN-BAND: B1's form, lambda_N and Lambda_b, three declared items of the gauge-loop line, would be
+    replaced by P-flat and P-cross: "(B1, lambda_N, Lambda_b) CONDITIONAL on P-flat + P-cross". The weight of the
+    coincidence, stated now: the pole could lie anywhere in the 10.9 e-folds between m_R and k_tr and the band is
+    1.04 e-folds wide, so about one chance in ten per content, and two contents are tried."
+  NEW: "PX-IN-BAND: B1's form, lambda_N and Lambda_b would be replaced by P-flat's form, its start scale k_tr and
+    P-cross: three declared items for three. "(B1, lambda_N, Lambda_b) CONDITIONAL on P-flat at k_tr = M-bar_Pl +
+    P-cross", with k_tr* reported. The weight of the coincidence, stated now: the band is 1.04 e-folds wide and
+    the Majorana patterns spread the scale by a further 0.25, against 10.9 e-folds between m_R and k_tr: about one
+    chance in eight per content, before counting that two contents are tried, that the start scale is a
+    convention 1.6 e-folds wide, and that the rule is one of a family."
+  - OLD: "PX-SCALE-MISS: ... the route is closed for that content at this k_tr." "PX-NOT-D5, PX-NO-POLE: closed."
+    NEW: "... closed for that content at this k_tr and under this rule." "PX-NOT-D5, PX-NO-POLE: closed under
+    this rule."
+
+S10. s.0.2(a) and the priors: the toy's formulas are right; its numbers carry no weight for the scale.
+  - Checked with own generators (rx6) [COMPUTER-ASSISTED]: dimensions, Casimirs, b = (-4.667, 3.667) and
+    (0.667, 8.667); the sphere average of Tr M_V^4 (exact formula and Monte Carlo) equals the toy's closed formula
+    to 6 digits on 128 and on 248 fields; Tr M_V^4 on D5 = (6 g2^4 + 15 g4^4 + 12 g4^2 g2^2)/4 (six leptoquarks at
+    g4^2/2, two W_R at g2^2/2, one Z' at g2^2 + 3 g4^2/2, per unit field); b, s, d of the Riccati equation. The
+    toy's four runs reproduce to all printed digits with an independent integration.
+  - Its control (45 and 331 against 27-29 and 163-201) is not a sign of an error. Two things explain it.
+    The record's ratio is to M_WR, the toy's to mu*; M_WR/mu* is about 1.0-1.1. And the toy keeps only the singlet
+    channel with no feedback on D5's excess. My block model reproduces the toy with the toy's approximations (331,
+    45.5) and gives 166 (content A, B1 at 1e16 GeV) and 32 (content B) with block sources, block anomalous
+    dimensions and the excess fed back. Record: 188 (B1T K-0) and about 32-37. [NUMERICAL; B1 starts only.]
+  - So the toy is off by 0.35 (B) to 0.7 (A) e-folds on a B1 start. On a flat start it is worse: it puts D5's
+    zero 2.6 e-folds below the pole on content A; the engine's data give about 0.8 (M4). The band is 1.04 e-folds.
+  OLD (0.2(a), last sentence): "The toy treats the pole as shape-neutral; (b) shows it is not."
+  NEW: "The toy keeps the singlet channel only. Its group theory is right (referee A, rx6). Its scales are not
+    usable: on B1 starts it is off by 0.35 to 0.7 e-folds for a known reason, and on a flat start on content A it
+    puts D5's zero 2.6 e-folds below the pole where the engine's data up to the pole indicate about 0.8."
+  The priors "SCALE-MISS high 30, low 3" (B) and "low 25, high 5" (A) rest on the toy's sides. See section 6.
+
+S11. s.0.2(b): two inferences need correcting [NUMERICAL, engine up to the pole; rx4, rx5].
+  - The reading "the integrator stopped at a pole above m_R" is right. w1_scan.py stores cR = sd.y[:, -1], the last
+    stored step, so a failed integration gives the last grid point before the failure. The 27 stored values of
+    1/|lambda_D5| at each of the two scales lie between 0.003 and 0.081, inside one grid cell (0.050 and 0.055
+    e-folds) times a slope of 1.3 to 1.5, close to (n+8)/8 pi^2 = 1.62 for n = 120.
+  - "9.8 e-folds": measured 9.479 for (1e-5, H) from 3e17 GeV (pole at 2.293e13 GeV = 0.5075 m_R), 9.557 for
+    (0.5681, S), 9.715 for (0.5681, D), 9.417 for (1e-5, H) from 1e17 GeV. The linear extrapolation overestimates,
+    because the slope of 1/|lambda_D5| rises from 0.68 to 1.6 on the last e-fold.
+  - "Read as a perfect square, the block weights are about (1, 1, 0.12)": the weight is not a constant. It is 0.137
+    one e-fold above the pole, 0.116 at 0.1, 0.104 at 0.01, 0.091 at 0.0005 (falling as tau^0.047). And the
+    bidoublet is 12 to 26 % more negative than the square in the stored records at 2.435e18 GeV, because of its
+    free part (S6). The decuplet sector does become O(120)-symmetric: the direction ratios are 0.92-0.95 at
+    |lambda_D5| = 7 and 0.999 at 1200.
+  OLD: "A linear extrapolation of -1/(4 V_4(D5)) in ln Lambda_b puts the pole at m_R for a flat start 9.8 e-folds
+    above m_R, hence near 1.35e14 GeV for a start at 2.435e18 GeV [INFERENCE from four numbers]."
+  NEW: "Referee A ran W1's engine from 3e17 GeV to the blow-up and stopped there: the pole lies 9.479 e-folds
+    below the start for (1e-5, H), 9.557 for (0.5681, S), 9.715 for (0.5681, D); 9.417 from 1e17 GeV. For a start at
+    2.435e18 GeV this suggests a pole between 1.3e14 and 1.9e14 GeV [ESTIMATE: 9.5 to 9.8 e-folds]."
+  OLD: "Read as a perfect square, the block weights are about (1, 1, 0.12) for (Delta_R, Delta_L, Phi)
+    [INFERENCE]: the blow-up is in the decuplet block, not in the O(128) singlet."
+  NEW: "The blow-up is in the decuplet block (O(120)-symmetric at the pole), not in the O(128) singlet. The
+    bidoublet's weight is about 0.12 at |lambda| of 3 to 13 and falls slowly towards the pole. The bidoublet's
+    quartic is the square's plus a free part of about -0.008 (Phi_up) to -0.025 (Phi_diag) [ESTIMATE, referee A]."
+
+S12. s.9 C8 runs a flat start with Sigma before the freeze. 0.2(c) says none has been run from any scale. A run
+  from 3e15 GeV to m_R computes that flow over 4.2 e-folds, and its duration shows whether nu reached lambda_x.
+  NEW: "C8 timings only, on content B with the start c = 0.01 cN at 3e15 GeV (not a flat start), crossing switched
+    off."
+
+S13. s.9: controls that are missing or do not test what can go wrong.
+  - C4 tests the integrator's phase, not the rule. Keep it and say so.
+  - C5 "couplings without a pole return to their real solution to 1e-10": in a coupled model no coupling is without
+    a singularity (portal tau^-0.953, other block tau^-0.906). Only a decoupled spectator returns. Say "a third,
+    decoupled block".
+  - Add C9: on C5's model with n = (120, 8), the far side from lambda_x = 3 and from lambda_x = 100 agree to 1e-8
+    one e-fold below the pole. (The draft's rule fails this by a factor 3 in Lam_22; the rule of M1 passes at 1e-12.)
+  - Add C10: path independence on the engine, content A, below the blind limit.
+  - Add C11: the engine, content A, (1e-5, H), flat start at 3e17 GeV: t_in at lambda_x = 10 and the estimate of
+    t_p. Referee A: pole 9.479 e-folds below the start, at 2.293e13 GeV. This tests s.4.2-4.3 on the real engine
+    without passing a pole.
+  - C1: reproduced here to 5e-10 on all eight cases. The tolerance 1e-6 is safe.
+  - C6: reproduced on W1's engine: Lam(cN) = 1 to 1e-9; a declared square (1, 1, 0.12) to 1.5e-13.
+
+S14. s.10, the matching (the brief's 3(c)) [ESTIMATE].
+  The band test is the right consistency condition: parity matching holds only near m_R, so the question is
+  whether the run matched at m_R returns M_WR near m_R. A miss is a miss. But the number of a far miss is rough.
+  If M_WR = 10 m_R, PS running was used over a decade where SM running belongs: 1/alpha_2L is off by 2.5 (content
+  A) or 4.3 (B) out of 43, 1/alpha_4 by 0.9 or 2.8 out of 39. That is 6-10 % in g_L^2 and 2-7 % in g_4^2, 12-20 %
+  in the sources, 0.4 to 1 e-fold in the pole.
+  NEW (s.10): "For M_WR a factor 10 from m_R the gauge couplings at M_WR are off by up to 10 % and the quoted M_WR
+    by up to a factor 2. The side of a miss is reliable; its size is not. A D5-HIGH or D5-LOW within a factor 1.5
+    of a band edge is marked EDGE."
+
+=====================================================================================================================
+4. MINOR
+=====================================================================================================================
+m1. s.4.1, tolerances. The accuracy of the arc falls as 1/R: against the closed form 2e-11 at lambda_x = 3, 7e-11
+    (10), 2.5e-10 (30), 8e-10 (100) at rtol 1e-12 (rx1). With RK45 at rtol 1e-9 expect 1e-7 to 1e-6 at
+    lambda_x = 30 to 100. Use DOP853 at rtol 1e-11 from nu = 1 on.
+m2. s.4.6. The weights and the share depend on where they are read: share 0.924 at |x| = 3, 0.956 at 6, 0.975 at 12,
+    0.989 at 31 on content A. Say "at t_in for lambda_x = 10".
+m3. s.2 P-flat (the brief's 2(c)) [ARGUED]. With gauge and Yukawa couplings present, c = 0 is not a fixed point:
+    beta(0) is the source. An irrelevant quartic with gravitational exponent A sits near -beta(0)/A above k_tr,
+    not at zero. That is a loop-sized start with the source's shape, equivalent to moving the flat start up by
+    about 1/A e-folds; it is inside the factor-5 convention if A is above about 0.6. Nothing forces order-one
+    portal or shape couplings. A block-dependent exponent (non-minimal couplings per multiplet) would give
+    block-dependent starts.
+    NEW (add to P-flat): "P-flat assumes one gravitational exponent for all quartics; the start they then take,
+    -beta(0)/A, is treated as zero at a shifted k_tr."
+m4. s.5.1. In the regime of M4, B is dominated by the 119 transverse decuplet modes of mass^2 about L phi^2: about
+    0.1, against W1's 0.004-0.008. Then -A/2B - 1/4 is about 0.64, not 0.96-0.99. Report B's three parts.
+m5. s.5.4 NO-POLE is defined through lambda_x. Say "at lambda_x = 10".
+m6. s.3. "V-ktr cannot change a verdict" stays; add the converse of s.10's sentence (S8).
+m7. s.10. Add: "With the two-loop term of the norm coupling (b_2 = -0.365 for n = 248, GL-W R9) the blow-up from
+    the negative side is a square-root branch point. The arc then returns a coupling whose real part stays between
+    2 and 3 for every lambda_x and whose imaginary part is 0.6 to 0.7 lambda_x (referee A, rx7). The rule has no
+    two-loop version; it rests on the one-loop pole, which is exact only for the singlet channel at infinite n."
+    [NUMERICAL]
+m8. s.2 P-cross (the brief's 2(b)) [ARGUED]. The pole block's norm is a Pati-Salam singlet, so the gauge charges do
+    not obstruct a large-n treatment of that channel, with n_p = 120 and not 128. Everything that decides the
+    direction (the bidoublet's free part, the portal's exponent, D5's excess) is a 1/n effect on which the cited
+    continuation is silent. Near the pole the two-loop scalar anomalous dimension, (n+2) lambda^2/(16 pi^2)^2, is
+    0.5 at lambda = 10: the one-loop gauge and Yukawa running across the arc is formal as well.
+    NEW (add to P-cross): "The cited rule concerns the singlet channel of the pole block (n_p = 120 on content A).
+    The direction of the vacuum is decided by 1/n terms, for which s.4 is this protocol's own rule."
+m9. s.8 Genericity and the R5 reading are right as written: no word lowers the count.
+
+=====================================================================================================================
+5. ANSWERS TO THE BRIEF, IN ITS ORDER
+=====================================================================================================================
+1(a) Well defined? The arcs: yes, conjugate, radius-independent (M1). "Re, then restart": no; it depends on where
+     the real part is taken, without limit (M1).
+1(b) "Inverse moves linearly": only without sources; the right statement is "meromorphic" (S1). "cos(pi kappa)":
+     true term by term at t_out, false for the restarted flow (M1). Structure: a branch point; exponents in S1;
+     rank one only at large n; at finite n only the pole block's coupling has a pole. Sign flips: S1.
+1(c) Rules compared: M1, M2, S4. Principal value = X-PV. Continuation in the inverse matrix = C7's comparator,
+     which is the worst of all (S4). Matching at equal |1/lambda| = rule B, which is defined at equal |Lam_11|.
+     Differences at n = 128 and 248-like sizes: M2's table. chi: no (S2).
+1(d) A principled preference: a rule should map real solutions to real solutions, leave a decoupled spectator
+     alone, and reduce to the meromorphic continuation at large n. Rule B does all three. X-PV does the second and
+     third and is a few per cent from rule B. The draft's rule does none of the first two. With the draft's rule
+     the answer after the pole depends on the rule at order one (M1, M2). With X-PV the remaining dependence is a
+     few per cent of the driven parts.
+2(a) M4, with the wording. 2(b) m8. 2(c) m3.
+3(a) M3. 3(b) S5, S6. 3(c) S14. 3(d) Fair as drafted: with the toy's numbers the headline cell (content B,
+     M-bar_Pl) was the unfavourable one. But the toy's scales are not usable (S10), so nobody knows which cell is
+     favourable; S8 applies. 3(e) S12, S13: C8 computes a new flow before the freeze; C1 only reproduces stored
+     numbers; no control tests the lambda_x independence of the far side, which is the thing that goes wrong.
+     3(f) S7.
+4(a) S10. 4(b) S11.
+5    S9, and section 6 for the priors. 6: S1, S2, S9, m-items.
+
+=====================================================================================================================
+6. PRIOR KNOWLEDGE CREATED BY THIS READ (to enter s.0.2 if the author uses it)
+=====================================================================================================================
+All from the record's stored data, the allowed engine runs up to the pole, and own algebra. Nothing was continued.
+P1 [NUMERICAL]. Content A: pole positions for flat starts at 3e17 and 1e17 GeV (S11); the block matrix, the
+   exponents and the free parts on the approach (S1, S6, M4).
+P2 [ESTIMATE]. Content A, GW-all. If the square returns with the opposite sign and the free parts are kept (X-PV,
+   rule B, the arc, X-block): the bidoublet along Phi_diag turns negative 0.4 to 0.7 e-folds below the pole and D5
+   0.8 to 0.9 e-folds below. That is NOT-D5, by a margin of 0.15 to 0.4 e-folds. The draft's prior is 55 %; I would
+   put 75 to 85 %. The restart artefact only widens the margin.
+P3 [ESTIMATE, at least +-0.3 e-folds]. Content A, decuplet sector alone. mu* is about 0.44 Lambda_pole; M_WR =
+   0.38 v = 0.32 to 0.45 Lambda_pole. With the pole at 1.3e14 to 1.7e14 GeV for a start at 2.435e18 GeV: M_WR of
+   3.5e13 to 7.6e13 GeV, 0.8 to 1.7 m_R, over the Majorana patterns. That is inside or at the top of the band.
+   The draft's prior for this cell is 15 %; on this estimate it is nearer one half. The toy said 0.20 m_R. The
+   cell is the one with v at the pole (M4) and without a consistent light doublet (S7).
+P4. Content B: nothing new. I did not run my block model with Pati-Salam sources on a flat start with Sigma, and did
+   not evaluate any engine quantity for it. The four-block model of rx3 has generic, hand-chosen sources. rx6
+   reproduces the draft's own toy numbers for content B (already disclosed in 0.2(a)) and runs B1 starts only.
+
+=====================================================================================================================
+7. LIMITS OF THIS READ
+=====================================================================================================================
+- The lambda_x dependence, X-PV and rule B were shown on block models (2, 3, 4 blocks; n up to 248). Rule B was
+  built for two blocks only. X-PV was not run on an engine (forbidden past the pole). That the engine behaves like
+  the block models on the approach is shown (same exponents to three digits); on the far side it is inferred.
+- P2, P3 and the numbers of M4(a) are estimates with frozen finite parts and one-loop formulas. The run decides.
+- The free parts quoted for the start at 2.435e18 GeV come from W1's stored special directions, not from a block
+  read-out; they carry an uncertainty of about 0.004.
+- The exponents in S1 are one-loop exponents at infinite coupling. Their meaning is limited as in m7 and m8.
+- The large-n potential of M4(b) is the pure O(n) model: no gauge fields, no shape couplings.
+- Not checked: the literature and the record citations (referee B); the gravitational exponent in m3; R-2L; the
+  admissibility of the combinations at k_tr; anything on content B.
+- One line of rx1's output (n = 8, lambda_x = 3, far side 4.99569 against 4.99651) is my test comparing at a point
+  above t_out by extrapolation. It is not a property of the rule.

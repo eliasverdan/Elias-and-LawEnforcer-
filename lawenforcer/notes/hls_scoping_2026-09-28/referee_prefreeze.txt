@@ -1,0 +1,251 @@
+TEST HLS -- ADVERSARIAL PRE-FREEZE REFEREE REPORT (28 Sep 2026)
+Protocol: spectral_route_2026-09/RESULTS_2026-09-28_hls_composite_gauge_fields.md (draft, hash not set)
+Script:   spectral_route_2026-09/scripts/hls_run.py (EXPECTED_SHA = None); pt_engine.py and mp_run.json hashes verified
+          (726a5fa3... and 057586de... match the protocol).
+No repository file was edited apart from this report. main() was NOT run. What WAS run (Codex CPython 3.12), from
+scratchpad drivers that import hls_run: all of Part K in main()'s RNG order (part_K x2, K4, the CK2 g1); CD2, CD3;
+E1 on the six frozen rows and on L1 (one loop, already precomputed in design.txt/loopholes.txt); E2 on the six frozen
+rows (SU(4) "none" known in advance); E2 unit and stress tests on SYNTHETIC b vectors; and a crash-only (boolean)
+check of E2 on three H1 rows. No H1/H2 pole values or labels were computed or looked at.
+
+=====================================================================================================================
+A. WHAT THE FROZEN RUN WILL PRODUCE (verified pieces)
+=====================================================================================================================
+- K1: dims (21,24); bracket residuals 3e-16; Killing = 8 tr to 7e-15; inertia (24,21); commutant 1.
+  Compact dual: inertia (0,45).
+- K2: (i) 3e-15, (ii) 7e-15; compact (ii) 3e-15.
+- K3 cert: delta_solutions 1; signs (sgn3, sgn2, sigma) = (+1, -1, +1); Delta_R alone gives dim 12 (su3, su2L, Y);
+  with the EW vev dim 9 (su3, Q).
+- K3 table:
+  - 000: dim 9, su3 and Q;
+  - 00+, 0+0, 0++: dim 8, su3 only;
+  - +00, +0+, ++0, +++: dim 0.
+  - So K-CLOSED.
+- K4: Clifford, homomorphism and intertwiner errors all 0; C4 = 15/8 on 16 states; CL and CR = 3/4 on 8 states,
+  0 on 8, disjoint; norms 1/2 to 1e-16.
+- Casimirs on k: 5/2 and 3/4. CK1 passes; CK3 passes.
+- CK2 passes with margin: the smallest non-zero singular value over the largest is >= 2.5e-4, against
+  rcond 1e-10; cond(M1) = 1.0e3.
+- CD2: 1.8e-15. CD3: U(1) pole at 10^40.77, g3 at the end 0.340. CD4 passes.
+- E1, log10(Lambda/GeV) for (SU4, SU2L, SU2R):
+
+  | content | (0) | (+G) |
+  |---|---|---|
+  | LRT | 36.40, 35.63, 35.63 | 33.56, 32.16, 32.16 |
+  | LD | 24.27, 23.99, 23.99 | 23.60, 23.15, 23.15 |
+  | composite | 38.15, 40.70, 37.09 | 34.88, 35.63, 33.18 |
+
+  All six rows are D-FAIL with edge = False. E1 alone decides D-FAIL, so these labels are certain.
+- E2 on the frozen rows: no SU(4) pole anywhere. The only E2 poles are LD's SU(2) poles, at 10^33.68 in (0) and
+  10^30.13 in (+G). design.txt said "near 10^43"; that was the one-loop value, and the two-loop Delta_L terms move
+  the pole down by about 9 decades. This is information only.
+- L1, E1 only: (18.473, 18.399, 18.399) against Mbar_Pl = 18.386, kappa4 = 0.667. So L1 is D-FAIL with the edge
+  flag set (it would be D-UNCONTROLLED at Mbar_Pl * e). The SU(2) scales exceed Mbar_Pl by only 3 %.
+- Consequence. Once B1 is fixed and the hash is set:
+  - every control passes and K-CLOSED holds;
+  - C-IND cannot be SUPPLIED;
+  - C-IND = EXTENSION-ONLY as soon as any H1 row reaches D-UNCONTROLLED (the one-loop E1 already guarantees this
+    for N <= 40);
+  - so the overall label is DEAD. Only N_min, H2 and L3 are open numbers.
+
+=====================================================================================================================
+B. FINDINGS, PRIORITISED
+=====================================================================================================================
+
+BLOCKER
+-------
+B1. OverflowError in the E2 extrapolation. The frozen run would crash in Part H.
+  - Location: hls_run.py E2(), line 497: lam[j] = math.exp(tp + 8*PI**2*x[j]/b[j]). evaluate() (line 519)
+    calls E2 unconditionally, including in the H1 loop.
+  - Mechanism. H1 row "composite, N = 4 vectorlike pairs" has full b = (1/3, 23/3, 25/3).
+    - SU(2)_R reaches |g| = 100 first.
+    - SU(4) is then extrapolated with dt = 8 pi^2 x4 / (1/3), which is about 700.
+    - tp + dt > 709.78, so math.exp overflows and raises (the uncaught error kills the run).
+  - Verified: E2(*coeffs(SC['composite'], vectorlike(4))) raises OverflowError (boolean check only; no pole values
+    printed). The same error was reproduced with a synthetic b = (1/3, 23/3, 25/3), b_ab = 0.
+  - Effect: Parts K and D are saved; H1 (composite), H2, L1-L3 and every overall label are never written.
+  - H2 and L1 are safe, because E2 runs there only after E1 passes (b4 >= 7.7). No other H1 row has
+    0 < b < 1/2.
+  - Exact fix, in E2 (lines 496-497):
+        elif b[j] > 0:
+            tj = tp + 8 * PI ** 2 * x[j] / b[j]
+            lam[j] = math.exp(tj) if tj < 700.0 else float('inf')
+  - Checked in a scratch copy:
+    - the fixed E2 returns [inf, 10^28.94, 10^27.72] on the synthetic b;
+    - dlabel() returns D-FAIL (inf > Mbar_Pl);
+    - log10(inf) and json.dumps(inf) -> "Infinity" both work.
+  - Optionally guard E1 the same way (b^m >= 4 there, so it cannot overflow now).
+  - Protocol text: no change needed, since a pole beyond about 10^304 GeV is above every bound. Optionally add to
+    E2: "an extrapolated pole beyond float range is recorded as +inf".
+
+(Freeze step, not a finding: EXPECTED_SHA = None makes C0 FAIL, and then overall = BROKEN. Set it at freezing, in
+the order prefix -> proof -> script -> tail. Set HLS_RUN=runN so that the per-run JSON copy of rule 2 is written. The
+log file of rule 2 must come from shell redirection, because the script does not write it.)
+
+SHOULD-FIX
+----------
+S1. The overall-label table is incomplete, and INCONCLUSIVE is not implemented.
+  - Protocol sec. 5 has no row for (C-HLS OPEN, C-IND NOT-SUPPLIED). The script's else branch (line 731) labels
+    it INCONCLUSIVE, but sec. 5 defines INCONCLUSIVE only as "K3 undecidable, or E2 numerically undecided at a D
+    boundary".
+  - Neither trigger exists in the script:
+    - if K3_unbroken returns None, line 421 crashes (TypeError on unpacking) instead of labelling;
+    - there is no E2 numerical-uncertainty test.
+  - Fixes:
+    - (a) Add the row "C-HLS OPEN and C-IND NOT-SUPPLIED -> INCONCLUSIVE (kinematic opening without induced
+      kinetic terms)", or give it its own label.
+    - (b) Either delete "E2 numerically undecided", or define it, for example: "the D label changes when the pole
+      threshold x <= 1e-4 is replaced by 1e-3 or rtol 1e-11 by 1e-9". A cutoff sensitivity is negligible here:
+      at |g| = 100 the two-loop g^5 term dominates, so moving the threshold shifts x_j by (B_ji/B_ii) 1e-4.
+    - (c) In part_K: if K3_unbroken(...) is None, set Klab = 'INCONCLUSIVE' rather than unpacking.
+  - Not verdict-changing, since K-CLOSED is verified. It is a hole in the frozen rules.
+
+S2. The commonality condition in D-PASS is ambiguous, and it moves the new numbers.
+  - Protocol sec. 2 reads: "both E1 and E2 give every Lambda_c,i <= Mbar_Pl, with |ln(Lambda_c,i/Lambda_c,j)| <= 1
+    for every pair".
+  - The script (dlabel, meets()) applies the pair condition within each estimator separately.
+  - A cross-estimator reading (all six values common) is much stricter. E1 always lies below E2: at b around 30,
+    b^m = b + 44/3 puts E1 about 2-3 e-folds below E2.
+  - N_min(D-PASS), N_min in the DEAD row and H2 all depend on which reading is used.
+  - Fix, protocol line 117: "... with |ln(Lambda_c,i/Lambda_c,j)| <= 1 for every pair i, j within each estimator
+    (E1 and E2 need not agree with each other), and kappa_4 <= 0.5".
+
+S3. Four checks cannot fail, so they are not controls.
+  - (a) CD1 (lines 629-634) recomputes the closed-form formula inline and never calls E1(). Fix:
+        bY = [N / 3.0 - 11.0 / 3.0 * CA[i] for i in range(3)]
+        lamE1, _, _ = E1(bY)
+        lamY = [MR * math.exp(0.5 * 3 * (4 * PI) ** 2 / (N * G_MR[i] ** 2)) for i in range(3)]
+        ok = all(abs(math.log(a / y)) < 1e-12 for a, y in zip(lamE1, lamY))
+    Keep the protocol text; this now exercises the function that is used.
+  - (b) The K4 dressing checks (lines 402-412) cannot fail: psi_G and psi_H are matrix identities,
+    (S0 Sg)^-1 S0 = Sg^-1 for any invertible matrices, whatever Sig is. Replace them with a group-level lift check
+    and an H-unitarity check, using a separate RNG so that main()'s stream (and CK2's g1) is unchanged:
+        r2 = np.random.default_rng(1)
+        Ag = sum(r2.normal() * b for b in allb) * 0.3; Ah = sum(r2.normal() * b for b in hb) * 0.3
+        Ak = sum(r2.normal() * b for b in kb) * 0.3
+        SA, Lam = S(Ag), expm(Ag); SAi = np.linalg.inv(SA)
+        e_lift = max(np.max(np.abs(SA @ gu[c] @ SAi - sum(Lam[d, c] * gu[d] for d in range(10)))) for c in range(10))
+        Sh, Sk = S(Ah), S(Ak)
+        e_unit_h = np.max(np.abs(Sh.conj().T @ Sh - np.eye(32))); e_chi_h = np.max(np.abs(Sh @ chi - chi @ Sh))
+        nonunit_k = np.max(np.abs(Sk.conj().T @ Sk - np.eye(32)))
+    Require e_lift, e_unit_h, e_chi_h < 1e-10 and nonunit_k > 1e-3. Tested: 1.3e-15, 3e-16 and 0, and 1.47. With
+    the wrong sign the lift error is 1.98, so the check can fail. Protocol K4 text: "the spin lift of the group
+    element intertwines the vector representation, and H acts unitarily and chirality-preservingly on the 16 (a
+    boost does not)".
+  - (c) CK1's "same unbroken-algebra table" is vacuous. algebra() builds hb identically for both eta, so K3 is the
+    same computation twice (the run confirms identical tables). Protocol line 83: state the equality as structural
+    ("K3 depends only on h, hence on neither real form"). Keep the Killing inertia (0+,45-) and K2(ii) as the
+    control.
+  - (d) CK2 scope. The protocol (line 84) implies the full K3 table is compared. The script tests only the HLS + EW
+    part: there is no Delta_R, because the (10,1,3) is not rotated by g1. Fix the text: "CK2 ... (HLS projectors
+    and the EW vector; the Delta_R vev is not rotated)". Alternatively, embed Lambda^3 R^6 (x) Lambda^2 R^4 in
+    Lambda^5 R^10 and act with Lambda^5(g1). CK2 is meaningful as written, because the M1-twisted trace form is
+    Ad-invariant, and it passes robustly.
+
+S4. The H1 record loses what the DEAD row asks for.
+  - Line 664 stores only rows[-3:], so the row at which E1 first passes (N_uncontrolled) cannot be audited.
+  - Sec. 5 asks "Report N_min (E1 and E2)". The script's N_uncontrolled is E1-driven, and N_pass is the joint
+    E1 and E2 and kappa4 condition, so there is no E2-only N_min.
+  - Fix:
+    - store all rows (at most 41 x 3);
+    - add N_E2 = the smallest N with meets(E2) (scale plus commonality, regardless of E1 and kappa);
+    - state in sec. 5: "N_min(E1) = N_uncontrolled, N_min(E2) = N_E2, N_min(D-PASS) = N_pass".
+
+S5. A free non-trivial input control (recommended as CD5).
+  - Running E2's upward equations with the LRT content from Test M's m_R values reproduces Test M's y(k_tr)
+    exactly: (0.471958, 0.521331, 0.521331, 0.371387, 0.481452, 0.865177) against mp_run's y_ktr.
+  - Adding "CD5: LRT upward to k_tr reproduces mp_run y_ktr to 1e-8" certifies:
+    - the input wiring;
+    - the E2 content substitution;
+    - the protocol's "y_t, y_nu and f at k_tr" input, which is otherwise unused.
+  - Also state in E2 that for LD and composite the Yukawas are re-run under that content's gauge couplings. Their
+    k_tr values then differ from Test M's by up to 4 %; for LD, y_t = 0.3565 against 0.3714.
+
+NIT
+---
+N1. Rule 5 (line 38): "numpy, sympy" should be "numpy, scipy". The script uses scipy (expm, null_space, solve_ivp)
+    and no sympy.
+
+N2. The Delta_R vev in K3 (line 58).
+  - "Lambda^3_+ R^6 (x) Lambda^2 R^4" should read "Lambda^3_+ R^6 (x) Lambda^2_- R^4 (the su(2)_L-trivial half)".
+  - delta0 is dz1^dz2^dz3 or its conjugate, depending on the orientation of J6.
+  - Add cert['delta_solutions'] == 1 to cert_ok (line 565). The run gives 1.
+  - The transpose convention is harmless. act3 and act2 both implement -rho(X), because X^T = -X on h, and
+    rho_tensor is only applied to h. The kernels, the delta null space and the Re<rho delta, rho delta> form are all
+    invariant under the global sign.
+  - The four (sgn3, sigma) choices are related by the orientation-reversing conjugation of C^3, so the table does
+    not depend on them.
+  - Any Q-neutral EW direction in span(e7, e8) is equivalent under T_L3, which is unbroken by Delta_R.
+
+N3. Say in sec. 6 that K3 is analytically forced.
+  - The only combination of T_L3, T_R3 and B-L that annihilates both vevs is Q = T_L3 + T_R3 + (B-L)/2. It has a
+    non-zero component on all three factors.
+  - su(3) lies in so(6).
+  - The mass matrix is a sum of positive semi-definite terms, so its kernel is an intersection.
+  - Hence every pattern with a != 0 removes Q, and K-OPEN cannot be reached unless the kernel code is wrong. K3 is
+    a certification, not a test, and the 97 % prior for K-CLOSED understates it.
+  - Similarly, sec. 7 should record that "D-FAIL for all frozen contents" is certain (E1 is precomputed and decides
+    D-FAIL alone), so ALIVE-INDUCED and ALIVE are 0 %.
+  - The sign-only scan also leaves out tiny-a tuning, the a_max row of design.txt: with f near Mbar_Pl the
+    photon-mass bound needs a_L, a_R below about 1e-90. Record it or state that the scan is sign-only.
+
+N4. part_K records compact_dual.K2.e_i = 348. Identity (i) is false for the compact dual, because k is
+    antisymmetric there. CK1 does not use it, but it will read as a failure in the JSON. Drop it or annotate it.
+
+N5. E2 text (line 111) says "integrate x_i = 1/g_i^2". The script integrates g_i with an event at |g| = 100, which
+    is equivalent; reword.
+
+N6. H1 and H2 wording, and ties.
+  - H1 "(a) D-UNCONTROLLED" means "at least D-UNCONTROLLED" (N_uncontrolled = N_pass if the label jumps).
+  - H2 "fewest multiplets" means fewest menu units Sigma k (a pair counts as one).
+  - Record all minimum-cost sets, not the first one in itertools order (line 688).
+
+N7. C-IND counts N = 0.
+  - H1 starts at N = 0, and H2 includes k = 0. A frozen (0) content that is D-UNCONTROLLED would therefore make
+    C-IND EXTENSION-ONLY, against sec. 5's "reached only with H or L1".
+  - Sec. 5 also leaves C-IND undefined for a frozen D-UNCONTROLLED content, and for a (+G) D-PASS.
+  - Moot (all six frozen rows are D-FAIL, verified). Fix by counting the extension from N >= 1 and Sigma k >= 1,
+    and by stating the frozen-UNCONTROLLED case.
+
+N8. Sec. 6 lists K6 as "genuinely new". The implemented K6 (a non-zero [T6_0, T6_1]) is trivial; the Noether-charge
+    computation of design.txt was dropped. Reword it.
+
+N9. K-BROKEN (line 89) says "a control fails". The script also breaks on K1-K4. Say "a certification (K1-K4) or a
+    control (CK1-CK3) fails".
+
+N10. K1's "negative-definite on h, positive-definite on k" is certified only through the global inertia (24,21)
+     together with B = 8 tr. That is sufficient; say so.
+
+N11. CD3's "SU(3) has no pole" is implied by which == 0 but not asserted. g3 at the end is 0.340.
+
+N12. L1 sits 0.03 e-folds above Mbar_Pl in SU(2) and 0.2 e-folds above it in SU(4), with kappa4 = 0.667. Its
+     D-FAIL is edge-flagged. Mention the size of the margin in the write-up. The label is capped anyway.
+
+=====================================================================================================================
+C. ITEMS CHECKED AND FOUND CORRECT
+=====================================================================================================================
+- The inputs are used as stated:
+  - G_MR = mp_run central yps_m = y_mR (match_c = 1);
+  - m_R = 4.4310e13;
+  - g = (0.56825, 0.54086, 0.54086);
+  - LRT upward running reproduces y_ktr (S5).
+- The content lists match pt_engine and the Test M / Test LD scripts (SC_LRT in mp_common, SC_LD in ld_run), and
+  the b vectors match to 1e-15.
+- GOLD real (6,2,2) gives Db = (2/3, 1, 1); a vectorlike pair gives Db = 8/3 per factor. The menu multiplicities
+  are right: real = 0.5 in the engine's complex-scalar convention.
+- E1 formula and kappa are correct in the convention dg/dt = b g^3/16pi^2.
+- E2 is correct:
+  - ps_rhs gauge rows, two loops;
+  - Yukawas frozen for t > ln k_tr, quartics frozen;
+  - the terminal event survives solve_ivp's args wrapping;
+  - one-loop extrapolation matches the analytic formula to 1e-3 decades (synthetic b, b_ab = 0);
+  - it is robust under b_ab up to 5e4;
+  - b_j <= 0 gives None.
+- dlabel was unit-tested on SHARP, UNCONTROLLED (kappa), UNCONTROLLED (E2 above Mbar), FAIL (E1 not common) and
+  PASS-not-sharp. The edge flag varies only Mbar_Pl, as sec. 2 says.
+- H2: the combinatorics are right (6188 combos with Sigma k <= 12), and the look-elsewhere denominator is right.
+- L3 formula is right: 0.092 (SU(4)) and 0.138 (SU(2)).
+- The Weyl chirality and Casimirs are correct, and the engine normalisation (embedding index 1) is certified.
+- K2's analytic derivatives are right: d_mu alpha_nu = [alpha_nu, alpha_mu] for mu > nu.
+- The K1 commutant test is correct: the column-major Kronecker form gives the commutant of A^T, which has the same
+  dimension.

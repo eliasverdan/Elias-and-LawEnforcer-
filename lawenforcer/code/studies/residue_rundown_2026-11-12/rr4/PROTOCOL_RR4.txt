@@ -1,0 +1,164 @@
+PROTOCOL RR4 - Test HG-1 of the heterotic first gate (residue run-down, 12 Nov 2026)
+Written by the RR4 agent before any computation or conclusion. Only reading was done before this file: the brief,
+N/heterotic_gate_2026-10-28/NOTE.md (whole), working/hg_checks.py, hg_checks_k11b.py and its output,
+working/referee_k11.txt (whole), referee_checks outputs rc6a (grep), rc6f; gauge_loop_so77_2026-11-05/w1
+(betacore.py, fields.py, ps_model.py, invariants.py head, control and fit logs); the headers of e2e_common.py,
+gw_common.py, bd_common.py. One interpreter check was run (python version, numpy, scipy). Nothing else.
+N = spectral_route_2026-09/notes/ . HG = N/heterotic_gate_2026-10-28/ . Tags as in the brief ([R] [L] [C] [A] [I]).
+
+1. THE QUESTION (as the record poses it)
+[R] HG/NOTE.md l.605-615: "Test HG-1, if wanted. Use the record's E2E/GW machinery on the (10,1,3) + (10bar,1,3)
+arena. Include the left-right partners, the bidoublet, a massless singlet coupled to Delta Delta-bar, and the
+supersymmetric-form tree potential at M_s. Take B as string-scale data, a parameter, not as natural (second referee
+G3). Resum the running down to m_R, keep the F-terms in the one-loop masses consistently, and include the X and Y
+loops. It would map the window in (|B|/|dm^2|, the singlet and (20',1,1) couplings, f/g), and say whether D5 comes
+first anywhere, and at what scale. It cannot settle the D-flat branch, or competitions between near-flat directions,
+without the one-loop string threshold at M_s (second referee D, item 1). Any window it finds is model building."
+[R] The state of the record that HG-1 would refine (HG/NOTE.md l.448-458): with the singlet F-term at tree level only
+D5 comes first for |B|/|dm^2| >~ 1.5 at |y| >~ 0.70 g with (20',1,1), or 1.07 g alone; "With the singlet's F-term also
+in chi's one-loop scalar masses ... D5 is never first"; "The margin is percent-level. At x = 0.1 and |y| = 1.07 g,
+t*(D5) = 4.93 against t*(LK) = 4.96 with the tree F-term only. With the F-term in the loops it is 4.07 against 3.90
+(K11b (4))"; "The (20',1,1) and (1,1,5) terms in the one-loop masses, and the X and Y loops, are not included
+anywhere." [R] The criterion (l.381-392): the vacuum direction is the arg-min of lambda(n; t) at t = min(L, t_c),
+t = ln(M_s^2/mu^2), L = ln(M_s^2/m_R^2); a direction crossing zero at t_c < L breaks radiatively near
+mu_c = M_s exp(-t_c/2). [R] Open questions kept for HG-1 (l.736-742): (1) string threshold, (2) a one-loop
+<Delta Delta-bar>, (3) resummed running, (4) non-uniform F-terms in the one-loop masses and the X, Y loops, (5) the
+sign of dm^2, (6) whether LK competes in the E2E/GW arenas.
+
+2. FEASIBILITY (decided here, from the code read; no run made)
+2.1 Engines the record has.
+ (a) [R] w1/betacore.py: a generic one-loop engine. Its docstring: "16 pi^2 dV/dt = 1/2 tr(V''^2) + 3/2 tr(M_V^4) -
+     tr[(M_F M_F^dag)^2] + sum_X gamma_X (phi_X . grad_X V)", each functional "fitted exactly (least squares on
+     sample points) onto the basis". class Model needs only a basis object with val/hess/K/deg/groups, real gauge
+     generators, Yukawa structures and fermion generators: content-agnostic. [R] Its controls: sm_test_run1_output
+     ("SM test worst deviation: 7.1e-15"), w1_fit_run1_output (K = 37, worst residual 6.2e-14).
+ (b) [R] w1/fields.py, invariants.py, ps_model.py are hard-coded to R (10,1,3), L (10,3,1), P (1,2,2), optional S
+     (15,2,2): index types c, l, r only; no conjugate decuplet, no singlet, no 20'. The basis file basis_37.pkl is for
+     that content.
+ (c) [R] E2E/GW/bidoublet machinery (e2e_common.py, gw_common.py, bd_common.py): fields q in R^72 = H in Sym^2(C^8)
+     (the (10,1,3) + (6,1,1) arena) plus optionally the bidoublet (R^80), with the record's spectral tree potential
+     "V_tree = m0^2 T + (1/b)[(1 - kappa) S + (kappa/8) T^2]" and ro_common's Engine. It has no (10bar,1,3), no
+     singlet, no (20',1,1), no D-term/F-term tree potential and no soft B. It cannot carry HG-1's arena without being
+     rebuilt on a new field space; what it offers is the method (GW criterion, RK4 flow, global minimisation).
+2.2 What the full test needs that does not exist.
+ A complete basis of quartic invariants, with values and Hessians, for Delta (10,1,3), Delta-bar (10bar,1,3), their
+ left-right partners (10bar,3,1), (10,3,1), the bidoublet (1,2,2), a singlet Y and X in (20',1,1). Hard supersymmetry
+ breaking at M_s means the running does not keep the D + F form, so the whole basis is needed. [A] Count for Delta and
+ Delta-bar alone (phi1 = Delta, phi2 = conj Delta-bar, both (10,1,3)): Sym^2(10,1,3) has 5 irreducible parts and
+ Lambda^2 has 4; a charge-conserving quartic phi phi phi* phi* is a Hermitian form on the multiplicity space of each
+ part, 3x3 for the Sym^2 parts and 1x1 for the Lambda^2 parts: 5 x 9 + 4 = 49 real invariants, of which 5 x 3 + 4 = 19
+ respect the two phase symmetries U(1)_Delta x U(1)_Delta-bar; determinant-type phi^4 invariants add more when one X
+ couples to both Delta Delta and Delta-bar Delta-bar. With the partners, the bidoublet, Y and a complex 20' the count
+ is not computed here; [I] it is in the hundreds, on about 350 real field dimensions.
+ [I] Time: W1's 37-invariant basis on 128 real dimensions took the record a session to build and check, and its
+ scans used 11 workers (w1/logs/scan_w0..w10). Building, checking and scanning the full arena is a job of days, not
+ of 90 minutes with one worker. A dense quartic tensor instead of a basis (n^4 doubles) is 1.8 GB at n = 122 and
+ about 120 GB at n = 350, with one n^2 x n^2 matrix product per beta evaluation: not feasible either.
+2.3 Decision. The full test as posed is NOT FEASIBLE within the limits. The overall word can therefore only be
+ HG1-PARTIAL or HG1-NOT-RUN. The largest well-defined part that fits is the reduced arena of section 3.
+
+3. THE REDUCED TEST (what will be run)
+3.1 Arena RA. Gauge group SU(4) x SU(2)_R with couplings g4, gR (equal at M_s: g^2). Scalars: Delta (10,1,3),
+ Delta-bar (10bar,1,3), a complex singlet Y. Fermions: n_f families with the Majorana coupling f to Delta only
+ (HG/NOTE.md l.350-351), psi^c in (4bar,1,2), K10's convention m_N(D5) = f |Delta|; no fermion partner of any scalar
+ and no gaugino (strict K2, l.345-348). Gauge running: one-loop b computed from the generators, with the scalars
+ active in the stage and three families of psi_L (4,2,1) + psi^c.
+3.2 Boundary condition at M_s (supersymmetric form, HG/NOTE.md l.163): V = V_D + V_F,
+   V_D = (1/2) sum_a g_a^2 (Delta^dag G_a Delta - phi2^dag G_a phi2)^2,   phi2 = conj Delta-bar,
+   V_F = |y|^2 |Delta.Delta-bar|^2 + |y|^2 |Y|^2 (|Delta|^2 + |Delta-bar|^2)          (W = y Y Delta Delta-bar),
+   optional V_20 = w20 g^2 [ |P_(20',1,1)(Delta x Delta)|^2 + |P_(20',1,1)(Delta-bar x Delta-bar)|^2 ]
+ (the (20',1,1) F-terms as the referee's rc6e (f) weighted them: on Delta Delta and on Delta-bar Delta-bar, unit
+ projector normalisation, no cross term; the X field itself does NOT propagate here). Projector normalisation:
+ w(1,1,1) = 30 |y/g|^2 (referee_k11.txt l.13-14).
+3.3 Basis. 22 invariants: for each of the 5 symmetric parts R of (10,1,3) x (10,1,3): |P_R(phi1 phi1)|^2,
+ |P_R(phi2 phi2)|^2; for each of the 9 parts: |P_R(phi1 phi2)|^2; and |Y|^2|phi1|^2, |Y|^2|phi2|^2, |Y|^4.
+ Completeness is NOT assumed: it is tested by the engine's fit residuals of the scalar, gauge and fermion
+ functionals onto the basis (control C2). If a residual exceeds 1e-8 the basis is not closed and the run stops.
+3.4 Engine. A copy of w1/betacore.py (unchanged; sha256 recorded in the report) with a new basis class and content
+ written here (rr4_engine.py). Flow of the 22 quartics, g4, gR and f, in t = ln(M_s^2/mu^2), scipy solve_ivp.
+3.5 B and the two stages (HG/NOTE.md l.377-380, l.473-477; referee G8). B is data, entering through
+ x = cos^2(2 theta) = dm^4/(dm^4 + 4|B|^2), |B|/|dm^2| = (1/2) sqrt(1/x - 1). Light mode chi: Delta = cos th chi,
+ Delta-bar = sin th e^{-i alpha} conj chi, cos^2 th = (1 + sqrt x)/2 (light mode mostly Delta, the note's sign of
+ dm^2). Heavy mode mass M_H^2 = |dm^2|/sqrt x with |dm^2| = n_f f^2 M_s^2/(8 pi^2) (rc6d's convention), t_H =
+ ln(M_s^2/M_H^2), clamped to [0, L]. Stage 1 (0 <= t <= t_H): the full RA theory, massless. Stage 2 (t_H <= t <= L):
+ the light theory: chi with its 5 quartics (free couplings, matched at t_H by restricting the stage-1 potential to the
+ light direction: tree-level matching), Majorana coupling f cos th, and Y per the variant below. theta is not run.
+3.6 The singlet. Variant Ya: Y decouples with the heavy mode at t_H (its loop acts in stage 1 only). Variant Yb: Y is
+ light down to m_R, held at zero vev (the note's scope (b), l.39), its loop acting in both stages. In both, the
+ instability search is over the chi sphere. The running |Y|^4 coupling is recorded at every point and its sign
+ reported: if it is negative the "massless singlet at zero vev" premise fails by itself (reported as a finding, not
+ folded into the D5 map).
+3.7 Criterion (the note's, resummed). lam(n; t) = the running quartic along the unit direction n of chi: in stage 1
+ the stage-1 potential restricted to the light direction, in stage 2 the light theory's. t_c = the smallest t in
+ [0, L] with min_n lam(n; t) = 0; the first direction is the minimiser there. If no crossing: the arg-min at L.
+ The minimum over the sphere is taken by a cutting-plane search: a pool of directions (D5, CB, KB, KB-real, rank-2,
+ rank-2-real, LK and every minimiser found), the pool's first crossing, then a global minimisation at that t (24
+ random starts + the pool, L-BFGS, analytic gradient); a new direction below -1e-9 enters the pool and the step
+ repeats. "D5" = the minimiser's weight in the Cartan part (35,1,5) of chi x chi is >= 1 - 1e-6 (Kostant, K9b:
+ "D5 x D5 lies wholly in the Cartan component (35,1,5)"). No sign is stipulated: every one comes from the flow.
+3.8 Grid (fixed now). Baseline g^2 = 0.5, M_s = 5e17 GeV, m_R = 4.43e13 GeV (K11's).
+ G1: x in {1, 0.6, 0.3, 0.2, 0.1, 0.05, 0.02}  (|B|/|dm^2| = 0, 0.41, 0.76, 1.00, 1.50, 2.18, 3.50);
+     |y|/g in {0, 0.5, 0.75, 1.07, 1.5, 2.0, 3.0};  (f/g, n_f) in {(1, 3), (1.633, 3), (2.83, 1)};
+     w20 in {0, 1};  singlet variant in {Ya, Yb}.   7 x 7 x 3 x 2 x 2 = 588 points.
+ G2 (at f = g, n_f = 3, Ya): x in {0.3, 0.1, 0.05, 0.02}, |y|/g in {0.75, 1.07, 2.0}, w20 in {0, 1}, for each of:
+     g^2 = 0.3; g^2 = 0.7; M_s = 1e17 GeV; the opposite sign of dm^2 (cos^2 th = (1 - sqrt x)/2).   96 points.
+ If the cost per point makes the scan exceed the compute limit, points are dropped in this order, and the drop is
+ reported: G2; then Yb at f/g other than 1; then x = 0.02. The grid is not refined around any point after the run,
+ and no parameter is added or tuned to produce or remove a window.
+3.9 Limits of the reduced test (what it does not include, to be repeated in the report): the left-right partners
+ (10bar,3,1), (10,3,1) and the bidoublet; the propagating X in (20',1,1) and every other allowed X ((1,1,5),
+ (15,1,.), (1,1,3)); the cross term of one X coupled to both Delta Delta and Delta-bar Delta-bar; mass thresholds
+ beyond step decoupling at M_H; the running of theta, B and the soft masses; two loops; the one-loop string
+ threshold at M_s (which the note says the test cannot do without on the D-flat branch and between near-flat
+ directions); gravity.
+
+4. VERDICT WORDS AND DECISION RULES
+ HG1-NOT-RUN: nothing beyond control C0 could be computed (obstacle stated).
+ HG1-PARTIAL: a reduced test was run. By 2.3 this is the only other word available here. It carries a sub-word for
+   the reduced arena RA:
+   RA-NO-WINDOW: D5 is the first direction (or the arg-min at L) at no grid point.
+   RA-WINDOW: D5 is first at one or more grid points, robustly: in both singlet variants at the same (x, y, f, w20),
+     and with the pool's best non-D5 direction crossing later than D5 by more than 10 % of t_c (or not at all).
+   RA-WINDOW-FRAGILE: D5 is first somewhere, but only in one singlet variant, or only with a margin of 10 % or less.
+     (10 % is set here from the record's statement that percent-level terms are not controlled at this order.)
+   For each D5-first point: t_c, mu_c = M_s exp(-t_c/2), whether t_c < L (then (C7) fails: breaking above m_R).
+ HG1-NO-WINDOW / HG1-WINDOW: reserved for the full test; not available to a reduced arena.
+ The sub-word is about the reduced arena only and will not be reported as HG-1's answer.
+
+5. CONTROLS
+ C0 (asked by the brief): a copy of hg_checks_k11b.py run in rr4/, its output compared with the recorded
+    hg_checks_k11b_output.txt line by line. Pass = identical printed numbers.
+ C1 (new engine against a recorded indicator): on the light content alone (chi; quartic x g^2 V_D + kappa |chi|^4,
+    kappa = w g^2 (1 - x)/120; f cos th; n_f = 3; no singlet), the engine's slope -d lam/dt at t = 0 WITHOUT the
+    anomalous-dimension term must equal K11b's b: at x = 0.1, w = 34.3: b(D5) = 0.04701, b(LK) = 0.03624 (K11b (4),
+    "with the F-term in the scalar loops"); at x = 1, kappa = 0, f = g: b(D5) = 0.09578, b(KB) = 0.04769 (K11b (3),
+    s = 1). Pass = agreement to the printed digits.
+ C2 closure: fit residuals of every functional onto the 22-basis and onto the light basis below 1e-8.
+ C3 gauge invariance of every basis element (finite rotations) below 1e-10; the boundary potential restricted to the
+    light direction equals x g^2 V_D(chi) + kappa |chi|^4 (+ the w20 terms with cos^4 and sin^4) to 1e-12.
+ C4 minimiser and classifier: a quartic with coefficient -1 on (35,1,5) must return D5; V_D alone must return a
+    zero-moment-map direction (value 0, not D5).
+ C5 the stage-1 scalar loop against the referee's identity (rc6a (2)): for the D-term alone at unit coupling, the
+    full (Delta, Delta-bar) Hessian on the light direction has Tr H^2 = Tr m_V^4 + x (Tr H_chi^2 - Tr m_V^4 + B2),
+    B2 = 18 |mu4|^2 + 40 |mu2|^2. Pass = 1e-9 at D5 and LK for two values of x.
+ C6 integration: five grid points rerun with rtol and atol tightened by 100; t_c stable to 1e-3.
+ C7 consistency with the record's generic verdict: at x = 1 (B = 0) the record says D5 is not first. This is a
+    check of agreement, not an assumption; a disagreement is reported as a finding and examined.
+
+6. PRIORS (stated now)
+ Overall: HG1-PARTIAL 90 %, HG1-NOT-RUN 10 % (engine build fails or the basis does not close in time).
+ Within the reduced arena: RA-NO-WINDOW 50 %, RA-WINDOW-FRAGILE 30 %, RA-WINDOW 20 %. Reason: the consistent
+ leading log already flipped the order against D5 (rc6f), but resummation can favour D5 (referee D3: "the gauge
+ term bounds the resummed crossing time and is largest at D5").
+ That the result lowers the count of declared inputs: under 2 %. A window would be model building by the note.
+ That the singlet's own quartic runs negative below M_s (so the massless-singlet premise needs a singlet mass): 70 %.
+
+7. LIMITS ON COMPUTING
+ Interpreter: <home>/AppData/Local/Microsoft/WindowsApps/python.exe (Python 3.11.9, numpy 2.3.3, scipy
+ 1.16.2: the versions referee_k11.txt l.451 names; the codex runtime has no scipy). One worker process at a time,
+ BLAS threads limited to 2; runs over two minutes in the background with a log; stop at about 90 minutes of
+ computing in total. Outputs named <script>_runK_output.txt; failed runs kept with the reason.
+
+8. SCREENS TO ANSWER AT THE END (brief, rule 7)
+ Does the result lower the count of declared inputs? Does it need a declared datum, and which? Would a generic
+ left-right-symmetric Pati-Salam model give the same? Does it keep strict K2?

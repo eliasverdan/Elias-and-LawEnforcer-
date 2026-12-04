@@ -1,0 +1,271 @@
+REFEREE REPORT -- partner-slope lemma protocol (PSL), scripts, logs, and NOTE.md
+Date: 25 Oct 2026. Independent read; adversarial. Own checks in working/referee_checks/ (ref_check1..4.py, each with
+its .out.txt). No other repo file was edited; nothing committed.
+
+OVERALL ASSESSMENT
+The model is faithful (32x32 D identical to general_D for n = 1; psl_model.py is a byte-verbatim copy of phh_run.py
+l.52-255; psl_common.py differs from phh_common.py only in name, docstring and hash), the frozen prefix hash checks
+(377f9af..., recomputed independently), and claims A, B, C, D and the truncation criterion are algebraically right: I
+re-derived each by hand and reproduced the numbers with independent code. The claim-E point is a genuine local minimum
+of the 16-dim X block (not a finite-difference artefact): 9 exact gauge zeros (orbit rank 9, finite-gauge invariance
+to 2e-15), six partners at 1.4158638 and radial 5.1697469, stable across h = 4e-3..1e-3, matching claim D's closed
+form, and positive along 2000 random finite steps in the complement. Three things must change before the NOTE enters
+the record. (1) The counterexample's cutoff is not gauge-healthy by the record's own criterion: f0 > 0 only fixes
+pi_f(0); the record's gauge form factor (restatement lem:formfactor, thm:lock) is negative for 0.74 < q < 6.75, i.e.
+for Euclidean momenta below 2 m_R, which is exactly thm:lock's ghost. The headline nevertheless survives: 9 of the
+scan's 716 partner-stable points are ghost-free on p <= 2 m_R, and I verified two of them in full. E should be replaced
+or supplemented by such a point, and the hypothesis restated as pi_f >= 0 on [0, 4M]. (2) The counterexample needs
+y_B != 1. With P4's literal T22 normalisation (the extra sector's (10,1,3) Yukawa equal to the 16's) the lemma's gap
+closes and the partners are tachyonic for every g and every c. So OPT's sentence about T22 is true for T22 as P4
+wrote it. What fails is SA l.92's "any added fermion trace". (3) T-G does not pass. Run 2's new solver regressed
+(4 FAILs among the ExpCut cases alone, including convergence to a different stationary point), so NOTE item 2's
+"(PSL T-G, run 2)" is unsupported. The linear-arena hedge, on the other hand, can be upgraded to a short proof: at
+least 42 directions are tachyonic for every f2 > 0 and every Clebsch sector.
+
+ITEMS
+
+1. MUST-FIX -- NOTE.md §0 item 4 (and protocol claim E's reading "f0 > 0 ... gravity attractive"): the gauge sector
+   of E's cutoff has a ghost below 2 m_R.
+   What: φ0 = f(0) > 0 is used as the proxy for healthy gauge kinetic terms. The record's own criterion is the full
+   form factor pi_f(q) = 4∫ξ(1-ξ) f(ξ(1-ξ)q) dξ (restatement submission draft l.1621-1671). thm:lock's ghost is
+   pi_f < 0 at some p <= 2 m_R.
+   Evidence (ref_check1 §5): for E's f, pi_f(0) = 0.726 = (2/3)f0, but pi_f < 0 for q in (0.743, 6.747), with minimum
+   -0.587 at q = 2.63. The 16's 4r^4 = 6.760, so the whole negative window lies below p = 2 m_R. E's f changes sign at
+   u = 0.13, 1.34 and 4.72, and is negative as u -> ∞.
+   Not fatal to the headline (ref_check2, ref_check3): re-drawing the recorded scan (same seed, same sampling;
+   reproduces 1773 radial minima and 716 partner-stable exactly) gives 707 of the 716 with pi_f < 0 on [0, 4r^4], and
+   9 ghost-free on both [0, 4r^4] and [0, 4 yB^2 r^4]. Two examples checked in full:
+     - p = (0.7349, 0.1800, 1.7359, -3.5635), yB = 1.5, c = 3: 9 zeros, partners 0.10142 (x6), radial 10.0495;
+       min pi_f on p <= 2 m_R = +0.199.
+     - p = (0.6128, -0.1803, 2.0833, -4.2494): 9 zeros, partners 0.014231 (x6), radial 8.2023; min pi_f = +0.275.
+   Both still have pi_f < 0 near q ≈ 25 (p ≈ 5Λ, above the cutoff). Asymptotically pi_f ~ 8 f4/q^2, and f4 = F_f(0)
+   < 0 for these cubics.
+   Fix: in NOTE §0.4, §1 and §2, state the gauge-health condition as pi_f >= 0 on [0, 4M] (thm:lock's), not f0 > 0.
+   Report that E violates it, and cite a ghost-free example (one of the above, or a re-run). Add that every example
+   found has pi_f < 0 above the cutoff (p ~ 5Λ), and that the fraction ghost-free below 2 m_R is 9/1773 radial minima
+   in this prior. Say also that E alone opens the door only with H14 dropped as well as H16 (gauge kinetic terms not
+   from this trace), while the ghost-free examples open it with H14 kept. The protocol prefix is frozen, so this goes
+   in the results section as a post-hoc referee finding.
+
+2. MUST-FIX -- NOTE.md §0 item 4 and the §1 table row "OPT §1.3, consequence 2": the counterexample needs y_B != 1.
+   What: claim D's formula has g'(yB^2 r^4) = g'(r^4) = 0 when |y_B| = 1. The shape coefficient is then
+   4r^2 g'(0)[1 + t(1-c/2)^2] < 0 for every g with f2 > 0 and every c, t. P4's T22 (P4R l.333-342) is M = H + c'P6(H)
+   at the 16's overall normalisation, added "at weight t" to the 16's trace, so y_B = 1.
+   Evidence (ref_check1 §2b): E's cutoff with y_B = 1, t = 1 gives shape d2V = -1.014, -1.623, -4.056, -2.637 at
+   c = 3, 4, 6, -1, matching the formula.
+   What the protocol actually falsifies is SA l.92 ("closed for any added FERMION trace"), for a sector whose (10,1,3)
+   Yukawa differs from the 16's Majorana Yukawa. OPT's sentence is correct for T22 as P4 posed it. In P4's quartic-only
+   analysis y_B could be absorbed into t (t yB^4), which is why the distinction was invisible there.
+   Fix:
+     - Say explicitly that the failure requires |y_B| != 1, i.e. two distinct large eigenvalues, so that radial
+       stationarity fixes only a weighted sum.
+     - Replace the table's "survives on the cone for general cutoffs" with: "P4's T22 (y_B = 1) fails for every
+       cutoff; the generalisation with y_B != 1 survives on the cone for some sign-changing cutoffs".
+     - Replace "unequal Yukawa magnitude" in the SA row with "(10,1,3) Yukawa different from the 16's".
+
+3. MUST-FIX -- NOTE.md §0 item 2 ("PSL T-G, run 2") and §2 "Deviation D1": T-G does not pass in run 2.
+   Evidence (run-2 log so far):
+     - exp eps=1e-2 #0 converges (|grad| 6.7e-11) to a point whose lowest X-block eigenvalue is -2.99865, with only 2
+       of the six within tolerance. That is a different stationary point.
+     - exp eps=1e-2 #1 ends unconverged (|grad| 3.4e-2 after 300 steps).
+     - exp eps=1e-3 #1 and #2 fail the |grad| < 1e-7 gate (2.0e-7, 5.5e-7).
+     - Run 1 passed all three exp eps=1e-2 cases, so the solver change made it worse.
+   Cause (psl_run.py l.485-496): the eigen-decomposed Newton step inverts every raw-Hessian eigenvalue with
+   |w| > 1e-12. The FD Hessian's noise floor on exact gauge modes is ~1e-10 (Richardson at h = 2e-3 on values of O(1)),
+   so noise modes are inverted into large steps. The 0.05 cap is off once |grad| < 1e-3.
+   Fix:
+     - Report T-G as FAIL in both runs (the pre-registered rule is "PASS if all within"; non-convergence is not a
+       crash under rule 5).
+     - Correct NOTE item 2. It may say that every converged run-1 point satisfied the tolerance, as an observation,
+       not a verdict.
+     - For any run 3, disclose it as a further deviation, and project out the analytic gauge tangents (gauge_vectors)
+       or use a relative eigenvalue cutoff (e.g. 1e-6 max|w|) with a line search.
+     - Define "the conditional stationary point" in claim G as the one continuously connected to X0, since several
+       exist.
+
+4. SHOULD-FIX -- NOTE.md §0 item 5, §2 "Not a route", and the H16 table row: the linear-arena statement can be proved,
+   and the hedge then changes.
+   What: take any dH supported on rows and columns 0..5, i.e. colour indices in {0,1,2}: a 42-real-dim subspace. P6
+   only permutes colour (and isospin) indices within the pair, so it maps that subspace into itself and never touches
+   the condensate index (3,0) (verified: leakage 0). On it the Hessian is exactly
+   2[g'(0)|dH|^2 + Σ t yB^2 g'(0)|dH - cP6 dH|^2], which is negative definite whenever g'(0) < 0 (f2 > 0), for any
+   number of Clebsch sectors and any (t > 0, y_B, c).
+   Evidence (ref_check4): at E, the restricted generalized eigenvalues are all negative (-0.3835 and -1.18), and they
+   account for 42 of T-F's 56 negatives. The two ghost-free points also give 56 negative on the linear arena
+   (ref_check3).
+   Fix: replace "holds for the case tested" / "does not reach strict K2's linear arena" (currently one point) with this
+   argument. That yields at least 42 tachyons on the linear arena for every f2 > 0, which makes the closure on strict
+   K2's arena a short proof rather than a one-point test. Until it is written out, keep the hedge: §0.5's bullet
+   "So the counterexample does not reach strict K2's linear arena" is unhedged as written.
+
+5. SHOULD-FIX -- NOTE.md §0 item 5, last sub-bullet: the cone-arena reading conflicts with NAS.
+   What: the NOTE says the counterexample "does reach" the constrained rank-one S that strict K2 admits (H22N l.159-
+   166). NAS §1 (l.27-28, l.47-49, M2 l.194) states the opposite as accepted record: "The cone arena is excluded ...
+   every route lands on the linear arena". And H22N's carry-over to the constrained S is itself marked [I] there.
+   Fix: cite both, say the record is split on whether the constrained cone is an arena, and tag the NOTE's sentence
+   [I].
+
+6. SHOULD-FIX -- NOTE.md §2 "Cutoffs": scale of the vacuum.
+   What: at E, m_R/Λ = r^2 = 1.30 (the 16) and 1.95 (the added sector); at the ghost-free points r^2 ≈ 0.60-0.65. The
+   vacuum sits at the cutoff, where the heat-kernel reading of φ0 and φ2 as f0 and f2 is only formal (the exact flat
+   density F_f is used, which is fine, but "gauge kinetic term" and "Einstein-Hilbert term" are a2/a4 statements).
+   This is SA's "f carries m_R" in another form.
+   Fix: add one sentence giving m_R/Λ for each example.
+
+7. SHOULD-FIX -- NOTE.md §0 item 4, the "40%" figure.
+   What: the scan's single-line test is in fact equivalent to X-block positivity at a radial minimum:
+     - by the residual SU(3) x U(1), the X block splits into 9 gauge, the six partners (one complex triplet, all
+       equal) and the radial singlet;
+     - G does not mix the partner coordinates X_(j,1) with the gauge X_(j,0);
+     - ref_check1 §6 confirms this on a scan example (six at 0.264242, radial 6.057, 9 zeros).
+   So the worry about testing only one line does not apply. The number itself is a property of the author-chosen
+   sampling prior (log-uniform ε, uniform a, b, dl), counted per (cutoff, (yB, c)) pair, not per cutoff, and it
+   ignores pi_f.
+   Fix: drop the percentage, or report it alongside the ghost-free count (9/1773), and say it is prior-dependent and
+   counted per (cutoff, sector) pair.
+
+8. SHOULD-FIX -- NOTE.md §2 Arenas: the untested-Dirac-mass inference.
+   What: "partners positive at O(1), so O(ε^2) corrections cannot flip them" is marked as an inference, which is
+   good. But the F and S blocks at the two-sector point were never computed. At F = 0, S is exactly flat (B is linear
+   in F), and the F block's sign at E is unknown.
+   Fix: add "the F block at E's point was not computed; the local-minimum statement is for the X block only".
+
+9. MINOR -- protocol rule 4 versus the script.
+   - T-D, T-F and T-G use central differences with Richardson (hess_rich / d2_line) for the polynomial truncation too.
+     Rule 4 prescribes PHH's exact line fits for polynomial g.
+   - T-G adds "+1e-6" to the pre-registered tolerance and a |grad| < 1e-7 gate.
+   - T-D's grid silently excludes |yB^2(1-t) - 2| <= 0.05, and it checks the maximisation of D's closed-form S(c)
+     (algebra), not V itself. Neither is pre-registered.
+   None changes a verdict, except that the grad gate turns non-convergence into FAIL.
+   Fix: list these as deviations in the results section.
+
+10. MINOR -- REC['deviations'] is empty (psl_run.py l.19); D1 lives only in a code comment and in the NOTE.
+    - Run 2 overwrites results/psl_run.json, so run 1's record is lost.
+    - Run 1's script (sha 3b76c095...) is not preserved: psl_run.py was edited at 11:31:22, while run 1 (started
+      11:21:01, log closed 11:33) was still writing.
+    - So "nothing else changed" is unverifiable, although the run-1 and run-2 logs are byte-identical up to T-G
+      (checked with diff).
+    Fix: record D1 in REC['deviations'], keep psl_run_run1.json, and keep a copy of the run-1 script, or state its
+    sha256 and that it is lost.
+
+11. MINOR -- freezing evidence.
+    The prefix hash is correct (recomputed: 377f9af1...a902; LF line endings, 12045 bytes). File mtimes are consistent
+    with freezing before the run: protocol 11:18:16, psl_common 11:20:51, run 1 at 11:21:01. But all files are
+    untracked, so the order rests on mtimes only.
+    Fix: commit the protocol and scripts before any further run, as PHH did.
+
+12. MINOR -- normalisation bookkeeping in the NOTE.
+    - Items 1 to 3 quote full-trace values (2g'(0)).
+    - Items 4 and 5 quote half-trace values: partners 1.416 and radial 5.17 are for V = ½Tr + t·½Tr.
+    - Only signs matter, but say which, as the protocol does.
+    - Item 1's "does not need the radius to be stationary" is true for the line identity and for the 6x6 shape
+      block. Off a stationary point, though, the Hessian eigenvalues are not masses. ref_check1 §1 at r = 1: shape
+      block -2 (x6), while the rest of the X block is not gauge-null.
+    Fix: one clause.
+
+13. MINOR -- protocol §0.2 cutoff family; admissibility.
+    - Identities verified: G_f = e^{-x}p; F_f = ∫_x^∞(u-x)f = e^{-x}(p+p'+p''+p'''); F_f' = -G_f; F_f'' = f;
+      φ0 = f(0) = p(0) - p'(0); φ2 = ∫_0^∞ f = p(0).
+    - The flat density ∫_0^∞ s f(s+x) ds equals F_f(x), so g = F_f is the right single-trace density in the D^2
+      variable.
+    - φ0 and φ2 are exactly CCM's f0 and f2 (with f4 = F_f(0)).
+    - e^{-u}·poly is not literally in the restatement's "admissible" class (a finite measure ν; u^k e^{-u} needs
+      derivatives of δ). lem:formfactor extends by τ-differentiation, so this is cosmetic.
+    - The sign-changing f is within scope: SA §4.2(b) itself checked "four sign-changing f", BP NG-V1 says "every
+      admissible cutoff of either sign", and for f >= 0 no radius is stationary at all (G_f > 0 => g' < 0), for one or
+      several sectors.
+    Fix: none needed beyond a footnote on admissibility.
+
+14. MINOR -- NOTE.md §0 item 3 (H14). Correct as stated, with one precision.
+    - H14 dropped (elementary gauge fields) leaves H14' and H16, and under H16 the lemma is exact (A, B, F), so the
+      closure stands.
+    - Add that the closure is "with H14' and H16", per BP §2.6. In the two-sector case the relevant hypothesis is H16,
+      not H14 (see item 1 for the interplay).
+
+VERIFIED (independently, own code or hand derivation)
+- D in psl_run.py = general_D (n = 1): L[4i+a, 2i+a] = T-embedding offsets match dynamics_model_III.T. Tr D^2 and
+  Tr D^4 identities to 3e-16. At F = 0, spec D^2 = 2 x spec MM† + 16 zeros (2.8e-14).
+- psl_model.py is verbatim phh_run.py l.52-255 (diff empty apart from the header). phh_run.py sha = 34deaea3...,
+  as stated. psl_common.py = phh_common.py with name, docstring and hash changed.
+- The prefix sha256 equals PREFIX_SHA.
+- Composite and P6 are SU(4) x SU(2)_R covariant. P6^2 = P6. P6(composite(r e3⊗e0)) = 0.
+- Claim A: HH† eigenvalues r^4, r^2|x|^2 (x2), |x|^4; the line identity is exact for all six lines at x = 0.1, 0.37,
+  0.8; six shape eigenvalues -2.0000000 for p = (1, -1.5) (full trace, 2g'(0) = -2), stationary or not.
+- Claim B: 2g'(0) = -2φ2.
+- Claim C: P6 on the shape line gives ±rx/2 entries. M's (j0,31) pair is rx(1-c/2); the (30,j1) pair is +crx/2. The
+  large Takagi value shifts by (c^2/2)r^2x^2 (killed by g'(r^4) = 0). d2V/dx2 = g'(0)r^2(c-2)^2, which reproduces
+  -8, -2, -0.5, -0.5, -2, -18, -18.
+- Claim D: the formula, re-derived by hand. Radial stationarity is g'(r^4) + t yB^2 g'(yB^2 r^4) = 0.
+- Truncation criterion: r^4 = (1+u)/(1+u yB^2) and g'(yB^2 r^4) = 2(yB^2-1)/(1+u yB^2), with u = t yB^2.
+  max_c S > 0 <=> yB^2 - u > 2 <=> yB^2(1-t) > 2, and for q >= u it is unbounded above, consistent.
+- Claim E: radial minimum r = 1.1401745646 (unique), |grad| 2.8e-7 (FD). X block: 9 zeros (orbit rank 9, finite
+  invariance 2e-15), 1.4158638 (x6) = claim-D value 7.3624807/(4r^2), radial 5.1697469 = (d2V/dr2 = 53.765)/(G_rr =
+  10.4). Stable in h. Positive on 2000 random complement directions at finite steps (min ratio 0.70). Not an artefact.
+- Claim F: single sector 56 x 2g'(0) (-0.236) + 15 zeros + 1 radial (6.107). Two-sector at E: 56 negative (44 x
+  -0.3835, 6 x -1.1739, 6 x -1.18), 9 zeros, 6 x 1.459, 1 x 5.1697 (matches the log). Plus the general >= 42 bound
+  (item 4).
+- Cutoff identities and the moment identification (item 13).
+- The recorded scan reproduces exactly: 1773 radial minima, 716 partner-stable.
+- Run-1/run-2 logs are identical up to T-G. NOTE's D1 description of run 1 (six of 18 failing, |grad| 4e-7 to
+  3e-3, eigenvalues still at 2g'(0)) matches the run-1 log.
+
+NOT CHECKED
+- T-G independently (claim G with Dirac masses); I diagnosed the solver only.
+- The 40-dim (F, S, X) Hessian at E's point or at the ghost-free points.
+- W_R / Z' / leptoquark masses and Σ form factors for any of these cutoffs (also unchecked in the NOTE).
+- Whether any partner-stable cutoff has pi_f >= 0 at all momenta (all found have f4 < 0, hence pi_f < 0 at large q).
+  The scan prior only has negative leading cubic coefficient.
+- The SA §4.2(b) fixed-norm formula -4z∫_0^{z^2} f (a different parametrisation; consistent with claim A at a
+  stationary radius, not recomputed).
+- The final lines of run 2 (trunc T-G cases and SCAN): see the addendum below.
+
+ADDENDUM (run 2 finished, "exit 0")
+- Run 2's T-G is FAIL. Four of 18 cases fail, all ExpCut p = (1, -1.5):
+  - eps = 1e-2 #0: a different stationary point, lowest eigenvalue -2.99865;
+  - eps = 1e-2 #1: unconverged, |grad| 3.4e-2;
+  - eps = 1e-3 #1 and #2: |grad| 2.0e-7 and 5.5e-7, above the 1e-7 gate.
+- All nine truncation cases pass in run 2 (three of them failed in run 1).
+- Summary: controls PASS; lemma LEMMA EXACT; extension_cone PARTNER-STABLE (cone); extension_linear EXTENSION HOLDS
+  (linear); T-G FAIL.
+- Scan unchanged: 1773 / 716 (40.4%).
+- results/psl_run.json is now run 2's; run 1's JSON is overwritten (item 10).
+- Item 3 stands: NOTE item 2 must report T-G as FAIL in both runs. The failures are numerical (solver), and the
+  pattern differs between the runs. Every converged run-1 point and every truncation point in run 2 is within
+  tolerance, which supports claim G as an observation, but not as a pre-registered verdict.
+
+ADDENDUM 2 (run 3, deviation D2; coordinator's request to judge D1/D2)
+- Status at 12:33: run 3 (psl_run.py sha 6427324c..., started 12:13:11) is UNFINISHED.
+  - K1-T-F all PASS, identical to runs 1-2.
+  - T-G has finished one case of 18: exp eps=1e-1 #0 PASS, but with |grad| 2.8e-9, which never reached the 1e-10
+    exit. So that case probably ran all 600 steps, taking about 8 minutes.
+  - At that rate T-G needs about 2 h more.
+  - Run 3's T-G verdict is therefore NOT CHECKED. I did not wait for it.
+- Is D1 solver-only? Yes. The protocol pre-registers no solver, and changing the root-finder for a fixed target
+  (X at its conditional stationary point) does not change what is tested.
+- Is D2 solver-only? Not entirely.
+  - Run 2's eps=1e-2 #0 is a converged stationary point (|grad| 6.7e-11) at which claim G as written fails: the
+    lowest eigenvalue is -2.99865, and only 2 of the six are within tolerance.
+  - Claim G says "X at its conditional stationary point", as if that point were unique. Run 2 showed it is not.
+  - D2's purpose, in the coordinator's words "stays on the branch connected to r e3 e0", is a choice of which
+    stationary point is tested. That re-specifies claim G after a counter-instance was seen.
+  - D2 is acceptable only if the results section says so: claim G holds on the branch connected to the aligned
+    rank-one point. The off-branch point of run 2 is to be reported, and its nature left open (its V relative to the
+    aligned point, and whether it is a different alignment of X relative to F, were not examined).
+- Is D2 a good solver?
+  - It still inverts every raw FD-Hessian mode with |w| > 1e-12. The noise modes (about 1e-10) therefore dominate the
+    step direction, the 0.05 cap shrinks the useful component, and the backtracking accepts any step once tstep < 1e-4,
+    even if |grad| grew.
+  - Hence the slow, stalled convergence seen in case 1.
+  - Branch-following is not guaranteed either: backtracking on |grad| does not prevent moving to another stationary
+    point.
+  - Recommended fix, if a run 4 is wanted: project out the analytic gauge tangents (gauge_vectors restricted to X) and
+    use a relative cutoff (1e-6 max|w|). For a guaranteed branch, continue from eps = 0 upward, using each converged
+    point as the next start.
+- How T-G should be graded:
+  - Not a clean PASS whatever run 3 gives. The pre-registered verdict of the first run is FAIL.
+  - Recommended label: "T-G: FAIL in runs 1-2 (solver non-convergence; one off-branch stationary point violating the
+    claim as worded); run 3 [result] after two disclosed post-hoc solver deviations, D2 also fixing the branch."
+  - NOTE item 2 should then read "on the branch connected to the aligned point, the six eigenvalues stay at
+    2g'(0) + O(eps^2) where the solver converged", tagged as not a pre-registered pass.
+  - Two runs changed after seeing FAILs is the pattern that rule 1's freezing is meant to guard against, so all three
+    logs must stay in the record.

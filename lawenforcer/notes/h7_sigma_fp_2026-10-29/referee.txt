@@ -1,0 +1,460 @@
+TEST FPS (29 Oct 2026) -- INDEPENDENT REFEREE REPORT
+=====================================================
+
+Referee: independent adversarial pass, 29 Oct 2026. Read-only on every file of the test; no existing file edited,
+nothing committed, no branch switched. Own scripts and their outputs are in referee_checks/ (listed at the end).
+
+Refereed:
+- spectral_route_2026-09/RESULTS_2026-10-29_testFPS_sigma_fierz_pauli_window.md (frozen protocol, freeze record,
+  run-1 results block);
+- notes/h7_sigma_fp_2026-10-29/: fps_common.py, fps_vacuum.py, fps_engine.py, fps_run.py, fps_posthoc_pr_dipole.py,
+  out/fps_run_run1_output.txt + .json, dev/fps_dev_run1_output.txt + .json, posthoc/fps_posthoc_run1_output.txt;
+- notes/h7_sigma_fp_2026-10-29/NOTE.md (sections 0-7).
+
+The protocol and code were read, and a view formed, before NOTE sections 0, 3 and 5 were read.
+
+Note on versions of NOTE.md.
+- Every NOTE line number below refers to the version read at the start of the review: mtime 12:07:39, 19,450
+  bytes, 249 lines.
+- NOTE.md was changed during the review: mtime 13:06, 21,521 bytes, 274 lines. That edit already applies part of
+  this report. I re-read the 13:06 version and found no new error in the added text (the R3, S2 and "+ c.c."
+  passages match my outputs).
+- The NOTE was still being edited when this report was finalised (24,247 bytes at 13:06:54). The applied and open
+  lists below refer to the 21,521-byte snapshot, and the later edits were not refereed.
+- Applied in the 13:06 version: items 4, 5, 7, 9, 14, 15, 16, 18(d) and 19. Also item 13 in sec. 0, item 20 in
+  sec. 0, item 21(ii) in sec. 2 and item 23 in sec. 0.
+- Still open in the 13:06 version, with its line numbers:
+  - item 18(a)(b), l.177-178;
+  - item 13, l.189;
+  - item 20, l.226;
+  - item 21(i)-(iv), the proposed wording, l.233-240;
+  - item 22, l.220 and l.230;
+  - item 23, l.206, l.222 and l.232;
+  - items 10 and 11, sec. 6, l.247-253.
+
+
+BOTTOM LINE
+-----------
+The frozen verdict "sub-door: CLOSED; residue: MODEL-BUILDING" stands. The prefix hash matches, the frozen decision
+rules were applied exactly, and every decisive number I recomputed with my own code agrees with run 1:
+- Part V exactly (V0-V3, in exact arithmetic, with an independent implementation);
+- E_U to 1.3e-4 or better, including the decisive max W = 5.1801 (mine: 5.1799);
+- the couplings to four digits;
+- the engine's F at twelve spot points to all printed digits (U(1), SU(2), hh(s)).
+The verdict is robust: a WINDOW needs F smaller by about (10/5.18)^6 ~ 50 at fixed energy, far outside any
+normalisation or convention issue found. No MUST-FIX. The SHOULD-FIX items concern the NOTE's reading, the proposed
+record wording and the literature summary.
+
+Counts: MUST-FIX 0, SHOULD-FIX 4, MINOR 19.
+
+
+ITEMS
+-----
+
+A. Protocol adherence
+
+1. [MINOR] Implementation note I1 is a procedural deviation; it is not only an implementation detail.
+   Where: RESULTS l.362-367 (I1); fps_run.py best_alpha() l.423-429.
+   What: protocol sec. 2.2 W3 defines alpha* as the argmax over the 601-point alpha grid of E_U, where E_U is the
+   grid-plus-bisection value. Run 1 ranked the grid by a grid-interpolated E_U, recomputed only the five best with the
+   frozen bisection, then ran a golden section with an unfrozen tolerance of 1e-3 in alpha. The results block files
+   this under "no deviation of substance". Protocol sec. 0 (l.7-8) asks for deviations to be recorded as deviations.
+   Evidence that it changed nothing (referee check B, ref_compare_engine_output.txt): I took E_U(alpha) on an
+   independent 1001-point energy grid, interpolated in log F, for all 601 alphas, then refined the alpha.
+   - Triplet at 1 TeV (SU(3), g = 1.0620): argmax +1.41, refined +1.4109, E_U = 4.03475. Run 1: +1.4108, 4.03489.
+   - Bidoublet at m_R (SU(2), g = 0.5396): argmax +1.25, refined +1.2480, E_U = 5.18003. Run 1: +1.2479, 5.18011.
+   - No alpha in [-3, 3] gives E_U > 10 in either case. The bidoublet's profile is 4.00 at alpha = 0, peaks at
+     5.18 near 1.25, and falls to 3.65 at alpha = 3.
+   Fix: relabel I1 as "deviation of procedure, no effect (referee check B)".
+
+2. [MINOR] "alpha* lay between +1.25 and +1.41 everywhere" holds only on the decisive rows.
+   Where: RESULTS l.367.
+   Evidence: over all 68 solutions in out/fps_run_run1.json the range of alpha* is 1.1561-1.4760. The U(1) recorded
+   rows sit near 1.20 and the I2 table spans 1.16-1.48. On the 32 decisive rows alpha* is 1.248-1.411.
+   The conclusion stands: |alpha*| >= 2.95 never occurs, so the extension to +-10 was correctly not triggered.
+   Fix: "on the 32 decisive rows".
+
+3. [MINOR] I3: deleting the console capture of a run of record is poor hygiene in a frozen test.
+   Where: RESULTS l.370.
+   What: the byte-identity claim can no longer be checked. Also, Tee (fps_common.py l.27-38) copies stdout only, so
+   any stderr output (for example numpy warnings) would have been in the console capture and not in the log.
+   Fix: say whether stderr was empty; keep such captures in future runs.
+
+4. [MINOR] Not-pre-registered numbers appear inside the "What the run certifies" table.
+   Where: RESULTS l.383 ("E_U ~ C m g^{-1/3}, with C ~ 3.7-4.3 at g = 1"); RESULTS l.401; NOTE sec. 0 l.35-36;
+   NOTE sec. 3 l.125-128.
+   What: these come from the fixed-g table that I2 labels "not pre-registered" and that "decides nothing". The
+   per-row growth exponents, by contrast, are pre-registered recorded quantities, and the JSON confirms them on all
+   68 solutions: gamma-gamma 5.9998-6.0006, hh(s) 7.9995-8.0005.
+   Fix: tag the C and g^{-1/3} statements "(I2 table, not pre-registered)" wherever they appear.
+
+5. [MINOR] "R(alpha = 0) <= 4.00" is a rounding.
+   Where: RESULTS l.383; NOTE sec. 3 l.119-120 ("at most 4.00").
+   Evidence: the maximum of R_alpha0 in the JSON is 4.0016 (the (1,2,2) at m_R).
+   Fix: "<= 4.002" or "about 4.00".
+
+6. [MINOR] "No V or W3 card was evaluated before run 1" (RESULTS l.346-348) agrees with the file times but cannot be
+   verified beyond them.
+   - fps_run.py holds the W3 scan and the only call into fps_vacuum's cards. Its birth time is 11:49:59.
+   - The dev run (11:50:07-08, the same four script hashes as run 1) is in dev mode, which returns before Part V and
+     W3. dev/fps_dev_run1.json holds only the keys controls (W1, W2a-W2f), mode and run.
+   - Run 1 started at 11:50:34. Only one dev log exists.
+   - But every script has birth time equal to its mtime, so each was written in one piece or recreated. An earlier
+     ad-hoc version, or an interactive call of fps_engine's amplitude functions, would leave no trace.
+   Fix: none required. The disclosure could say "consistent with the file times; not otherwise verifiable".
+   The decision itself is correct regardless: see the confirmations below.
+
+B. Part V (protocol sec. 1; fps_vacuum.py)
+
+7. [MINOR] The phrase "at most a rotation subalgebra" is supported only by the three examples of V3(b).
+   Where: protocol l.144-148 and l.156-157; RESULTS l.380; NOTE sec. 2 l.78-79.
+   What: V3(b) computes three examples (3, 3, 0). The general statement needs one line. If rho_*(L) is antisymmetric
+   for the positive form M = sigma0^T sigma0, the residual algebra is a compact subalgebra of so(1,3) (rho_* is
+   faithful). It is therefore conjugate into so(3) and has dimension <= 3.
+   Evidence: in referee check R2 (ref_partV_output.txt), 12 random positive-definite M give dimension 0, and G_J gives 3.
+   Fix: add the sentence.
+
+8. [MINOR] The certified Q-V row covers only rank 1.
+   Where: RESULTS l.380 ("their Phi has inertia (0,1,9) and stabiliser so(9)").
+   What: rank 0 (sigma0 = 0) gives Phi = 0, and SO(10) stays unbroken. Sec. 1 of the protocol states both cases.
+   Fix: "(rank 1; rank 0 leaves SO(10))".
+
+9. [MINOR] Clarity: say plainly what V1 and V0 are.
+   Where: NOTE sec. 2.
+   What: V1 is the elementary fact that the only Lorentz-invariant symmetric tensor is eta_{mu nu}, so
+   <sigma^A_{mu nu}> = T^A eta_{mu nu}. V0 is the only card that depends on the FP structure: it removes the
+   redundancy as a compensator. Saying so shows why the closure is robust.
+   My robustness checks (ref_partV_output.txt, ref_partV_gl_output.txt):
+   - V0 stays 0 when sigma^A is identified with a tensor through the DeWitt dual G^-1 (the trace-reversed field)
+     instead of eta-lowering.
+   - At one momentum alone, 13 elements of o(V,G) preserve the form, so the four momenta are needed.
+   - No element of the whole of gl(V), not only o(V,G), preserves the FP form at the four momenta (dimension 0).
+     So the compensators available to a vacuum are exactly the internal so(10) and the spacetime Lorentz
+     transformations, as V2-V3 assume.
+   A small point: V3(a)'s concrete sigma0 = Q^-T gives Phi0 = D^-1 with unequal eigenvalues, which is not a
+   PS-selecting Phi0. That is harmless, because the stabiliser of every invertible sigma0 is 0.
+   Fix: optional wording in NOTE sec. 2.
+
+   Loopholes searched for, none of substance:
+   - A Poincare-invariant vacuum taken up to internal gauge transformations is gauge-equivalent to a constant one
+     [I], so P-VAC's constant sigma0 costs nothing for such vacua.
+   - Condensate vacua are named by the protocol.
+   - The indefinite-internal-metric horn (NOTE sec. 2, "the other horn" [I]) is correct. Referee check R3: with
+     internal metric D of inertia (6,4), sigma0 = Q^-T is Lorentz-invariant up to an so(E, D) compensator (a
+     6-dimensional twisted residual algebra), and its stabiliser in the compact so(10) is still 0. That horn is the
+     ghost branch and still Higgses PS.
+   The reading SOLDERING-LOST follows from what is computed.
+
+C. Part W physics (protocol sec. 2; fps_engine.py)
+
+10. [MINOR] Above m_R the (6,1,1) is a real 6 of SU(4) and is treated as a complex 6. NOTE sec. 6 l.227-228 gives
+    the bound (at most sqrt 2) but not the size of the effect.
+    Where: protocol l.169-170 and W3 Components; NOTE sec. 6.
+    What: the sigma^A are real fields and the 6 of SU(4) is real. A real field's initial state is two identical
+    bosons, so every partial wave carries an extra 1/sqrt 2. The complex treatment doubles the content.
+    Evidence (referee estimate S1, ref_side_estimates_output.txt): with the threshold 1/sqrt 2 at the run's alpha*,
+    R for the (6,1,1) above m_R is 4.59-4.68, against the run's 4.40-4.49. That is +4 %, still below 10 and below
+    the bidoublet's 5.18, so max W is unchanged.
+    Below m_R the complexification is exact: 6 -> 3 + 3bar is one complex triplet, and the real (1,2,2) is one
+    complex SU(2)_L doublet (the quaternions).
+    Fix: quote the size in NOTE sec. 6.
+
+11. [MINOR] P-FP says "the most general dipole term, with one real coefficient alpha per gauge factor". There is a
+    second dimension-four dipole that this excludes.
+    Where: protocol l.104; NOTE sec. 6 l.222-224.
+    What: the P-odd h^+_{mu l} Ftilde^{mu nu} h_nu^l is also a dimension-four dipole. Operator-ordering ambiguities of
+    the D's only shift alpha, because [D, D] ~ F h-bar h has the same structure. The dual term is a genuinely
+    different operator.
+    It is covered in substance by NOTE sec. 6's "other non-minimal operators", and PR's parametric bound applies to
+    it. It is not grade-relevant: a window needs F about 50 times smaller.
+    Fix: name it among the non-minimal operators not in the class.
+
+12. [MINOR] The gravity scales are not sourced.
+    Where: protocol l.96-97 (tagged "[L, memory]").
+    What: Lambda_3 is the generous choice and binds only at 1e17 GeV (2.8985, which I recomputed). With Lambda_5,
+    gravity would bind for the bidoublet from about 1e15 GeV (Lambda_5/m = 4.76 < R = 5.15). Neither scale changes
+    the grade.
+    Fix: cite a source in the NOTE, or keep the tag and say "used only as the generous upper bound".
+
+13. [MINOR] Wording overstates what was computed. Computed for four representations only: U(1), SU(2) fundamental,
+    SU(3) fundamental, SU(4) on the 6.
+    Where: NOTE sec. 4 l.164 ("in an arbitrary representation R") and NOTE sec. 0 l.39 ("behave like the abelian ones
+    channel by channel").
+    What: the colour-ordered amplitudes do not depend on the representation, so the method applies to any R. The
+    numbers were computed for those four. "Channel by channel" is vague.
+    Fix: "for any R by construction; computed for U(1), SU(2) and SU(3) fundamentals and the 6 of SU(4). Same E^6
+    growth and g^{-1/3} law in every case, with C = 3.7-4.3 at g = 1".
+
+14. [MINOR] The extrapolated coupling range is slightly too narrow.
+    Where: NOTE sec. 3 l.128 ("[I, extrapolated] A decade would need g ~ 0.06-0.08").
+    Evidence: with the g = 1 constants (3.73-4.29) and exponent 1/3, the range is g ~ 0.052-0.079. With the observed
+    effective exponent of 0.30-0.31, it is lower still (about 0.04-0.065).
+    Fix: "g <~ 0.05-0.08" (or "0.04-0.08", to cover both exponents).
+
+15. [MINOR] Two post-hoc statements are slightly overstated.
+    Where: NOTE sec. 3 l.132 and RESULTS l.389 ("gamma-gamma stays E^6 there"); NOTE sec. 3 l.140 ("the one that
+    cures the current").
+    What: the post-hoc computed the gamma-gamma exponent at alpha_PR for U(1) only. My code confirms 6.001 for U(1)
+    at alpha = 1. The dipole at alpha_PR removes the current's E^8 growth but leaves E^6, so it does not "cure" it.
+    Fix: "(U(1))"; "the one that removes the current's E^8 growth".
+
+16. [MINOR] Table header.
+    Where: NOTE sec. 3 l.106, header "W (min over the two)".
+    What: the entries are W = min(R, Lambda_3/m) for each component, (6,1,1) / (1,2,2). They are not a minimum over
+    the two components.
+    Fix: rename the header.
+
+17. [MINOR] The post-hoc script's comment does not describe its code.
+    Where: fps_posthoc_pr_dipole.py, the comment before the refinement ("refine alpha_PR as the zero of the E^8
+    coefficient: fit F / s^3 at the two largest energies").
+    What: the code minimises the fitted growth exponent on a fine alpha grid. Harmless.
+    The post-hoc is otherwise correctly labelled and kept out of the verdict. Its question is dated before it ran:
+    script born 12:03:57, run 12:04:06-12:06:15.
+    Fix: correct the comment if the script is touched again.
+
+E. Literature (protocol sec. 0.3; NOTE sec. 4). Spot-checked against the ar5iv/arXiv texts on 29 Oct.
+
+18. [SHOULD-FIX] Citation and quotation errors in the literature summary that the record will rely on.
+    Where: protocol l.58-59 and l.65-67 (frozen, cannot change); NOTE sec. 4 l.150-154.
+    This NOTE will be the record's source for FD sec. 8.2's "charged massive spin-two consistency literature" row,
+    which says the scaling and Argyres-Nappi "are not checked".
+    (a) "(their App. A)" is the wrong pointer. Appendix A of 0812.4254 is the cohomological argument that the
+        O(e^2) dimension-11 operator L_11 ~ e^2/m^7 cannot be cancelled by local counter-terms. The statement that
+        the O(e) dimension-7 operators cannot be improved further ("the degree of divergence cannot be improved
+        further": they "contain pieces that are not proportional to any of the equations of motion") is in the main
+        text, in the discussion of Eq. (23). After the dipole, Eq. (23) gives the operator's coefficient as
+        ie/(2 m^3).
+    (b) "at the edge" is printed in quotation marks but is a paraphrase. The paper says e ~ 0.3 is "at the limit of
+        the range of validity of Eq. (1)".
+    (c) [L-PR1]'s "the highest achievable without extra massive degrees of freedom" is also a paraphrase in quotation
+        marks. PR1 after Eq. (39): Lambda_3 "is the highest we can raise the cutoff to without adding additional
+        massive degrees of freedom".
+    (d) PR1's dipole is "ie alpha F^{mu nu} h*_{mu rho} h^rho_nu + c.c." (Eq. 34). That "+ c.c." is why their
+        alpha = 1/2 equals PR2's alpha = 1 (no c.c.) and the post-hoc alpha_PR = +1.000 in the protocol's
+        normalisation. The magnitude match is a genuine, non-trivial check of the engine's dipole vertex. The sign
+        depends on the convention: PR1 writes D = d +- ieA, and the signatures differ.
+    Checked and correct:
+    - Minimal coupling strongly coupled at (m^4/e)^{1/4}, PR1 Eq. (31).
+    - The best cutoff (m^3/e)^{1/3} = m e^{-1/3}, PR1 Eq. (39) and PR2 Eq. (25).
+    - The general bound Lambda_s <= C m e^{-1/(2s-1)}, PR2 Eq. (1).
+    - e << 1 needed.
+    - The superluminality threshold eE >= (sqrt 3/2) m^2 at alpha = 0. This is derived from PR1's Eq. (58) and
+      table; it is not quoted there.
+    - Argyres-Nappi's states have cutoff M_S and masses "always larger than the string scale" (PR2).
+    - PR2 treats only abelian charges.
+    - Deser-Waldron: g = 1/2 for the DoF count; the abstract says "acausality persists for any g"; |B| = 2m^2/(3e);
+      "no s=2 theory - DoF preserving or otherwise - can be tree unitary".
+    - PRS: d = 26, causal for weak fields, mass^2 = 1/alpha' in the free limit, no non-abelian Chan-Paton factors and
+      no superstrings.
+    - BHR 1903.09643 (abstract): the growth is not curable by spin 0 and spin 1 exchange; completions "as in
+      Kaluza-Klein theories and string theory".
+    - Buchbinder et al. (abstract): consistent in arbitrary backgrounds only as the infinite 1/m series.
+    - CGZ 1610.02886 (abstract only): a non-abelian generalisation with a Gribov-type issue, and no cutoff derived.
+    Fix: in NOTE sec. 4, correct (a) and (b), add the "+ c.c." remark (d) where alpha_PR is cited, and say that the
+    protocol's sec. 0.3 wording is kept as frozen.
+
+F. The NOTE: reading, extensions, record consequences
+
+19. [SHOULD-FIX] The NOTE calls the content bundle-only, which contradicts the pre-registered reading.
+    Where: NOTE sec. 0 l.41-42 ("the one bundle-only physical signature of door H7").
+    What: the protocol's pre-registered sec. 5 says the opposite.
+    - l.298: with sub-door CLOSED and residue MODEL-BUILDING, "the sub-door is not bundle-specific beyond the type
+      dictionary".
+    - l.303-304: with SOLDERING-LOST the content "is generic: any PS or SO(10) model with a 10-plet of massive spin two
+      shares it. It is not a bundle-only signature." This is written under the WINDOW outcome, but its reason,
+      SOLDERING-LOST, holds here as well.
+    Part V is exactly what removes the bundle-specific ingredient (the soldering). NOTE sec. 5 l.198 uses the correct
+    phrase, "the physical signature asked about".
+    Fix: "the signature the request asked about (massive colour-triplet and electroweak-bidoublet spin two; after
+    SOLDERING-LOST it is generic to any PS or SO(10) model with such a 10-plet)".
+
+20. [SHOULD-FIX] The NOTE says the open string is the only known consistent example. That is wrong.
+    Where: NOTE sec. 5 l.201-202 ("In the one consistent example known, the open string's first massive level
+    [L-AN]").
+    What: the protocol's own [L-G] (BHR, abstract checked) names Kaluza-Klein theories and string theory as the
+    weakly coupled completions. The record's own towers row (FD sec. 8.2 and 8.4) is a KK tower whose spin-two modes
+    carry PS charges. On a circle the KK gravitons are the textbook charged massive spin two, charged under the
+    graviphoton. NOTE sec. 0 l.43-44 is worded correctly ("known completions").
+    Fix: "In the known completions (open strings [L-AN]; Kaluza-Klein towers [L-G]) such states come with a tower and
+    sit at or near their own cutoff."
+
+21. [SHOULD-FIX] The proposed record wording drops the test's scope, so in the record it would read as unconditional.
+    Where: NOTE sec. 5 l.208-215.
+    (i) The FD sec. 8.4 sentence "The FP branch has no Lorentz-invariant soldered vacuum ... has no window" needs:
+        - "for constant classical vevs and the positive internal metric delta_AB (P-VAC, P-FP; condensate vacua not
+          covered)";
+        - "at tree level, in the class P-FP (FP + minimal coupling + one dipole per gauge factor, optimised), with PS
+          broken by declared fields, from h h-bar -> VV partial waves".
+    (ii) "Higgses every internal gauge symmetry" should read "leaves no internal generator unbroken (at most an so(3)
+         locked to spatial rotations survives)".
+    (iii) The proposed BP wording drops "massive" from H7's untested list without saying where it went. It should say
+          "massive: sigma's FP branch CLOSED (Test FPS), towers MODEL-BUILDING (FD sec. 8.4)". It should also name
+          both lines that change: BP sec. 9.3's H7 item ("H7, massive or higher-derivative PS-charged spin two") and
+          the clause of BP sec. 2.2's 28 Oct note ("sigma's charged spin two is this door, UNTESTED"). BP sec. 2.2's
+          older bullet "In the soldering, a kinetic term for sigma describes charged spin-two fields and fails
+          (SOL sec. 4) [R]" can then cite Test FPS.
+    (iv) For consistency with BP's vocabulary, "CLOSED (tested; Part V exact)" instead of a bare "CLOSED".
+    The statement that BP's door counts do not change is correct. H7 stays UNTESTED through its higher-derivative and
+    non-local rows, so BP sec. 3.1's counts (closed 15, MODEL-BUILDING 9, OPEN-GENERIC 4, UNTESTED 4: H4, H7, H10,
+    H17) and FD sec. 8.4's "four untested doors" are unchanged.
+    Fix: as above.
+
+22. [MINOR] "Now computed for the PS charges" overstates what was computed for the towers row.
+    Where: NOTE sec. 5 l.204-205 ("massive towers, MODEL-BUILDING (unchanged, now computed for the PS charges)").
+    What: the test computed the tree-unitarity scale of a single PS-charged 10-plet. That supports the towers row's
+    premise ("a charged massive spin two has an intrinsic cutoff near its mass"); it does not compute the towers.
+    Sec. 5 l.195 has the same phrase.
+    Fix: "(unchanged; its premise now computed for the PS charges)".
+
+23. [MINOR] Bundle-specific sub-doors, and a stretched cross-reference.
+    Where: NOTE sec. 0 l.45 ("It no longer has a bundle-specific sub-door") and sec. 5 l.207 ("its one bundle-specific
+    sub-door"); NOTE sec. 4 l.180-181 and sec. 5 l.196-197.
+    What: the towers row (KK on N) is also bundle-specific, but MODEL-BUILDING. What H7 loses is its one UNTESTED
+    bundle-specific sub-door, which is the request's and the protocol's wording (l.299).
+    Separately, FD sec. 9.2 row 2 ("OPEN but EMPTY") grades moduli-free string vacua carrying the strict-K2 PS
+    content as a source of rigidity. Citing it as the record's grade for "string completions" of PS-charged spin-two
+    towers is a fair cross-reference but should be phrased as one.
+    Fix: "its one untested bundle-specific sub-door"; "(the record's grade for string vacua with the strict-K2
+    content, FD sec. 9.2 row 2)".
+
+
+D. INDEPENDENT NUMERICAL SPOT CHECK (my own code; ref_indep.py never imports the engine)
+---------------------------------------------------------------------------------------
+Method (ref_indep.py, ref_check_D.py):
+- Upper-index storage, the opposite of the engine.
+- Vertices derived by hand from the protocol's sec. 2.1 Lagrangian, term by term (cubic h-bar h V with the dipole,
+  slot-ordered quartic with the non-abelian dipole commutator, Yang-Mills cubic). They were validated against my own
+  Lagrangian evaluator by a cube-root-of-unity multilinear filter; the engine uses a +-1 sign filter. Max relative
+  errors: 1.9e-15, 7.1e-15, 3.0e-16.
+- Propagator: my evaluator's FP form inverted and compared with the explicit Pi/(q^2 - m^2), off shell: 1.3e-14.
+- Polarisations from sympy Clebsch-Gordan coefficients, with the Jacob-Wick phase (-1)^(s-lambda) on particle 2.
+  Transverse, traceless, orthonormal and complete to <= 2.7e-15.
+- Wigner d from the explicit factorial sum: orthogonality to 1.3e-14.
+- SU(2): the full colour matrix built with explicit sigma/2 and epsilon^{abc}, s-channel included; colour norm by
+  SVD. The engine uses colour-ordered amplitudes and a Casimir-channel formula.
+- Ward identities of my amplitudes (U(1) and the full SU(2) colour matrix): <= 7.2e-13.
+
+Results, mine against the engine:
+- F at sqrt s/m in {3, 4, 5, 10} and alpha in {0, 1, 1.42}, g = 1, for U(1), SU(2) and hh(s) (T(R) = 1): all 36
+  values agree to every printed digit (7 significant). Example: F_U(1)(5, 0) = 1.051638e+01 in both;
+  F_SU(2)(4, 1.42) = 3.159105e-01 in both; F_hh(10, 0) = 1.598816e+04 in both.
+  (ref_check_D_output.txt section 6; ref_compare_engine_output.txt section A.)
+- E_U (mine / run 1):
+  - U(1), g = 1, alpha = 0: 3.04300 / 3.0432.
+  - U(1), g = 1, alpha = 1.420: 3.98607 / 3.9863.
+  - U(1), g = 0.3, alpha = 1.192: 5.76788 / 5.7686.
+  - SU(2), g = 0.539608, alpha = 1.247902 (the decisive max W): 5.17990 / 5.1801.
+  - hh(s), U(1), g = 1, alpha = 1.420: 3.48776 / 3.4881.
+  Run 1's values sit 4e-5 to 1.3e-4 above mine. Its bisection returns the upper end of a 1e-4 bracket, and the
+  alpha* I used are the log's 3-decimal values.
+- Growth exponents over [100, 1000], mine: gamma-gamma 6.000 / 6.001 / 6.001 at alpha = 0 / 1 / 1.42; hh(s)
+  8.001 / 6.001 / 8.000. The E^8 cancellation of hh(s) sits at alpha = +1.00 (on a 0.01 grid). So Porrati-Rahman's
+  mechanism and the post-hoc's alpha_PR are reproduced independently.
+- One-loop couplings, own code: g3(1 TeV) = 1.0620, g2 = 0.6388, e = 0.3151, g3(1e13) = 0.5844, g4(m_R) = 0.5715,
+  gL(m_R) = 0.5396, g4(1e17) = 0.5332, gL(1e17) = 0.5701. All match the log. The PS b's are NC sec. 2.1's
+  (14/3, -11/3, -11/3 with b > 0 asymptotically free), correctly converted to (-14/3, +11/3) in dg/dln mu = b g^3/16pi^2.
+- Side estimate S2 (engine-based, informative only): for the bidoublet at m_R, the max over alpha (0.05 grid) of
+  min(E_U(gamma gamma), E_U(hh(s))) is 5.04 m, at alpha ~ 1.15. The two-process tree cutoff is therefore no higher
+  than the frozen gamma-gamma value, as the NOTE says.
+
+Physics confirmations (check C), no defect found:
+- The complex FP Lagrangian in fps_engine.py (L2, C3, Q4 and L_bruteforce) matches protocol sec. 2.1 term by term.
+  The dipole is hermitian (h^+ F h is imaginary).
+- The analytic vertices agree with my hand derivation.
+- The propagator Pi/(q^2 - m^2) holds off shell with the canonical complex normalisation, so the residue is the
+  positive rank-5 projector.
+- The incoming h-bar polarisation is unconjugated and outgoing bosons are conjugated. Jacob-Wick phases do not
+  affect |a|; mine include them and give the same values.
+- Diagrams: t and u h-exchange, the contact term, and the s-channel V. Colour ordering: t-channel (T^b T^a), u-channel
+  (T^a T^b); the s-channel f^{abc} T^c = -i[T^a, T^b] split into A1 and A2.
+- Partial waves: a^J = sqrt(beta_i beta_f)/(32 pi) times 1/sqrt 2 for identical final bosons times the integral of
+  d^J_{lambda mu} M. This is the standard Jacob-Wick normalisation; beta in place of sqrt(beta) for hh(s), with both
+  sides massive. |a| <= 1/2 is the correct bound for an inelastic element (|S_fi| <= 1).
+- Taking the maximum over individual helicity elements, rather than the operator norm over helicities, can only
+  under-estimate F. It is therefore generous to WINDOW, as is using gamma-gamma alone and one gauge factor per
+  component.
+- hh(s) colour factor: the largest singular value of sum_c T^c_ji T^c_kl is T(R), as used.
+- Colour channels: the Casimir-channel formula is valid, because R x Rbar is multiplicity-free with distinct Casimirs
+  in all four cases, and W2(f) checks it against an SVD.
+- Lambda_3/m = (Mbar_Pl/m)^{1/3}, so W = 2.8985 at 1e17 GeV.
+
+
+WHAT WAS CONFIRMED UNDER CHECKS A, B AND F
+--------------------------------------------
+- The prefix sha256 over the bytes up to and including the marker text is
+  0dc823f0785e9c8780681e027303eda5d4c2c45588c2059a4f00b63ae64a0b93, which matches. The marker occurs once, and the
+  file has no CR bytes.
+- File times are consistent with the freeze record: protocol born 11:33:01, test folder 11:38:10, run 1
+  11:50:34-12:02:32.
+- The script and log hashes quoted in the results block are correct (sha256 recomputed for all ten files).
+- Decision rules (protocol sec. 3), applied exactly: controls first; INVALID not triggered; Part V qualifier from the
+  stated V0-V3 checks, every stated item tested in fps_vacuum.py; WINDOW only if W >= 10; sub-door CLOSED if
+  SOLDERING-LOST. decide() implements this.
+- Part V, recomputed independently in exact arithmetic (ref_partV.py, sympy/QQ, own code): inertia(G) = (6,4);
+  dim o(V,G) = 45; V0 = 0; V1 one-dimensional left kernel proportional to theta; V2 eigenvalue multiplicities
+  {+-2: 1, +-1: 2, 0: 4}, diagonalisable, images summing to the 9-dimensional ker theta;
+  theta G^-1 theta^T = -4 = 4/(1+4 lambda).
+- The identification of sigma's components with the FP field in V0 is the covariant one: s^{ab} = sigma_(ab)/2 for
+  a < b, as SOL writes sigma^{A mu nu}. The result does not depend on it (item 9).
+- The reading SOLDERING-LOST follows from the cards (items 7-9 for wording).
+- Post-hoc: labelled, its question dated before it ran, kept out of the verdict.
+- K2: W0 is correct. B-L is +-2/3 on the 6 and 0 on the (1,2,2), so c = exp(3 pi i (B-L)) = +1 and these spin-two
+  bosons are strict-K2-admissible.
+- Rails: wording stays at "the constructions tested"; no claim about nature or the author's beliefs; strict K2 kept;
+  K2' not mentioned; no claim that charged massive spin two is inconsistent in general. The rails' untested items each
+  get a phrase (NOTE sec. 2, 4, 6).
+- NOTE sec. 3's table matches the log for every entry. The R ranges in sec. 0 and the results block (4.03-4.83 below
+  m_R and 4.40-4.49 above for the (6,1,1); 4.92-5.18 for the (1,2,2)) match.
+- NOTE sec. 4's [I] statements are reasonable as inferences: O(g) steps are linear in [D, D]; a covariantly constant
+  non-abelian F can be rotated into a Cartan subalgebra, since D F = 0 implies [F, F] = 0.
+
+
+OVERALL ASSESSMENT
+------------------
+A clean test.
+- The protocol was frozen before any script existed and the decision followed the frozen rules exactly.
+- The engine is correct. I reproduced it independently with different conventions, polarisations, propagator
+  construction, d-functions and colour handling, and the decisive number agrees to 4e-5.
+- Part V is exact and robust. It holds for other identifications of the FP field; no compensator outside so(10) or
+  Lorentz exists, even in gl(V); and the non-compact horn is the ghost branch and still breaks PS.
+- The residue MODEL-BUILDING is robust. max W = 5.18 against a threshold of 10, and every approximation found is
+  generous to WINDOW except the real-6 doubling, which moves the (6,1,1) R by +4 % and leaves max W unchanged.
+- What needs correcting before any record change: the NOTE's "bundle-only" and "one consistent example" phrases
+  (items 19, 20), the scope qualifiers in the proposed record wording (item 21), and the literature citations
+  (item 18). The rest is precision.
+
+
+WHAT I CHECKED / DID NOT CHECK
+------------------------------
+Checked:
+- The prefix hash, file times, script and log hashes, and the dev JSON keys.
+- The decision logic in fps_run.py.
+- Every V card, recomputed with an independent exact implementation, plus three robustness checks: R1 (a second
+  identification, and a single momentum), R2 (random positive majorants) and R3 (the indefinite-metric horn). Also the
+  gl(V) symmetry check.
+- The FP Lagrangian, vertices, propagator, polarisations, amplitudes, partial-wave normalisation and colour, by an
+  independent implementation for U(1), SU(2) and hh(s), with E_U at five points.
+- The alpha scan (I1), over all 601 alphas, for the two extreme rows.
+- The couplings, the PS b's and Lambda_3.
+- The real-6 effect and the two-process cutoff (engine-based estimates).
+- The literature: PR1 and PR2 full texts via ar5iv; PRS partially (the text was truncated before its g = 2 section);
+  DW via ar5iv and the arXiv abstract; BHR, Buchbinder et al. and CGZ abstracts.
+- The record context: FD sec. 8; SOL L1, L3, L5, L8; OA G6; Test KS; BP sec. 2.2, 3.1 and 9.3; SPEC K2; NC sec. 2.1.
+
+Not checked:
+- SU(3) and SU(4)_6 amplitudes and colour factors, independently. I relied on W2(f) and on the SU(2) agreement.
+- Argyres-Nappi's g = 2 and "infinitely many couplings" in a primary source. PRS's relevant section was not reached.
+  PR2's text describes an infinite tower of non-renormalisable "quadrupole" couplings, which supports the second
+  point.
+- CGZ's full text (the f^{abc} dipole claim).
+- Whether the record's m_R and alpha_3/alpha_2 = 1.12 are themselves right; they were taken from minimal_rep.
+- Loops, condensates and non-constant non-abelian backgrounds (outside the test, as declared).
+- Any undisclosed development activity before 11:49:59 (item 6).
+
+Files written by the referee (referee_checks/):
+- ref_indep.py: independent amplitudes; does not import the engine.
+- ref_check_D.py -> ref_check_D_output.txt, ref_check_D.json, ref_check_D_console.txt.
+- ref_compare_engine.py -> ref_compare_engine_output.txt (+ _console.txt): engine values at the same points; I1 check.
+- ref_partV.py -> ref_partV_output.txt (+ _console.txt).
+- ref_partV_gl.py -> ref_partV_gl_output.txt.
+- ref_side_estimates.py -> ref_side_estimates_output.txt (+ _console.txt): real-6 and two-process estimates.

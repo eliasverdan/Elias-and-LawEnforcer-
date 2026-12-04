@@ -1,0 +1,109 @@
+CHECK LN - PROTOCOL (written before any number of this check was computed). 13 Nov 2026.
+Brief: ../BRIEF_M14_LN.txt (CHECK LN). Steps 1-3, the verdict words and the thresholds (25 %, 66 % of L) are the
+brief's and are not changed here. N = spectral_route_2026-09/notes/. GLM = N/gl_mechanisms_2026-11-06/.
+Tags: [R] record (file, line); [C] computed here; [A] short algebra; [L] literature; [I] inference.
+
+1. WHAT "REACH" IS IN THE RECORD (read before writing this; nothing computed yet)
+- Statement. N/outside_search_2026-11-09/NOTE.md l.41-42 and l.150-155: in the GL window Lambda_b is the one-loop
+  Landau pole of lambda_N; that gives the largest Lambda_b/M_WR the content allows at one loop, 29-34; readmission of
+  the type-II fits needs the boundary 12-22 times higher at the same M_WR, i.e. about 350-740 (GLM/NOTE.md s.7.6,
+  l.800). Crux: crux_paper/crux.tex l.2753 ("Lambda_b is the one-loop Landau pole of lambda_N").
+- Source of 29-34. GLM/glw/GLW_REPORT.txt l.21-22 and l.109-112 (Test GL-W, W-A): Lambda_b/M_WR = 28.85-33.74 over
+  the window points, 29.19-33.26 at the window centres; stored per combination in GLM/glw/glw_windows.json
+  (rows[*].window.pt_LO / pt_Lc / pt_HI, key Lb_over_MWR). Content B2 + Sigma: Delta_R (10,1,3), Delta_L (10,3,1),
+  Phi (1,2,2), Sigma (15,2,2), all complex, n = 248 real scalars (GLW_REPORT l.72). For B2 alone (n = 128) the
+  numbers are 163-201 (GLC_REPORT l.81); W1's "within an e-fold of the pole, lambda_N = 0.6-1" (GLM/NOTE.md l.59)
+  refers to B2 at 1e16 GeV.
+- Equation. (a) Boundary B1 at Lambda_b: quartic vector c = lambda_N * cN (the squared total norm), with
+  lambda_N = 1e4 as the strong limit (ASYMPTOTE: M_WR changes by < 1.8e-4 between 1e3 and 1e4, GLW_REPORT l.18).
+  (b) One-loop running down of the 83 PQ-neutral quartic coefficients with one-loop gauge (g4, gL, gR) and Yukawa
+  (f, y, s) couplings matched at m_R = 4.518e13 GeV: glw_lib.FastBeta.beta =
+  [1/2 Gm(c,c) + 3/2 sum g^2 g^2 T - sum prod(y) F + (deg.gamma) c]/16pi^2 (glw_lib.py l.97-130).
+  (c) W1's method 1 (gls_rg.GLS.gw, l.167-181): mu* = first scale going down at which lambda_D5 = c.vD5 = 0;
+  v = mu* exp(-A/2B - 1/4) with the one-loop A, B of the Coleman-Weinberg potential along D5; M_WR = the W_R mass at
+  v n_D5. Reach = Lambda_b/M_WR; L = ln(Lambda_b/M_WR).
+- Normalisation of lambda_N. The record's O(n) series (glw_higher_run1_output.txt, item (2)) has
+  b_1 = 2(n+8)/16pi^2 = 3.242278 for n = 248 and b_2 = -12(3n+14)/(16pi^2)^2 = -0.364763, "W1 normalisation";
+  GLM/NOTE.md l.176-177: g = 6 lambda_N converts to V = (g/4!)(phi.phi)^2. So V = (lambda_N/4)(phi.phi)^2 in real
+  components phi_i, i = 1..n [A]. To be verified in Step 1 from the engine itself: cN.vD5 (should be 1/4 if
+  V_4(unit vector) = lambda_N/4), and the pure-norm one-loop coefficient extracted from FastBeta with the gauge and
+  Yukawa couplings set to zero (should be 3.242278).
+- The record already holds higher-order material for this window, which this check uses and does not redo unless
+  stated: GLW_REPORT s.3.7 (O(248) coefficients b_1..b_5, two- and four-loop UV fixed points 8.889 and 2.169,
+  pole-to-lambda_N=1 times, two-loop gauge shift, scale variation; "not computed: the two-loop quartic functional
+  with 248 scalars"); GLC_REPORT (B2: complete two-loop quartic functional, BR-UNCONTROLLED reading, large-n remark).
+  No DISPOSITIONS file sits beside GLW_REPORT or GLC_REPORT; their referee corrections are stated as applied in the
+  report headers.
+
+2. STEP 1 - REPRODUCTION (ln_step1.py)
+- The record engine is imported read-only from its own folders (sys.path, sys.dont_write_bytecode = True), as GL-W
+  itself imports GL-S/GL-C/W1; nothing is written there. (Copying the engine would mean copying W1, GL-S, GL-C, GL-O
+  and their pickles; the import is the same code.) Interpreter: "python -E" (3.11, scipy), which the engine needs.
+- Points: from glw_windows.json take the combinations holding the smallest and the largest stored Lb_over_MWR over
+  pt_LO/pt_Lc/pt_HI, plus (0.5681, D) F:0.5 and (1e-5, H) F:0.5 at L_c. At each: GLW('sigma').up(...), then
+  scan_point(W, su, Lb, 1e4); compare Lambda_b/M_WR with the stored value.
+- Pass: every recomputed ratio equals the stored one to 1e-4 relative, and the extremes lie in the record's 28.85-33.74.
+  If not: STOP, report, no Step 2.
+- Also printed: L, mu*, v, t(Lambda_b -> mu*), and along the trajectory the norm coupling lam_eff(t) (two
+  definitions, s.3) with the times at which it passes 8.889, 4, 2, 1, 0.5; lam_eff at mu*; cN.vD5; the pure-norm
+  one-loop coefficient from FastBeta.
+
+3. STEP 2 (i) - TWO-LOOP TERM OF THE NORM COUPLING (ln_step2.py, engine; ln_reduced.py, one-coupling model)
+- Standard result [L, textbook]: V = (g/4!)(phi.phi)^2, O(n): 16pi^2 dg/dt = (n+8)/3 g^2 - (3n+14)/3 g^3/(16pi^2).
+  Map g = 6 lambda (from g/24 = lambda/4): d lambda/dt = 2(n+8) lambda^2/16pi^2 - 12(3n+14) lambda^3/(16pi^2)^2,
+  i.e. b_1, b_2 above; ratio two-loop/one-loop = -6(3n+14)/((n+8) 16pi^2) lambda = -0.1125 lambda at n = 248.
+  Cross-check: b_1 against the engine (s.1), b_2 against the record's printed value.
+- Engine: beta(c) -> beta(c) + b_2 lam_eff^3 cN, an estimate of the two-loop pure-scalar term by its O(n)-symmetric
+  part (the full two-loop functional for 248 scalars is not in the record and is not built here). lam_eff:
+  (P) Euclidean projection (c.cN)/(cN.cN) in the coefficient basis; (D) (c.vD5)/(cN.vD5), the D5 quartic in norm
+  units. Both are run; the difference is reported as the ambiguity of the estimate.
+- Because the two-loop truncation has a UV fixed point at lambda_N = 8.889 (spurious zero; the "expansion not
+  ordered" case), lambda_N -> infinity cannot be the start of a two-loop flow. Convention, as in GL-C s.3.2
+  (matched start): one-loop limit trajectory from lambda_N = 1e4 at Lambda_b down to lam_eff = lambda_1, the
+  two-loop term switched on below. lambda_1 in {0.5, 1, 2, 4, 8}. Lambda_b stays the one-loop pole label.
+  Reported: L, Delta L and Delta L / L for each lambda_1 at the Step-1 points.
+- Gauge/Yukawa two-loop pieces: not added. The record already has the two-loop gauge running at this window (M_WR
+  x 1.059-1.066 at fixed Lambda_b, GLW_REPORT l.225) and I convert it to Delta L = -ln(ratio) from the stored
+  output. The reach's leading dependence is on b_1 (the time the norm coupling takes to fall to the size of the
+  gauge-loop terms); the gauge terms set where that happens, at weak coupling.
+- Also, with the record's b_3..b_5 (taken from glw_higher_run1_output.txt, not re-derived): pole-type three- and
+  five-loop truncations started at lambda_N = 1e4 in the engine if the integration is feasible; otherwise in the
+  reduced model only.
+- Reduced model (one coupling; independent of the engine): T_k(lam_hi -> lam_lo) = int d lam / beta_k(lam);
+  Delta L_k = T_k - T_1 for the truncations k = 1..5, lam_lo = lam_eff at mu* from Step 1 (as a proxy for where the
+  norm coupling's running stops mattering) and for the matched starts. Cross-check of the engine numbers.
+
+4. STEP 2 (ii) - LARGE N (ln_reduced.py, ln_largeN.py)
+- Leading order in 1/n [A, standard]: bubble chain; d lambda/dt = 2 n lambda^2/16pi^2 exactly, for every value of
+  lambda; with a cutoff and bare coupling lambda_0 the renormalised coupling is
+  1/lambda(mu) = 1/lambda_0 + (n/8pi^2)[ln(Lambda/mu) + const(regulator)], so lambda_0 -> infinity is a regular limit
+  and reproduces the pole trajectory. Compared with one loop (n -> n + 8) for n = 248.
+- First 1/n correction to L, estimated three ways: (a) n -> n+8 at one loop (8/n); (b) the two-loop term is
+  O(1/n) in the 't Hooft coupling a = 2 n lambda/16pi^2: ratio = -3(3n+14)/(n(n+8)) a; its effect on the time
+  T(lambda_0 -> lam_lo), first order, = -(b_2/b_1^2) ln(lambda_0/lam_lo), log-sensitive to lambda_0: tabulated;
+  (c) the regulator constant at leading order for two regulators (sharp four-momentum cutoff; hypercubic lattice,
+  constant F0 computed numerically here from the standard Bessel representation), i.e. where the MS-bar pole sits
+  relative to a physical cutoff at infinite bare coupling.
+- What large N does not cover is stated in the report: gauge loops, Yukawas, the shape (non-norm) quartics, the
+  GW minimisation; these act at weak coupling near mu*.
+- Not attempted: the summed O(1/n) beta function.
+
+5. STEP 2 (iii) - LITERATURE
+- Web search with standard terms only (lattice triviality bound O(4) / O(N) phi^4 Higgs mass upper bound;
+  functional renormalisation group local potential approximation triviality Landau pole O(N)). For each source:
+  what was read (abstract / full text / secondary); statements from memory are marked [L, memory]. Any arithmetic on
+  literature numbers is done in a script (ln_lit.py) with the inputs marked.
+
+6. STEP 3 AND THE WORD
+- L_rec = ln(reach) at the reproduced points; needed: ln 350 = 5.86 to ln 740 = 6.61 against ln 29 = 3.37 to
+  ln 34 = 3.53 (brief), at least +66 %.
+- Every Step-2 estimate is listed with its Delta L / L, sign kept. Rule applied literally:
+  REACH-ROBUST if every estimate has |Delta L / L| < 25 %; REACH-OPEN if some estimate has |Delta L / L| >= 66 %, or
+  if the expansion is not ordered at the window (two-loop term as large as one-loop) and the large-N control does
+  not apply; REACH-UNCERTAIN otherwise. For the second OPEN clause I will state separately (a) whether the
+  expansion is ordered at the start of the window and (b) whether, and in what sense, large-N control applies there.
+- Last line: whether a functional-RG flow is justified (only if REACH-OPEN).
+
+7. RULES
+- No existing file edited; new files only in this folder; reports .txt; every report number from a saved output
+  (*_output.txt here, or a named record output).

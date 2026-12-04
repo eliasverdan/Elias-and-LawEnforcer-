@@ -1,0 +1,52 @@
+4c4
+<                         [--a3=<a3_scan_json>] [--a4=<a4_map_json>]
+---
+>                         [--a3=<a3_scan_json>] [--a4=<a4_map_json>] [--direct=<direct_json>[,...]]
+21a22
+> DIRECT = []
+28a30,31
+>     elif a.startswith('--direct='):
+>         DIRECT += a.split('=', 1)[1].split(',')
+47c50,51
+< OUT = dict(protocol_sha256=C.protocol_sha(), sources=dict(bands=BANDS, multistart=MS), textures={})
+---
+> OUT = dict(protocol_sha256=C.protocol_sha(), sources=dict(bands=BANDS, multistart=MS, direct=DIRECT, a3=A3, a4=A4),
+>            textures={})
+92a97,108
+> # direct N2 flows (N9, A6): RC at each kappa, attached to the texture's row
+> for dj in DIRECT:
+>     d = json.loads((HERE / dj).read_text(encoding='utf-8'))
+>     for nm, rec in d['textures'].items():
+>         key = f"{nm}|{d['treatment']}|{d['config']}" + ('|alt' if d.get('alt_scale') else '')
+>         row = OUT['textures'].setdefault(key, dict(texture=nm, treatment=d['treatment'], config=d['config'],
+>                                                    rho_M=rec['family']['rho_M'], c=rec['family']['c']))
+>         pts = {k: dict(RC=v['RC'], dV0=v.get('dV0'), fail=v.get('fail')) for k, v in rec['points'].items()}
+>         row.setdefault('direct_RC', {}).update(pts)
+>         row.setdefault('direct_sources', []).append(dj)
+>         lines.append(f'{key}: direct N2 flows ' + ', '.join(f"{float(k):.4f} RC {v['RC']}" for k, v in sorted(pts.items())))
+> 
+96c112
+<     vals = [OUT['textures'][k]['D7_kref'] for k in OUT['textures'] if k.startswith(nm + '|') and k.endswith('|R')]
+---
+>     vals = [OUT['textures'][k].get('D7_kref') for k in OUT['textures'] if k.startswith(nm + '|') and k.endswith('|R')]
+120,121c136,138
+< def fixed(rho, islands):
+<     """A5(a): kappa_eff = 1.07/rho against the islands ([lo, hi] lists or band dicts)."""
+---
+> def fixed(rho, islands, points=None):
+>     """A5(a): kappa_eff = 1.07/rho against the islands ([lo, hi] lists or band dicts); a stored point verdict
+>     when kappa_eff is one of the computed kappas."""
+122a140,142
+>     for kk, v in (points or {}).items():
+>         if abs(float(kk) - ke) < 1e-9:
+>             return dict(kappa_eff=ke, inside=bool(v['RC']), margin=None, note='point verdict at kappa_eff')
+136,138c156,160
+<     band = row['ray_band']
+<     rec = bands[tuple(key.split('|')[:3]) + (key.endswith('|alt'),)]
+<     f = fixed(row['rho_M'], rec.get('islands'))
+---
+>     band = row.get('ray_band')
+>     rec = bands.get(tuple(key.split('|')[:3]) + (key.endswith('|alt'),))
+>     if rec is None:                    # a row from direct flows only
+>         continue
+>     f = fixed(row['rho_M'], rec.get('islands'), rec.get('points') if not rec.get('islands') else None)

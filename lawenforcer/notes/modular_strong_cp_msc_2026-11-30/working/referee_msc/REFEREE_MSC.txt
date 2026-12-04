@@ -1,0 +1,177 @@
+REFEREE REPORT ON SCOPING MSC (NOTE.md of 30 Nov 2026) -- independent read, no prior context, own code
+Folder: working/referee_msc/. Scripts: ref_tree.py, ref_t6.py, ref_t6b.py, ref_count.py, ref_flat.py, ref_rank40.py,
+ref_loop_toy.py, ref_inv.py, ref_sens.py; outputs *_out.txt, ref_inv_out.json. Python 3.11, numpy, no web search.
+No existing file was edited.
+
+VERDICT: SOUND WITH CORRECTIONS.
+The three verdict lines stand: MSC-TREE-YES (checked by hand and with own code), MSC-LOOP-TENSION (identity confirmed
+in an independent toy with the same factor -8; the size reproduced, with one part taken from the author's inputs), and
+"the count does not fall". One headline claim is wrong and must go: "no free phase left / theta-bar fixed by the
+flavour fit / sharper than TB". Several statements need rewording. Nothing found changes the R5 line.
+
+======================================================================================================================
+MUST
+======================================================================================================================
+M1. "No free phase left to tune" (s.0 item 4), "16 physical parameters for 18 observables and no free phase, so
+    theta-bar would be a number fixed by the flavour fit" (s.5), "16 for 18, so in principle predictive" (s.3, s.6).
+    The Lagrangian count 16 is right (S2 below). But the 18 observables depend on only 15 of the 16:
+    - The 13 quark and charged-lepton observables depend on the 10 Dirac numbers only (rank 10; d/dMajorana = 0).
+    - The light-neutrino matrix depends on only FIVE real combinations of the six numbers (a_F, b_F, g_F, |X_F|,
+      psi_F, v_t). By hand: F^-1 = -(1/a^2 b) [[bX - g^2, ga, -ab], [ga, -a^2, 0], [-ab, 0, 0]], and M_D has the
+      texture, so m_nu = s v_t F - M_D F^-1 M_D^T again has zeros at 11 and 12, real 13, 22, 23 and one complex 33
+      entry. Numerically (ref_flat.py): d m_nu / d(6 parameters) has singular values 1, .., 6e-3 to 0.3, then 1e-11.
+    - So the 18 x 16 Jacobian has rank 15 (ref_count.py: singular values 14, 15, 16 = 3.7e-3, 1.6e-3, 6.7e-18), and
+      one curve in (F, v_t) leaves the WHOLE of m_nu unchanged, hence every low-energy flavour observable, delta_PMNS,
+      the lightest mass and the Majorana phases included.
+    - The loop invariant Im Tr(F^dag F Y^dag S) is NOT constant on that curve: its derivative along it is 0.1 to 2
+      times its value at the 9 points tried, and it changes sign on 2 of the 9 curves I followed (300-400 steps of
+      0.01 at O(1) couplings, observables or m_nu held to 1e-8 or better; ref_count.py, ref_flat.py).
+    Consequence: exactly as in TB, one parameter that no flavour observable fixes can be used to cancel the leading
+    term where the curve crosses zero. "Sharper than TB in one respect" is not established and should be withdrawn.
+    What is true instead: the effective count is 15 for 18 (3 spare, all in the quark and charged-lepton sector; the
+    neutrino sector is 5 for 5); theta-bar_loop is a function on a one-parameter family of fits; only heavy-neutrino
+    physics (leptogenesis, K1's history, the v_t band, f_max) can fix where on the curve the model sits. The 1 %
+    prior of s.6 and the proposed decision clause should be restated with this in mind.
+
+======================================================================================================================
+SHOULD
+======================================================================================================================
+S1. Item 1, tree level: CONFIRMED (ref_tree.py; own E4, E6 by Lambert series, checked against E(-1/t) = t^k E(t) to
+    1e-15 and the zeros E6(i), E4(omega)).
+    T1 covariance 6e-14 (5 group elements). T2 det M = -a a' b by expansion along row 1; 2e-15. T3 exact, and it
+    fails for a complex b (control). T4: theta-bar in {0, pi} to 0.0 for P and CP and for P only; pi at 0.472 and
+    0.477 of points; "theta-bar = pi iff b_u b_d < 0" holds at 2000/2000, and b_u b_d is rephasing-invariant, so
+    "one discrete sign condition" is right. T5: zero on Re tau = 0 and also on Re tau = 1/2 and |tau| = 1 (the note
+    says "CP-conserving lines", fine); non-zero at generic tau (median 1.8e-6 normalised); non-zero for Hermitian
+    complex couplings on Re tau = 0; k = 4 real: 6e-21 (M = D M_real D with D = diag(1/E4, 1, E4), by hand).
+    The weight argument is correct: sum of non-negative weights along a permutation = 0 forces k_i + k_sigma(i) = 0;
+    identity and 3-cycles give (0,0,0), a transposition gives (-k,0,k). Brute force over |k_i| <= 12 agrees. It
+    assumes one-dimensional representations and one common Higgs weight; say so. "Two forms in one entry first at
+    weight 12" is right at level 1 (dim M_w = 1,0,1,1,1,1,2 for w = 0..12), and P excludes the published second
+    option (-6,-2,6)/(-6,2,6). T7 was not recomputed; its totals (w + 1) and singlet counts agree with the standard
+    level-3 tables as far as LIT_MSC_B quotes them.
+S2. Item 2, redundancy and the count: CONFIRMED, and exact. M(tau) = D M0 D with D = diag(e^{-i al}, 1, e^{i al}),
+    al = arg E6, M0 = [[0,0,a],[0,b,g|A|],[a,g|A|,|X| e^{i psi}]] (2.5e-13), the SAME D for Y_Phi, Y_Sigma, F and
+    F_L; det D = 1, so F -> D^-1 F, F^c -> D^-1 F^c removes tau from the whole renormalisable Lagrangian without an
+    anomaly. The map (d, e) -> X is onto iff Im(conj(E4^3) E6^2) != 0, i.e. off the CP lines. The note's 3e-8 is
+    conditioning only. Own count by the rank of family-rotation invariants (ref_count.py): 15 of 17 raw (gap: 1e-4
+    against 1e-11), Dirac only 10; so F adds 5 and psi_F is physical (arg F22 F33 conj(F23)^2; the remaining
+    rephasings are signs). No phase is missed. With v_t: 16. P only: 21 of 26 raw, plus v_t: no spare, as stated.
+    But see M1 for what the 18 observables see.
+S3. Item 3, the loop identity: CONFIRMED in a toy built separately (ref_loop_toy.py; neutral-lepton matrix
+    [[0, M_D], [M_D^T, v F]], M_D = p Y + s S, general complex Y, S, symmetric F). By hand the |v|^2 part of
+    tr[(N^dag N)^2] is 4 Tr(F^dag F M_D^dag M_D), whose coefficient of Im(conj(p) s) is -8 Im Tr(F^dag F Y^dag S).
+    Numerically, 60 draws: ratio -8.0000000000, residual 1.4e-15; fits on Im Tr(H^T Y^dag S), Im Tr(H Y S^dag),
+    Im Tr(H) Im Tr(Y^dag S) and others leave residuals 0.57 to 0.76. No second trace appears. Limits: Hermitian Y, S
+    gives -8 Im Tr(H Y S) = -(8/2i) Tr(H [Y, S]); all-real gives 0; on the texture with real couplings it is zero on
+    Re tau = 0, 1/2 and |tau| = 1 (below 5e-15) and non-zero at generic tau; Im(Y^dag S)_33 = (d_Y e_S - e_Y d_S)
+    Im(conj(B) C) to 8 digits, and Im(Y^dag S)_11 = Im(Y^dag S)_22 = 0.
+S4. Section 5, "the same form and size as in TB, because it needs only two non-commuting Dirac matrices and a
+    misaligned Majorana matrix". For non-Hermitian matrices that is not the condition. The toy gives, for F^dag F
+    proportional to 1, c = -8 |f|^2 Im Tr(Y^dag S) != 0 (TB's list has "F^dag F = 1: zero"); a real F is not enough
+    either. On the texture the leading term is I = (F^dag F)_33 K33 with K33 = Im(Y^dag S)_33 = |Y33| |S33|
+    sin(psi_S - psi_P): a third-family, unsuppressed, alignment-independent piece (ref_inv.py: a K1-like slot-3
+    hierarchy reproduces 0.41^2 |K33| to 0.92-1.00). It is about 30 times TB's invariant (6e-5 against 2.09e-6);
+    the similar theta-bar comes from a smaller response (median 5 against TB's 32). Say this; "same size" is a
+    coincidence of two factors.
+S5. Section 4(d), the range statements. Reproduced: the 23 fits re-evaluate to within 3e-4 of their targets with my
+    code; my re-implementation of the author's Majorana draws gives median |I| 5.9e-5 (author 6.1e-5) and, with the
+    author's response, |theta-bar| 5.2e-5 (5.5e-5), range of point medians 5e-7 to 2.3e-3, smallest of 1472 draws
+    2.7e-8. Draws in the physical parametrisation with psi_F free, and a K1-like hierarchy with the heavy state in
+    slot 3, give the same numbers (5.2e-5, 5.9e-5). The estimate does NOT survive unchanged if the Majorana matrix
+    is dominated by its 22 entry, because Im(Y^dag S)_22 = 0: with b_F = 0.41 and g_F = |X_F| = eps, the median
+    falls linearly, 5.7e-7 (eps 5e-3), 1.1e-7 (1e-3), 1.0e-8 (1e-4), 1.0e-9 (1e-5, where 13 % of draws are below
+    1e-10). "None of 184 draws below 1e-10" therefore reflects the three-decade range of the draws. This corner is
+    a hierarchy, not a cancellation; whether neutrino data allow it is not known. Add it to s.4(d) and qualify
+    "five orders above the bound unless the fit sits on the zero surface".
+S6. Section 4(d), fairness of the fit. Acceptable as a source of data-like QUARK points, with these disclosures
+    missing: (i) 9 of the 23 fitted tau lie within 0.02 of a CP-conserving line (three have |Re tau| < 0.01), where
+    Im(conj(B) C) is small and the fit compensates with large cancelling d, e; two points sit on the fit's bound
+    |d|, |e| = 50. Because tau is redundant this is harmless for the matrices, but the listed tau values carry no
+    information and the "couplings as written" are not O(1). (ii) Besides the two branches named, 8 points have |b_u|
+    within a factor 4 of |X_u| (neither branch cleanly). (iii) 17 of 40 targets were not reached, with 10 parameters
+    for 10 observables: either the optimiser or inequalities of the texture; not known which. (iv) The response
+    sits in the light entries: by first-order perturbation theory of K1's block (ref_sens.py, agrees with the
+    author's chain to 3e-7) d theta-bar / d c_12 = 1.24 (2 a_S/a_P + b_S/b_P) + small terms, i.e. ratios of the 13 and
+    22 couplings that a fit including the charged leptons would constrain and this one does not. TB's own caveat
+    for its two-matrix case ("to a factor of ten", and 2.1e-8 with a third-family-only response) is not quoted and
+    should be; the comparator for the benchmark's Yukawa form is TB's 1.2e-5, not 8.2e-5 (four Dirac matrices).
+S7. The list of declarations (s.0 items 2 and 4) omits one. Without supersymmetry nothing forbids a term
+    theta(tau, taubar) G Gdual with theta modular-invariant and odd under tau -> -tau*; it respects P and CP as
+    defined here and gives an O(1) angle once Re tau != 0. In the papers the gauge kinetic function is holomorphic
+    and therefore constant (LIT_MSC_A Q4, "f = constant"). So "theta-bar exactly 0 or pi at tree level" needs a
+    third declaration beside holomorphic Yukawas and a tau-independent potential: a tau-independent theta term.
+    CP itself (premise P16) also belongs on the "In" side of item 4.
+S8. Not said, and it supports the loop verdict: P and CP both act as tau -> -tau*, so their product C leaves tau
+    fixed and stays exact. Below <tau> the model is the C-symmetric left-right model (symmetric Dirac matrices,
+    F_L = F; this is why the code can set F_L = F). LIT_MSC_B (end of Topic 2) records Senjanovic-Tello and
+    Kuchimanchi: with C and no P, arg det is not protected and "axions would likely need to be added anyway".
+    Section 2 leaves this line out; it should be quoted, as the structural reason behind s.4.
+S9. Literature, s.2: "Hierarchies come from coupling ratios and (2 Im tau)^(k/2), not from small forms. No quark
+    model in these papers is predictive (at least 14 parameters for 10 observables)" holds for the first three
+    papers but not for all that LIT_MSC_A reports: Liu-Ratz-Stewart (2608.13796) is over-constrained (two couplings
+    and tau, imperfect fit) with hierarchies from the cusp, and 2505.20395 has 6 + tau for 8 ratios. Restrict the
+    sentence to the constant-determinant models. Otherwise s.2 is a fair reading of both LIT files, including the
+    labels: the non-holomorphic statement is marked as the reader's inference in LIT_MSC_B and in the note.
+
+======================================================================================================================
+MINOR
+======================================================================================================================
+m1. T6: "0.53" for h2 is an artefact. msc_tree.py subtracts two wrapped angles; at theta-bar = pi points the wrap
+    jumps by 2 pi (941 of 2000 points have a jump in my rerun of the author's formula, ref_t6b.py). Wrapping the
+    difference gives 3.000, 0.001, 0.29, 2.99; analytically 2 Re(h2 a_P/a_d) + Re(h2 b_P/b_d) has median 0.29
+    (ref_t6.py). The conclusion of T6 is unchanged. msc_loop.py wraps the difference and is not affected.
+m2. s.4(b): "element 12 (feeds Im M_u01 and Im M_d01)". In TB's stored blocks element 12 feeds Im M_u01 only
+    (MdK[12] = 0); element 10 feeds both. TB s.3.2 says it of the pair. The response therefore runs through the
+    phase of the Sigma_u admixture h1.
+m3. msc_rank_run1_output.txt contradicts the note at face value: "rank max 11" (more than 10 physical numbers) and
+    "18 real parameters for 18". The 11 occurs at one point of 40 (tau = 0.238 + 0.702i); its 11th singular value
+    is 9e-5 at step 1e-6 and 4e-6 at step 1e-5, so it is finite-difference noise (ref_rank40.py). Annotate the file
+    in the note, or the next reader will take 18 for 18.
+m4. s.1, "MF0's sentence ... is right for P and wrong for CP" reads inverted. Meant: Re tau is the only source of P
+    violation, but with P alone the couplings are Hermitian, not real, so CP is broken by the couplings as well.
+m5. s.5 / R5 line, "CLOSED as an input reducer at estimate grade". The closure of the count does not rest on the
+    estimate: the trade (declared zeros out; modulus, holomorphy, tau-independent potential and theta term, weights,
+    a sign in) is neutral or worse by itself, as E3 already said. Only the loop SIZE is estimate grade. Split the two.
+m6. "Five orders": 5.5e-5 / 1e-10 is 5.7 orders at the median and 3.7 to 7.4 over the point medians; fine as "five to
+    six orders at the median", with S5. The leading log starts at Lambda_b; if the zero is set at <tau> above
+    Lambda_b the logarithm is larger, so the estimate is on the low side in that respect.
+m7. s.3: the Gamma(2) option with weights (-2,0,2) of LIT_MSC_A Q1 is not mentioned beside Gamma(3).
+
+======================================================================================================================
+RECORD QUOTATIONS (item 6): all correct
+======================================================================================================================
+- TB SCOPING_REPORT s.0, s.2.2, s.4.2 and MAIN_CHECK: 13 zeros (3 from B1's norm function, 10 declared), six feeders,
+  1.2e-5 and 8.2e-5, the exits sentence, the fourteenth zero: quoted correctly. Left out: the factor-of-ten caveat
+  and the 2.1e-8 third-family-only number (S6); "F^dag F = 1: zero" does not carry over (S4).
+- DISPOSITIONS_CPS FINAL: verbatim; "refereed MINOR" is right. CPS NOTE l.62-64: correct lines, "net zero or
+  worse". CPS also says class T is not available for D1; the note's "D1 stays class X, T_hard stays 7" agrees.
+- Q_SCREEN_B l.139-154 (E3, RELOCATES): "net >= 0" is at l.153-154 as cited. E3 also says "[I] If CP breaks above
+  m_R, the effective couplings below are complex and those terms apply": the record had inferred the loop result
+  too; the note's self-correction could say so.
+- referee_prefreeze M2 and MF4 s.1.2 / s.0.2: quoted correctly. Premise inventory P16 and strict K2 ("any c = +1
+  fermion at any mass", k2_susy_scoping BRIEF l.38) checked as well.
+
+======================================================================================================================
+LOGIC OF THE VERDICT (item 5)
+======================================================================================================================
+MSC-TREE-YES: supported (S1), subject to S7. MSC-LOOP-TENSION: supported as the brief defines it (does not vanish;
+above 1e-10 generically): the identity is exact (S3), the invariant's size is confirmed with my own Majorana
+matrices (S5), and the response is O(1 to 30) given TB's block. The count does not fall: supported, and independent
+of the estimate (m5). Overstated: "no free phase left" and "sharper than TB" (M1); "same form and size" (S4);
+"none below 1e-10" without the slot-2 corner (S5). The non-supersymmetric holomorphy claim is fairly labelled
+(inferred in s.0, argued in s.5, listed in s.7); the loop term itself is the constructive example, as the note says.
+
+======================================================================================================================
+NOT CHECKED
+======================================================================================================================
+- The projection on the 191 invariants, W1's fields and invariants, TB's Hessian blocks and K1's doublet block were
+  USED (ref_inv.py Part B copies msc_loop.py l.140-206) and not re-derived. With them and my own Majorana matrices
+  the coefficient of element 12 equals -8 I at 6 fitted points (residual 1e-14, other feeders below 5e-15). That is
+  a consistency check, not an independent one; the independent part is the toy (S3) and the invariant (S5).
+- That element 12 is the only sourced feeder in the full model (the toy has one contraction only).
+- The fits were re-evaluated, not re-run; the 17 failures were not examined. No fit to data; no neutrino fit; the
+  curve of M1 was followed at O(1) couplings, not at a data-like point, and not against the v_t band or f_max.
+- T7 (level 3) and the "P only: 7 + 7 + more" split beyond the total rank 21. The general statement "one form per
+  entry conserves CP" beyond level 1 (there psi = arg X - 2 arg A must vanish, which needs X proportional to A^2).
+- The papers themselves; only the note against the two LIT files. Two-loop terms, thresholds, dimension six.

@@ -1,0 +1,158 @@
+PROTOCOL LGV - left-right breaking by de Sitter noise with ALL 18 fields of X fluctuating (3 Dec 2026)
+Scoping, pre-registered. Folder: spectral_route_2026-09/notes/langevin_full_noise_lgv_2026-12-03/ (writes only here).
+Precedence: DISPOSITIONS_HSL (+RIDER), DISPOSITIONS_SMR (+RIDER), DISPOSITIONS_PIX over the reports they correct.
+
+0. WHY
+ DISPOSITIONS_SMR S5 and DISPOSITIONS_HSL S1: SMR's Q4 estimate (passage to D5/mirror median ~40 e-folds, p99 ~160;
+ window x = 1 H_* = 0.3468-0.4515 m_R; walls outside the horizon for a plateau >~230 e-folds) put the noise on the
+ triplet plane only, which is biased toward D5: near the doublet onset the 16 doublets at the origin are light
+ (m^2 = 0.036 H^2 at H = 0.35 m_R) and fluctuate too. DISPOSITIONS_PIX lists this as still not recomputed. LGV redoes
+ the step with noise on all 18 fields, at constant H across the window, with enough walkers to bound the fraction of
+ patches that do not break to D5/mirror.
+
+1. QUESTIONS
+ Q1 At constant H in the window, with noise on all 18 fields, from the origin (O) and from a P-symmetric start with the
+    doublets pre-spread (E): what fraction of patches reaches D5/mirror, what fraction stays symmetric or ends in the
+    doublet phase ('doublet') or elsewhere ('other') over a 300 e-fold plateau? Passage-time distribution.
+ Q2 After arrival, does a patch leave D5 (to the mirror, the origin or the doublet phase) during the rest of the
+    plateau? Escape exponents with all fields fluctuating (light doublet at D5 included), against SMR's B_hop
+    (saddle 0.2841 m_R^4 at x = 1) and SMR Q2.
+ Q3 What fraction must the doublet point stay below, and why (criterion in s.5); does the D5/mirror wall statement of
+    SMR (random sign per patch, outside our horizon if breaking happens >~60 e-folds before the end) hold?
+
+2. MODEL (unchanged from HSL/SMR)
+ X: 18 fields (y0 = D5 triplet direction n, y1 = its mirror n_L, y2..y17 = the 16 doublet coordinates), Check VC's
+ V_F (convention F: tree quartic + tuned m_t^2 on the doublets + one-loop CW over all 248 scalars, 21 vectors, 48
+ fermions) at fixed couplings mu = x m_R; tuning by retune_joint('F') (HSL). Units m_R. x = 1 and x = 2.
+ Case A: xi_t = 0 (y0, y1), xi_d = 1/6 (doublets). Constant H, R = 12 H^2: V_eff = V_F + (R/2) sum_a xi_a y_a^2.
+ G (quartic Hessian bilinears) read-only from HSL's cache (key ignored, as HSL's referee and SMR did).
+
+3. METHOD
+ 3.1 Fast engine (lgv_fast.py). The 248 x 248 scalar mass matrix on X is block diagonal: dropping the round-off
+     entries |G| <= 1e-13 max|G| (largest dropped 1.5e-14) it splits into 18 blocks (28 x4, 12 x6, 8 x8). The same V_F
+     and analytic gradient are computed blockwise and batched over walkers (0.6 ms per point at 256 walkers vs 40 ms
+     for the exact engine). Control C0: agreement with vc_common's V_and_grad(y, 'F') at random points.
+ 3.2 Dynamics: second-order Langevin in cosmic time, phi'' + 3 H phi' + dV_eff/dphi = noise, integrated by BAOAB (half
+     kick, half drift, exact Ornstein-Uhlenbeck step for friction 3H and noise, half drift, half kick), DT = 0.1 m_R^-1
+     (HSL's step; Hessian eigenvalues in the region <= ~1 m_R^2, so DT omega <= 0.1); N = H t. Second order is chosen
+     over overdamped because the heavy modes at D5 (m^2 = 0.40-0.60 m_R^2, i.e. 2-5 H^2) are not overdamped; the
+     overdamped limit of this scheme is Starobinsky's (noise H/2 pi per e-fold). Convergence control C6 at DT = 0.05.
+ 3.3 Noise rules (both reported; the verdict uses both):
+     ALL  : temperature kT = 3 H^4 / (8 pi^2) on all 18 components (HSL's model; overdamped limit = H/2 pi per e-fold
+            per component; equilibrium P ~ exp(-8 pi^2 V_eff / 3 H^4)). Overestimates heavy and conformal modes.
+     LIGHT: noise projected on the eigenmodes of the local Hessian of V_eff (refreshed every KH = 20 steps by forward
+            differences), each mode's temperature multiplied by the coarse-grained super-horizon weight
+              w(nu) = min(1, sigma^(3 - 2 nu) 2^(2 nu - 3) Gamma(nu)^2 / Gamma(3/2)^2),  nu = sqrt(9/4 - m^2/H^2),
+            sigma = 0.1 (coarse-graining k = sigma a H), w = 0 for m^2 >= 9 H^2/4. w ~ 1 for m^2 << H^2, w = sigma^2
+            = 0.01 for a conformal mode (m^2 = 2 H^2), w = 0 for m > 3H/2. Underestimates the noise of moderately
+            light modes relative to ALL.
+     The sharp variant 'noise only on modes with m^2 < 2 H^2' is bracketed by these two: at the origin every doublet
+     mode has m_eff^2 <= 0.82 H^2 < 2 H^2 in the window (so the sharp cut = ALL there), and at D5 every mode has
+     m_eff^2 >= 2 H^2 (light 4-plet exactly 2 H^2, a knife edge; the others heavier), so the sharp cut ~ LIGHT there.
+     Control rule TRIP: noise on y0, y1 only (SMR's Q4 / HSL's referee 'trip'); doublets then stay exactly at 0.
+ 3.4 Starts. O: all fields and velocities 0. E: triplet pair clamped at 0 (P-symmetric) while the doublets evolve
+     under the cell's noise rule for N_EQ = 30 e-folds (their de Sitter equilibrium spread, quartic included), then
+     released; the plateau clock starts at release.
+ 3.5 Cells (x, H in m_R): x = 1: 0.3468 (onset, edge), 0.36, 0.38, 0.42, 0.4515 (B_hop = 180 edge); x = 2: 0.40, 0.48
+     (x = 2 window 0.3588-0.523). Central cells: x1 0.36, 0.38, 0.42; x2 0.40, 0.48. Per cell four sub-cells
+     ALL-O, ALL-E, LIGHT-O, LIGHT-E with NW = 64 walkers each, plateau N_TOT = 300 e-folds after release.
+     Seeds: numpy default_rng(20261203 + int(1000 H) + int(100 x)) per cell; ctl 20261203 + 7.
+ 3.6 Events per walker (definitions as HSL/its referee, s0 = D5 vev):
+     A = (y0^2 - y1^2)/s0^2, d = |doublet part|.
+     reached: first N with |A| >= 0.5 and d <= 0.25 s0 (sign of A at arrival: D5 if +, mirror if -);
+     departed: after arrival, |A| < 0.25 or d > 0.5 s0 at any later step; flips: re-entry with the other sign;
+     doublet excursion: d > 0.5 s0 at any step; max d before and after arrival.
+     End class: the walker's final state is quenched (L-BFGS) on V_eff at the SAME H (the H = 0 quench is not used:
+     at x = 1 D5 is a degenerate saddle along the light doublet at fixed couplings, DISPOSITIONS_HSL M1), classes
+     sym (|y| <= 0.05 s0), D5, mirror (as 'reached'), doublet (d >= 0.5 s0), other. 'sym' patches go to the doublet
+     point when H falls after the plateau (HSL: doublets first from the symmetric phase), so sym + doublet is the
+     doublet-point fraction at the end.
+     Survival S(N) = fraction not yet reached, every 10 e-folds. Exponential tail beyond the median, censored at
+     N_TOT: tau = sum over tail walkers of (min(N_i, N_TOT) - N_med) / (number of uncensored tail walkers);
+     S_ext(N) = S(N_med) exp(-(N - N_med)/tau); reported: S_ext(N_TOT - N_C), its value at tau + 1 sigma, and the
+     plateau length needed for S_ext(N_tot - N_C) = 1e-2, 1e-3.
+ 3.7 Statics per cell (Q2): (i) planar D5 -> mirror minimum-energy path on d = 0 (string method, 41 images, then a
+     climbing refinement; H-independent because xi_t = 0) -> dV_hop; (ii) the doublet block's lowest eigenvalue along
+     that path at the cell's H; (iii) the 18-field string at H started from the planar path with random doublet
+     components (0.05 m_R) -> dV_18, B18 = 8 pi^2 dV_18 / (3 H^4), negative modes at its saddle; (iv) Langer/Kramers
+     rate with all 18 modes thermal (rule ALL): rate = (lambda_+/2 pi) sqrt(det H_D5 / |det H_s|) exp(-B18) x 2 saddles,
+     lambda_+ = -3H/2 + sqrt(9H^2/4 + kappa^2); per e-fold divide by H; B_eff = -ln(rate per e-fold); also
+     ln(expected hops in our horizon during the last 60 e-folds) = ln(rate/e-fold) + 180 - ln 3; (v) census of minima of
+     V_eff at H by quenches from D5, mirror, origin, the H = 0 doublet point and its negative, and 20 random starts.
+ 3.8 Controls worker (x = 1): C0, controls, TRIP at H = 0.36 and 0.42 (64 walkers each, until all reached or 300
+     e-folds), DT = 0.05 for ALL-O at H = 0.42 (64 walkers, 150 e-folds).
+ 3.9 CPU: at most 6 worker processes at a time, 1 BLAS thread each (another scoping runs in parallel).
+
+4. CONTROLS (hard: C0-C4; C5, C6 soft but reported against these bands)
+ C0 fast engine vs exact engine: max relative difference (V and gradient) <= 1e-10.
+ C1 tuning at x = 1: s = 2.98337552 (+-1e-7), m_t^2 = -0.2428280880 (+-1e-8); x = 2: s = 3.39901117, m_t^2 =
+    -0.2620701816 (same tolerances).
+ C2 doublet-point depth V/V_fv at x = 1 = 3.527059 (+-1e-5) (VC/HSL).
+ C3 origin: m2_odd,0 = +4.106e-3 (x = 1), +8.466e-3 (x = 2) (+-3e-5); H_on,d(1/6) = 0.3468 (x = 1), 0.3588 (x = 2)
+    (+-5e-4).
+ C4 planar D5-mirror saddle dV_hop = 0.2841 (x = 1, +-0.001) and 0.5124 (x = 2, +-0.002) m_R^4 (SMR); B_hop(0.4515,
+    x = 1) = 180 +- 2.
+ C5 TRIP (HSL case-A diffusion / SMR Q4, statistically): 64/64 reach; median passage in [25, 60] e-folds at H = 0.36
+    and 0.42 (SMR 37; HSL's falling-H runs 17-39).
+ C6 DT = 0.05 vs 0.1 (ALL-O, H = 0.42): |median difference| <= 15 e-folds and reached fraction at N = 150 within 0.1.
+
+5. Q3 CRITERION (stated before the run)
+ (a) All patches inflate at the same H (the inflaton sets H; V_eff differences here are ~0.3 m_R^4 << 3 H^2 M_P^2),
+     so comoving-volume fractions are probabilities and there is no volume weighting between phases.
+ (b) A Hubble patch broken at N hands its sign to all its descendants (no hops, Q2). A patch still symmetric at N
+     splits into e^(3 dN) sub-patches that break independently over the next dN e-folds.
+ (c) Our particle horizon (and the region from which a wall could still reach us before the future conformal horizon
+     closes, radius ~4-5 H0^-1) was a single Hubble patch about N_C = N_* + 2 ~ 62 e-folds before the end
+     (N_* ~ 55-60 for H ~ 1.6-2e13 GeV).
+ (d) If that patch was still symmetric then, it contains ~e^(3 N_C) ~ e^186 end-of-inflation patches; since a patch's
+     chance to stay symmetric for 62 more e-folds is ~exp(-62/tau) >> e^-186, some stay symmetric to the end (-> doublet
+     point after inflation, HSL) and the rest break with random signs (D5/mirror walls). A doublet-point domain is the
+     deeper vacuum (V/V_fv = 3.527 at x = 1): its wall accelerates into the D5 region and sweeps a comoving distance
+     ~ the conformal time elapsed, i.e. it would have reached us; walls inside the horizon are excluded as well.
+ (e) Hence the probability that an observer's past light cone contains a doublet-point domain (or a D5/mirror wall)
+     is p = S(N_tot - N_C), the still-symmetric fraction per comoving point N_C e-folds before the end - not the
+     doublet-point fraction at the end of inflation, S(N_tot), which is tiny but non-zero for any finite plateau and
+     produces domains only far outside our future horizon. Criterion: p <= EPS = 1e-2 (1e-3 also reported) at
+     N_tot = 300, i.e. S_ext(238) <= 1e-2; equivalently a plateau N_tot >= N_C + N_S(EPS).
+ (f) Hops after arrival: the expected number in our horizon during the last ~60 e-folds is rate x e^180 / 3, so
+     B_eff (or B18, the exponent alone) >= 180 is needed (SMR's U_CRIT); hops inside a walker's plateau are counted
+     directly (departures).
+
+6. VERDICT RULE
+ A (cell, rule) HOLDS if for BOTH starts (O and E):
+   (a) reached fraction by N = 300 >= 0.95;
+   (b) no walker ends 'doublet', and sym + other end classes <= 0.05 of the sub-cell;
+   (c) S_ext(N_TOT - N_C) <= EPS = 1e-2;
+   (d) at most 1 walker departs after arrival, and B18 >= 180.
+ LGV-HOLDS: every central cell holds under BOTH rules.
+ LGV-FAILS: (all five central cells done and) under both rules in every central cell, for both starts, one of (a)-(c)
+   fails [the doublet point captures a non-negligible fraction everywhere], OR (d) fails for both starts in every
+   central cell under ALL [D5 does not hold], OR no central (cell, rule) holds.
+ LGV-PARTIAL: otherwise (holds in part of the window, or under one rule only).
+ The edge cells (x1 0.3468, x1 0.4515) and the controls are reported but do not enter the word.
+
+7. PREDICTIONS (numbered; expected outcomes)
+ P1 C0-C4 pass.
+ P2 C5: TRIP medians in [30, 50] e-folds at H = 0.36 and 0.42; 64/64 reach.
+ P3 ALL-O, central x = 1 cells: >= 62/64 reach by N = 300; medians 25-70 e-folds (within a factor 1.5 of TRIP).
+ P4 No walker ends 'doublet' in any central sub-cell; the census finds no doublet-phase minimum of V_eff at
+    H >= 0.36 (x = 1) or H >= 0.40 (x = 2).
+ P5 Edge x1 0.3468: at most 4/64 per sub-cell end 'doublet', 'sym' or 'other'.
+ P6 D5 share of arrivals within [0.40, 0.60] per cell (pooled over its 256 walkers).
+ P7 Q2: dV_18 equals the planar dV_hop within 1e-4 m_R^4 at every cell H (doublet block positive along the planar
+    path at H >= 0.36); B18 ~ 445, 359, 240, 180 (x1 0.36, 0.38, 0.42, 0.4515), 517 (0.3468), ~527, 254 (x2 0.40,
+    0.48). B_eff (Langer) >= 180 at H <= 0.42 (x = 1) and both x = 2 cells; at x1 0.4515 B_eff < 180.
+ P8 Zero departures after arrival in every central sub-cell (both rules); edge 0.4515: <= 1 per sub-cell.
+ P9 LIGHT vs ALL (same start): medians within +-50 %; same reach.
+ P10 E vs O (same rule): medians within +-15 e-folds.
+ P11 S_ext(238) <= 1e-3 in every central sub-cell; plateau needed for p = 1e-2 between 150 and 260 e-folds.
+ P12 x = 2 cells behave as the x = 1 central cells (P3, P4, P8 hold there).
+ Verdict prediction: LGV-HOLDS 0.6 / LGV-PARTIAL 0.3 / LGV-FAILS 0.1.
+
+8. KNOWN LIMITS (before the run)
+ X only (Sigma's other components, other P-odd directions omitted); one loop at fixed couplings (no running, no SM
+ running of the light quartic); constant H (no slow roll, no end-of-inflation dynamics: those are PIX's); homogeneous
+ patch dynamics with Starobinsky-type noise (no gradient energy, no wall dynamics); the LIGHT weight depends on sigma;
+ 64 walkers per sub-cell bound per-cell fractions only to ~5 % directly (the tail extrapolation carries the rest);
+ N_C and EPS are stated choices.
+---- END OF FROZEN PREFIX ----

@@ -1,0 +1,193 @@
+TEST Q9-GW, PART C: A TUNED LIGHT DOUBLET AT THE su(16) RACE'S D5 VACUA (TVR) - FROZEN PROTOCOL
+(Written 15 Nov 2026 by Agent R of Test Q9-GW, before any deciding run of this part. The code tests run before the
+freeze are listed under PRE-FREEZE CODE TESTS and are not cited. Not edited after the freeze; any change is appended
+below a dated line with its reason. Scripts are not edited after a cited run, or the exact diff is kept in dev/ and
+recorded here. The frozen prefix is every byte up to and including the end-of-prefix marker line below and its line
+break; its sha256 is pinned in tvr_check.py, which refuses to run on a mismatch. The hash and the time are written to a
+witness file in the session scratchpad before the first deciding run.)
+
+BRIEF
+  HERE/BRIEF.txt (prefix sha256 3f5f0ce81913687fce69e23a6eaca8a3496129524ef3b947fb07a26bb20af4f8), sec. 5, Part C:
+  add the electroweak tuning (v-b) as a Pati-Salam-invariant common bidoublet mass m_Phi^2 Tr(Phi^dag Phi) at mu0,
+  carried by the flow, and tune it so that the lighter doublet is massless at D5's GW vacuum.
+  (b1) Is that lighter doublet the up-type one? (b2) Does D5's GW vacuum stay the global minimum?
+  Template: TV_FROZEN.txt part C and tv_check.py (N/vacuum_gw_fulldensity_2026-10/working/), adapted to the race model
+  and to the common mass. (b) PASSES iff at some deciding point (b1) the lighter doublet's frame-corrected up share is
+  >= 0.9 and (b2) the label is D5-STAYS.
+
+RECORD INPUTS (all unchanged; imported, never edited)
+  I1  race_common.py (RACE_FROZEN.txt, prefix sha256 ecc337e5df61ce36b9561816bb3a8a9fb897cae1ea4ce1b34d8a74be0941c355):
+      the race model (Flow16's tensor lam_spec + kappa lam_X16), portals, plane_ext, slice_values, key. Through its
+      imports, unchanged and each verifying its own frozen prefix: su16_check (su16_exchange, PPHI, E_D, R_GEN,
+      rotation), tv_check (state_at, E_U), fd23_common (FlowFD, rk4M_step, crossing_D5_fd, d5_point_fd,
+      arena_starts_fd, _bisect_keep_positive, IU, ID, H_STEP, T_FLOOR, M_CAP), fd_common (K_phi, portal_summary,
+      phi_quartic_min, prefix_sha, B), bd_common (setup, Lsparse, Lmat, R80, Pot80, radial80, hess80, arena80,
+      classify80, vacuum_label, scales_of, phi_mat, P10, P6, PPHI, M2_of, rk4m_step, GLOB_TOL, HESS_TOL, PHI_IDX, ND5,
+      XD5, SCR), gw_common (yM_of, jsonable), e2e_common (G_COUP, GSQ).
+  I2  RACE/race_run1.json and RACE/race_run2.json (run 2 = run 1's file resumed, Part A of this test; its run-1 entries
+      are unchanged): each D5-GW point's nodes, t_D5, t1, the polished vacuum x_vac and its V, vacuum_extras.
+
+DEFINITIONS
+  D1  The model. The race model unchanged: tree quartic lam(mu0) = lam_spec + kappa lam_X16 (mu0 = Lambda = 1), the
+      record's Y0 and g0, no tree mass for H, treatment T2 (the resummed RK4 flow, nodes every h = -0.5, floor t = -12),
+      V_eff = bd_common.Pot80 (tree, one loop over the 80 scalars, 21 vectors and 16 Weyl fermions, MS-bar, Landau
+      gauge, the wall at Y0). Plus one mass block: V contains (1/2) m0 x.M(t).x with M(0) = P_Phi, the projector on the
+      8 bidoublet coordinates, so that the term at mu0 is (1/2) m0 Tr(Phi^dag Phi) (|Phi|_F = |x[72:]|). M(t) is carried
+      linearly per unit m0 by fd23_common.rk4M_step (16 pi^2 dM/dt = lam.M + gam M + M gam in the same RK4 stages as
+      (lam, Y, g)); the flow of (lam, Y, g) is arithmetically the race's. The H blocks that M(t) develops are the
+      induced H masses; they are part of the model and always on.
+  D2  The points. Every D5-GW point of the race (runs 1 and 2): kappa = 1.018125, 1.01875, 1.02, 1.025, 1.03, 1.04,
+      1.05, 1.055, 1.05625, 1.056875.
+  D3  The frame. The canonical point is s ND5 (bd_common's XD5/sqrt2, whose H is the canonical D5, the (lepton, R-up)
+      Majorana condensate). There the R-up column of Phi (fd_common.PHI_U, the IU block of the 8) is the up-type doublet
+      and the R-down column (ID) the down-type one, as in the portals k_u, k_d at QD5. V_eff is PS-invariant (KTR6), so
+      at the race's polished vacuum x_vac (on D5's orbit, in some frame) the phi Hessian has the canonical point's
+      eigenvalues (KTR5) with rotated eigenvectors; the raw shares at x_vac are frame-dependent. The phi Hessian
+      (bd_common.hess80 on the 8 bidoublet coordinates) at a point has eigenvalues w_1 <= ... <= w_8 and eigenvectors U;
+      the up share of eigenvector j is the sum over IU of U_ij^2; the lighter doublet is eigenvectors 1-4.
+      - Frame-corrected up share u: the mean up share of the lighter doublet at the canonical point.
+      - Raw up share: the same at x_vac (as stored in the race's vacuum_extras, and recomputed here).
+      - The lighter doublet is up-type iff u > 1/2.
+      - Also reported: the IU and ID block minima, the relative gap (w_5 - w_4)/|w_8|, the Hessian's IU-ID block mixing,
+        and the tree portals' mixing_rel at t* (fd_common.portal_summary of K_phi at QD5).
+  D4  Deciding points: the D2 points whose lighter doublet at the untuned GW point (C2) is up-type by D3.
+      Informative points: kappa = 1.025 and 1.03 (the brief's), and 1.04 (added: it lies next to the kappa at which the
+      largest fermion mass equals the record's m_R, Part B). Every other D2 point gets C1-C2 only; any of them found
+      up-type by D3 is run in full and is deciding.
+
+PROCEDURE, PER KAPPA (tvr_check.py C <kappa> full|frame)
+  C1  The flow: from mu0 with M(0) = P_Phi, nodes at t = 0, -0.5, -1, ...; at each node the state (lam, Y, g, M, t) is
+      saved compressed to GW_SCRATCH/tvr_nodes/<kappa>/, and reported: R_D5, the portals, the plane, the M summary
+      (U_Phi = mean of M's Phi diagonal; the induced H blocks; the leaks; the closure residual against
+      span{P10, P6, P_Phi}), g, yM, yD and |lam|max (Part B). At the first node with R_D5 <= 0 (race_common.task_race's
+      decision value), D5's crossing t* (fd23_common.crossing_D5_fd from the node above: the race's Illinois secant) and
+      its state, saved.
+  C2  D5's GW point at mu* = e^(t*) without the mass: fd23_common.d5_point_fd along ND5 (bd_common.radial80; phi and H
+      Hessians). rho*, V*, s* = sqrt2 rho*. The frame (D3) at s* ND5 and at x_vac. NO-REF if radial80 finds no GW
+      minimum.
+  C3  The tuning, at mu*. U* = M(t*). B = the lighter doublet's block (IU if up-type by D3, else ID); k_B its portal at
+      t* (QD5, unit T); U_Phi(t*) as in C1.
+      - The tree estimate (TV C2's formula with the common mass): m_tree = -k_B rho*^2 / U_Phi(t*).
+      - The tuned m0 (deciding): the zero of f(m) = the lowest eigenvalue of block B of the phi Hessian at D5's radial
+        minimum (radial80 along ND5) of V_eff(t*) with M2 = m U* (one loop; induced H masses on). The procedure is
+        fd23_common.analyse_t B1-B2's: scan m = m_tree/8 x 2^n until f < 0, until f is undefined (radial80 finds no GW
+        minimum), or until |m| > M_CAP = 1. If the GW minimum disappears first, bisect between the last GW mass and the
+        first non-GW one, to 1e-6 relative, until a GW point with f < 0 is found (then go on) or the loss is located
+        (GW-LOST). Then bisection keeping f >= 0 (fd23_common._bisect_keep_positive) to 1e-9 relative.
+      - NO-TUNE if f(0) < 0, if m_tree is not negative (U_Phi <= 0 or k_B <= 0), or if f > 0 up to M_CAP.
+      - The tuned D5 point: d5_point_fd with M2 = m0 U*: rho_t, its depth depth_t = V - V0 (V0 = the one-loop value of
+        the masses at the origin), the phi and H Hessians (a local minimum iff bd_common's counts H_neg = phi_neg = 0 at
+        HESS_TOL), the frame at the tuned point (u_t, used for (b1)), the induced H mass on D5 m_D5 = ND5.M2.ND5 and the
+        term m_D5 rho_t^2 against |depth_t|, rho_t/rho* and depth_t/V*. GW-LOST if radial80 finds no GW minimum there.
+  C4  The doublet-only (Phi-only) vacuum: TV C4 with the common mass, and one change.
+      - At a scale t: couplings and M(t) from the saved node just above t by one partial RK4 step (tv_check.state_at).
+        m_Phi(t) = m0 mean diag M(t)[Phi]. d(t) = the minimum of V_4(0, phi) on the unit Phi sphere
+        (fd_common.phi_quartic_min), along the direction e(t). If m_Phi < 0 and d > 0: phi*(t)^2 = -m_Phi/(4 d), and the
+        tree depth is -m_Phi^2/(16 d).
+      - Its own scale t_phi solves g(t) = t - t* - ln(phi*(t)/(sqrt2 rho*)) = 0 (the same ratio of field to scale as D5's
+        GW point). tv_check C4's search: g at every saved node from mu0 down to t*, the first pair going down with g > 0
+        above and g < 0 or undefined below, bisection where g is undefined at the lower end, then an Illinois secant to
+        |g| < 1e-3. OWN-SCALE-ABOVE-MU0 (t_phi = 0) if g < 0 at mu0; NO-DOUBLET-VACUUM if g is undefined at mu0.
+      - The change: if g > 0 at every node down to t* (tv_check would clamp, t_phi = t*: OWN-SCALE-AT-OR-BELOW-MUSTAR),
+        the scan goes on below t*: first the flow's own saved node below t* (C1's last node), then new states from the
+        lowest saved state in steps of h = -0.5 (rk4M_step; states saved), until g < 0 or g is undefined; the same
+        bisection and secant then run in that bracket. OWN-SCALE-BELOW-FLOOR (t_phi = the last state) if the floor
+        t = -12 is passed first. Reason: the brief asks for the doublet vacuum at its own scale, and a dev run (below)
+        found it below mu*. The clamped value (g at t*) is reported beside it.
+      - Reported: the one-scale value at t*, and the one-loop V_eff's radial minimum along e(t_phi) at t_phi (radial80;
+        depth V - V0).
+  C5  The 80-field multi-starts on the tuned RG-improved potential (bd_common.arena80: batched L-BFGS of every start,
+      then L-BFGS-B polish; "bad" = a minimiser off D5's orbit, or any wall point, below the reference by more than
+      1e-9 of |depth_t|).
+      (i)  At mu*: Pot80(t*) with M2 = m0 U*. Reference: the tuned D5 point (its V; scale |depth_t|). Starts:
+           fd23_common.arena_starts_fd(x_t, ker, mu*) - bd_common's 120 arena starts scaled to |x_t|, TV part B's
+           (D5, down), (D5, up), (C4, down) and (C4, up) planes at phi shares 0.3 and 0.5 and |x| = 3, 10, 20, 40 and
+           80 mu*, and pure up-type, pure down-type and unitary Phi at 0.3-5 |x_t| - plus the doublet point at t*
+           (phi*(t*) e(t*), if it exists), the tuned D5 point x_t, x_t rotated by pi about an SU(2)_R generator, and the
+           race's vacuum x_vac rescaled to |x_t|.
+      (ii) At the doublet's own scale t_phi (if C4 gives one with a tree doublet vacuum): Pot80(t_phi) with
+           M2 = m0 M(t_phi). Reference: V0(t_phi) + depth_t (D5's tuned depth, at its own scale); scale |depth_t|.
+           Starts: arena_starts_fd(x_dbl, ker, mu_phi), x_dbl = phi*(t_phi) e(t_phi), mu_phi = e^(t_phi); plus x_dbl,
+           D5's GW point scaled to mu_phi (s* (mu_phi/mu*) ND5), and the tuned D5 point x_t.
+  C6  The label, with the depth ratio.
+      - GW-LOST: C3 finds the GW minimum lost before the lighter doublet is massless, or the tuned D5 point has no GW
+        minimum (the tuning destroys D5's GW point).
+      - NO-TUNE: as in C3 (an edge case the brief does not name; it fails (b2)).
+      - Otherwise collect the competitors deeper than depth_t by more than 1e-9 |depth_t|: the doublet's tree vacuum at
+        its own scale (C4) and the deepest bad minimiser of each multi-start (C5). If there is any, the deepest decides:
+        DOUBLET-DEEPER if it is a Phi-only state (bd_common.vacuum_label PURE-PHI, H share < 1e-6), OTHER-DEEPER
+        otherwise. The depth ratio is |its depth| / |depth_t|.
+      - Otherwise, if the tuned D5 point is not a local minimum (H_neg or phi_neg > 0): OTHER-DEEPER, with no competitor
+        located.
+      - Otherwise D5-STAYS, with depth ratio |doublet tree depth at its own scale| / |depth_t| (below 1).
+      - Per point: (b1) iff u_t >= 0.9; (b2) iff D5-STAYS.
+  (b) PASSES iff at some deciding point (D4) both (b1) and (b2) hold.
+
+CHECKS (each must pass; a failure is reported and stops the reading of the affected part)
+  KTR1 At every node shared with the race's stored nodes (at least two): R_D5, k_u, k_d and the plane's k equal the
+       race's to 1e-12 relative (the flow is the race's, unchanged).
+  KTR2 t* = the race's t_D5 to 1e-12.
+  KTR3 D5's GW point at t* along the canonical ray: V* and s* equal the race's polished vacuum's V and |x_vac| to 1e-7
+       relative.
+  KTR4 (part K, kappa = 1.05) One h = -0.5 step with the full mass matrix (rk4M_step, M(0) = P_Phi) against the block
+       masses (bd_common.rk4m_step, m(0) = (0, 0, 1)): (lam, Y, g) bitwise equal, and M = M2_of(m) to 1e-12.
+  KTR5 The phi Hessian's eigenvalues at x_vac and at the canonical point agree to 1e-6 relative (to the largest).
+  KTR6 (part K) PS invariance of the one-loop V_eff with a common mass (and its induced H masses), at t = -0.5 and
+       kappa = 1.05: rotations about the three SU(2)_R generators, two SU(4) generators and one SU(2)_L generator, by
+       0.4 and 1.3, of 3 random points leave V unchanged to 1e-11 relative.
+  KTR7 (part K) At mu0, kappa = 1.05: 8b k_u = 4 - 3 kappa, 8b k_d = kappa and the minimum of V_4 on the Phi sphere =
+       (g^2/16)(4 - 2 kappa) (the su(16) check's closed forms) to 1e-9; su16_check.PPHI = bd_common.PPHI exactly.
+
+EXPECTATION (recorded before the deciding runs; not deciding)
+  - The brief's [I]: (b) fails. The su(16) check's tree depth ratio is about 3 at kappa = 1.05 and grows toward 16/15;
+    in the full-density exchange's GW case the tuned doublet was at least 45 times deeper and the induced H mass killed
+    D5's GW point (TV part C).
+  - Mine, after the dev runs below: at the deciding points (expected 1.05 to 1.056875, from the race's portals), the
+    lighter doublet is up-type with u = 1 (no up-down mixing at the canonical point), D5's GW point survives the tuning
+    but at a small fraction of its depth (the induced H mass on D5 is positive, because U_D5 < 0 per unit m0 and the
+    tuning needs m0 < 0), and the doublet vacuum is deeper by a factor of order 10^2: DOUBLET-DEEPER. At the lower
+    informative points (1.025-1.04, longer running, larger induced H mass) GW-LOST is likely. So (b) fails and the S1
+    verdict is Q9GW-FAIL-B.
+
+PRE-FREEZE CODE TESTS (dev/; not cited; TVR_DEV=1, TVR_RUN=dev1 or dev2)
+  - Part K (dev/tvr_K_rundev1_output.txt): KTR7 8.2e-16 and P_Phi equal; KTR4 (lam, Y, g) bitwise equal, M against the
+    block masses 2.6e-18 (closure residual 9.8e-15); KTR6 8.7e-16.
+  - kappa = 1.056875, mode frame (a race point; dev/tvr_C_1.056875_frame_rundev1_output.txt): KTR1 0.0 on 5 nodes,
+    t* equal to the race's t_D5, KTR3 4.0e-14 (V) and 1.5e-14 (s), KTR5 6.5e-13. The tolerances were set from these:
+    KTR3 at 1e-7 and KTR5 at 1e-6, more than 20 times the largest displacement of the race's polish from its GW point
+    (vacuum "moved" <= 4.8e-9 in race_run2.json) and more than 1e6 times the prototype. Frame-corrected u = 1.000 (up)
+    against the raw 0.485 of the race's vacuum_extras.
+  - kappa = 1.053, mode full (off the race grid; run without the race checks; dev/tvr_C_1.053_rundev1_output.txt): the
+    whole pipeline. It showed g(t*) = +0.168 > 0, i.e. the doublet's own scale lies below mu*, which tv_check's C4 clamps
+    to t*. This led to C4's change. Run 2 (dev/tvr_C_1.053_rundev2_output.txt) checked a first version, which stepped
+    from the lowest saved node (t = -2.5) to t = -3.0 (g = -0.657) and converged at t_phi = -2.3808 = t* - 0.159. The
+    final version first evaluates the saved node below t*: dev/test_own_scale.py on run 2's saved states
+    (dev/test_own_scale_output.txt) found g(-2.5) = -0.125 and t_phi = -2.3814, the same within the secant's |g| < 1e-3.
+  - kappa = 1.035, mode full (off the grid; down-type path; dev/tvr_C_1.035_rundev1_output.txt): the lighter doublet is
+    down-type (u = 0); the scan's GW-loss branch ran (the GW minimum disappears at m0 = 0.52 m_tree with the
+    lighter-doublet eigenvalue still positive), exercising the GW-LOST path.
+  - The dev results at 1.053 and 1.035 informed the expectation above; no threshold of C3-C6 was changed after them (the
+    1e-9 depth tolerance and the 0.9 up share are the brief's).
+
+CONVENTIONS AND ORDER
+  Script tvr_check.py (parts K and C); logs tvr_<part>[_<kappa>]_run<k>_output.txt and results
+  tvr_<part>[_<kappa>]_run<k>.json in HERE/working/; node states in GW_SCRATCH/tvr_nodes/ (the dev runs' node folders
+  are deleted before run 1). Interpreter and threads as in Part A (the codex-runtime Python 3.12.14, numpy 2.5.3 from
+  scripts/_deps; 6 threads per process, at most 2 processes). Run 1's order: K; then two streams. Stream 1: 1.056875,
+  1.05625, 1.055, 1.05 (full). Stream 2: 1.04, 1.03, 1.025 (full), then 1.02, 1.01875, 1.018125 (frame). Tables:
+  tvr_tables.py (reads the results only).
+
+=== END OF FROZEN PREFIX ===
+--- 15 Nov 2026, AFTER RUN 1 (tvr_K_run1*, tvr_C_<kappa>_run1*, tvr_tables_output.txt) ---
+  N1 (commit status). Nothing in this folder is committed. The freeze rests on the pinned hash and the scratchpad
+     witness (q9gw_TVR_FREEZE_WITNESS.txt, 12:48:21); the code at the freeze is in dev/ (tvr_check_at_freeze.py,
+     tvr_tables_at_freeze.py; hashes in dev/freeze_file_hashes_TVR.txt).
+  N2 (run 1). K at 12:48-12:49; then two streams of 6 threads from 12:49:46: stream 1 (1.056875, 1.05625, 1.055, 1.05,
+     full) to 13:32:11, stream 2 (1.04, 1.03, 1.025 full; 1.02, 1.01875, 1.018125 frame) to 13:54:53. Every process
+     exited 0; C: had 25 GB free before every point. No script was edited after the freeze (tvr_check.py and
+     tvr_tables.py hashes unchanged after the run). KTR1-KTR7 pass at every point (KTR1 0.0; KTR2 exact; KTR3 <= 1.3e-13;
+     KTR5 <= 7.2e-12; KTR4, KTR6, KTR7 as in the dev run). No deviation from the protocol.
+  N3 (labels). Deciding (up-type lighter, u = 1.000): 1.05 DOUBLET-DEEPER 339.1; 1.055 DOUBLET-DEEPER 128.2; 1.05625
+     DOUBLET-DEEPER 108.6; 1.056875 DOUBLET-DEEPER 100.5; (b1) yes and (b2) no at all four. Informative (down-type
+     lighter, u = 0.000): 1.04, 1.03, 1.025 GW-LOST. Frame only (down-type, u = 0.000): 1.02, 1.01875, 1.018125. So (b)
+     FAILS. Not refereed.

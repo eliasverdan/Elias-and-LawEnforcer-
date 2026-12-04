@@ -1,0 +1,82 @@
+TEST TS-N1 - which direction the gauge loops prefer on the two-step line's light scalars. Main session, 12 Nov 2026.
+Part of scoping TS (../BRIEF.txt, screen S6). Written after reader R's report (../working/R_record.txt, item 0 of its
+hand-back: "The direction pass itself: UNCLEAR on the reduced carrier") and before any number below existed.
+
+1. Why
+- W1's direction result is for the full (10,1,3): tr M_V^4 is maximal on the D5 orbit (P0.1, THEOREM).
+- P0_RESULTS.md l.53-55: "tr M^4(D5) - tr M^4(S-inv) = 2y(6x - y)" (x = g4^2, y = gR^2): the neutral weak direction
+  beats the charge-breaking one only through the cross term with the colour factor. Below M_C the colour factor is
+  replaced by U(1)_{B-L} with its own coupling, and the record has no statement for the (1,1,3)_2 (R_record R8.4).
+- In a Gildener-Weinberg flow from a norm-only quartic, the gauge term of the one-loop beta functional along a unit
+  direction n is (3/2) tr M_V(n)^4 (W1 step 3). The direction with the largest tr M_V^4 loses its quartic fastest
+  on the way down, so gauge loops alone open it first.
+
+2. Model and conventions (fixed now)
+- Gauge group SU(2)_L x SU(2)_R x U(1)_{B-L} (colour acts trivially on the light scalars), couplings gL = gR = g,
+  and gB for the generator (B-L)/2, so that 1/g'^2 = 1/gR^2 + 1/gB^2 with Q = T3L + T3R + (B-L)/2.
+- Scalars as complex 2x2 matrices: Phi (bidoublet, B-L = 0), delta Phi = i(gL tL Phi - gR Phi tR);
+  Delta_L and Delta_R (traceless, B-L = 2), delta Delta = i g [t, Delta] + i gB Delta. t = sigma/2.
+  Norm: tr(Phi^dag Phi) + tr(Delta_L^dag Delta_L) + tr(Delta_R^dag Delta_R) = 1. 20 real components.
+- M^2_AB = 2 Re <delta_A phi, delta_B phi> (the record's convention, P0_PROTOCOL l.11), 7 generators.
+- Named points: NEUTRAL = Delta_R = e_21 (T3R = -1, charge 0); CB = Delta_R = sigma_3/sqrt2 (T3R = 0, charge 1);
+  PHI = Phi = e_11; and their parity images.
+- Closed forms claimed (to be checked by the script, not assumed): tr M^4(NEUTRAL) = 2 g^4 + 4 (g^2 + gB^2)^2;
+  tr M^4(CB) = 8 g^4 + 4 gB^4; difference = 2 g^2 (4 gB^2 - g^2).
+- Couplings. (a) at mu = m_R for m_R = 1e6, 1e8, 1e10, 3.236e10, 1e12, 1e13, 3.162e13, 4.518e13 GeV, from one-loop
+  Standard Model running of the record's inputs at M_t = 172.57 GeV (g1 0.46273 in SU(5) normalisation, g2 0.64764;
+  b1 = 41/10, b2 = -19/6): g = g2(m_R), and 1/gB^2 = 1/g'^2 - 1/g2^2 with g'^2 = (3/5) g1^2.
+  (b) at mu = M_C on the record's two-loop line (N/obstruction_audit_2026-10-28/working/U_work/
+  two_step_line_2loop_output.txt): g = gL of the table, gB^2 = (3/2) g4^2 with 1/alpha_4 the table's column.
+  (c) controls: g = gB = 1; and gB^2 = g^2/4 (the predicted tie) and gB^2 = g^2/8 (predicted reversal).
+
+3. What is computed
+For each coupling set: tr M^4 at the named points; the maximum of tr M^4 over the unit sphere from 300 random
+starts (gradient ascent on the sphere, two independent implementations of M^2: the matrix formula above and a real
+20-dimensional representation with explicit antisymmetric generators); for each maximiser: the norms of the three
+fields, |tr Delta^2| / tr(Delta^dag Delta) for the dominant triplet, and the number of massless vectors.
+
+4. Decision rule (fixed now)
+N1-NEUTRAL  at every set of (a) and (b), the largest value found equals tr M^4(NEUTRAL) to 1e-8 relative, and every
+            start that reaches it has |Phi|^2 < 1e-6, one triplet only (other triplet's norm^2 < 1e-6) and
+            |tr Delta^2|/tr(Delta^dag Delta) < 1e-5.
+N1-OTHER    at some set of (a) or (b) a point with larger tr M^4 exists: it is named.
+N1-VOID     the two implementations disagree beyond 1e-10, or a control of (c) fails (the tie or the reversal does
+            not appear as predicted, or the closed forms fail).
+Scope of the word: gauge loops only. Scalar and Yukawa loops and the full flow are a separate test (TS-N2), not
+frozen here.
+
+5. Prior
+N1-NEUTRAL 85 %, N1-OTHER 10 % (a mixed Delta_R + Delta_L or Delta + Phi direction), N1-VOID 5 %.
+
+==== RESULTS AND DEVIATIONS (after the freeze) ====
+Run 1, 12 Nov 2026 (tsn1_direction.py -> tsn1_direction_run1_output.txt; python 3.12.14, numpy 2.3.5; the output's
+first line carries this file's sha256 at run time, 961113270c80...6c71b2, the frozen value of TSN1_FREEZE_WITNESS.txt).
+
+RESULT: N1-NEUTRAL.
+- All 8 sets of (a) and all 7 sets of (b): the largest tr M^4 found equals the NEUTRAL closed form to 6e-16..1.4e-15
+  relative; 300 of 300 starts reach it; at the maximisers |Phi|^2 <= 8e-16, the smaller triplet's norm^2 <= 5e-16,
+  |tr Delta^2|/tr(Delta^dag Delta) <= 3e-8; 4 massless vectors (SU(2)_L x U(1)_Y). No other stationary value was
+  reached from any start, so on this sphere tr M^4 has no second local maximum at these couplings.
+- Margin: 4 gB^2 - g^2 = +0.56 (m_R = 1e6 GeV) to +1.64 (4.518e13 GeV) at mu = m_R, +1.23 to +1.63 at mu = M_C.
+  tr M^4(NEUTRAL)/tr M^4(CB) = 1.32 to 1.59. The two bidoublet points have 0.066-0.236 of the maximum over the 15 sets
+  (corrected after a check of every set; the first wording, "0.07-0.10", was read off one set).
+- Closed forms hold to 1e-15: tr M^4(NEUTRAL) = 2 g^4 + 4 (g^2 + gB^2)^2, tr M^4(CB) = 8 g^4 + 4 gB^4.
+- Controls: g = gB = 1: NEUTRAL (18, all starts). Tie gB^2 = g^2/4: NEUTRAL - CB = 0 and the maximisers span
+  |tr Delta^2|/tr(Delta^dag Delta) up to 1 (the whole triplet family ties). Reversal gB^2 = g^2/8: the maximum is CB
+  (8.0625 against NEUTRAL 7.0625). The two implementations agree to 1.3e-15; the analytic gradient agrees with
+  finite differences to 1e-10.
+
+Deviations.
+D1 (performance). Section 3 says "gradient ascent ... two independent implementations of M^2". The ascent uses the
+   analytic gradient of the real representation (implementation 2); the matrix formula (implementation 1) is used
+   for the starting value, the named points, 20 random points per set and the gradient check. The first draft of
+   the script used finite differences of implementation 1 and would have taken hours; it was changed before any
+   run. No run with the first draft exists.
+D2. Section 2 (a) lists m_R = 4.518e13 GeV, the one-step corner; (b) has no row for it because the record's table
+   stops at 3.162e13.
+
+Reading [I]. The record's formula for the decuplet, 2y(6x - y), becomes 2 g^2 (4 gB^2 - g^2) below M_C, the same
+expression with gB^2 = (3/2) g4^2. Reader L found the published one-loop term 16 pi^2 beta(rho_2) = 3 gR^2 (gR^2 -
+4 gBL^2) + ... (working/L_literature.txt, L2; read through an HTML converter): the same combination. Scope: gauge
+loops alone. The Majorana Yukawa enters with the opposite sign (L2, reader's arithmetic), and the scalar loops and
+the full flow are not in this test.

@@ -1,0 +1,77 @@
+TEST PT-A2 - does the aligned Hermitian form fit the flavour data, in every discrete class? (16-17 Nov 2026)
+===========================================================================================================
+Author, 16 Nov, after the referee read of NOTE.md: "let's do the next steps and see if it survives".
+Written before any fit of this test. N = spectral_route_2026-09/notes.
+
+WHY
+ Test PT-A (PROTOCOL_PTA.txt) reported that the aligned form fails. The referee showed that the search covered one
+ discrete class only, and found in another class a fit with chi2 5.93 (normal ordering, 16 parameters for 18
+ observables), from one seed of four, outside a protocol (working/REFEREE.txt M1; DISPOSITIONS.txt M1).
+ This test is NOT blind: that point is known. What is tested is whether a frozen, wider search confirms it.
+
+THE FORM (as PROTOCOL_PTA.txt, "aligned Hermitian")
+ M_d = H + F + iG',  M_u = r(H + sF + i t_u G'),  M_e = H - 3F + i t_e G',  M_D = r(H - 3sF + i t_D G'),
+ m_light = c_II F - c_I M_D F^-1 M_D^T.  H, F real diagonal; G' real antisymmetric; r > 0, s, t_u, t_e, t_D real.
+ 16 parameters, 18 observables. Mass matrices Hermitian, theta_tree in {0, pi} (the sign of r, which changes nothing
+ else), [H, F] = 0, so the leading-log one-loop regeneration of NOTE section 8 vanishes identically.
+
+THE DISCRETE CLASSES [A]
+ Transformations that keep the form are real orthogonal family rotations that keep H and F diagonal (permutations and
+ sign flips of families) and the overall sign (H, F, G') -> -(H, F, G'). They leave two things fixed:
+  (1) the signature of H up to overall sign: sigma = (+,+,+) or (+,+,-). Which family carries the minus sign is a
+      relabelling (the engine's bounds are the same for the three families), so one representative is run.
+  (2) the relative sign of the type-II and type-I terms, sII = -1 or +1. With complex Yukawa matrices a field phase
+      removes it; with real ones it is physical (Test Y ran both for its real-VEV variant). PT-A and the referee ran
+      sII = -1 only. This second class is my addition; nobody has looked at sII = +1 in this form.
+ So four classes: (sigma, sII) in {+++, ++-} x {-1, +1}. PT-A covered (+++, -1); the referee's fit is in (++-, -1).
+ The lepton mirror (t_e, t_D -> -t_e, -t_D; delta_PMNS -> 360 - delta) is a symmetry of every class: phases are
+ reported up to it and the phase is not used as a criterion in normal ordering.
+
+ENGINE
+ Test Y's (scripts/ty_common.py), read-only, its interpreter and thread pins; working/pt_models.py premise 'HA';
+ working/pta2_models.py adds the signs of H; sII is the engine's option. Data: the engine's (NuFIT 6.0 with SK), at m_R.
+ Scales: the record's windows ('programme') unless said.
+
+STAGES
+ 1. Global search, BUDGET_PRIMARY (800 starts), 11 workers.
+    Normal ordering: four seeds per class, seeds 9601-9604 + 10 x class index (classes in the order
+    (+++,-1), (++-,-1), (+++,+1), (++-,+1), index 0-3). Inverted ordering: two seeds per class, 9701-9702 + 10 x index.
+ 2. Basin hopping (6 rounds; from the 10 best, 20 perturbations each at scales 0.02, 0.05, 0.2, 0.5, 1.0; 600
+    evaluations; then 3000 on the best five), hop seed 20261117.
+    Normal ordering: in each class, from the best admissible point of the best stage-1 seed and from that of the
+    second-best seed. Inverted ordering: in each class, from the best admissible point.
+ 3. For each normal-ordering class whose stage-2 best is not POOR, two more hops from that best:
+    (a) scale windows released (scales 'free');
+    (b) record windows, with sin^2 theta_12 replaced by 0.3088 +- 0.0067 (NuFIT 6.1 with JUNO, as quoted by a secondary
+        source; the official table could not be read; every other datum left at NuFIT 6.0). PARTIAL update, labelled so.
+
+WORDS (fixed here; Test Y's labels: GOOD chi2 <= 4 and max pull < 2; ACCEPTABLE chi2 <= 9 and max pull < 3)
+ Per ordering, from the best admissible point over all classes after stage 2, record windows, NuFIT 6.0:
+   PT-A2 FITS    GOOD or ACCEPTABLE, and every Yukawa coupling of the completion below at most sqrt(4 pi)
+   PT-A2 FAILS   otherwise
+ If FITS, in the class of the best point:
+   REPRODUCED    the two stage-2 hops (from different seeds) end within 0.5 in chi2 of each other, with lightest
+                 masses within 10 % and phases within 5 degrees up to the mirror
+   SINGLE-BASIN  otherwise
+ Stage 3 gives no word; reported: chi2 and label with free scales; chi2 and label with the 6.1 theta_12 datum.
+ "Survives" in the author's sense = FITS and REPRODUCED in normal ordering and at least ACCEPTABLE under 3(b).
+ Anything less is reported as it falls; FITS + SINGLE-BASIN is an indication, not a result.
+
+REPORTED FOR EVERY NON-POOR FINAL POINT
+ The 16 parameters; all 18 pulls; lightest mass, delta_PMNS (and mirror), m_bb, heavy masses, type-II share;
+ Hermiticity, [H, F], theta_tree; the Jacobian rank of the 18 pulls; whether the point sits on a window edge
+ (v126 within 1 % of an end of its window, v_t within 1 % of an end of its band); Yukawa couplings in the one-bidoublet
+ completion (A_u = k_u Y + k_d Yt, A_d = k_d Y + k_u Yt with k_u = r k_d, and the same for the (15,2,2) with
+ s_u = r s s_d, s_d = v126; k_d at its largest value allowed by the doublet sum rule): largest singular values.
+ Also: which classes fit at all, since a class that fits only for one sII or one sigma is information.
+
+WHAT THE OUTCOMES WOULD MEAN
+ Survives: a 16-parameter form with theta-bar = 0 at tree level and no leading-log regeneration fits 18 observables.
+  Still owed then: a referee; the second-order log and two-loop size at the point; a reason for [H, F] = 0 (nothing
+  known protects it, so without one the alignment is a declared condition and the input count does not drop).
+ FITS but SINGLE-BASIN, or fails 3(b): an indication only; said as such.
+ FAILS: the referee's point is not confirmed under a frozen search; section 11 of the note is corrected again.
+ My expectation, written now: (++-, -1) reaches chi2 near 5.9 in normal ordering; I do not know whether the wider
+ search finds anything lower, what sII = +1 does, or whether 3(b) holds (the referee's guess: near the chi2 = 9 line).
+
+----- marker: everything above this line is frozen -----

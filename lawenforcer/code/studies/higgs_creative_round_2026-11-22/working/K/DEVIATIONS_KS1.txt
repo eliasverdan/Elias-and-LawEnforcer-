@@ -1,0 +1,22 @@
+K-S1 DEVIATIONS (each written before the run it affects; the frozen protocol is unchanged)
+
+D1 (22 Nov 2026, after run 1 of Stage 2, before run 2). The stop rule in ks1_run.py did not implement the protocol.
+ - Protocol s.2: "FEASIBLE: the multistart finds nothing below -1e-9."
+ - Run 1's loop dropped a violating minimum if it lay within overlap 0.999 of an existing cut. It declared FEASIBLE
+   whenever no new cut remained, even with minimum W < -1e-9.
+ - Effect on each solution:
+   - Solution 2 (GL-HS B1) stopped at iteration 6 with minimum W = -5.6e-6. It was declared FEASIBLE, which the
+     protocol does not allow. Its Stage 3 numbers were computed on that not-quite-feasible point.
+   - Solution 0 was stopped by hand at iteration 5, before reaching the same state.
+   - Solution 1 is unaffected: minimum W = -4.9e-17 at iteration 0, with no cut needed.
+ - Fix:
+   - FEASIBLE now requires minimum W >= -1e-9.
+   - Every violating minimiser is added as a cut, unless it repeats an existing cut to within 1 - 1e-9 in overlap.
+     Such a repeat cannot be a violator, since the LP holds W >= 1e-7 at every cut.
+ - Runs:
+   - Solutions 0 and 2 are rerun as run 2.
+   - The run-1 outputs are kept, renamed with the suffix _D1.
+   - Solution 1's run-1 record stands.
+
+Erratum (22 Nov 2026, from REFEREE_HC S7; the text above is unchanged): solution 0's run 1 completed iterations 0-6
+before it was stopped by hand, not 5 (ks1_stage2_0_run1_output_stopped_D1.txt). Nothing else changes.

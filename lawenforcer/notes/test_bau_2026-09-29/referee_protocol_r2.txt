@@ -1,0 +1,260 @@
+REFEREE REPORT ROUND 2 (final) -- protocol and numerics referee (29 Sep 2026)
+Scope: the version the coordinator is installing: envelope overlap fix with the K-dependent overlap set
+(M_i/M_j < 10 OR K_i < K_OVL = 3), K11 with 120 cases, diagnostic (c) with c_prox and B, phantom ON in the fast
+objectives, T_g band x/1.4, DL2 at I > 1 with exp(-I) folded symmetrically.
+Blindness: in round 2 this referee computed nothing on T0 inputs; all r2_*.py scratch scripts use generic inputs.
+Status of the code check: PENDING. At ~14:50 the repository still held the 13:40 protocol and scripts, so this verdict
+is on the design as the coordinator described it. The blocking item is design-level. Once the new files are installed,
+the implementation check covers: the per-entry envelope in exact_from_mhat, the positive/negative split in stage_multi,
+the overlap set, K11 (120 cases), diagnostic (c), the fast-objective phantom, T_g and DL2.
+
+==========================================================================================================================
+VERDICT: NOT READY TO FREEZE - one blocking item, with a one-line fix. The K-dependent overlap set keys on the producer's
+TOTAL K_i. The sign cancellation that defeats the sequential scheme is per flavour component, and it depends on the
+component's own washout K_ia = P0_a K_i. With the criterion applied per kappa entry (K_ia < 3) and K11 extended to
+P0 < 1: READY TO FREEZE.
+==========================================================================================================================
+
+BLOCKING
+--------------------------------------------------------------------------------------------------------------------------
+X-1 Small-P0 components of strongly coupled producers escape the envelope.
+    Setting: zero initial abundance (H2), producer with total K_i >= 3 (outside "K_i < 3"), mass ratio >= 10 (outside
+    "< 10"), and a flavour component with small own-washout fraction P0. The sequential value underestimates the coupled
+    common-z value [verified: r2_flavour, r2_flavour2, generic two-state equations as in K11, with the component washed
+    by P0 W_i and by the partner]:
+      K_i = 3, P0 = 1e-3 (K_ia = 0.003): seq/coupled at K1a = 1/3/10:
+        - r = 10: 0.27 / 0.11 / 0.033;
+        - r = 15: 0.54 / 0.28 / 0.10;
+        - r = 20: 0.73 / 0.47 / 0.21;
+        - r = 30: 0.90 / 0.75 / 0.47.
+      K_i = 10, P0 = 1e-3: 0.58 / 0.31 / 0.11 (r = 10) and 0.97 / 0.92 / 0.77 (r = 30).
+      K_i = 30, P0 = 1e-3: 0.81 / 0.58 / 0.28 (r = 10).
+      K_i = 3, P0 = 1e-2: 0.78 / 0.54 / 0.25 (r = 10).
+      Thermal initial abundance: 0.99-1.00 (no issue).
+    At r = 10 two of these cases (K_i = 3, P0 = 1e-3, K1a <= 1) even lie above the no-partner-washout value b_i.
+    So a stage contribution can be underestimated by up to ~30x outside the set. A FAIL (R_hi < R_thr/3) in H2 is then
+    not certified whenever the dominant production sits in a weakly self-washed flavour, which is the standard route of
+    flavoured leptogenesis.
+    The coordinator's K11 result "outside the set, sequential/coupled in [0.5, 1.01]" is correct but covers only P0 = 1,
+    where the component's own washout equals the total.
+    FIX:
+    - apply the overlap criterion per kappa entry (and per diagonal entry of the coupled blocks) with the entry's own
+      washout: an entry of stage i overlaps every lighter staged j with M_i/M_j < 10 OR K_ia < K_OVL (= 3). For the
+      unflavoured U entry, K_ia = K_i;
+    - extend K11 with K_i in {3, 10}, P0 in {1e-2, 1e-3}, r in {10, 30}, K1a in {1, 3, 10}, both initial abundances,
+      requiring containment in the envelope.
+    Every failing case above has K_ia <= 0.03, far below 3, so the per-entry rule covers them all.
+
+IS THE K-DEPENDENT ENVELOPE ADEQUATE?
+--------------------------------------------------------------------------------------------------------------------------
+- Construction: yes. For each part, the external washout factor lies between full and none, so the positive/negative-
+  part envelope is rigorous per flavour component and along flavour-diagonal chains. It therefore contains the coupled
+  value of every two-state case, including all of mine [inferred from the construction, not computed here; the
+  coordinator's 84/84 agrees].
+- Coverage in K: adequate for single-flavour producers. The drafted "K_i < 3" plus ratio < 10 covers all my P0 = 1
+  cases that underestimate by more than 2x. Beyond it, sequential/coupled >= 0.64 in my table (zero, r = 30, K2 = 0.1,
+  K1a = 30 is the worst, and K2 = 0.1 < 3 is inside the set anyway).
+- Coverage in flavour: not adequate as drafted (X-1). The criterion must use K_ia, not K_i.
+- Non-blocking caveat (unchanged from my earlier round-2 note): with U/2F coherences the unit-entry response is a convex
+  quadratic in sqrt(w). The upper edge of positive parts is rigorous; the lower edge, and the upper edge of negative
+  parts, can be undershot. Remedy: a third evaluation point, or the F >= 0 fallback.
+
+OTHER ROUND-2 CHANGES (as described): no blocking issue.
+- Diagnostic (c) with c_prox and B separates calibration from bracket width (this fixes my earlier concern).
+- Phantom ON in the fast objectives aligns the search with the bracket.
+- The T_g band x/1.4 and DL2 (I > 1, exp(-I) folded symmetrically into R_lo/R_core,lo or R_hi/R_core,hi by sign)
+  are physics choices with no numerical objection. Folding by sign keeps K8's conjugation symmetry.
+
+==========================================================================================================================
+SUPERSEDED FIRST PASS OF ROUND 2 (review of the 13:40 repository version; kept for the record)
+Reviewed: SR/RESULTS_2026-09-29_testBAU_baryogenesis.md (v3, 527 lines, 13:40), SR/scripts/bau_common.py, bau_controls.py,
+bau_run.py (13:40), NOTES/fix_log.txt (A-E); plus the coordinator's drafted overlap fix and the physics referee's round-2
+changes as described in the coordinator's message (not yet in the repository).
+[verified: ...] = checked by reading the file or running code; [inferred] = reasoning only.
+Blindness: in round 2 this referee computed nothing on T0 inputs. The scratch scripts r2_*.py (listed at the end) use
+generic inputs or bau_common's stage solver on generic K.
+
+==========================================================================================================================
+VERDICT: NOT READY TO FREEZE (repository version) - two blocking items, both in the stage-overlap bracket of sec. 3.
+The coordinator's drafted fix resolves the first; it needs one extension (a wider overlap window) to resolve the second.
+With that extension installed, K11 widened as below, and the full control suite re-run on the final code: READY TO FREEZE.
+All my round-1 findings are otherwise implemented correctly in both text and code (section C).
+==========================================================================================================================
+
+A. BLOCKING
+--------------------------------------------------------------------------------------------------------------------------
+B-1 (a FAIL in H2 is not certified). The per-stage bracket [c_i, b_i] of sec. 3 (L378-385; bau_common L1297-1307)
+    does not contain the coupled truth when production has zero initial abundance and the producing state is weakly
+    washed out. Sec. 3 states "the truth lies between c_i and b_i", but it does not hold there.
+    - Where it fails: in 11 of 30 generic two-state cases (the equations of bau_controls.overlap_case) the coupled value
+      lies above b_i:
+      - r = 3, K2 = 0.01-0.1;
+      - r = 10, K2 = 0.01-0.03.
+    - How badly: worst at r = 3, K2 = 0.01, K1a = 3, where b_i/coupled = 0.013, i.e. the truth is ~75x the "upper
+      bound" [verified: r2_overlap, re-checked with a longer z_end in r2_overlap3].
+    - Why: zero-initial production changes sign (negative during inverse decays, positive during decays). The lighter
+      state's washout removes more of the early negative part, so switching that washout off is not an upper bound.
+    - Thermal initial abundance: all 30 cases are inside (production is one-signed).
+    - Why K11 misses it: it tests only K2 = 10 (bau_controls L638-652).
+    - Consequence: R_hi can undershoot, so a FAIL or SEARCH-LIMITED in H2 can hide a passing point. A weakly washed-out
+      producer with a large type-II asymmetry is not excluded on the card.
+    Fix: the coordinator's drafted stage split plus envelope, with the new 48-case K11 (adequacy in section B).
+
+B-2 (the overlap window is too narrow for weakly washed-out producers). Beyond the ratio-10 cut (OVERLAP_RATIO = 10,
+    L1299) the sequential c_i is used alone, and it underestimates the coupled value [verified: r2_overlap4,
+    seq/coupled at K1a = 10 (30)]:
+    - zero initial abundance, r = 30:
+      - K2 = 0.003: 1.5e-3 (8e-7);
+      - K2 = 0.01: 0.039 (0.008);
+      - K2 = 0.03: 0.33 (0.13);
+      - K2 = 0.1: 0.85 (0.64).
+    - zero initial abundance, r = 100:
+      - K2 = 0.003: 0.079 (0.026);
+      - K2 = 0.01: 0.59 (0.32);
+      - K2 >= 0.03: >= 0.85.
+    - thermal, r = 30:
+      - K2 = 0.003: 0.47 (4.7e-4);
+      - K2 = 0.01: 0.88 (0.60);
+      - K2 >= 0.03: >= 0.91.
+    - thermal, r = 100: >= 0.94 everywhere.
+    The drafted envelope applies only below ratio 10, so these cases stay unbracketed.
+    FIX:
+    - apply the envelope to every lighter staged state with M_i/M_j < max(10, 30/sqrt(K_i)); this covers every case above
+      with seq/coupled < 0.5 [verified against the table];
+    - add to the new K11 the cases r in {30, 100} with K2 in {0.003, 0.01}, both initial abundances, with the same
+      containment criterion.
+    With a strongly washing partner this widens R_hi further (see S5).
+
+B. IS THE DRAFTED OVERLAP FIX ADEQUATE?
+--------------------------------------------------------------------------------------------------------------------------
+Yes for its stated rationale, once B-2's wider window is added.
+- Positive and negative parts are each washed by an external factor that lies pointwise between full and none, so the
+  envelope [w kp + kn, kp + w kn] is rigorous for a single flavour component and for the flavour-diagonal (3F) chain.
+  It contains every coupled value of r2_overlap by construction. It reduces to [c_i, b_i] for one-signed (thermal)
+  production.
+- One caveat, where coherences are involved. In U and 2F stages, and chains whose later projections read coherences
+  (U -> U, 2F -> 3F with unequal flavour washouts), the response to a unit entry is not linear in the partner's washout
+  w'. It is a convex quadratic in s = sqrt(w'): F(s) = a s^2 + b s + c with a >= 0, because the maps are positive.
+  - Hence the upper edge of a positive part, max(F(s_f), F(1)), is rigorous.
+  - But the lower edge of a positive part, and the upper edge of a negative part, can be undershot at an interior s*.
+  - F >= 0 bounds the damage [inferred; not tested].
+  - Cheap remedy: evaluate the unit-entry response at a third value (s = (s_f + 1)/2), fit the quadratic exactly (one
+    partner) and use its extremes on [s_f, 1]. Otherwise use F >= 0 as the rigorous fallback.
+  - Or add a K10-style test (U -> U -> 3F geometry with an interfering later direction) showing the effect is below the
+    tolerance.
+  - This is not blocking for FAIL, where the relevant edge is the positive parts' upper edge. It matters for the
+    conservativeness of PASS when a negative part is large, i.e. weak zero-initial producers.
+
+The physics referee's round-2 changes, as described:
+- The B1 diagnostic (c) (c_prox = pct95 max(R_c, R_c,ph)/J_fail; width B = pct95 R_hi/max(...); pass iff c_prox <= 3
+  and c_prox B max J_fail < R_thr/3) removes a defect of the repository version. There, c_cal = pct95 R_hi/J_fail mixes
+  the bracket width into the calibration gate, so "c_cal <= 3" could fail on width alone. Adequate.
+- Phantom ON in the fast search (J_fail = max over OFF/ON) aligns the fast objective with the bracket. Adequate.
+- The T_g band narrowed to x/1.4, and the DL2 threshold 1 with exp(-I) folded into R_lo, are physics choices. No
+  numerical objection: exp(-I) lowers R_lo only, which is conservative for PASS.
+
+C. ROUND-1 FINDINGS: IMPLEMENTATION CHECK (text and code of the repository version)
+--------------------------------------------------------------------------------------------------------------------------
+- A1 hash: OK.
+  - Text L120-123.
+  - protocol_prefix_hash hashes the raw bytes up to and including the marker.
+  - The marker occurs exactly once and the file is pure ASCII [verified].
+  - EXPECTED_PREFIX_SHA is still 'TO-BE-SET-AT-FREEZE' (set it at the freeze).
+- A2 BROKEN, frozen tolerances, workload: OK (rules 7, 9; require_controls gate on run, prefix and all of K0-K16).
+- A3 environment: OK.
+  - ENV_PINS are set before numpy is imported and checked in K0; bytecode writing is off.
+  - The ASCII-only output replaces PYTHONIOENCODING (acceptable).
+- A4 seeds: OK.
+  - Formula as in text [verified L1402-1404]; Sobol uses rng=default_rng(seed) [verified L1399].
+  - A/B streams cannot overlap (max offset 179151 < 500000).
+  - The calibration seed + 7 cannot equal another class's seed.
+- A5 script hashes: OK (startup records the sha256 of sys.argv[0] and of bau_common).
+- A6 K0 paths: OK, including the NuFIT NO and IO rows (DIP's IO keys equal OSC['IO'] [verified]).
+- B2-B5 blindness inventory: OK (sec. 0.3 table; my card computations listed; thresholds disclosed).
+- C2/E6 threshold: OK (R_THR = 6.00/6.12 throughout). C3 IO masses: OK (DIP's construction). C4 single scale: OK
+  (stated).
+- D1 charts: OK.
+  - For real vt > 0 the chart ends at w sigma_1^2/4 (1 - 1e-9). The margin gives disc/b^2 = 4e-9, safely above rounding
+    [inferred].
+  - vt < 0 always exists; V6 uses the window chart. The exact evaluation re-maps with the mpmath sigma_1.
+- D2/D3/D4: OK.
+  - Identical staging (M/T_c <= 30) and z0 in both evaluators.
+  - (K, z0) table with a cubic spline in z0; washout analytic via the log-omega spline.
+  - Tables to log10 K = 6 and log10 P0 = -10; out-of-domain samples counted.
+  - Minor: the fast tables use z_end without the sphaleron cap, so they differ from the exact stages only for
+    M_i < 1.3e4 GeV (the calibration absorbs this).
+- D5 phases: OK (rho, sigma = pi u; rho_L, sigma_L = 2 pi u).
+- D6 polish: OK (+-0.05 simplex in chart coordinates, fatol from the start value, finite penalty counted).
+- D7/E2 diagnostics: implemented as written in the repository. The (c) defect is fixed by the pending B1 change.
+- D8 V5: OK (sizes (12, 4, 2, 4, 1), Mezzadri Haar, own seeds per draw).
+- E3 TUNED: OK (Delta = max c_k, threshold 10, RV-TUNE100; Delta = 1 exactly for vt > 0).
+- E4 hierarchy: implemented as specified (relevance-weighted, ratio 3, unstaged partners included, RV-HIER10). Its
+  protection rests on the overlap bracket, hence B-1 and B-2.
+- E5 EMPTY, E7 MARGINAL, E8 wording, E9 mpmath re-check (counted in summarise): OK.
+- F1/G3: OK (unitary_mp re-orthonormalises at dps 40; K2(a) at 1e-25).
+- F2/F3: OK (z_end = min(max(100, 20/sqrt K), M/T_sph)). The K13 targets match my check: with this z_end, zero-initial
+  kappa equals 9 pi^2 K^2/64 to 0.1 % at K = 1e-5, 1e-4 and thermal kappa is 1.0000.
+- F4 K6: OK (as proposed). My DIP-literal value is 4.3e-5 from the target (tolerance 5e-4). The physical mapping
+  differs by 0.7-11 % at fixed phases.
+- F5-F12: OK (K4 names its tables and uses a mixed tolerance; K3 names h and conjugates mhat^II as a whole; K2(c) uses
+  the Takagi-frame metric; K1 has the extra cases; K5 states its assignment; K7 has the U tests; K8 covers all classes
+  and both evaluators; K9-K16 are added). K11 is too narrow: B-1, B-2.
+- G2 text: OK.
+- H budget: stated; the power-throttling opt-out changes scheduling only.
+- I1 S_u = +1: OK (0.1, 1.2). I2 EFT: OK (Antusch-King f, M_Delta band, M/w reported). I3: re-modelled by the physics
+  fixes (T_g history, gauge dilution). I5, I6, I7: OK (V3 label in the verdict line [verified bau_run L164-169]).
+
+D. NON-BLOCKING SUGGESTIONS
+--------------------------------------------------------------------------------------------------------------------------
+S1 stage_multi does not check sol.success (bau_common L843). Radau succeeded in 72 of 72 generic calls, including K = 1e6
+   with 51 components and a coupled 3F block [verified: r2_radau], so the risk is low. Still, raise on failure rather
+   than silently using a truncated solution.
+S2 bau_run: a worker exception aborts pool.imap_unordered and nothing is saved (ctx.save runs only at the end). Write
+   each finished job's result to a per-run checkpoint file, so that a crash hours in is diagnosable.
+S3 IMPLEMENTATION_CHOICES says the tables are "interpolated bilinearly in asinh(kappa/1e-10) over the log coordinates".
+   The (K, z0) table is a cubic spline in z0: update the string (it is printed in every log).
+S4 Re-run the full control suite and a pipeline dry run on the FINAL code (with the overlap fix, B-2 and the physics
+   changes). The frozen scripts should differ from the dry-run scripts only in EXPECTED_PREFIX_SHA.
+S5 FAIL reachability (interpretation, decide knowingly). The envelope's "none" end removes a strong partner washout
+   entirely.
+   - Thermal: at r = 10, K2 = 1, K1a = 10 the bound is 1.2e5 x the coupled value; at r = 3 it is ~1e4 [verified:
+     r2_overlap].
+   - With 36-59 % of accepted T0-P branch-points having an adjacent mass ratio < 10 (round-1 coverage), any exact point
+     with a strongly washed overlap and an unwashed production above R_thr/3 sets R_hi >= R_thr/3.
+   - Calibration points are random, so this is likely. FAIL then becomes practically unreachable, and a clean negative
+     would read THEORY-LIMITED (or SEARCH-LIMITED through the width factor B).
+   Options:
+   (a) replace the "none" end by the coupled common-z solve (K11 machinery) for single-partner, flavour-diagonal cases;
+   (b) keep it, add a THEORY-LIMITED reason "overlap" (R_hi >= R_thr/3 only through the envelope), and print a rule
+       variant computed with the sequential values alone;
+   (c) at least lower the T0-P FAIL prior (35 %).
+S6 Optional: K0 could also compare |V_CKM| from the typed angles with T0.primary.NO.setting.VL_abs (1e-12).
+
+Scratch scripts (session scratchpad, generic inputs): r2_overlap.py (+ r2_overlap_fn.py, r2_overlap3.py; the in-window
+bracket test), r2_overlap2.py and r2_overlap4.py (beyond the ratio-10 cut), r2_radau.py (Radau status at extreme K).
+Their outputs are the *_output.txt files of the same names.
+
+WORKING NOTES (appended as the review proceeds)
+[verified: scratchpad r2_overlap.py, GENERIC inputs, the equations of bau_controls.overlap_case with z_end long enough
+ for the decays] For ZERO initial abundance and a weakly washed-out producer, the coupled two-state solution lies OUTSIDE
+ the per-stage bracket [c_i (sequential), b_i (no-overlap-washout bound)] in 11 of 30 cases: r = 3 with K2 in
+ {0.01, 0.03, 0.1} (K1a 0.3-3, and K1a 10 for K2 <= 0.03), r = 10 with K2 = 0.01 (K1a 0.3, 3) and K2 = 0.03 (K1a 0.3).
+ Worst: r = 3, K2 = 0.01, K1a = 3: bound/coupled = 0.0134, i.e. the coupled value is ~75x the "upper bound".
+ Cause: zero-initial production changes sign (inverse-decay phase negative, decay phase positive); the lighter state's
+ washout removes more of the early negative part, so removing that washout is not an upper bound. For THERMAL initial
+ abundance every case is inside (production is one-signed). K11 tests only K2 = 10 and cannot see this.
+[verified: r2_overlap3 (z_end >= 150 in the light state's z)] the 11 in-window failures are unchanged; the earlier
+ r2_overlap2 rows at r = 30, 100 were truncated (the coupled integration ended at z1 = z2_end/r) and are superseded by
+ r2_overlap4.
+[verified: r2_overlap4] beyond ratio 10 (sequential used alone): seq/coupled down to 1.5e-3 (zero, r 30, K2 3e-3, K1a 10),
+ 0.039 (zero, r 30, K2 0.01, K1a 10), 0.079 (zero, r 100, K2 3e-3, K1a 10), 0.47 (thermal, r 30, K2 3e-3, K1a 10);
+ >= 0.85 for K2 >= 0.1 at r >= 30 and >= 0.94 thermal at r = 100.
+[verified: r2_radau] 72 solve_ivp calls of bau_common.stage_multi (log10 K in {-6,-3,0,3,5,6}, 51 P0 components, z0 up to
+ 30, coupled 3F block): all status 0.
+[verified: r2_flavour, GENERIC inputs] Flavoured components with a small own-washout fraction P0 in a STRONGLY coupled
+ producer (total K_i >= 3, i.e. outside the coordinator's K-dependent set "M_i/M_j < 10 OR K_i < 3"), zero initial
+ abundance, partner washing that flavour with K1a: at r = 10 the sequential value c underestimates the coupled value:
+ K_i = 3, P0 = 1e-3 (K_ia = 0.003): c/coupled = 0.55 (K1a 0.3), 0.27 (K1a 1), 0.11 (K1a 3); K_i = 10, P0 = 1e-3:
+ 0.82, 0.58, 0.31; K_i = 3, P0 = 1e-2: 0.92, 0.78, 0.54. At r = 30 the worst is 0.75 (K_i = 3, P0 = 1e-3, K1a = 3).
+ The coordinator's K11 statement "outside the set, sequential/coupled in [0.5, 1.01] (r >= 10, K2 >= 3)" holds for
+ P0 = 1 only; the relevant washout for the sign-cancellation is the component's own K_ia = P0 K_i, not K_i.

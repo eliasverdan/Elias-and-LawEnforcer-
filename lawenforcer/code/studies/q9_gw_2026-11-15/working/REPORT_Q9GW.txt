@@ -1,0 +1,291 @@
+REPORT - Test Q9-GW (Agent R), 15 November 2026
+Status: COMPLETE (15 Nov 2026, 14:00). Not refereed. S1 verdict: Q9GW-FAIL-B (sec. 5).
+
+Brief: q9_gw_2026-11-15/BRIEF.txt, prefix (everything before the "=== AMENDMENTS" line) sha256
+3f5f0ce81913687fce69e23a6eaca8a3496129524ef3b947fb07a26bb20af4f8 [C: recomputed 15 Nov 12:06 +01:00, matches].
+Labels: [R] record (file:line); [C] computed here; [A] assumption; [I] inference.
+Paths: N = ROOT/spectral_route_2026-09/notes; RACE = N/vacuum_su16_gw_race_2026-10/working; HERE = N/q9_gw_2026-11-15.
+
+0. PRE-RUN CHECKS
+- RACE_FROZEN.txt prefix (through "=== END OF FROZEN PREFIX ===\n", race_common.protocol_sha) sha256
+  ecc337e5df61ce36b9561816bb3a8a9fb897cae1ea4ce1b34d8a74be0941c355 = pinned PREFIX_SHA [C].
+- Code hashes (sha256) match RACE/dev/freeze_file_hashes_RACE.txt and the dev/*_at_freeze.py copies [C]:
+  race_common.py 9f43065d3e38b92a4f697d1f22cba209553be2f8fae88cf62fd175d6dfe1aaad
+  race_task.py   e4c52a83d140d8404bff02b72ee519439d3cd8f4364f320e26ca720b2b1aa75c
+  race_run.py    a9cce402b19731f09e4609e8348f7bf6c1e1257e071ea6cb8946811b4d6e0087
+- Run 1 kappa = 1.04: t1 = -4.1964985 found, then OSError ENOSPC in bd_common.analyse_a's np.savez
+  (race_run1_output.txt l.224-242) [R].
+
+1. PART A - THE RACE COMPLETED (deciding for (a))
+Run [C]: RACE/race_run1.json copied byte for byte to RACE/race_run2.json (sha256 727eb331...b257, both); then
+"python race_run.py 2 K GRID BISECT VERDICT" (the frozen driver, unchanged), stdout+stderr to RACE/race_run2_output.txt,
+2026-11-15T12:07:54+01:00 to 12:20:48 +01:00, exit 0.
+- Environment: GW_SCRATCH = the brief's path (.../scratchpad/q9gw_tensors, new and empty); OPENBLAS/OMP threads 6 for
+  the driver (so phase K ran at 6 threads; run 1's phase K at 12); the task at 6 threads (set by the driver, as in
+  run 1). Interpreter <home>/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe
+  (Python 3.12.14, the one in run 1's traceback), numpy 2.5.3 from scripts/_deps. C: free 25 GB before and after.
+- Phase K passed: KR1 max rel 2.0e-16, KR2 5.8e-16, KR3 0.0 (race_run2_output.txt l.2-5) [C].
+- Only kappa = 1.04 ran (734 s). Its 10 nodes and its t1 secant line are identical, to every printed digit, to run 1's
+  logged lines for 1.04 (race_run1_output.txt l.201-222 against race_run2_output.txt l.8-18) [C].
+- kappa = 1.04: D5-GW. Reason VACUUM, vacuum PHI0 (phi share 0), arena 111/120 on D5's orbit, none deeper;
+  t1 = -4.1964985 = t_D5 (difference 4e-15); R_E - R_D5 = +1.80e-2 at t1; portals at t1 k_u 0.2314 > k_d 0.2243
+  (down-type lighter at tree level); RG identity rel 7.4e-9 [C: race_run2.json T2 "1.040000"].
+- BISECT ran nothing (1.03 and 1.05 are D5-GW). Code hashes after the run unchanged; the 17 run-1 entries of T2 are
+  unchanged in race_run2.json [C].
+- Caveat [C]: race_run2.json keeps two keys from run 1's file that the driver never clears: "failed_tasks" (run 1's
+  1.04 ENOSPC failure) and "missing_grid" ([1.04]). They describe run 1. Run 2's "verdict" is BAND.
+
+THE R5 VERDICT (deciding for (a)): BAND [C].
+- D5-GW on [1.018125, 1.056875] (grid and bisection points 1.018125, 1.01875, 1.02, 1.025, 1.03, 1.04, 1.05, 1.055,
+  1.05625, 1.056875; width 0.03875 >= 0.002). Below: NOT-GLOBAL at 1.0175 (OTHER-FIRST at 1.000-1.015). Above: NO-GW at
+  1.0575 and 1.06.
+
+Readout (a), at every D5-GW point [C: race_run2.json, a.flat, a.first, a.slice_t1]:
+  kappa      t1        flat dir. on   174-start best   t1 - t_D5   R_E - R_D5 at t1   arena on D5 orbit / 120, bad
+                       D5's orbit     on D5's orbit
+  1.018125   -7.73031  yes            yes              0           +3.788e-2          79, 0
+  1.01875    -7.62741  yes            yes              1.4e-14     +3.725e-2          91, 0
+  1.02       -7.42143  yes            yes              1.6e-14     +3.601e-2          102, 0
+  1.025      -6.59807  yes            yes              2.4e-14     +3.113e-2          111, 0
+  1.03       -5.78239  yes            yes              1.4e-14     +2.648e-2          111, 0
+  1.04       -4.19650  yes            yes              3.6e-15     +1.803e-2          111, 0
+  1.05       -2.67342  yes            yes              2.7e-14     +1.074e-2          111, 0
+  1.055      -1.92024  yes            yes              2.5e-14     +7.445e-3          111, 0
+  1.05625    -1.73032  yes            yes              1.9e-14     +6.647e-3          111, 0
+  1.056875   -1.63485  yes            yes              7.1e-15     +6.251e-3          111, 0
+So (a): yes. At every D5-GW point D5 is the first flat direction and R_E - R_D5 > 0 at t1 (D5 flatter than E), which is
+eta_eff > 0 in the brief's sign ("positive means D5 is flatter"). [Note: su16_check.py's tree "eta_eff_tree" is
+R_D5 - R_E, the opposite sign; I use the brief's.] The orientation shrinks with kappa, from 3.8e-2 to 6.3e-3 (R units).
+
+Post-run notes appended below "POST-RUN NOTES" in RACE/RACE_FROZEN.txt (N1 commit status, N2 run 1's failure and
+run 2 with hashes, time and interpreter, N3 run 2's labels and the verdict, N4 a correction to N1). The frozen prefix's
+sha256 is unchanged after the appends (ecc337e5...c355) [C].
+- N4 corrects N1: N1 said nothing in the folder is committed. A read-only "git log" showed that the protocol, code, dev
+  run and run 1 were committed on 24 Oct (commit 01e6e3a), after run 1. R9's point (not committed before run 1) stands;
+  run 2 and the notes are not committed. (Read-only git queries only: log, status, ls-files. Nothing was staged or
+  committed.)
+
+2. PART B - READOUTS FOR (c) (reported, not deciding)
+Normalisation [R]. Code units are mu0 = Lambda = 1, the matching scale of the spectral quartic. In GeV, mu0 =
+e2e_common.LAM_GEV = 9.766e14 GeV (vacuum_e2e_2026-10/working/e2e_common.py l.25), taken from Test M's central fit
+(spectral_route_2026-09/RESULTS_2026-09-25_mpp_parity_top_mass.md l.245: m_R = 4.431e13 GeV, Lambda = 9.766e14 GeV,
+g = 0.53513, M_N = 1.479e14 GeV). bd_common.scales_of gives masses in mu0 units times LAM_GEV, with the run couplings at
+t1 (vector masses from g(t1), fermion masses from Y(t1)).
+
+B1. Scales at every D5-GW point [C: race_run2.json, a.mu1, a.vacuum_extras.s, a.vacuum.scales]
+  kappa      t1        mu1 (mu0)    mu1 (GeV)   s (mu0)     s/mu1   largest fermion    largest vector    W_R (2-fold)
+                                                                    mass (GeV)         mass (GeV)        (GeV)
+  1.018125   -7.73031  4.393e-4     4.29e11     9.336e-4    2.13    7.80e11            8.16e11           3.29e11
+  1.01875    -7.62741  4.869e-4     4.76e11     1.041e-3    2.14    8.70e11            9.08e11           3.66e11
+  1.02       -7.42143  5.983e-4     5.84e11     1.293e-3    2.16    1.09e12            1.13e12           4.56e11
+  1.025      -6.59807  1.363e-3     1.33e12     3.097e-3    2.27    2.64e12            2.68e12           1.10e12
+  1.03       -5.78239  3.081e-3     3.01e12     7.399e-3    2.40    6.41e12            6.36e12           2.63e12
+  1.04       -4.19650  1.505e-2     1.47e13     4.131e-2    2.75    3.72e13            3.51e13           1.49e13
+  1.05       -2.67342  6.902e-2     6.74e13     2.303e-1    3.34    2.17e14            1.93e14           8.36e13
+  1.055      -1.92024  1.466e-1     1.43e14     5.685e-1    3.88    5.49e14            4.75e14           2.07e14
+  1.05625    -1.73032  1.772e-1     1.73e14     7.212e-1    4.07    7.01e14            6.02e14           2.64e14
+  1.056875   -1.63485  1.950e-1     1.90e14     8.146e-1    4.18    7.95e14            6.79e14           2.98e14
+  The vector spectrum at the vacuum is 1 + 6 + 2 (Z_R-like, the leptoquark vectors, W_R^+-) plus massless ones.
+  The largest fermion mass is the Majorana mass of nu_R. The fermion wall (bd_common.radial80's s_wall) sits at
+  s = 0.916 for every point; s/s_wall reaches 0.89 at 1.056875. At 1.0575 the radial minimum sits on the wall (grid
+  index 199, not interior; the analytic GW radius 0.922 > s_wall 0.916), hence NO-GW there [C: race_run2.json].
+
+B2. The kappa that gives m_R [C: log-linear interpolation in kappa of the B1 masses; ln(mass) is linear in kappa to
+  within 1 % between 1.03, 1.04 and 1.05, slope 1.76 per 0.01].
+  - BIG quotes m_R = 4.518e13 GeV (big_paper/big.tex l.4410 and l.5355; "about 4.5e13" at l.222, 422, 587). The largest
+    fermion mass equals it at kappa = 1.0411, i.e. kappa - 1 = 0.041.
+  - Against the record's other values: Test M's m_R = 4.431e13 GeV gives 1.0410; BIG's unification value 3.8e13 GeV
+    (l.4264) gives 1.0401. All three sit between the grid points 1.04 and 1.05, within 0.001 of each other.
+  - Caveat [I]. m_R is the W_R mass, not the largest fermion mass. The 2-fold vector (W_R) equals 4.518e13 GeV at
+    kappa = 1.0464, and the largest fermion mass equals the record's M_N = 1.479e14 GeV at kappa = 1.0478. On every
+    reading the record's scale needs kappa - 1 = 0.041 to 0.047, i.e. between the grid points 1.04 and 1.05. At 1.04
+    the down-type doublet is lighter at t1 (Part A), at 1.05 the up-type one.
+
+B3. Flow control.
+  Criterion [R]: tree-level s-wave unitarity, |a0| <= 1/2, i.e. |M| <= 8 pi on normalised two-particle states, as in the
+  record's so10_sign_check_2026-10-29/NOTE.md l.296-297 and l.424. For the code's quartic, V_4 = lam(x,x,x,x)/24 on
+  canonical real fields, the amplitude matrix on normalised symmetric pair states is minus half the 6400 x 6400 matrix
+  lam_(ab),(cd) on that subspace [C: derivation in sec. 8 note D-B3], so the bound is |eig lam|max <= 16 pi = 50.3.
+  For Yukawas and gauge couplings the record's ceiling is sqrt(4 pi) = 3.54 (declared_predictions_2026-09-28/design.txt
+  l.404, on the Majorana Yukawa f).
+  Values [C: Part C's C1 nodes and t* states, tvr_C_<kappa>_run1.json; the flows are the race's, KTR1 = 0; t* = t1
+  to 3e-14]. |eig lam|max is largest at mu0 and falls along every flow; yM and yD fall; g_SU(4) and g_SU(2)L rise
+  slowly, g_SU(2)R falls (all three start at 0.535).
+  kappa      |eig lam|max      a0,max   yM            yD      g(t*)                 (t* = t1)
+             mu0      t*                mu0     t*      t*      SU(4)  SU(2)L SU(2)R
+  1.018125   22.41    14.26    0.223    1.514   1.209   0.516   0.600  0.559  0.510
+  1.01875    22.37    14.34    0.223    1.514   1.211   0.516   0.599  0.559  0.510
+  1.02       22.30    14.50    0.222    1.514   1.216   0.516   0.597  0.558  0.511
+  1.025      22.00    15.09    0.219    1.514   1.234   0.515   0.589  0.555  0.513
+  1.03       21.70    15.65    0.216    1.514   1.255   0.515   0.582  0.553  0.516
+  1.04       21.12    16.69    0.210    1.514   1.303   0.517   0.568  0.548  0.521
+  1.05       20.53    17.68    0.204    1.514   1.363   0.520   0.555  0.543  0.526
+  1.055      20.24    18.19    0.201    1.514   1.398   0.523   0.549  0.541  0.528
+  1.05625    20.16    18.31    0.201    1.514   1.408   0.524   0.548  0.540  0.529
+  1.056875   20.13    18.38    0.200    1.514   1.413   0.525   0.547  0.540  0.529
+  (a0,max = |eig lam|max/(32 pi), its largest value along the flow, which is at mu0.)
+  Reading [C, I]: everywhere in the band, and at the m_R point kappa = 1.041 (interpolating 1.04-1.05: |eig lam|(t*)
+  about 16.8, yM about 1.31, g <= 0.57), the quartic is at most 45 % of the unitarity bound (a0 <= 0.22 against 0.5),
+  the Yukawas and gauge couplings are below 43 % of sqrt(4 pi), and every coupling decreases or barely moves along the
+  flow. So (c)'s "is the flow controlled there?": yes, by these criteria. Caveat [I]: one loop, one family; the
+  loop-counting parameter |eig lam|max/(16 pi^2) is 0.14 at mu0, so two-loop terms are a few per cent of one-loop ones.
+
+3. PART C - (b): TUNED LIGHT DOUBLET AT THE RACE'S D5 VACUA (deciding for (b))
+Protocol: HERE/working/TVR_FROZEN.txt, frozen 2026-11-15T12:48:21+01:00, prefix sha256
+c37e2c1ccaa309260a66e467c0e53dcfd76772d56c8bdf06689e806dbb88b093 (pinned in tvr_check.py; witness
+<home>/AppData/Local/Temp/claude/8f1d8c21333b1300/<session>/scratchpad/
+q9gw_TVR_FREEZE_WITNESS.txt; code at the freeze in dev/tvr_check_at_freeze.py, hashes in dev/freeze_file_hashes_TVR.txt:
+tvr_check.py 02c0ff61...e474, tvr_tables.py 93933ccc...ae8c).
+In short: the race's flow with M(0) = P_Phi carried linearly (rk4M_step); D5's crossing t* and GW point along the
+canonical ray; the frame at the canonical point; one-loop tuning of the lighter doublet's block to zero at D5's radial
+minimum with the induced H masses on; the Phi-only vacuum at its own scale (tv_check C4, continued below t* when the own
+scale lies there); 80-field multi-starts (bd_common's arena starts + TV part B's plane, far and pure-Phi starts) at mu*
+and at the doublet's scale; labels D5-STAYS / DOUBLET-DEEPER / OTHER-DEEPER / GW-LOST (+ NO-TUNE).
+Run 1: K passed (tvr_K_run1_output.txt: KTR7 8.2e-16, KTR4 bitwise + 2.6e-18, KTR6 8.7e-16). The points run in two
+streams of 6 threads, 12:49:46 to 13:54:53; every process exited 0 (post-run notes N1-N3 in TVR_FROZEN.txt).
+
+Results per point, in the order they finished [C: tvr_C_<kappa>_run1.json and _output.txt]:
+- 1.056875 (deciding). Checks KTR1 0.0 (5 nodes), KTR2 exact, KTR3 4.0e-14/1.5e-14, KTR5 6.5e-13. Frame-corrected up
+  share of the lighter doublet 1.000 (raw, race frame: 0.485); tree mixing_rel 0. Tuning: m0 = -5.387e-2 = 0.705 x the
+  tree estimate (at the tree estimate itself D5's GW minimum is gone). Tuned D5 point: GW minimum kept, rho 0.873 rho*,
+  depth -6.63e-5 = 0.140 of the untuned -4.75e-4, local minimum (H_neg = phi_neg = 0); induced m_D5^2 = +1.10e-3, term
+  4.2 times the tuned depth. Doublet: own scale t_phi = -1.788 (below t* = -1.635; tv_check's clamp would have used t*,
+  g(t*) = +0.162); tree depth -6.44e-3, one loop -6.66e-3. Multi-starts: at mu* 123 of 185 starts end deeper than D5,
+  deepest a pure-Phi rank-one state (one doublet) at -6.66e-3; at the doublet's scale 128 of 184, deepest -6.66e-3.
+  LABEL DOUBLET-DEEPER, depth ratio 100.5 (tree own-scale ratio 97.2; against the untuned D5 depth 13.6). (b1) u_t = 1.000
+  yes; (b2) no.
+- 1.04 (informative; added). Checks KTR1 0.0, KTR2 exact, KTR3 1.8e-14/3.9e-15, KTR5 3.2e-12. Lighter doublet down-type
+  (u = 0.000; raw 0.382), eigenvalue gap only 1.0 % (k_u 0.2314 vs k_d 0.2243). Tuning: GW-LOST. D5's GW minimum
+  disappears at m0 = -1.0510e-4 = 0.530 x the tree estimate, with the down-type doublet still massive (lowest eigenvalue
+  1.09e-5 > 0); at the last GW point the depth is -5.3e-14 against the untuned -4.18e-9, with induced m_D5^2 = +5.0e-6.
+  LABEL GW-LOST.
+- 1.05625 (deciding). Checks KTR1 0.0, KTR2 exact, KTR3 9.6e-14/2.8e-14, KTR5 1.4e-12. Up share 1.000 (raw 0.677).
+  Tuning m0 = -4.162e-2 = 0.695 x tree. Tuned D5: rho 0.867 rho*, depth -3.71e-5 = 0.125 of the untuned -2.97e-4, local
+  minimum, induced m_D5^2 = +8.94e-4 (term 4.7 x depth). Doublet: own scale -1.885 (below t* = -1.730; g(t*) = +0.164),
+  tree depth -3.88e-3, one loop -4.03e-3. Multi-starts: 123/185 and 127/184 bad, deepest pure-Phi -4.03e-3.
+  LABEL DOUBLET-DEEPER, depth ratio 108.6. (b1) yes; (b2) no.
+- 1.03 (informative). Checks KTR1 0.0, KTR2 exact, KTR3 6.2e-14/1.5e-14, KTR5 6.1e-12. Lighter doublet down-type
+  (u = 0.000; raw 0.396; gap 18 %). Tuning: GW-LOST at m0 = -2.9666e-6 = 0.524 x tree, the down-type doublet still
+  massive (lowest eigenvalue 2.4e-7 > 0); last GW depth -4.2e-17 against the untuned -4.81e-12. LABEL GW-LOST.
+- 1.055 (deciding). Checks KTR1 0.0, KTR2 exact, KTR3 1.3e-13/3.0e-14, KTR5 1.2e-12. Up share 1.000 (raw 0.678).
+  Tuning m0 = -2.519e-2 = 0.675 x tree. Tuned D5: rho 0.857 rho*, depth -1.18e-5 = 0.100 of the untuned -1.18e-4, local
+  minimum, induced m_D5^2 = +5.96e-4 (term 6.0 x depth). Doublet: own scale -2.078 (below t* = -1.920; g(t*) = +0.167),
+  tree depth -1.45e-3, one loop -1.51e-3. Multi-starts: 123/185 and 127/184 bad, deepest pure-Phi -1.51e-3.
+  LABEL DOUBLET-DEEPER, depth ratio 128.2. (b1) yes; (b2) no.
+- 1.025 (informative). Checks KTR1 0.0, KTR2 exact, KTR3 1.0e-13/2.5e-14, KTR5 6.5e-12. Lighter doublet down-type
+  (u = 0.000; raw 0.385; gap 26 %). Tuning: GW-LOST at m0 = -4.944e-7 = 0.531 x tree, the down-type doublet still massive
+  (lowest eigenvalue 2.7e-8 > 0); last GW depth -2.2e-17 against the untuned -1.56e-13. LABEL GW-LOST.
+- 1.05 (deciding). Checks KTR1 0.0, KTR2 exact, KTR3 1.2e-13/3.0e-14, KTR5 1.9e-12. Up share 1.000 (raw 0.702).
+  Tuning m0 = -3.816e-3 = 0.618 x tree. Tuned D5: rho 0.823 rho*, depth -1.14e-7 = 0.032 of the untuned -3.51e-6, local
+  minimum, induced m_D5^2 = +1.22e-4 (term 19.3 x depth). Doublet: own scale -2.828 (below t* = -2.673; g(t*) = +0.165),
+  tree depth -3.61e-5, one loop -3.85e-5. Multi-starts: 122/185 and 124/184 bad, deepest pure-Phi -3.85e-5.
+  LABEL DOUBLET-DEEPER, depth ratio 339.1. (b1) yes; (b2) no.
+- 1.02, 1.01875, 1.018125 (C1-C2 only). All checks pass (KTR1 0.0; KTR2 exact; KTR3 <= 6.6e-14; KTR5 <= 7.2e-12).
+  Lighter doublet down-type at all three (u = 0.000; raw 0.388, 0.089 and 0.000; gaps 33-36 %). None is deciding, so
+  none needed a full run (TVR D4).
+- At 1.05 the deepest Phi-only state has two equal singular values (Phi proportional to a unitary matrix: both doublets
+  condensed equally), not rank one: below t* the minimum of V_4 on the Phi sphere moves from rank one to the unitary
+  direction, by 0.1-0.5 % [C: own_scale.history, d_min against d_u]. It is still a Phi-only state with H = 0, so the
+  label is DOUBLET-DEEPER as the protocol defines it. At 1.055-1.056875 it is rank one (one doublet).
+
+PART C SUMMARY [C: tvr_tables_output.txt]
+  kappa     role         u, frame-     raw u    m0 / m_tree     tuned depth /   induced    t_phi - t*   label           depth   (b1)  (b2)
+                         corrected     (race)                   untuned depth   term/depth                              ratio
+  1.05      deciding     1.000 (up)    0.702    0.618           0.032           19.3       -0.154       DOUBLET-DEEPER  339.1   yes   no
+  1.055     deciding     1.000 (up)    0.678    0.675           0.100           6.0        -0.158       DOUBLET-DEEPER  128.2   yes   no
+  1.05625   deciding     1.000 (up)    0.677    0.695           0.125           4.7        -0.155       DOUBLET-DEEPER  108.6   yes   no
+  1.056875  deciding     1.000 (up)    0.485    0.705           0.140           4.2        -0.153       DOUBLET-DEEPER  100.5   yes   no
+  1.04      informative  0.000 (down)  0.382    GW lost at 0.530  -             -          -            GW-LOST         -       -     no
+  1.03      informative  0.000 (down)  0.396    GW lost at 0.524  -             -          -            GW-LOST         -       -     no
+  1.025     informative  0.000 (down)  0.385    GW lost at 0.531  -             -          -            GW-LOST         -       -     no
+  1.02      frame only   0.000 (down)  0.388    -               -               -          -            (not deciding)
+  1.01875   frame only   0.000 (down)  0.089    -               -               -          -            (not deciding)
+  1.018125  frame only   0.000 (down)  0.000    -               -               -          -            (not deciding)
+  - Up-down mixing: the tree portals' mixing_rel at t* is 0 at every point, and the one-loop phi Hessian's IU-ID block
+    mixing at the canonical point is at roundoff (<= 3.7e-14). So the frame-corrected shares are exactly 0 or 1; the race's
+    raw shares (0.38-0.70) are artefacts of the vacuum's PS frame, as the brief suspected.
+  - Every check passed at every point (KTR1 = 0 on all nodes, KTR2 exact, KTR3 <= 1.3e-13, KTR5 <= 7.2e-12).
+  - At the deciding points D5's GW point survives the tuning (it stays a local minimum), but the induced H mass on D5
+    (positive: U_D5 < 0 per unit m0 and m0 < 0) cuts its depth to 3-14 % of the untuned value. The doublet-only vacuum is a
+    Phi-only state with H = 0 (rank one at 1.055-1.056875; at 1.05 both doublets equally), at |Phi| = 0.70 mu0
+    (6.9e14 GeV) at 1.056875: a PS-scale doublet condensate,
+    100-340 times deeper than the tuned D5 vacuum (13.6 times deeper than even the untuned one at 1.056875). Both
+    multi-starts find it from about two thirds of the starts; nothing else lies deeper.
+  - At the down-type points (1.025-1.04) the induced H mass destroys D5's GW point first, at m0 = 0.52-0.53 of the tree
+    estimate, before the lighter doublet is massless: GW-LOST.
+  - Under TV C2's tree tuning (m0 = m_tree) D5's GW minimum would be gone at every full-run point (the scans' last
+    entry, at m_tree, has no GW minimum) [C: tuning.scan].
+
+(b) FAILS [C]. At every deciding point (1.05, 1.055, 1.05625, 1.056875) (b1) holds (the lighter doublet is the
+up-type one, u = 1.000) but (b2) fails: DOUBLET-DEEPER by factors 100-339. No deciding point is D5-STAYS. The brief's
+expectation ((b) fails) holds; the margin is large.
+
+4. PART D - (d), GATED ON (b)
+Not triggered: (b) fails, so no three-family protocol is written (brief sec. 6).
+
+5. S1 VERDICT: Q9GW-FAIL-B
+- (a) is BAND (Part A: D5-GW on [1.018125, 1.056875], D5 first flat with R_E - R_D5 > 0 at every D5-GW point).
+- (b) fails (Part C: DOUBLET-DEEPER by 100-339 at every deciding point; GW-LOST at the down-type points).
+- So by brief sec. 7: Q9GW-FAIL-B.
+- Count consequence, as fixed in the combination round (brief sec. 7): a fail leaves (ii) declared. The trade then costs
+  at least one item more than it removes: (i) and the m_R tuning are exchanged for a declared kappa in a band, the
+  compact L-R sign and B3.
+- Side answers. (c): the record's m_R needs kappa - 1 = 0.041 (largest fermion mass; 0.046 by the W_R mass), and the
+  flow is perturbative there and everywhere in the band (Part B3). The up/down ordering of the doublets flips between
+  1.04 and 1.05, i.e. right at the m_R point; at 1.04 the down-type doublet is lighter and its tuning destroys D5's GW
+  point; at 1.05 the up-type one is lighter and its vacuum is 339 times deeper than D5's.
+
+6. DEVIATIONS FROM THE BRIEF (and adaptations the brief left open)
+- D1 (Part A, environment). The driver ran with OPENBLAS_NUM_THREADS = OMP_NUM_THREADS = 6, so phase K ran at 6
+  threads, not run 1's 12. The task itself runs at 6 threads in both runs (the driver sets it). Reason: the thread
+  budget (12 in total, Part C development alongside). Effect: none on phase K's tolerances (KR1-KR3 at 2e-16, 6e-16, 0).
+- D2 (Part A, stderr). stdout and stderr both go to race_run2_output.txt, as in run 1 (whose traceback is in its output
+  file); the brief says "stdout".
+- D3 (Part C, own scale). tv_check C4 clamps the doublet's own scale at t* when g > 0 down to t*. The brief asks for the
+  doublet vacuum "at its own scale", and a dev run found it below mu*, so TVR C4 continues the scan below t* (the flow's
+  own saved node below t*, then further h = -0.5 states). The clamped value is reported beside it. Frozen before any
+  deciding run (TVR_FROZEN.txt C4).
+- D4 (Part C, tuning). The brief's "tune it so that the lighter doublet is massless at D5's GW vacuum" is implemented
+  as a one-loop tuning at D5's radial minimum with the induced H masses on (fd23_common.analyse_t's B1-B2 procedure),
+  not TV C2's tree formula, which is reported beside it. Reason: TV C2's tree tuning leaves the doublet's one-loop mass
+  nonzero at the actual vacuum. Consequence: at m0 = m_tree D5's GW minimum is already gone at every full-run point, so
+  the tree tuning would have labelled every point GW-LOST; with the one-loop tuning the deciding points keep their GW
+  minimum and fail as DOUBLET-DEEPER instead. (b) fails either way.
+- D5 (Part C, labels). One label is added for an edge case the brief does not name: NO-TUNE (the lighter doublet cannot
+  be made massless within |m0| <= mu0^2). It counts as a failure of (b2).
+- D6 (Part C, points). kappa = 1.04 is run in full as an extra informative point (it lies next to the kappa that gives
+  the record's m_R, Part B). The brief's informative points 1.025 and 1.03 are run in full too.
+- D7 (Part C, frame). The frame correction is done by evaluating at the canonical D5 point (the brief's second option),
+  not by constructing the PS element; PS invariance of V_eff (KTR6) and the equality of the phi Hessian's eigenvalues at
+  the race's vacuum and at the canonical point (KTR5) are checked.
+
+7. FILES WRITTEN
+In HERE/working/ (HERE = N/q9_gw_2026-11-15):
+- REPORT_Q9GW.txt (this file); RACE_NOTE_DRAFT.txt (draft NOTE for the race folder).
+- TVR_FROZEN.txt (Part C protocol, frozen 12:48:21); tvr_check.py (Part C code, hash pinned); tvr_tables.py (tables).
+- tvr_K_run1.json, tvr_K_run1_output.txt; tvr_C_<kappa>_run1.json (kappa with 6 decimals) and
+  tvr_C_<kappa>_run1_output.txt for the ten D5-GW points; tvr_tables_output.txt.
+- dev/: freeze_file_hashes_TVR.txt, tvr_check_at_freeze.py, tvr_tables_at_freeze.py; the pre-freeze dev runs
+  (tvr_K_rundev1.*, tvr_C_1.056875_rundev1.json + frame output, tvr_C_1.053000_rundev1/2.*, tvr_C_1.035000_rundev1.*),
+  test_own_scale.py and its output. Not cited.
+In RACE (N/vacuum_su16_gw_race_2026-10/working/), as the brief allows:
+- race_run2.json, race_run2_output.txt (new); RACE_FROZEN.txt: post-run notes N1-N4 appended below "POST-RUN NOTES"
+  (frozen prefix unchanged).
+In the session scratchpad (<home>/AppData/Local/Temp/claude/8f1d8c21333b1300/c71e7a86-434c-4546-9f32-c8551db7fa97/
+scratchpad/):
+- q9gw_TVR_FREEZE_WITNESS.txt (the freeze witness); race_run2_launch.txt (run 2's start and end times);
+  race_note_N4.txt (the text of N4, as appended).
+- q9gw_tensors/ (GW_SCRATCH): race_lam_t1_1.040000.npz, race_lam_tD5_1.040000.npz and race_task_results/run2_1.040000.json
+  (run 2's task); tvr_nodes/<kappa>/ (Part C's node states, t* states and below-t* states, compressed; about 0.5 GB).
+  Kept for the referee; delete when no referee needs them.
+Nothing else was edited; nothing was committed.
+
+8. NOTES
+D-B3 (the unitarity bound in the code's normalisation) [C, standard]. V_4 = (1/24) lam_abcd x_a x_b x_c x_d on
+canonical real scalars gives the tree amplitude M(ab -> cd) = -lam_abcd. On normalised two-particle states (|ab> for
+a != b, |aa>/sqrt2) the coupled-channel matrix is T = -lam_abcd s_ab s_cd with s = 1/sqrt2 for identical pairs and 1
+otherwise, and a0 = T/(16 pi); |Re a0| <= 1/2 is |T| <= 8 pi (the record's "|M| <= 8 pi"). In the 6400-dim ordered-pair
+space, lam_(ab),(cd) is symmetric and vanishes on antisymmetric pair vectors; on the orthonormal symmetric basis
+((e_ab + e_ba)/sqrt2 for a < b, e_aa) its matrix elements are 2 lam_abcd, sqrt2 lam_aacd and lam_aacc, i.e. exactly
+-2 T in every block. So |eig T| <= 8 pi is |eig lam_(ab),(cd)| <= 16 pi, and a0,max = |eig lam|max/(32 pi). Check: one
+real scalar, lam_1111 = lam, gives the familiar |lam| <= 16 pi.

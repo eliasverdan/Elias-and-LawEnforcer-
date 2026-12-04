@@ -1,0 +1,46 @@
+FREEZE WITNESS - Scoping PX2 (3 Dec 2026)
+
+Frozen prefix: PROTOCOL_PX2.txt bytes before the line "---- END OF FROZEN PREFIX ----" (LF only, no CR).
+  prefix bytes: 12780
+  sha256(prefix) = 9ed253a1a1dacfb8aaba60b07e6d7efec3cd6467fb36cbe2f2970d872ed3985c
+Run script: px2.py with FROZEN_PREFIX set to the hash above (by freeze_px2.py), then
+  sha256(px2.py) = b99c7bb328b9b86115a8e09180d606c7a9b102541dab0562d83ed3c187776912
+The scored run is: py -3.11 -B px2.py > px2_run1_output.txt (OMP/OPENBLAS/MKL threads 1; pool of 6 processes).
+px2.py asserts the prefix hash at import; the driver prints its own sha256 in the first line of px2_run1_output.txt.
+Freeze time: 2026-12-03T11:31:56Z (freeze_px2.py run; scored run launched immediately after)
+
+DISCLOSURES (everything computed before the freeze; all in probe/, nothing scored)
+D1 probe/probe_setup.py (+ _output.txt): X engine set-up timing. vc_common import 150 s (268 s under load), Sub(1)
+   11-19 s, retune_joint('F') 21 s (s 2.98337552, m_t^2 -0.2428280880 = PIX's C5 target); V_and_grad F 0.070 s,
+   conv-H spectra 0.052 s per call. Heavy dims (conv H): 234 scalars, 9 vectors, 1 fermion per family. Fields: R 30,
+   L 30, P 4, S 60 complex (N = 248 real).
+D2 px2.py --task C3 and --task C4 in probe mode (code test and timing of the run's own control cells; these are the
+   referee's numbers and are re-run in the scored run):
+     C4 (ii), averaged, no T1: 0.3468 1e11 margin +193.7 (121 s); 0.4515 1e11 +149.6 (181 s); 0.4515 ceiling +385.9
+        (157 s) - all equal to referee_pix's.
+     C3 (i), osc |R|, no T1, 0.42: 1e11 h_crit 0.6528 m_R, margin +290.2 (496 s); 1e10 0.3918 m_R, -7.5 (83 s) - equal
+        to referee_pix's.
+   So an oscillating-background cell costs ~80-500 s, an averaged one ~120-180 s; the cell plan was trimmed after this
+   (T4T from 4 H_* x 3 T_RH to 2 x 2; T4I from 5 to 3 T_RH; T2V from 4 to 2 cells; AVG from 24 to 8 cells; T5 moved
+   last under the budget guard). The T3 grid was not changed.
+D3 px2.py --task T1a / T1b in probe mode, first version (reduced: a every 6th node, valleys R = 0.2 (T1a) and 0.4 (T1b),
+   small-a R = -0.01, 0.01, 0.4, one envelope point; files in probe/first/). Seen:
+     gradient check of dVR: max error 1.8e-11 (max |g| 7.6e-3);
+     delta0 = -0.0086150; its parts: scalar +1.7206e-4 (SMR +1.643e-4, +4.7 %), vector -0.0087869 (SMR vector+fermion
+       -0.008784), fermion -2.3e-7;
+     c(0.4)/0.4 = -0.008880 -> dxi(0.4) = -2.6e-4;
+     dW/(R a^2/2) along the valley: R = 0.2: -1.3e-4 (a <= 0.11), -1.5e-4 (0.26), -2.5e-4 (0.61), -1.1e-3 (1.42),
+       -1.35e-3 (1.5); R = 0.4: -2.6e-4 ... -3.9e-4 (0.61), -1.3e-3 (1.42), -1.5e-3 (1.5);
+     envelope (R 0.1, a 0.2): first order -1.7378e-5, re-minimised -1.7411e-5 (0.2 %).
+   I.e. T1 was seen to be small (|dxi| <~ 4e-4 where the decision is made) before the predictions P2-P5 were written;
+   they are marked as informed in the protocol. Valley cost ~2 s per node: the full PIX a-grid (44 nodes) is used in the
+   run (changed from every second node after this probe).
+D4 Second T1 probe (same reduced a-grid, full R lists) and one AVG1 probe cell (0.4515, 1e11; T1 tables from that probe)
+   to test the T1 code path in a cell (the first attempt failed in the probe because the reduced first-probe tables had
+   no R = 0 valley, so dW(a; R = 0) was clipped to R = 0.2 and removed the flat barrier; with the R = 0 valley dW(a; 0)
+   = 0 identically). Result: second T1 probe: valleys R = -0.1, -0.04, 0, 0.04, 0.1, 0.2, 0.4 (9 nodes each), dVR - dVR(0) at
+   a = 0.61: +1.63e-4, +6.5e-5, 0, -6.6e-5, -1.65e-4, (R 0.2 as D3), -6.8e-4; small-a and envelope as D3. AVG1 probe cell
+   (0.4515, 1e11, reading ii, averaged, T1 on): h_crit 0.5793 m_R, u 321.7, margin +141.6 (97 s), against the same cell
+   without T1 (C4) 0.5856 m_R, +149.6: exactly one bisection step (ln width 0.0108), dxi_end -1.4e-4. P6 was rewritten
+   after this (stated in the protocol).
+D5 Nothing else was run. No result of T3P, T3C (with T1), T4, T5 or T2V was seen before the freeze.

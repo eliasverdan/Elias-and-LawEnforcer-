@@ -1,0 +1,26 @@
+145c145,148
+<         return dict(kappa_eff=ke, inside=False, margin=None, note='beyond the scanned grid (> 1.20)')
+---
+>         return dict(kappa_eff=ke, inside=False, margin=None,
+>                     note='beyond the scanned grid (> 1.20; the tree window ends at 8/7)')
+>     if islands is None:                # a kappa_ref-only row: no band to read kappa_eff off
+>         return dict(kappa_eff=ke, inside=None, margin=None, note='not computed at kappa_eff (kappa_ref only)')
+160a164,165
+>     if 'islands' not in rec and f['inside'] is False and 'beyond' not in f['note'] and 'point' not in f['note']:
+>         f['inside'] = None
+176,177c181,185
+<         f.update(c=r['c'], rho_M=r['rho_M'], RC_kref=r['RC_kref'], ray_band=b,
+<                  width_fixed=None if not b else (b[1] - b[0])*r['rho_M'])
+---
+>         m = ms.get((nm, 'N1', 'R', round(C.KAP_REF, 7)))
+>         d7 = False if not r['RC_kref'] else (None if (m is None or 'error' in m) else bool(m['D7']))
+>         f.update(c=r['c'], rho_M=r['rho_M'], RC_kref=r['RC_kref'], D7_kref=d7, ray_band=b,
+>                  width_fixed=None if not b else (b[1] - b[0])*r['rho_M'],
+>                  multistart=None if m is None or 'error' in m else dict(n_D5=m['n_D5'], n=m['n'], n_bad=m['n_bad']))
+182c190,193
+<     lines.append(f'  A3 ({len(a3)} BAU textures): RC(1.07) holds for {n_k}; kappa_eff inside the band for {n_f} {adm}; '
+---
+>     n_d7 = sum(1 for v in FX['a3'].values() if v['D7_kref'])
+>     n_pend = sum(1 for v in FX['a3'].values() if v['D7_kref'] is None)
+>     lines.append(f'  A3 ({len(a3)} BAU textures): RC(1.07) holds for {n_k}, D7(1.07) for {n_d7} ({n_pend} without a '
+>                  f'multi-start); kappa_eff inside the band for {n_f} {adm}; '

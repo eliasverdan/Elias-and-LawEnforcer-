@@ -1,0 +1,141 @@
+EM_PROTOCOL - Test EM (minimal entanglement in scattering and the sign of eta_eff). 13 Nov 2026.
+Written after reading BRIEF_EM.txt, the record files named there, arXiv:2410.23343 and arXiv:2307.08112, and after
+the structure step (em_lib.py, em_structure.py, em_structure_output.txt: group theory only, no entanglement measure
+evaluated). Written BEFORE the controls and the main run. Not edited after the main run starts; corrections, if
+any, are appended below the marker line at the end.
+
+1. FIELDS AND GENERATORS
+- Delta = complex (10,1,3): symmetric 8x8 H in Sym^2(C^4) x Sym^2(C^2) inside Sym^2(C^8), index p = 2I + a
+  (convention of vacuum_bit_loop_2026-10/working/o13_tilt_check.py l.42-43 and classicality_screen_2026-10-30/
+  working/kirwan_check.py l.19-20; gm() copied from the latter). Components z_i, i = 1..30, in a Frobenius-
+  orthonormal basis B_i, H = sum z_i B_i. Kinetic term tr (D H)^dag (D H) = sum |D z_i|^2 (canonical).
+  The record's own H normalisation (b tr|DH|^2, rankone RO_FROZEN.txt l.21) differs by a rescaling of H; signs
+  are unaffected, magnitudes "in units of g^2" below refer to the canonical normalisation.
+- Gauge action H -> X H + H X^T, X = T (x) 1 or 1 (x) tau, tr TT = tr tau tau = 1/2 in the fundamentals; 30x30
+  matrices T^A (15 of SU(4), 3 of SU(2)_R). SU(2)_L acts trivially on the (10,1,3): gL NEVER ENTERS. The declared
+  coupling points reduce to P1: (g4, gR) = (g, g); P2: (g4, gR) = (0.568090, 0.540755) at m_R = 4.518e13 GeV
+  [R: b1_tolerance_2026-11-10/working/B1T_PROTOCOL.txt l.18-19; family_number_scan_2026-11-11/REPORT.txt l.101].
+  Units: g^2 at P1, g4^2 at P2.
+
+2. QUARTICS (constructed here; the record's c1, c3, c13 are NOT a basis of the (10,1,3) quartics)
+- Record: c1, c3, c13 are couplings of heavy-exchange channels on H = Delta + S in Sym^2(C^8), functions of
+  G = H H^dag: V contains -c1 |G_(15,1)|^2 - c3 |G_(1,3)|^2 - c13 |G_(15,3)|^2, and on the rank-one orbit the exchange
+  is const + eta_eff ||S||^2 with eta_eff = c1 + c3/2 - (3/2) c13; D5 for eta_eff > 0, E for eta_eff < 0
+  [R: ITER_05.md l.67-68; ITER_04.md l.48-53; o13_tilt_check.py l.8-18 (T1-T3)].
+- Complete basis (em_structure S3): C^30 x C^30 has 5 symmetric PS irreps, each once: (35,5), (35,1), (20',5),
+  (20',1), (45,3) (dims 175, 35, 100, 20, 135), and 4 antisymmetric ones. By Schur the PS-invariant quartics
+  Delta^2 Delta*^2 are exactly J_R(z) = |P_R (z x z)|^2. V4 = sum_R lam_R J_R; sum_R J_R = t^2 = (tr H H^dag)^2.
+  [Count agrees with the record: gauge_loop_so77_2026-11-05/w1/invariants_run4_output.txt, "RRR~R~ ... rank 5".]
+- The record's four G-functions t^2, N151 = |G_(15,1)|^2, N13 = |G_(1,3)|^2, N153 = |G_(15,3)|^2 restricted to the
+  decuplet span only 4 of the 5 dimensions (S7). A fifth invariant I5 is needed and is not a function of G.
+- eta_eff ON THE DECUPLET IS NOT CANONICAL, for two reasons found in the structure step: (i) E is not in the
+  (10,1,3) (decuplet weight 3/4, sextet weight 1/4), so "evaluate each invariant at D5 and at E" is not possible;
+  (ii) the record formula needs the split V4 = gam t^2 - c1 N151 - c3 N13 - c13 N153 + c5 I5 and the answer depends
+  on the choice of I5 modulo G-functions. Definitions fixed NOW:
+    eta_A (the quantity the kill conditions are applied to): c1 + c3/2 - (3/2) c13 with I5 := the complement of the
+          G-functions orthogonal in the Frobenius inner product of the coefficient tensors (metric diag(dim R) in
+          the lam_R coordinates; basis independent, U(30)-invariant). eta_A = lam . (-1.091575, -0.849817,
+          -0.849817, 0.967033, 1.824176).
+    eta_B (intrinsic, reported beside eta_A): 4 [V4(Ehat) - V4(D5)] at unit norm, Ehat = normalised decuplet part
+          of E. eta_B = lam . (-16/9, 0, 0, 4/9, 4/3). eta_A = eta_B on -N151 and -N13; they differ on -N153
+          (-3/2 against +1/6) and on I5 (0 against -0.175).
+    Also reported: (gam, c1, c3, c13, c5), and eta under the five alternative complements I5 := J_R
+    (em_structure_output.txt). A sign is called DEFINITION-ROBUST only if eta_A, eta_B and the five alternatives agree.
+- Bounded below: V4 >= 0 on the unit sphere, i.e. lam . x >= 0 for all x in the orbit-space image
+  x(z) = J(z)/|z|^4 (a compact subset of the 4-simplex). Membership test: (1) linear cuts lam . x_k >= 0 on the
+  stored points (51 extreme points from 514 support directions, D5, Ehat, Sinv, 60 random points); (2) at every
+  reported minimiser a direct global minimisation of lam . x(z) (12 random starts, L-BFGS, analytic gradient);
+  if it finds a value < -1e-9 the point is added as a cut and the minimisation is repeated (at most 6 rounds; more
+  = "bounded-below region not characterised" for that variant). The closed region (>= 0) is used; a minimiser on
+  its boundary is reported as such.
+
+3. TREE AMPLITUDES (massless, s = 1, t = -(1-c)/2, u = -(1+c)/2, c = cos theta; M > 0 attractive, V4 -> M = -d^4 V)
+- Vertices from |D Delta|^2 with D = d - i g A^A T^A: one-gauge-boson vertex -i g (p + p')^mu T^A on a particle line.
+  The seagull A A Delta* Delta has two gauge legs and does not contribute to four-scalar scattering at tree level.
+  The xi-dependent part of the propagator contracts k^mu with (p + p')_mu = p^2 - p'^2 = 0 on shell: the tree
+  amplitude is gauge-parameter independent. Abelian check: phi+ phi+ gives e^2 [(s-u)/t + (s-t)/u], phi+ phi-
+  gives -e^2 [(s-u)/t + (t-u)/s].
+- C1: Delta_i(p1) Delta*_j(p2) -> Delta_k(p3) Delta*_l(p4). Antiparticle states carry the conjugate representation.
+    M_{kl,ij} = - sum_G g_G^2 [ (s-u)/t T^A_{ki} T^A_{jl} + (t-u)/s T^A_{ji} T^A_{kl} ] - 4 Y_{jk;il}
+              = sum_G g_G^2 [ a_t(c) T_{ki} T_{jl} - c T_{ji} T_{kl} ] - 4 sum_R lam_R (P_R)_{jk;il},
+    a_t = (3+c)/(1-c), with V4 = Y_{kl;ij} z*_k z*_l z_i z_j, Y = sum lam_R P_R (symmetric in kl and in ij).
+- C2: Delta_i(p1) Delta_j(p2) -> Delta_k(p3) Delta_l(p4); particle 1 is the one detected at angle theta (momentum
+  labelling; this is the convention of the literature for identical particles, e.g. the np/NN and pi-pi cases):
+    M_{kl,ij} = - sum_G g_G^2 [ a_t(c) T_{ki} T_{lj} + b_u(c) T_{li} T_{kj} ] - 4 sum_R lam_R (P_R)_{kl;ij},
+    b_u = (3-c)/(1+c). Then M(-c) = SWAP_out M(c), so the measures are even in c (checked, not assumed: all 7
+    grid angles are run).
+- Analytic expectation written before the run (to be confirmed or refuted by it): the part of gauge exchange that
+  is Bose-symmetric in the two Delta* (and Delta) indices is the moment-map quartic sum_A (z^dag T^A z)^2
+  (= 4 N151 for SU(4), 8 N13 for SU(2)_R, S9); the contact term can cancel exactly that part. For E2 this gives the
+  minimiser in closed form, up to the treatment of the identity component:
+  C1: V4* = +(1/4)(a_t - c) sum_G g_G^2 |mu_G|^2 (positive, D-term-like, c1, c3 < 0, eta < 0);
+  C2: V4* = -(1/4)(a_t + b_u) sum_G g_G^2 |mu_G|^2 + (a multiple of t^2), which may leave the bounded-below region.
+
+4. MEASURES (linear entropy E(rho) = (d/(d-1)) (1 - tr rho_1^2), d = 30, bipartition particle 1 x particle 2)
+- E1 (Thaler-Trifinopoulos, arXiv:2410.23343 eqs. 8, 11, 14, 47-49): |out> = M(theta)|in> / ||M(theta)|in>|| (the
+  amplitude only, no identity term, normalised per initial state, fixed angle); entangling power = average of
+  E(|out>) over product initial states. T-T average over the G^2 product states of the generation (mass) basis
+  with weight 1/G^2 and treat u, d as distinguishable. HERE: the symmetric phase has no preferred basis and control
+  (c) demands PS invariance, so the average is the Haar average over product states |psi1> x |psi2>, psi in the
+  unit sphere of C^30 (this is the brief's "averaged over product initial states"; it is a stated departure from
+  T-T's discrete basis average). Monte Carlo with common random numbers.
+- E2 (Carena-Low-Wagner-Xiao, arXiv:2307.08112 eqs. 2, 7, 12, 25; Low-Mehen): S = 1 + i M kept to first order,
+  |out> = (1 + i eps M)|psi1 psi2>, not renormalised, O(M^2) of the state dropped; their measure is the concurrence,
+  the brief fixes linear entropy. Leading order: E = 2 (d/(d-1)) eps^2 ||Q1 (x) Q2 M |psi1 psi2>||^2, Q = 1 - |psi><psi|.
+  Haar average done exactly: E2(M) = 2 (d/(d-1)) [d^2 ||M||^2 - d (||tr_1 M||^2 + ||tr_2 M||^2) + |tr M|^2] /
+  (d^2 (d+1)^2), eps := 1. E2 is a quadratic form in (g^2, lam), not normalised; C-L-W-X specify no angle and
+  compare 1 with M without a kinematic factor: here M = M(theta) at the grid angle. The relative normalisation of 1
+  and M does not affect the minimiser.
+- Identical particles (C2): momentum labelling as in 3; the Bose-symmetric contact term (1 + SWAP)/2 is then
+  entangling, as in the literature's same-species channels.
+
+5. SAMPLING, OPTIMISER, TOLERANCES
+- E1 samples: optimisation sample seed 2026111311, N = 1024 product states; evaluation sample seed 2026111322,
+  N = 2048 (all reported E1 values, with standard error = std/sqrt(N); depths with the paired standard error of
+  the per-state difference); replication sample seed 2026111333, N = 1024 (re-optimisation from the minimiser;
+  d_eta := |eta_A(seed 1) - eta_A(seed 3)|). If the run is too slow N is reduced and the reduction stated.
+- Variables: lam_R in units of g^2, box |lam_R| <= 100. A minimiser on the box = runaway to the pure-contact limit:
+  reported as "infimum not attained", the variant is then NOT DECIDED.
+- Optimiser: scipy SLSQP, analytic gradients (checked against central differences), ftol 1e-13, maxiter 600, linear
+  inequality cuts of section 2. Free problem: 10 starts (lam = 0; the E2 minimiser; 8 random N(0, 2^2)).
+  Constrained problem (eta_A = 0 as a linear equality): 6 starts. Converged = the best value is reproduced by at
+  least one other start within 1e-7 (E1) or 1e-10 relative (E2). Distinct local minima (value differing by > 1e-6,
+  or lam by > 1e-3) are listed with their eta.
+- Depth := min over {eta_A = 0, bounded below} - min over {bounded below} >= 0 ("nearest point with eta_eff = 0"
+  is made precise as the best point with eta_eff = 0, which gives the smallest depth and is the conservative reading).
+- Numerical tolerance for K-E1 / EM-D5. E1: the sign of eta_A at a minimiser is DEFINITE iff
+  |eta_A| > max(5 d_eta, 1e-3) and depth (evaluation sample) > max(5 paired s.e., 1e-6); otherwise the variant counts
+  as "eta_eff = 0 or flat". E2 (exact): definite iff |eta_A| > 1e-6 and depth > 1e-9 x E2(gauge only).
+- Variants: channels C1 (primary), C2; measures E1 (primary), E2; cos theta in {0, +-0.3, +-0.6, +-0.9} and the
+  arithmetic mean of the measure over the 7 grid angles; P1, P2. 2 x 2 x 8 x 2 = 64 minimisations (+ constrained).
+- Also: gauge-only values (lam = 0); a scan lam = lam_c + s (-f_151) (c1 alone varied, eta_A = s, the other four
+  coordinates gam, c3, c13, c5 fixed at the constrained minimiser), s in [-2, 2] step 0.25, at cos theta = 0, P1, for
+  both channels and both measures, with bounded-below membership flagged.
+
+6. CONTROLS (run first; any FAIL stops the test)
+(a) g = 0. E2: the contact Gram matrix K (5x5, e2_form of the contact operators) must be positive definite in both
+    channels (smallest eigenvalue > 1e-10 x largest), so that the unique minimiser is lam = 0, the free theory
+    (the literature's answer for a single-species channel: arXiv:2409.13030, "all of the quartic couplings ...
+    must vanish"), and SLSQP from 5 random starts must return |lam| < 1e-6. E1 at g = 0 is homogeneous of degree
+    zero in lam, so the free theory is not in its domain: its minimum over rays (bounded below) is REPORTED, with
+    the ray, and is not a pass/fail item. This is where the declared control cannot be applied literally.
+(b) Toy checks with known answers:
+    b1 two-doublet model, channel Phi+_a Phi0_b -> Phi+_c Phi0_d, contact term, E2: the null space of the E2 Hessian
+       in (Z1, Z2, Z3, Z4, Re/Im Z5, Z6, Z7) must be exactly the 4-dimensional solution space of 2307.08112 eq. 36,
+       Z1 + Z2 = 2 Z3, Z4 = Z5 = 0, Z6 = Z7 (rank 6; |Hess . v| < 1e-12 on that space; smallest non-zero eigenvalue
+       > 1e-6), and E2 = 0 at the SO(8) point Z1 = Z2 = Z3.
+    b2 E1 engine on two qubits: Haar-average linear-entropy entangling power of CNOT = 2/9 unnormalised = 4/9 with
+       the factor d/(d-1) (Zanardi et al.), within 4 s.e. at N = 20000; E1(1) = E1(SWAP) = 0 and E1(|Phi><Phi|) = 1
+       at d = 30 to 1e-12.
+    b3 e2_form against its Monte Carlo estimate on a random 900x900 matrix and on a physical amplitude, within 4 s.e.
+(c) PS invariance: for 3 random finite PS elements U (C1: U x U*, C2: U x U) and a physical amplitude at random lam:
+    ||U M U^dag - M|| < 1e-9 ||M||; E1 per-state values on the transformed sample equal those on the original sample
+    to 1e-10; e2_form unchanged to 1e-10 relative.
+
+7. KILL CONDITIONS (BRIEF_EM.txt l.44-54), applied literally to eta_A at the minimisers of the 64 variants
+ K-E1: no variant has a definite sign. K-E2: definite signs of both kinds occur (the table says along which of
+ angle / channel / measure / coupling point). K-E3: every variant definite and negative. EM-D5: every variant
+ definite and positive. Anything else (some variants definite with one sign, others zero/flat/not converged/not
+ attained): "not decided", with the table. The definition-robustness flag of section 2 is reported beside the word.
+
+================= CORRECTIONS APPENDED AFTER THE FREEZE (none above this line may be edited) =================

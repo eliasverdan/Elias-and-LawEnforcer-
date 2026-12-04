@@ -1,0 +1,121 @@
+KILL TEST K-S1 (creative round HC): seed S1, "the vacuum forms at a maximally degenerate critical point".
+PROTOCOL, 22 Nov 2026. Written before any K-S1 computation. Frozen with the marker below; witness FREEZE_WITNESS_KS1.txt.
+
+0. WHY THIS TEST
+ - S1 (SEEDS_HC.txt, frozen): at the scale where the vacuum forms, the tree potential is flat along the whole plane
+   spanned by D5 and the light doublet h, not only along D5. The one-loop potential then picks the direction, and h
+   keeps only loop-sized couplings, so lambda(m_R) is loop-sized.
+ - The ledger (working/L/L_LEDGER.txt, C/S1) found S1 NOT CLOSED. The simultaneous case in the window's content was
+   never run. Its nearest relatives fail in three ways:
+   - a second bidoublet direction goes first (GL-O referee case X0, W1's content, no Sigma: 127.9 GeV, but the identity
+     direction goes flat first);
+   - PHI0 mixing (BD, XP);
+   - tachyonic doublets (GL-HS D4).
+ - GL-HR's L1 (refereed twice) found pure-Sigma directions going flat first wherever the light sector was weakened.
+
+1. WHAT S1 MEANS HERE (definitions, fixed now)
+ - Settings: the record's self-consistent light-Higgs solutions under B1 at the strong limit with Sigma in the norm:
+   - Test HSM's 25 (out/1e-05H_mpsc_t0.jsonl and _t1.jsonl, kind 'solution', self_consistent true; refereed,
+     DISPOSITIONS_HSM.txt);
+   - GL-HS's 21 B1 solutions (glhs/out/B1_w0.jsonl, B1_w1.jsonl; refereed).
+   Each gives the light state h = (cos b u0, sin b d) on the neutral up/down entries (GL-H's convention, IU = (0, 60),
+   ID = (3, 63)), and its real 248-vector r = GLH.real_dir(h).
+ - n = the unit D5 vector (S.nD5). The plane C = span(n, r).
+ - The isotropic-plane form of S1. At the vacuum's own scale mu_e the quartic restricted to C has no preference
+   within the plane: V_4(a n + b r) = lam_D5 (a^2 + b^2)^2, with lam_D5 = V_4(n). Under W1's convention lam_D5(mu*) = 0
+   and this is S1 as written (the plane exactly flat). Under the extended convention, where lam_D5(mu_m) is
+   loop-sized, it is the same statement relative to D5's own value. Define W_c(x) = V_4^c(x) - lam_D5(c) (x.x)^2.
+ - ORDER at mu_e (D5 is the sphere minimum) then requires W_c >= 0 on the whole field space, with W_c = 0 on C. So
+   every point of C is a global minimiser of W_c, and S1 + ORDER requires, for all x in C:
+       (C0) W_c(x) = 0,    (C1) grad W_c(x) = 0.
+   Both are linear in the 83 quartic coefficients c.
+ - E. The record's declared PQ-breaking term (glhs_lib HS.E_hess, modelled as |Delta_R|^2 times the up-down
+   bilinear, |E| <= 0.01) is not part of the 83-element PQ-neutral basis. As in the record's own ORDER test, it is
+   left out of (C0)-(C1) and of Stage 2. S1 is imposed on the PQ-neutral quartic, and E enters only Stage 3(b)'s
+   matching, through the record's functions. A consequence: (C1) at first order in b makes r a null vector of the
+   PQ-neutral Hessian at D5. That Hessian is block-diagonal in up and down, so its up and down parts must both sit at
+   the plane's value. This is counted in r_C.
+ - D5's own quartic is held: val(n).delta c = 0 in Stage 2. B is recomputed and reported.
+
+2. STAGES
+ Stage 1, the condition count (decisive for the label COUNT-RAISING).
+  - Build the linear map c -> {W_c(x_k), grad W_c(x_k)} at x_k = cos t_k n + sin t_k r, for t_k in
+    {0.1, 0.35, 0.6, 0.85, 1.1, 1.35} (the conditions are polynomial of degree 4 in (a, b), so six angles span them).
+  - Its numerical rank r_C (SVD; singular values above 1e-9 of the largest) is the number of independent conditions
+    S1 imposes on the quartic potential beyond invariance. Conditions that every PS-invariant c satisfies give zero rows
+    and do not count.
+  - The same count for comparison directions in place of r:
+    - pure phi_u;
+    - pure phi_d;
+    - the identity direction of Phi (phi_u = phi_d, tan b = 1, no Sigma);
+    - pure sigma_u (Sigma's colour-singlet up entry);
+    - one generic random neutral doublet direction.
+  - Record r_C per solution, and the condition count S1 adds beyond the plane's own two coefficients (a^2 b^2 and b^4;
+    the a^4 one is lam_D5 itself).
+ Stage 2, ORDER feasibility (decisive for KILLED-ORDER). At three representative solutions:
+  - HSM t0 = 0, tan b 0.2, sig +1;
+  - HSM t0*, tan b 0.1, sig -1;
+  - GL-HS B1, the first self-consistent solution in B1_w0.jsonl.
+  Recompute c_e at mu_e with the record's engine (glhs_lib Evaluator.at with the solution's Lb, cfg, y, s; the HSM
+  settings use the solution file's setting line). Then find delta c (all 83 coefficients free) minimising
+  sum_m w_m |delta c_m| (w_m = the RMS of basis element m over 64 fixed random unit vectors; LP, scipy linprog HiGHS),
+  subject to:
+   - (C0)-(C1) for c_e + delta c, reduced to r_C independent rows by SVD;
+   - val(n).delta c = 0;
+   - W(n_k) = (c_e + delta c).(val(n_k) - val(n)) >= 1e-7 at every unit cut direction n_k found so far.
+  Cuts come from gls_rg.flat_first on W's coefficients (nrand = 6); a cut is added when its minimum is below -1e-9.
+  Iterate up to 40 times.
+  - FEASIBLE: the multistart finds nothing below -1e-9.
+  - INFEASIBLE: the LP is infeasible.
+  - UNDECIDED: 40 iterations reached.
+  Report the size of delta c as sum_m w_m |delta c_m| / sum_m w_m |c_e,m|, the direction of each cut (orbit_info_S:
+  R, L, P, S norms), and the cone's own residual.
+ Stage 3, only where Stage 2 is FEASIBLE.
+  (a) The one-loop competition on C. For t on a 31-point grid in [0, pi/2], compute A(t), B(t) as gls_rg.cw_AB does,
+      at x_t = cos t n + sin t r: scalar masses from the Hessian of V_4 at x_t, vectors from C.mass2(x_t), and fermions
+      from the solution's Yukawas at mu_e. Compute the depth D(t) = -(B/2) exp(-2 (lam(t) + A)/B - 1), with
+      lam(t) = V_4(x_t).
+      - D5-WINS: D(0) is the deepest.
+      - Otherwise CONE-LOST, and the winning t is recorded.
+  (b) An indication of lambda(m_R), not a verdict: the record's matching
+      lambda = 4 [Lam_h - K^2/(4B)] + dl_mf + dl_1loop (glhs_lib tree_multifield_E, V1_heavy_E; GLH.plane; K with E's
+      first-order part as in hsm_run.chain), evaluated with c_m + delta c at the solution's h. E is recomputed by the
+      record's light_from on the deformed blocks; it vanishes when the up and down parts are degenerate, as (C1)
+      requires. delta c is not run from mu_e to the matching scale; for HSM's extended-convention solutions mu_e is the
+      matching scale. Reported
+      against the window [-0.0179, +0.0015] and the precision floor (dK1, B's scale and dl_1loop are each window-sized:
+      L_LEDGER A9, A14).
+
+3. LABELS (frozen)
+ - KILLED-ORDER: Stage 2 INFEASIBLE at all three solutions.
+ - KILLED-CONE: Stage 2 FEASIBLE somewhere, but CONE-LOST at every feasible solution.
+ - COUNT-RAISING (RELOCATES in the screen's labels): FEASIBLE and D5-WINS somewhere, but S1 imposes r_C >= 4
+   independent conditions at the fit's h. r_C excludes GW's own condition, since W is measured from lam_D5. S1's
+   stated content is the plane's two coefficients, so r_C >= 4 means ORDER forces at least two more. S1 is then a fit
+   of that many conditions, not a premise-level tie.
+ - SURVIVES: FEASIBLE, D5-WINS, r_C <= 3, and lambda(m_R) indication within [-0.122, +0.03].
+ - UNDECIDED: none of the above can be assigned (Stage 2 UNDECIDED everywhere, or a control fails).
+ Controls (must pass before any label):
+  - B1's own c_e: W >= -1e-9 on the multistart (the record's ORDER: D5 first);
+  - the plane coefficients from GLH.plane reproduce the solution record's match.Lam_h and match.K_plane to 1e-6
+    relative;
+  - the condition map annihilates the norm S.cN to 1e-10 relative. The norm is isotropic on every plane, so W = 0
+    identically for it.
+
+4. PREDICTIONS (main session, before any run; scored as written)
+ Q1 r_C at the fit's h: 6-12 (70 %). At the identity direction and at pure phi_u: <= 3 (65 %).
+ Q2 Stage 2 FEASIBLE at two or more of the three solutions (55 %). If INFEASIBLE, the failing cut is a pure-Sigma or a
+    pure-Phi (identity-type) direction (75 %).
+ Q3 Where feasible, D5-WINS (75 %).
+ Q4 Overall label: COUNT-RAISING 60 %, KILLED-ORDER 30 %, SURVIVES 5 %, other 5 %.
+ Q5 Where computed, the lambda(m_R) indication lies within +-0.03 of zero (60 %). It cannot separate 125 from 128 GeV.
+
+5. LIMITS (stated now)
+ - A necessary-condition test at the record's compositions. The deformation is imposed at mu_e, not derived from a
+   boundary. Under the strong limit, traceless rank-4 shape couplings barely run near the pole (x 0.90 per decade;
+   B1S s.2.1), so an IR deformation corresponds to a pole deformation of similar absolute size. Running delta c up to
+   the pole is not done.
+ - E is held at each solution's value. A smaller E with exact up/down degeneracy in place of E is not explored.
+ - One loop throughout. The extended convention's lam_D5(mu_m) is used as given.
+ - Nothing outside working/K/ is edited by the K-S1 scripts.
+----- marker: everything above this line is frozen -----

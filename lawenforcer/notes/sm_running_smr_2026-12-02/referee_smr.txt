@@ -1,0 +1,212 @@
+REFEREE REPORT - SCOPING SMR (SM running along the light Higgs direction at D5, case A), 2 Dec 2026
+Independent referee (agent). Files reviewed: PROTOCOL_SMR.txt, SMR_FREEZE_WITNESS.txt, freeze_smr.py/_output, smr.py,
+smr_run1_*.log, smr_output.json, smr_part_*.json, smr_selftest_*, smr_debug_timing*, smr_diag_valley*, REPORT_SMR.txt.
+Record read: DISPOSITIONS_IH, DISPOSITIONS_IHR, DISPOSITIONS_VC + VC NOTE, DISPOSITIONS_HSL, BRIEF_IFT (G5), ih_sm_lib.py,
+glh_lib (inputs only), GL-JN/GL-JN4 reports (leptogenesis row). Own code: referee_smr/ (ref_sm.py, ref_controls.py,
+ref_q3.py + batch scripts, ref_sigma.py, ref_q4.py; outputs *_output.txt / *.json there). The SM side is my own code
+(own two-loop RGE, potential, finder, thermal tables, reheating, post-inflation integrator); Q4 uses Check VC's engine
+read-only for V on X, with my own saddle search and doublet-block reading (my Langevin was started but stopped as too
+slow; see C-6).
+
+VERDICT: SOUND WITH CORRECTIONS (label SMR-NARROW stands as scored under the frozen rule; the reading must change).
+ - The implementation does what the protocol says, the numbers reproduce (controls to 3e-7; every Q3 h_crit to 0.1 %),
+   the freeze is clean, and the label follows from the frozen rule.
+ - But the deciding step, Q3, does not decide anything at either matching: the central "FAIL" is forced by the protocol's
+   own EFT-edge cap (it could not pass at any T_RH or xi), the T_RH ceiling that the report calls "binding" is not a
+   bound in the record, and the k = 2 "PASS" that produces the word lies at h = 0.59-0.64 m_R, above the heavy doublets
+   and the scalon. Q3 should be read as UNDECIDED by this method, not "fails at central, passes at k = 2".
+
+====================================================================================================================
+MUST
+====================================================================================================================
+M1 The T_max <= 1.1e12 GeV "bound" is not a bound in the record; it is K1's history's own T_max (an outcome).
+   - smr.py: T_MAX_LEPTO = 1.1e12 "K1's recorded T_max bound (Check VC)"; PROTOCOL Q3(c) uses "T_RH used = the largest
+     allowed by both T_max < T_sp and T_max <= 1.1e12"; REPORT 4(d) "The 1.1e12 bound binds".
+   - Check VC NOTE l.190 and DISPOSITIONS_VC F12/F17: "T_max <= 0.449 (T_RH^2 H_e Mbar)^(1/4) = 1.1e12 GeV" is what
+     K1's T_RH = 5.617e8 gives with H_e at the record's ceiling. It is quoted only to show T_max << T_sp ("the label is
+     insensitive: K1's T_max <= 1.1e12 GeV, against 1.5e13"). It is not a leptogenesis, washout or any other constraint.
+   - The physical upper limit in this protocol is T_max < T_sp = 1.51e13 GeV (T_RH <= 1.5-2.9e11). With K1's
+     leptogenesis already gone (Q3(d)), T_RH is a free/declared item of the case-A history.
+   - It matters for Q3 (own code, ref_q3_batch*_output.txt): RI_k1, H_* = 0.35 / 0.42 m_R:
+       T_RH 5.6e8 (T_max 7.0e11): u = 69 / 56;  T_RH 1.37e9 / 1.25e9 (T_max 1.1e12, frozen): u = 110 / 85;
+       T_max 3e12 (T_RH ~1e10): h_crit >= EFT edge, u >= 133 / 92 (capped), u = 352 / 272 if continued past the edge
+       with clamped couplings (h_crit 3.0e13 / 3.2e13 GeV); T_max 1e13: h_crit >= 5.5e13, u >= 1190 / 830 (past edge).
+     So the central Q3 outcome is set by an unforced T_RH choice. The report's "Higher T_RH helps ... u is ~1.6x larger at
+     T_RH ~1.3e9 than at 5.6e8" shows the direction but stops at a ceiling that does not exist.
+   - Required: drop "binding" and "bound" for 1.1e12; state T_RH as a free item of the high-scale history with its own
+     range (lower end: whatever leptogenesis/washout the replacement producer needs; upper end T_sp), and give Q3 as a
+     function of T_RH (the table above is enough). The FLAG in 4(d) also needs its reason changed (see S4).
+
+M2 At the central matching Q3 cannot pass in the Q4 window by construction (EFT-edge cap), so its FAIL is not a result.
+   - h_crit is capped at the EFT edge 0.5 mu_m (smr.py h_crit: 'safe' at hi = 0.5 mu_m returns h_crit = hi), and a
+     capped value is scored as a failing lower bound. With sigma_end from the frozen formula, the largest u Q3 can
+     return is u_max = (0.5 mu_m / sigma_end)^2 / 2:
+       RI_k1 (mu_m = 3.68e13): u_max = 133, 113, 92 at H_* = 0.35, 0.38, 0.42 (all < 180);
+       RI_k0.5 (mu_m = 1.82e13): u_max = 29 / 20 (matches the report's capped values);
+       RI_k2 (mu_m = 7.67e13): u_max = 609 / 423; IH_fixed and Mh_125.25 (mu_m = m_R): u_max = 204 / 141.
+     The needed 19-sigma amplitudes at RI_k1 (2.14e13, 2.33e13, 2.57e13 GeV) all lie above its edge (1.84e13 GeV).
+   - Consequence: whatever T_RH, xi_eff or dynamics, RI_k1 and RI_k0.5 fail Q3 for every H_* >= ~0.30 m_R; RI_k2 can
+     pass because its mu_m sits 2.1x higher. The "passes only at k = 2" pattern tracks where the EFT edge is put, not the
+     post-inflation physics. My own runs confirm the cap is what bites: with xi_eff + 0.01 (IH-R F2 size) RI_k1 returns
+     h_crit >= edge at every H_*, i.e. capped u >= 141 / 120 / 98 at 0.35 / 0.38 / 0.42 (FAIL by rule), while continuing
+     past the edge (clamped couplings, a reading only) gives u = 233 / 213 / 191: all three central window points would
+     pass (see S1).
+   - Required: say this in the REPORT's s.4(c), s.6 and s.9 ("the central fail is the EFT edge, not a computed fall").
+
+M3 The variant pass that sets the word (RI_k2) lies outside the SM EFT the protocol assumes.
+   - RI_k2 h_crit = 2.65e13 / 2.88e13 GeV = 0.59 / 0.64 m_R (0.35 / 0.38 mu_m). DISPOSITIONS_IHR F8: "at k = 2, mu_m lies
+     above the heavy doublets and the scalon". Between ~m_R scale states and mu_m = 1.70 m_R the light direction is not
+     the SM doublet, and DISPOSITIONS_HSL M1 / REPORT_SMR 3.3 show that on X at H = 0 the light-direction valley turns
+     over toward the doublet point already at a ~ 0.3 m_R (x = 1). The RI_k1 decisive amplitudes (0.37-0.39 m_R) are
+     actually closer to the EFT than RI_k2's.
+   - The pass is also thin against the method's own uncertainties (own numbers): without the thermal mass (delayed
+     thermalisation bound) RI_k2 gives u = 185 / 156 at 0.35 / 0.42 (0.42 fails); at K1's washout-limited T_RH 5.6e8
+     u = 225 / 190; the sigma corrections of S2 move u by x0.5 to x1.5.
+   - Required: the REPORT's one-sentence summary and s.9 should read "Q3 is undecided by this method: the central fail is
+     the EFT cap and an unforced T_RH ceiling; the k = 2 pass is at h ~ 0.6 m_R, beyond the heavy thresholds". The label
+     SMR-NARROW stands (frozen rule), but "Not a complete, consistent history at the central matching; a narrow one at
+     k = 2" is not supported in either half.
+
+====================================================================================================================
+SHOULD
+====================================================================================================================
+S1 IH-R F2 sensitivity (asked for): +0.01 in xi_eff flips nothing under the frozen rule (capped, M2) but flips the
+   central matching if the cap is lifted. RI_k1, xi_A 0.1650: u >= 221 at 0.28 (passes Q3 even capped), >= 141 / 120 /
+   98 capped and 233 / 213 / 191 past the edge at 0.35 / 0.38 / 0.42. So the k = 1 / k = 2 split is the size of F2.
+   Caveat for the report: F2's +0.01 was derived for xi = 1/6 everywhere; its "-(K/2B) L_tau tau_s / s" part comes from
+   the triplet's curvature term, which case A sets to zero at tree level, so F2's size in case A is not known (only the
+   L_tau tau_hh part survives). The limits paragraph should say "+0.01 is the all-1/6 size; in case A it must be
+   recomputed; at that size the central matching passes if the EFT edge is extended".
+
+S2 The spread and the homogeneous-patch treatment move u by more than the shortfall, in both directions, and only one
+   of the three corrections is in the report's limits.
+   (a) The brief's light-field formula overestimates the super-Hubble spread at nu ~ 0.53-0.75: exact Bunch-Davies
+       variance of x = k/(aH) < 1 modes gives sigma = 0.118 H (xi 0.155) vs 0.143 H: u x 1.47 (k = 1/2 to 2: x1.44-1.50)
+       (ref_sigma_output.txt). The protocol's limits mention this; the REPORT's limits (s.8) drop it.
+   (b) The lag (stated in both): for H falling to H_*/2 over the last 1-3 e-folds the Fokker-Planck variance at the end
+       is 1.65-2.6 times its H_end equilibrium (relaxation (2/3) 12 xi = 1.24 per e-fold): u / 1.65-2.6. The report's
+       "up to ~2x" in sigma is too large; x1.3-1.6 in sigma is what the stated model gives.
+   (c) The homogeneous treatment is conservative by much more than "comparable to the shortfall": the spectrum is blue
+       (n - 1 = 3 - 2 nu ~ 1.75), so the spread is dominated by x ~ 1 modes, which re-enter within ~1 e-fold after
+       inflation (comoving aH falls as a^-1/2) and oscillate before the fall at N ~ 1.5-3.5. Counting only modes still
+       super-horizon at the fall (x < 0.3-0.5 at the end) gives u x 5-14 (x < 0.5: 5.4; x < 0.3: 13.9 at xi 0.155).
+   Net: (a) x (b) ~ x0.6-0.9; with (c) the central matching would pass by a wide margin. The REPORT's "These two cut in
+   opposite directions, by factors comparable to the central shortfall" should be replaced by these three numbers and
+   the statement that the all-patches test at 19 sigma is outside what a homogeneous, light-field estimate can decide
+   (a lattice or mode-by-mode computation would).
+
+S3 The thermal mass is assumed instantaneous from N = 0, and it decides the outcome.
+   - The fall happens at N ~ 1.5-3.5, when the plasma is a dilute product of decays of m_phi ~ 3e13 GeV quanta with
+     Gamma ~ 1 GeV << H. Thermalisation of such a plasma is not instantaneous (e.g. Harigaya-Mukaida 2013: the maximum
+     temperature is reached late and can be lower). Own runs without the thermal term: RI_k1 h_crit 9.1e12 / 9.7e12
+     (u 32 / 26), RI_k2 2.12e13 / 2.33e13 (u 185 / 156). So with no thermal support the k = 2 pass survives only at 0.35.
+   - Add to the limits: "instantaneous thermalisation (optimistic); without the thermal mass RI_k2 fails at 0.42".
+
+S4 Leptogenesis flag: right conclusion, wrong reason.
+   - K1's recorded producer (GL-JN H3; GLJN4 l.152) is inflaton -> N_2 N_2 at threshold (m_phi = 1.001 x 2 M_2) with
+     T_RH = M_2 / z_p, z_p = 12 (washout). With M_2 ~ 6.7e9 GeV fixed by the neutrino fit, any T_RH above ~5.6e8 GeV
+     thermalises N_2. The yield argument then needs T_RH = 2.3-8.2e10 GeV (BR = 1) against a washout ceiling ~5.6e8:
+     empty by a factor 40-150 at every H_*, independent of T_max.
+   - The report's reason (T_max <= 1.1e12) is the M1 misattribution. Replace it by the washout ceiling. Keep the
+     conclusion: case A needs a new leptogenesis producer (a new declared item), and K1's own T_RH (5.6e8) is what K1's
+     neutrino row allows; at that T_RH the central matching does worse (u 69 / 56) and RI_k2 still passes (225 / 190).
+
+S5 Q4's triplet-plane Langevin is the "noise on triplets only" design that DISPOSITIONS_HSL S1 calls biased toward D5.
+   - Near the origin the doublets are light: own engine reading (ref_q4_output.txt), doublet block at the origin
+     -0.24057 m_R^2 (H_on,d = 0.34682 m_R, as the record), so with xi_d = 1/6 the lightest doublet has m^2 = 0.036 H^2
+     at H = 0.35 (spread 0.36 m_R per component), 0.33 H^2 at 0.38 (0.13 m_R), 0.64 H^2 at 0.42 (0.10 m_R). At 0.35,
+     1 % above onset, the 16 doublet components wander ~1.4 m_R in norm while the triplet diffuses: not frozen.
+   - The REPORT does state the limitation; it should add HSL S1's wording ("biased toward D5; the fair version switches
+     doublet noise off only near D5") and that the Q4 pass at 0.35 (1 % above onset) is the least reliable point of the
+     window. HSL's 18-field reach times (17-39 e-folds) support the timing but do not test the D5/doublet split at 0.35.
+
+S6 "xi_t = 0 alone rescues K1's own low-scale history" (unscored, s.10) needs its scope stated.
+   - Reproduced (own code): B(H_K1 = 6.747e9 GeV) = 3.64e5 (RI_k1), 3.04e4 (k 1/2), 3.22e6 (k 2), 2.67e4 (IH_fixed);
+     B(3e11) = 7.8e3, inf, 1.2e4, 4.7e3. The physics is right (C-3 below: with minimal triplets the D5 vev does not
+     move with R at tree level, so xi_eff ~ 1/6 - 0.01 instead of -0.04 to -0.06).
+   - But it rescues only Check IH's survival criterion given that the field sits at D5. DISPOSITIONS_HSL: K1's low-scale
+     history has no race and does not reach D5 ("D5 is an initial condition or comes from an unrecorded earlier epoch").
+     xi_t = 0 also replaces the record's conformal-for-all-scalars framework (VC/TC) by a declared choice. Say both.
+
+====================================================================================================================
+MINOR
+====================================================================================================================
+m1 Witness D5: "after them [the selftests] only the protocol's limits paragraph ... was added". File times: PROTOCOL
+   last written 22:51:30; x1 selftest output 22:52:31 and xi selftest 22:53:21 (each starts ~200 s / ~340 s before its
+   output). So the protocol's last save came before the x1/xi selftest results existed: the order is cleaner than stated,
+   but the sentence is inaccurate. (P11's 0.3468 is HSL's referee value, in the record before the selftest.)
+m2 The u >= 180 threshold: with the four real components of the doublet the tail is e^-u (1 + u), and this inflaton gives
+   N_* ~ 56.5 (Liddle-Leach, matter-dominated reheating to T_RH ~1e9), so the all-patches requirement is u >~ 173. No
+   verdict changes; worth one line.
+m3 The frozen X-valley test at x = 1 (B_valley from a valley truncated at a_dp = 0.486 m_R) is a LOWER bound on the
+   mountain pass; the frozen rule scores a failing lower bound as a fail. The report's "artefact" reading is right; the
+   correct statement is "inconclusive", which the post-run diagnostic then resolves (unscored). No word change (Q3 fails
+   there too under the frozen rule).
+m4 Q2 for RI_k2 passes without any X row (its H_EFT = 0.456 m_R > H_*), so the RI_k2 x = 1 variant never meets the x = 1
+   valley artefact. Correct under the rule; worth stating, since the word comes from that variant.
+m5 REPORT 1 says "Q4 kills 0.28 and >= 0.46"; at 0.28 the failing conditions are H_* < H_on,d AND a doublet-phase
+   de Sitter minimum (above D5). Fine; just name both.
+m6 P13: scored MISS because x = 2 passes at r = 7.03e-3 and 8.3e-3; correct as written.
+
+====================================================================================================================
+CHECKS MADE (evidence)
+====================================================================================================================
+C-1 Freeze. sha256 of PROTOCOL_SMR's prefix (bytes before the marker, 13224 bytes, no CR) = e7b72b65...0890 (matches);
+    smr.py = 608a3183...a5de (matches the witness and every worker log); reverting only the FROZEN_PREFIX line gives
+    51c003e6...cef5 = the hash printed by all three selftests. smr.py mtime = freeze time (22:53:52); no edit after.
+    Diagnostic smr_diag_valley.py written 23:03:33, after the x1 worker's Q2X rows (unscored, as disclosed). Run order
+    and disclosures D1-D6 consistent with file times (m1).
+C-2 Controls (own code, ref_controls_output.txt): Check IH central H_max 3.147886e9 GeV (record 3.1478848e9; 3e-7),
+    Lambda_I 2.99605e10 (exact to 1e-9), flat top 1.3191e11; IH-R k = 1 H_max 1.219545e10 (record 1.2195451e10; 4e-7),
+    flat top 5.9308e11. Matched M_h 125.1708 / 125.8865 / 125.2989 / 126.1833 GeV as the record.
+C-3 Q2 xi_eff. Derivation: xi_eff = U.d2W.U - resp.(dW/ds, dW/ds_L), W = (R/2) sum_b xi_b |y_b|^2 + thresholds. At D5
+    only the (10,1,3) triplet Delta_R carries a vev (s; s_L ~ 1e-18). Phi (P) and Sigma (S) - the blocks that contain all
+    16 doublet directions of X and the light direction (c_P 0.7126, c_S 0.2874) - have zero vev, so their xi = 1/6 gives
+    no gradient in s and, being uniform on the whole doublet block, does not rotate the light direction. Hence with
+    xi_R = xi_L = 0 the tree is exactly c_P/6 + c_S/6 = 1/6; the K/2B de-tuning drops out at tree level. It does NOT
+    drop out completely at one loop: the vev parts of the thresholds are K/2B-type responses (tau_R vev part +4.8e-3,
+    tau_L -4.8e-3, tau_P +2.8e-3, tau_S +9.6e-3; delta_vf's own vev part), but these are O(1e-2) or below. delta_s =
+    -(1/6)(tau_R + tau_L) = +1.643e-4 follows from the (xi - 1/6) R M^2 structure of scalar loops (only non-conformal
+    blocks contribute) - correct. xi_eff = 0.15496 (RI_k1), 0.14073, 0.16393, 0.15804 reproduced. No other heavy field
+    with xi != 1/6 has a vev at D5 on K1's content (R, L, P, S).
+C-4 Q3 (own integrator, ref_q3_batch_output.txt): h_crit RI_k1 1.5705, 1.6778, 1.7183, 1.7695, 1.8155e13 GeV (report
+    1.573, 1.678, 1.719, 1.769, 1.817); RI_k2 2.6512 / 2.8795e13 (2.651 / 2.879); IH_fixed 1.4518 / 1.5363e13 (1.452 /
+    1.536). u = 151, 110, 98, 85, 75; 291, 238; 84, 65 - all reproduced. Critical amplitude 13.1-17.4 sigma at RI_k1.
+    Averaged R = 6(Hdot + 2H^2) = 3H^2 in matter domination: right; R(t) = 3H^2 (1 + 3 cos 2 m_phi t) for a quadratic
+    minimum: right; q ~ 3 xi x 9H^2 / (4 m_phi^2) <~ 0.02 at the end: no resonance, as found (ratios 0.97-1.01). The drop
+    of R from 12H^2 to 3H^2 at N = 0 is slightly conservative (R = 6(2 - eps) H^2 at the end). Energy-based "safe" test
+    valid (the curvature and thermal terms only decrease at fixed h).
+C-5 Reheating: Gamma = sqrt(pi^2 g*/90) T_RH^2/M_P and rho_R = (2/5)(Gamma/H_e) rho_e (a^-3/2 - a^-4) standard;
+    T_max at a = (8/3)^(2/5) a_e; T_RH,max(1.1e12) 1.53e9-8.1e8 and T_RH,max(T_sp) 2.9e11-1.5e11 reproduced; lepto
+    T_RH,min 2.30e10-8.20e10 reproduced (but see M1, S4).
+C-6 Q4 (own code on the engine, ref_q4_output.txt): x = 1 tuning reproduced (s 2.98337552, m_t^2 -0.2428280880,
+    V_fv -0.311311). D5-mirror saddle by symmetry on the diagonal s = s_L at 1.177 m_R, V = -0.027215, dV_hop = 0.284097
+    m_R^4 (report 0.2841); the min over circular arcs of the arc maximum gives 0.284134 (no lower pass on the plane);
+    the route through the origin costs 0.3070. B_hop = 498, 359, 240, 182, 167 at H = 0.35, 0.38, 0.42, 0.45, 0.46;
+    B_hop = 180 at H = 0.4515 m_R (report 0.4515). H_on,d = 0.34682. My own Langevin (engine gradient, no grid) was too
+    slow to finish and was stopped; the passage times (median 35-49, p99 100-158 e-folds) are therefore NOT
+    independently reproduced; they agree with HSL's 18-field reach times (17-39), which is the record's cross-check.
+    r = 2 H^2 / (pi^2 M_P^2 A_s) is the standard tensor ratio; 0.3468 / 0.4515 m_R = 1.567e13 / 2.040e13 GeV give
+    r = 4.00e-3 / 6.77e-3 (report 4.0-6.8e-3). Plateau needed: N_* + 10 + p99 ~ 56 + 10 + 160 ~ 230 e-folds: arithmetic
+    right.
+    G5's purpose: walls must lie outside our horizon. For diffusive breaking the observable region is a single Hubble
+    patch until N_* before the end, so what matters is that this walker has settled before N_* + 10 and that no later
+    hop occurs in any of the ~e^(3 N_*) patches: Q4 tests both (timing quantile, B_hop). This meets G5's purpose; the
+    wording "classical" is not met, as the report says. Other wall items checked: (i) H falls to H_*/2 at the end, so
+    B_hop only grows in the last e-folds; (ii) hops before N_* flip the whole observable region (no walls); (iii) H_end
+    = H_*/2 < H_on,d means the origin is doublet-unstable late, but the field is at D5 by then and at H <= 0.28 a
+    doublet-phase de Sitter minimum appears (below D5 at 0.2): Q2(c)'s diagnostic barrier (~0.2-0.3 m_R^4, B ~ 3e3 at
+    H = 0.2) covers it; (iv) the hop estimate is Hawking-Moss: the curvature across the saddle is -0.210 m_R^2, i.e.
+    |V''| / H^2 = 1.71 at H = 0.35 and 1.19 at 0.42, below 4, so no Coleman-De Luccia bounce exists and HM is the
+    right exponent (had |V''| > 4 H^2, CdL would decay faster than B_hop says); (v) the D5-mirror hop via the origin
+    costs 0.3070 m_R^4 > 0.2841, so the diagonal saddle is the lowest pass on the plane.
+C-7 Verdict under the frozen rule: central RI_k1 x = 1 passes nowhere (Q4 at 0.28, >= 0.46; Q2 artefact and Q3 at
+    0.35-0.42); RI_k2 passes at 0.35 (x = 1) and 0.42 (x = 1, 2). score() implements s.4 as written (first-fail order
+    Q4, Q2, Q3). SMR-NARROW is the correct word. Predictions P1-P16 scored correctly as written.
+
+Bottom line for the record: keep SMR-NARROW; replace the reading by "case A is safe during inflation (Q2) and has a
+wall-free window H_* = 1.57-2.04e13 GeV, r = 4.0-6.8e-3, by timing (Q4); whether the light Higgs survives the end of
+inflation (Q3) is not decided by this method - the central fail is the EFT cap and an unforced T_RH ceiling, the k = 2
+pass sits at h ~ 0.6 m_R above the heavy thresholds, and the spread/coherence/thermalisation choices each move u by more
+than the margins." Nothing lowers the input count (agreed): case A adds xi_t = 0, a high-scale plateau inflaton and a
+new leptogenesis producer, and T_RH becomes a free item.

@@ -1,0 +1,283 @@
+CHECK M-J-FW: THE FOLD WINDOWS OF TEST M-J (12 November 2026)
+======================================================================================================================
+A post hoc check on Test M-J's run 2. It is outside Test M-J's frozen rules and cannot change that test's label
+(JOINT-PASS (conditional)), its qualifiers or any stored number. It has its own rules, frozen here before its
+tracing runs. Everything above the marker line at the end of sec. 7 is frozen; results follow below it.
+
+SR = spectral_route_2026-09/ ; this folder = SR/notes/test_mj_fold_windows_2026-11-12/
+
+0. WHY
+------
+Test M-J's referee found (report SR/notes/test_mj_2026-10-01/referee_run2.txt, finding M1) that for kappa_H >= 1
+each solution curve of the map begins at a fold, and that the parity image f_L = f has consistent fits at the top
+mass between the grid points of k_tr, next to that fold, at kappa_H 1, 3, 7.9 and 15.8. The dispositions
+(DISPOSITIONS_MJ_RUN2.txt, M1) list what that does not show:
+  (i)   no edge and no width of those windows is computed;
+  (ii)  the cells with kappa_H 0.128 and 1/3 (F1, F2) were not probed;
+  (iii) it is not known whether the windows survive the seesaw target taken at the fit's own n (caveat C-T0).
+This check computes (i), (ii) and (iii). It does not address the reading variants of Test M-J's Q3 (sec. 5).
+
+1. DEFINITIONS
+--------------
+- Cell: a map cell of Test M-J at sin^2(theta) = s_min = 0.1317: F1-F6 (f_L = f, kappa_H 0.128, 1/3, 1, 3, 7.9,
+  15.8) and, for comparison, Z5 and Z6 (f_L = 0, kappa_H 7.9, 15.8). Declarations as in the run's curve records;
+  the driver stops if msj_common.curve_spec differs from them.
+- Root set: the curve M_h(n, k_tr) = 125.20 GeV in the (n, k_tr) plane, in Test M-J's frozen engine
+  (scripts/msj_common.py under its frozen prefix, pins, inputs and rebindings; no development switch; thread
+  limits 1, set by the driver before numpy is loaded).
+- The trace: the root set followed in n. For each n of a ladder (step dn = 0.02) the k_tr with M_h = 125.20 GeV
+  nearest to the previous sample is found by bracketing and brentq (tolerance 1e-6 in log10 k_tr). The solution
+  is validated by the engine's own P._valid and recorded with the engine's own point record: M_t, the conditions
+  (a)-(d), (c) on the light direction, the phi_d mass^2. A sample is used only if it is solved and valid.
+- Inside: |M_t - 172.57| <= 0.58 GeV (Test M-J's W_exp). Consistent: (a)-(d) all true, as in Test M-J.
+- Two target modes:
+    T33   the map's frozen target, T_33 = 0.0323 eV, at every n;
+    T33n  the target at the sample's own n, T_33(n) = 0.050 eV x n |(m_I)_33| / m3(n) with m3(n) the largest
+          Takagi value of n m_I + m_II: the definition Test M-J's protocol records under C-T0 (its sec. 0.4), by
+          control K14's construction for the least-admixed pass. Computed by t33n.py into t33n_table.json
+          (n = 0.40 to 2.00, step 0.005; linear interpolation); it reproduces T_33 at n = 1 exactly and K14's four
+          recorded values to 1e-6 eV. T_33(n) rises with n: -19 % at n = 0.75, +18 % at n = 1.30.
+
+2. WHAT IS RUN
+--------------
+Driver: fold_trace.py (this folder). Two processes, started at least 75 s apart:
+  lane A (jobs_A.json): F6, F5, F4, F3, each in mode T33 and then T33n;
+  lane B (jobs_B.json): Z5, Z6, F2, F1, each in mode T33 and then T33n.
+For each job:
+  1. Start sample at n0, from the stored snapshot of a grid point of the run (mode T33) or from the T33 sample
+     of the same cell at n0 (mode T33n). Starts (n0, log10 k guess, grid point): F3 0.75, 15.375, 15.50;
+     F4 0.90, 15.625, 15.75; F5 1.07, 16.085, 16.25; F6 1.33, 16.57, 16.75; Z5 1.20, 16.25, 16.25;
+     Z6 1.40, 16.875, 17.00; F1 0.83, 15.25, 15.25; F2 0.84, 15.25, 15.25.
+  2. Walk up in n until the first sample with M_t below 171.99 - 0.15 GeV, and down in n until the first with M_t
+     above 173.15 + 0.15 GeV (M_t falls as n rises along the root set). A walk also stops after two failed samples
+     in a row or 25 steps. A walk is skipped if the start sample is already beyond its stopping value.
+  3. Extra samples: at each M_t edge (linear interpolation in n between the bracketing samples); three bisections
+     in n wherever the consistency flag changes between neighbours within 0.15 GeV of the window; and at the
+     minimum of k_tr(n) (the fold; parabola through the three lowest samples), if it is interior.
+Budget: about one minute per sample; about 2 to 3 hours per lane. A lane still running after 5 hours is stopped
+and what it has written is used.
+
+3. RULES (applied by collect.py; standard library; it recomputes nothing)
+-------------------------------------------------------------------------
+3.1 Per job (cell and mode), from its solved and valid samples sorted by n:
+  WINDOW     at least one sample is inside and consistent.
+  NO WINDOW  the trace crossed the M_t window (a sample above 173.15 and one below 171.99, with no failed or
+             invalid sample between the two nearest such samples) and no inside sample is consistent.
+  UNDECIDED  otherwise (no solved sample; or the window was not crossed and no inside sample is consistent).
+3.2 The width of a WINDOW, in decades of k_tr:
+  inside width  = the range of log10 k_tr over the inside and consistent samples (computed points only);
+  outer bound   = the range over those samples plus the next solved sample beyond each end, lowered to the
+                  parabola minimum of k_tr(n) when the fold lies at or next to the window.
+  The true width lies between the two. A window whose outer bound is below 0.01 decades (2.3 % in k_tr) is called
+  a SLIVER. No width is a pass or a fail: k_tr is a declared input, so the width measures how finely it must be
+  set, nothing more.
+3.3 Recorded per WINDOW: what ends it at low n and at high n (the M_t edge, or a consistency condition, or the end
+  of the trace); whether it contains the fold; the ranges of lambda_s at the matching scale, of the phi_d mass^2
+  and of f/sqrt(4 pi); at how many of its samples (c) holds on the light direction.
+3.4 Verdict, over the six cells with f_L = f:
+  PARITY-WINDOW-KEPT         at least one cell has WINDOW in both modes.
+  PARITY-WINDOW-TARGET-ONLY  some cell has WINDOW in mode T33, no cell has WINDOW in both modes, and no cell is
+                             UNDECIDED in mode T33n.
+  PARITY-WINDOW-NONE         no cell has WINDOW in mode T33 and none is UNDECIDED there.
+  UNDECIDED                  otherwise.
+  BROKEN                     an integrity check of a lane's header failed.
+  Z5 and Z6 are reported beside the verdict and do not enter it.
+
+4. EXPECTATIONS (stated before the run)
+---------------------------------------
+Known already and not blind: in mode T33 the referee's roots make F3, F4, F5 and F6 WINDOW unless this driver
+disagrees with the referee's; Z5 and Z6 are WINDOW on the run's own grid. New here: every width; F1 and F2; mode
+T33n for the f_L = f cells; the self-consistent target at Z5 and Z6 (the referee tried one fixed value per cell).
+  mode T33:   F3-F6 WINDOW 97 % each; outer bound between 0.005 and 0.05 decades for F4-F6 80 %;
+              F1 WINDOW 20 %, F2 WINDOW 20 % (lambda_s is +0.006 at their lowest grid fit, so (d) may end the
+              curve before the top mass is reached).
+  mode T33n:  F5 WINDOW 80 %, F6 80 %, F4 75 %, F3 55 %; Z5 85 %, Z6 85 %.
+  verdict:    PARITY-WINDOW-KEPT 85 %, PARITY-WINDOW-TARGET-ONLY 7 %, UNDECIDED 8 %, PARITY-WINDOW-NONE below 1 %.
+
+5. WHAT THIS CHECK CANNOT SHOW
+------------------------------
+- Nothing about Test M-J's label or the count of declared inputs. A window for f_L = f is a consistency statement
+  in the same truncated model with the same declared inputs (Test M-J, secs. 0.3 and 0.4), now with the parity
+  image of the triplet coupling.
+- The trace follows the root in k_tr nearest to the previous sample. A second, distant root in k_tr at the same n
+  is not searched for. The run's records hold such a family (n 0.39-0.69, M_t 183-194 GeV at high k_tr), far above
+  the window.
+- The reading variants of Test M-J's Q3 (V050, VM3, the mixed matching, the multiple-point condition on the light
+  direction), other admixtures than s_min, and kappa_H off the map are not run.
+- Mode T33n takes T_33(n) from the least-admixed pass with M_R fixed, as the protocol's record does. Test BAU-L's
+  own passes are computed at n = 1; whether a pass exists at the fit's n is BAU-L's question and stays open.
+- The engine itself is not tested here (Test M-J's controls and pre-freeze referees).
+
+6. INTEGRITY AND DEVIATIONS
+---------------------------
+- Each lane's header records the checks of the frozen prefix, the two frozen scripts, the pins, the inputs and the
+  rebindings, the development switches, the thread limits, and the sha256 of fold_trace.py and t33n_table.json.
+  The collector reports BROKEN if any fails.
+- The files frozen with this protocol: fold_trace.py, collect.py, t33n.py, t33n_table.json, jobs_A.json,
+  jobs_B.json. Their sha256 and that of this file's frozen prefix are in freeze_record.txt, written before the
+  lanes start.
+- Nothing is rerun with other parameters to change an outcome. A job that fails for a code reason, or a trace left
+  UNDECIDED, may be rerun with another start or step only as a labelled deviation, reported next to the frozen
+  job's own outcome, which stays.
+
+7. DEVELOPMENT BEFORE THE FREEZE (disclosed)
+--------------------------------------------
+- t33n.py was run and passes its checks (above).
+- One smoke run of the driver at a point already known from the referee (F6 in mode T33, n = 1.326634, start sample
+  only; out_smoke.jsonl, log_smoke.txt): log10 k_tr = 16.57000, M_t = 172.2513 GeV, valid and consistent -- the
+  referee's root. No other trace sample was computed before the freeze.
+- The collector's rules were exercised on synthetic samples only (a script in the session's scratch folder: the
+  five outcomes of 3.1 and the two kinds of window end).
+
+(Results follow below; nothing above this line was edited after the tracing started.)
+
+======================================================================================================================
+RESULTS (12 November 2026; written by the main session; not refereed)
+======================================================================================================================
+
+R1. VERDICT
+-----------
+PARITY-WINDOW-KEPT, by the frozen rule 3.4: the cells F4, F5 and F6 (f_L = f, kappa_H 3, 7.9 and 15.8) have a
+consistent window at the top mass in both target modes. Test M-J's label and qualifiers are untouched.
+- With the map's frozen target the three windows are narrow: 0.006 to 0.037 decades of k_tr.
+- With the target taken at the fit's own n they are about ten times wider, 0.13 to 0.15 decades, and lie elsewhere.
+- F1 and F2 (kappa_H 0.128 and 1/3) are UNDECIDED by rule 3.1 in both modes. Their traces end where the engine's
+  domain ends, with M_t at most 171.2 GeV: no window was found, and none was excluded by the rule.
+- F3 (kappa_H 1) is UNDECIDED in the frozen run because its start failed (R4). The labelled deviation D1 finds a
+  window with the frozen target (0.105 decades, lambda_s only +0.002 to +0.004) and none with the target at the
+  fit's own n, where its trace ends like those of F1 and F2.
+- Z5 and Z6 (f_L = 0; beside the verdict): WINDOW in both modes.
+
+R2. THE WINDOWS
+---------------
+Widths in decades of k_tr. "inside" and "outer" are the collector's (rule 3.2: computed points inside; the outer
+bound). "edge to edge" is the main session's reading: the range of k_tr between the two edge samples, which lie
+within 0.002 GeV of M_t = 173.15 and 171.99 GeV; it is not a frozen quantity. Percentages are in k_tr itself.
+
+Mode T33 (target 0.0323 eV at every n)
+  cell  kappa_H  f_L  label      log10 k_tr (edge to edge)  width   inside  outer   n in the window   fold
+  F4    3        f    WINDOW     15.6166 - 15.6538          0.037   0.035   0.048   0.853 - 0.938     just outside
+  F5    7.9      f    WINDOW     16.0802 - 16.0862          0.006   0.006   0.010   1.066 - 1.156     inside
+  F6    15.8     f    WINDOW     16.5623 - 16.5748          0.0125  0.008   0.013   1.258 - 1.347     just outside
+  Z5    7.9      0    WINDOW     16.1945 - 16.2812          0.087   0.069   0.091   1.113 - 1.238     below the trace
+  Z6    15.8     0    WINDOW     16.8243 - 17.0193          0.195   0.178   0.203   1.349 - 1.489     below the trace
+  F1    0.128    f    UNDECIDED  -                          -       -       -       -                 -
+  F2    1/3      f    UNDECIDED  -                          -       -       -       -                 at 15.162
+  F3    1        f    UNDECIDED  (frozen run: no solved sample; deviation D1 below)
+  F3    1        f    D1: WINDOW 15.3328 - 15.4380          0.105   0.076   0.123   0.726 - 0.780     outside, 15.3075
+  In k_tr itself: F4 8.9 %, F5 1.4 %, F6 2.9 %, F3 (D1) 27 %, Z5 22 %, Z6 57 %.
+  F5 is a SLIVER by the frozen word for the computed points (inside 0.006); its outer bound is 0.0101, at the limit.
+
+Mode T33n (target T_33(n) at each sample's own n)
+  cell  kappa_H  f_L  label      log10 k_tr (edge to edge)  width   inside  outer   n in the window   target (eV)
+  F4    3        f    WINDOW     15.3511 - 15.5058          0.155   0.131   0.155   0.664 - 0.877     0.0236-0.0294
+  F5    7.9      f    WINDOW     16.2086 - 16.3485          0.140   0.127   0.140   1.125 - 1.279     0.0349-0.0377
+  F6    15.8     f    WINDOW     17.0291 - 17.1593          0.130   0.129   0.136   1.457 - 1.592     0.0404-0.0421
+  Z5    7.9      0    WINDOW     16.3957 - 16.6398          0.244   0.219   0.252   1.207 - 1.398     0.0365-0.0395
+  Z6    15.8     0    WINDOW     17.3927 - 17.6727          0.280   0.275   0.286   1.584 - 1.763     0.0420-0.0438
+  F1    0.128    f    UNDECIDED  -
+  F2    1/3      f    UNDECIDED  -
+  F3    1        f    UNDECIDED  (frozen run: no solved sample; deviation D1: UNDECIDED, the trace ends at M_t 171.11)
+  In k_tr itself: F4 43 %, F5 38 %, F6 35 %, Z5 75 %, Z6 91 %.
+
+What holds at every consistent in-window sample (rule 3.3):
+- F4, F5, F6 in both modes, and F3 in D1: (a)-(d); (c) on the light direction as well; the phi_d mass^2 positive,
+  so the doublet ordering needs no term outside the declared potential (F3 +0.035, F4 +0.20 to +0.26, F5 +0.55 to
+  +0.64, F6 +1.09 to +1.28, in units of m_R^2); f/sqrt(4 pi) between 0.17 and 0.33.
+- lambda_s at the matching scale: F3 +0.0024 to +0.0033 (on the edge of (d)); F4 +0.020 to +0.030; F5 +0.085 to
+  +0.106; F6 +0.197 to +0.259.
+- Z5 and Z6: (a)-(d) and the phi_d mass^2 positive; (c) on the light direction fails at every sample, as in Test
+  M-J's map (caveat C-qL).
+- Every window ends at an M_t edge on both sides; none is cut off by a consistency condition.
+
+Why the two modes differ so much. With the fixed target the root set has a fold at or next to the window: k_tr(n)
+turns around there while M_t falls by about 13 GeV per unit of n, so the whole M_t window maps onto a few
+hundredths of a decade. With the target rising with n the root set has no fold in the window: in the f_L = f cells
+k_tr rises steadily with n (0.7 to 1.0 decades per unit of n) while M_t falls more slowly (5 to 9 GeV per unit of
+n). This is a description of the traces, not a derivation.
+
+R3. THE CELLS WITHOUT A WINDOW
+------------------------------
+- F1, F2 in both modes, and F3 in mode T33n (D1): along the trace M_t stays at or below 171.2 GeV, 0.8 GeV or
+  more below the window, while k_tr falls towards Lambda = 10^15.07 GeV. Below that the engine has no solution (its
+  message: "t = 34.6943 outside the PS region", that is, Lambda above k_tr), or the iteration stops converging just
+  above it. Largest M_t on a solved sample: F1 171.06 (T33), 170.92 (T33n); F2 171.20, 170.85; F3 171.11 (T33n).
+- In mode T33, F1's and F2's lambda_s falls to zero at the same place (+0.0005 at F2's last sample; -0.0006 with
+  (d) failing at F1's), so the curve would also leave the consistent region there.
+- By rule 3.1 these are UNDECIDED, because the M_t window was not crossed by solved samples. The plain reading: on
+  the root set the run followed, these cells have no fit at the top mass inside the engine's domain.
+
+R4. THE RUN, THE FAILURE AND THE DEVIATION
+------------------------------------------
+- Frozen at 14:42:34 (freeze_record.txt). Lane A 14:42:47, 3138 s; lane B 14:44:07, 4215 s; both headers pass
+  every integrity check; the six frozen files are unchanged (hashes re-read after the run). 177 samples, 168
+  solved, 1881 Q solves. Each lane was well inside the budget.
+- F3 in the frozen run: the start sample failed. The start went from the stored grid fit at 10^15.50 GeV
+  (n = 1.011) straight to n0 = 0.75, and the Q solve landed on a different solution of the Q system: M_h = 148.4
+  GeV at (n = 0.75, 10^15.375 GeV), where the referee's continuation has 125.01 GeV. Bracketing downwards found no
+  root before the solver failed near 10^15.08 GeV. The T33n job had no start. Both F3 jobs are UNDECIDED and stay
+  so in the frozen outcome.
+- Deviation D1 (sec. 6; jobs_C_deviation.json, out_C_deviation.jsonl, log_C_deviation.txt; the same driver, hash
+  unchanged): F3 started at n0 = 1.00 next to the stored fit and walked down in n. 35 samples, 33 solved, 363 Q
+  solves, 1292 s. Outcomes by the frozen per-job rule (collect_deviation.py calls collect.analyse unchanged):
+  mode T33 WINDOW, mode T33n UNDECIDED. If D1 is read in place of the frozen F3 jobs the verdict is the same,
+  PARITY-WINDOW-KEPT, by F4, F5 and F6.
+- What the F3 failure shows about the engine: the Q system can have more than one solution at the same (n, k_tr),
+  and which one a solve reaches depends on its start. Every trace reported here lies on the solution the run and
+  the referee followed (R5). The other one was not explored.
+- Disclosed: the collector was run once on lanes A and B while D1 was still running (the same output as now), and
+  the logs were read as they came. No parameter was changed on account of anything seen; D1's start was chosen
+  from the frozen run's failure message and the stored grid fit only.
+
+R5. THE MAIN SESSION'S CROSS-CHECK
+----------------------------------
+check_fw.py (written while the lanes ran, before any result was read) and check_fw_deviation.py: ALL CHECKS PASS.
+- Every solved sample has M_h within 1e-3 GeV of 125.20, the mode's target and the achieved m_nu3 equal to it, the
+  cell's own kappa_H and f_L, the phi_d mass^2 equal to s^2 kappa_H - 2 c_pi2R/g_R^2 recomputed, and the consistency
+  flag equal to (a)-(d).
+- Thirteen points computed independently lie on the T33 traces to 2e-5 decades in k_tr and 1e-4 GeV in M_t (local
+  quadratic interpolation in n): eleven roots of Test M-J's referee in F3, F4, F5, F6, Z5 and Z6, and the run's
+  own grid fits Z5 at 10^16.25 and Z6 at 10^17.00 GeV.
+- The collector's labels and inside widths, recomputed by separate code, agree.
+- Nothing checks the T33n traces independently except the referee's two single points, which used fixed targets
+  (0.0362 and 0.0400 eV) and so are not on these traces. For orientation they agree in kind: the referee's Z5 root
+  at 10^16.45 (172.21 GeV) and Z6 root at 10^17.35 (172.60 GeV) lie beside the T33n windows found here
+  (10^16.40-16.64 and 10^17.39-17.67).
+
+R6. AGAINST THE EXPECTATIONS OF SEC. 4
+--------------------------------------
+- Mode T33: F4, F5, F6 WINDOW as expected; their outer bounds (0.048, 0.010, 0.013) inside the expected 0.005 to
+  0.05. F3 WINDOW was expected at 97 %: the frozen run did not decide it (a start failure, not anticipated); D1
+  gives WINDOW. F1 and F2: no window found, as the 80 % side expected.
+- Mode T33n: F4, F5, F6, Z5, Z6 WINDOW as expected. F3 (55 %): no window found.
+- Verdict PARITY-WINDOW-KEPT, as expected at 85 %.
+- Not anticipated: that the T33n windows would be an order of magnitude wider than the T33 ones. Section 4 stated
+  no expectation for their widths.
+
+R7. WHAT THIS DOES AND DOES NOT ESTABLISH
+-----------------------------------------
+Established, post hoc, in Test M-J's frozen engine at s_min:
+- The parity image f_L = f has consistent fits of M_h and M_t at kappa_H 3, 7.9 and 15.8 whether the seesaw target
+  is the frozen T_33 or T_33 at the fit's own n; at kappa_H 1 with the frozen target only (D1). At those fits the
+  light direction is bounded and the doublet ordering sits inside the declared potential -- the two things no
+  f_L = 0 target of the map has together.
+- With the self-consistent target the windows are 0.13 to 0.15 decades wide (35 to 43 % in k_tr), at
+  k_tr = 10^15.35-15.51 (kappa_H 3), 10^16.21-16.35 (7.9) and 10^17.03-17.16 GeV (15.8).
+- No window was found at kappa_H 0.128 and 1/3 with f_L = f.
+Not established:
+- Anything outside the frozen rules of Test M-J; no declared input is removed, and kappa_H >= 3 is itself a
+  declared input (the map's cells; the protocol's sec. 0.4).
+- That Test BAU-L has a pass at the fit's n (0.66 to 1.59 here). T_33(n) rescales the least-admixed pass's Dirac
+  matrix with M_R fixed, as the protocol's record does; BAU-L's passes are computed at n = 1.
+- The reading variants of Q3, other admixtures, the second Q solution (R4), and a second root in k_tr far from
+  the trace.
+- The widths to better than the bounds given: the edges are single samples within 0.002 GeV of an M_t edge.
+- This note is not refereed.
+
+R8. FILES (this folder)
+-----------------------
+  CHECK_MJ_FW.txt (this file), freeze_record.txt ; t33n.py, t33n_table.json, t33n_output.txt ; fold_trace.py ;
+  jobs_A.json, jobs_B.json, out_A.jsonl, out_B.jsonl, log_A.txt, log_B.txt ; collect.py, collect.json,
+  collect_output.txt ; jobs_C_deviation.json, out_C_deviation.jsonl, log_C_deviation.txt, collect_deviation.py,
+  collect_deviation.json, collect_deviation_output.txt ; check_fw.py, check_fw_output.txt, check_fw_deviation.py,
+  check_fw_deviation_output.txt ; jobs_smoke.json, out_smoke.jsonl, log_smoke.txt (before the freeze).

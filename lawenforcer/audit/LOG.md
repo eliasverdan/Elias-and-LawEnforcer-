@@ -6,6 +6,7 @@ Newest first. One line per change.
 
 | Date | Change |
 |---|---|
+| 2026-12-04 | Rebuilt with the whole committed research record: every study under `code/studies/`, cited by a paper or not (builder option `--whole-record`), including the 2–4 Dec studies. Uncommitted work-in-progress is not included. |
 | 2026-12-02 | Papers and their research record added (built from the working repository at the commit in `BUILD_INFO.txt`). |
 | 2026-12-02 | Section created with the standard layout (papers, code, notes, audit, archive). |
 
@@ -63,3 +64,9 @@ Dated record of the programme, condensed. The full narrative, with every entry a
 ## December 2026
 
 - **2 Dec.** This public repository assembled from the working repository (`BUILD_INFO.txt`).
+- **2 Dec.** The elliptic de Sitter overlap with Peacock–Hall: the metric bundle over RP⁴ (EDS), the RP⁴ weight (EDW),
+  the gauged-parity bordism (BOR), the symmetric start (SYM).
+- **2–3 Dec.** How the benchmark reaches and keeps its vacuum: history selection (HSL), Standard Model running at the
+  vacuum (SMR), the step after inflation (PIX, PX2), breaking with noise on all fields (LGV). One complete history found,
+  with r ≈ 0.004–0.007; no input falls.
+- **3–4 Dec.** The bidoublet weight ratio from structure (PFR): closed. Principle O's input count (POC): a swap at best.

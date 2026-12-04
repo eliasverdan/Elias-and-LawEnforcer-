@@ -1,0 +1,93 @@
+35c35
+< TAG = 'run2' if FROZEN_PREFIX is not None else 'probe'
+---
+> TAG = 'run3' if FROZEN_PREFIX is not None else 'probe'
+36a37
+> RUN3 = True   # DEVIATIONS_PX2.txt V2: T3/T4 on the averaged background + measured osc correction; run-2 osc rows kept
+38c39
+< OUTD = HERE if TAG in ('run1', 'run2') else HERE / 'probe'
+---
+> OUTD = HERE if TAG in ('run1', 'run2', 'run3') else HERE / 'probe'
+52c53
+< BUDGET = 2.0 * 3600       # s after the driver's start: cells not started by then are reported 'not run (budget)'
+---
+> BUDGET = 1.25 * 3600      # s after the driver's start: cells not started by then are reported 'not run (budget)'
+447c448,449
+<     # T3 central and full pessimistic
+---
+>     # V2 (run 3): T3 central and full pessimistic on the AVERAGED background (osc only through the measured correction),
+>     # interleaved by H_*, decisive T_RH first; T1's isolated effect (AVG0 at 1e10; 1e11 = C4); T4 averaged; no T2V
+449,454c451,453
+<         for trh in TRH3:
+<             add('T3C', hs=hs, trh=trh)
+<     for hs in HSTAR:
+<         for trh in TRH3:
+<             add('T3P', hs=hs, rd='iii', alpha=ALPHA_P, trh=trh)
+<     # T1's isolated effect: averaged-R central with and without T1
+---
+>         for trh in ('ceil', 1e11, 3e10, 1.5e11, 2e11, 1e10):
+>             add('T3C', hs=hs, bg='avg', trh=trh)
+>             add('T3P', hs=hs, bg='avg', rd='iii', alpha=ALPHA_P, trh=trh)
+456,459c455
+<         for trh in (1e10, 1e11):
+<             add('AVG1', hs=hs, bg='avg', trh=trh)
+<             add('AVG0', hs=hs, bg='avg', t1=False, trh=trh)
+<     # T4: T-model central; TI edge (central otherwise)
+---
+>         add('AVG0', hs=hs, bg='avg', t1=False, trh=1e10)
+462c458
+<             add('T4T', hs=hs, kind='T', trh=trh)
+---
+>             add('T4T', hs=hs, kind='T', bg='avg', trh=trh)
+465,468c461
+<             add('T4I', hs=hs, tm='TI', trh=trh)
+<     # T2 variant: mu^2 = h^2 + max(R, 0) + T^2
+<     for trh in (3e10, 1e11):
+<         add('T2V', hs=0.4515, mu='pos', trh=trh)
+---
+>             add('T4I', hs=hs, tm='TI', bg='avg', trh=trh)
+530a524,549
+> def osc_ratio(rows):
+>     """V2: measured h_crit(osc) / h_crit(averaged) on paired central cells (run 2 osc rows without a guard hit vs run 3's
+>     T3C averaged rows at the same H_*, T_RH); rho = the smallest ratio (pessimistic)."""
+>     pairs = []
+>     for o in rows:
+>         if o.get('grp') != 'OSC2' or o.get('guard_hit'):
+>             continue
+>         a = [r for r in rows if r.get('grp') == 'T3C' and r.get('status') == 'done' and abs(r['hs'] - o['hs']) < 1e-9
+>              and str(r['trh']) == str(o['trh'])]
+>         if a:
+>             pairs.append(dict(hs=o['hs'], trh=str(o['trh']), osc=o['h_crit_mR'], avg=a[0]['h_crit_mR'], ratio=o['h_crit_mR'] / a[0]['h_crit_mR']))
+>     return dict(pairs=pairs, rho=min(p['ratio'] for p in pairs) if pairs else None)
+> 
+> 
+> def corrected(rows, rho):
+>     out = []
+>     for r in rows:
+>         r = dict(r)
+>         if r.get('grp') in ('T3C', 'T3P') and r.get('status') == 'done' and rho is not None:
+>             u = r['u'] * rho * rho
+>             r['u_avg'] = r['u']; r['margin_avg'] = r['margin']; r['u'] = u
+>             r['margin'] = u - math.log1p(u) - r['need']; r['survives'] = bool(r['margin'] >= 0)
+>         out.append(r)
+>     return out
+> 
+> 
+567a587,591
+>     for r in jload(OUTD / 'px2_run2_rows.json'):
+>         if r.get('status') == 'done' and r.get('from_run') is None and r.get('grp') == 'T3C':
+>             r['from_run'] = 2; r['grp'] = 'OSC2'; r['id'] = 'OSC2' + r['id'][3:]
+>             r['guard_hit'] = r['hc'].get('fail_status') == 'stuck'
+>             rows.append(r)
+609c633,637
+<     out['verdict'] = score(rows)
+---
+>     orat = osc_ratio(rows)
+>     out['osc_ratio'] = orat
+>     out['verdict_averaged'] = score(rows)
+>     out['verdict'] = score(corrected(rows, orat['rho']))      # V2: the word on the osc-corrected margins
+>     out['verdict']['rho'] = orat['rho']
+613c641
+<     jdump(f'px2_{"output" if TAG == "run2" else "probe_output"}.json', out)
+---
+>     jdump(f'px2_{"output" if TAG == "run3" else "probe_output"}.json', out)

@@ -1,0 +1,46 @@
+31a32
+> DIRECT = [float(x) for a in sys.argv if a.startswith('--direct=') for x in a.split('=', 1)[1].split(',')]
+33c34
+< TAG = f'{TREAT}_{CFG}' + ('_alt' if ALT else '') + ('_kref' if KREF_ONLY else '')
+---
+> TAG = f'{TREAT}_{CFG}' + ('_alt' if ALT else '') + ('_kref' if KREF_ONLY else '') + ('_direct' if DIRECT else '')
+95c96
+<     def __init__(self, name):
+---
+>     def __init__(self, name, nodes=None):
+124c125
+<             self.nodes = [C.KAP_REF] if KREF_ONLY else NODES
+---
+>             self.nodes = nodes if nodes is not None else ([C.KAP_REF] if KREF_ONLY else (DIRECT or NODES))
+154,156c155,158
+<         if KREF_ONLY:
+<             assert abs(k - C.KAP_REF) < 1e-12
+<             return np.array([1.0])
+---
+>         if self.nodes != NODES:                       # kappa_ref-only or direct flows: no interpolation
+>             v = np.array([1.0 if abs(kk - k) < 1e-12 else 0.0 for kk in self.nodes])
+>             assert v.sum() == 1.0, (k, self.nodes)
+>             return v
+254a257,275
+> def run_direct(name):
+>     S = Setup(name)
+>     rec = dict(family=S.fd, r_w=S.r_w, points={}, interpolated={})
+>     OUT['textures'][name] = rec
+>     Si = None
+>     if all((S.d / f'N2_k{k:.4f}_n2_H.npy').exists() for k in NODES):
+>         Si = Setup(name, nodes=NODES)
+>     for k in DIRECT:
+>         r = S.rc(k)
+>         rec['points'][f'{k:.7f}'] = r
+>         line = f'{name} {TAG} direct ' + summary(r)
+>         if Si is not None:
+>             ri = Si.rc(k)
+>             rec['interpolated'][f'{k:.7f}'] = ri
+>             line += f" | interpolated: RC {ri['RC']}, V_D5-V(0) {ri.get('dV0', float('nan')):+.3e}"
+>         log(line)
+>         dump()
+> 
+> 
+257a279,280
+>     if DIRECT:
+>         return run_direct(name)

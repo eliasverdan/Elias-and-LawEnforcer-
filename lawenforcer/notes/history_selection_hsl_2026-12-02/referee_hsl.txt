@@ -1,0 +1,212 @@
+REFEREE REPORT - Scoping HSL (history selection of D5), 2 Dec 2026
+Independent referee (agent). Read-only on everything outside this file and referee_hsl/. Own code: referee_hsl/
+(ref_common.py, ref_static.py, ref_dyn.py; outputs ref_static_x*.json/_output.txt, ref_dyn_d1..d7.json/_output.txt).
+The engine (Check VC's V_F and its analytic gradient on X) is shared; everything else (curvature term, Hessians by
+ENERGY second differences, the analytic one-loop origin formula, bisections, integrator, noise, seeds, classification
+wrapper) is the referee's. G was read from ../cache only (never written; loader ignores the bitwise key).
+Compute: ~25 min wall, 10 processes, 1 BLAS thread each.
+
+VERDICT: SOUND WITH CORRECTIONS
+The freeze is clean, every control and every Q1 number reproduces, and the verdict word HSL-NARROW is correct under
+the frozen rule (and stays correct under every alternative reading the referee tried). But the report's physical
+reading of the x = 1 endpoints is wrong (D5 has no basin at all along the light doublet on X at x = 1; the quench's
+D5/doublet split there is set by the L-BFGS tolerance), the "corner is narrow in the scale" conclusion does not
+survive more seeds, and the meaning section omits that the only mechanism found (diffusive escape) is exactly the
+late, patch-random P breaking that the record's own wall criterion (BRIEF_IFT G5) excludes.
+
+======================================================================================================================
+A. WHAT WAS CHECKED AND STANDS
+ A1 Freeze integrity.
+   - sha256 of PROTOCOL_HSL.txt's bytes before the marker = 9f197e2d...f991b9 (recomputed; no CR in the prefix).
+   - sha256(hsl.py) = 0ccc5454...3be1 (recomputed) = the hash recorded by the driver and by all six worker JSONs in
+     hsl_output.json. hsl.py's mtime equals the freeze time (20:17:13); the run started 20:17:19 (driver log 3551 s
+     before 21:16:30).
+   - The selftest's recorded hash 80d03c56...b3e7 is recovered exactly by reverting only the FROZEN_PREFIX line to the
+     None form that freeze_hsl.py replaces: run 3 ran the frozen code apart from that line.
+   - hsl.py contains no results. Disclosures are consistent with file times (selftest run 2 20:11:13, protocol last
+     saved 20:11:37, run 3 20:16:53, freeze 20:17:13; dry checks 19:55, 20:02; G_x0.5 finished 20:59:41, after the
+     freeze, as disclosed). Two small qualifications in MINOR m1, m2.
+ A2 Controls (own code): tuning s 2.98337552, m_t^2 -0.2428280880 (x = 1); depth 3.527059 (BFGS from VC's stored
+   point, |grad| 2e-10); T_o = 0.45742 m_R (own bisection on the lowest eigenvalue of the origin VT-Hessian, step 1e-3);
+   IFT line point u = 1.66451, m2_odd(line) = -0.210030, sqrt(-m2_odd) = 0.45829 m_R = 2.0706e13 GeV (energy second
+   difference). x = 2: s 3.39901117, m_t^2 -0.2620701816; x = 0.5: s 3.15761600, m_t^2 -0.3043971494.
+ A3 The triplet's origin mass (claim 3). Derivation: on X the tree potential is V0 = (homogeneous quartic)/12 +
+   (m_t^2/2)|d|^2 (vc_common l.230-232). The heavy sector has NO mass parameter by construction (K1's classically
+   scale-invariant/scalon heavy sector: m_R comes from B phi^4 ln phi^2, R1); m_t^2 is the one explicit mass and it
+   is the tuned doublet mass. So the tree Hessian at y = 0 is 0 on (n, n_L) for any quartics - absent by construction,
+   not tuned. At one loop, at the origin the only massive states are the 16 doublets (m^2 = m_t^2 < 0); vector and
+   fermion masses and the other 232 scalars are O(y^2) and contribute O(y^4 ln y) (no Hessian). Hence exactly
+     m2_e(0) = (1/64 pi^2) f'(m_t^2) tr_D(d^2 M_s / de^2),   f'(m^2) = m^2 (2 ln(|m^2|/mu^2) - 2),
+   with m_t^2 < 0 and ln(|m_t^2|/x^2) < 1 making f' > 0, so the sign is that of the portal trace tr_D G_ee (> 0 here).
+   Analytic vs energy second differences (h = 3e-4):
+       x = 0.5: +1.40681e-3 vs +1.40680e-3;  x = 1: +4.10641e-3 vs +4.10639e-3;  x = 2: +8.46565e-3 vs +8.46562e-3
+   (tr_D G_ee = 0.909, 1.106, 1.369; odd = even; (n, n_L) off-diagonal 1e-19 - isotropic, as claimed). The x-trend is
+   the log: the triplet's origin mass is a pure doublet-loop effect. Doublet block (analytic m_t^2 + the same loop):
+   -0.30360, -0.24057, -0.25745 (energy difference along its lowest eigenvector agrees to 3e-8). H_on,d(1/6) =
+   0.3896 / 0.3468 / 0.3588 m_R, H_on,d(1/12) = 0.5510 / 0.4905 / 0.5074 - all as reported. Thermal: the e_odd
+   curvature at the origin is positive at every T checked (+5.1e-3 at T = 0.02 to +1.59 at 0.8), doublet first.
+ A4 IFT's "m2_odd(0)" (claim 4): confirmed. ift1.py evaluate() (l.90-94) takes the Hessian at sym_point (l.72-87),
+   the minimum on the diagonal s = s_L, d = 0 (|y| = u = 1.6645 m_R, each triplet 1.177 m_R), not at the origin; with
+   c_t = 0 that point does not move with H, so "(0)" means H = 0. The point is a saddle only slightly below the origin
+   (V(line)/V_fv = 0.087). See S2 for what this means for the race.
+ A5 K1's recorded history (claim 6): H_inf = 6.7e9 to ~3e11 GeV = 1.5e-4 to 6.6e-3 m_R (DISPOSITIONS_VC F1), T_RH
+   5.6e8 GeV, T_max <~ 1.2e11 GeV (F12), against onsets H_on,d = 1.57e13 GeV (xi_d = 1/6), 2.2e13 (1/12), T_on =
+   2.07e13 GeV. Two to five orders below: no race happens in the recorded history. What follows strictly is "the
+   record supplies no epoch that sets the heavy sector; D5 must be in place before K1's inflation (an initial
+   condition or an unrecorded earlier epoch with H >~ 1.6e13 GeV or T >~ 2e13 GeV)". The report's s.6 says essentially
+   this; keep the "or an earlier epoch" clause explicit (MINOR m5).
+ A6 Integrator and noise implementation. Velocity-Verlet with symmetric exp(-1.5 H DT) friction half-steps is a
+   correct splitting of y'' + 3Hy' + grad V_R = 0; R = 6(2H^2 + Hdot) with Hdot = -0.02 H (S1) and R = 3H^2 (matter
+   era, exact for a = t^(2/3)) are right. Noise: a kick sigma_v = 3 H^(5/2)/(2 pi) sqrt(DT) is white noise of
+   intensity Q = 9H^5/(4 pi^2); overdamped it gives d<y^2>/dt = Q/(3H)^2 = H^3/(4 pi^2), i.e. (H/2pi)^2 per e-fold,
+   and for any mass <y^2> = Q/(2*3H*m^2) = 3H^4/(8 pi^2 m^2) (Starobinsky). Correct as registered. DT = 0.1: stiffest
+   X-mode at D5 has omega = 0.78 m_R (x = 1), 0.94 (x = 2), omega DT <= 0.094.
+ A7 Verdict arithmetic: cells >= 1/3 are x1|A|S1 (1/2), x2|A|S1 (1/1), x2|A|S2a (1/1); no case-D/E or S3 cell has
+   any D5/mirror endpoint, so SELECTS is impossible and NARROW is the frozen word. Merging the -vel / -nonoise runs
+   into their parent cells (one reading of "one (x, case, scenario) cell") gives x1|A|S1 1/3 - still NARROW.
+   Prediction scores P1-P11 are correctly assigned (P11 on the 4 loaded points; see S5).
+
+======================================================================================================================
+B. MUST
+
+M1 At x = 1, D5 has NO basin along the light doublet on X; the frozen quench's x = 1 D5/doublet split is a solver
+   tolerance, not a basin width. (REPORT s.3 bullet 3, s.6 "the matching scale", s.7.)
+   Evidence (ref_static_x1/x2_output.txt). Light direction y_light at D5 (tuned exactly massless):
+     - straight line V(y_fv + a y_light) - V_fv = +0.0109 a^4 (x = 1), +0.0100 a^4 (x = 2): positive - misleading;
+     - VALLEY (all 17 other X-coordinates minimised at fixed a): x = 1: dV/a^4 = -1.07e-3 (a = 0.01), -1.22e-3 (0.03),
+       -1.40e-3 (0.1), and at a = 0.3 the valley minimisation falls to dV = -0.787 (the doublet point). So at x = 1 D5
+       is a massless, quartically UNSTABLE critical point of V_F on X - a degenerate saddle, not a metastable minimum.
+       x = 2: dV/a^4 = +3.6e-4, +2.8e-4, +1.9e-4, +9.7e-5 (a = 0.01-0.3): a genuine, weakly (quartically) stable minimum
+       in convention F. (The report's "light-direction quartic much less negative" at x = 2, from VC F6, is a different
+       convention/plane quantity; in the potential actually integrated it is positive.)
+     - Re-quench from D5 + 0.003 y_light at x = 1 with the frozen settings: L-BFGS stops after 2 iterations on
+       "projected gradient <= pgtol" without moving (|d| stays 3.0e-3); with gtol 1e-15 it stops on the relative-f
+       test, still unmoved. From 0.01 it goes to the doublet point. The gradient along the valley is ~4|q| a^3 ~ 1e-10
+       at a = 0.003: the 0.003/0.01 "basin edge" in hsl_diag_basin is the tolerance.
+   Consequences to write in: (i) "D5's basin along it is very narrow" -> "at x = 1 D5 has no basin along the light
+   doublet at fixed one-loop couplings (massless, negative valley quartic); any residue the solver can resolve goes to
+   the doublet point; the single x = 1 'D5' endpoint (raw |d| 0.020) is an unresolved residue". (ii) Physically the
+   light doublet is the SM Higgs: its D5 basin is set by SM running, |h| <~ Lambda_I ~ 1e10 GeV ~ 2-4e-4 m_R, a
+   criterion neither the x = 1 (no basin) nor the x = 2 (positive one-loop quartic at mu = 2 m_R) fixed-coupling
+   model reproduces. The endpoint classification therefore does not measure the history question at either x; the
+   physically meaningful dynamical output is "reached the D5/mirror neighbourhood and stayed" (already tabulated in
+   the report), with the light-Higgs residue a separate question (VC-H, conformal suppression; see S1). On that
+   measure the author's case-A x = 1 runs give S1 2/2, S2a 2/2, S2b 1/2 (5/6 excluding the velocity run). The
+   verdict word is unaffected (case D/E/S3 never reach).
+
+M2 "The corner is narrow in the scale too" (s.6) and "D5 survives every time it is reached at x = 2 / x = 1 fails"
+   are not supported. Referee's own trajectories (UNSCORED, own BAOAB integrator, own seeds; ref_dyn_*_output.txt):
+     cell (case A unless stated)        noise   reached+stayed D5/mirror        frozen-definition endpoint
+     x1 S1  seeds 11, 12, 13            all     2/3 (N 20.0, 15.6; H .30, .39)  doublet 3/3 (raw light 0.013, 0.023)
+     x1 S1  seeds 21, 22, 23            trip    2/3 (N 26.6, 24.2; H .17, .22)  D5 2/3 (residue 4e-3, 2e-5)
+     x1 S1  seeds 31, 32, 33            d5off   1/3 (N 24.4, H .21)             D5 1/3 (residue 4.9e-3)
+     x1 S2a seed 51 / 52                trip / d5off  1/1 (mirror, N 35) / 0/1  mirror / doublet
+     x2 S1  seeds 41, 42                all     1/2 (mirror, N 20.0, H .30)     mirror 1/2, 'other' 1/2
+     x1 case D S1 seed 14               all     0/1                             doublet
+   (all = the protocol's noise; trip = noise on the two triplet coordinates only (HSL's suggested follow-up);
+   d5off = protocol noise except that the doublet noise is off while |A| >= 0.5, see S1.)
+   - With the protocol's own noise model, x = 1 reaches D5 about as often as x = 2 (author + referee: x1 S1 4/5,
+     x2 S1 2/3). The x = 1 vs x = 2 endpoint difference is entirely M1 (no basin vs a weak quartic basin), not a
+     difference in the race.
+   - Pooling the frozen-definition endpoints, x1|A|S1 is 1/5 (< 1/3) and x2|A|S1 2/3: the NARROW word survives through
+     x = 2 (and through reach-and-stay at x = 1), but the per-cell fractions behind it rest on n = 1-2 and move by
+     +-1/3 with one more seed. Say so next to the verdict.
+   - Replace the "narrow in the scale" sentence by: "the race is won by diffusion in roughly half to two-thirds of
+     case-A runs at x = 1 and x = 2 (none at x = 0.5 in 4 runs); whether D5 then survives is a light-Higgs question the
+     fixed-coupling X model cannot answer (M1)".
+
+M3 The mechanism found is late, stochastic, patch-random P breaking: the record's own wall criterion excludes it. The
+   meaning section (s.6, Peacock-Hall paragraph) must say this.
+   - In every case-A success the triplet leaves the near-flat origin by DIFFUSION (no classical instability: A3), and
+     the sign is random: author x2 S1 -> mirror, others D5; referee 5 x D5, 2 x mirror (seeds 42, 51). In a real
+     universe each Hubble patch diffuses independently, so the homogeneous run describes one patch: the outcome is a
+     D5/mirror domain mosaic, i.e. domain walls of the gauged P.
+   - BRIEF_IFT G5 (the record's criterion, used by IFT): P must break classically more than N_* + 10 (~60) e-folds
+     before the end of inflation. The escapes here happen N = 15-39 e-folds into 30-40 e-fold phases, i.e. 1-20
+     e-folds before the end of the de Sitter phase; and they are diffusive, not classical. No run of the corner meets
+     G5. For the corner to be a history that "selects" D5 rather than a wall network, the escape would need >~ 60
+     e-folds of H > H_on,d after it and a classical roll at onset; none of this is shown. The report counts D5 and
+     mirror together (registered, s.6 limits) - fine for the verdict word, but the meaning must not present case A as
+     a D5-selecting history; at most "D5 or mirror per patch, walls unassessed and, by G5, inside the horizon".
+
+M4 Q3(b) text contradicts its own table (s.4(b) and s.6).
+   - "m2_odd,0 = +4.0-4.3e-3" -> the table has 3.96, 4.33, 4.57, 5.35e-3 (range 4.0-5.3e-3).
+   - "H_on,d(xi_d = 1/6) = 1.55-1.69e13 GeV" (s.4(b) and s.6 "1.55-1.69e13 across the strip points") -> table
+     1.548, 1.688, 1.971, 2.099e13 (range 1.55-2.10e13).
+   - "the P-odd direction is marginally more tachyonic than the doublet block (by 0.003-0.009 m_R^2), i.e. the same
+     structure as K1" -> f0200_s1400 differs by 0.076 and f0330_s1250 is the OPPOSITE (doublet more tachyonic by
+     0.030; the table itself says NO). Correct to "at 3 of the 4 loaded points P-odd is more tachyonic at the line point
+     (by 0.003-0.076); at f0330_s1250 the doublet block is (by 0.030)".
+   (These do not change P11 or the verdict; they are factual errors in the report's own text.)
+
+======================================================================================================================
+C. SHOULD
+
+S1 The noise model: which fields should fluctuate (claim 5). The report's statement "the noise in the light doublet
+   (overestimated for a conformal xi_d = 1/6 ...)" is right only AT D5, and the suggested follow-up is biased.
+   - Near the origin the doublets are NOT conformal: m_eff^2 = m2_d0 + 2H^2 runs from +0.74 m_R^2 (1.5 H^2, nu = 0.87)
+     at H = 0.7 to 0 at H_on,d (nu -> 3/2), and at S2b's H = 0.354 it is +0.010 (0.08 H^2). They are light, their
+     super-horizon fluctuations are real, and the Starobinsky noise is a fair model there. Conformal suppression applies
+     to a field with m_eff^2 = 2H^2 exactly: in case A that is the light doublet AT D5 (tuned massless, and with
+     xi_t = 0 the D5 vev, hence the portal de-tuning, does not move with H), nu = 1/2, super-horizon power ~ (k/aH)^2.
+     Heavy modes (m^2 >~ 2H^2) are also overestimated, harmlessly.
+   - "Doublet noise off, triplet noise on" (HSL's deciding follow-up; referee 'trip') removes the legitimate near-origin
+     doublet fluctuations; the initial doublet seeds then decay for ~17 e-folds while H > H_on,d and the doublets
+     restart from an exponentially small seed - biased toward D5 (referee: still 1 of 3 S1 runs lost, at H = 0.13).
+     A mass-aware model (referee 'd5off', doublet noise off only in the D5/mirror neighbourhood) is the better
+     follow-up; with it, runs that reach D5 end at D5 even under the x = 1 quench (residue 5e-3 decaying as a^-1),
+     1/3 S1 and 0/1 S2a in the referee's small sample. State the bias if 'trip' is run.
+S2 The race and its starting point (claim 4). Say plainly:
+   - Thermal phase, and de Sitter with xi_t > 0 (H >~ 0.1-0.2 m_R): the origin is the right start (all curvatures there
+     positive; the line point collapses onto it). There the doublets always win (Q1, S3, cases C-E).
+   - De Sitter with xi_t = 0: the origin is not a resting point. The triplet's origin mass (+4.1e-3) is far below H^2,
+     the triplet random-walks, and the Starobinsky-Yokoyama equilibrium exp(-8 pi^2 V / 3H^4) is overwhelmingly at
+     D5/mirror (8 pi^2 |V_fv| / 3H^4 = 131 at H = 0.5, 546 at 0.35; V_fv = -0.311 m_R^4). The question is a TIME race:
+     relaxation (tens of e-folds) against the time left above H_on,d. IFT's line point is a saddle (V = 0.087 V_fv)
+     reached only from the diagonal; sqrt(-m2_odd(line)) is its tachyonic rate, not an onset, and comparing it with H
+     (IFT's H_crit,weak) does not pose the race for a start at the origin.
+   - Consequently Q1's "doublet first in 27/27" is not decisive: doublet onset precedes condensation by ~4-5 e-folds
+     (D runs condense at H 0.24-0.26 vs onset 0.347), and in 2/2 author S1 successes the triplet arrived AFTER the
+     doublet onset (H 0.28-0.29). Q1 should be read as "no classical P-first instability exists", not as "the doublets
+     win the race".
+S3 The velocity runs (P9, s.3) are uninformative by construction: |v| = 0.1 m_R^2 is damped within 1/(3H) and moves
+   the field by ~v/(3H) = 0.05-0.1 m_R << s0 = 2.98; and 8 of the 9 P-odd dimensions are doublet coordinates. P9's HIT
+   is not evidence that P-odd velocities cannot help; a velocity along e_odd of order sqrt(|V_fv|) ~ 0.5 m_R^2 would be
+   the meaningful test. Say so (cf. DISPOSITIONS_SYM S4).
+S4 Small samples. Put the n of every cell next to the verdict and say that the three NARROW cells have n = 1, 1, 2
+   (A7, M2). Report the reach-and-stay fractions as the primary physical result.
+S5 The strip-point chain stopped after 4 of 9 points (sp worker exit -1 at 21:16:30, 8 s after f0330_s1250 finished).
+   That is a deviation from the registered Q3(b), not just a "cut"; list it as one. P11's "majority" is 3 of the 4
+   loaded points (it would need 5 of 9 of the registered ones). The stop was after a point unfavourable to P11, so
+   there is no sign of selective stopping.
+
+======================================================================================================================
+D. MINOR
+ m1 warm_cache_output.txt prints s0 and the starting m_t^2 per x; these are the record's BV values, not new physics,
+    but "it prints no physics" is not literally true.
+ m2 Run 2 printed the xi_t = 1/6 line-point collapse at H = 0.1 (u = 0, m2_odd +0.024) 24 s before the protocol's
+    last save; P3's second clause could have been informed by it. Disclosed, and the clause is derivable from IFT
+    R2(a). The folder is untracked in git, so the order of edits rests on the disclosure (as SYM's referee noted).
+ m3 P5's score line is garbled ("0/1/6 for A, B, C together (A 1/2 ...)"): write "A 1/2, B 0/2, C 0/2 (1/6 overall)".
+ m4 C6 passes at 9.6e-4 against a 1e-3 limit; fine (A6), but say that DT was reduced from 0.125 to 0.1 (SYM's) by
+    the control-stage rule and that the drift scales as DT^2 (1.5e-3 x 0.64 = 0.96e-3), i.e. the pass is by design.
+ m5 s.6 "K1's metastable D5 must be put in by hand as an initial condition": add "or by an unrecorded earlier epoch"
+    (A5), and note that on X at x = 1 D5 is not metastable at all at fixed couplings (M1); its metastability rests on
+    SM running below m_R.
+ m6 The x = 2 case-D endpoints ('other', V/V_fv 2.41) are the P-symmetric doublet phase, as the report says; a class
+    rule based on the sign of det Phi (SYM minor) would avoid the x-dependent 3.3 threshold.
+
+======================================================================================================================
+E. ANSWER TO THE QUESTION ASKED, AS THE REFEREE READS IT
+ - No history with a quadratic (classical) P-odd instability exists from a symmetric start: the triplet's origin mass
+   is zero at tree level by construction and positive at one loop at every x (pure doublet loop), thermally positive
+   at every T; the doublets are tachyonic first in every case. Confirmed.
+ - Universal or conformal curvature couplings (D, E) and thermal histories end at the doublet point: confirmed
+   (referee case-D run too).
+ - Minimally coupled triplets with a conformal-ish doublet (case A) reach the D5/mirror neighbourhood by diffusion in
+   roughly half to most runs at x = 1 and x = 2, if tens of e-folds are spent above H_on,d ~ 1.6e13 GeV. Whether D5
+   then survives is the light-Higgs question (no basin at x = 1 on X; SM-running basin ~1e10 GeV in reality), and the
+   breaking is patch-random and late, so it yields walls by the record's own G5 criterion.
+ - HSL-NARROW is the correct word under the frozen rule; the corner is "xi_t ~ 0, long inflation above 1.6e13 GeV",
+   narrow in the couplings, not shown narrow in the matching scale, and not a D5-selecting history once walls are
+   counted.

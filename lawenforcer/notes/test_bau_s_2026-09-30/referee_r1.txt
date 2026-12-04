@@ -1,0 +1,189 @@
+VERDICT: READY WITH FIXES (three MAJOR items must be fixed before the freeze; the code plumbing is sound)
+
+Referee r1, Test BAU-S draft (SR/RESULTS_2026-09-30_testBAU-S_typeII_sign.md, 30 Sep 2026), with
+SR/scripts/bau_sign_common.py, bau_sign_controls.py, bau_sign_run.py and NOTES/deriv_checks*.py, test_shares.py.
+Blindness: nothing was computed for any T0 point. All numerics below use synthetic inputs only (Haar or random
+small-angle V_L, D = (1e-3, 0.3, 80) GeV x exp(0.3 N(0,1)), or V_L Haar(20260930301) with D = (2e-3, 1, 60) GeV).
+Scratch: NOTES/referee_scratch/r1_shares.py, r1_shares2.py, r1_prefilter.py, r1_plumbing.py (+ *_run1_output.txt).
+
+======================================================================================================================
+FINDINGS
+======================================================================================================================
+
+1. MAJOR -- sec. 1.3 "Positivity"/"Consequence", sec. 0.2 (bold claim), sec. 1.4 (shares), sec. 1.3 "Robustness".
+   The step "c_eff > 0 because Lambda_beta is above every M_i" is invalid: the shares s_k are not positive, so
+   c_eff = sum_k s_k c_k is not a convex combination of the positive c_i and can be <= 0.
+   - Closed form (independent derivation, leading order in m_D/M; checked against shares_mp to 1e-14 in L_s on 120
+     synthetic points incl. shares down to -0.70, and T_b to 3e-13 against tb_of on 1e5 points):
+       wG = U diag(M) U^T (Takagi),  Q = U^T m_D U^* (Hermitian, PD),
+       T_b = sum_ij M_i M_j Re(Q_ij^2) / w^2,   s_i = M_i Re(sum_j M_j Q_ij^2) / (w^2 T_b).
+     Off-diagonal Re(Q_ij^2) = (Re Q_ij)^2 - (Im Q_ij)^2 has either sign. Two-state counterexample: Q = [[a, ib],
+     [-ib, d]], b^2 -> ad, x = M_1 a, y = M_2 d: w^2 T_b -> (x - y)^2 > 0 but 32 pi^2 c_eff w^2 T_b ->
+     (x - y)(l_1 x - l_2 y), negative for e.g. l_2 = 2 l_1, x = 1.5 y (l_i = ln(Lambda_beta^2/M_i^2) > 0). With T0's
+     5-decade Dirac hierarchy Q is nearly rank one (Q ~ D_3 q q^dag), T_b ~ D_3^2 |sum_i M_i q_i^2|^2/w^2, and a small
+     (G_33) in the Dirac basis makes c_eff sign-indefinite: exactly the corner a search can reach.
+   - Synthetic frequencies (accepted random chart points, all 16 classes; r1_shares*, r1_prefilter):
+     min share < 0 at 96 % of vt > 0 and 64-67 % of vt < 0 points; c_eff(Lambda) outside [min c_i, max c_i] at
+     54-60 % of vt > 0 points (the derivation log already shows it: C4 0.01098 vs [0.01164, 0.02261], 0.00892 vs
+     [0.00973, 0.01689]); "within 15 %" fails at ~0.3 %; c_eff(Lambda) <= 0 at 8 of 4.0e5 vt < 0 points (min -0.031)
+     and at a few of 1.2e5 vt > 0 points (min -0.026). c_eff(Mbar_Pl) - c_eff(Lambda) = 0.0475, so c_eff(Mbar_Pl) > 0
+     everywhere sampled. No vt < 0 point with c_eff(Lambda) <= 0 had |vt| inside its own negative-sign size window.
+   - Correct statement: sign(vt) = sign(c_eff(Lambda_beta)); c_eff rises with Lambda_beta. vt > 0 is P_F-allowed at
+     every point for Lambda_beta high enough; vt < 0 is P_F-allowed exactly where c_eff(Lambda) < 0
+     (exp(L_s/2) > Lambda), with |vt| <= 4 (1.5 |c_eff(Lambda)|) w T_b/(m_R/3)^2. So "vt > 0 at every T0 point" and
+     "the eight classes with vt < 0 are excluded" are not theorems. The synthetic evidence says they hold except on a
+     ~1e-5 set by sign, and always by sign plus size.
+   - Why it matters for the outcome: run 1's lowest-m_1 strict pass (H2, m_1 ~ 2.8 meV, Sigma ~ 62 meV < 64.2 meV)
+     is outside the quoted vt > 0 range (4.9-19.7 meV), so it is one of the 7 class-2 vt < 0 points. DESI-TENSION
+     vs DESI-COMPATIBLE turns on whether P_F excludes those points.
+   - Fix: (a) restate the proposition as above and drop "c_eff > 0" from 0.2/1.3; qualify "Robustness": corrections
+     can flip the sign where |c_eff| <~ 1/(32 pi^2) = 0.0032. (b) Extend card F to the recorded vt < 0 strict passes
+     (run-1 H2 class 2, and E1's vt < 0 passes): compute c_eff(Lambda), c_eff(Mbar_Pl), T_b and the negative-sign window.
+     Label each "excluded by sign" (c_eff(Lambda) > 0), "excluded by size" or "P_F-ALLOWED", and put the counts in the
+     verdict line. These points are not blind, so this is admissible. The current card_F skips them
+     (bau_sign_common.py:458). (c) Record per job the number of exact points with c_eff(Lambda) <= 0. (d) Recommended:
+     make S2 a two-sign P_F card (16 classes; accepted iff vt lies in the P_F window of its own sign). Then SIZE-NATURAL
+     no longer depends on the sign lemma. (e) Replace the "within 15 %" sentence (1.4) by the synthetic statistics.
+
+2. MAJOR -- sec. 0.1 "Why P_F is technically natural"; P_F wording (lines 19-34).
+   MENU-LR has S_L, S_R (6,1,1) (complex, same U(1)_F charge as Delta_L, Delta_R: DIP lists S_R S_R Delta_R^dag
+   Delta_R^dag and S_L S_R^dag as F-invariant) and Sigma(15,2,2). These renormalisable quartics are gauge- and
+   U(1)_F-invariant and P-allowed (their P-images exist), and carry U(1)_{Delta_L} charge 1 without containing
+   Delta_R:
+       O_X = Delta_L S_{L,R}^dag Sigma Phi (and Phi~)   [SU(4): Delta^{ab} S^dag_{bc} Sigma^c_a, 10 x 6 x 15 has a
+                                                           singlet; SU(2)_L: 3 x 2 x 2; SU(2)_R: 2 x 2 by eps],
+       O_Y = Delta_L S^dag Sigma Sigma(^dag)            [15^15 contains 15, 45; 10 x 6 = 15 + 45].
+   P_F as worded ("operators linear in both Delta_L and Delta_R") leaves them free, and "every other renormalisable
+   term ... has an even charge" is false. With the U(1)_{Delta_L}-neutral, F-invariant Delta_R S^dag Sigma Phi (10bar
+   x 6 x 15 has a singlet), a one-loop S-Sigma bubble generates Tr(Phi Delta_R Phi^dag Delta_L^dag)-type operators
+   ~ lambda_X^* lambda_Y/(16 pi^2) ln(Lambda_beta/m_R) with arbitrary phase. That can dominate the fermion box
+   (f^2 y_t^2 ~ 0.2), and the sign of vt is then not fixed. (The cubic enumeration is correct. O_X and O_Y give no
+   tree-level tadpole because <S> = 0: S is colored.)
+   - Fix: define P_F as the vanishing at Lambda_beta of every U(1)_{Delta_L}-odd renormalisable coupling, together
+     with the P-partner of each (the P-images are U(1)_{Delta_R}-odd). Explicitly: Delta_L^dag Delta_R X Y for
+     X, Y in {Phi, Phi~, Sigma, Sigma~} with all SU(4) and SU(2) contractions, including mixed Phi-Sigma, plus O_X
+     and O_Y. The only odd spurion is then f_L (U(1)_{Delta_R}-odd sector: f_R), the fermion box is the only one-loop
+     source, and the feeds through O_X, O_Y are two-loop. Replace "their analogues with Sigma in place of Phi" by
+     this list. (With T0, Y_Sigma = 0, so the box cannot generate O_X, O_Y at one loop.)
+
+3. MAJOR -- sec. 3 DESI label; bau_sign_run.py:130-132.
+   DESI-TENSION is set whenever no strict pass with Sigma <= 64.2 meV is found. A search failure produces the
+   headline "near-term falsifiable prediction". The profile bins below m_1* = 4.249 meV (Sigma = 64.2 meV at NuFIT
+   6.0 NO: bins 0-3 and part of bin 4) may be THEORY-LIMITED or SEARCH-LIMITED, which certifies nothing.
+   - Fix: split bin 4 at 4.249e-3 eV. DESI-TENSION only if, in every PASS history, every profile bin wholly below m_1*
+     is FAIL (diagnostics pass) or EMPTY. DESI-COMPATIBLE if some strict pass has Sigma <= 64.2 meV. DESI-UNDECIDED
+     otherwise. Print the per-bin labels, which R.summarise already computes. Give the new outcome a prior.
+   - Also: DIP row D2 is a prior-mixed, reported-only flag (DIP OD1: "D2 cannot decide a verdict on its own"). Say so
+     in secs. 3 and 6, and soften "a near-term falsifiable prediction" accordingly. The label rests on S1 (sign only):
+     see 8.
+
+4. MINOR -- sec. 1.1, C5. C5 certifies only algebraic consistency with Test BAU's formula, not the physics. Add the
+   three-line derivation. Barred convention with P (f_L = f_R): m_L = 2 f^* <delta_L>^* and M_R = 2 f <delta_R>, so
+   the light block carries G^* and the heavy block G. Test BAU's dropped sign then gives m_L = -vt G^*. The tadpole is
+   invariant under the common lepton rephasing (m_L, M_R) -> (-m_L, -M_R) and under conjugation, so the sign is
+   convention-free. The P-type relation is essential: with C (f_L = f_R^*) the light block is prop. to G, and
+   Re Tr(G m_D^* G m_D^dag) is indefinite. I confirm the block form (see the derivation below).
+
+5. MINOR -- pre-filter (sec. 1.4; bau_sign_common.py:278-282). It is not a superset in rare cases: in 27 of 116563
+   synthetic vt > 0 points, max(c_eff(Lambda)/1.5, 0) < min_i c_i(Lambda)/3. The upper edge had no violation.
+   C2(d)'s 500 draws cannot detect a 2e-4 effect. Fix: set the pre-filter lower edge to 0 (vt > 0 only), or put the
+   closed-form c_eff (finding 1) in the fast path; double precision suffices.
+
+6. MINOR -- widening 1.5 (sec. 1.4, lines 156-158). It is asserted, not estimated. A rough gauge anomalous dimension
+   of the beta-type operator (sum of C_2 ~ 16 at g^2 ~ 0.3) is |gamma| ~ 0.09 per e-fold, i.e. ~1 over ln(Mbar_Pl/m_R)
+   ~ 11. That gives factors ~1.7 or ~0.6 at the Planck end; Yukawa running weakens the source. The scheme constant is
+   additive (MSbar vs cutoff shifts c by +1/(32 pi^2) = 0.0032), so it exceeds x/1.5 once c_eff(Lambda) <~ 0.006. Fix:
+   c_lo = max(min(c_eff(Lambda)/1.5, c_eff(Lambda) - 1/(32 pi^2)), 0); justify 1.5 at the top or use 2. Also state that
+   the leading log is run with the PS fermion content between Lambda and Lambda_beta, above the construction's cutoff.
+
+7. MINOR -- spectral window (sec. 1.4, lines 166-168). c_spec = 1/(8 g^2) uses the a4 normalisation (a = 4 g^2) whose
+   sum rule 3 y_t^2 + y_nu^2 = 4 g^2 is dead (DIP sec. 1.3; Test A). A spectral a4 term would also be a tree-level
+   beta source, contrary to P_F. Say this next to the number, or drop the "inside the spectral window" count.
+
+8. MINOR -- scope of the "sharpened prediction" (secs. 3, 6). P_F implies sign and size, but the ranges and the DESI
+   label use S1 + profile, which is sign only. Add the ranges of the SIZE-CONSISTENT strict passes (S1, profile and
+   S2; the size flags are already recorded per point) and the DESI label on that subset. The first bullet of sec. 6
+   ("the construction's own fermion-induced type-II term gives the observed baryon asymmetry") should be conditional
+   on SIZE-NATURAL.
+
+9. MINOR -- IO statement (sec. 3, lines 217-218; bau_sign_run.py:134). EMPTY in both histories (no accepted vt > 0 IO
+   point) is a stronger exclusion than FAIL but is not covered. Use "FAIL or EMPTY in both". Say "no IO pass in the
+   vt > 0 branch" rather than "excluded by the sign rule", since the sign rule itself has the caveat of finding 1.
+   Give EMPTY a prior in sec. 5.
+
+10. MINOR -- verdict line and code vs text. V3-S delta is printed in rad (bau_sign_run.py:163); sec. 3 says deg. When
+    no history is PASS, the code prints DESI-COMPATIBLE; it should print N/A. S2's summary field
+    n_not_accepted_in_mpmath also counts size rejections (bau_run.py:86 via summarise). Report n_size_rejected
+    separately.
+
+11. MINOR -- blindness disclosure (sec. 0.3) and run guards. Add the pre-freeze dry runs: the controls dry run
+    re-evaluates the 24 run-1 vt > 0 strict passes with the frozen evaluator (no new T0 quantity, no size), and
+    bau_sign_run.py ran with BAU_S_SYNTH on a synthetic texture. Mention this referee's synthetic scratch. Code:
+    BAU_S_DRY=1 without BAU_S_SYNTH=1 would run the real T0 cards with no pin gate, which would unblind the test.
+    After the freeze, SYNTH without DRY would write synthetic results into SR/results with valid pins. Make
+    bau_sign_run.py refuse either combination.
+
+12. MINOR -- card F (bau_sign_common.py:442-469). The E1 points have no reproduction check. Assert that the
+    recomputed heavy masses and m_1 at the recorded u and class equal the recorded e['M'] and e['ml'] to 1e-9, as
+    C2(b) does for run 1. Include vt < 0 rows (finding 1b).
+
+13. MINOR -- small code items. wrapped_exact_eval keeps a point accepted in S2 if exact_G returns None (lines
+    313-315). It is unreachable in practice, but reject it for safety. shares_mp normalises L_s by -4 w T_b from the
+    double trace (line 218); normalising by its own sum_k 2 lambda_k dlambda_k makes sum s_k = 1 exact. Sec. 0.2's
+    physical reading ("lowers the heavy Majorana masses") is loose: with mixed shares some M_i rise. Sec. 1.5 should
+    note that deriv_checks run 1 C4 (dps 60, h = 1e-20: random signs ~1e-20) is superseded by deriv_checks2.
+
+14. MINOR -- suggested extra control C1(f): the closed-form heavy-basis shares against shares_mp (1e-10 in L_s), plus
+    the recorded synthetic c_eff(Lambda) distribution (min, fraction <= 0), documenting the corrected proposition.
+
+Checked and found correct:
+- The block form and the barred-convention P relation (item 4).
+- The sign and normalisation of V_F: per Majorana state +(1/32 pi^2) m^4 [ln(Lambda^2/m^2) + 1/2]. For the top quark
+  (12 dof) this is lambda_eff = lambda(Lambda) + (6 y_t^4/16 pi^2) ln(Lambda/mu), i.e. 16 pi^2 beta_lambda has
+  -6 y_t^4.
+- The Lambda^2 Tr(M M^dag) term has no linear vt term.
+- The +1/2 cancels exactly in dV/dvt, which equals (1/32 pi^2) sum_k 2 lambda_k lambda_k' ln(Lambda^2/lambda_k).
+- The linear response -4 w T_b, with (M^dag M M^dag)_11 = w m_D^* G m_D^dag.
+- T_b = ||m_D^{T/2} G m_D^{1/2}||^2 > 0.
+- The mass term (M_Delta^2/2) vt^2, from <delta_R> = w/sqrt2, G = sqrt2 f and delta_L = -vt/sqrt2.
+- vt is real, since T_b is real for Hermitian m_D.
+- No other one-loop tadpole source exists once P_F is extended:
+  - only neutral-lepton masses depend on delta_L;
+  - bosonic masses are quadratic in vt;
+  - the charged components have no vev;
+  - with Y_Sigma = 0 a Sigma vev gives no source.
+- The M_Delta identification (CP-even delta_L^0 mass; a rho_4 split is covered because the bracket keeps all three
+  M_Delta).
+- The size window formula and its code.
+- Seeds and their disjointness: in the probe (class 8, H2) profile bin 4 used 20260930044081 and S2 used
+  20260930010081, as rule 4 gives.
+- Class ids 8-15 = sgn > 0.
+- The overrides reach run_card/Card.point in a spawned worker and are restored. A tiny synthetic probe ran the
+  profile bin-4 job and the S2 job: all m_1 inside the bin; S2 accepted == size-consistent; accepted_frozen set on the
+  rejection; the worker state was restored.
+- C0-C2 match sec. 4.
+
+======================================================================================================================
+INDEPENDENT SIGN DERIVATION
+======================================================================================================================
+
+(i) Mass matrix. Four-component Yukawas with P: -f (lbar_L^c i s2 Delta_L l_L + lbar_R^c i s2 Delta_R l_R) + h.c.
+    With -(1/2) nubar_L m_L nu_L^c and -(1/2) nubar_R^c M_R nu_R: m_L = 2 f^* <delta_L>^*, M_R = 2 f <delta_R>. With
+    <delta_R> = w/sqrt2 and M_R = wG, G = sqrt2 f and m_L = sqrt2 G^* <delta_L>^*. The barred 6x6 in (nu_L, nu_R^c) is
+    [[m_L, m_D], [m_D^T, M_R]], with light block m_L - m_D M_R^{-1} m_D^T. Test BAU's mhat is minus this (Di Bari),
+    so m_L = -vt G^*: M6 is the physical matrix, <delta_L> = -vt/sqrt2, and V_mass = (M_Delta^2/2) vt^2.
+(ii) Potential. Integrating the fermions below Lambda_beta, where the beta-type couplings vanish: V_F =
+    (1/32 pi^2) sum_k lambda_k^2 [ln(Lambda_beta^2/lambda_k) + 1/2] - (1/16 pi^2) Lambda_beta^2 Tr(M6 M6^dag).
+    The second term is even in vt. dV_F/dvt|_0 = (1/32 pi^2) sum_k 2 lambda_k lambda_k' ln(Lambda_beta^2/lambda_k).
+(iii) Linear response. sum_k 2 lambda_k lambda_k' = 4 Re Tr(E M^dag M M^dag) = -4 w Re Tr(G^* m_D^* G m_D^dag)
+    = -4 w T_b, and T_b = ||m_D^{T/2} G m_D^{1/2}||_F^2 > 0 for S_u = +1. I agree with the protocol up to here.
+(iv) Weights. In the heavy basis, lambda_i' = -2 Re(sum_j M_j Q_ij^2)/(w M_i), so dV_F/dvt = -4 w T_b c_eff with
+    c_eff = sum_ij M_i M_j Re(Q_ij^2)(l_i + l_j)/2 / (32 pi^2 sum_ij M_i M_j Re(Q_ij^2)), l_i = ln(Lambda_beta^2/M_i^2).
+    Light states contribute ~1e-47 relative.
+(v) Minimum. vt = 4 c_eff w T_b/M_Delta^2. The sign is that of c_eff, not automatically positive.
+    - Where I agree: c_eff > 0 whenever all shares are >= 0, and in more than 99.99 % of synthetic points. At
+      Lambda_beta = Mbar_Pl it is positive at every point sampled. For vt > 0 the type-I and type-II terms add
+      (Delta = 1).
+    - Where I disagree: "c_eff > 0 at every point" is not implied. It fails on a small set, c_eff(Lambda) down to
+      -0.03. So the vt < 0 exclusion must be shown point by point (sign, or sign plus size), not assumed. This is the
+      substance of finding 1.

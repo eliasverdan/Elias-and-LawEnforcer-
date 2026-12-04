@@ -1,0 +1,176 @@
+REPORT LGV - left-right breaking by de Sitter noise with ALL 18 fields of X fluctuating (3 Dec 2026)
+Scoping, pre-registered (PROTOCOL_LGV.txt, frozen 2026-12-03T12:37:07+01:00, prefix sha256 06656001...a431; lgv.py
+0c5c429c...60c0, lgv_fast.py b36e2189...06c9, lgv_engine.py 350f4104...3200; LGV_FREEZE_WITNESS.txt with disclosures).
+Scored run = run 2 (lgv_run2.py 228e8c6d...2d0e; DEVIATIONS_LGV D1-D3): lgv_run2_output.txt, lgv_output.json, per-worker
+lgv_run2_part_*.json; tables in lgv_summary_output.txt (lgv_summary.py, post-run, no new computation). NOT REFEREED.
+
+VERDICT (frozen rule, PROTOCOL s.6): LGV-HOLDS
+In one sentence: with noise on all 18 fields, at constant H across the window (x = 1: 0.36, 0.38, 0.42 m_R; x = 2: 0.40,
+0.48 m_R) every one of 800 central walkers (and 128 more at the 0.4515 edge) breaks P to D5 or the mirror, none ends in
+the symmetric or doublet phase, none leaves after arrival, and the 18-field hop exponent equals the triplet-plane one;
+but the doublet noise lengthens the tail near the onset (H = 0.36: median 53 vs 36 e-folds, tail time 41 vs 21), so
+the plateau needed to keep the doublet point and walls out of our past light cone grows from SMR's ~230 to ~275 e-folds
+(p = 1e-2) or ~370 (p = 1e-3) at H = 0.36, and the 0.36 cell passes the criterion only thinly (p = 5.3e-3, 1.05e-2 at
+tau + 1 sigma).
+
+0. WHAT RAN, AND THE DEVIATIONS
+ - Method as registered: X model (18 fields), convention F, one loop, fixed couplings mu = x m_R, case A (xi_t = 0,
+   xi_d = 1/6), constant H, R = 12 H^2. Second-order Langevin (BAOAB, friction 3H, exact OU noise step), DT = 0.1.
+   Noise rules ALL (kT = 3H^4/8pi^2 on all 18; overdamped limit H/2pi per e-fold) and LIGHT (local Hessian modes,
+   weight w(nu) = sigma^(3-2nu) 2^(2nu-3) Gamma(nu)^2/Gamma(3/2)^2 capped at 1, sigma = 0.1; w = 0 for m > 3H/2).
+   Starts O (origin) and E (doublets pre-equilibrated 30 e-folds with the triplets clamped at 0). Fast engine: the
+   exact V_F rearranged blockwise and batched (C0: 9e-16 against vc_common).
+ - D1: the first launch was killed externally during engine import (no Langevin step); restarted unchanged.
+ - D2 (budget; the machine was shared and ran ~4x slower than timed): the restarted launch was stopped by me before any
+   scored Langevin output; run 2 = the same code with (i) per central cell ALL-O 64, LIGHT-O 64, ALL-E 32 walkers
+   (LIGHT-E dropped; LIGHT scored on O only), edge x1 0.4515 ALL-O + LIGHT-O 64 each, edge x1 0.3468 dropped; (ii) stop
+   once all walkers have arrived and the last arrival is >= 60 e-folds old (else N = 300); (iii) LIGHT Hessian every
+   40 steps; (iv) DT = 0.05 control with 32 walkers. What had been seen before the stop (statics of the five central
+   cells; one TRIP milestone) is listed in DEVIATIONS D2; run 2 reproduced it exactly.
+ - D3: a ~20 s priority test on my workers (machine-wide throttling), reset to Normal.
+ - Wall time of run 2: 67 min (13:12-14:19). Stops: x1 0.36 at N = 275 (last arrival 215), 0.38 at 244, 0.42 at 165,
+   0.4515 at 231, x2 0.40 at 160, 0.48 at 203. Every walker of every cell arrived (no walker hit N = 300 unarrived).
+
+1. CONTROLS (all PASS)
+ C0 fast vs exact engine: 9.0e-16 (17 points).
+ C1 x = 1: s 2.98337552, m_t^2 -0.2428280880; x = 2: s 3.39901117, m_t^2 -0.2620701816.
+ C2 doublet-point depth 3.527059 (x = 1; |d| = 4.011 m_R); x = 2: 2.411763 (|d| 4.389; HSL's 2.41).
+ C3 m2_odd,0 = +4.1064e-3 (x = 1), +8.4656e-3 (x = 2); H_on,d(1/6) = 0.34682, 0.35878 m_R.
+ C4 planar D5-mirror saddle 0.28410 m_R^4 at (1.1770, 1.1770), V -0.02721 (x = 1); 0.51235 at (1.6347, 1.6347)
+    (x = 2); B_hop(0.4515) = 179.9.
+ C5 TRIP (triplet-only noise; HSL case-A diffusion / SMR Q4 statistically): H = 0.36: 64/64, median 35.9, p90 73,
+    p99 85, max 89 e-folds; H = 0.42: 64/64, median 38.2, p90 70, p99 127, max 146 (SMR: median 37, p99 107-116; HSL's
+    falling-H runs 17-39). Tail tau 20.6 / 20.9 e-folds.
+ C6 DT = 0.05 (ALL-O, H = 0.42, 32 walkers): median 39.0 vs 40.1 at DT = 0.1; reached at N = 150: 1.0 vs 1.0.
+
+2. Q1 - BREAKING WITH ALL FIELDS FLUCTUATING
+ Per sub-cell: arrived / n, passage median, p90, p99, max (e-folds after release), D5 share, end class (quench on V_eff
+ at the same H), max |d| before arrival (m_R), tail tau (e-folds), S_ext(238) = p, plateau for p = 1e-2 / 1e-3.
+   cell      sub      arr    med   p90   p99   max   D5   end            |d|pre  tau        p(238)    N(1e-2)/N(1e-3)
+   x1 0.36   ALL-O    64/64  53.5  112   185   215  .59  D5 38 mir 26     1.04   40.7+-7.2  5.3e-3    274/368
+   x1 0.36   LIGHT-O  64/64  50.4   90   135   161  .47  D5 30 mir 34     0.85   23.7+-4.2  1.8e-4    205/260
+   x1 0.36   ALL-E    32/32  59.7  111   126   127  .59  D5 19 mir 13     1.02   29.5+-7.4  1.1e-3    233/301
+   x1 0.38   ALL-O    64/64  43.7   82   135   184  .38  D5 24 mir 40     0.88   29.4+-5.2  6.6e-4    220/288
+   x1 0.38   LIGHT-O  64/64  40.5   65    87    89  .44  D5 28 mir 36     0.57   16.9+-3.0  4.3e-6    169/208
+   x1 0.38   ALL-E    32/32  39.1   79    93    96  .62  D5 20 mir 12     0.80   28.2+-7.1  4.3e-4    211/276
+   x1 0.42   ALL-O    64/64  40.1   64    92    96  .52  D5 33 mir 31     0.64   15.8+-2.8  1.7e-6    163/200
+   x1 0.42   LIGHT-O  64/64  42.0   65    88    88  .47  D5 30 mir 34     0.34   14.2+-2.5  5.0e-7    159/192
+   x1 0.42   ALL-E    32/32  46.4   66    99   105  .34  D5 11 mir 21     0.65   15.6+-3.9  2.2e-6    169/205
+   x1 0.4515 ALL-O    64/64  42.8   86   156   171  .59  D5 38 mir 26     0.66   27.5+-4.9  4.0e-4    212/275  (edge)
+   x1 0.4515 LIGHT-O  64/64  40.0   69   103   126  .58  D5 37 mir 27     0.25   20.0+-3.5  2.4e-5    179/226  (edge)
+   x2 0.40   ALL-O    64/64  37.7   63    90   100  .47  D5 30 mir 34     0.95   14.7+-2.6  5.9e-7    157/191
+   x2 0.40   LIGHT-O  64/64  33.4   56    72    72  .55  D5 35 mir 29     0.61   15.9+-2.8  1.3e-6    157/194
+   x2 0.40   ALL-E    32/32  41.1   58    74    76  .66  D5 21 mir 11     0.77   11.6+-2.9  2.1e-8    148/175
+   x2 0.48   ALL-O    64/64  37.4   68   120   143  .58  D5 37 mir 27     0.68   19.8+-3.5  1.9e-5    177/222
+   x2 0.48   LIGHT-O  64/64  39.5   66    93   107  .55  D5 35 mir 29     0.27   18.1+-3.2  8.5e-6    172/214
+   x2 0.48   ALL-E    32/32  40.7   71   111   116  .47  D5 15 mir 17     0.63   19.9+-5.0  2.4e-5    180/226
+ Findings
+ - Fractions: 928/928 walkers (800 central) reach D5 or the mirror; end classes D5/mirror only; 0 'sym', 0 'doublet',
+   0 'other'. Direct bound on the doublet-point fraction at the plateau's end: 0/160 per central cell (95 % CL < 1.9 %),
+   0/800 pooled (< 0.37 %); the tail extrapolation (below) carries it further.
+ - The doublets fluctuate strongly before arrival (max |d| 0.6-1.0 m_R under ALL, 0.25-0.85 under LIGHT; E starts
+   pre-spread to mean |d| 0.40-0.70 m_R, max 0.91) but no walker ever had |d| > 0.5 s0 (1.49 m_R at x = 1, 1.68 at x = 2),
+   i.e. no excursion toward the doublet phase (|d| = 4.0-4.4 m_R). The census of V_eff minima at every cell H finds only
+   D5, mirror and the origin (dV +0.307 m_R^4 at x = 1, +0.622 at x = 2): no doublet-phase de Sitter minimum in the
+   window, so at constant H there is nothing for the doublets to be captured by; 'doublet-point' patches can only be
+   those still symmetric when H falls (HSL).
+ - Passage times: away from the onset (x1 0.42, x2 0.40, 0.48) the full noise changes nothing measurable: medians
+   37-46 vs TRIP 38, tails tau 12-20 vs 21. Near the onset it slows the breaking: x1 0.38 ALL tau 28-29, x1 0.36 ALL-O
+   median 53.5 (TRIP 35.9), p99 185 (TRIP 85), tau 40.7 (TRIP 20.6). LIGHT (doublet noise suppressed as their mass
+   rises toward 2H^2; mean weight 0.05-0.14 over all modes) sits in between (0.36: tau 23.7). Interpretation, not
+   measured separately: the doublets' fluctuations feed the triplet's effective mass through the portal quartics
+   (larger <d^2> at the onset, where the origin doublets are lightest).
+ - Random sign: pooled D5 share 0.544, 0.450, 0.463, 0.586 (x1 0.36, 0.38, 0.42, 0.4515), 0.537, 0.544 (x2 0.40, 0.48).
+ - Start dependence: E vs O medians differ by -4.6 to +6.3 e-folds; tails equal within errors.
+
+3. Q2 - STABILITY AFTER ARRIVAL
+ - Direct: 0 departures and 0 flips among 928 arrivals, over the remaining plateau to each batch's stop (60 to ~260 e-folds
+   after arrival; the last arrivals were followed 60 e-folds). Max |d| after arrival 0.13-0.57 m_R (well inside
+   0.5 s0).
+ - Escape exponents with all 18 fields (statics, V_eff at the cell H): the 18-field D5-mirror saddle equals the planar
+   one to round-off (difference <= 2e-16 m_R^4; |d| at the saddle <= 2.5e-10): the doublet block stays positive along the planar path (lowest level
+   +0.050, +0.079, +0.143, +0.198 m_R^2 at x1 0.36, 0.38, 0.42, 0.4515; +0.102, +0.243 at x2), so doublets do not lower
+   the barrier; one negative mode. B18 = 445.2, 358.6, 240.3, 179.9 (x1 0.36, 0.38, 0.42, 0.4515), 526.7, 254.0 (x2 0.40,
+   0.48) = SMR's B_hop. Langer/Kramers with all 18 modes thermal (rule ALL; two saddles): ln prefactor +8.8, +7.4,
+   +5.4, +4.2, +5.1, +2.8 -> B_eff = 434.7, 349.6, 233.4, 174.2, 520.1, 249.8; ln(expected hops in our horizon during the
+   last 60 e-folds) = -256, -171, -54.5, +4.7, -341, -71. So D5/mirror are frozen in every central cell; at 0.4515 the
+   prefactor moves the B >= 180 edge slightly in, to H ~ 0.449 m_R (x = 1).
+ - Against SMR Q2: SMR's light-doublet survival (m^2 = 2 H^2 at D5 in X; quench from 19 sigma returns) is not tested
+   again here beyond the runs: with ALL noise the light 4-plet at D5 fluctuates (sigma 0.138 H per component) and no
+   walker left; no doublet-phase minimum exists at H >= 0.36 (x = 1), as SMR found.
+
+4. Q3 - WHAT THE DOUBLET POINT MUST STAY BELOW, AND WHY
+ (a) One clock: H is set by the inflaton (V_eff differences ~0.3 m_R^4 << 3 H^2 M_P^2), so every patch inflates at
+     the same rate in every phase; comoving fractions are probabilities, no volume weighting.
+ (b) Inheritance: a patch broken at N passes its sign to all descendants (no hops: s.3). A patch still symmetric at N
+     splits into e^(3 dN) sub-patches that break independently afterwards.
+ (c) Our region (particle horizon plus what can still reach us before the future conformal horizon closes, radius
+     ~4-5 H0^-1) was one Hubble patch N_C ~ N_* + 2 e-folds before the end; N_* ~ 55-60 at H ~ 1.6-2e13 GeV; N_C = 62
+     used (conservative).
+ (d) If that patch was still symmetric then, it holds e^(3 N_C) ~ e^186 end-of-inflation patches, and since a patch
+     stays symmetric for 62 more e-folds with probability ~e^(-62/tau) ~ e^-1.5 to e^-4 (tau = 15-41) >> e^-186,
+     some patches stay symmetric to the end (-> the doublet point once H falls, HSL) and the rest break with random
+     signs (-> walls). A doublet-point domain is the deeper vacuum (V/V_fv = 3.527 at x = 1, 2.41 at x = 2): its wall
+     accelerates into D5 and sweeps a comoving distance ~ the conformal time since reheating, so one inside our past
+     light cone would have reached us (we are at D5); walls inside the horizon are excluded too.
+ (e) The quantity that must be small is therefore p = S(N_tot - N_C), the probability that a comoving point was still
+     symmetric N_C e-folds before the end; it bounds doublet-point domains and D5/mirror walls together. It is NOT
+     the doublet-point fraction at the end of the plateau, S(N_tot), which is non-zero for any finite plateau but
+     puts its (exponentially rare) domains outside our future horizon. The per-patch probability at formation enters
+     only through the survival function S(N).
+ (f) Numbers (criterion p <= 1e-2 at N_tot = 300, i.e. S_ext(238) <= 1e-2):
+     ALL rule, plateau needed for p = 1e-2 / 1e-3: x1 0.36: 274 / 368 (E start 233 / 301); 0.38: 220 / 288;
+     0.42: 163 / 200; 0.4515: 212 / 275; x2 0.40: 157 / 191; 0.48: 177 / 222. LIGHT: 205 / 260 at x1 0.36, 157-179 /
+     192-226 elsewhere. TRIP (SMR's design): 178 / 225 (0.36), 182 / 230 (0.42).
+     At N_tot = 300: p = 5.3e-3 (x1 0.36 ALL-O; 1.05e-2 at tau + 1 sigma), 1.1e-3 (0.36 ALL-E), 6.6e-4 (0.38), <= 2.4e-5
+     in the other central sub-cells. SMR's "~230 e-folds" holds for H >= 0.38 (x = 1) and at x = 2 under full noise;
+     at the low end of the window it becomes ~275 (p = 1e-2) to ~370 (p = 1e-3).
+ (g) Walls: SMR's statement is confirmed with full noise - random sign per patch (shares 0.45-0.59), no hops after
+     arrival (B_eff 233-520 in the central cells), and breaking completes >~ 60 e-folds before the end iff the plateau
+     exceeds the lengths in (f); the walls and any doublet-point domains then lie outside our horizon.
+
+5. PREDICTIONS SCORED
+ P1 C0-C4 pass ....................................................................................... HIT
+ P2 TRIP medians in [30, 50], 64/64 ................................................................. HIT (35.9, 38.2)
+ P3 ALL-O central x = 1: >= 62/64 by N = 300, medians 25-70 and within x1.5 of TRIP ............... HIT (64/64; 53.5,
+    43.7, 40.1; 0.36 at x1.49, at the limit)
+ P4 no 'doublet' end; no doublet-phase minimum at H >= 0.36 / 0.40 .................................. HIT
+ P5 edge x1 0.3468 ................................................................................... NOT SCORED (cell
+    dropped, D2)
+ P6 D5 share within [0.40, 0.60] per cell ............................................................ HIT (0.45-0.59)
+ P7 dV18 = planar; B18 values; B_eff >= 180 at H <= 0.42 and x = 2; < 180 at 0.4515 ................ HIT (0.3468 part
+    not run)
+ P8 zero departures (central), <= 1 at the edge ...................................................... HIT (0 everywhere,
+    to each batch's stop)
+ P9 LIGHT vs ALL medians within +-50 %, same reach ................................................... HIT
+ P10 E vs O medians within +-15 e-folds ............................................................... HIT (ALL only;
+    LIGHT-E not run)
+ P11 S_ext(238) <= 1e-3 in every central sub-cell; plateau for 1e-2 in [150, 260] .................... MISS (x1 0.36
+    ALL-O 5.3e-3, ALL-E 1.1e-3; plateau 148-274)
+ P12 x = 2 behaves as x = 1 central ................................................................... HIT
+ Verdict prediction: HOLDS 0.6 (most likely) - HIT.
+
+6. LIMITS
+ - Run 2's reduced design (D2): 64/64/32 walkers per central cell (no LIGHT-E), edge 0.3468 not run, early stop
+   (departures observed only to 60 to ~260 e-folds after arrival; beyond that the statement rests on B_eff).
+ - Tail numbers are extrapolations of an exponential tail fitted beyond the median (16-32 tail walkers per sub-cell);
+   the decisive one (x1 0.36 ALL) has 26 % statistical error on tau, which moves p(238) from 5.3e-3 to 1.05e-2.
+ - X only (Sigma's other components and other P-odd directions omitted); one loop at fixed couplings; constant H (no
+   slow roll; the end of inflation and after is PIX's); homogeneous-patch Langevin with Starobinsky-type noise (no
+   gradient energy, no wall dynamics). The noise model brackets: ALL overestimates moderately heavy and conformal
+   modes, LIGHT depends on sigma = 0.1; the sharp 'm^2 < 2H^2' cut equals ALL at the origin and ~LIGHT at D5.
+ - N_C = 62 and p = 1e-2 are stated choices; the plateau lengths shift by ~tau ln 10 per decade of p and 1:1 with N_C.
+ - Not refereed.
+
+7. WHAT IT MEANS
+ DISPOSITIONS_SMR S5 / HSL S1 asked whether SMR's triplet-only Langevin was biased toward D5. With all 18 fields
+ fluctuating the answer is: not in outcome - every patch still breaks to D5 or the mirror, with random sign, and stays;
+ there is no doublet-phase attractor at constant H anywhere in the window, and the doublets never wander toward one -
+ but yes in timing near the doublet onset: at H = 0.36 m_R the doublet noise doubles the breaking tail, so case A's
+ plateau must be longer there (~275 e-folds for a 1 % chance that our past light cone holds a doublet-point domain or a
+ wall, ~370 for 0.1 %), against ~160-220 at H >= 0.42 (x = 1) and at x = 2. Case A's history thus keeps the shape
+ recorded in DISPOSITIONS_PIX (noise-driven breaking well before the end of a high-scale plateau, walls outside the
+ horizon, survival through and after inflation), with the plateau-length requirement sharpened and made H-dependent;
+ the upper window end moves from 0.4515 to ~0.449 m_R with the Langer prefactor. Nothing here lowers the input count;
+ the declared items (xi_t = 0, a high-scale plateau of >~ 200-370 e-folds at H_* ~ 1.6-2e13 GeV, T_RH window, a
+ leptogenesis producer) stand as in DISPOSITIONS_PIX.

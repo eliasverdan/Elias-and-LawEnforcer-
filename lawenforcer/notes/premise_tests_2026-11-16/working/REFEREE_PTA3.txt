@@ -1,0 +1,162 @@
+REFEREE REPORT - NOTE.md section 13 (Test PT-A3), 17 Nov 2026
+==============================================================
+Third referee. My scripts and outputs are in working/referee3/ (r3_*.py, r3_*_output.txt). Nothing existing was
+modified. Engine and the author's modules used read-only. Everything of mine that fits anything is POST HOC.
+
+VERDICT: MAJOR REVISION of the reading (13.2 wording, 13.3, 13.4).
+The frozen run itself stands: protocol followed, hashes match, words correctly assigned, CALIBRATED by the frozen
+criterion. What does not stand: "one fit", "a search with demonstrated power" as applied to (+++) and to inverted
+ordering, the 5 % miss probability, item 4 (the "puzzle" is an analysis slip), and the NuFIT remark.
+
+-----------------------------------------------------------------------------------------------------------------
+MUST
+-----------------------------------------------------------------------------------------------------------------
+M1. (+++, -1), normal ordering, is NOT "nowhere near": it is a GOOD fit as soon as v_t is released. [post hoc]
+    The 36.86 end point sits on the UPPER edge of the v_t band (band fraction 1.000, z_t = 24.99) and near the lower
+    end of the v126 window (fraction 0.003). Section 13 does not say so; it reports the v_t edge only for the FITS.
+    Releasing the band (1e-13..1e-8, the engine's VT_WIDE), one fit of 3000 evaluations from the stage-C point:
+        chi2 36.860 -> 2.1975, max pull 0.98, label GOOD, admissible, violation 0;
+        v_t 3.488e-10 = 3.46 x the upper band edge; v126 0.301 (window 0.095-4.56, interior);
+        lightest mass 5.82 meV, delta_PMNS 235.5 deg, type-II share 0.45; 16 active coordinates, rank 16 (2 dof).
+    The reduced hop with free scales lands on the same point (2.198). (r3_k_output.txt, r3_k_points.json,
+    r3_f_output.txt first two lines.)
+    Compare the known (++-) solution: 5.93 on the LOWER edge, wanting v_t a factor 4.1 below the band (5.49 free).
+    So with free scales the form has at least two physically different fits, and the better one is in (+++):
+    chi2 2.20 vs 5.49, different lightest mass (5.8 vs 3.6 meV), different delta (236 vs 345/15 deg).
+    Consequences: "the aligned form has one fit" is true only with the phrase "inside the record's v_t band"; the
+    predictions of 12.5 / 13.4 (3.6 meV, delta near 15 or 345) are predictions of form + band, not of the form; the
+    PT-A2 robustness check "free scales" was run only at the known point and does not cover this.
+    The owed item "what the v_t edge means in the record (derived window or choice?)" is now decisive, not cosmetic.
+    (+++, +1) with the band released, single fit: 41.19 -> 22.73, POOR (v_t 0.15 x lower edge). No hop was done.
+    NOT checked at the 2.20 point: the Yukawa completion (<= sqrt(4 pi)), an independent rebuild with r2_own.py,
+    theta12 update, whether the hop finds anything lower. The author should rerun and confirm before recording.
+
+M2. Inverted ordering: PT-A3 did worse than the PT-A2 search it replaces, and 13.3 item 2 is wrong as written.
+    Best chi2, PT-A2 (pta2_run_run1_output.txt) vs PT-A3 stage C:
+        (+++,-1) 242.08 vs 242.08 (same point)      (++-,-1) 274.09 vs 273.96
+        (+++,+1) 344.04 vs 633.99                   (++-,+1)  90.25 vs 378.53
+    "Inverted ordering: nothing below 240 in any class" contradicts the record (90.25, DISPOSITIONS_PTA2). Stage B
+    alone was far worse (285, 631, 796, 390); the hops then moved by factors of 2 (622 -> 274, 795 -> 634) and were
+    still moving. The stage-C end points sit in corners (v126 on its lower window edge to 1e-5 or 1e-11 of the
+    window, f_0 = 4e-10, t_e = -680, v_t on the upper edge in two classes). This is an unconverged search with no
+    calibration in this ordering. Correct statement: NOT FOUND by the frozen word; best known remains 90.25 (PT-A2);
+    PT-A3 has no demonstrated power in inverted ordering. The charged data are identical in the two data tables
+    (verified: 13 values and 13 errors bit-equal), so reusing stage A is legitimate; the weakness is stage B/C.
+    My continued-hop experiment for inverted ordering did NOT complete (see NOT CHECKED).
+
+M3. Item 4 of 13.3 is not a puzzle; it is a slip in pta3_analyse.py, and the protocol's reported quantity was not
+    computed. The protocol promises the distance of "the known point's CHARGED SOLUTION" to the kept set. The
+    analysis uses the known full-fit point (charged chi2 3.856 there, not 0). Done properly (r3_b_output.txt):
+      - charged refit from the known point reaches chi2c 1.2e-10 after moving 0.4327 (max coordinate; h0 +0.433,
+        h1 +0.229, f0 -0.284): the author's "0.433" is exactly this move, reproduced to 6 digits;
+      - that charged solution IS in the stage-A set, to 8.7e-11 modulo symmetry, in 4 kept copies (entries 15, 35,
+        42, 43: sign-flip images), plus 3 copies of a twin root 0.021 away (6, 17, 40) and neighbours at 0.065-0.084.
+    Isolated or not: at 45 (+++) and 55 (++-) distinct exact roots and at the known one, the 13 x 13 Jacobian of
+    the charged pulls has rank 13 everywhere; smallest singular value min 0.25 / 0.064, median 3.1 / 1.3; at the
+    known root 2.98 and 3.42, then 18.3. No neutrino coordinate and no window penalty enters (derivative of the 13
+    charged pulls w.r.t. the other 20 coordinates and of the penalty row: exactly 0 at all roots; violation 0).
+    So "discrete set" is right. But there is a soft valley: the full fit sits 0.61 along the softest direction
+    (projection -0.609; cost 3.86 in charged chi2), and several distinct roots lie within 2-8 % of each other,
+    separated by walls (chi2c 34 on the straight line to the 0.021 twin, about 2000 to the others; r3_i_output.txt).
+    "Fit near an exact charged solution" is therefore loose even for the calibration solution, which is why stage B
+    converts so rarely (M4). Minor: the stage-A cut "charged chi2" is the 18-pull chi2 with inflated neutrino
+    errors; the neutrino part is at most 0.54 among kept entries and negligible for exact ones.
+
+M4. The power statement (13.3 item 3) is too favourable and partly misdescribed.
+    (a) "The known solution was hit by 3 of 9,108 starts": the three end points <= 9 are 5.928 once and the twin
+        6.417 twice in (++-,-1); 6.668 once and 7.381 twice in (++-,+1). The calibrating end point was reached by
+        ONE start in each class.
+    (b) Origins (frozen starts regenerated from the same rng stream, end points reproduced to 1e-6): all hits come
+        from 10 kept stage-A entries around the known root, 120 of the 9,108 starts. In (++-,-1): entries 17, 35 and
+        120 (the last an INEXACT entry, chi2c 0.082); 7 of the 10 gave nothing. (r3_d_output.txt, r3_d2_output.txt)
+    (c) Conversion per stage-B start, fresh seeds, 480 starts from the same 10 entries: sII = -1: 5 (1.0 %);
+        sII = +1: 17 (3.5 %). Expected hits in the frozen 120 starts: 1.25 and 4.25. Probability that the frozen
+        search would have missed this very solution: about 29 % in the calibration class (++-,-1) (20 % if frozen
+        and fresh counts are pooled, 8/600), about 1.5 % in (++-,+1). "Poisson, mean 3" takes the observed count as
+        the mean after having seen the success. The two classes are not independent trials (same stage A).
+    (d) The chain worked because this root was kept about 10 times. Starts are allotted per kept entry, not per
+        distinct root: a root kept once gets 12 starts, i.e. a detection probability of roughly 11-35 % at the
+        measured rates. Kept once: 16 of 45 distinct roots in (+++), 29 of 55 in (++-).
+    (e) In (+++) and in inverted ordering the power is undemonstrated: no solution exists there to calibrate on, and
+        M1 and M2 show two cases where the frozen pipeline ended on a window edge or above a known better point.
+    Correct statement: calibrated once, by one start, with an a-priori success probability of roughly 70-80 % in
+    that class; a similar solution elsewhere would be missed with probability from a few per cent to well over
+    one half, depending on how often stage A lands on its root.
+
+M5. 13.4, "NuFIT's preferred region for normal ordering does not single out either": contradicted by the
+    programme's own table. ty_common.NUFIT holds only best fits (212 deg with SK, the data set used; 177 without);
+    scripts/ty_run.py DELTA_3SIGMA holds the 3-sigma ranges: (SK, NO) 124-364 deg, (noSK, NO) 96-422 deg. So with
+    the data set the fit uses, 344-345 deg is inside (20 deg from the edge, 133 deg from the best fit) and
+    15-16 deg (= 375) is OUTSIDE by 11 deg; without SK both are inside. Section 9 of the same note used this range
+    against a 62 deg point. Say: the mirror at 345 is allowed at 3 sigma, the one at 15 is marginally not (SK).
+
+-----------------------------------------------------------------------------------------------------------------
+SHOULD
+-----------------------------------------------------------------------------------------------------------------
+S1. "665 / 759 distinct charged solutions" overstates the enumeration. Of the kept entries 193 / 116 are exact
+    (chi2c <= 1e-3); the other 472 / 643 are local minima with chi2c up to 9, not solutions. The exact ones collapse,
+    after polishing and modulo family relabelling, family sign flips and t_e -> -t_e, to 45 (+++) and 55 (++-)
+    distinct roots (28 and 44 if roots closer than 0.05 are merged). (r3_a_output.txt, r3_b_output.txt)
+S2. Saturation. Fresh replicate, new seeds, 2000 starts per signature, same generator and settings
+    (r3_c_fresh.jsonl, r3_g_output.txt): rates reproduce (exact 3.05 % vs 3.2 %; 1.6 % vs 1.7 %). Of the fresh
+    exact end points, 49 of 51 (+++) and 23 of 24 (++-) fall on stored roots (tolerance 0.03), so about 96 % of the
+    basin-weighted mass is covered. But each replicate also found one NEW root (0.60 and 4.4 away), and stored
+    singletons were re-found only 6/16 and 8/29 times; Chao estimates from the kept multiplicities are about 63 and
+    108 roots (lower-bound type; raw repeat counts were not stored). The list of roots is incomplete, plausibly by a
+    third or more in (++-); the missing ones have small basins. Store raw multiplicities and start type next time.
+S3. Informed starts: no sign of bias toward the known root (fresh: 0 of 1000 informed starts reached it, 1 of 1000
+    log-uniform; informed starts give more chi2c <= 9 end points, 170 vs 62, but fewer exact ones). The "families
+    permuted at random" step is a pure relabelling (h and f permuted together, G' drawn afterwards). The start box
+    was chosen knowing the solution: all stored roots have |t_e| <= 42 and max|G'| in 0.011-0.109, 50 of 309 with
+    max|G'| above the 0.1 start limit, so fits do leave the box; roots far outside are not excluded.
+S4. The sII = +1 neighbour 7.381: it is the sII = +1 image of the 6.417 twin, not a new solution. Canonical charged
+    coordinates within 0.013 of the 6.668 point (families 0 and 1 relabelled), lightest mass 3.591 meV, delta 15.2,
+    ACCEPTABLE, v_t on the lower edge. Likewise 6.417: 3.629 meV, delta 15.5/344.5. (r3_e_output.txt)
+S5. Goodness of fit: with 3 dof, p = 0.115 (5.928) and 0.083 (6.668); twins 0.093 and 0.061; theta12 update 0.051
+    and 0.067. 13.3 item 5 quotes only the better class.
+S6. 13.4 "found twice by independent codes": the second code (referee 2) rebuilt and evaluated the point and found
+    the sII = +1 image from starts at the known magnitudes; it did not find the solution from scratch. And "survives
+    a search with power" should read: recovered once by a frozen search from scratch (one start), inside the band.
+S7. Say in 13.2 that both (+++) NOT FOUND end points are on v_t edges (upper for sII = -1, lower for sII = +1), and
+    that the charged sector carries the misfit there (35.8 of 36.9; 24.0 of 41.2). Stage B found the PT-A2
+    attractor 49.46 on 166 of the stored 400 end points and 36.86 on 11.
+S8. Spend stage B per distinct root (about 50-100 per signature) with 100+ starts each instead of 12 per kept copy,
+    and repeat all four classes with the v_t band released as a labelled variant.
+
+-----------------------------------------------------------------------------------------------------------------
+PROTOCOL COMPLIANCE (item 1)
+-----------------------------------------------------------------------------------------------------------------
+ - sha256 of pta3_run.py = cb54f422...f99a and of the protocol (whole file f94d2bd6..., frozen prefix f8e9e664...)
+   match the witness and the run log. Script, protocol, witness and stage A are unchanged since commit 9dfd469
+   (14:29, mid-run); the committed stage-B file and run log are exact prefixes of the present ones.
+ - Stage A as coded = as written: seeds 30001/30002, 8000 starts, both start halves, s, r, G', t, v126, v_t
+   distributions, 600 evaluations, neutrino errors x 1e6, cut 9, rounding key 0.05 on h, f, G', r, s, t_u, |t_e|,
+   cap 1500 (not reached). Stored chi2c reproduced exactly for all 1424 kept entries.
+ - Stage B as written: 12 starts (2 signs x 6), ranges, seeds 31000 + 10 ci + oi, 600 evaluations; 12 x 665 = 7980,
+   12 x 759 = 9108. Only the best 400 end points per class and ordering are stored (not in the protocol; harmless
+   for the <= 9 counts). Stage C as written (20 polished, PT-A2 hop, seed 20261117). Words and calibration
+   criterion applied correctly; CALIBRATED is met already by stage B (5.92837, 3.618 meV).
+ - Deviations in reporting: (i) the known point's charged solution was not computed (M3); (ii) degrees of freedom
+   are given via the Jacobian rank (15, hence 3), fine; (iii) window edges are reported for FITS only (S7).
+
+-----------------------------------------------------------------------------------------------------------------
+VERIFIED INDEPENDENTLY
+-----------------------------------------------------------------------------------------------------------------
+ Hashes and git prefixes; start generators against the protocol by reading; stored stage-A chi2 by re-evaluation;
+ charged data equality NO/IO; rank and singular values of the charged Jacobian at 100 roots and the known one;
+ canonical clustering under the symmetries; the known root's presence in stage A; origins of every stage-B hit
+ <= 9 by exact regeneration of the frozen starts; conversion rates with fresh seeds; stage-A coverage with fresh
+ seeds; pulls, edges and identities of all eight stage-C points and of the polished neighbours; the (+++) v_t
+ release (two routes agreeing at 2.198); p values; the NuFIT ranges in the programme's tables.
+
+NOT CHECKED / UNFINISHED
+ - r3_f.py did not finish (worker pool broke after the first two results). Missing: the reduced hops with wide band
+   and free scales from the other (+++,-1) basins and from all (+++,+1) basins; the continued hops in inverted
+   ordering (item 5 rests on the PT-A2 comparison only). (+++,+1) with the band released has one single fit only.
+ - The 2.20 point of M1: Yukawa completion, independent rebuild with r2_own.py, theta12 update, lower minima.
+ - No v_t-released or free-scale search in (++-) beyond PT-A2's, none in inverted ordering.
+ - Why near-degenerate twin roots exist (form or non-smooth objective): not resolved.
+ - Which start type produced each kept stage-A entry in the frozen run (not stored); raw multiplicities.
+ - The engine's data vector, running, floors, window definitions and the origin of the v_t band; the Yukawa formulas;
+   anything about theta-bar. r2_own.py was not reused.
+ - One of my scripts (r3_d.py) died after the first class; the second class was rerun as r3_d2.py.

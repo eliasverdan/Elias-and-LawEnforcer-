@@ -1,0 +1,365 @@
+REFEREE REPORT - Test Q9-GW (15 Nov 2026)
+Status: COMPLETE. Written by the referee agent; nothing else was edited; nothing was committed.
+
+Scope: HERE/BRIEF.txt (prefix), working/REPORT_Q9GW.txt, TVR_FROZEN.txt + tvr_check.py, dev/, tvr_*_run1.*,
+tvr_tables_output.txt, RACE_NOTE_DRAFT.txt; RACE/RACE_FROZEN.txt (prefix + post-run notes N1-N4), race_run1/2.json and
+outputs, race_common.py, race_run.py, race_task.py; the template TV_FROZEN.txt part C and tv_check.py / fd23_common.py.
+Labels: [C] checked or computed by the referee (script in working/referee_checks/); [R] read from the file cited;
+[I] referee inference.
+Paths: N = ROOT/spectral_route_2026-09/notes; HERE = N/q9_gw_2026-11-15; RACE = N/vacuum_su16_gw_race_2026-10/working.
+Classes: MUST = changes a verdict or a stated physics/protocol number, or breaches protocol; SHOULD = a real error,
+omission or overclaim that does not change a verdict; MINOR = precision, wording, housekeeping.
+
+SUMMARY
+- MUST 1, SHOULD 5, MINOR 12.
+- M1: the (c) answer "the record's m_R needs kappa - 1 = 0.041" uses the wrong mass. BIG defines m_R as the tree-level
+  W_R mass (big.tex l.4410-4412), which the race reaches at kappa = 1.0464; both record definitions (W_R, and M_N for
+  the Majorana mass) put the m_R point at kappa = 1.046-1.048, on the up-type side of the doublet flip. No verdict change.
+- The verdict Q9GW-FAIL-B STANDS. (a) is BAND (run 2 is a legitimate completion of run 1). (b) fails at every deciding
+  point by a wide margin, under every reasonable protocol choice I could construct. The failure is generic for a
+  tree-sized positive portal in the GW reading (sec. 3.6), not an accident of this model's numbers.
+
+
+0. INTEGRITY CHECKS [C: ad hoc python, outputs in this session]
+- BRIEF.txt prefix (bytes before "=== AMENDMENTS", 10789 bytes, LF only) sha256 e46e56bb...8cfc: matches. The main
+  session's witness (scratchpad witness_q9gw_d0p_2026-11-15.txt, 12:05:34) carries the same hash.
+- RACE_FROZEN.txt prefix (through "=== END OF FROZEN PREFIX ===\n") sha256 ecc337e5...c355: matches race_common.PREFIX_SHA,
+  dev/freeze_file_hashes_RACE.txt, and the prefix committed in 01e6e3a (24 Oct). The post-run notes did not touch it.
+- race_common.py df249747..., race_task.py e4c52a83..., race_run.py a9cce402...: equal to dev/freeze_file_hashes_RACE.txt
+  and to the dev/*_at_freeze.py copies; git shows them unmodified since 01e6e3a.
+- race_run1.json sha256 727eb331...b257 (= the report's value for the copy); unmodified since 01e6e3a.
+- TVR_FROZEN.txt prefix sha256 1f3a36ad...c5bb: matches tvr_check.TVR_SHA, dev/freeze_file_hashes_TVR.txt and the
+  witness q9gw_TVR_FREEZE_WITNESS.txt (content time 12:48:21, file mtime 12:48:22). tvr_check.py 02c0ff61...e474 and
+  tvr_tables.py 93933ccc...ae8c equal their dev/*_at_freeze.py copies (both written 12:48:21.86). All 11 run-1 outputs'
+  first lines print "TVR sha256 1f3a...; now 1f3a..." (the pinned check passed at run time).
+- Timeline from file mtimes [C]: race run 2 12:07:54-12:20:48; dev K and dev C 1.053 (full) start about 12:23:23; dev C
+  1.056875 (frame) 12:25-12:31:04; dev 1.053 run 1 done 12:32:09; dev 1.035 (full) and 1.053 run 2 12:33-12:44:03;
+  test_own_scale 12:46:53-12:47:38; FREEZE 12:48:21; part K run 1 done 12:49:29; deciding streams 12:49:46-13:54:53;
+  tables 13:55:08; TVR post-run notes 13:56:54; report and draft 13:57. The freeze precedes every cited run.
+- git status: in RACE only RACE_FROZEN.txt (appended) and the new race_run2.json, race_run2_output.txt; HERE untracked.
+  This matches the brief's write rules.
+
+
+1. PART A - THE RACE COMPLETED
+
+1.1 Is run 2 a legitimate completion of run 1 (R4, R5, R9)? YES [C].
+- Code: unchanged (sec. 0). No post-run code note or diff is needed under R9.
+- Resume semantics: race_run.py l.7 documents "a present file is resumed (completed tasks are kept)", and run_pool
+  skips every kappa already in T2 (l.121). Copying run 1's file and naming it run 2 is that documented path; run 1's
+  file stays untouched (R9 "Failed runs are kept").
+- Phase K ran first and passed (race_run2_output.txt l.3-5: KR1 2.0e-16, KR2 5.8e-16, KR3 0.0), as R7 requires.
+- Only 1.04 ran. Its 10 node lines and its t1 secant line are identical to run 1's (race_run1_output.txt l.201-222
+  against race_run2_output.txt l.8-18; my diff with the timing stripped: identical). The 17 run-1 T2 entries in
+  race_run2.json are identical to race_run1.json's (JSON compare with sorted keys).
+- BISECT: the only adjacent pairs with different D5-GW status are (1.0175, 1.018125) and (1.056875, 1.0575), both
+  0.000625 < K_TOL; so nothing ran, as R4 says.
+- Environment differences (phase K at 6 threads instead of 12; GW_SCRATCH; machine load) are disclosed (report D1, D2)
+  and harmless: the task runs at 6 threads in both runs and reproduces run 1's printed digits.
+- R4/R5/R9 do not define a "resumed run" explicitly; using the driver's documented resume is the natural reading.
+
+1.2 Is the BAND verdict right? YES [C]. The stored labels give D5-GW at 1.018125, 1.01875, 1.02, 1.025, 1.03, 1.04, 1.05,
+  1.055, 1.05625 and 1.056875 (reason VACUUM, vacuum PHI0 at all ten), contiguous in the sorted keys, width 0.03875 >=
+  0.002; NOT-GLOBAL at 1.0175 (OTHER competitor 0.98 % deeper, 40/120 starts); NO-GW at 1.0575 and 1.06 (radial
+  minimum on the wall, grid index 199; analytic radius 0.922 > s_wall 0.916 at 1.0575). The readout (a) table in the
+  report (l.44-55) matches race_run2.json digit for digit (t1, t1 - t_D5, R_E - R_D5, arena counts).
+
+1.3 Are N1-N4 accurate?
+- N2 and N3: accurate in every particular I checked (times, hashes, interpreter, phase K values, 734 s, the identical
+  log lines, the 17 unchanged entries, the stale keys, state files of about 7 MB, labels, intervals, R8's miss).
+- N1 (RACE_FROZEN.txt l.123-126): two errors. "not committed ... nor before run 2" is false: commit 01e6e3a (24 Oct)
+  contains the frozen prefix, the code and run 1, three weeks before run 2. "nothing in this folder is committed" is
+  false (N4 corrects this clause only). N1 also rests the freeze on "the 21 Oct scratchpad witness", which no longer
+  exists (the run-1 session folder ...\ff2bb688-... is gone; no race witness found anywhere under Temp/claude). The
+  surviving evidence is race_run1_output.txt l.1 (protocol sha256 ecc337e5... and "frozen True" printed at run time),
+  dev/freeze_file_hashes_RACE.txt (21 Oct 20:09) and the 24 Oct commit. See S4.
+- N4 (l.164-168): correct as far as it goes, but leaves "nor before run 2" standing.
+
+1.4 Does race_run2.json mislead? Partly, and it is disclosed.
+- "failed_tasks" ([1.04, exit 1]) and "missing_grid" ([1.04]) are run 1's and contradict "verdict": "BAND". The driver
+  never clears them (race_run.py l.144, l.216). Disclosed in N2, report l.35-36 and draft l.45-46: adequate.
+- Also: "checks" and "timing" were overwritten by run 2's phase K (threads '6'), while 16 of the 17 T2 entries were
+  computed in run 1 (at another time, with phase K at 12 threads); there is no provenance field. "labels", "verdict" and
+  "intervals" are run 2's. The NOTE should say which keys belong to which run (MINOR m7).
+
+
+2. PART B - NORMALISATION, m_R, PERTURBATIVITY
+
+2.1 mu0 = 9.766e14 GeV: RIGHT, with its source [C].
+- e2e_common.py l.25 (LAM_GEV, MN_GEV, MR_GEV = 9.766e14, 1.479e14, 4.431e13) and RESULTS_2026-09-25_mpp_parity_top_
+  mass.md l.245 (Test M's central fit: m_R 4.431e13, Lambda 9.766e14, g 0.53513, M_N 1.479e14): both line references
+  are exact. The code's g0 is 0.5351 at mu0 (node t = 0), i.e. Test M's g, so Test M's Lambda is the consistent unit.
+- I recomputed every B1 entry from race_run2.json (mu1 = e^t1, s, s/mu1, the fermion and vector maxima, the 2-fold
+  W_R): all agree. The vector groups are 1 + 6 + 2 at every point, as stated.
+- BIG's unification variant uses Lambda = 1.2e15 GeV (big.tex l.4265); with it every kappa below moves by
+  -ln(1.229)/176 = -0.0012. Negligible, but worth a line (m6).
+
+2.2 "m_R = 4.518e13 GeV at kappa = 1.041": arithmetically right for the largest fermion mass, but that is not m_R. MUST M1.
+- BIG l.4410-4412: "m_R = 4.518e13 GeV, which is the mass of the right-handed W at tree level." [R]
+- The race's 2-fold vector (W_R) equals 4.518e13 GeV at kappa = 1.0464 [C: log-linear interpolation, ref_partB.py].
+- The largest fermion mass is nu_R's Majorana mass. Its record comparator is M_N = 1.479e14 GeV (Test M), reached at
+  kappa = 1.0478 [C]. The largest fermion mass equals 4.518e13 at 1.0411, 4.431e13 at 1.0410, 3.8e13 at 1.0401 [C] (the
+  report's numbers are right).
+- So on the record's own definitions both scales point to kappa = 1.046-1.048 (kappa - 1 = 0.046-0.048). The 1.041 of the
+  brief's literal comparison sets a W mass equal to a Majorana mass. The brief's wording (sec. 4) invited this, and the
+  report does give 0.046 in its caveat. But it labels that caveat [I] (it is [R]) and leads with 0.041 in sec. 5.
+- Consequence for the narrative: the doublet ordering flips at kappa = 1.0406 (one-loop phi Hessian at the vacuum, eig/s^2
+  from tvr_tables_output.txt: up - down = +0.00109 at 1.04, -0.01667 at 1.05) or 1.0422 (tree portals at t1). The
+  record's m_R point (1.046-1.048) lies on the up-type side, between the race points 1.04 and 1.05, where Part C has no
+  point (S5). "Right at the m_R point; at 1.04 the down-type doublet is lighter" (report l.234-236; draft l.89) is true
+  only of the literal 1.041.
+- Further caveat [I]: this is a scale match only. The race's couplings at the vacuum do not satisfy the record's
+  exact-parity matching at m_R (g_L/g_R - 1 = 5 % at t1 for kappa = 1.04: 0.548 against 0.521, report l.121), and the
+  race's M_N/m_WR is about 2.5 against Test M's 3.34 (m6).
+
+2.3 Perturbativity criterion: SOUND, with two overstatements.
+- The record's criterion is tree-level s-wave unitarity, |M| <= 8 pi (so10_sign_check_2026-10-29/NOTE.md l.296-297 and
+  l.424: both references exact).
+- I re-derived note D-B3. With V_4 = lam(x,x,x,x)/24, M(ab -> cd) = -lam_abcd. On normalised pair states T = -lam s_ab
+  s_cd. On the orthonormal symmetric pair basis, lam_(ab),(cd) has elements 2 lam_abcd, sqrt2 lam_abcc and lam_aacc,
+  i.e. -2T, and it vanishes on antisymmetric pairs. So |eig T| <= 8 pi is |eig lam|max <= 16 pi, and a0,max =
+  |eig|/(32 pi). This is correct; one real scalar gives |lam| <= 16 pi. tvr_check.quartic_lmax computes exactly this
+  (eigsh on Lsparse, the 6400 x 6400 lam_(ab),(cd)). The values (22.4 -> 14.3 ... 20.1 -> 18.4, a0 <= 0.223) match
+  tvr_tables_output.txt.
+- Overstatement (m4): "the loop-counting parameter ... is 0.14 at mu0, so two-loop terms are a few per cent of one-loop
+  ones" (l.130-131). A parameter of 0.14 suggests about 10-15 %, not "a few per cent".
+- Yukawa ceiling (m5): design.txt l.404 bounds the record's f (M_N = f w) by sqrt(4 pi). The code's yM is in another
+  normalisation: yM(t1) = 1.30 at kappa = 1.04 against Test M's f(m_R) = 0.903 (RESULTS l.247), consistent with yM =
+  sqrt2 f. So the applied bound yM <= 3.54 is conservative (f <= sqrt(4 pi) would be yM <= 5.0). Say so.
+
+
+3. PART C - THE TVR PROTOCOL, ITS DEVIATIONS, AND THE RESULT
+
+3.1 Does TVR_FROZEN implement brief sec. 5? YES, with adaptations.
+- The mass is carried linearly through the T2 flow: rk4M_step, M(0) = P_Phi. KTR4 checks it against the block masses
+  (bitwise (lam, Y, g); M to 2.6e-18), and KTR1 = 0.0 against the race's nodes at every point.
+- D5's crossing and GW point: t* = t_D5 exactly (KTR2); V* and s* = the race's polished vacuum to <= 1.3e-13 (KTR3).
+- Tuning at the vacuum scale: at t*, one loop (see 3.2, D4).
+- The doublet-only vacuum at its own scale in the same RG-improved potential (C4), and multi-starts at mu* and at the
+  doublet's scale (C5). The starts are bd_common's 120 plus TV B's planes, far starts and pure-Phi starts
+  (arena_starts_fd).
+- The induced H mass on D5 is reported, and GW-LOST is a label.
+- The frame is handled (D3).
+- The labels follow the brief, plus NO-TUNE and one stricter clause (see 3.2).
+
+3.2 Deviations from the brief and from TV part C, with their timing [C: dev/ outputs and mtimes]
+  (B = from the brief, T = from the template; "fixed" = before any Part C result existed)
+  D4 one-loop tuning instead of TV C2's tree formula [B-adaptation, T]. It is fd23_common.analyse_t B1-B2's procedure
+     (the frozen S23 code), copied faithfully in tune() (scan m_tree/8 x 2^n, GW-loss bisection to 1e-6,
+     _bisect_keep_positive to 1e-9). TIMING: it is already in the first full dev run (1.053 run 1, started about
+     12:23:23, before any Part C output existed), and dev runs 1 and 2 at 1.053 give identical tuning numbers. So it was
+     FIXED BEFORE RESULTS. Frozen at 12:48:21, after the agent had seen that both tunings fail (b2) at 1.053. Effect on
+     (b): none. Under m0 = m_tree the GW minimum is gone at all seven full points (scan's last entry, GW False) -> GW-LOST.
+     Under the one-loop tuning -> DOUBLET-DEEPER at the deciding points. "Massless at D5's GW vacuum" (brief) is the
+     one-loop reading, so D4 is the more faithful choice.
+  D3 own-scale search continued below t* instead of TV C4's clamp [T]. TIMING: CHOSEN AFTER A DEV RESULT. The 1.053 dev
+     run (12:32:09) showed g(t*) = +0.168 under the clamp; the first version was run at 12:44:03, the final one tested on
+     saved states at 12:47:38, frozen 12:48:21. It is IMMATERIAL to every label. At every deciding point the deepest
+     competitor is the mu* multi-start's Phi-only minimum, which does not use C4. The clamped one-scale tree depth alone
+     gives ratios 311, 121, 103, 96 (1.05 -> 1.056875). The dev label at 1.053 was the same before and after (174.3).
+  D5 NO-TUNE label [B]: never triggered. Harmless.
+  D6 1.04 run in full as informative [B]: decided in TVR D4 before the runs. Harmless.
+  D7 frame by evaluation at the canonical point [B]: the brief's own second option, so not a deviation (see 3.3).
+  NOT LISTED in report sec. 6 (S1):
+  (a) Dev-run scope [B: "Dev runs before the freeze check code only and are not cited", BRIEF l.118]. Before the freeze
+      the agent ran the full pipeline at kappa = 1.053 (inside the deciding window; label DOUBLET-DEEPER 174) and at
+      1.035 (GW-LOST), and the frame stage at the deciding point 1.056875 (u = 1.000, the (b1) input). The TV template
+      did likewise (smoke run at 1.0225), and everything is disclosed in TVR_FROZEN l.152-170. But these previewed the
+      outcome, and D3 was changed after one of them. TVR l.169-170 ("no threshold of C3-C6 was changed after them") is
+      literally true only of thresholds.
+  (b) The extra D5-STAYS clause: a tuned D5 that is not a local minimum is labelled OTHER-DEEPER (TVR l.120-121). It is
+      stricter than the brief and never triggered (H_neg = phi_neg = 0 at all four deciding points).
+  (c) TV B's far starts are scaled by mu* (TVR l.103-105), where TV B used mu = rho*. Here rho_t/mu* = 2-2.6, so this is
+      immaterial (two thirds of all starts find the competitor).
+  (d) TV C5's ratio used the untuned V*; TVR's label uses the tuned depth_t. This is consistent with the brief's D5-STAYS
+      ("with the lighter doublet massless"), but it is a change from the template, and it makes the ratios look 7-31
+      times larger than the untuned comparison (S2).
+  (e) TV C3's d_eff is not reported. The brief does not ask for it.
+  (f) The mass normalisation is (1/2) m0 Tr(Phi^dag Phi), against the brief's m_Phi^2 Tr(Phi^dag Phi): a factor 2,
+      irrelevant because m0 is tuned.
+
+3.3 Is the frame correction right? YES.
+- V_eff is PS-invariant (KTR6 8.7e-16 with the common mass and its induced H masses). The race's x_vac lies on D5's orbit
+  at the canonical point's radius and depth (KTR3 <= 1.3e-13), so its phi Hessian is R(g) H_can R(g)^T for the PS
+  element g mapping the canonical point to x_vac. The eigenvalues agree (KTR5 <= 7.2e-12).
+- "Up-type" means aligned with the SU(2)_R direction of D5's condensate. At the canonical point (lepton, R-up), that is
+  the fixed IU column. So evaluating there equals rotating back, and the raw shares at x_vac mix IU and ID through the
+  SU(2)_R part of g.
+- At the canonical point the IU-ID block of the one-loop Hessian is at roundoff (<= 3.7e-14) and the tree mixing_rel is
+  0, so the frame-corrected shares are exactly 0 or 1 at every point [C].
+- The tuned point x_t lies on the canonical ray, so u_t is frame-corrected too.
+
+3.4 Recomputation from the stored JSONs [C: referee_checks/ref_tvr_recompute.py]
+- All ten points: u (canonical) = 1.000 at 1.05-1.056875 and 0.000 at 1.018125-1.04. The raw u from the race json
+  equals the raw u recomputed at x_vac to 2e-12. Gaps and checks are as reported.
+- Labels recomputed with C6's logic from the stored competitors: identical at all seven full points. Depth ratios
+  339.14, 128.25, 108.64, 100.49 (1.05, 1.055, 1.05625, 1.056875), from the mu* multi-start's Phi-only minimum in every
+  case. The C4 own-scale tree vacuum alone gives 317.8, 122.9, 104.7, 97.2; the own-scale multi-start gives 338.9,
+  128.2, 108.6, 100.5.
+- The competitors are inside the EFT (largest fermion mass at Y0 0.05-0.27, wall at 0.99; not wall points). They are
+  Phi-only (H share < 1e-17), rank one at 1.055-1.056875 and unitary (two equal singular values) at 1.05.
+- m0/m_tree = 0.618, 0.675, 0.695, 0.705; tuned/untuned depth 0.032, 0.100, 0.125, 0.140; induced m_D5 > 0 at all four;
+  u_t = 1.000. GW-LOST at 0.531, 0.524, 0.530 m_tree at 1.025, 1.03, 1.04. All as reported, and tvr_tables_output.txt
+  agrees.
+
+3.5 Would any reasonable protocol choice change (b)? NO [C, I]. Each alternative below still fails (b2):
+  - TV C2's tree tuning: GW-LOST at all four deciding points (scan entry m = m_tree: GW False).
+  - TV C4's clamp (one scale at mu*): tree ratios 311, 121, 103, 96.
+  - The ratio against the untuned V* (TV C5): one-loop competitor/|V*| = 11.0, 12.8, 13.6, 14.0; tree own-scale/|V*| =
+    10.3, 12.3, 13.1, 13.6. So the failure does not rest on the induced-mass reduction of D5's depth.
+  - Tolerance 1e-9 or 1e-3: irrelevant at ratios >= 10.
+  - Requiring "doublet-only" to mean rank one: at 1.05 the unitary state is lower than the rank-one direction by only
+    0.1-0.6 % in V_4 (between t* and t_phi). A stricter name would read OTHER-DEEPER, and (b2) fails either way.
+  - Deciding in a metastable reading (S1's original wording, C_COMBINATIONS.txt l.451-452) would need a bounce, which
+    nobody computed. But S1's own kill line is "DOUBLET-DEEPER" (m12).
+  - Adding the record's m_R point (kappa about 1.046) as a deciding point: by the estimate in 3.6, the GW point is lost
+    for |t*| > 3.5, i.e. kappa < 1.0446. Just above that it barely survives, with the doublet at least 10 times deeper
+    even than the untuned D5. No pass [I].
+
+3.6 Is (b2)'s failure specific to this model, or generic for a positive portal in the GW reading? GENERIC for a
+    tree-sized portal. It is not literally true for every positive portal. Derivation, at one scale mu* in the
+    (D5, doublet) plane:
+  (1) Along D5 at the crossing, V = B s^4 [ln(s^2/s*^2) - 1/2], so the depth is V* = -B s*^4/2 = -2 B rho*^4, with
+      B = Sigma/(64 pi^2) and Sigma = sum_i n_i k_i^2 over the D5 spectrum (m_i^2 = k_i s^2; n = 1, 3, -2).
+      Check [C]: -B s*^4/2 from race_run2.json's gw_analytic80 reproduces V* to every printed digit at the seven
+      points checked (1.025-1.056875).
+  (2) The tree tuning that makes the lighter doublet massless needs m_Phi^2(mu*) = -k_B rho*^2, so m0 < 0. The Phi-only
+      tree vacuum is then -k_B^2 rho*^4 / (16 d), with d the minimum of V_4 on the unit Phi sphere.
+  (3) R = |doublet| / |D5| = k_B^2 / (32 B d) = 2 pi^2 k_B^2 / (Sigma d). This is a tree quantity over a loop quantity.
+      Check [C: ref_generic_b2.py]: R = 26.4, 26.5, 26.7, 26.8 at 1.05-1.056875, exactly the stored one-scale tree depths
+      rescaled to m_tree. R < 1 needs either k_B < sqrt(32 B d) = 0.044 (actual 0.226) or d > 2 pi^2 k_B^2/Sigma = 0.7
+      (actual 0.027).
+  (4) The induced H mass. 16 pi^2 dM/dt contains lam.P_Phi, and ND5.(lam.P_Phi).ND5 = 4 (k_u + k_d) (twice the trace of
+      the Phi block of the D5 Hessian per unit s^2). So U_D5(t*) = 4 (k_u + k_d) t*/(16 pi^2) < 0 for any positive
+      portal. Check [C]: about -0.021 against the stored -0.0204 at 1.056875. With m0 < 0, the induced D5 mass m0 U_D5 is
+      positive: the same portal that forces m0 < 0, run down from mu0, works against D5. Its term relative to the untuned
+      depth is about 8 c k_B (k_u + k_d) |t*| / (U_Phi Sigma), with c = m0/m_tree. Check: 0.61 against the stored 0.585 at
+      1.056875 (with rho_t and the flow-averaged k_u + k_d). In the GW toy model below (3.7), D5 rises above the
+      origin when this reaches 2/sqrt(e) = 1.21, i.e. for |t*| of about 3.5-4.4 at these couplings. That matches GW-LOST
+      at |t*| >= 4.2 and survival at |t*| <= 2.7.
+  Conclusion: in the GW reading, any positive portal of tree size makes the tuned Phi-only vacuum deeper than D5 by the
+  loop factor 2 pi^2 k_B^2/(Sigma d), and the induced H mass has the wrong sign for D5. The model's numbers set only the
+  size: about 26 at one scale before any correction, 10-14 with the one-loop m0, 100-340 with the induced mass. Escaping
+  needs a loop-small portal (k_B^2 < 32 B d) or a large doublet quartic, plus short running. Neither is available here.
+  (The tree H-mass reading fails too: the su(16) check's ratio is about 3 at 1.05.)
+
+3.7 The GW-LOST mechanism at the down-type points [C: referee_checks/ref_gwlost_profile.py, stored t* state at 1.04, no
+    flow rerun]. On the canonical ray at t* with M2 = m U*:
+  - At 0.5300 m_tree, D5's radial minimum has V - V0 = -5.0e-13 at s/s* = 0.80.
+  - At 0.5301 m_tree it is still a radial minimum at s/s* = 0.80, but V - V0 = +1.1e-13 (radial80: GW False).
+  - The minimum persists, above V0, to 0.62 m_tree (s/s* = 0.64) and disappears between 0.62 and 0.64 m_tree.
+  A toy model V = (m/2) s^2 + B s^4 (ln(s^2/s*^2) - 1/2) predicts exactly this: the depth crosses zero at s/s* =
+  e^(-1/4) = 0.78, and the minimum disappears at an m 21 % larger, at s/s* = e^(-1/2) = 0.61. The stored last-GW points
+  sit at s/s* = 0.79-0.80 at all three down-type points.
+  So GW-LOST is the correct label under the protocol's radial80 definition (V - V0 < 0). But what is lost at 0.53 m_tree
+  is D5 lying below the origin, not the minimum itself. Report l.158-160 ("D5's GW minimum disappears at m0 = ...") is
+  wrong as physics (S3). (b) is unaffected: these points fail (b1), and a D5 above V0 is not global.
+
+
+4. THE S1 VERDICT AND THE COUNT
+- Brief sec. 7: (a) BAND and (b) fails -> Q9GW-FAIL-B. Correct.
+- Count consequence: R1 (C_COMBINATIONS.txt l.232-236) removes (i), (ii) and (v-a), and adds {a, the compact L-R sign,
+  B3}. On a fail, (ii) stays declared. With the B3 swap ((v-a) traded for B3) the net is +1; without it, +2. The report
+  (l.230-232) restates brief sec. 7 correctly: "costs at least one item more than it removes".
+- Observation, not a finding: R1's L3(b) note "m_R = Lambda e^(-0.65/|a|)" (from P4_referee.md l.40, a two-point fit in
+  another parameterisation) is not what the race gives under the brief's |a| = kappa - 1. The race gives ln(m_WR/Lambda)
+  = -3.07 at kappa - 1 = 0.046, against -0.65/0.046 = -14.1; t1 is linear in kappa, not in 1/(kappa - 1). The
+  qualitative point of L3(b), that B3 trades for the m_R tuning by transmutation, does hold.
+
+
+5. RACE_NOTE_DRAFT.txt
+- Correct: the run history, the BAND table (every label, t1 and R_E - R_D5), the edge descriptions (singular-value
+  ratios 0.57-0.65, colour marginals (1/2,1/2,0,0), sextet 6-10 %, the 1.000 spread-type competitor 3.1 % deeper, the
+  1.0175 competitor 0.98 % deeper from 40/120 starts, the analytic radius 0.922), the scales, the RG-identity range, the
+  frame discussion, and the file list.
+- Errors or overclaims: draft l.83-89 (M1); l.109 and l.15-18 (S5); l.38 (m8); l.98 (m9); l.9-11 (m10); l.17 (m11).
+
+
+FINDINGS
+
+MUST
+M1 The answer to (c) uses the wrong mass for m_R. (REPORT_Q9GW.txt l.93-102, caveat mislabelled [I] at l.99; l.233-236;
+   RACE_NOTE_DRAFT.txt l.83-85, l.89.)
+   - BIG l.4410-4412 defines m_R = 4.518e13 GeV as the tree-level W_R mass. The race's W_R reaches it at kappa = 1.0464
+     (kappa - 1 = 0.046). The record's comparator for the largest fermion (Majorana) mass is M_N = 1.479e14 GeV (RESULTS
+     l.245), reached at 1.0478. The headline 0.041 equates a Majorana mass with a W mass. The brief's sec. 4 wording
+     invited it, and the right number is in the caveat.
+   - Fix: lead with kappa - 1 = 0.046 (W_R; 0.048 by M_N), relabel the caveat [R], keep 0.041 as the brief's literal
+     comparison.
+   - Also correct "right at the m_R point; at 1.04 the down-type doublet is lighter": the flip is at about 1.041-1.042,
+     so the record's m_R lies on the up-type side, untested in Part C.
+   - No verdict changes.
+
+SHOULD
+S1 The deviation list (REPORT l.238-260) is incomplete; brief sec. 8 asks for every deviation. Add:
+   (a) the dev-run scope (BRIEF l.118 against TVR_FROZEN l.152-170): full pipeline at 1.053, inside the deciding window,
+       and at 1.035, plus the frame stage at the deciding point 1.056875, before the freeze. D3 was chosen after the
+       1.053 result, though it is immaterial (sec. 3.2).
+   (b) the extra local-minimum clause for D5-STAYS (TVR l.120-121).
+   (c) the far starts scaled by mu*, not rho* (TVR l.103-105).
+   (d) TV C5's untuned V* replaced by the tuned depth.
+   (e) TV C3's d_eff not reported.
+   Also say that D4 was in the code from the first dev run, i.e. fixed before any Part C result, and D3 after one.
+S2 Report the depth ratio against the untuned D5 depth at every deciding point. One-loop competitor: 11.0, 12.8, 13.6,
+   14.0; tree own-scale: 10.3, 12.3, 13.1, 13.6. This shows (b2) fails even without the induced-mass reduction. The report
+   gives only "13.6" at 1.056875 (l.155, l.212), a tree value set beside a label ratio computed from the one-loop
+   competitor.
+S3 The GW-LOST mechanism is mis-described (REPORT l.158-160; l.214-215 and the draft's l.108 are acceptable only under
+   the protocol's definition of "GW point"; TVR l.167 is dev text). At 0.53 m_tree D5's radial minimum rises above the
+   origin (V - V0 changes sign at s/s* = 0.80). It survives as a minimum above V0 to about 0.62 m_tree (sec. 3.7). The
+   label stands; the wording should say "D5 is lifted above the symmetric point". Note too that the lighter doublet
+   (still massive at 0.53 m_tree) would reach zero inside that window [I: a linear extrapolation of tuning.scan gives
+   about 0.56 m_tree at 1.04]. Under a metastable reading these points would be
+   doublet-tuned D5 states above V0, still failing (b1) and (b2).
+S4 RACE_FROZEN.txt N1 (l.123-126): "nor before run 2" is false (commit 01e6e3a, 24 Oct, holds the frozen prefix with
+   the same sha256, and run 1). N4 (l.164-168) does not retract it. N1's "21 Oct scratchpad witness" no longer exists.
+   Add a dated N5: the protocol was committed after run 1 and before run 2; the surviving freeze evidence is
+   race_run1_output.txt l.1, dev/freeze_file_hashes_RACE.txt and the commit.
+S5 Scope of the (b) conclusion (RACE_NOTE_DRAFT l.109 "the band carries no light electroweak doublet at a stable D5";
+   l.15-18; report l.219-221 is fine). Qualify it: at the four up-type race points, with the PS-invariant common mass,
+   in the GW reading, at one loop and one family. The up-type side of the flip (about 1.041 to 1.057) has no race point
+   between 1.04 and 1.05, and that gap contains the record's m_R (M1). The trends (tuned/untuned depth falls from 0.14
+   to 0.03 between 1.056875 and 1.05; GW loss estimated below about 1.045) and the generic argument (sec. 3.6) make a
+   pass there implausible; the NOTE should say so rather than imply full coverage.
+
+MINOR
+m1  REPORT l.279: the node states are about 0.79 GB (790,108,695 bytes), not "about 0.5 GB".
+m2  REPORT l.204-206: the race's raw shares run 0.00-0.70 (0.000 at 1.018125, 0.089 at 1.01875), not "0.38-0.70".
+m3  REPORT l.186-188: at 1.05 the V_4 minimum on the Phi sphere is already unitary at t* (d_u/d_min - 1 = 1.3e-3), not
+    only below it.
+m4  REPORT l.130-131: a loop parameter of 0.14 does not make two-loop terms "a few per cent".
+m5  REPORT l.106-110: the sqrt(4 pi) ceiling (design.txt l.404) is on f with M_N = f w. The code's yM appears to be
+    sqrt2 f, so the applied ceiling is conservative; state the normalisation.
+m6  REPORT B2: say the kappa mapping is a scale match only. The race's g_L and g_R differ by 5 % at t1, against the
+    record's exact-parity matching, and BIG's alternative Lambda = 1.2e15 GeV (l.4265) shifts every kappa by -0.0012.
+m7  race_run2.json: besides the disclosed stale "failed_tasks" and "missing_grid", "checks" and "timing" are run 2's
+    while 16 of 17 T2 entries are run 1's, and nothing marks provenance. The NOTE should say which keys are
+    authoritative ("verdict", "intervals", "labels").
+m8  RACE_NOTE_DRAFT l.38: "16 of 17 tasks completed" should read 17 of 18 (11 grid + 7 bisection tasks; 1.04 failed).
+m9  RACE_NOTE_DRAFT l.98: "as in the GW test's H-sector run" is inaccurate. That run found the C4 decuplet first. Here
+    the 1.000 flat direction is another colour-breaking class (singular-value ratios 1 : 0.64 : 0.64 : 0.64, colour
+    marginals (1/2,1/2,0,0), 9.5 % sextet), and the C4 decuplet is not flat at t1 (R_C4(t1) = +0.017).
+m10 RACE_NOTE_DRAFT l.9-11: "its GW vacuum is the global one for 1.018125 <= kappa <= 1.056875". BAND is a statement
+    about ten sampled points, and "global" is by a 120-start arena. Say so here, not only in sec. 4.
+m11 RACE_NOTE_DRAFT l.17: "100-340 times deeper than D5's" should read "than the tuned D5 vacuum (11-14 times deeper
+    than the untuned one)".
+m12 S1's original (b) (C_COMBINATIONS.txt l.451-452) also allowed "metastable with a computed bounce". The brief's (b2)
+    is global-only, and S1's kill line is DOUBLET-DEEPER, so the verdict stands. But the report should note that the tuned
+    D5 is a local minimum at the deciding points and that no bounce was computed.
+
+
+VERDICT
+- Part A: run 2 is a legitimate completion of run 1. BAND, D5-GW on [1.018125, 1.056875], is right.
+- Part B: the normalisation is right. The m_R mapping should lead with W_R (kappa = 1.046) (M1). The perturbativity
+  criterion is sound.
+- Part C: the protocol was frozen before every deciding run. Its deviations are reasonable and either fixed before
+  results (D4) or immaterial (D3). Every stored number and label recomputes, and (b) fails robustly and generically.
+- Q9GW-FAIL-B STANDS. The count consequence of brief sec. 7 applies: the trade costs at least one item more than it
+  removes.
+
+
+FILES WRITTEN BY THE REFEREE
+- HERE/working/REFEREE.txt (this file).
+- HERE/working/referee_checks/: ref_race_compare.py, ref_race_edges.py, ref_partB.py, ref_tvr_recompute.py,
+  ref_generic_b2.py, ref_gwlost_profile.py (read-only checks; the last loads the stored t* state at kappa = 1.04 and
+  evaluates V_eff on the D5 ray, 40 s at 4 threads; no flow rerun).
+- Scratch: an empty folder referee_scr in the session scratchpad (the GW_SCRATCH of the last check; nothing written).

@@ -1,0 +1,362 @@
+TEST TS-N2 - REPORT of the compute agent. 12 Nov 2026. Protocol: ../TSN2_PROTOCOL.txt (frozen, sha256 54a5..98a5,
+verified before the first script was written). All files of this test are in this folder (numbers/tsn2/).
+Marks: [C] computed (script -> output file), [R] record (file), [L] literature, [A] argued, [I] inference.
+Runtime: python 3.12.14, numpy 2.3.5. scipy is NOT importable in this runtime: the integrator (RK4, fixed step) and
+the minimisers are written in tsn2_engine.py.
+
+=====================================================================================================================
+STAGE 1. ENGINE, BASIS AND COUNTS (written 12 Nov, before any check or grid point)
+=====================================================================================================================
+Files. betacore.py: the record's engine, copied from N/gauge_loop_so77_2026-11-05/w1/ and not changed (sha256 of both
+75d909da...ee030e). lr_model.py: the model (replaces W1's fields, invariants, ps_model). tsn2_engine.py: running,
+Gildener-Weinberg search, spectra. sm_test.py: W1's file, copied and not changed.
+
+Model as coded [C: lr_model.py].
+- 20 real canonical coordinates x; Phi[al,a] (2,2,0), Delta_L (3,1,2), Delta_R (1,3,2) as complex 2x2 matrices with
+  canonical complex entries; |x|^2 = 2 (tr Phi^dag Phi + tr D_L^dag D_L + tr D_R^dag D_R). Generators as TS-N1.
+- Fermions, 16 Weyl per family. Yukawa terms (L = -1/2 psi^T M_F psi + h.c.):
+    -h_t Q_L^T (1 (x) conj Phi) Q^c      third family (W1's Dirac form; no Phi-tilde coupling)
+    -y_nu L_L^T conj(Phi) L^c            third family
+    -(1/2) f_i [L^c^T H_R L^c + L_L^T conj(H_L) L_L],  H = Delta eps (W1's Majorana form; M_N = f <delta^0>,
+     delta^0 the canonical complex neutral entry; in the usual notation Y_Delta L^T C i s2 Delta L, f = 2 Y_Delta).
+  READING of protocol s.2 "to one column of Phi": an SU(2)_R-invariant coupling cannot use one column only. Coded is
+  the single invariant without Phi-tilde, for quarks and for leptons; then the column a of Phi[al,a] that couples
+  to nu^c (the L^c state that gets the Majorana mass in the vacuum) also couples to t^c, and the other column
+  couples to b^c, tau^c with the same h_t, y_nu. "Top column" below = that column, found from the Yukawa tensors.
+  Gauge invariance of all three structures under all generators: 4.6e-16 [C: tsn2_checks_run1_output.txt].
+- Parity. The Lagrangian above is invariant under C-type parity (Phi -> Phi^T, D_L <-> D_R^*, psi_L <-> psi^c) and,
+  the couplings being real, under P-type parity (Phi -> Phi^dag, D_L <-> D_R) and CP. The flow keeps all three
+  (6e-14 after 4 e-folds, both patterns) [C: tsn2_checks_run1_output.txt, last block].
+
+Invariant counts [C: tsn2_counts.py -> tsn2_counts_run1_output.txt]. Real quartic invariants of
+SU(2)_L x SU(2)_R x U(1)_{B-L} on the 20 scalars (colour acts trivially):
+    WITHOUT parity: 27.   WITH P-type parity: 15.   With C-type parity: 21.   With P and C (hence CP): 14.
+  Three methods agree on each sub-content (Phi 6; D_L 2; D_R 2; D_L+D_R 7; Phi+D_R 12; Phi+D_L 12; all 27):
+  (C) exact characters: constant term of chi_{Sym^4} times the Weyl measure, integer arithmetic;
+  (E) enumeration of 8192 trace words (380 gauge-invariant), numerical rank (gap 4e13);
+  (W) zero-weight quartic polynomials killed by both raising operators (235 monomials, kernel 27, gap 3e14).
+  Parity counts by two methods: trace of the parity map on the named basis (E) and on the kernel of (W): equal.
+  15 is the literature's count (lambda_1-4, rho_1-4, alpha_1-3 with one phase, beta_1-3) [L: working/L_literature.txt
+  L2.1]. "Neutral under fermion number": B-L is gauged here with charge 2 on both triplets and 0 on Phi, so every
+  invariant of the group is neutral; no projection is needed (unlike W1's SU(4), which has B-L only mod 4) [A].
+- Basis used: 27 named invariants = the literature's potential term by term, L and R parts and Re/Im parts kept
+  separate (lr_model.TERMS); rank 27, together with the 380 enumerated words still 27. The engine runs on all 27; the
+  flow from the norm-only start populates 12 of them (8 independent with parity): lam1, lam3, rho1L=rho1R,
+  rho2L=rho2R, rho3, al1L=al1R, al3L=al3R, be3r (the last two only when f and y_nu are both non-zero).
+- Norm-only quartic lam_N (tr Phi^dag Phi + tr D_L^dag D_L + tr D_R^dag D_R)^2 = lam_N (x.x)^2/4:
+  lam1 = rho1 = lam_N, rho3 = alpha1 = 2 lam_N [C], as reader L's arithmetic [L2.1 remark].
+- Content-derived constants [C: tsn2_checks_run1_output.txt]: gauge b (16pi^2 dg/dt = -b g^3): SU(3) 7, SU(2)_L,R 7/3,
+  U(1)_{(B-L)/2} -14/3 (the literature's 7/3 and -11/3 without Delta_L agree). Yukawa running, fitted exactly from
+  betacore.yukawa_beta_matrices: 16 pi^2 beta(h_t) = h_t (5 h_t^2 + y_nu^2 - 8 g3^2 - (9/4)(gL^2+gR^2) - gB^2/6);
+  beta(y_nu) = y_nu (3 h_t^2 + 3 y_nu^2 + (3/2) f_3^2 - (9/4)(gL^2+gR^2) - (3/2) gB^2);
+  beta(f_i) = f_i (2 f_i^2 + (1/2) sum_{j != i} f_j^2 + 2 y_nu^2 [i = 3] - (9/4)(gL^2+gR^2) - (3/2) gB^2).
+
+=====================================================================================================================
+STAGE 2. CHECKS C1-C5 (all before any grid point)  -> ALL PASS
+=====================================================================================================================
+C1 PASS [C: sm_test.py -> sm_test_run1_output.txt]. Standard Model beta(lambda) and beta(y_t) from the copied engine:
+   worst deviation 7.1e-15 over 5 random coupling sets (identical to W1's own output).
+C2 PASS [C: tsn2_checks.py -> tsn2_checks_run1_output.txt]. Along NEUTRAL the engine's gauge term equals
+   (3/2) x (1/4) x [2 g^4 + 4 (g^2+gB^2)^2] to 4e-15 at 6 coupling sets (first set: m_R = 3.162e13 GeV values), and
+   equals (3/2) tr M_V^4 computed directly. Normalisation: the engine's unit sphere is |x| = 1, tr D^dag D = 1/2;
+   TS-N1's points have tr D^dag D = 1; hence the factor (1/2)^2. The coupling that separates NEUTRAL from the
+   charge-breaking direction is rho2 (basis values differ only in rho2R, by 1/4); gauge part of
+   16 pi^2 beta(rho2) = 3 g^2 (g^2 - 4 gB^2) to 4e-15 = (3/2) x (-1) x TS-N1's difference 2 g^2 (4 gB^2 - g^2).
+C3 PASS [C: same file]. 16 pi^2 beta of rho1, rho2, alpha1, alpha3, lambda1 against the equations quoted in
+   L_literature.txt L2.3(b), L6.2(c),(d) (Chauhan-Dev-Mohapatra-Zhang, no Delta_L, no Majorana Yukawa): the engine is
+   evaluated with all Delta_L couplings and f, y_nu set to zero. Basis change: none beyond naming (the engine's
+   invariants are the literature's operators with canonical complex fields). EVERY monomial agrees, coefficient by
+   coefficient (12 + 7 + 17 + 10 + 15 monomials; gauge, scalar and the h_t terms; full right-hand sides agree to 2e-13
+   at 8 random points). No disagreement, so no second source was needed; the transcription through the converter was
+   correct for these five equations. The engine is an independent calculation of them.
+C4 PASS on substance, with a remark on the wording [C: same file]. With g = y = 0 the flow of lam_N N stays on N
+   (remainder 2e-14; 16 pi^2 beta = 56 lam_N^2 = (n+8) 4 lam_N^2/2, n = 20). With couplings on, the non-norm flow at
+   the boundary has NO lam_N^2 term (1e-12) and is the sum of [g^4 terms] + [Yukawa^4 terms] (no cross term, 2e-16;
+   homogeneous of degree 2, 4e-15) PLUS a term lam_N x [g^2, Yukawa^2] from the different anomalous dimensions of Phi
+   and the triplets (homogeneous of degree 1, 1e-13). The protocol's sentence names only the first two; the third
+   also vanishes at g = y = 0. Recorded as a remark (deviation D1), not a failure.
+C5 PASS [C: same file]. The functional 1/2 tr V''^2 + 3/2 tr M_V^4 - tr (M_F M_F^dag)^2 + sum gamma phi.grad V taken
+   directly at 25 fresh random (field, coupling) points against the fitted expansion: max relative residual 1.1e-14.
+   Fit residuals of the structure constants: worst 3.0e-15 over 19 fits.
+Further controls [C: same file]: the fast quartic beta used in the runs equals betacore.Model.beta_c to 1e-13; the
+   Yukawa polynomial equals betacore.yukawa_beta_matrices to 5e-15.
+
+=====================================================================================================================
+STAGE 3. THE GRID: METHOD AS RUN (written while the grid was running; numbers follow in stage 4)
+=====================================================================================================================
+Scripts: tsn2_flow.py (one point), tsn2_grid.py (the grid, two worker processes: A = m_R 3.236e10 then 1e8;
+B = m_R 3.162e13 then 1e12; inside each m_R: pattern S with y_nu in {0, h_t}, then D with {0, h_t}, then y_nu = 0.01).
+Outputs: tsn2_grid_A_run1.jsonl, tsn2_grid_B_run1.jsonl (one JSON record per point), logs tsn2_grid_*_run1_log.txt.
+Earlier trial outputs kept: tsn2_flow_smoke_run1_output_SLOW_and_one_point_not_converged.txt (first version: subnormal
+numbers in the batched descent made it 100x slow, and the Lam_b iteration without the secant step did not converge at
+one point), tsn2_flow_smoke_run2_output.txt (after both repairs; no change of physics).
+Per point [C]:
+ 1. Inputs at mu = m_R: g = g2, gB from 1/gB^2 = 1/g'^2 - 1/g2^2, g3, h_t = y_t, all from ONE-LOOP SM running of the
+    protocol's inputs at M_t (y_t integrated numerically with the one-loop SM equation). f and y_nu are values at
+    mu = m_R; "y_nu = h_t" means y_nu(m_R) = h_t(m_R). Pattern S: (0, 0, f); D: (f, f, f).
+    m_R = 1e8: g 0.58557, gB 0.51854, h_t 0.61024; 3.236e10: 0.56360, 0.57860, 0.54320; 3.162e13: 0.54040, 0.68760,
+    0.48309 (1e12: see the grid file).
+ 2. Lam_b: NOT approximated. L = ln(Lam_b/m_R) is iterated (secant) until the vacuum's M_WR equals m_R within 0.2 %:
+    gauge and Yukawa couplings are run up from m_R to Lam_b with the content of protocol s.2 (RK4, step 0.02), all
+    35 couplings are run down from the norm-only quartic, mu* is the scale where lambda(NEUTRAL) = 0 (root to 1e-12 in
+    lambda), v = mu* exp(-A/2B - 1/4) with MS-bar constants 3/2 (scalars, fermions), 5/6 (vectors), and
+    M_WR^2 = g(mu*)^2 v^2/2 is read from the vector mass matrix (the doubly degenerate non-zero eigenvalue). The same
+    one-loop equations are used on both sides of m_R when mu* falls below or above it; no thresholds.
+ 3. First flat direction: global minimisation of V_4 on the unit sphere of the 20 scalars from 75 starts (11 named
+    directions + 64 random; batched Riemannian descent, Newton polish of the best 6) at mu* e^{+0.01} and at
+    mu* e^{-0.01}. If the minimum at the upper scale is positive, no direction opened before NEUTRAL and the lower
+    minimiser gives item (a). (A fallback, bisection with the multi-start along the stored trajectory, is coded for
+    the other case.)
+ 4. At the vacuum v n (n = NEUTRAL, Delta_R = e_21): A, B and its split; the tree Hessian of V_4 with the couplings at
+    mu*; the full one-loop Hessian (V_4 + V_1 at mu = mu*, V_1 from the field-dependent spectra, second differences
+    with step 2e-3 v along directions adapted to the vacuum); Landau pole of the joint flow above Lam_b (scale where a
+    coupling passes 100); the column of Phi that couples to nu^c, found from the Yukawa tensors.
+ CONTROLLED is evaluated twice: with the tree masses of protocol s.5d (literal reading), and with the one-loop Hessian
+ for the non-doublet states as well (stricter; reported as a second number, see stage 4).
+
+INTERIM NOTE (19:34Z, the two priority m_R values complete, 432 of 864 grid points; file
+tsn2_analyze_interim_two_priority_mR_output.txt): every point solved; NEUTRAL is the first flat direction at all of
+them; no sign change of a doublet mass^2 along f; the word from these two m_R is TSN2-HEAVY-DOUBLET. Stage 4 replaces
+this note when m_R = 1e8 and 1e12 are complete.
+
+=====================================================================================================================
+STAGE 4. THE GRID: RESULTS (full grid, 864 of 864 points; 792 computations, f = 0 being one point for S and D)
+=====================================================================================================================
+Files: tsn2_analyze.py -> tsn2_analyze_run1_output.txt (all tables), tsn2_stats.py -> tsn2_stats_run1_output.txt
+(statistics over the CONTROLLED points). Computing time of the grid: 5111 s in two processes. This stage replaces
+the interim note above.
+
+4.0 Machinery on the grid [C: tsn2_analyze_run1_output.txt, first block]
+- Every point solved: M_WR = m_R within 2.0e-3 after at most 4 secant iterations of Lam_b.
+- Second method (W1's check (a)): the engine's d lambda/dt along NEUTRAL at mu* equals 2B from the spectra to 2.6e-15.
+- One-loop Hessian: n.H.n = 8B to 3.7e-6; gradient of V_4 + V_1 at the vacuum 1e-7 v^3; 3 Goldstone modes everywhere.
+- The tree Hessian reproduces the literature's mass formulas with the running couplings at mu* to 1.3e-14:
+  m^2(doublet d) = alpha_1 v^2/2, m^2(doublet u) = (alpha_1 + alpha_3) v^2/2, m^2(Delta_L) = (rho_3 - 2 rho_1) v^2/2,
+  m^2(delta_R^{++}) = 2 rho_2 v^2 (v_R = v; L_literature L2.2(d), L4.3, L6.2(b)).
+
+4.1 (a) The first flat direction [C]
+- NEUTRAL at 864 of 864 points: at mu* e^{+0.01} the global minimum of V_4 over 75 starts is positive and sits on the
+  NEUTRAL orbit; at mu* e^{-0.01} it is negative there. At the minimisers |Phi|^2 <= 6e-18, the other triplet's
+  norm^2 <= 2e-17, |tr D^2|/tr D^dag D <= 5e-9, 4 unbroken generators (SU(2)_L x U(1)_Y). The minimiser found is the
+  Delta_L image at every point; it is degenerate with Delta_R = e_21 by parity (difference <= 7e-15). All spectra
+  below are taken at Delta_R = e_21.
+- Points with f <= 0.4: 432 of 432 NEUTRAL. TSN2-NOT-NEUTRAL does not fire.
+- Caveat from the one-loop Hessian (4.4): at lam_N = 0.003 with f >= 0.4-0.6, and at 3 points of lam_N = 0.01, the
+  NEUTRAL point is a saddle of the one-loop potential (delta_R^{++} tachyonic), although it is the first flat
+  direction of the tree quartic.
+
+4.2 (b) Scale, B, hierarchy [C: table "scale" of the analysis file; ranges over m_R, f, pattern, y_nu]
+   lam_N   ln(Lam_b/mu*)     Lam_b/M_WR             B x 1e3       scalar share of B   v/mu*
+   0.003   0.12 .. 0.35      1.8 .. 3.5             1.08 .. 3.03  0.0 %               0.98 .. 1.65
+   0.010   0.42 .. 1.19      2.7 .. 8.1             1.08 .. 3.03  0.1-0.2 %           0.98 .. 1.65
+   0.030   1.27 .. 3.74      6.5 .. 100             1.10 .. 3.04  0.6-1.5 %           1.01 .. 1.67
+   0.100   4.19 .. 12.05     112 .. 3.3e5           1.24 .. 3.24  6.5-14 %            1.15 .. 1.86
+   0.300   9.23 .. 21.59     1.4e4 .. 3.7e9         1.60 .. 4.28  28-37 %             1.47 .. 2.17
+   0.600   11.78 .. 25.17    1.8e5 .. 1.3e11        1.71 .. 5.11  37-46 %             1.61 .. 2.22   (not CONTROLLED)
+  B > 0 at every point. The fermion part of B is negative: from 0 (f = 0) to -0.48 of the vector part (m_R = 1e8,
+  pattern D, f = 0.8). Scalar loops are below 15 % of B for lam_N <= 0.1 and at most 37 % on CONTROLLED points: on 20
+  scalars the scale is set by the gauge loops (W1 on 128 scalars: 54 % scalar loops).
+  At fixed lam_N the larger Lam_b/M_WR belongs to the smaller m_R and the larger f (smaller B, longer run).
+  Lam_b in GeV: per m_R in the analysis file. It is above 2.435e18 GeV at 3 CONTROLLED points (lam_N = 0.3,
+  m_R = 3.162e13 GeV, up to 3.7e18) and at many lam_N = 0.6 points.
+  HIERARCHY flag: Lam_b/M_WR over CONTROLLED points 1.77 .. 3.7e9 (m_R 1e8: 1.77 .. 3.7e9; 3.236e10: 1.89 .. 3.1e7;
+  1e12: 1.98 .. 1.9e6; 3.162e13: 2.09 .. 1.2e5). By lam_N: the first five rows of the table.
+
+4.3 (c) Control [C: table "control"]
+   lam_N   2 lam_N 22/(16 pi)   Landau pole above Lam_b (e-folds)   max |coupling| on the way down   CONTROLLED
+   0.003   0.0026               29.0 .. 51.8                         0.006                            144 of 144
+   0.010   0.0088               28.6 .. 50.9                         0.020                            144 of 144
+   0.030   0.0263               27.3 .. 48.4                         0.060                            144 of 144
+   0.100   0.0875               22.6 .. 37.8                         0.200 .. 0.221                   144 of 144
+   0.300   0.2626               10.6 .. 11.6                         0.600                            144 of 144
+   0.600   0.5252               4.97 .. 5.31                         1.200                            0 of 144
+  The pole is always the quartics' own (gauge and Yukawa couplings stay finite up to it). The largest coupling on the
+  way down is alpha_1 or rho_3, whose boundary value is 2 lam_N. lam_N = 0.6 fails tree unitarity (0.525 > 1/2) at
+  every point and the 5 e-fold rule at one.
+  CONTROLLED, protocol-literal (tree masses of s.5d): 720 of 864. TSN2-UNCONTROLLED does not fire.
+  CONTROLLED when the one-loop Hessian is also required to have no tachyon outside the doublets: 660 of 864 (4.4).
+
+4.4 (d) Masses at the vacuum, units of v^2 (M_WR^2 = g^2 v^2/2 = 0.145-0.171 v^2; M_ZR^2 = (g^2+gB^2) v^2)
+  [C: table "masses"; tree = V_4 with the couplings at mu*; 1-loop = Hessian of V_4 + V_1; ranges over the grid]
+ lam_N  scalon 8B    delta_R^{++} tree | 1-loop        Delta_L tree | 1-loop             lighter doublet tree | 1-loop
+ 0.003  0.009-0.024  0.0007-0.0023 | -0.0043..+0.0004  0.0014-0.0025 | -0.0011..+0.0028  0.0023-0.0028 | 0.0006-0.0022
+ 0.010  0.009-0.024  0.0024-0.0077 | -0.0026..+0.0056  0.0047-0.0087 | 0.0022-0.0089     0.0076-0.0095 | 0.0059-0.0089
+ 0.030  0.009-0.024  0.0086-0.0245 | 0.0036-0.0222     0.015-0.028 | 0.012-0.028         0.024-0.029 | 0.022-0.028
+ 0.100  0.010-0.026  0.041-0.096 | 0.036-0.091         0.053-0.111 | 0.049-0.109         0.070-0.102 | 0.066-0.098
+ 0.300  0.013-0.034  0.103-0.261 | 0.096-0.250         0.129-0.268 | 0.123-0.265         0.102-0.225 | 0.097-0.217
+ 0.600  0.014-0.041  0.128-0.355 | 0.121-0.341         0.153-0.331 | 0.149-0.327         0.105-0.273 | 0.100-0.265
+  - The two doublets of Phi are NOT light. Tree: m^2 = alpha_1(mu*) v^2/2, and alpha_1(mu*) is 0.18-1.02 times its
+    boundary value 2 lam_N (0.34-1.02 on CONTROLLED points): the norm portal survives the run. Reason [C: C3's
+    coefficients]: the gauge terms that take 2 rho_1 to zero are 3 + 4x + 2x^2 = 7 to 15 times the gauge term of
+    alpha_1 (x = gB^2/g^2 = 0.78 to 1.62 over the grid). In units of M_WR the lighter doublet sits at 0.115-1.24
+    (tree) and 0.059-1.22 (one-loop) on the 720 CONTROLLED points: 1.2e7-1.0e8 GeV at m_R = 1e8 GeV,
+    4.3e12-3.9e13 GeV at m_R = 3.162e13 GeV. The doublet has 0.34-3.3 times the scalon's mass.
+  - delta_R^{++}: tree 2 rho_2 v^2 > 0 everywhere (gauge loops make rho_2 positive on the way down, as TS-N1). The
+    one-loop mass^2 is NEGATIVE at 60 points: 57 at lam_N = 0.003 (pattern D from f = 0.4, pattern S from f = 0.6) and
+    3 at lam_N = 0.01 (m_R = 1e8, D, f = 0.8); most negative -4.3e-3 v^2. There the run is short (ln(Lam_b/mu*) <=
+    0.35, resp. 1.19), the tree splitting it accumulates is smaller than the finite one-loop terms, and the Majorana
+    loop favours the charge-breaking direction (reader L's arithmetic, L2.4). For lam_N >= 0.03 the one-loop value is
+    positive everywhere. (The effective-potential mass of delta_R^{++} has a logarithmic sensitivity to the massless
+    Goldstone modes; its size is tested in the supplementary run S2.)
+  - Delta_L: tree (rho_3 - 2 rho_1) v^2/2 > 0 at all 864 points. One-loop negative at 6 points (lam_N = 0.003, D,
+    f = 0.8, m_R = 1e12 and 3.162e13: -5.0e-4 .. -1.1e-3 v^2), positive elsewhere. Its mass is 0.10-1.25 M_WR on
+    CONTROLLED points: Delta_L is neither light nor parametrically heavy.
+  - Nothing else is tachyonic; the doublets never are (tree >= 2.3e-3 v^2, one-loop >= 6e-4 v^2).
+  DELTA-L flag: the sign of m^2(Delta_L) is + (tree: all points; one-loop: all but the 6 named).
+
+4.5 SIGN(ii): which doublet is the lighter [C: block "SIGN(ii)"]; u = the column coupled to nu^c and t^c
+  - y_nu = h_t: u is the HEAVIER one at 240 of 240 points with f > 0, tree and one-loop. m_u^2 - m_d^2 =
+    alpha_3 v^2/2 = +1.4e-5 .. +0.106 v^2 (tree), +2.6e-4 .. +0.106 v^2 (one-loop); alpha_3(mu*) = +3e-5 .. +0.21;
+    relative split 0.5 % .. 100 %. The lighter doublet is the OTHER column (the one coupled to b^c, tau^c).
+  - y_nu = 0.01: same sign at 240 of 240, split 6e-9 .. 2e-5 v^2.
+  - y_nu = 0, or f = 0: an exact tie (tree |split| < 1.4e-14; one-loop +-6e-13, the noise of the finite differences).
+    alpha_3 stays zero, as in the published equations (C3: beta(alpha_3) is proportional to alpha_3 there).
+  This is W1's sign (ii) again [R: REPORT.md s.4, step 9]: the only asymmetric source is the Majorana-Dirac box, and
+  it lifts the top's column.
+
+4.6 Crossing search [C: block "crossing search"]
+  On each of the 144 lines of constant (m_R, lam_N, pattern, y_nu) the lighter doublet's mass^2 keeps its sign over
+  f = 0 .. 0.8: 0 sign changes at tree level, 0 with the one-loop Hessian. The mass^2 falls with f, but only to
+  0.57-0.99 of its f = 0 value (tree; on CONTROLLED points at least 0.61). One-loop: to 0.29 of it at worst
+  (lam_N = 0.003, m_R = 1e8, D, f = 0.8, a point whose delta_R^{++} is already tachyonic at one loop), and to 0.60 on
+  the 660 points.
+  [A] At tree level a zero of a doublet mass^2 cannot lie inside the region where NEUTRAL is the first flat
+  direction (there the Hessian of V_4 at the flat point is positive semi-definite). The quantity tracked is the
+  doublet mass^2 at the scale where NEUTRAL itself goes flat; it would turn negative if a direction with Phi had
+  opened earlier. It never does.
+  => no f*. The items "at f*" of protocol s.5 (a-e again; lowest stationary point with 60 random starts) have nothing
+  to be evaluated on and were NOT RUN. Bisection in f was not needed.
+
+4.7 (e) Effective quartic with scalon exchange [C: block "item e"; convention of N/gl_mechanisms_2026-11-06/NOTE.md
+  s.6.4 and 7.1: V = B phi^4 (...) + K phi^2 h^2 + Lam_h h^4, quartic of (H^dag H)^2 = 4 (Lam_h - K^2/4B),
+  K = m_doublet^2/(2 v^2)]; lighter doublet, ranges over the grid
+   lam_N    4 Lam_h          K               K^2/(4B)        4 (Lam_h - K^2/4B)
+   0.003    0.0031-0.0046    0.0011-0.0014   0.0002-0.0003   +0.0021 .. +0.0034
+   0.010    0.010-0.015      0.0038-0.0048   0.0019-0.0034   -0.0025 .. +0.0033
+   0.030    0.031-0.044      0.012-0.015     0.018-0.034     -0.100 .. -0.040
+   0.100    0.090-0.106      0.035-0.051     0.19-0.33       -1.24 .. -0.68
+   0.300    0.120-0.157      0.051-0.112     0.41-0.90       -3.46 .. -1.51
+  The formula is the one for a doublet made light by a declared mass term with the portal K kept (the record's
+  GL-O/GL-H situation). Here there is no such term (B3) and the doublet is not light, so this number is NOT a matched
+  Standard Model quartic; it is reported because the protocol asks for it. It repeats the record's pattern: for
+  lam_N >= 0.03 the exchange K^2/4B exceeds the doublet's own quartic (B is loop-sized, K is the norm portal).
+  QUARTIC flag: defined at f*; there is no f*: NOT REPORTED. (Record values it would have been compared with: 0 at
+  3.2e10 GeV, -0.0086 at 4.518e13 GeV [R: N/declared_predictions_2026-09-28/loopholes.txt l.106-107].)
+
+4.8 WORD (frozen rule of protocol s.6, applied to the whole grid)
+  NOT-NEUTRAL: 432 of 432 points with f <= 0.4 are NEUTRAL -> does not fire.
+  UNCONTROLLED: 720 CONTROLLED points (660 under the stricter one-loop reading) -> does not fire.
+  Crossings of a doublet mass^2 inside the grid's range of f at CONTROLLED points: none (tree and one-loop).
+  =>  TSN2-HEAVY-DOUBLET. With B1 and B3 on this content the model has no light doublet: both doublets of Phi sit at
+      0.06-1.2 M_WR, their mass^2 = alpha_1(mu*) v^2/2 being the surviving norm portal, and no f of the grid changes
+      that.
+  Flags. SIGN(ii): no f*; over the grid the top/nu^c column is the heavier one for y_nu = h_t and 0.01, and the two
+  are tied for y_nu = 0. DELTA-L: +. HIERARCHY: Lam_b/M_WR = 1.77 .. 3.7e9 over CONTROLLED points. QUARTIC: not
+  reported (no f*).
+
+
+=====================================================================================================================
+STAGE 5. ADDITIONS OUTSIDE THE FROZEN RULE (they cannot change the word), DEVIATIONS, WHAT WAS NOT RUN
+=====================================================================================================================
+5.1 Supplementary controls on the machinery [C: tsn2_supp.py -> tsn2_supp_run2_output.txt]
+ S1. First flat direction by a search that does not use the NEUTRAL point (bisection with the 75-start minimisation
+     along the stored trajectory), at 8 grid points from lam_N = 0.003 to 0.6 and f up to 0.8: the scale agrees with
+     the tracked NEUTRAL root to 1.5e-6 e-folds (the bisection's resolution), and the direction found is NEUTRAL
+     (|Phi|^2 <= 5e-20, other triplet <= 5e-20, |tr D^2|/tr D^dag D <= 3e-9, 4 unbroken generators) at all 8.
+ S2. Finite-difference step of the one-loop Hessian, h = 5e-4, 2e-3 (used), 8e-3 times v, at 3 points: the doublets'
+     and Delta_L's one-loop masses move by <= 1.5e-6 v^2, delta_R^{++} by 1.5e-4 v^2 at lam_N = 0.1 (0.2 %) and by
+     <= 2e-6 v^2 at lam_N = 0.003, where its one-loop mass^2 is -2.3e-3 and -3.9e-4 v^2: the negative sign there is
+     not an artefact of the step or of the Goldstone logarithm.
+ S3. Scale of the one-loop potential, mu = mu* e^s with s = -0.5, 0, 0.5, 1 and V/phi^4 = lam(mu) + A(mu) +
+     2B(mu) ln(phi/mu) (W1's method 2), same 3 points: M_WR moves by up to 5 % (m_R 3.162e13, lam_N 0.1: 1.021,
+     1.000, 1.009, 1.048); the one-loop masses move by a few per cent of themselves (doublets 0.099/0.096/0.094/0.092,
+     Delta_L 0.079/0.076/0.073/0.070 v^2 at that point); the one-loop tachyons of the two lam_N = 0.003 points keep
+     their sign at all four scales (delta_R^{++}: -2.2e-3 .. -2.4e-3 and -3.0e-4 .. -4.7e-4 v^2; Delta_L at the first:
+     -1.07e-3 .. -1.38e-3 v^2).
+ Run 1 of this script stopped with a KeyError at its 6th S1 point: from the default start L = 8 that lam_N = 0.6
+ point has its zero at t = -12.46, below the search cut-off t = -12 (tsn2_supp_run1_failure_check_output.txt); run 2
+ retries such a point from L = 14. The grid was not affected (it starts each point from its neighbour's L; 864 of
+ 864 solved).
+
+5.2 EXPLORATORY X1: f beyond the grid's 0.8 [C: tsn2_explore.py -> tsn2_explore_run1_output.txt,
+    tsn2_explore_summary.py -> tsn2_explore_summary_run1_output.txt]. 16 lines: m_R in {3.236e10, 3.162e13},
+    lam_N in {0.01, 0.1}, patterns S and D, y_nu in {0, h_t}; f = 0.8, 0.9, ... until the point is no longer solved.
+ - On every line, what is lost first as f grows is NEUTRAL or the solution itself, not the doublet's mass:
+   pattern D: NEUTRAL is the first flat direction up to f = 0.8-0.9, pattern S up to f = 1.1-1.2. One step further
+   either another direction opens before NEUTRAL (at NEUTRAL's own flat scale m^2(Delta_L) = (rho_3 - 2 rho_1) v^2/2
+   or m^2(delta_R^{++}) = 2 rho_2 v^2 has turned negative: 10 lines), or the search finds no zero of lambda(NEUTRAL)
+   within its window (m_R e^-12 .. Lam_b). The latter was not examined further ([I] presumably the Majorana term
+   has overcome the gauge term in the flow of lambda(NEUTRAL); B at the last NEUTRAL points is down to 0.7-2.1e-3).
+ - At the last f where NEUTRAL is still first, the lighter doublet has 0.77-0.98 of its f = 0 mass^2 at tree level
+   and 0.51-0.98 with the one-loop Hessian. So on these lines there is no f* inside the NEUTRAL region for any f.
+ - One solved point has a negative doublet mass^2 at NEUTRAL's flat scale: m_R = 3.162e13, lam_N = 0.01, S, y_nu = 0,
+   f = 1.4 (-0.029 v^2), two steps beyond the last f with NEUTRAL first; m^2(Delta_L) is -1.08 v^2 there, so that
+   point of field space is not a vacuum.
+5.3 EXPLORATORY X2: depth of the one-loop potential along 17 directions (11 named, 6 random) at 4 CONTROLLED points
+    [C: tsn2_explore_run1_output.txt, second block]. This is NOT the protocol's lowest-stationary-point test (which
+    is defined at f*). Along a ray with B(n) > 0 the minimum is V = -(B/2) r^4 at r = mu* exp(-(lam+A)/2B - 1/4).
+    NEUTRAL (both parity images, equal) is the deepest of the 17 at all 4 points. The others are shallower by factors
+    e^-8 to e^-536 at lam_N = 0.1 and 0.3; at lam_N = 0.01 (m_R = 3.162e13, f = 0) the charge-breaking and the
+    left-right mixed directions are shallower only by e^-0.32 and e^-0.63: for a short run the directions inside the
+    triplets are not separated exponentially (compare 4.4). At that point a single entry of Phi has B = -4.3e-5 < 0
+    (the top loop exceeds the gauge loops along Phi): no one-loop minimum along that ray.
+
+5.4 DEVIATIONS (each also listed below the marker of the protocol)
+ D1 (C4, wording). The non-norm flow at the boundary also has a term lam_N x [g^2, Yukawa^2] (different anomalous
+    dimensions of Phi and the triplets), besides the g^4 and Yukawa^4 terms the protocol names. It vanishes with the
+    couplings; there is no lam_N^2 term. Taken as a pass on substance.
+ D2 (tools). scipy is not installed in the prescribed runtime (W1 used scipy's RK45 and L-BFGS). Integrator: RK4 with
+    step 0.02 in ln mu; minimiser: batched Riemannian descent (250 iterations) plus a Newton polish, written here.
+    Controls: d lambda/dt = 2B to 3e-15 at every point; S1.
+ D3 (reading of s.2). "to one column of Phi": coded as the single SU(2)_R-invariant coupling without Phi-tilde, for
+    quarks and for leptons (stage 1). f and y_nu are values at mu = m_R; f = 2 Y_Delta in the usual normalisation.
+ D4 (s.4, starts). 75 starts (11 named + 64 random) at each of the two bracketing scales mu* e^{+-0.01}; mu* itself is
+    the root of lambda(NEUTRAL), confirmed as the first flat scale by the upper multi-start at every point.
+ D5 (s.6, CONTROLLED). Evaluated literally with the tree masses of s.5d (720 points) and, as a second number, with
+    the one-loop Hessian for the non-doublet states (660 points). The word is the same with either.
+ D6 (s.5c). The Landau pole is recorded as the scale where a coupling of the joint flow passes 100.
+ D7 (s.4). f = 0 is one computation for patterns S and D (the same point); it is written under both labels.
+ D8 (s.5e). The scalon-exchange quartic is reported, but the doublet is not light, so it is not a matched SM quartic.
+ D9. Additions outside the protocol: S1-S3, X1, X2 (5.1-5.3). The first run of S1-S3 stopped with an error (5.1).
+ D10 (time). Computing time, all processes added: grid 5111 s, X1/X2 1278 s, S1-S3 570 s + 300-400 s of the stopped
+    run, checks and trials about 300 s: about 2.1 hours, at the limit set for the task. The process list showed
+    python processes that this agent did not start (one since 19:40Z); the second half of the grid ran at about
+    half speed.
+
+5.5 NOT RUN
+ - The items "at f*" of protocol s.5 (bisection in f, a-e at f*, lowest stationary point with 60 random starts and
+   the doublet direction): there is no f*.
+ - Nothing of the frozen grid was left out: 4 m_R x 6 lam_N x 6 f x 2 patterns x 3 y_nu = 864 points, all solved.
+ - Not attempted: two-loop terms, thresholds at M_C or at the heavy scalars' masses, the Phi-tilde Yukawa, Majorana
+   couplings misaligned with the Dirac basis, lam_N below 0.003 (where the one-loop terms compete with the tree
+   splittings for every state, 4.4).
+
+5.6 What the result rests on [I]
+ - HEAVY-DOUBLET is a tree-level statement about the running couplings: m^2(doublets) = alpha_1(mu*) v^2/2 with
+   alpha_1(mu*) >= 0.34 x 2 lam_N on CONTROLLED points. A Gildener-Weinberg flat direction needs rho_1 -> 0; the same
+   gauge loops leave the Phi-Delta norm portal almost untouched, so the bidoublet inherits a mass of order
+   sqrt(lam_N) v. No value of f in the grid (nor, on the 16 lines of X1, any larger f for which NEUTRAL is still the
+   vacuum) removes it. A light doublet would need a declared mass term (dropping B3 for Phi) or a boundary quartic
+   that is not norm-only (dropping B1 for the portal): both are inputs, as in the record's GL-O/GL-W/GL-H.
+ - The direction result (NEUTRAL first at 864 of 864) holds for the tree quartic with running couplings. With the
+   finite one-loop terms the NEUTRAL point is a saddle at lam_N = 0.003 for f >= 0.4-0.6 (and at 3 points of 0.01):
+   for Lam_b/M_WR below about 3.5 (8 at those three points) the selection of the neutral vacuum by the gauge loops
+   is not safe against the Majorana loop.
+
+=====================================================================================================================
+FINAL (12 Nov 2026, about 20:25Z)
+=====================================================================================================================
+WORD: TSN2-HEAVY-DOUBLET. Flags: SIGN(ii) no f* (over the grid the top/nu^c column is the heavier doublet for
+y_nu = h_t and 0.01; tie for y_nu = 0); DELTA-L +; HIERARCHY Lam_b/M_WR = 1.77 .. 3.7e9; QUARTIC not reported.
+Counts 27 / 15 (P) / 21 (C) / 14 (P and C). Checks C1-C5 all PASS (C4 with remark D1).
+The summary was appended below the marker of ../TSN2_PROTOCOL.txt; the frozen part (first 9055 bytes) still has
+sha256 54a5350326b4810244901b89bbd710c23626d911ca8d9c2497ae8ab4d6e598a5.
+Files of this folder: lr_model.py, tsn2_engine.py, tsn2_flow.py, tsn2_grid.py, tsn2_counts.py, tsn2_checks.py,
+tsn2_analyze.py, tsn2_stats.py, tsn2_supp.py, tsn2_explore.py, tsn2_explore_summary.py, betacore.py and sm_test.py
+(copies, unchanged), their *_run*_output.txt files, the grid records tsn2_grid_{A,B}_run1.jsonl with logs,
+tsn2_explore_run1.jsonl, parity_matrices_named.npy (written by tsn2_counts.py, read by tsn2_checks.py), PROGRESS.txt.
+Trial outputs kept: tsn2_flow_smoke_run1_output_SLOW_and_one_point_not_converged.txt, tsn2_flow_smoke_run2_output.txt,
+tsn2_analyze_partial_output.txt and tsn2_analyze_interim_two_priority_mR_output.txt (the analysis on incomplete
+grids), tsn2_supp_run1_output_FAILED_KeyError_at_6th_S1_point_default_start_L8.txt with
+tsn2_supp_run1_failure_check_output.txt.
+Not refereed. Nothing outside this folder was edited except the append to the protocol.

@@ -1,0 +1,199 @@
+VERDICT: READY WITH FIXES (no CRITICAL; two MAJOR items, both small edits: N1 is text only, N2 is one line of code plus text)
+
+Referee r2, Test BAU-S protocol v2 (SR/RESULTS_2026-09-30_testBAU-S_typeII_sign.md above the marker), with
+SR/scripts/bau_sign_common.py, bau_sign_controls.py, bau_sign_run.py, NOTES/test_closed.py, the fix log
+NOTES/fix_log_r1.txt, and the controls dry run log (scratchpad bau_s/dry3). 30 Sep - 1 Oct 2026.
+Blindness: nothing was computed for any T0 point. My checks use synthetic inputs only:
+NOTES/referee_scratch/r2_checks.py (+ _run1_output.txt), and r2_cardF_smoke.py (card F code path on a synthetic
+card, see N3).
+
+======================================================================================================================
+A. ROUND-1 FINDINGS
+======================================================================================================================
+
+ 1 MAJOR sign lemma ........ FIXED. The proposition is now sign(vt) = sign(c_eff(Lambda_beta)) (0.2, 1.3), with the
+                             heavy-basis closed form. S is the two-sign P_F card. Card F covers both signs, with
+                             verdict labels and run-1 counts in the verdict line. Per-job counts of c_eff(Lambda) <= 0
+                             and of negative shares are recorded. "Robustness" is qualified, and the "within 15 %"
+                             sentence is replaced. The closed form in code matches the mpmath route (4e-16 in L_s, dry
+                             run C1 (f)). Residual: the prose of 0.2 and 5 does not describe the v2 band correctly: N1.
+ 2 MAJOR naturalness ....... FIXED. P_F is now Z2^L x Z2^R (Z2^L-odd <=> odd U(1)_{Delta_L} charge). The general
+                             definition removes every odd coupling. The spurion argument is right: f_L, f_R odd, Dirac
+                             couplings even. At one loop the only odd source is the fermion box. A one-loop diagram with
+                             Yukawa vertices is a pure fermion loop, and a scalar bubble of two even vertices is even.
+                             With Y_Sigma = 0, O_X and O_Y are not generated at one loop. Residual (MINOR, N7): the
+                             explicit list is not complete and silently assumes U(1)_F. No effect on vt at this order.
+ 3 MAJOR DESI label ........ FIXED. Ten bins, split at m_1*. I checked m_1* = 4.249 meV against OSC['NO']: Sigma =
+                             64.200 meV. N/A, COMPATIBLE, TENSION (bins 0-4 FAIL or EMPTY in every PASS history) and
+                             UNDECIDED are coded exactly as in sec. 3. Sigma_min exists for every PASS history (no
+                             KeyError). Priors are given. D2 is described as prior-mixed and reported only, and sec. 6
+                             is softened.
+ 4 MINOR C5 physics ........ FIXED (sec. 1.1: P-type barred derivation, rephasing and conjugation invariance, C-type
+                             remark).
+ 5 MINOR pre-filter ........ FIXED, by removal: the fast and exact paths use the same closed-form rule. C2 (d): 802
+                             points, 0 disagreements.
+ 6 MINOR widening .......... FIXED (factor 2 plus additive d = 1/(32 pi^2), both signs; leading log above Lambda
+                             stated). Consequence for the vt < 0 threshold: N1.
+ 7 MINOR spectral window ... FIXED (dropped, reason stated).
+ 8 MINOR scope ............. FIXED (headline ranges and the DESI label come from the P_F card; S-sign is reported;
+                             sec. 6 is conditional on the P_F label).
+ 9 MINOR IO ................ FIXED ("FAIL or EMPTY in both", "no IO pass under P_F", prior 35 %; code matches).
+10 MINOR verdict line ...... FIXED. delta is radians in the exact records and converted with math.degrees; N/A
+                             when no history passes; n_rule_rejected is reported per job and per bin.
+11 MINOR blindness/guards .. FIXED (sec. 0.3 lists the dry runs and the scratch; rule 7 and code refuse DRY without
+                             SYNTH, SYNTH without DRY, and DRY into SR/results). Residual (MINOR, N8): a non-dry run
+                             may still write outside SR/results.
+12 MINOR card F repro ...... PARTIALLY FIXED. The heavy masses, m_1 and vt are recomputed, the deviation is
+                             printed, and vt < 0 rows are included. But nothing is asserted: a deviation above 1e-9 has
+                             no declared or coded consequence. Card F's code path is never run before the freeze (the
+                             SYNTH run skips it). See N3.
+13 MINOR small code items .. FIXED (a failed reconstruction is rejected in rule modes; shares_mp normalises by its own
+                             sum; 0.2 is qualified; 1.5 notes that deriv_checks C4 is superseded).
+14 MINOR C1 (f) ............ FIXED as an identity check (1e-10 in L_s; dry run 4.4e-16). The recording wording
+                             overstates what it measures: N6.
+
+======================================================================================================================
+B. NEW FINDINGS
+======================================================================================================================
+
+N1 MAJOR (text; the decisive corner) -- secs. 0.2, 1.3 "Consequence", 1.5 last bullet, 5.
+   The frozen rule of sec. 1.4 (and the code) is: lo = a/2 - d for a = c_eff(Lambda) >= 0. So vt < 0 is SIGN-CONSISTENT
+   iff c_eff(Lambda) < 2d = 1/(16 pi^2) = 0.00633, not iff c_eff < 0. Its window is then [0, 4 (d - a/2) w T_b/(m_R/3)^2].
+   The lower edge is 0 because hi > 0. Likewise the vt > 0 window has lower edge 0 whenever a < 2d.
+   - Sec. 0.2 says instead "a vt < 0 point is P_F-allowed only where c_eff < 0 for some Lambda_beta in the band".
+   - Sec. 5 bases its priors on "unless their c_eff(Lambda) < 0".
+   - Sec. 1.5 repeats r1's "no vt < 0 point was inside its own negative-sign window". That referred to the v1 window
+     |vt| <= 4 (1.5 |c|) w T_b/(m_R/3)^2, which had no additive term.
+   I verified that c_band and pf_decide reproduce the sec. 1.4 formulas exactly (r2_checks (A): 8 (a, b) cases, 1184
+   (a, T_b, vt) cases, 0 disagreements). So the code is the rule and the prose is wrong.
+   Synthetic frequency (40000 draws, capped reconstructed points, r2_checks (D)):
+   - c_eff(Lambda) < 2d at 2 of 6489 vt < 0 points and 0 of 287 vt > 0 points;
+   - c_eff(Lambda) <= 0 at none; min c_eff(Lambda) = 0.0040;
+   - P_F-consistent at 0 vt < 0 points and 203 vt > 0 points.
+   Rare, but this is exactly the corner that decides the DESI label: run 1's lowest-m_1 strict passes are class-2
+   vt < 0 points.
+   Fix:
+   - 0.2: "a vt < 0 point is P_F-allowed only where lo < 0, i.e. c_eff(Lambda) < 2d = 0.0063 (the allowances let
+     higher orders reverse a small positive coefficient), and then only for |vt| <= 4 (-lo) w T_b/(m_R/3)^2".
+   - State the threshold explicitly in 1.3 "Consequence" and in 1.4.
+   - Correct the basis of the sec. 5 priors (optionally revisit the 85 % card-F prior).
+   - Label the 1.5 sentence as the v1 window.
+   - Add the count of exact points with c_eff(Lambda) < 2d to strict_extra and to C1 (f).
+   - Confirm that the combined lower edge a/2 - d is intended. r1 suggested min(a/1.5, a - d), and the combined form
+     doubles the reversal threshold from d to 2d. Either is defensible; the text must say which.
+
+N2 MAJOR -- sec. 3 "P_F label", bau_sign_run.py history_label (line 48).
+   With no pass in S and the profile, the label is card S's own label, and the ten profile bins are ignored. The
+   profile searches the same card with narrower m_1 ranges. A bin can be THEORY-LIMITED (an accepted point with
+   R_hi >= R_thr/3) or SEARCH-LIMITED, or can have accepted points when S has none. S's FAIL or EMPTY is then a false
+   headline ("P_F (sign and size) T0-P(real) FAIL"). The labels are per history, so a history without a pass can print a
+   false FAIL or EMPTY in the verdict line even when the other history passes. The primary label is affected only when
+   neither history passes (prior <= 20 %), which is the branch where the label carries the result.
+   Fix: with no pass in the union, the label is:
+   - FAIL only if S and every bin are FAIL or EMPTY, with at least one FAIL;
+   - EMPTY only if all are EMPTY;
+   - otherwise THEORY-LIMITED if any component is THEORY-LIMITED, else SEARCH-LIMITED.
+   Equivalently: max B.RANK over S and the ten bins, with THEORY-LIMITED preferred on the 2-2 tie. Print the
+   components.
+
+N3 MINOR -- card F execution and its reproduction check (bau_sign_common.py card_F; bau_sign_run.py lines 158-165).
+   Card F runs in the main process after all jobs, and it has never been executed (SYNTH skips it). An exception there
+   would come after the 2-3 h of jobs and before S.save. The checkpoint survives, but there would be no verdict line
+   or run JSON. The protocol's "to 1e-9 relative" has no consequence in code.
+   Fix:
+   (i) In the synthetic dry run, call S.card_F(card_kw_synth()). This uses synthetic D and V at the recorded chart
+       coordinates, so no T0 quantity is computed. I ran exactly this (r2_cardF_smoke.py). It ran without exception:
+       61 rows (run 1: 7 + 24; E1: 7 + 1 + 5 + 17), all reconstructed, the output JSON-serialisable, 4 s. So the crash
+       risk is low, but the author should keep this call in the dry run.
+   (ii) Declare: a row with repro > 1e-9 is "not reproduced" and is left out of the verdict counts, or card F is
+        BROKEN.
+   (iii) Wrap the card F call in try/except, so that a failure is recorded as "card F: FAILED" while the verdict
+         line and JSON are still written.
+
+N4 MINOR -- precision of the decision (sec. 1.4; pf_record).
+   The decision uses the double-precision closed form. L_s_dev, resp_check and T_b vs T_b_frob are recorded, but no
+   tolerance is set. Dry runs show 4e-16 and 9e-16, so this is a formality. Precision would degrade exactly where
+   c_eff is small: strongly mixed shares, and cancellation in sum M_i M_j Re Q_ij^2 relative to the positive
+   Dirac-basis sum.
+   Fix: declare, for example, L_s_dev <= 1e-8 and |T_b/T_b_frob - 1| <= 1e-8 at every accepted exact point. Otherwise
+   decide that point with the mpmath L_s and flag it.
+
+N5 MINOR -- no independent control of c_band/pf_decide.
+   C2 (d) compares two paths that both call pf_decide, and no vt < 0 draw was kept. So the vt < 0 acceptance branch,
+   the one that decides DESI, is never exercised by a control.
+   Fix: add C1 (g), a table-driven check against the sec. 1.4 formulas. Cases: a > 2d, 0 < a < 2d, a < 0 < b and
+   b < -2d; vt at, inside and outside both windows; vt = 0; T_b <= 0 and NaN. r2_checks (A) is such a table and passes.
+   Edge behaviour, which I verified: vt = 0 is rejected (verdict "vt = 0"); tiny T_b collapses the window and is
+   rejected; T_b <= 0, NaN, inf and NaN c_eff are rejected.
+
+N6 MINOR -- C1 (f) and C2 (d) with Test BAU's cap.
+   Applying the cap is fair for what these controls test: identities, and fast-exact agreement in the region Test BAU
+   accepts. The recorded statistics are small-sample, however:
+   - 0 of 6637 cannot resolve r1's ~1e-5 (95 % upper bound ~4.5e-4);
+   - the capped synthetic sample is ~96 % vt < 0 (my rerun: 287 vt > 0, 6489 vt < 0).
+   So "(control C1 (f) records the frequency)" in 0.2 overstates.
+   Fix: say "records the count at this sample size", and record the count below 2d as well (N1).
+
+N7 MINOR -- the P_F list (sec. 0.1).
+   (a) The quartic O_Z = eps_ijk Delta_L^i Delta_L^j Delta_L^dag,k S_{L,R}^dag is missing. Its SU(4) contraction is
+       D^{ab} D^{cd} D*_{ac} S*_{bd}. It is antisymmetric under the exchange of the two 10s, matching the eps. It is
+       gauge-invariant and F-neutral (F(S) = F(Delta)), and it has U(1)_{Delta_L} charge 1. Its P-image is also
+       missing. r2_checks (C): the invariant is nonzero and invariant to 4e-15.
+       It cannot feed the beta-type operators or a tadpole at one loop: a one-loop 4-point function from quartics is a
+       bubble, no two of its legs lie in {Delta_L^dag, Delta_R, Phi, Phi}, and <S> = 0. So there is no consequence
+       for vt.
+   (b) The list assumes U(1)_F (reading N). Without it, Delta_L Delta_R Sigma Sigma (10 x 10 x 15 x 15 contains
+       45 x 45bar) and Delta_L S Sigma Phi would also be odd.
+   (c) The cubic parenthetical omits 10 x 6 x 15, which has an SU(4) singlet killed by SU(2)_L, and 10 x 1 x 15. The
+       conclusion is right.
+   Fix: write "includes", add O_Z and its P-image, state the U(1)_F assumption, and complete or shorten the
+   parenthetical.
+
+N8 MINOR -- guards.
+   A non-dry run accepts BAU_S_OUT outside SR/results. After the freeze, a real run could be made into a scratch
+   directory and not kept.
+   Fix: in the non-dry path of startup(), refuse OUT != SR/results (both scripts).
+
+N9 MINOR (trivia).
+   - Sec. 1.5 quotes test_closed.py as "4e-15 in L_s, 1e-14 in T_b"; its logged run gives 1.92e-15 and 1.15e-14.
+   - In sign mode, fast_rule requires T_b > 0 but the exact path's sign_consistent does not. This only matters for
+     T_b <= 0, which is impossible for S_u = +1 up to rounding. Add (Tb > 0) to sign_ok for symmetry.
+
+Checked and found correct (no action):
+- The band is the union over c in [a, b] of I(c). Both edges of I(c) are continuous and increasing in c, so
+  [lo, hi] = [lower(a), upper(b)], exactly as in c_band.
+- The windows for vt > 0 (c_min = max(lo, 0), c_max = hi) and for vt < 0 (c_min = max(-hi, 0), c_max = -lo).
+- b - a = 2 ln(Mbar_Pl/Lambda)/(32 pi^2) = 0.0475. So vt > 0 is sign-excluded only if c_eff(Mbar_Pl) < -2d, and the
+  sign rule is in effect a vt < 0 rule.
+- The implied M_Delta interval and c(m_R).
+- DESI, IO and V3 logic vs. sec. 3.
+- Crash review of bau_sign_run.py:
+  - empty ranges print '-';
+  - a missing best_strict is guarded;
+  - delta_range is guarded when V3-S has no strict pass;
+  - a None in the verdict line prints 'None' (n_vt_neg only);
+  - a failed card-F reconstruction is counted as 'not reconstructed';
+  - rule-rejected points never enter label_of, passes or the diagnostics (accepted = False).
+- The E1 card is the default T0-P(real) (bau_edge_common.e1_job, card_kw = {}), so card F's reconstruction applies.
+- Seeds: variant 4 with draw 0-9 has no collision. Overrides are restored in finally.
+- The synthetic end-to-end run (scratchpad bau_s/dry3; 17 of 28 jobs logged when last written) shows the per-job
+  report path working: pf records, n_rule_rejected, n_c_eff_Lambda_le_0, n_neg_share, L_s_dev ~ 8e-16 and
+  resp_check ~ 2e-16. The final verdict-line path had not yet been reached in that log. N3 (i) and one completed SYNTH
+  run before the freeze would cover it.
+
+======================================================================================================================
+C. PRIORITY BEFORE THE FREEZE
+======================================================================================================================
+Must fix:
+- N1: correct the prose of 0.2 and 5 and the 1.5 sentence; state the 2d threshold; add the < 2d counts.
+- N2: the no-pass P_F label.
+Should fix:
+- N3 (ii)-(iii): the reproduction consequence, and try/except around card F.
+- N5: C1 (g).
+- N8: the output-directory guard.
+Optional:
+- N4, N6, N7, N9.
+None of these changes a tolerance or a band after any T0 P_F computation. The allowance choice in N1 is already
+frozen in 1.4 and the code, and only its description is wrong.
+The referee's r2 scratch is NOTES/referee_scratch/r2_*. It uses synthetic inputs only; the card-F smoke test uses the
+recorded chart coordinates with a synthetic Dirac block and V_L. Sec. 0.3's pointer to that folder covers it.

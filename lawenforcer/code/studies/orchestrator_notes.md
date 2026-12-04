@@ -1,0 +1,68 @@
+# Orchestrator notes for the design panel (written 2026-09-13, before the status report)
+
+These are facts I verified by reading the normative documents and the monolith myself. They are inputs to the design agents; they are not the corpus's self-description.
+
+## The object, stated cleanly
+
+- Fibre: Y_x = Lor+(T*_x X) = GL+(4,R)/SO_0(1,3) ≅ R_+ × SL(4,R)/SO_0(1,3). Dimension 10. Homotopy type S^3 (time-oriented; the fixed-signature version is RP^3). Contract F0-Y, correction C12.
+- Isometry group of (Y_x, G_lambda): GL+(4,R) acting by congruence q -> A q A^T, for every lambda. Isotropy SO_0(1,3). So the fibre is a homogeneous pseudo-Riemannian space whose isometries are exactly base frame changes.
+- DeWitt family: G_lambda(h,k) = tr(q^-1 h q^-1 k) + lambda tr(q^-1 h) tr(q^-1 k). Unique invariant family (Schur: trace + traceless). The traceless part SL(4)/SO(1,3) carries the Killing-form metric of signature (6,3); the trace line R_+ carries sign(1+4 lambda). At lambda = -1/4 the trace line is degenerate (that is where gl(4)'s Killing form dies on the centre). So the ENTIRE content of "lambda < -1/4" is: the conformal-mode kinetic sign is negative. That is the conformal-factor sign of the GR DeWitt supermetric (Gibbons-Hawking-Perry). The exact value -1/2 matters only for trace-reversal (T^2 = 1) and for the ADM/HKT match (Gate 588: conditional coincidence lambda_HKT,momentum = -1/2; Gate 603: no Lorentz-natural observer/foliation exists, so this cannot become an ontology-only derivation).
+- Signature bookkeeping at (6,4): positive = 3 spatial off-diagonal h_ij + 3 traceless diagonal; negative = 3 temporal off-diagonal h_0i (shift-like) + 1 conformal. So R^6_+ is "spatial-metric-like" and R^4_- is "(shift, conformal)". Colour SU(4)=Spin(6) rotates R^6_+; SU(2)_L x SU(2)_R = Spin(4) rotates R^4_-. The monolith calls this "weak isospin as temporal-spatial mixing" (sec. line ~4436).
+- Curvature of the fibre: R_F = -9 on actual variations (C1-METRIC); the generator-normalized -36 is for G/4. Lambda-independent.
+
+## The gauge-group identification is a frame-bundle statement, not an isometry statement
+
+- "Pati-Salam = maximal compact of so(6,4)" is a statement about the frame algebra of the 10-dimensional fibre TANGENT bundle (structure group of the vertical tangent bundle after choosing G_lambda). It is NOT the isometry group of the fibre (that is GL+(4)). Correction C2-ACTION says exactly this: "The compact algebra of a tangent-frame metric, a group acting by fibre isometries, and an independent coefficient gauge group are different data." Also: "No 21-dimensional compact Pati-Salam algebra embeds in so(5,4) or so(6,3)."
+- Consequence: as a Kaluza-Klein space the metric bundle yields ONLY gravity (its Killing vectors are base frame changes; the induced vertical connection is Levi-Civita). This is the deep reason behind E2-NOREACH and Gate 538 (naturality bound: any natural G-connection built from a metric on X^n has dim G <= dim so(n) = n(n-1)/2, saturated by Levi-Civita; verified symbolically n=2..11; KK-consistent; 15/15 checks, EXIT 1 "general theorem, new").
+- What the programme actually proposes for gauge fields: an INDEPENDENT Spin(6,4)-connection on the vertical spinor bundle (AX-PHYS / E1-PHYS), of which the compact part is gauged (A^m = 0 is a theorem from Yang-Mills unitarity, thm:compact-reduction, with the symmetric-pair/Goldstone reading for the BRST objection). The universal first-jet connection is uniquely Levi-Civita (thm:universal-first-jet-connection, script 265). The "full-carrier" spectral tests also fail to derive it.
+
+## Spinors
+
+- Cl(7,7) = M(128,R); Majorana-Weyl available; Delta^+ = (2,16) + (2bar,16bar) under Spin(1,3) x Spin(6,4) = one chiral PS generation + CPT conjugate (thm:one-gen). A propagating field and its multiplicity are inputs (K2-16, E3-ONE16).
+- Standalone finite-algebra paper (spectral_algebra_paper/y14_cartan_spin_finite_algebra.tex): a Clifford-compatible real structure with KO-six signs selects the negative-trace branch (lambda < -1/4), hence (6,4); the rival (7,3) branch is quaternionic. Then compact bivectors + carrier-nondegeneracy + maximal first-order equalizer force M4(C)+H_L+H_R -> ... -> C+H+M3(C). Conditional on KO-6 reality, envelope category, carrier nondegeneracy, maximality principle, nonzero Majorana coefficient (C8-SELECTION). No computer certificates; 26 pages; the one piece of the programme drafted for external contact (topics/outreach_van_suijlekom.md).
+
+## The dynamics spine has two open mathematical foundations
+
+- S3-LOR [OPEN]: no absolute Lorentzian spectral trace on Y^14 (signature (7,7); after base Wick rotation (13,1) with exactly one negative direction per fibre = the conformal mode; the fibre coset SL(4,R)/SO(3,1) is noncompact with continuous Plancherel spectrum |c(lambda)|^-2 ~ |lambda|^6). topics/INDEFINITE_TRACE_PROBLEM_v94.md states it as a standalone open problem.
+- S5-BVOPEN [OPEN]: no common Lorentzian complex-power calculus / Gaussian supertrace for the full BV/BRST system with gauge-fixing independence. Gate 696: for xi != 1 the natural real-time multiplier has EMPTY resolvent on the declared carrier.
+- The 2026-08-26 consolidation: all 54 dynamics rows S0-S53 are [COND]; "twenty-nine gates of dynamics work have not touched" the two [OPEN] rows.
+
+## The discrete/family sector is imported, not derived
+
+- D1-ADE [AX] (trade taken 2026-08-17): "boundary bubbles are crepant ADE" is a declared input because the analytic coercivity route failed (Gate 529: coercivity fails in the traceless-Ricci direction; Gauss-Bonnet cannot repair). Downstream: A2 ⊂ E8, complement E6, link S^3/T*, deck Z3 -- theorem-level GIVEN the premise.
+- Three generations additionally need GEN3-COV and GEN3-FAC [AX] (Gate 584: rank-free family theorem is NEGATIVE for a count; Gates 592, 595, 602: CAR/AQFT irreducibility, interacting commutant breaking, KO-6 repair do not derive it).
+- A4 (non-trivial Z3 holonomy sector) is CHOSEN: the trivial vacuum is a strict local minimum, energetically preferred (rem:trivial-vacuum). A5 (which SU(2) is weak): SM and mirror exactly degenerate (thm:LR-exact); certified irreducible relative to committed content (scripts 543/544/553).
+- The K3 is not connected to Y^14 by any theorem I could find; its contact with the bundle is the number 3 = disc(E6) and the wish to place colour A2 inside E8 (G_geom is explicitly "not available").
+- NOTE for architects: the fibre's homotopy type is S^3 = SU(2), and T* (binary tetrahedral) is a finite subgroup of SU(2). The programme uses S^3/T* as a SPATIAL link (of an ADE cap), never as a quotient of the fibre's S^3. The quaternionic three-way grading (app:quaternions) was tried for three generations and failed for Lorentzian signature.
+
+## The 2026-09 "selected classical graph" is a separate model
+
+- S2 model: metric g, size b, 312 coefficient scalars, short edge group (SU(4)xSU(2)_LxSU(2)_R)/Z2, long edge group (SU(3)xSpin(5)xU(1))/Z6, junction sigma (18 coords), Wilson Higgs = transport of A_l, PQ connection + charged scalar Q, three families of 5d Dirac multiplets, Card arrays with decoders and overrides. Interval coordinate r in [0,1] on each edge, lengths L0 b/4 and L0 b.
+- PHYSICAL_INTERPRETATION_2026-09-10: "A derivation of this graph and its dynamics from propagation on the original metric fibre is not assumed." "No map identifying r with a retained physical coordinate of the original ten-dimensional fibre has been established." The interpretation is "carrier-only": the bundle supplies only bundle-topology data.
+- 2026-09-09 results: in the homogeneous minimal parent, EVERY interior Wilson angle is above the electroweak-symmetric endpoint (V(x) - linear interpolation > 6869 x(1-x)/(122880 pi^2 T^4)), so the minimal model does not break electroweak symmetry; broken vacua exist only at extreme gauge-density contrast (256 or 1/256) or with added flavour-orientation interactions.
+- Curious coincidence worth examining: the long-edge group Spin(5) is the maximal compact of so(5,1), which is the frame algebra of the 3-metric DeWitt fibre Sym^2_+(R^3) (dim 6, signature (5,1)). The short-edge PS is the compact of so(6,4), the 4-metric fibre. Is the two-edge graph secretly a 3+1 (ADM) shadow of the metric fibre? Nobody in the corpus seems to have asked.
+
+## Empirical contact
+
+- Row 11 (gauge-coupling relation) refuted at fixed scales (Gate 426; the "460 sigma" figure is not a defensible statistic, per the 2026-09-10 reassessment, but the mismatch of ~20-23 inverse-coupling units in D_R - D_L stands; a later "no-rescue" theorem, Gate 446, had a beta-function substitution error and is withdrawn in its stated form).
+- m_mu/m_e fails by 2.49x under the mandated matching; the 2026-09-08 threshold test gives a charged-lepton pole ratio 1.4389 vs 206.77; flavour-selection ansatz gives m_tau = 21605 MeV; shared family alignment forces |V_ud V_us| = 0; b=1 reference fails the Thomson holdout by ~92%.
+- Surviving: sin^2 theta_13 = 1/(2(1+m_s/m_d)) = 0.02199 (0.05% concordance) and sin^2 theta_23 = 0.4888 -- from the Z3 texture, which is downstream of D1-ADE + GEN3-COV/FAC + A4 + A5; strong CP tree-level theta = 0 (reopened as [OPEN] by C3-CP).
+- PROGRAMME_STATUS 2026-09-09: "No new observed Higgs, flavour, EDM or cosmological prediction is claimed."
+
+## Related frameworks the design panel must compare against (from my own knowledge; verify)
+
+- Metric-affine gauge theory (Hehl, McCrea, Mielke, Ne'eman, Phys. Rep. 258 (1995)): gauge theory of the affine group A(4,R) = R^4 ⋊ GL(4,R); the metric is a Higgs-type field valued in GL(4,R)/O(1,3) -- i.e. exactly a section of the metric bundle Y; the GL(4) connection is INDEPENDENT (torsion + nonmetricity). This is the closest existing literature analogue of "metric bundle + independent connection".
+- Cartan geometry / MacDowell-Mansouri / Stelle-West: a G-connection for (G,H) = (SO(4,1), SO(3,1)) contains the vierbein; gravity as a broken gauge theory.
+- Nesti-Percacci gravi-GUT (2008-2010): SO(3,11) with the 14-dimensional vector = 4 + 10 and the 64-dimensional spinor = one chiral generation; chirality requires the specific signature. The metric bundle's total frame group is Spin(7,7) ⊃ Spin(1,3) x Spin(6,4) with Majorana-Weyl 64 = (2,16)+(2bar,16bar). Same dimension counts; different real forms.
+- Connes-Chamseddine-van Suijlekom spectral Pati-Salam (2013/2015): finite algebra M4(C)+H_L+H_R as INPUT; the standalone finite-algebra paper claims to derive it from KO-6 on the (6,4) Clifford module.
+- Wheeler-DeWitt / superspace (DeWitt 1967): the DeWitt supermetric with lambda = -1/2 (alpha = 1/2 in 3+1 conventions) IS the kinetic metric of canonical GR; the conformal mode is the unique negative direction. The metric bundle Y is "superspace at a point" (pointwise, before quotienting by diffeomorphisms).
+- Weinstein's Geometric Unity: the 14-dimensional "observerse" is the same bundle; the programme originated as a formalisation of GU (monolith sec:intro) and inherits its critiques (Nguyen-Polya).
+
+## Addenda after corpus greps (2026-09-13)
+
+- The long-edge Spin(5) is NOT an ADM artefact: contract row S63-HIGGSBIRTH (Gate 747) says "the smallest honest algebraic enlargement is SO(6,5) with maximal compact Spin(6) x Spin(5), but it requires mirror matter and completed heavy multiplets"; the graph's long edge is that enlargement. The corpus never examines the ADM split of the fibre. That split is: at lambda=-1/2 the spatial 3-metric block h_ij (6 dims) inside the 10-dim fibre tangent has signature (5,1) [I_3 + lambda(1,1,1)(1,1,1)^T has eigenvalues 1,1,1+3lambda=-1/2], and the lapse/shift block (h_00,h_0i) has signature (1,3). So SO(6,4) ⊃ SO(5,1) x SO(1,3), compacts SO(5) x SO(3) ⊂ SO(6) x SO(4). This is a "gravi-weak"-flavoured decomposition intrinsic to any observer; Gate 603 says no observer is natural, so it is observer-dependent structure. Untested in the corpus.
+- Metric-affine gauge theory (Hehl et al.) IS cited once, in Gate 5xx MINIMAL_PHYSICAL_EXTENSION_CLASSIFICATION (completion class C-MA), dismissed because gl(4) (dim 16) and a(4) (dim 20) do not contain a 21-dim Pati-Salam algebra and are "spacetime frame/translation symmetries, not the selected internal algebra". That dismissal compares Lie-algebra dimensions only; it does not consider MAG as the natural home of the metric-as-Higgs-field idea.
+- Nesti-Percacci is cited (EXTERNAL_LITERATURE_MECHANISM_REVIEW, series/paper1) as a parallel frame-bundle route; no detailed comparison of Spin(7,7) vs SO(3,11) exists in the corpus.
+- The kinematic core is independently published: S. Austermann, "Pati-Salam gauge unification from the Lorentzian DeWitt metric", Phys. Lett. B (2026) 140447, cited in series/paper1_kinematic_core.tex lines 159-169, which says the programme's sections on the bundle/DeWitt/PS "should be read as a careful re-derivation of that shared setting ... not as a novelty claim." Austermann also identifies the four negative-norm modes as the (1,2,2) bidoublet and gives a tree-level flatness argument.
+- MacDowell-Mansouri: the contract (S63, S73) records that the monolith's claim of a canonical MM extension "requires correction or a new embedding" and that the suspended S^4/T^* "is the gravitational MacDowell-Mansouri sector, contains no internal colourless (1,4)". So Cartan-geometric extensions were touched only as a Higgs-hunting device (Gates 747, 756), not as a reformulation of the connection problem.
+- Superspace: the monolith (sec:config-space) explicitly calls Y_p "the finite-dimensional analogue" of Wheeler-DeWitt superspace and calls the conformal-factor/(6,4) link "a kinematic coincidence, not a derivation".

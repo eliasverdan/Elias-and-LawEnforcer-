@@ -1,0 +1,38 @@
+--- e3f_common.py (engine n1 run 1)
++++ e3f_common.py (after)
+@@ -322,13 +322,16 @@
+ class Ray:
+     """Along q = r qhat (qhat = q_of_H of a unit-T direction): every piece is exact in r."""
+ 
+-    def __init__(self, pot, Hhat):
++    def __init__(self, pot, Hhat, QK=None):
+         self.pot = pot
+         self.qhat = EC.q_of_H(Hhat)
+         qq = np.kron(self.qhat, self.qhat)
+-        Lq = pot.LH @ qq
+-        self.Q = float(qq @ Lq)/24
+-        self.K = Lq.reshape(72, 72)/2
++        if QK is None:
++            Lq = pot.LH @ qq
++            self.Q = float(qq @ Lq)/24
++            self.K = Lq.reshape(72, 72)/2
++        else:
++            self.Q, self.K = float(QK[0]), QK[1]
+         self.A2 = 0.5*float(self.qhat @ pot.M @ self.qhat)            # (m0/2) q.M q = m0 A2 r^2
+         v = np.einsum('xab,b->xa', THH, self.qhat)
+         ev = np.linalg.eigvalsh(np.outer(pot.gg, pot.gg)*(v @ v.T))
+@@ -396,6 +399,14 @@
+ 
+     def V(self, m0, r):
+         return self.derivs(m0, r, need=0)[0]
++
++
++def QK_of(A, Hhat):
++    """(Q, K) of a 5184 x 5184 quartic tensor A on the unit-T direction Hhat: Q = qq.A.qq/24, K = (A qq)/2."""
++    qh = EC.q_of_H(Hhat)
++    qq = np.kron(qh, qh)
++    Aq = A @ qq
++    return float(qq @ Aq)/24, Aq.reshape(72, 72)/2
+ 
+ 
+ def tune_D5(pot, r_w, ray=None):

@@ -1,0 +1,649 @@
+REFEREE REPORT: THREE-FAMILY NLL VACUUM BAND (notes/vacuum_e2e_3fam_2026-10), first pass, 19 Oct 2026
+
+Scope of this pass: everything complete in NOTE.md as of 13:40 (draft with sec. 9). That covers the N1 treatment, Q1a-h
+and Q1k, Q2-Q8 at N1, A1, A2, A4 and A3's partial scan. N2 (Q1i-j, the N2 bands and multi-starts) and the rest of A3
+are left to the second pass (last section). Line numbers refer to that version of NOTE.md.
+
+Reviewed: NOTE.md; working/E3F_FROZEN.txt (prefix, N1-N8, A1-A4); e3f_common.py, e3f_engine.py, e3f_bands.py,
+e3f_multistart.py, e3f_q1.py, e3f_budget.py, e3f_a2_bau_textures.py, e3f_a3_reduction.py, e3f_a4_map.py, e3f_q5_t0.py,
+e3f_np_check.py, e3f_slopes.py, e3f_summary.py and e3f_driver*.py; every cited N1 output and JSON, the FAILED and STOPPED
+runs, and dev/; the record sources named in the brief; the one-family NOTE.md and referee.txt.
+
+My checks are in working/referee_checks/ (r0-r9: scripts, *_run<k>_output.txt, JSON).
+- r_common.py and r_full.py are my own N1 potential. They use the record's coordinate convention (re-typed from its
+  definition), and their own P10/P6, named directions, su(4) and su(2)_R generators, CW pieces, tuning and ray
+  minimisation. They import neither e3f_common, e2e_common nor ro_common.
+- They read the stored N1 tensors and B0/dB, which carry the engine's beta functions. Those are tested separately (r4,
+  r9).
+- r5 imports bau_common on purpose (the record's reconstruction) and compares it with an own direct formula.
+- Large intermediate files are in the session scratchpad (scratchpad/referee/), not in the repository.
+
+
+OVERALL ASSESSMENT
+
+The N1 half of E3F is computed correctly and was run as frozen. Its provisional N1 labels follow from the rule.
+- Freeze. The first 20646 bytes of E3F_FROZEN.txt hash to the witnessed 832f9955...1014. The witness (09:45:30)
+  precedes the first run: engine n1 run 1 started at about 09:51:35 and printed that hash, so the file was then exactly
+  the prefix. Every script edited after a cited run has its diff in dev/; one edit lacks an N-note (m7).
+- Bugs and deviations. The N1 bug (the bidoublet's LL mass) was caught by the protocol's own Q1h and fixed openly. N4
+  (numpy 2.3.5) is backed by an adequate equivalence check. My r4 adds a cross-version check: A(0.375), whose engine ran
+  under 2.5.3, agrees with the reduction solved from the 2.3.5 run to 1e-15.
+- The record reading of the normalisation is right (check 1 of the brief):
+  - one family matrix;
+  - Tr(Y_M^dag Y_M) = 8 g^2 summed over families, and lambda = 8 g^2 rho_M;
+  - the Dirac weight 4 g^2 per canonical scalar.
+  So P-H is the one-family model, and the earlier referee's x3 illustration is not a record texture.
+- My independent checks reproduce, and none contradicts, a number in the NOTE:
+  - the H block (rho_M x one-family) and the portal (c x one-family) of the spectral quartic, from my own three-family
+    Yukawa tensor, and the stored tensors (r1);
+  - the N1 potential of P-U and T2(0) at kappa_ref, from the stored tensors with my own CW pieces: m0^2, d2, V_D5, V(0)
+    and the C4 and spread ray minima to 2e-10 (r2);
+  - my own N1 ray bands of P-H, P-U and T2(0), each edge inside E3F's final bisection bracket (r2);
+  - the A3 reduction at full-tensor level on three textures it never saw (r4);
+  - the stored one-step beta on six more rays, by the engine-free RG identity (r9);
+  - the A2 overlap, against a direct reconstruction of three BAU strict passes (r5);
+  - Q5 (r8).
+- My fixed-T search removes the symmetric point's basin and finds no competitor at the weakest multi-start points (r6).
+
+What does not hold is the reading of the hierarchy map (sec. 0, 6 and 9).
+- (M1) The map compares textures at the same position in each texture's own tree window (kappa = c/b_3, F3). That
+  reading is defensible, but at a fixed declared coupling the content changes:
+  - every frozen texture with rho_M < 1 then excludes kappa_ref;
+  - only B(0) and A4's single-heavy-state line survive;
+  - "P-U has the widest band" becomes "P-U has the narrowest".
+  The label itself (HIERARCHY-DEPENDENT) survives, through B(0). The NOTE does not say any of this.
+- (M2) The mechanism given in sec. 6 and sec. 9 is contradicted by the A1 budget and by a piece-by-piece decomposition of
+  V_1(w) (r3).
+  - At leading log, spreading the Majorana Yukawa leaves the pull on the upper edge almost unchanged: the H
+    self-coupling's drop is more than cancelled by the vector box. The net rise comes from the portal.
+  - At N1, the flat textures' widening comes mostly from the VECTOR threshold. Its sign flips because F5 puts the
+    heaviest D5 vector above w.
+  - With Q8's D5 scale (W_R masses as in P-H) this disappears (r7):
+    - P-U and A(0.5) keep kappa_ref by 0.0016 and 0.0008;
+    - A(0.3125) and A(0.296875) exclude it, so the critical s* on path A moves.
+  - "The gauge loops are unchanged" (NOTE.md:263) is therefore wrong in the sense that matters.
+What survives every variant I tried is narrower: one dominant heavy state misaligned with the top family (B(0); c <
+0.65) admits kappa_ref at N1 by about 0.005, which is inside the two-loop yardstick.
+
+
+MUST-FIX
+
+M1. The hierarchy statements hold in each texture's own window units. At a fixed declared coupling they change, and the
+    NOTE does not say so.
+  Where.
+  - NOTE.md:41-46. Sec. 0 says kappa_ref is inside "when the heavy-neutrino Yukawa is spread over families"; it calls
+    P-U "the widest band ... width 0.086".
+  - NOTE.md:258-265 and :271-273. Sec. 9 says "the N1 band then widens (0.047 -> 0.086)" and speaks of "the exchange
+    coupling in a band 0.05-0.09 wide".
+  - NOTE.md:82-83. Sec. 2 states kappa = c/b_3 but not its consequence; sec. 10 (NOTE.md:279-299) has no item on it.
+  - E3F_FROZEN.txt:84-87 (F3): "A kappa defined against the one-family coefficient would leave the tree window for
+    rho_M < 0.936; it is not used".
+  Why.
+  - The reading. The record defines kappa_ref by c = 1.07 x 2c_4, where 2c_4 is the coefficient of the spectral single
+    trace (ITER_04.md l.368, l.416, l.427; one family). F3 takes 2c_4 to be the texture's own coefficient, lam_S =
+    8 g^2 rho_M. That keeps 1.07 at the same place in every texture's window, 1 < kappa < 8/7, and I think it is the
+    better reading of what kappa_ref was for. But it rescales the declared coupling with the texture: c = 1.07 x 8 g^2
+    rho_M.
+  - At a fixed declared coupling (the coefficient shared by P-H, B(0) and T0, all with rho_M = 1), the texture's own
+    kappa is 1.07/rho_M:
+    - P-U: 3.21. A(0.5) and B(0.5): 2.14. T2(0.023): 1.88. The path-A bisection textures: 1.40-1.69. All of these lie
+      outside the tree window, as F3 says.
+    - A(0.1): 1.113. T2(0): 1.134. These are inside the window but above their N1 bands (upper edges 1.0628 and
+      1.0741).
+    - Among the frozen textures, only B(0) (rho_M = 1, c = 1/3, inside by 0.0047) admits under both readings. From
+      A4, only the single-heavy-state line does (x = 0, c < 0.648), together with spectra within a fraction of a
+      percent of it at smaller c. For example, at rho_M = 0.995 kappa_eff = 1.0754, which needs c below about 0.25,
+      judging from A4's x = 0 grid.
+  - The widths transform too. In units of a fixed coupling an N1 band width is (kappa width) x rho_M:
+      B(0) 0.057, T2(0) 0.055, P-H 0.047, A(0.1) 0.047, A(0.25) 0.046, T2(0.023) 0.042, B(0.5) 0.039, A(0.5) 0.037,
+      P-U 0.029.
+    "The widest band is P-U" becomes "P-U has the narrowest". P-U's band in these units, [0.334, 0.362], does not
+    overlap P-H's [1.014, 1.062].
+  - So "spreading over families admits kappa_ref" and "flat textures have wider bands" hold only in F3's units. The
+    misalignment case (rho_M = 1, c < 0.65) does not depend on the reading. The brief's question was posed with the
+    one-family kappa_ref, so both readings must be reported.
+  Fix.
+  - Keep F3 as the frozen reading, and say in sec. 0 and sec. 9 that the map compares textures at a fixed position in
+    their own windows.
+  - Add the fixed-coupling translation: one sentence with the survivors (B(0); A4's x = 0 line), and a kappa x rho_M
+    column in the sec. 5 table.
+  - Add a sec. 10 item. State that the label HIERARCHY-DEPENDENT survives through B(0).
+
+M2. The mechanism in sec. 6 and sec. 9 is not the one the numbers show. In particular "the gauge loops are unchanged"
+    is wrong.
+  Where. NOTE.md:197-204 (sec. 6) and :258-265 (sec. 9: spreading "weakens the two pieces that pull the one-family upper
+  edge below kappa_ref ... the H self-coupling with its threshold (proportional to rho_M). The gauge loops are
+  unchanged.").
+  Why.
+  - Leading log. From e3f_budget_run1_output.txt, per unit Q_tree, from P-H to P-U:
+      H self 79.0 -> 26.3 (-52.7); vector 27.8 -> 83.4 (+55.6); bidoublet 18.0 -> 6.0 (-12.0);
+      fermion box and legs unchanged (-35.9, +4.6, -22.3).
+    - In P-U the H self-coupling's drop is more than cancelled by the vector box, whose weight relative to the tree
+      triples (1/rho_M; sec. 6 says so itself).
+    - The net change, 71.1 -> 62.0, and with it the LL edge rise of 0.006, is the smaller portal (relative weight
+      c^2/rho_M). B(0), with the portal going 18.0 -> 2.0, gives +0.012.
+    - So "by 0.006 when rho_M falls to 1/3 (P-U), whose larger relative vector box partly compensates" has it the wrong
+      way round. At LL the spreading is nearly neutral; the overlap c moves the edge.
+  - The threshold V_1(w), from r3 (own potential). The table gives the shift of the N1 upper edge that each piece of
+    V_1(w) causes, obtained by removing that piece:
+      texture   LL edge  N1 edge   H loop   vectors  fermions  bidoublet
+      P-H       1.0793   1.0616    -0.0133  -0.0034  +0.0030   -0.0040
+      B(0)      1.0909   1.0748    -0.0144  -0.0032  +0.0028   -0.0009
+      T2(0)     1.0908   1.0741    -0.0145  -0.0032  +0.0030   -0.0016
+      A(0.5)    1.0891   1.0757    -0.0112  -0.0025  +0.0042   -0.0034
+      P-U       1.0856   1.0870    -0.0071  +0.0078  +0.0032   -0.0013
+    The pieces add to the total within 0.001.
+    - The H loop lowers the edge in every texture. In P-U it does so by 0.53 of P-H's amount, not rho_M = 1/3.
+    - P-U's positive shift is the vector threshold. At F5's D5 scale the heaviest D5 vector has mass 0.79 w/fhat_max:
+      0.79 w in P-H, 0.97 w in A(0.5), 1.37 w in P-U. In P-U it lies above the loop scale w, so its log is positive
+      and it deepens D5.
+    - Of P-U's N1 advantage over P-H (+0.025 in the upper edge), about 0.011 is this vector piece, 0.006 the LL portal
+      effect, 0.006 the weaker H loop and 0.003 the bidoublet threshold.
+  - The vector piece belongs to F5's choice of D5 scale (heaviest nu_R at w), not to the family texture. r7 (own
+    potential) uses Q8's alternative, r_w = w/(sqrt8 g), which gives the D5 vector (W_R) masses of P-H. The N1 upper
+    edges change as follows:
+      P-U 1.0869 -> 1.0716 (reproduces Q8); A(0.5) 1.0756 -> 1.0708; A(0.375) 1.0725 -> 1.0700;
+      A(0.3125) 1.0703 -> 1.0688 (excludes); A(0.296875) 1.0700 -> 1.0683 (excludes); B(0.5) 1.0856 -> 1.0816;
+      T2(0.023) 1.0828 -> 1.0798; T2(0) 1.0741 -> 1.0737; B(0) unchanged (fhat_max = 1).
+    Under this convention:
+    - P-U keeps kappa_ref by 0.0016 and A(0.5) by 0.0008;
+    - the critical s* on path A moves to (0.3125, 0.375], since A(0.375) admits with its edge at 1.0700;
+    - the class label is unchanged.
+  - The record's three-family tree relation sum_i (M_i/M_WR)^2 = 16 (inventory.txt l.270-272, marked "to be checked")
+    ties the D5 scale to M_WR. If M_WR is held at its data value m_R, Q8's convention is the relevant one; F5 instead
+    puts the flat textures' W_R at sqrt3 m_R.
+  Fix.
+  - Rewrite sec. 6 l.200-204 and sec. 9 l.258-265 with the per-unit budget shares and the V_1(w) decomposition.
+  - Replace "the gauge loops are unchanged". The vector box's relative weight grows as 1/rho_M at LL, and the vector
+    threshold, at F5's scale, is the largest texture-dependent N1 piece for flat spectra.
+  - Give the D5-scale sensitivity (r7 or an own rerun) in sec. 8 and sec. 10, and in sec. 9's "two declared inputs".
+
+
+SHOULD-FIX
+
+S1. "Multi-start confirmed" is weak exactly where the class verdict is decided, and two sec. 0 statements are reported
+    additions that use the ray criteria only.
+  Where. NOTE.md:41-45 ("multi-start confirmed ... with one dominant heavy state, only for c < 0.648"), :47-48 (the BAU
+  count), :167-170, :264-265, :281-283; e3f_multistart_run2_output.txt, e3f_multistart_run3_output.txt.
+  Why.
+  - At kappa_ref, A(0.5), A(0.375), A(0.3125) and A(0.296875) each have 1 of 54 starts on D5's orbit (run 2 l.2, run 3
+    l.2-4). So do 13 of the 15 hi-0.003 tasks; the exceptions are B(0) (2/54) and X3 (54/54).
+  - The other 53 starts end in the symmetric point's basin, 0.1 to 1.0 |V_D5| above V_D5. For A(0.296875) the
+    symmetric point itself lies only 0.1 |V_D5| above. D7 holds as defined, but there it rests on the rays and a single
+    start.
+  - These four kappa_ref decisions fix the critical s* on path A. A(0.296875) admits with its upper edge at 1.0700 (RC
+    True at 1.0700, False at 1.0703125), where V_D5 - V(0) = -5.1e-9, i.e. -10% of |V_D5|.
+  - c* = 0.648 and the rest of the sec. 7 table (and sec. 9's "for every alignment") come from A4: the ray criteria on
+    the A3 reduction, reported and not deciding. The BAU count ("4 of 16"; now 6 of 18 in
+    e3f_a3_reduction_scan_run1_output.txt) is RC(1.07) only so far.
+  - r6 (mine) minimises V on spheres of fixed T, which removes the origin's basin. For A(0.5), A(0.375), A(0.3125) and
+    A(0.296875) at kappa_ref, and for P-U at 1.08387, all 16 starts on every sphere (r = 0.5-1.6 r_w) end on D5's
+    orbit, and the D5 ray value is >= V_D5 on each sphere. So the conclusion stands; the NOTE's evidence for it did not
+    show this.
+  Fix.
+  - In sec. 0 and sec. 9, separate the frozen, multi-start-confirmed statements from A3/A4's ray-criteria statements,
+    e.g. "(A4, ray criteria)".
+  - In sec. 5, list the kappa_ref decisions with 1/54 on D5's orbit, and cite r6 or an own basin-free search.
+
+S2. The two-loop margins in sec. 10 do not match e3f_slopes_run1_output.txt.
+  Where. NOTE.md:287-292.
+  Why. Each texture's own edge shift for dQ_D5 = 0.015 is the yardstick:
+  - P-H: margin 0.0084 against a yardstick of 0.0064. That is outside the yardstick, not "within" it.
+  - B(0.5): 0.0156 against 0.0126. T2(0.023): 0.0128 against 0.0111. Both are robust even to a gauge-dominated two-loop
+    term, contrary to "not against gauge-dominated ones".
+  - Within the yardstick: P-U 0.0169/0.0188, B(0) 0.0047/0.0064, T2(0) 0.0041/0.0068, A(0.5) 0.0056/0.0126, and the
+    path-A edge.
+  - The translation uses the slope of the one-step LL quartic, dQ_D5/dkappa, whereas the N1 edge is set by V_D5 = V(0).
+    It is an order-of-magnitude yardstick.
+  Fix. Tabulate margin against yardstick per texture, and say what the yardstick is.
+
+S3. Sec. 10 is missing two scope items: the D5-scale convention and the kappa reading.
+  Where. NOTE.md:279-299; E3F_FROZEN.txt:97-98 (F5).
+  Why. The D5-scale convention moves the spread admissions by about their own margins (M2, r7): P-U 0.017 -> 0.0016,
+  A(0.5) 0.0056 -> 0.0008, and A(0.3125) and A(0.296875) flip. The kappa reading is M1. Both bear on the hierarchy
+  label's content as much as the two-loop item does.
+  Fix. Add both items with the numbers.
+
+S4. "Family content enters only through rho_M and c" is an N1 statement, and it omits fhat.
+  Where. NOTE.md:31-33. Compare :180-184, where sec. 6 correctly lists rho_M, c and fhat.
+  Why.
+  - At N1 the inputs are rho_M, c and the spectrum fhat (fermion loop, r_w): sec. 6's own statement.
+  - N2 depends on the Dirac shape beyond c, in three places:
+    - the bidoublet mass running: B[phi,phi] = 4.295 for Dhat = e3 e3^T against 1.241 for 1/sqrt3
+      (e3f_engine_n1_run1_output.txt);
+    - the phi^4 block, which feeds the portal under the flow;
+    - the running of the Majorana family matrix through Y_D.
+  Fix. "At N1, family content enters only through rho_M, c and fhat."
+
+S5. The universal Dirac shape contradicts F1's own premise, and the record's "order one" PQ sentence needs an answer.
+  Where. NOTE.md:63-65, :94-101, :284-286; E3F_FROZEN.txt:73-75; RS l.1936-1938.
+  Why.
+  - F1 says that for the SM hierarchy both normalised Y_pm are e3 e3^T to O(1e-3). Dhat = 1_3/sqrt3 (P-U, B(s); a
+    universal Dirac Yukawa, y_u = y_c = y_t) is then not an SM-compatible shape.
+  - By A3, P-U and B(s) are N1-equivalent to Dhat = e3 e3^T with a rotated F (heavy states misaligned with the top
+    family). That is how sec. 0 already reads them, but the table and sec. 5 do not say so.
+  - RS l.1936-1938 says the PQ phase is "violated at order one, with residuals of 0.76-0.92". Those residuals are for
+    random O(1) Hermitian Yukawas (dip_common.py l.2090-2105, s1i_datum), not for the SM hierarchy.
+  - My estimate (r8, with assumed down-type masses at m_R): ||Yhat_+ - Yhat_-|| = 1.5e-3, and |c_+ - c_-| <= 2.3e-4.
+    Y_+ = Y_- is defensible for N1 (check 1 of the brief), but the NOTE should say why it does not conflict with the
+    record's sentence.
+  Fix. One sentence each in sec. 1/2 (with the N1-equivalent reading of the universal-Dirac textures) and in sec. 10.
+
+
+MINOR
+
+m1. Engine-stage count. NOTE.md:113 says "69 of 69", which is engine n1 run 1 alone. The path-A bisection engine runs
+    add 7 of 7 each (runs 2, 3, 4, 6; the FAILED run 5 was also 7/7): 97 of 97 in all.
+m2. Q1b bound. NOTE.md:115 says "<= 4e-16", but A(0.25) has 6.66e-16 (e3f_engine_n1_run1_output.txt). Say 7e-16.
+m3. Q1k bound. NOTE.md:133 says "<= 2e-13 |V_D5|". The largest D5-orbit spread is 3.04e-13 (T2(0) at kappa_ref,
+    e3f_multistart_run2.json), within the frozen 1e-9.
+m4. Q1h precision. NOTE.md:39 says "reproduced to 1e-15 (Q1h)". Sec. 3 (NOTE.md:128-129) gives m0^2 to all digits,
+    d2V/dr2 to 3.5e-10 and V_D5 to 1.5e-14; use those.
+m5. Multi-start status. NOTE.md:168 ("52 of 55") and :282 ("55 of 55 ... TBD"): run 3 finished at 13:12, 55 of 55 with
+    D7 in all. Also state that the D7 band equals the ray band for every texture, since F7 asks for both.
+m6. Record-class size. NOTE.md:281 says "a frozen set of eleven textures". The record class is ten frozen textures plus
+    the four path-A bisection textures (14); X3 is not in it.
+m7. Unrecorded script edit. e3f_q1.py was changed after the cited q1 n1 run 2 (10:43): the scale of the dV/dr
+    diagnostic (dev/e3f_q1_diff_after_q1_n1_run2.txt, 10:45). The diff is in dev/, but there is no N-note (N2 lists
+    e3f_common, e3f_bands and e3f_multistart only), and NOTE sec. 11 omits it.
+    - The cited Q1g lines print "dV/dr 1.1e-01 ... 2.1e+00". Under the old scale (dev/e3f_q1_as_used_by_q1_n1_run2.py
+      l.127) the ray force is measured relative to |d1| itself, which vanishes at the tuned D5 point.
+    - These are not disagreements: r2 confirms the tuning root (dV/dr = 0 at r_w) for P-U and T2(0) to 1e-10.
+    Add an N-note and a line in sec. 11.
+m8. Printed protocol hash. E3F_FROZEN.txt:9-11 says every script prints the file's sha256. e3f_common.protocol_sha()
+    hashes the whole, growing file, so only runs from before N1 was appended print the frozen-prefix hash (832f99...).
+    Later runs print 06a4e4.., f411fe.., 1fb4af.., d28b41.., 001cfd.. and ff48b2..; e3f_bands.py prints none to stdout
+    (JSON only). Next time print the prefix hash, as bau_common.protocol_prefix_hash does.
+m9. Q1 order. E3F_FROZEN.txt:164 says "all must pass before Q2-Q4 are cited", but Q1i-j (N2) are pending while N1's
+    Q2-Q4 are cited. Say that the N1 citations rest on Q1a-h and Q1k, and that Q1i-j gate only N2.
+m10. "The mass-beta matrix exact" (NOTE.md:119): the deviation is 8.9e-16 (Q1e).
+m11. rho_M* bracket. NOTE.md:174 gives [0.733, 0.755); rho_M(0.296875) = 0.73398, so [0.734, 0.755).
+m12. Bands below the tree window. Some of P-U's edges lie at or below kappa = 1: the N1 lower edge (1.0006; 0.9975 at
+     M2, 0.9953 at W) and the LL edge (0.9912 with all rays). Below 1 the tree single trace (1 - kappa) S is >= 0 and
+     the tree prefers spread states, so there the loop terms outweigh the tree's rank selection. One sentence in sec. 5
+     or 8.
+m13. Labels. While N2 is pending, use the rule's names with "(N1 only, provisional)": P-H OUTSIDE (N1), class
+     HIERARCHY-DEPENDENT (N1). Sec. 0's "excludes" becomes the rule's word only after N2.
+m14. CCM sum rule. NOTE.md:61-62 cites "a trace over families" as record, but inventory.txt l.280 has it as "(from
+     memory; to be checked)". It is right: the CCM coefficient a = Tr(Y_nu^dag Y_nu + Y_e^dag Y_e + 3(...)) is a trace
+     over generations. Cite that source rather than the inventory.
+m15. A4's "every allowed c" (NOTE.md:218, :220, :264-265) is inferred from RC at the two ends of [fhat_min^2,
+     fhat_max^2] (e3f_a4_map.py l.89-91), which assumes a single crossing. Say so.
+m16. Order of Y_+ - Y_-. F1 (E3F_FROZEN.txt:73-74) says O(1e-3), A2 (l.250) says O(y_b/y_t). The shapes differ at
+     O(1e-3) (r8: 1.5e-3), the norms at O(y_b/y_t). Harmonise.
+m17. LL-only lower edges. The sec. 5 column and Q7 use Q_D5 = Q_C4 (e3f_bands.py l.305). For the textures whose lower
+     competitor is "spread", the LL band with all eight rays (r3) starts higher: P-U 0.9912 (table 0.9840), B(0) 1.0130
+     (1.0105), T2(0) 1.0112 (1.0097), A(0.5) 0.9974 (0.9971). P-H agrees (1.0105), and the upper LL edges agree. Label
+     the column "Q_D5 = Q_C4 / Q_D5 = 0", or give the all-ray edges.
+m18. Sec. 9 (NOTE.md:256-257): "even it excludes kappa_ref, from below" means that kappa_ref lies below the X3 band.
+     Say that.
+
+
+INDEPENDENT CHECKS (working/referee_checks/)
+
+(My own provenance: r_common.py was edited after r2 run 1 had started (13:34; edits 13:39-13:44); every other check
+script was last edited before its run. The r_common.py edits are a per-process opt-out of Windows power
+throttling, the default tuning scan reduced from 161 to 41 points (r2 used 161), the ray-grid size made a module
+constant (r2 used 400, r3 and r7 use 200), and more texture folders. None of them changes r2's arithmetic; r3, r6, r7
+and r9 ran on the edited file.)
+
+r0_provenance.py (no physics). PASS.
+  - The prefix sha256 832f9955...1014 equals the witness (vacuum_e2e_3fam_FREEZE_WITNESS.txt, 09:45:30+02:00, 20646
+    bytes).
+  - The earliest run, engine n1 run 1, started at about 09:51:35 (its end time minus its own elapsed stamp) and printed
+    the prefix hash. q5 run 1 (09:56) also printed it. Later runs print the hash of the grown file (m8).
+  - Script and run chronology: every post-run edit has its diff in dev/:
+    - e3f_common: Ray QK/QK_of, the numpy import, the tdir marker;
+    - e3f_bands: the u_phi fix, the numpy import, engine_rec;
+    - e3f_a3_reduction: the check scaling, engine_rec;
+    - e3f_a2: the strict subset;
+    - e3f_engine, e3f_multistart, e3f_q5_t0, e3f_budget: the numpy import line only (diffed against dev/pre_numpy_fix/);
+    - e3f_q1: the dV/dr diagnostic after run 2 (m7).
+  - The A3 scan started at about 11:07, before the 12:31 engine_rec edit. That edit cannot affect it, because no FAILED
+    engine JSON existed at 11:07.
+
+r1_quartic_blocks.py. PASS. It builds my own 48 x 48 mass matrix and tr((M^dag M)^2)/(8 g^2), split exactly into
+  phi^0, phi^2 and phi^4 parts (the odd parts vanish identically).
+  - At 4 random points, H^4 part / one-family = rho_M and phi^2 H^2 part / one-family = c: P-U to 2e-16 / 1.5e-15,
+    T2(0) to 6e-16 / 6e-15 (own PMNS; my rho_M and c equal the NOTE's to its digits).
+  - The stored spec_H, contracted at the same points, equals my H^4 part to 3.0e-16 (P-U) and 4.8e-16 (T2(0)).
+  - The stored portal's 8 x 8 mass matrix K_phi(q) equals my d^2 V4/dphi^2 as a full matrix, to 3.0e-15 / 4.1e-15, in
+    the engine's gauge-invariant convention (H_A with conj(Cb_A), equivalently conj(H_A) with Cb_A). Its eigenvalues
+    equal c x eig(B_c)/(2b) x 4 (the E2E formula times c) to 6e-16.
+
+r2_n1_rebuild.py: my own N1 potential (r_common.py), built from the stored tensors and B0/dB. PASS.
+  - Sanity: P10 + P6 = 1, ranks 60/12; D5 vector spectrum {0, 1, 5} g^2 (x9, x8, x1).
+  - At kappa_ref:
+    - P-U: m0^2 -5.1887750796e-4, d2 +4.515473e-3, V_D5 -1.1671380756e-5, V(0) -1.437338e-7. Ray minima: C4
+      -1.18122465e-6 at 0.4004 r_w, spread -1.14363062e-6 at 0.3925 r_w.
+    - T2(0): m0^2 -1.0327308853e-5, d2 +1.247222e-3, V_D5 -8.1470118629e-7, V(0) -4.900765e-11. Ray minima: C4
+      -1.72062500e-10 at 0.0850 r_w, spread -1.40711797e-10 at 0.0770 r_w.
+    - All equal e3f_bands_N1_R_run6.json to <= 2.1e-10 (my d2 is by central differences). RC holds for both, and the
+      tuning has one root in a scan of m_LL +- 4|m_LL|.
+  - My own N1 ray bands (all eight directions, 400-point rays, transitions bisected to 1e-4): P-H [1.01422, 1.06156],
+    P-U [1.00055, 1.08703], T2(0) [1.01578, 1.07406]. Competitors: C4 or spread below, the symmetric point above.
+  - Each edge lies inside E3F's final bracket: P-H (1.0140625, 1.014375] and [1.0615625, 1.061875); P-U (1.0003125,
+    1.000625] and [1.086875, 1.0871875); T2(0) (1.015625, 1.0159375] and [1.0740625, 1.074375).
+
+r3_v1_pieces.py: the N1 upper edge with each V_1(w) piece removed, and with each piece alone on the LL tree, for P-H,
+  B(0), T2(0), A(0.5) and P-U (my own potential). The results are the table in M2.
+  - "Full N1" reproduces E3F's upper edges (1.06156, 1.07484, 1.07406, 1.0757, 1.08703), and "LL tree only" its LL-only
+    upper edges.
+  - The LL-only bands with all eight rays are P-H [1.01055, 1.0793], P-U [0.99125, 1.08562], B(0) [1.01297, 1.09094],
+    T2(0) [1.01117, 1.09078] and A(0.5) [0.99742, 1.08906] (m17).
+
+r4_a3_reduction_spot.py: my own basis solve from the stored engine tensors of P-H, B(0), A(1) and A(0.5). PASS.
+  - The full 5184 x 5184 tensors of A(0.375), B(0.5) and T2(0.023) are reproduced: P, Q, R, spec, X and portal to
+    <= 5.1e-15 of the largest entry. A(0.375) comes from engine n1 run 2, so A3's own check never saw it, and it ran
+    under numpy 2.5.3 against a 2.3.5 basis.
+  - B_rs (r, s = 10, 6) is linear in rho_M (B0 and dB) to 2.1e-14.
+
+r5_a2_overlap_direct.py: three Test BAU strict passes (H1 #1 and #2, H2 #1), re-reconstructed with the record's code.
+  PASS.
+  - M and K equal the stored values exactly.
+  - I computed c directly as Re tr(G^dag G m_D^dag m_D)/(||G||^2 ||m_D||^2), with M_R = w G and m_D = V^dag diag(D) V
+    and no heavy basis. It equals A2's formula on the stored M and K, and the A2 JSON, to 1e-16 (0.85007328,
+    0.37970349, 0.96924058). rho_M agrees too.
+
+r6_sphere_search.py: a fixed-T competitor search with my own full-arena potential (r_full.py; gradient against central
+  differences <= 1.1e-10). PASS (no competitor).
+  - Runs: run 1 A(0.5), run 2 A(0.296875), run 3 A(0.3125), run 4 A(0.375), all at kappa_ref; run 5 P-U at 1.08387,
+    near its hi-0.003 task.
+  - The full-arena V at D5 equals the ray value to <= 4e-13, and |grad| at D5 is ~1e-18.
+  - On spheres r/r_w = 0.5, 0.75, 0.9, 1.0, 1.1, 1.3 and 1.6, with 16 starts each (8 Gaussian, the 7 named directions
+    perturbed, D5 perturbed), every start ends on D5's orbit, and the D5 ray value is >= V_D5 on every sphere.
+
+r7_d5_scale.py: the N1 bands of the admitting spread textures with Q8's D5 scale, r_w = w/(sqrt8 g) (my own
+  potential). The results are in M2. P-U gives [0.998, 1.0716], reproducing Q8's [0.9981, 1.0716].
+
+r8_t0_family_data.py: Q5 with my own CKM and PMNS. PASS.
+  - rho_M = 1 - 1.86e-11 and 1 - 7.29e-11, c = 1 - 1.82e-5 and 1 - 1.49e-5, at m1 = 2.86 and 10 meV: Q5's numbers.
+  - The other left-rotation conventions (V diag V^dag, V = 1) give c = 1 - (1.4-1.6)e-5, so the result does not depend
+    on the convention.
+  - An estimate with assumed down-type masses at m_R: ||Yhat_+ - Yhat_-|| = 1.5e-3, ||Yhat_+ - e3 e3^T|| = 3.6e-3, and
+    |c_+ - c_-| <= 2.3e-4 for an arbitrary rank-one F (S5).
+
+r9_rg_identity_rays.py. PASS. It tests the one-loop RG identity (no engine) against the stored P_H + kappa Q_H +
+  kappa^2 R_H, on the pure-irrep rays D5, S_decuplet, T_colour2, C4_decuplet, spread and sextet, at kappa = 0.99, 1.07
+  and 1.15.
+  - The largest relative deviation is 9.3e-15, over ten textures: P-H, P-U, T2(0), B(0), A(0.5), B(0.5), T2(0.023),
+    A(0.375), A(0.3125), A(0.296875).
+  - This extends A1's cross-check (D5 and C4 only) to "spread", the lower competitor of every flat or misaligned
+    texture, and to the sextet.
+  - E and E_decuplet are mixed (10 + 6), and the single-Casimir identity does not apply to them.
+
+
+N2: TO REVIEW (second pass)
+
+(First-pass placeholder, kept as written; the list below is worked through in the SECOND PASS section at the end.)
+This is a placeholder: N2 was not reviewed in this pass. When the N2 additions arrive I will check:
+- Q1i: P-H with n_RK4 = 4 at 1.07 against the one-family referee's r7 (Q_D5, Q_C4, u, g(w), yM(w)/yM, m0^2, d2, V_D5,
+  V_C4 on its ray), and n_RK4 = 2 against 4 for P-H and P-U. Already visible in e3f_engine_n2_run1/2/3/5: P-H Q_D5
+  +0.039455 / +0.039456, P-U +0.009043 / +0.009043.
+- Q1j: the kappa interpolation (direct flows at 1.05 and 1.09), for every texture with an N2 band.
+- The bidoublet's running mass. N2 uses u_phi m0^2 (F6), and u_phi < 0 at w: -0.34 (P-H), -0.15 (P-U), -0.12 (B(0)),
+  -0.18 (T2(0)). So phi = 0 is tachyonic wherever the tuned m0^2 > 0 (the one-family m11), now to a texture-dependent
+  degree.
+- The run Majorana spectrum yhat_j(w) and its factorisation residual (F6). N2 depends on the Dirac shape beyond c (S4),
+  so A3 does not cover it.
+- The N2 ray bands of P-H and P-U, and the kappa_ref-only N2 verdicts Q3 requires. Q3 requires them for every
+  record-class texture, since each either admits at N1 or has its N1 upper edge within 0.01 of kappa_ref. Then the N2
+  multi-starts and the labels the rule gives: a texture admitted at N1 and excluded at N2 is TREATMENT-DEPENDENT.
+  Resummation raises P-H's Q_D5(1.07) (one step +0.0220 -> +0.0395) but lowers P-U's (+0.0126 -> +0.0090).
+- Whether M1 and M2 carry over to N2: the fixed-coupling reading, the vector threshold with g4(w) and gR(w), and the
+  D5-scale convention.
+- A3's completed BAU scan with its multi-start tasks (e3f_a3_tasks_run1.json), and A4's completed grid.
+
+
+==========================================================================================================================
+SECOND PASS (19 Oct 2026, after all runs completed; NOTE.md of 16:15, E3F_FROZEN.txt with N9-N15 and A5-A6)
+==========================================================================================================================
+
+Reviewed in this pass:
+- E3F_FROZEN.txt N9-N15, A5 and A6. The first 20646 bytes still hash to 832f9955...1014.
+- e3f_engine_n2_run1-21 (run 4 STOPPED); e3f_q1_n2_run1.
+- e3f_bands_N2_R_run1/run2, _kref_run1, _alt_kref_run1, _direct_run1/run2.
+- e3f_multistart_run4 and run6 (run 5 FAILED, N14); e3f_a3_reduction_scan_run1; e3f_a4_map_run1.
+- e3f_summary_run3/run4; e3f_driver3-5 and e3f_stop_phaseE.ps1 with their logs; the new dev/ diffs.
+- The revised NOTE.md, including its sec. 12 dispositions of my first pass.
+New checks are r10-r14 (r14b) in working/referee_checks/, built on my own N2 potential (r_n2.py). Like r_common, it
+reads only the stored N2 flow output: the run H block and portal, u, g(w) and yhat(w).
+
+
+OVERALL ASSESSMENT (SECOND PASS)
+
+N2 was run as frozen, and the labels follow from the rule: the record texture is OUTSIDE, the class
+HIERARCHY-DEPENDENT. Both labels are robust: P-H is excluded, and B(0) admitted, under every variant I tried.
+- Q1i passes 4 of 4. I checked that it compares the one-family r7's NLL fields (m0_NLL, NLL_d2, V_D5, V_C4), not its LL
+  ones.
+- Q1j fails for P-H (3.6e-6 against 1e-6). N9 handles this correctly: the investigation, then direct flows at P-H's
+  edges, so that no cited number uses the failed interpolation (m19).
+- N9-N15 are honest; A5 and A6 are reported only.
+- My own N2 rebuild (r10) reproduces all 34 N2 ray-criteria evaluations to <= 1.6e-9, with every RC verdict identical
+  and a single tuning root at each:
+  - kappa_ref for all 14 record-class textures, in F5's and Q8's D5 scales;
+  - P-H's four direct edge flows;
+  - B(0)'s two A6 flows.
+
+The coordinator's five points:
+(1) The N2 kappa_ref verdicts and their m0^2 signs are as NOTE sec. 10 lists them (r10).
+    - m0^2 < 0 (no tachyon): B(0), B(0.5), T2(0.023), A(1), P-U.
+    - m0^2 > 0, with u_phi m0^2 = -6.0e-5 (A(0.5)), -9.8e-5 (A(0.375)) and -1.6e-6 (T2(0)); at Q8's scale -5.4e-6 for
+      T2(0).
+    - One omission: B(0)'s N2 margin (S10).
+(2) A5(b) changes only r_w.
+    - The code sets r_w = w/(sqrt8 g) and nothing else, and the flows do not depend on r_w.
+    - P-H and B(0) reproduce the frozen numbers exactly.
+    - My rebuild with only r_w changed reproduces all 14 alt-scale points. No path-A texture and not P-U admits at N2
+      with Q8's scale; B(0), B(0.5), T2(0) and T2(0.023) do.
+(3) P-H's direct-flow edges stand: RC fails at 1.0085, holds at 1.0105 and 1.0645, fails at 1.0665 (own rebuild).
+    - The interpolated band [1.0097, 1.0653] lies inside both brackets.
+    - The interpolated V_D5 - V(0) agrees with the direct flows to 4 digits.
+(4) B(0)'s A6 bracket [1.0765, 1.0805) stands, and the sec. 10 two-loop table's numbers check out against the band files
+    and e3f_slopes. But the tuned m0^2 turns positive at kappa ~ 1.0715, so most of the claimed N2 margin is tachyonic
+    in the bidoublet (S10).
+(5) Sec. 6 now states the mechanism correctly. Sec. 0 and sec. 9 state the readings correctly except for three points:
+    - the heading "What survives every reading" (S9);
+    - the BAU textures' convention dependence (S11);
+    - one new convention issue in N2 itself (M3).
+
+The basin-free searches find no competitor.
+- r11 (N2): A(0.5), A(0.375) and T2(0) at kappa_ref. A(0.5) and A(0.375) had 1/54 starts on D5's orbit in their N2
+  multi-starts.
+- r12 (N1): the three weakest A3 BAU admissions, H2-13, H2-9 and H2-10 (1-2/54 in run 6), with the potential assembled
+  from the engine tensors with my own weights; it equals A3's input to 2e-14.
+- On every sphere (r = 0.5-1.6 r_w) all 16 starts end on D5's orbit.
+
+My first-pass items are all disposed of as sec. 12 says. I spot-checked every one:
+- M1: secs. 0, 2, 5(b), 9, 10. M2: sec. 6 has the per-unit budget and r3's table, and sec. 10 the D5 scale.
+- S1-S5 and m1-m18 are in place.
+- A4's completed x = 0.45 and x = 1 grids now support m15's single-crossing assumption for those spectra (m24).
+
+
+MUST-FIX (SECOND PASS)
+
+M3. N2's D5 point is not at the heaviest heavy-neutrino mass, and the path-A treatment dependence rests on that.
+  Where.
+  - NOTE.md:116 (sec. 2: "The D5 point sits at the heaviest heavy-neutrino mass w (r_w = w/yhat_max, F5)").
+  - NOTE.md:55 (sec. 0: "On path A the edge s* moves with the treatment: (0.28125, 0.296875] at N1, (0.3125, 0.375] at
+    N2") and :252-253 (sec. 5).
+  - The two TREATMENT-DEPENDENT labels (NOTE.md:33; e3f_summary_run4).
+  - E3F_FROZEN.txt:97-98 (F5: "r_w = w/yhat_max (the heaviest heavy neutrino at w ...)") and :116 (F6: N2 "is r7
+    (Q1i)").
+  Why.
+  - The mismatch. In N2, e3f_bands.py takes r_w = w/yhat_max with the matching-scale yhat (Setup: fd['yhat_max']), as
+    the one-family r7 did, and Q1i requires reproducing r7. But N2's fermion loop uses the run yhat(w) (F6).
+    - So at N2 the heaviest heavy neutrino at D5 sits at (yhat_max(w)/yhat_max(mu0)) w, not at w. That is 0.925 w for
+      P-H, 0.928 w for B(0), 0.930 w for T2(0), 0.935-0.946 w on path A s = 0.25-0.375, 0.957 w for A(0.5), and 0.998-1.0
+      w for P-U and A(1) (r14).
+    - At N1 (yhat = yhat0) it sits at w. So the N1 -> N2 comparison also moves the D5 point by up to 7.5%.
+    - By M2 and r7, the D5 scale moves these edges by about their margins.
+  - r14 puts the heaviest RUN nu_R at w in N2 (r_w = w/yhat_max(w); flows, u, g(w) and wall unchanged; own potential,
+    ray criteria at the kappa_ref node). Four path-A verdicts flip from excluded to admitted:
+      A(0.25):     V_D5 - V(0) +3.2e-7 -> -3.8e-8
+      A(0.28125):  +1.8e-7 -> -2.1e-7
+      A(0.296875): +1.1e-7 -> -3.0e-7
+      A(0.3125):   +4.2e-8 -> -3.8e-7
+    - Every other verdict is unchanged. P-H and A(0.1) still exclude (P-H +1.04e-6 -> +8.8e-7).
+    - B(0)'s margin grows (-1.49e-6 -> -2.37e-6). T2(0)'s m0^2 turns negative (+9.3e-6 -> -1.1e-4), so its tachyon
+      disappears.
+  - Consequences under this convention:
+    - On path A the N2 edge s* lies in (0.1, 0.25], below N1's (0.28125, 0.296875]: the resummation widens the path-A
+      admissions instead of narrowing them.
+    - A(0.296875) and A(0.3125) then ADMIT in both treatments, and A(0.25) and A(0.28125) become TREATMENT-DEPENDENT.
+    - From r14b: P-H's N2 upper edge moves from [1.0645, 1.0665) to [1.0665, 1.07), so its N2 margin shrinks to
+      0-0.0035 and it still excludes. B(0)'s N2 edge stays in [1.0765, 1.0805).
+    - These are RC-only verdicts; I ran no multi-start under this convention.
+  Fix.
+  - The frozen labels stand: F6 ties N2 to r7's convention through Q1i.
+  - Say in secs. 2 and 10 that N2's D5 point is at yhat_max(w)/yhat_max(mu0) of w (0.92-1.00 by texture), unlike N1.
+  - Qualify sec. 0's "s* moves with the treatment" and the two TREATMENT-DEPENDENT labels as conditional on this
+    convention; under the run-scale D5 point the movement reverses.
+  - Report the run-scale N2 verdicts (r14, or an own rerun with multi-starts) as a reported reading, like A5(b).
+
+
+SHOULD-FIX (SECOND PASS)
+
+S9. The heading "What survives every reading is misalignment" (NOTE.md:67) overclaims.
+  Why. B(0.5), T2(0) and T2(0.023) fail the fixed-coupling reading (kappa_eff = 2.14, 1.13, 1.88; sec. 5(b) itself);
+  only B(0) survives every reading. The bullets beneath it are accurate, but the bold heading says the opposite. Sec. 9
+  (NOTE.md:432-435) phrases this correctly.
+  Fix. "What survives both treatments and both D5 scales is misalignment (B, T2); what survives every reading,
+  including a fixed coupling, is one heavy state misaligned with the top family (B(0))."
+
+S10. B(0)'s N2 margin is mostly tachyonic, and the tachyon item should say what it means.
+  Where. NOTE.md:69-74 (sec. 0), :228-231 (sec. 5), :434-435 (sec. 9), :490-497 (sec. 10).
+  Why.
+  - The tuned m0^2 for B(0) at N2 is -1.223e-4 at 1.07, +4.111e-4 at 1.0765 and +7.410e-4 at 1.0805 (r10). These are
+    nearly linear and cross zero at kappa ~ 1.0715.
+  - Above that the four phi components without a portal mass are tachyonic at D5 (u_phi m0^2 = -4.8e-5 at 1.0765). So
+    of the claimed ">= 0.0065", only about 0.0015 is tachyon-free.
+  - The tachyon matters physically because the bidoublet carries the Higgs. A negative mass^2 at w means a bidoublet vev
+    near w unless the declared bidoublet mass is retuned, which is the hierarchy tuning that sec. 10 already places
+    outside the arena.
+  - Its effect on the ray margins is small. An [A] estimate with the tree spectral phi^4 coupling along the no-portal
+    column (lambda = g^2 rho_D; rho_D = 1/3 for B(0), 1 for the A textures):
+    - phi condensation would deepen D5 by mu^4/(4 lambda) and the symmetric point by twice that (all 8 components);
+    - this shifts V_D5 - V(0) by about +6e-9 for B(0) at 1.0765 and +8e-9 for A(0.375) at kappa_ref, about 4% of their
+      margins, and 0.5% for A(0.5).
+  Fix.
+  - Give the tachyon onset (kappa ~ 1.0715, linear in m0^2 between the A6 flows) wherever B(0)'s N2 margin is quoted.
+  - Add one sentence on the Higgs-mass reading and the small estimated effect.
+
+S11. Sec. 9's BAU sentence is partly wrong about which conventions matter.
+  Where. NOTE.md:438-441 ("Being spread and only partly misaligned, they depend on the conventions above"); sec. 7.
+  Why.
+  - r13 rebuilds A3's 13 N1 admissions from the engine tensors with my own weights. It reproduces A3's m0^2 to <= 1e-9
+    and its upper edges to within the bisection.
+  - With Q8's D5 scale all 13 still pass the ray criteria at kappa_ref; their upper edges fall by 0.0007-0.0027. Their
+    fhat_max is 0.87-0.96, so r_w barely changes.
+  - Only the fixed-coupling reading removes them, and none has an N2 verdict. Their F5 margins are 0.0013-0.0141; 12 of
+    13 are inside a yardstick of ~0.0064/rho_M (0.0074-0.0102 for their rho_M, by e3f_slopes' scaling), all but H1-2
+    (0.014).
+  Fix. "They survive Q8's D5 scale at N1 (r13), fail the fixed-coupling reading, have no N2 verdict, and all but one
+  admit by less than the two-loop yardstick."
+
+
+MINOR (SECOND PASS)
+
+m19. Q1j and the rule. E3F_FROZEN.txt:212 says that if Q1 fails the verdict is VALIDATION-FAILED until investigated.
+     N9 is that investigation, and its remedy keeps the failed interpolation out of every cited number. Say so in one
+     clause in sec. 3. The three P-H tasks of multi-start run 4 (lo+0.003, mid, hi-0.003) ran on the failed
+     interpolation; they confirm an uncited band, which sec. 5 should say where it counts "14 of 14".
+m20. The N2 bracket s* in (0.3125, 0.375] (NOTE.md:252-253; |ds| = 0.0625) was not bisected, since Q3's bisection is N1
+     only. Label it unbisected.
+m21. NOTE.md:64-65 says "The spread admissions then shrink to <= 0.002 at N1". With Q8's scale A(0.375) sits at its edge
+     (0.000), A(0.3125) and A(0.296875) are excluded, and B(0.5) and T2(0.023), which are spread and misaligned, keep
+     0.012 and 0.010. Define "spread" once: path A and P-U/A(1), where the Dirac coupling sits on the heaviest state.
+m22. NOTE.md:34 says "Every admission is multi-start confirmed in both treatments". At N2, A(0.5) and A(0.375) have 1/54
+     starts on D5's orbit, and in A3 nine admissions have 1-2/54. Cite r11 (N2) and r12 (A3, 3 of 9), basin-free with no
+     competitor, next to the counts; sec. 10's NOTE.md:454-455 list likewise.
+m23. NOTE.md:116 holds at N1 only (M3).
+m24. A4's completed grids at x = 0.45 (edges 1.0850 -> 1.0709 over c = 0.17-0.83) and x = 1 (1.0928 -> 1.0853) are
+     monotone and above 1.07 throughout. For those spectra "every allowed c" is now shown by the grid, not only inferred
+     from the two ends (NOTE.md:346-350).
+
+
+INDEPENDENT CHECKS (SECOND PASS; working/referee_checks/)
+
+r_n2.py: my own N2 potential, on rays and on the full arena, built on r_common's conventions.
+  - Inputs from the test: the stored N2 H block and portal; u = (u10, u6, uphi), g(w) and yhat(w) from
+    e3f_engine_n2_run*.json.
+  - Vectors with g4(w) and gR(w); fermions with yhat(w); the wall with the matching-scale yhat; the bidoublet at
+    uphi m0^2 + eig K_phi.
+
+r10_n2_rebuild.py. PASS.
+  - Covers 34 points: kappa_ref for 14 textures in both D5 scales, P-H's 4 direct flows and B(0)'s 2.
+  - m0^2, d2, V_D5, V(0), V_D5 - V(0) and all seven ray minima agree with E3F's band files to <= 1.6e-9; RC agrees at
+    every point, with one tuning root each.
+  - Gives each point's u_phi m0^2 and its sign (the S10 numbers).
+
+r11_n2_sphere_search.py: N2 fixed-T search at kappa_ref (gradient against central differences <= 1.1e-10; full-arena V
+  at D5 equals the ray value to <= 2e-15). PASS.
+  - Runs: A(0.5) (run 1), A(0.375) (run 2), T2(0) (run 3).
+  - 16/16 starts end on D5's orbit on every sphere, and the D5 ray value is >= V_D5 on each sphere.
+
+r12_a3_sphere_search.py: N1 fixed-T search for A3's BAU-H2-13, H2-9 and H2-10. PASS.
+  - The potential is built from the engine tensors with my own (rho_M, c) weights. It matches A3's multi-start input:
+    LH to 1.8e-14, the portal exactly, u to 1e-16, m0^2 to all printed digits.
+  - 16/16 starts end on D5's orbit on every sphere.
+
+r13_a3_d5_scale.py: A3's 13 admissions rebuilt (RC, m0^2 <= 1e-9 against A3, upper edges within the bisection). With
+  Q8's D5 scale, 13 of 13 still pass the ray criteria at kappa_ref (S11).
+
+r14_n2_run_d5_scale.py and r14b_run_scale_edges.py: N2 with the heaviest RUN nu_R at w.
+  - Four path-A verdicts flip to admitted (M3).
+  - P-H's N2 upper edge moves to [1.0665, 1.07); B(0)'s edge stays in [1.0765, 1.0805), with a larger margin at 1.0765
+    (-5.9e-7 against -1.5e-7).
+
+
+==========================================================================================================================
+THIRD PASS (dispositions check; 19 Oct 2026; NOTE.md of 16:43, E3F_FROZEN.txt of 16:35 with A7, A7 outputs of 16:36)
+==========================================================================================================================
+
+Result: no open MUST-FIX and no open SHOULD-FIX. Three new MINOR items (m25-m27); none touches a label or a verdict.
+E3F_FROZEN.txt's first 20646 bytes still hash to 832f9955...1014.
+
+Dispositions against my second-pass items
+- M3: closed, and it says what I meant.
+  - Sec. 2 (NOTE.md:131-135) gives N2's D5 point by texture, as r14 has it (0.925 w for P-H up to 1.0 w for A(1)).
+  - Sec. 0 (:37, :60-64) and sec. 5 (:272-276) make the N1 -> N2 shift of s* and the two TREATMENT-DEPENDENT labels
+    conditional on that convention, mark the N2 bracket unbisected, and state the reversal (s* in (0.1, 0.25] at the
+    run-scale point).
+  - Sec. 10 (:514-521) keeps the frozen labels and gives the A7 verdicts, with P-H's edge in [1.0665, 1.07) and
+    B(0)'s in [1.0765, 1.0805).
+- S9: closed. The sec. 0 heading (:79-80) is split as I proposed. "All three D5 points" in place of my "both D5 scales"
+  is right: at N1 the run-scale point is F5's, and the sec. 8 table (:423-436) has B and T2 inside at every point in
+  both treatments.
+- S10: applied (sec. 0 :81-84 and :87-88; sec. 9 :484-486; sec. 10 :551-567, with the onset, the Higgs-mass reading
+  and the 4% estimate). One nuance remains (m26).
+- S11: closed. Sec. 7 (:399-402) and sec. 9 (:490-492) carry the sentence I proposed.
+- m19 (:192-193, :254-256), m20 (:60, :273-274), m21 (:56-57, :74-76), m22 (:36, :259-264, :388-390, and :504-507,
+  which states the coverage exactly, "except six of A3's nine"), m23 (:131) and m24 (:367, :372-373) are in place.
+  m27 adds one clause to m22.
+
+A7 against r14 and r14b
+- e3f_bands_N2_R_kref_runscale_run1 agrees with r14 to the printed digits on all 14 textures, in RC, m0^2 and
+  V_D5 - V(0). For example, A(0.25) gives -3.764e-8 with m0^2 +4.880e-4 in both, and P-H +8.806e-7 in both.
+- e3f_bands_N2_R_direct_runscale_run1 and run2 agree with r14b on the six direct flows. P-H at 1.0645, 1.0665 and 1.07
+  gives RC True, True, False; B(0) at 1.07, 1.0765 and 1.0805 gives True, True, False.
+- dev/e3f_bands_diff_run_scale.txt changes only r_w (to w/max yhat(w)). It asserts N2 without ALT and writes no
+  multi-start files.
+- The m0^2 signs quoted in sec. 0 (:87-88) and sec. 10 (:555-559) match the N2 kappa_ref runs at all three D5 points.
+  At the run-scale point they are positive on path A for s = 0.25-0.5, and negative for B(0), B(0.5), T2(0), T2(0.023),
+  A(1) and P-U.
+
+MINOR (THIRD PASS)
+
+m25. E3F_FROZEN.txt:342 dates A7 "19 Oct, 16:45". But the file was last written at 16:35:14, and A7's three runs ran
+     from about 16:35:28 to 16:36:37 (output mtimes 16:36:02, 16:36:26 and 16:36:37). So A7 was registered before its
+     runs, as sec. 11 (NOTE.md:597) says, but its time label postdates them. Correct the label.
+m26. B(0)'s tachyon onset, kappa ~ 1.0715, holds at the frozen N2 point only.
+     - At the run-scale point m0^2 is -2.682e-4 at 1.07, +3.412e-4 at 1.0765 and +7.180e-4 at 1.0805 (A7 run 2 and
+       r14b). That is nearly linear and crosses zero at kappa ~ 1.0729, so about 0.003 of the margin is tachyon-free
+       there.
+     - NOTE.md:81-84 gives the onset straight after "under both N2 D5-point conventions (A6, A7)", so it reads as if it
+       held for both. Add "(frozen point; about 1.0729 at the run-scale point)" there, at :485-486 and at :560-561.
+     - Sec. 5's B(0) edge (:246-249) has no pointer to the onset; one clause would complete S10's "wherever".
+m27. NOTE.md:36 cites r6 and r11 for the low-start decisions but not r12, while :66-68 counts A3's 13 as multi-start
+     confirmed. Adding "r12 on three of A3's nine" would match :504-507.

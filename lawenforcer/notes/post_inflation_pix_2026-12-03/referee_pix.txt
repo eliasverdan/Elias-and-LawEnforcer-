@@ -1,0 +1,210 @@
+REFEREE REPORT - SCOPING PIX (after-inflation fate of D5 along the light doublet, case A, one potential), 3 Dec 2026
+Independent referee (agent). Files reviewed: PROTOCOL_PIX.txt, PIX_FREEZE_WITNESS.txt, DEVIATIONS_PIX.txt, freeze_pix.py,
+pix.py, pix_run2.py, pix_selftest_copy.py (diff only), run-1 and run-2 logs and parts, pix_output.json, pix_summary_output.txt,
+pix_diag_tspread_output.txt, REPORT_PIX.txt. Record read: DISPOSITIONS_SMR + referee_smr.txt, DISPOSITIONS_HSL, DISPOSITIONS_IHR
+(F2, F8), IH-R referee's ref_ihr_partA.py / ref_ihr_dtau.py (definition of L_tau), ih_sm_lib.py, vc_common.py.
+Own code: referee_pix/ (outputs next to each script; nothing written outside referee_pix/ and this file).
+ - ref_valley.py            own valley / Hessian / HSL-construction check on Check VC's engine (x = 1)
+ - ref_spread.py            own background + own Bunch-Davies solver (E, T models; de Sitter)
+ - ref_osc.py               first, crude version of the next check (superseded; its 'avg' low-pass comparator lags)
+ - ref_osc2.py              own linear k = 0 mode in the exact oscillating background (E, T models) vs PIX's averaged model
+ - ref_oscbug.py            diagnosis of the osc branch's 'fell within 0.21 e-folds'
+ - ref_osc_fixed.py         PIX's osc reading with that fault repaired (PIX's own V_U and h_crit; only mu^2 changed)
+ - ref_cell.py              cells PIX did not run (F2 readings ii/iii at T_RH = 1e11 and the ceiling; alpha_th = 0.01)
+ - ref_v1.py                continuation of V1-'safe' patches without any safe break
+ - ref_thermal.py           origin of C6's X/SM thermal-mass ratio
+ref_cell, ref_v1, ref_osc_fixed and ref_thermal import PIX's V_U objects read-only (they test PIX's model, not my own);
+ref_valley, ref_spread, ref_osc2 are independent of PIX's code.
+
+VERDICT: SOUND WITH CORRECTIONS
+ - Freeze clean, hashes match, the code does what the protocol says, the word PIX-SURVIVES follows from the frozen rule on
+   run 2, and V1 is a legitimate repair of a misfire (checked dynamically). The word is ROBUST: RI_k1 under TD survives at
+   T_RH = 1e11 and at the ceiling at both ends of the window under every F2 reading, under alpha_th = 0.01 and under the
+   (repaired) oscillating-R reading, and those two T_RH values are adjacent in the frozen list.
+ - But the REPORT's central quantitative claim - "survives for T_RH >= 1e10 GeV under delayed thermalisation" - does not
+   hold: the 1e10 cells (margins +17 to +38) fail under the F2 reading I find consistent (ii), under alpha_th = 0.01, and
+   under the repaired osc reading. The defensible statement is T_RH >~ 1e11 GeV (lower edge between 1e10 and 1e11) up to the
+   T_sp ceiling 2.5-2.6e11 GeV: a window of a factor ~2.5, not ~25.
+ - The osc branch's "unresolved fault" is a NaN (log of a negative mu^2), not physics; repaired, there is no tachyonic
+   resonance, but h_crit drops 5-9 %.
+ - The HSL M1 finding is right about the valley's end and wrong if read as withdrawing M1's main statement.
+
+====================================================================================================================
+MUST
+====================================================================================================================
+M1 F2 in case A: reading (i) is not the consistent one; (ii) is. The central TD lower edge moves from 1e10 to (1e10, 1e11).
+   - IH-R's own cross-check (DISPOSITIONS_IHR F2: "running the fields instead (K/2B = 1.1636 against 1.2168 as run) gives
+     the same +0.0094") identifies F2 physically. Numbers: F2_i = L_tau tau_hh + (-L_tau (K/2B) tau_s/s) = +0.0017 + 0.0077;
+     the field-running route gives Delta(K/2B)/6 = 0.0532/6 = +0.0089 plus the same tau_hh piece. So the tau_s piece IS
+     the field running of s acting on the triplet's TREE curvature term (1/6) s^2 R/2, entering through K/2B. In case A that
+     term is absent (xi_t = 0), and the explicit scale dependence it compensated (vector + fermion R-part along s, L_vf's
+     s-part, and now also the triplet scalar loops) is instead compensated by the running of xi_t itself
+     (beta_xi_t = (xi_t - 1/6)(...) != 0 at xi_t = 0). With xi_t a running coupling that is zero at the vacuum's improved
+     scale, d/dy[xi_t(tau(y)) R s^2/2 + R L(y; tau(y))] has no tau_s term left: F2_A = L_tau tau_hh = +0.0017 (reading ii,
+     = DISPOSITIONS_SMR S1's reading). PROTOCOL 2.1's argument for (i) ("both L_tau terms are not curvature couplings of the
+     triplet, so both survive") keeps the vector+fermion tau_s term while cancelling only the scalar one - inconsistent:
+     both are compensated by the same xi_t running, or (reading iii, xi_t held at 0 at all scales, not RG-consistent)
+     neither is.
+   - Consequence (central xi_eff 0.1567 instead of 0.1644 at k = 1). PIX's own rows: TD 1e10 FAILS at every H_* (u 101 / 97 /
+     91 / 88). My runs of the cells PIX did not run (ref_cell.py, PIX's V_U, reading ii):
+       TD 1e11:  H_* 0.3468 u 373.4 (margin +193.7), 0.4515 u 329.7 (+149.6);  TD ceiling: 0.4515 u 567.5 (+385.9).
+     Reading (iii) (xi 0.1457): TD 1e11 +39.7 (0.3468), +8.9 (0.4515); ceiling +257.9 / +180.5.
+     So the word survives every reading (1e11 and ceiling adjacent), but under (ii) and (iii) the central region is
+     T_RH in (1e10..1e11, 2.5e11) GeV.
+   - Required: REPORT one-sentence summary, s.2.5, s.4 'Readings', s.5 region map and s.8: give (ii) as the consistent
+     reading (or at least not (i) as central), state that the 1e10 survival depends on it, and add the 1e11/ceiling rows
+     above. PROTOCOL 2.1's reasoning for (i) should be marked as superseded in DISPOSITIONS.
+
+M2 The osc reading's "unresolved fault" is diagnosed: a NaN, not physics. Repaired, it moves h_crit by 5-9 % and flips the
+   1e10 cells; there is no tachyonic resonance.
+   - Fault (ref_oscbug.py): UV.vsm sets mu^2 = h^2 + R + T^2; in the exact background R = (4V - phidot^2)/M_P^2 reaches
+     -6 H^2 (R first < 0 at N = 0.2232 at H_* = 0.4515; min -0.061 m_R^2 over N <= 3), so mu^2 < 0, log(mu^2) = NaN,
+     V_U'(h) = NaN at h = 1e9, 1e12, 1e13 GeV; run_post treats non-finite h as 'fell'. That is exactly the logged exits at
+     N = 0.194-0.225 for every h0. (The protocol's mu^2 prescription is undefined for R < 0: a design gap of the osc reading.)
+   - Repaired (ref_osc_fixed.py: only mu^2 = h^2 + |R| + T^2; PIX's own V_U, background, h_crit, survival; its averaged rows
+     reproduce PIX's to 4 digits):
+       RI_k1 H_* 0.42:   TD 1e10 osc h_crit 0.3918 m_R, u 169.5, margin -7.5 (averaged 0.4227, +20.2)
+                         TD 1e11 osc 0.6528, u 470.5, +290.2 (averaged 0.6968, +355.6)
+                         TI 1e10 osc 0.7121, u 559.8, +381.6 (averaged 0.7518, +445.8)
+                         T0      osc 0.3052, u 102.8, -69.0 (averaged 0.3329, -49.7)
+       RI_k1 H_* 0.4515: TD 1e10 osc 0.4004, u 167.0, -10.2 (averaged 0.4320, +17.1)
+   - Floquet / mode check (own code, ref_osc2.py): k = 0 light-Higgs mode with xi = 0.165 in the exact E-model
+     (alpha 1.019, 1.865; m_phi/H_end 4.1, 3.6) and T-model (alpha 0.933, 1.627; m_phi/H_end 2.5, 2.3) backgrounds. R/H^2
+     oscillates in [-6, +12] and is negative 39 % of the time, yet ln|h| follows PIX's averaged model (H = H_end e^-1.5N,
+     R = 3H^2, h'/h(0) = -1) to <= 0.02 over 5 e-folds in all four (exact -4.857 vs averaged -4.838 at N = 5). Resonance
+     parameter q ~ xi |dR| / (4 m_phi^2) ~ 0.03-0.07: no tachyonic resonance, as SMR's referee found. (A comparison with
+     R = 3H^2 on the EXACT H(t) is misleading - its early transient nearly cancels the slow root and h crosses zero; I
+     note it only so nobody repeats it.) The 5-9 % shift in the full run is therefore from the non-linear potential and
+     the exact H(t) of the first e-folds, not from resonance.
+   - Required: replace REPORT s.4 'osc' paragraph and DEVIATIONS V2's last sentence by this diagnosis; state that under the
+     oscillating background the TD 1e10 cells fail (margins -7 to -10) while 1e11 survives (+290).
+
+M3 HSL M1: PIX's valley construction is the right one, but the REPORT must not call M1 an artefact wholesale.
+   Own check on Check VC's engine, x = 1, convention F, R = T = 0 (ref_valley.py):
+   - V on the 4-plet-held valley depends only on |h_L4|: for n = y_light and two random unit vectors in L4 the valleys agree
+     to <= 1.4e-3 of dV up to a = 0.8 m_R. Quartic 4 dV/a^4 = -0.00464 (a 0.02), -0.00559 (0.1), -0.00672 (0.3), -0.00761
+     (0.5), -0.00873 (0.8): PIX's D3 (-0.0049, -0.0057, -0.0067, -0.0075) reproduced; |d|^2 - a^2 <= 2e-7.
+   - Transverse stability: the 14 free coordinates' Hessian at the valley point is positive (lowest +0.1427 / +0.1409 /
+     +0.1313 m_R^2 at a = 0.05 / 0.2 / 0.5): a true constrained minimum. The full 18 x 18 Hessian has exactly four negative
+     levels, all inside L4 (weights 0.98-1.00): the radial V''(a) and three degenerate levels equal to (dV/da)/a
+     (-1.32e-5 / -2.59e-4 / -2.04e-3 vs (dV/da)/a = -1.324e-5 / -2.590e-4 / -2.037e-3). These three are the radial
+     descent seen in Cartesian coordinates (moving along e2..e4 raises |h| at second order), not an independent direction.
+   - HSL's construction (only y_light . y = 0.1 held, 17 free) started at the valley point: exactly symmetric start and a
+     1e-6 nudge stay put; a 1e-3 nudge in the other three light components runs to the doublet point (dV -0.7867,
+     |h_L4| 2.36, |d| 4.01, s 0). So the "fall" is a real descent direction - the light direction itself, |h| growing -
+     and its onset in a is set by how the symmetric saddle is broken (noise), not by an end of the valley.
+   - Hence: (a) for a homogeneous patch whose light amplitude is a 4-vector of length a, the 4-plet-held valley (= |h|
+     held) with the heavy coordinates adiabatic is the physically relevant valley, and D5's valley at x = 1 does not end
+     below 1.5 m_R; PIX is right there, and SMR's REPORT 3.3 / referee_smr M3 "turns over toward the doublet point at
+     a ~ 0.3" are likewise statements about the construction. (b) HSL M1's first statement STANDS: at fixed couplings,
+     x = 1, D5 is a degenerate saddle along the light doublet (massless, negative quartic, no barrier); a patch released
+     anywhere on the valley rolls to larger |h| and on to the doublet phase unless curvature/thermal terms hold it - which
+     is exactly what V_U (with the record's RG-improved quartic and barrier at h_bar ~ 6e11 GeV) and PIX's 'fell' model.
+   - Required: REPORT s.2.1 and s.8 should read "HSL M1's 'valley falls to the doublet point by a = 0.3' is the radial
+     instability seen through a one-component constraint; the valley at fixed |h| is smooth to 1.5 m_R; M1's 'degenerate
+     saddle at fixed couplings' stands".
+
+====================================================================================================================
+SHOULD
+====================================================================================================================
+S1 V1 (run 2's amplitude 'safe' criterion) is a legitimate fix of a misfire; checked, not just argued.
+   - The frozen test (E < V_bar with E including the thermal/curvature energy) cannot fire for a patch oscillating in a
+     thermal or curvature well whose energy exceeds the flat V_bar; those patches hit the guard and counted as lost
+     (biased toward failure). Run-1 vs run-2 cells: every cell whose run-1 bisection had no 'stuck' agrees exactly
+     (h_crit to 4 digits, 41 cells); only the 'stuck' cells moved, all upward (e.g. RI_k1 TI 1e9: 0.4368 -> 0.4561 / 0.4713,
+     0.4713 -> 0.4764; RI_k0.5 T0 0.0461 -> 0.0625).
+   - Dynamic check (ref_v1.py; PIX's V_U; no safe break; h0 = 0.98 h_crit): RI_k1 0.42 TD 1e10, RI_k1 0.42 TI 1e10,
+     RI_k1 0.4515 TD ceiling, RI_k1 0.3468 TI 1e11, RI_k2 0.4515 TD 1e10. V1 fires at N = 4.5-5.0; afterwards max|h| per chunk
+     falls monotonically (largest 0.30-0.34 h_bar right after the trigger, 3e-4 to 2e-2 h_bar by N = 8-9.75, where the wall
+     budget stopped); no exit. At 1.02 h_crit the patch falls (N 4.5), as the bisection says. Physics: during matter-
+     dominated reheating T/H = (Gamma M_P^2 / H^3)^1/4 grows, so the well's frequency stays >> H (adiabatic) and A ~ a^-1.3;
+     A/T falls, so the patch stays in the quadratic part of the thermal well. The guard 300 -> 120 s can only bias toward
+     failure; run 2 logged no 'stuck'.
+   - The fix was written after seeing run-1 partial cells (disclosed) and moves results toward survival, but it corrects a
+     misclassification of the same direction; it does not touch the word's logic. Add to DEVIATIONS the condition under
+     which V1 is valid (well frequency >> H at the trigger) and this evidence.
+   - V2 is not selective for the word (the word needs only RI_k1 TD, which ran completely). It is selective for readings:
+     the readings that could cut against the label (T-model h_crit, F2 ii/iii at 1e11/ceiling) were the ones dropped. The
+     F2 cells are now run (M1). The T-model h_crit is still not run; its m_phi/H_end is 2.3-2.5 and H_end/H_* 0.33-0.42
+     (my linear mode check finds no resonance there either, M2), so I expect no change of the word, but it is unrun.
+
+S2 The TD lower edge is set by the thermalisation estimate, and the REPORT should say how strongly. alpha_th = 0.01 instead
+   of 0.03 (rate /9), RI_k1 H_* 0.4515 (ref_cell.py): TD 1e10 FAILS (u 149.8, -27.2); TD 1e11 +177.0; ceiling +370.0.
+   Combined pessimistic choices: reading (ii) + alpha 0.01 at 1e11: u 204.4, +24.8; reading (iii) + alpha 0.01 at the
+   ceiling: u 205.6, +25.0. So the word survives each single pessimistic choice and the pairs tried, but thinly at 1e11.
+   Three independent ~10-15 % effects (F2 reading, alpha_th, oscillating background) each remove the 1e10 cells; their
+   combination at 1e11 was not run and could remove 1e11 at the window's upper H_* (then the word would rest on 1e11 at
+   lower H_* and the ceiling). State this.
+
+S3 C6's thermal ratio 0.67-0.70 is an evaluation artefact; the like-for-like ratio is 0.87-0.92.
+   XTab.DVT clips a to the table's first node (0.004 m_R = 1.8e11 GeV), so "a = 1e-5" is evaluated at h = 1.8e11 where
+   m/T ~ 0.5 at T = 1e11 (Boltzmann-suppressed), while SMR's SM term is evaluated at h = 4.5e8. Like with like
+   (ref_thermal_output.txt, RI_k1): a = 0.004, T = 1e11: X 0.0928 vs SM 0.1062 (0.874); T = 1e12: 0.1132 vs 0.1255 (0.902);
+   a = 0.01, T = 1e11: 0.908 (k = 1/2, 2: 0.855-0.922). So P5's intended quantity lies in [0.8, 1.5] (MISS as scored, as
+   written, is fine; the REPORT's reading "X's thermal mass is 0.67-0.70 of the SM one" is not). The residual ~0.9 is
+   couplings at x m_R vs running. Side effect: for h < 1.8e11 GeV and T <~ 2e11 GeV the node clipping underestimates the
+   thermal mass (conservative for survival). At T = 1e13 GeV the ratio is 0.65-0.85 (k-dependent): real (X's couplings
+   and heavy states), worth one line.
+
+S4 An unquantified construction band of the size of the 1e10 margins. W is built from the X valley at R != 0 with only
+   the TREE curvature term; the heavy states' curved one-loop R-terms (vector + fermion, and the case-A scalar ones) enter
+   only through xi_eff's thresholds fixed at D5 (a = 0). Their variation along the valley at a = 0.3-0.9 m_R, where the
+   decision is made (heavy doublets at 0.38-0.75 m_R, s falling from 2.98 to ~2.85), is not computed; delta_vf itself is
+   -0.012, and Delta xi ~ 0.008 is what moves the 1e10 cells across. No double counting found (checked: SM thermal not
+   added; R a^2/12 removed from W; Q_X subtracts X's light quartic with its log; W -> 0 as a^6 below the grid by the
+   q (a/a_first)^2 continuation; curvature counted once). Add the band to s.7.
+
+S5 Window narrowness and the K1 consequence. With M1/M2/S2 the case-A history needs T_RH in roughly (1e10..1e11, 2.6e11)
+   GeV with delayed thermalisation (TI: from 5.6e8). REPORT s.8's "T_RH >~ 1e10 GeV (TD) up to T_sp's 2.5e11" should be
+   changed accordingly, and the leptogenesis-producer requirement (DISPOSITIONS_SMR S4) quoted against that window.
+
+====================================================================================================================
+MINOR
+====================================================================================================================
+m1 Run-2 worker logs print "tag run1" (TAG is derived from FROZEN_PREFIX) although the script hash is bc7d6082...; the
+   hash is what identifies the run. Cosmetic; say so in DEVIATIONS V1.
+m2 Patch count e^{3 N_obs} counts Hubble patches at the END with N_obs measured from H_*; the true count is smaller by
+   (H_end/H_*)^3 ~ e^-2.3..-2.6 (conservative by ~2.5 in the margin). One line.
+m3 The patch's initial velocity uses the smallest-x mode's h'/h (-0.968); the variance-weighted Cov(h, h')/Var(h) is -0.992
+   (own spread code): PIX's choice is very slightly conservative.
+m4 C6 / P2: the W first-node shift of the flat barrier (-0.6 to -2.7 %) is correctly explained; fine.
+m5 REPORT s.4 SH: "u_SH/u_BD ~ 1.2-240" - fine, but SH counts sub-horizon-at-exit modes as absent; it is an upper bound
+   on survival, as the report says.
+m6 K1 low-scale history (Q4): numbers reproduced from pix_output.json (sigma_BD 3.7-4.1e8 GeV = 0.115 H_end; h_crit
+   2.2e11-1.29e12 GeV, all >= h_bar; u 1.4e5-5.9e6). The conclusion is insensitive to every item above (needs u ~ 170;
+   even a 30 % lower xi or h_crit = h_bar/3 leaves u > 1e4). Correct GIVEN the field is at D5 (HSL: it is not reached),
+   as stated.
+
+====================================================================================================================
+CHECKS MADE (evidence)
+====================================================================================================================
+C-1 Freeze. PROTOCOL_PIX prefix (16628 bytes before the marker, no CR) sha256 eed1e4e8...de35b = witness; pix.py
+    0b0b5c59...b8b4 = witness and every run-1 log; pix_run2.py bc7d6082...38bf = DEVIATIONS and every run-2 log. diff
+    pix.py -> pix_run2.py is exactly the listed one (RUN2 marker, T_GUARD, part_name, the V1 line, run2_workers, driver
+    file names). pix_selftest_copy.py differs from pix.py only in FROZEN_PREFIX = None.
+C-2 Verdict. pix_output.json: PIX-SURVIVES, 163 cells, 83 surviving, central_H_pass = all four H_*; score() implements
+    PROTOCOL s.5 (T0 row stands for every T_RH; adjacency in the frozen list). RI_k1 TD rows: 1e8-1e9 fail (u 118-133),
+    1e10 +17.1..+38.2, 1e11 +336..+404, ceiling +634..+761. Word correct under the frozen rule, and robust (M1, M2, S2).
+C-3 Spread (own background and solver, ref_spread_output.txt): sigma_BD/H_end = 0.1148 (E, alpha 1.019/1.575/1.865; T
+    alpha 1.395: 0.1149) at xi 0.16437 vs PIX 0.1154 (0.5 %); de Sitter 0.1145 (xi 0.16437), 0.1187 (xi 0.155; SMR referee
+    0.118); tilt 1.945 (PIX 1.94). At xi 0.1457 (reading iii) 0.1272. The lag is small because H falls mainly in the last
+    e-fold (H(-1)/H_end 1.5, H(-3)/H_end 1.8-2.1): PIX's statement stands; P7's MISS is correct.
+C-4 Survival exponent: P(|h| > h_c) = e^-u (1 + u) for four real components with per-component variance sigma^2 - right;
+    margin u - ln(1+u) - 3 N_obs - right; N_obs formula = Planck 2018 eq. 47 with w = 0 - right (m2).
+C-5 Thermal history: TI = SMR's matter-dominated decay formula (T_max early, ~3e12 at N 0.39 for T_RH 1e10, included); TD
+    = thermalised fraction with Gamma_th = alpha^2 T (T/m_phi)^1/2 on the would-be temperature: an order-of-magnitude
+    estimate (S2). Ceiling T_RH(T_max = T_sp) 2.49-2.64e11 reproduced from the logs.
+C-6 V_U construction: read in full (UV, XTab, W, DVT, a_sp); see S3, S4. The X valley numbers at x = 1 reproduced
+    independently (M3). dlam_inf +0.0003 / -0.0057 / +0.0075 as reported; OFF reading's small effect at k = 1 follows.
+C-7 Q1's "no exit below 1.5 m_R" at x = 1: consistent with my transverse Hessian (positive to a = 0.8 at T = 0); the T > 0
+    rows were not re-run.
+C-8 Predictions: scored as written; P5 see S3; others agree with the outputs.
+
+Bottom line for the record: keep PIX-SURVIVES (frozen rule; robust to the F2 reading, alpha_th and the oscillating
+background). Change the reading: "with one potential from the SM barrier to the heavy states, the light Higgs at D5
+survives the end of inflation at the central matching for T_RH from ~1e11 GeV (between 1e10 and 1e11, set by xi_eff's
+F2 term, the thermalisation rate and the oscillating background, each ~10-15 % in u) up to the T_sp ceiling 2.5e11 GeV
+under delayed thermalisation (from ~6e8 GeV if thermalisation is instantaneous), and fails without a thermal bath. No heavy-
+state barrier or valley exit below 1.5 m_R; no tachyonic resonance. HSL M1's degenerate-saddle statement stands; its
+'fall by a = 0.3' is the radial instability seen through a one-component constraint." Nothing lowers the input count;
+T_RH becomes a narrow declared window.

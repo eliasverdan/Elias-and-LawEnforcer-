@@ -1,0 +1,21 @@
+HSL FREEZE WITNESS
+local time: 2026-12-02T20:17:13+01:00
+PROTOCOL_HSL.txt prefix (bytes before "---- END OF FROZEN PREFIX ----", LF) sha256: 9f197e2d18dfbe42fd1a867a92c2b1d790b807c23a2530df0b27fc4669f991b9
+hsl.py (as frozen, FROZEN_PREFIX set) sha256: 0ccc5454cd1aa60e325deab8270c67f1ea57ac23a75037cfc0e27837c6753be1
+
+DISCLOSURE (what ran before the freeze)
+- warm_cache.py (set-up only): builds Check VC's G bilinears for K1 at x = 1, 2, 0.5 into ./cache (started 19:33,
+  default BLAS threads; x = 0.5 still building at the freeze; the x05 worker waits for it). It prints no physics.
+  A copied Test-SP-riders K1 cache file did not match the key and was deleted unused.
+- hsl.py --sppoint f0330_s1000 --dry, twice (sp_dry_check_output.txt, sp_dry_check2_output.txt): loads Test SP's stand-in
+  and checks only that the strip point's cache key exists (2 BLAS threads: absent; 1 thread: present). No physics.
+  Consequence: strip-point processes run with 1 BLAS thread; own-cache workers load this folder's single G file per x
+  regardless of the bitwise key (thread-count differences), logging both keys.
+- Selftest attempts: run 1 (2 threads) missed the cache and was killed during the G build, before any control
+  (output deleted); run 2 (hsl_selftest_run2_output.txt): C1-C5 PASS, C6 FAIL (Verlet drift 1.5e-3 at DT = 0.125) ->
+  control-stage fix DT = 0.1 (SYM's), protocol s.2 Q2 and C6 edited accordingly before the freeze; run 3
+  (hsl_selftest_run3_output.txt): all six controls PASS. Run 2's C4 call printed the line-point masses at x = 1 for
+  xi_t = 0 (H = 0) and xi_t = 1/12, 1/6 (H = 0.1) and their races at H = 0.1 (seen before the freeze; they are control
+  by-products, the same numbers IFT's run already had for xi_t = 0).
+- After run 2 and before run 3: hsl.py gained the cache-wait/own-cache loader and the strip-point worker (infrastructure).
+  Protocol edits before the freeze: Q3 (b) added after finding Test SP's stored caches; P11 reworded; DT.

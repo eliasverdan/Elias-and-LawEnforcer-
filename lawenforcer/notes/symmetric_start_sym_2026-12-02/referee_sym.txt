@@ -1,0 +1,127 @@
+REFEREE REPORT: SCOPING SYM (K1 from a left-right-symmetric start), post-run referee, 2 Dec 2026 (complete)
+
+Read: PROTOCOL_SYM.txt, SYM_FREEZE_WITNESS.txt, sym.py, sym_selftest_run1_output.txt, sym_run1_output.txt,
+sym_output.json, REPORT_SYM.txt; VC's vc_common.py, vc_t.py T1, vc_t_x1_F_run2_output.txt, DISPOSITIONS_VC F3-F5;
+DISPOSITIONS_EDS M3, S-f. Referee code and outputs: referee_sym/ (ref_common.py, ref_static.py, ref_dyn.py,
+*_output.txt, *.json; G cache in referee_sym/cache). Nothing outside this folder was edited.
+Compute: VC's set-up took 53 min (machine shared with ift1.py); the checks themselves took about 15 min.
+
+OVERALL: SOUND WITH CORRECTIONS. The verdict SYM-TRAPS stands and is robust. 1 MUST, 5 SHOULD, 4 MINOR.
+
+1. CONTROLS AND FREEZE: SOUND
+ - The prefix sha256 recomputes to 22790602...d52a (14348 bytes, LF), as in the witness. The sym.py sha256 is
+   cd2aee20...8cc4, as in the witness and in sym_output.json. vc_common's sha (42aa55e7...) is unchanged, and the VC
+   folder's git status is clean.
+ - The selftest driver hash (11aabf84...) is REPRODUCED EXACTLY from the frozen sym.py by reverting only the five
+   disclosed constants (DT 0.05, N_MAX 2.5, K_OD (2,2,8,1), K_SO (2,2,6,1), OD_MAXEV 1600). Nothing else in the driver
+   changed between the selftest and the freeze.
+ - Independent re-run: joint re-tuning s 2.98337552, m_t^2 -0.2428280880, V_fv -0.31131115220. |V(mirror) - V(D5)|
+   is 1.9e-13 |V_fv|. Depth ratio 3.527059 (BFGS re-minimisation of VC's point). V is P-invariant to 3.7e-13. All
+   agree with SYM's C1-C4.
+ - MINOR m1: the protocol was last written 33 s after the selftest output (16:22:15 -> 16:22:48). This fits the
+   disclosed sample-size edit. Its earlier text cannot be reconstructed (the folder is untracked), so "no prediction
+   edited" rests on the disclosure alone.
+
+2. P ON X AND THE DOUBLET POINT'S P-EVEN REPRESENTATIVE (Q1): SOUND WITH CORRECTIONS
+ - Own construction from the field tensors (D_R <-> D_L; Phi -> Phi^dag; Sigma[i,j,al,a] -> conj Sigma[j,i,a,al]),
+   not from C.parity. It is identical to the engine's map (difference 0). It is an orthogonal involution and closes
+   on X (1.3e-17). It intertwines the gauge action correctly: P t_L P^T = t_R and P t_R P^T = t_L to 4e-16, and SU(4)
+   is unchanged to 4e-16. On the 16 doublet coordinates, P_X is exactly Phi -> Phi^dag and s15 -> s15^dag (1e-16).
+   Q1's dimensions (9 + 9, blocks 1+1, 4+4, 4+4) and P_X D5 = mirror are confirmed.
+ - Gauge-invariant test of the P-even representative. On X the Phi sector has one P-odd SU(2)_L x SU(2)_R invariant,
+   Im det Phi (det(U_L Phi U_R^dag) = det Phi, and P conjugates it). The Sigma invariants are 1e-11 here.
+     VC's representative:  det Phi = -4.02143 + 8e-9 i; singular values 2.00535, 2.00535; raw |Pi- y| = 3.48.
+     y_dp+ (own X+ min):   det Phi = -4.02143 + 0 i;    same singular values;                 |Pi- y| = 0.
+   The full 248-scalar, 21-vector and fermion spectra agree to 1.4e-10. Phi = c U with c^2 real (negative), and such
+   an orbit contains a P-fixed point (here c sigma_3-like, Hermitian). So VC's P-odd part IS pure SU(2) orientation.
+   The Hessian null space has dimension 3, equal to the rank of the in-X gauge tangents (3). (My projection residual
+   in ref_static.json is a QR-on-zero-columns coding slip in my own script and is not evidence either way.)
+ - SHOULD s1: replace "minimising on X+ reaches the same V" (equal V is not a proof of the same orbit) with the
+   invariant: Im det Phi = 0 at the doublet point, |Phi| proportional to a unitary, and the spectra are identical.
+
+3. Q2 STATIONARY POINTS: SOUND
+ - X-Hessian rebuilt from second differences of V alone (step 1e-3, no gradients):
+     y_dp+ (3.5271): even [2e-8, 2e-8, 0.281, ...]; odd [1.4e-8, 3.0471e-3, 0.2862, ...]. This is a local minimum on X.
+       SYM's numbers are reproduced to the 4th digit.
+     3.4502 X+ point: even all >= 0.274; odd [-2.9629e-3, 3 zeros, 0.2798, ...]. One P-odd tachyon, as reported.
+ - Added: the 3.4502 point is Phi = 1.98587 x identity (det Phi = +3.944). Its P-odd tachyon is exactly the phase of
+   det Phi (d Im det/de = 1.99, dA/de = 0). Following it (BFGS from +0.05 along it) ends at the doublet point
+   (det -4.021, real). So the two Phi points are the det > 0 and det < 0 sectors of one Phi = c U family.
+   P2c FAILED is scored correctly.
+ - MINOR m2: say this identification in the report. It explains the 3 zero modes and the b3 trajectories.
+
+4. Q3 DYNAMICS: SOUND WITH CORRECTIONS (1 MUST)
+ - Slow-roll failure: correct (|m^2|/H^2 ~ 5e7 at 3e9 GeV). Replacing it by y'' + 3h y' + grad V = 0 is right. The
+   overdamped rows are correctly demoted to basin geometry.
+ - Independent second-order runs (own semi-implicit damped Verlet, dt 0.05, own noise seeds, quench by BFGS, endpoints
+   classified by gauge invariants):
+     (a') origin + noise, h 0.0221, sigma(3e9)            -> doublet point (det -4.0085 real); max|A| 9e-12
+     (a') origin + noise, h 0.005 (4.4x less friction)    -> doublet point (det -4.0208);     max|A| 9e-12
+     line saddle s = s_L = 1.177, d = 0, noise sigma(1e12) -> doublet;  max|A| 0.079  (the report's "untested corner")
+     same, noise sigma(1e10), other seed                   -> doublet;  max|A| 0.087
+     Pi+ D5 (s = s_L = s0/2), P-even d = 1e-2, sigma(1e10) -> doublet;  max|A| 0.003
+     same + P-odd velocity 0.8 along (s - s_L)/sqrt2       -> doublet;  |A| reached 1.12 at t ~ 20 (towards the mirror)
+     (a') + the same velocity                              -> doublet;  max|A| 0.034
+   Every referee trajectory ends at the P-symmetric doublet point. The small-P-even start and the race corner, which
+   the brief asked about, are confirmed.
+ - The 'other' outcome of the (a) starts: the explanation is correct. V is even and P-invariant, so -P maps X- to
+   itself. The 3.4501 X- point is the X- copy of the 3.4502 point (Phi = i a sigma_3, det > 0). Its single unstable
+   direction lies in X+, which an exactly-zero P-even start never seeds.
+ - MUST M1: the report says "A stays 0 throughout" and "A P-symmetric start does not break left-right symmetry at
+   all"; it also calls the raw P-odd amplitude only "the gauge orientation ... not a left-right asymmetry". This is
+   wrong as stated. A covers only the triplets. Im det Phi is a gauge-invariant P-odd order parameter, and it does
+   break:
+     - (a') at h 0.0221: Im det Phi reached -3.9 with |det| ~ 4, i.e. arg det near -pi/2, maximal P breaking. It
+       lasted from t ~ 20 to t ~ 90 (~1.5 e-folds at this h) before relaxing to the real det < 0 point.
+     - Line start: 3.3-3.5. Velocity start: 4.2.
+   P is broken transiently in the Phi sector and restored at the endpoint. The end state and the verdict are
+   unchanged. Required fixes: correct the sentence; report max|Im det Phi| beside A; re-word the N_break paragraph
+   (part of the raw |Pi- y| growth there is real P breaking, not orientation). Consequence: EDS's "P breaks early"
+   is half-true in the Phi sector, but the breaking does not lead to D5, the mirror or walls.
+ - SHOULD s2 (the proxy): at 3e9 / 1e10 GeV the proxy's friction is 330x / 100x too large. In the physical regime the
+   field falls from V(0) ~ -0.004 with ~1.1 m_R^4 to dissipate. That is far above V(D5) = -0.31, so every basin is
+   energetically open for thousands of oscillations, and the endpoint becomes a weak-damping statistics question that
+   the proxy cannot answer. The homogeneous treatment also fails there (preheating, not modelled). One referee run at
+   4.4x less friction agrees with the proxy, but that is not the physical regime. Say this. Drop or qualify "It stays
+   there" and "within ~1e-3 to 5e-3 e-folds": that is the onset time, and settling at physical friction was not
+   computed.
+ - SHOULD s3 (effective samples): (a') uses the same unit draw NOISE[0] at every H. The growth from the origin is
+   linear, so the four (a') rows are one trajectory up to a time shift. Effective independent samples: (a) 1,
+   (a') 1, (b) 4.
+   The b3 class (all H, both methods) and the OD (a)/(a') classes were set by the QUENCH: moves of 5.4-5.7 m_R from
+   the 3.4502 saddle, and 3.5 m_R after the 800-evaluation cap. The verdict is still robust: the dynamics-decided
+   independent samples (b0-b2, a') all reach the doublet point, and so do the 7 referee runs.
+ - SHOULD s4: EDS S-f leaves the P-odd VELOCITIES free. SYM set all velocities to zero and does not list this as a
+   limit. Add it, citing the referee's two velocity runs (both trapped, one after |A| reached 1.12).
+ - MINOR m3: the 'doublet' tolerance (0.02 |V_dp|) separates the 3.4502 points by only 2.2 %. Classes should be
+   cross-checked by det Phi (the sign separates them cleanly).
+
+5. INTERPRETATION: SOUND WITH CORRECTIONS
+ - SYM-TRAPS is a property of K1's potential on X, not of the elliptic-dS start. Evidence:
+     - VC's own T1 on all of X, with no P restriction: 30/30 random starts and all D5_R + Phi starts reach the
+       doublet point.
+     - At the origin the triplet directions are STABLE (+4.1e-3 m_R^2) while all 16 doublet directions are
+       tachyonic (-0.24).
+     - The referee run whose velocity drove |A| to 1.12 (genuine left-right breaking towards the mirror) still fell
+       into the doublet basin.
+   Any start not already in D5's small basin ends there. The report half-says this ("VC's DOUBLET-DEEPER problem, now
+   as the generic outcome"), but the headline frames it as a failure of the EDS chain.
+ - SHOULD s5: state plainly that the outcome does not depend on the P-symmetric start; EDS's "P-odd values vanish"
+   condition changes nothing here.
+ - Limits: the report does say that X omits Sigma's other components, the full triplets, the sextet and other P-odd
+   directions.
+ - MINOR m4: cite DISPOSITIONS_VC F3 (the referee there found the deepest point convex off X at tree level in all
+   224 directions, and at one loop along the softest). That makes "a minimum in the full field space" likely, though
+   still not proved.
+ - "Getting to D5 would need something not in X" (xi > 1/6, thermal effects) is correctly hedged. The H-window
+   argument (doublets lifted only for h > 0.35, D5 lost above 0.22) checks against VC F16.
+
+6. VERDICT AND PREDICTIONS: SOUND
+ - Pools: overdamped 10/12 doublet; second order with proxies 15/18 doublet. D5 + mirror 0. Both pools exceed the
+   30 % threshold, so SYM-TRAPS is correct by s.5.
+ - Scoring is correct throughout:
+     P1a-d AS REGISTERED; P2a, P2b, P2d AS REGISTERED; P2c FAILED.
+     P3a, P3b, P3d, P3e, P3f AS REGISTERED; P3c FAILED as worded ((a) ends 'other').
+ - The verdict survives every referee variation tried (7/7 trajectories reach the doublet point).
+
+REQUIRED BEFORE THE RECORD CITES SYM: M1 (wording on P breaking, plus Im det Phi). s1-s5 recommended.

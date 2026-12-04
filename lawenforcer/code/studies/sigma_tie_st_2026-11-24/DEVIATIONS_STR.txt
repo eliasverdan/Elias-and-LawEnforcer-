@@ -1,0 +1,31 @@
+CHECK ST-R: DEVIATIONS from PROTOCOL_STR.txt (24 Nov 2026)
+
+D1 (written 24 Nov, before the controls and before any variant). The ORDER search is not exactly "Check ST's
+re-implementation" (protocol s.2): working/str_run.py's order() carries Check ST's diagnostic (DEVIATIONS_ST D1) inside
+it. An end that lies within 1e-9 of D5 in value and misses the D5 flag is continued from where it stopped with
+gtol 1e-14 and ftol 1e-22 before it is classified; both stops are stored (the row's first_stop). Starts, seeds and the
+first minimisation are unchanged. The flag OR is unaffected by construction (it is decided by the lowest value); the
+change only keeps a D5 end stopped early from being listed as "the lowest non-D5 end".
+
+D2 (written 24 Nov, after the controls and before any variant). Control STR-C1 FAILS AS FROZEN, on one of its three
+clauses.
+ - What happened: the re-written assembly at K1's boundary gives b' within 1.24e-13 of the stored rule (frozen
+   tolerance 1e-12: met) and rank 4 (met), but E_R6 within 3.73e-14 (frozen tolerance 1e-14: not met).
+ - Diagnosis (working/str_diag_c1.py, run with and without single-threaded BLAS; it writes nothing): the difference
+   is not a thread effect. Two runs of the same code differ from the stored E_R6 by 3.73e-14 and 3.16e-14, that is
+   by 1.3e-12 and 1.1e-12 of |E_R6| = 0.0290. The engine's rule is reproducible to about 1e-12 relative from one
+   process to another, not bit for bit. The tolerance 1e-14 was mine, set without measuring that, and was tighter
+   than the engine reproduces itself.
+ - The other controls pass: STR-C3 (da 9.8e-12), and STR-C2, where K1's record is recomputed on the REPRODUCED
+   direction (it differs from the stored one by 1e-13) and returns K1's M_h with dK1 and M_WR / m_R within the frozen
+   1e-6 GeV and 1e-9, with all six flags.
+ - Disposition: the control is reported as failed as frozen, and is not re-scored at another tolerance. No code was
+   changed. The variants are run: the labels turn on differences of 0.5 GeV and more, eleven orders of magnitude above
+   this. The referee is asked to rule on it.
+
+ Correction, 24 Nov, after the referee report (DISPOSITIONS_STR F6; the lines above are unchanged): the diagnosis
+ "not a thread effect ... two runs of the same code" is wrong. The two numbers are one single-threaded run (3.73e-14)
+ and one run with default threads (3.16e-14); I misread my own output. The engine is deterministic at a fixed BLAS
+ setting, and its own gljn4_rule.rule gives STR-C1's numbers bit for bit in the referee's three single-threaded
+ processes. The stored RULE_tied.json was written under another configuration. The disposition stands: the tolerance
+ was too tight, and the control is recorded as failed as frozen.

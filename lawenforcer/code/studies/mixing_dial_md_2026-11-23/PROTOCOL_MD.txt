@@ -1,0 +1,113 @@
+SCOPING MD: can a principle set the mixing dial? PROTOCOL, 23 Nov 2026.
+Written before any MD computation. Frozen with the marker below; witness FREEZE_WITNESS_MD.txt.
+
+0. WHY
+ - Ranking RK (../higgs_mechanism_ranking_2026-11-22/, refereed) found one working light-Higgs mechanism, the benchmark
+   GL-JN4 K1; Check BV (../benchmark_check_bv_2026-11-22/, refereed) found it inside the window at fixed two-loop order
+   over 0.5-2 m_R. Its Higgs mass is set by one dial. The PQ-breaking up-down mixing E(m_R) has its size along any
+   direction fixed by the top mass (glhe_lib.solve_amp), so the dial is E's direction: "M_h responds to b84/b86, 30 GeV
+   per unit" (GL-JN4 REF-FIX M1; the Higgs flag is by construction).
+ - Equivalently (GL-HR's model G, glhr_lib.light_eval): the third-family fit is a one-parameter family in the common
+   Phi Yukawa y(m_R). GL-JN4's b84-factor table at K1 (gljn4/out/F_c1_it1.json) gives
+   M_h(dK1) = 124.754 + 322.6 (y - 0.526481) GeV, so the window 122.2-128.2 GeV is y(m_R) in [0.5186, 0.5372] (+-1.8 %).
+ - The author, 23 Nov 2026: "let's work on the mixing dial" (offered: derive it, or upgrade the calculation).
+ - Record survey (23 Nov; working/RECORD_SURVEY_MD.txt). Closed or estimated far too small:
+   - radiative E from PQ-exact Yukawas (HC C5);
+   - E from three-family PQ-breaking Yukawas (TB l.259: c_84(m_R) about 2e-4 of the benchmark's);
+   - an attractor at the strong limit (GL-EB NO-ATTRACTOR);
+   - one E-feeding invariant alone (GL-HE stage B, without partners: no fit);
+   - vacuum-set E, the PQ angle, PQ-even selection rules, parity type (HC S3, C4, C15, C16: DO NOT RE-OFFER);
+   - premises on the Higgs quartic itself (HP screen; HC).
+   Left open: whether D5 breaks PQ (L_LEDGER l.446-447); an attractor at the benchmark's lambda_N = 1; a selection of
+   the direction; GL-H's model P at the benchmark's boundary (as far as I found, GL-H ran model P only on its own grid,
+   before the L1 boundary, the Sigma norms, the portals and dK1).
+
+1. QUESTION
+ Inside the benchmark's declared setting, is there a principle that sets E's direction (equivalently y(m_R)) so that
+ the Higgs mass lands in the window, instead of the direction being chosen with M_h in view?
+
+2. METHOD (fixed now)
+ Setting throughout: GL-JN4 K1's. GL-HE's 191 model; the P134 L1 boundary at Lambda_b = 1.5e15 GeV (lambda_N = 1,
+ Setting 0.4 D); K1's Majorana couplings f_in; sig of point A; the tied-sign real parity completion; one-loop running.
+ The Higgs mass is the engine's frozen convention V0 (mu = m_R, with dK1, as GL-JN4's margin3), cross-checked by GL-JN's
+ referee own_matching (V0_own). Window 122.2-128.2 GeV. GL-JN4's and GL-HE's code is imported read-only.
+
+ 2.1 Desk (D)
+  - D1: can the D5 vacuum break PQ spontaneously? (charges of Delta_R under W1's PQ; the gauged B-L freedom).
+  - D2: the dial in the light-sector algebra (GL-HS: K = (d.M_d.d - |E|/tan b)/2): what a principle must deliver.
+
+ 2.2 P1, minimal mixing (GL-H's model P). E acts only between the lowest PQ-exact up state u0 and down state d0
+  (lowest eigenvectors of the Hermitian blocks M_u, M_d at the D5 point): E = eps u0 d0^T. Then the light state's down
+  part is d0, and tan b, y, s follow from the t, b, tau equations (glhr_lib.fitP); no number is free.
+  - P1-a: self-consistency at zero charged couplings: (y, s) -> run -> M_u, M_d -> fitP -> (y, s), from K1's (y, s),
+    to |dy| + |ds| < 1e-10 (40 iterations at most). No fit (fitP None, y or s outside (0, 3.5)) ends P1 as NO-FIT.
+  - P1-b: E_P = tan b (lam - w_d0) u0 d0^T, with lam the closed form of light_eval with d = d0. Realised by the four
+    tied vectors u_84, u_85, u_86, u_93: b_P = J4^{-1} vec E_P, J4 the response of vec E(m_R) to them at P1-a's (y, s)
+    (zero charged couplings, step 1e-3, as gljn4_rule.response).
+  - P1-c: GL-JN4's solve3 (Newton on (a, y, s), the engine's fixed point) closes the fit on b_P from (1, y, s). Model P
+    holds on the closed point if the angle RP between the chain's down composition d and the chain's own d0 is below
+    0.01 rad. If not, E_P is re-derived from the chain's blocks and (y, s), b_P is corrected by J4^{-1} (vec E_P(new) -
+    vec E(chain)), and P1-c repeats, at most 5 rounds; no convergence ends P1 as NOT-REALISED.
+  - Read-outs: a, y, s, tan b, RP, M_h V0 and V0_own, long-lived margin, |E(m_R)|, the second doublet's gap.
+  - ORDER (only if M_h is in the window): the first 44 starts of GL-JN4's order_starts (GL-S's 11 special, 9 Sigma and
+    24 random) at the GW couplings c_e, minimised as GL-JN4's order_job; it holds if every end that is not D5 or its
+    mirror lies above V(D5).
+
+ 2.3 P2, the attractor of the running.
+  - The space: the parity-even, CP-even boundary couplings with |PQ| = 2 (28 dimensions in the theta-bar scoping's
+    classification, TB working/s1_classify.py, s1_Pm_Cm.npz). They alone feed E at linear order.
+  - The natural metric: <c, c'> = mean of (c.I(phi)) (c'.I(phi)) over random unit field vectors phi (20000 points,
+    seed 20261123), the O(248)-invariant L2 metric on quartic forms.
+  - J28: the response of vec E(m_R) to an orthonormal basis of the space, at K1's (y, s), zero charged couplings
+    (step 1e-3). Singular values s1 >= s2 >= s3 >= s4, and the boundary direction of s1.
+  - The attractor direction is run through solve3 as in P1-c, from (a0, y, s) with a0 giving |E(m_R)| = 0.0283, both
+    signs; it closes if either does. Same read-outs; ORDER as in 2.2 if in the window.
+
+ 2.4 P3-P6: the single tied vectors u_84, u_85, u_86, u_93 through solve3 as in 2.3 (both signs).
+
+ 2.5 T, typicality (a reading, not a label input). xi isotropic in the natural metric on the 28-dimensional space (20000
+  samples, seed 20261124); E = a J28 xi_hat, with a (either sign) the smallest-|E| root of the top equation in the
+  light-sector algebra at K1's zero-charged blocks (blocks held: a surrogate); y from the light fit; P(y in [0.5186,
+  0.5372]) over all samples and over those with a fit. Validation: the surrogate's y against the chain's at K1's own
+  direction and at P1 and P2 where they close; T is quoted only if each differs by less than 0.002, otherwise with the
+  measured differences.
+
+ 2.6 Reading only, not a principle on the record: y(m_R) against g_L, g_R, g_4 at m_R (a gauge-Yukawa coincidence; the
+  record's faithful spectral sum rule concerns the light Higgs's couplings and fails there, Test SRB).
+
+3. CONTROLS (must pass before any label)
+ - MD-C1: K1 reproduced: the engine's V0 within 1e-3 GeV of the stored 124.75414.
+ - MD-C2: my response code at GL-HE's own setting reproduces GL-JN4's stored J (out/RULE_tied.json) to 1e-6 relative.
+ - MD-C3: Pm, Cm re-derived reproduce the stored s1_Pm_Cm.npz to 1e-10, the 28 dimensions, and the partner relations
+   of 84, 85, 86, 93; GL-JN4's four tied vectors lie in the 28-dimensional space to 1e-12.
+ - MD-C4: model P's identities: d = d0; the t, b, tau equations to 1e-12; h = (cb u0, sb d0) an eigenvector of M4 with
+   E_P to 1e-12, and the lowest one (S1).
+ - MD-C5: E(m_R) linear in the boundary direction: twice the step changes the response by less than 1e-3 relative.
+
+4. LABELS (frozen)
+ - MD-DERIVED: P1's chain closes with model P realised, M_h V0 in the window, long-lived, ORDER holds.
+ - MD-ATTRACTED: not MD-DERIVED; s1/s2 >= 3 and the attractor direction meets every MD-DERIVED clause.
+ - MD-NONE: neither. The dial stays an input; T reports how tuned it is.
+ - P3-P6, T and the gauge-Yukawa reading are reported beside the label.
+
+5. PREDICTIONS (main session, before any run; scored as written)
+ Q1 The controls pass after debugging (85 %).
+ Q2 D1: the D5 vacuum cannot break PQ (90 %).
+ Q3 P1: a model-P fit exists at K1's setting (70 %); its M_h V0 is in the window (15 %).
+ Q4 s1/s2 < 3 (75 %).
+ Q5 P3-P6: at least three of the four single tied vectors give no closed fit (75 %).
+ Q6 T: P(y in the window) below 5 % of all samples (70 %).
+ Q7 The label: MD-NONE 75 %, MD-DERIVED 15 %, MD-ATTRACTED 10 %.
+ Q8 The gauge-Yukawa reading: g_L(m_R) in the y window (35 %). [My prior, stated: one-loop SM running gives g_2 about
+    0.54 at 4.5e13 GeV, at or above the window's upper edge 0.537; this reading is not blind.]
+ Q9 Nothing lowers the input count unless MD-DERIVED (95 %). If MD-DERIVED, the direction stops being set with M_h in
+    view and model P becomes a declared principle to be derived.
+
+6. LIMITS (stated now)
+ - The benchmark's setting is taken as given, with GL-JN4's and BV's limits (no bounce, the degenerate {D5, mirror}
+   pair, one-loop running of the couplings, fixed order).
+ - Model P is a principle of minimal mixing, not derived from the framework. A pass makes it a candidate premise.
+ - The attractor is read at linear order in the charged couplings, over Lambda_b -> m_R only.
+ - T is a surrogate with the blocks held, in one chosen metric.
+ - Nothing outside this folder is edited before the referee, except memory.
+----- marker: everything above this line is frozen -----

@@ -1,0 +1,140 @@
+PROTOCOL PX2 - completing the after-inflation computation for the benchmark vacuum D5, case A (Scoping PX2, 3 Dec 2026)
+Folder: spectral_route_2026-09/notes/post_inflation_px2_2026-12-03/ (N = spectral_route_2026-09/notes/).
+Record practice: this protocol is frozen before the scored run (marker line below); one scored run of px2.py
+(-> px2_run1_output.txt, px2_output.json); REPORT_PX2.txt afterwards. Pre-freeze probes are disclosed in
+PX2_FREEZE_WITNESS.txt. DISPOSITIONS files take precedence over reports in the inputs read.
+
+0. CONTEXT (inputs read)
+ - N/post_inflation_pix_2026-12-03/: DISPOSITIONS_PIX (precedence), PROTOCOL_PIX, DEVIATIONS_PIX, REPORT_PIX,
+   referee_pix.txt and referee_pix/ (ref_cell.py, ref_osc_fixed.py and their outputs), pix_run2.py (the code of record).
+   Setting: K1, case A (triplets xi_t = 0, doublet block xi_d = 1/6), plateau inflation H_* = 0.3468-0.4515 m_R (x = 1;
+   m_R = 4.518e13 GeV), V_U = RG-improved SM-EFT curved one-loop + W (X valley shape) + X thermal sum. DISPOSITIONS_PIX:
+   survives at RI k = 1 for T_RH ~1e11 (edge between 1e10 and 1e11) up to the T_sp ceiling ~2.5e11 GeV under delayed
+   thermalisation; fails without a bath. M1: F2 reading (ii) (+0.0017) is the consistent one. M2: the oscillating-R
+   reading's 'fell' was a NaN (mu^2 = h^2 + R + T^2 < 0); repaired with |R|: TD 1e10 -7.5 (H_* 0.42), 1e11 +290.
+   S2: alpha_th = 0.01 alone and pairs survive at 1e11 thinly (+24.8, +25.0); full combination not run. S4: the heavy
+   states' curved one-loop R-terms along the valley are not in W (thresholds fixed at a = 0); band ~0.01 in xi_eff could
+   flip cells. S5: TI lower edge not re-established after M1/M2. T-model h_crit never run (S1).
+ - N/sm_running_smr_2026-12-02/ (DISPOSITIONS_SMR + RIDER; smr.py worker_xi: the case-A scalar threshold
+   delta_s = sum_b (xi_b - 1/6) tau_b = +1.643e-4 and the vector+fermion threshold -0.008784 at the IH x = 1 point,
+   convention H); N/inflation_ri_ihr_2026-11-24/ (DISPOSITIONS_IHR F2, F8; delta_vf(k = 1) = -0.011873 in xi_eff);
+   N/inflation_higgs_ih_2026-11-24/working (ih_sm_lib curved species: vectors m^2 + R/12 (x3, c 5/6; x1, c 3/2),
+   m^2 - R/6 (x-1, c 3/2), fermions m^2 + R/12, scalars m^2 + (xi - 1/6) R; ih_x.IHSub.V1_shifted / dVR_and_grad);
+   Check VC's X engine (vc_common.Sub, conventions F and H).
+ - N/inverted_fit_ift_2026-12-02/ READ ONLY, not used.
+
+1. QUESTIONS
+ T1 Size of the heavy states' curved one-loop R-terms along the 4-plet valley, during inflation (R = 6 H^2 (2 - eps),
+    up to 12 H_*^2) and after (averaged R = 3 H^2 and the oscillating R in [-0.06, +0.22] m_R^2); their effect on
+    xi_eff and on h_crit when folded into V_U (V_U').
+ T2 A stated RG-scale prescription for R < 0 and the size of the alternative.
+ T3 At RI k = 1: lower T_RH edge per H_* for the central choices and for all pessimistic choices together.
+ T4 T-model h_crit for the central cells; the instantaneous-thermalisation (TI) lower edge after M1/M2.
+ T5 RI k = 1/2 and k = 2 at the H_* PIX did not run, T_RH = 1e11 and the ceiling.
+
+2. METHOD (everything not stated here is PIX's code of record, pix_run2.py, imported read-only)
+2.1 T1. PIX's X engine at x = 1 (vc_common.Sub(1), retune_joint('F'), the same valley: light 4-plet held at a y_light,
+    14 coordinates minimised by L-BFGS-B with continuation, case-A tree curvature term (R/2)(1/6)|doublets|^2, T = 0).
+    On each valley point y(a; R) the heavy-only (convention H: the record's projections Qs, Qv, Qf onto the states
+    massive at D5) curved-minus-flat one-loop potential
+      dVR(y; R) = K64 { sum_s F(M_s^2, 3/2) - F(m_s^2, 3/2)                        scalars, M_s^2 = eig(Qs'Ms Qs + R D),
+                        + sum_v [3F(m^2 + R/12, 5/6) + F(m^2 + R/12, 3/2) - F(m^2 - R/6, 3/2) - 3F(m^2, 5/6)]
+                        - 2 sum_f [F(m^2 + R/12, 3/2) - F(m^2, 3/2)] },  F(M^2, c) = M^4 (ln|M^2|/mu^2 - c), mu = m_R,
+    with D = Qs' diag(xi_field - 1/6) Qs: xi = 0 on the 60 triplet fields (blocks R, L), 1/6 on the bidoublet (P) and
+    Sigma (S) blocks (the record's case-A assignment; there are no other scalar blocks in X). Vectors and fermions carry
+    no xi (their R-terms are the record's V1_shifted forms). First order in dVR (envelope theorem): the valley is the
+    tree one; the full re-minimisation with dVR added is run at four (R, a) points as control C7.
+    Valleys: R in {-0.1, -0.04, 0, 0.04, 0.1, 0.2, 0.4} m_R^2, a on every node of PIX's grid (0.004 x 1.15^n) and
+    1.5 m_R (44 nodes). Small-a coefficient c(R) = lim (dVR(a) - dVR(0)) / (a^2/2) (Richardson from a = 0.01, 0.02 m_R, valley
+    re-minimised at that R) for R in {-0.01, 0.01, 0.04, 0.1, 0.2, 0.4, 0.8, 1.6, 2.4}.
+    delta0 = (c(0.01) - c(-0.01)) / 0.02 is the linear-in-R threshold, i.e. the part already inside xi_eff (record:
+    delta_vf + delta_s). Folded in (no double counting):
+      dW(a; R) = dVR(a; R) - dVR(0; R) - (R a^2 / 2) delta0       (m_R units; spline of dW/a^2 in ln a, linear in R,
+                                                                  R clipped to [-0.1, 0.4], a clipped to the grid ends)
+      V_U'(h; R, T) = V_U(h; R, T) + m_R^4 dW(|h|/m_R; R/m_R^2).
+    During inflation: dxi(R) = (c(R) - R delta0)/R (linear interpolation in R from dxi(0) = 0) added to xi_end in the
+    exact Bunch-Davies spread (m^2 = (xi_end + dxi(R)) R, R = 6 H^2 (2 - eps)). T1 is computed at x = 1 only (RI k = 1).
+    Reported size measures: dxi_valley(a; R) = dW(a; R) / (R a^2 / 2) at a = 0.1-0.9 m_R, R in the grid; dxi(R) at
+    R = 6 H_end^2 and 12 H_*^2; the change of h_crit and margin (AVG1 vs AVG0 cells, s.2.4).
+2.2 T2. RG scale in V_SM: central mu^2 = h^2 + |R| + T^2 (the referee's repair; the curvature terms' logs carry |R| for
+    either sign); variant 'pos' mu^2 = h^2 + max(R, 0) + T^2. Couplings clamped to [M_t, mu_m] as PIX. Under the averaged
+    background (R > 0) all prescriptions coincide with PIX's. W (PIX) stays clipped to R in [0, 0.2] (as frozen in PIX).
+2.3 Thermalisation: PIX's TD with alpha_th as a parameter (central 0.03, pessimistic 0.01), TI, unchanged otherwise.
+2.4 Cells (E model unless stated; spread exact Bunch-Davies BD, patches at the end; survival margin = u - ln(1+u)
+    - 3 N_obs as PIX; h_crit by PIX's bisection (10 steps from 1e9 GeV), PIX's run-2 safe tests, 120 s guard):
+    Central construction (T3C): RI k = 1, F2 reading (ii), alpha_th 0.03, the exact oscillating background for N <= 3
+      (matter afterwards; PIX's osc branch, M2) with T2 central, T1 on, TD.
+    Full pessimistic (T3P): as T3C with F2 reading (iii) and alpha_th 0.01.
+    Grid: H_* in {0.3468, 0.38, 0.42, 0.4515} m_R x T_RH in {1e10, 3e10, 1e11, 1.5e11, 2e11 GeV, ceiling}
+      (ceiling: T_RH with instantaneous T_max = T_sp = 0.335 m_R, PIX's trh_ceiling).
+    AVG1 / AVG0: as T3C but averaged background (R = 3H^2), with and without T1, H_* {0.3468, 0.4515}, T_RH {1e10, 1e11}:
+      T1's isolated effect and the link to PIX's/the referee's averaged numbers.
+    T4T: as T3C with the T-model background (PIX's cached exact T-model background), H_* {0.3468, 0.4515}, T_RH {1e11,
+      ceiling} (the window's ends; trimmed for run time after the timing probe, PX2_FREEZE_WITNESS).
+    T4I: as T3C with TI, H_* in {0.3468, 0.4515}, T_RH in {5.617e8, 1e9, 1e10}.
+    T2V: as T3C with mu 'pos', H_* 0.4515, T_RH {3e10, 1e11}.
+    T5: RI k = 1/2 (H_* 0.38, 0.42, 0.4515) and k = 2 (H_* 0.3468, 0.38, 0.42), T_RH {1e11, ceil}: PIX's construction
+      (averaged R, no T1 - T1 is computed at x = 1 only) with F2 reading (ii) and alpha_th 0.03, TD.
+    Lower edge per H_* on a grid: the lowest grid T_RH from which every higher grid cell survives; its interpolated
+    value = the zero of the margin, linear in ln T_RH, between the last failing and the first surviving cell.
+2.5 Run organisation: one driver, a pool of 6 processes (half the 12 logical cores); task order: T1a, T1b (X engine),
+    PIX's C1/C2, C3, C4, T3C, T3P, AVG1/AVG0, T4T, T4I, T2V, T5 (lowest priority last). Cells that need T1 wait for its
+    tables. A cell not started 2.25 h after the driver's start is reported 'not run (budget)' (expected for none of T3;
+    possibly for the tail of T5). Expected run time ~95 min (timing probe: osc cell ~500 s, averaged cell ~150 s).
+
+3. CONSTANTS: as PIX (M_P 2.435e18 GeV, A_s 2.1e-9, m_R 4.518e13 GeV, g_* 106.75, T_sp 0.335 m_R, N_cap 14, alpha_th
+   0.03 central). mu = x m_R = m_R in T1.
+
+4. CONTROLS (hard: C1-C5, C9; soft: C6, C7, C8)
+ C1 PIX C1: SMR h_crit at RI_k1, H_* 0.35 / 0.42 = 1.6784e13 / 1.7693e13 GeV (rel 1e-4).
+ C2 PIX C2: IH-R k = 1 B(H_max = 1.2195451e10) = 179.996 (abs 0.01).
+ C3 Referee's repaired osc (reading i, |R|, no T1, alpha 0.03, TD) at H_* 0.42: T_RH 1e11 margin +290.2, 1e10 -7.5
+    (abs 1.0 each).
+ C4 Referee's F2 (ii) averaged cells (no T1): 1e11 margins +193.7 (H_* 0.3468) / +149.6 (0.4515); ceiling +385.9
+    (0.4515) (abs 1.0 each).
+ C5 T1's valley reproduces PIX's X1a valley dV at R = 0, 0.04, 0.1, 0.2 (max rel 1e-5 on the common nodes).
+ C6 (soft) T1 at a -> 0 reproduces the record's thresholds: scalar part of delta0 within 15 % of SMR's +1.643e-4; vector+
+    fermion part within 15 % of SMR's x = 1 value -0.008784 (the xi_eff of RI k = 1 carries -0.011873, the same threshold
+    at the matching scale; the difference is xi's running and is not touched).
+ C7 (soft) Envelope: first-order dW within 10 % of the full re-minimisation at (R, a) = (0.1, 0.2), (0.1, 0.5),
+    (0.1, 0.9), (0.4, 0.5).
+ C8 (soft) AVG0 at H_* 0.3468 / 0.4515, 1e11 equals C4's cells (same construction, mu 'abs' vs 'pix' coincide at R > 0).
+ C9 dVR's analytic gradient against central differences (max abs error <= 1e-6 of max |g|).
+
+5. VERDICT RULE (frozen; implemented in score())
+ Window at H_*: the set of T3 grid T_RH whose cell survives (margin >= 0). Non-empty = at least one grid cell survives.
+ PX2-HOLDS: at RI k = 1 the full pessimistic window (T3P) is non-empty at every H_* in {0.3468, 0.38, 0.42, 0.4515}.
+ PX2-NARROWS: not HOLDS, and the central window (T3C) is non-empty at every H_*.
+ PX2-CLOSES: the central window (T3C, which includes T1) is empty at some H_*.
+ INCOMPLETE: a T3 cell missing or errored (then DEVIATIONS and a run 2).
+ Readings outside the word: AVG1/AVG0, T4T, T4I, T2V, T5, controls.
+
+6. PREDICTIONS (expected outcomes; scored as written; probabilities where uncertain). Disclosure: the pre-freeze probe
+   (PX2_FREEZE_WITNESS) already showed T1 at R = 0.2, 0.4 m_R^2 on a coarse a-grid and delta0's two parts; P2-P5 are
+   therefore partly informed (stated per item), and P6 too (one AVG1 probe cell); P7-P13 concern cells not run before
+   the freeze.
+ P1 Hard controls C1-C5, C9 pass.
+ P2 C6 passes (seen in the probe: scalar +1.72e-4, vector+fermion -0.008787; informed).
+ P3 |dxi_valley(a; R)| <= 0.001 for a in [0.1, 0.9] m_R at every R in the grid, negative R included (probe saw
+    <= 2.5e-4 at a <= 0.61 for R = 0.2, 0.4; partly informed). (85 %)
+ P4 |dxi(R)| <= 0.002 for every R in the small-a list up to 2.4 m_R^2 (probe: -2.6e-4 at R = 0.4). (75 %)
+ P5 C7 passes at all four points (probe: 0.2 % at (0.1, 0.2)). (85 %)
+ P6 T1's isolated effect (AVG1 vs AVG0) is at most one bisection step: |ln h_crit(AVG1) - ln h_crit(AVG0)| <= 0.0115
+    at every AVG cell (probe, informed: 0.4515 1e11 moved by exactly one step, -0.0108, margin +149.6 -> +141.6). (75 %)
+ P7 Central (T3C) is non-empty at every H_*; its lower edge lies in (1e10, 1e11] at every H_* and the 1e10 cell fails
+    at every H_*. (70 %)
+ P8 Full pessimistic (T3P): the 1e11 cell fails at H_* = 0.4515; the ceiling survives at H_* = 0.3468. (55 %)
+ P9 Verdict: PX2-HOLDS 40 %, PX2-NARROWS 45 %, PX2-CLOSES 15 %.
+ P10 T-model (T4T): survives at 1e11 and the ceiling at both H_*; its 1e11 margin is within 30 % of T3C's. (55 %)
+ P11 TI lower edge (T4I) in (5.617e8, 1e10] at both H_* (M1/M2 move PIX's ~6e8 edge up). (60 %)
+ P12 T2 variant 'pos' changes the margin by less than 15 at both T2V cells. (70 %)
+ P13 T5: RI k = 2 survives at every T5 cell; RI k = 1/2 fails at 1e11 at H_* 0.42 and 0.4515 under reading (ii). (50 %)
+ P14 Nothing lowers the input count; T_RH stays a declared narrow window.
+
+7. LIMITS KNOWN IN ADVANCE
+ - T1 is one loop at fixed couplings (x = 1, mu = m_R), heavy-only projection fixed at D5 (light-heavy mixing along the
+   valley neglected), first order in dVR (C7 checks), T = 0 (no curvature-thermal cross terms), the curved CW forms of
+   the record (adiabatic, |R| ~< m^2 strictly; used at R up to 2.4 m_R^2 during inflation as the record does for the SM).
+ - T1 does not re-check the valley's end a_sp; T1 not computed at x = 1/2, 2 (T5 has no T1).
+ - Everything else as PIX: homogeneous patch, linear spreads, TD an estimate, W clipped to R in [0, 0.2], no lattice.
+---- END OF FROZEN PREFIX ----

@@ -1,0 +1,61 @@
+35,36c35,38
+< TAG = 'run1' if FROZEN_PREFIX is not None else 'probe'
+< OUTD = HERE if TAG == 'run1' else HERE / 'probe'
+---
+> TAG = 'run2' if FROZEN_PREFIX is not None else 'probe'
+> P.T_GUARD = 240.0 if FROZEN_PREFIX is not None else P.T_GUARD   # V1 (module level: pool children too)
+> RUN2 = True   # DEVIATIONS_PX2.txt V1: smooth dW in (R, ln a), guard 240 s, run-1 T1 tables and no-T1 control rows reused
+> OUTD = HERE if TAG in ('run1', 'run2') else HERE / 'probe'
+50c52
+< BUDGET = 2.25 * 3600      # s after the driver's start: cells not started by then are reported 'not run (budget)'
+---
+> BUDGET = 2.0 * 3600       # s after the driver's start: cells not started by then are reported 'not run (budget)'
+226a229
+>         Dm = []
+230a234,240
+>             assert np.allclose(a, np.array([r['a'] for r in vals[0]['rows']]))
+>             Dm.append(d / (a * a))
+>         # V1 (run 2): one C2-smooth bicubic spline in (R, ln a) instead of linear-in-R interpolation (whose kinks at the
+>         # R nodes, crossed every oscillation of R, made the patch integration ~4x slower and hit the wall-time guard)
+>         from scipy.interpolate import RectBivariateSpline
+>         self.a_nodes = np.array([r['a'] for r in vals[0]['rows']])
+>         self.bis = RectBivariateSpline(np.array(self.Rs), np.log(self.a_nodes), np.array(Dm), kx=3, ky=3, s=0)
+238,244c248,249
+<         i = int(np.searchsorted(self.Rs, R, side='right') - 1); i = min(i, len(self.Rs) - 2)
+<         t = (R - self.Rs[i]) / (self.Rs[i + 1] - self.Rs[i])
+<         out = np.zeros_like(a)
+<         for w, j in ((1 - t, i), (t, i + 1)):
+<             aj = np.clip(a, self.amin[j], self.amax[j])
+<             out = out + w * self.sp[j](np.log(aj)) * a * a
+<         return out
+---
+>         la = np.log(np.clip(a, self.a_nodes[0], self.a_nodes[-1]))
+>         return self.bis.ev(np.full(la.shape, R), la) * a * a
+344c349
+<         fa, fb = OUTD / f'px2_{TAG}_part_T1a.json', OUTD / f'px2_{TAG}_part_T1b.json'
+---
+>         fa, fb = OUTD / 'px2_run1_part_T1a.json', OUTD / 'px2_run1_part_T1b.json'     # V1: run 1's T1 tables
+558c563,570
+<     specs = [dict(grp='T1', id='T1a', part='T1a'), dict(grp='T1', id='T1b', part='T1b'), dict(grp='CTL12', id='C1C2')]
+---
+>     P.T_GUARD = 240.0          # V1
+>     rows = [r for r in jload(OUTD / 'px2_run1_rows.json')
+>             if r.get('status') == 'done' and (r.get('grp') in ('T1', 'CTL12') or (r.get('grp') in ('C3', 'C4') and not r.get('t1')))]
+>     for r in rows:
+>         r['from_run'] = 1
+>     have = {r['id'] for r in rows}
+>     log(f'run 2: reusing {len(rows)} run-1 rows: {sorted(have)}')
+>     specs = []
+559a572,573
+>         if s['id'] in have:
+>             continue
+562d575
+<     rows = []
+579c592
+<         A = jload(OUTD / f'px2_{TAG}_part_T1a.json'); B = jload(OUTD / f'px2_{TAG}_part_T1b.json')
+---
+>         A = jload(OUTD / 'px2_run1_part_T1a.json'); B = jload(OUTD / 'px2_run1_part_T1b.json')
+600c613
+<     jdump(f'px2_{"output" if TAG == "run1" else "probe_output"}.json', out)
+---
+>     jdump(f'px2_{"output" if TAG == "run2" else "probe_output"}.json', out)

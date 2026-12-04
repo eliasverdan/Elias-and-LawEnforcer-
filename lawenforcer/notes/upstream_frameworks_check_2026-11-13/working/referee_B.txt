@@ -1,0 +1,278 @@
+REFEREE B - NOTE.md sections 7-10 (Test M14, Check LN). 13 Nov 2026. Adversarial; independent scripts.
+Scope: NOTE.md l.143-230 only, against BRIEF_M14_LN.txt, m14/, ln/ and the record lines named. No existing file
+edited. My scripts and outputs: working/referee_B/ (refB_*.py, refB_*_output.txt). The record's gauge-loop engine was
+imported read-only (no bytecode; git status unchanged afterwards). "l." = line of NOTE.md unless a file is named.
+Grades: MUST (wrong, or a verdict word / its stated ground is affected), SHOULD (overstated or unsupported wording),
+MAY (precision). Count: 3 MUST, 9 SHOULD, 6 MAY.
+
+======================================================================================================================
+A. WHAT I RAN, AND WHAT CAME OUT
+======================================================================================================================
+A1 refB_qa.py -> refB_qa_output.txt. Cl(p,q) built on the exterior algebra (wedge/contraction on bitmask states), not
+   by Kronecker products and not from m14_common.py. C found by solving C G_A = s G_A^T C with a projector iteration
+   (no product formula); uniqueness up to scale tested with a second random start.
+   - (7,7): all fourteen gammas real. C(s=+1) antisymmetric, C(s=-1) symmetric. On S+ and on S-, with either C:
+     C Gamma_A ANTISYMMETRIC for every A, cross blocks zero (1e-19). Agrees with m14_qa_output.txt l.257-264, l.312.
+   - (9,1) control: C Gamma_A SYMMETRIC on both halves with both C. Also (1,1), (5,5) SYM; (3,3), (5,1), (11,3),
+     (13,1) ANTISYM. Same pattern as the report's table.
+   - Direct adjoint/Grassmann form Q = sum_A eta_AA K(X_A) (x) m_A, random non-commuting Hermitian X, N = 2, 3:
+       (9,1)  commutator:     antisymmetric part 11.1 / 24.8  -> NON-ZERO;   anticommutator: 0.000 -> zero
+       (7,7)  commutator:     antisymmetric part 0.000        -> ZERO;       anticommutator: 21.3 / 32.1 -> NON-ZERO
+   - psi-bar from a product of like-signed gammas: in the real (7,7) representation the product of the seven
+     negative gammas satisfies A G = -G^T A exactly and the product of the seven positive ones A G = +G^T A. So the
+     "Dirac conjugate" bilinears ARE the two C bilinears; there is no third one.
+   - C alone on a half: ZERO (no single-spinor mass term). C Gamma_ABC on a half: SYMMETRIC in (7,7) (antisymmetric
+     in (9,1)). Count: Sym^2(64) = 2080 = 364 + 1716; Lambda^2(64) = 2016 = 14 + 2002 (the vector is in Lambda^2).
+A2 refB_centraliser.py -> refB_centraliser_output.txt. Vector representation: centraliser of so(1,3) and of so(3,1)
+   in so(7,7) has dimension 45, equals the internal rotations, trace form 21 compact + 24 non-compact. Agrees.
+A3 refB_qbcd.py -> refB_qbcd_output.txt (no gamma matrices; S_B evaluated directly, exact second differences).
+   [b] quadratic coefficient of one fluctuation: internal a: eta_aa x (K/2), exactly; the three spatial directions
+       of spacetime carry the sign of space, the time direction the opposite. Internal scalars with the sign of
+       space: 4; with the sign of time: 6; in both embeddings (k = 1 and k = 3).
+   [c] N = 2: un-fixed Hessian has 2 zero modes; gauge-fixed Hessian = 2 x^2 eta_AB exactly; fitted exponents
+       bosons -D, ghosts +2: net -8 for (9,1) and (10,0), -12 for (7,7), (11,3) AND (14,0).
+   [d] Tr X^[a..X^e]: zero for N = 2 (1e-16), non-zero and real for N = 3 (0.038) and N = 4 (0.62), in units of the
+       product of norms. Lambda^5(R^10) under so(6)+so(4): 6 + 60 + 120 + 60 + 6 = 252; the 120 is
+       Lambda^3(R^6) (x) Lambda^2(R^4) = (10 + 10bar) x ((3,1) + (1,3)). *^2 = -1 on five-forms in (6,4) and (10,0),
+       +1 in (9,1) and (5,5).
+A4 refB_ln_arith.py -> refB_ln_arith_output.txt (numpy only). b_1 = 3.242278, b_2 = -0.3647632, zero 8.8887 for
+   n = 248 from the textbook O(n) result (checked at n = 1: 3 and 17/3); n = 128 would give 1.722460, 8.9934.
+   Sharp cutoff c_reg = 1.000000 (my radial integral; angular average checked). F0 = 4.369221 at a m = 0.001 (my
+   Bessel integral): c_reg = 5.7920, pole at 6.659/a = 2.120 pi/a. dL = +0.500, -0.751, -1.896. All agree.
+A5 refB_ln_engine.py, refB_ln_engine2.py, refB_ln_engine3.py -> their _output.txt (python -E, record engine).
+   - Step 1 again with LSODA at rtol 1e-11 and my own zero search: ln(Lambda_b/mu*) = 3.5115, 3.6033, 3.4965 and
+     ratios 29.3564, 32.9136, 28.8506 at three points. Over all 108 stored points the stored extremes are 28.8506
+     and 33.7379: the two "extreme" points of ln_step1 are the extremes.
+   - Response for time GAINED (not run by the agent). Norm rate multiplied by s < 1 above lam1.
+     At fixed Lambda_b, small gains: 0.49-0.52 (above lambda_N = 1, E = 0.1-0.3), 0.59-0.60 (above 8.889, E = 0.1).
+     Larger gains at fixed Lambda_b push the D5 zero below m_R: no method-1 point.
+     At fixed M_WR with Lambda_b raised (the readmission question), one point ((1e-5,H) F(0.5) centre):
+       slow-down above lambda_N = 1:     +1.00 needs 1.80 actual extra e-folds; +2.478 (ratio 350, +73 %) needs 3.88
+       slow-down above lambda_N = 8.889: +1.00 needs 1.25;                       +2.478 needs 2.80
+     (actual = measured time above lam1 minus the one-loop time; the nominal E printed by refB_ln_engine2 is smaller).
+     Ratio 740 was not reachable: Lambda_b would exceed the 3e16 GeV range of the engine's up-run.
+
+======================================================================================================================
+B. TEST M14 - FINDINGS
+======================================================================================================================
+MUST-1 [l.150 header, l.169-174, l.215] K-14c is named as a closing ground; it is not decided at one loop.
+  Checked: refB_qbcd [c]. The exponent -12 is right, and it is the same in Euclidean (14,0). There the same one-loop
+  attraction does not mean collapse: the report itself says the Euclidean bosonic integral ends in a finite-size
+  bound state (REPORT_M14 l.200-202, from memory). So the one-loop pair weight cannot tell "collapse" from "bound":
+  it is invalid exactly where it concentrates. In (7,7) it is in addition only a modulus of an oscillatory weight,
+  which is not a probability density, so "pairs are driven to the null cone" is a reading, not a result. What IS
+  computed: there is no boson-fermion cancellation (-12, or +52 doubled), and the weight is a scale-free power.
+  The note's l.173-174 says most of this, but the header (l.150), l.172-173 ("No extended bound configuration at
+  this order") and the table (l.215, "no bound configuration at one loop") still use it as a closure.
+  Frozen rule: "CLOSED (computed) if K-14b or K-14c applies". K-14b alone gives the word, so the word stands.
+  Replace l.150: "CLOSED (computed), by K-14b. K-14a also applies. K-14c: indicated at one loop, not decided."
+  Replace l.171-174: "At -12 the one-loop weight is a scale-free power, singular on the whole null cone; at +52 it
+  vanishes there. No cancellation as in IKKT. This does not decide collapse against a bound state: the one-loop
+  formula fails on the null cone, the same exponent occurs in the Euclidean 14-matrix model, and only the modulus of
+  an oscillatory weight was computed."
+  Replace in l.215: "(7,7) by ghost scalars; one loop shows no cancellation and is inconclusive on the null cone".
+
+SHOULD-1 [l.159-160, l.226] "no fermion coupling at all" is too strong. What is excluded and what is not:
+  Excluded (computed, A1): for ONE Majorana-Weyl 64 in the adjoint, every Spin(7,7)-invariant bilinear that couples
+  to X_A through the commutator. Reasons: the vector occurs once in 64 x 64 and in its antisymmetric part; C_+ and
+  C_- agree on a half up to sign; the psi-bar built from seven like-signed gammas is one of the two C's; the other
+  chirality pairing does not exist (cross blocks zero); a mass term does not exist (C pairs S+ with S-).
+  The sign logic is right: K_ab = Tr(T_a [X, T_b]) is antisymmetric, m antisymmetric, so Q is symmetric and
+  psi psi Q = 0 for anticommuting psi. I built Q without assuming either symmetry.
+  NOT excluded:
+   (i)  the anticommutator coupling Tr psi^T C Gamma^A {X_A, psi}. It is U(N)- and so(7,7)-invariant and NON-ZERO for
+        one 64 (A1: 21.3, 32.1). It is not of Yang-Mills type: it is not invariant under X^A -> X^A + c^A 1 and it
+        couples the trace part, so on commuting backgrounds it depends on x_i + x_j. A declared, non-geometric term.
+   (ii) cubic couplings through the three-form: C Gamma_ABC is symmetric on the half (A1), so it can pair with an
+        antisymmetric adjoint action. Declared extra structure; the report mentions it at l.277-280 as uncomputed.
+   (iii) one complex Weyl 64 (sesquilinear term), which is the doubled spinor; the same holds for a complex
+        gauge representation. Not a single real 64.
+  Replace l.159-160: "the computed statement is that the single-spinor model has no Yang-Mills (commutator) fermion
+  coupling; an anticommutator coupling exists but breaks the translation symmetry of the matrices."
+  Same change in proposed record line 6 (l.225-226): "the single-spinor Yang-Mills fermion term vanishes".
+
+SHOULD-2 [l.150, l.164-165] K-14b's third clause is argued, and the header says "(computed)".
+  Computed (and re-computed here, A2, A3[b]): non-compact centraliser 21 + 24; kinetic form eta_ab K; 6 + 4.
+  Argued: "nothing in the model removes them" (REPORT_M14 l.130-142, tagged [A + I], with one item not checked:
+  a non-commuting internal background). The argument is sound as far as it goes: one U(N) removes one polarisation
+  of the four-dimensional gauge field and nothing else; the 10 has a unique invariant form. "Global, not gauged" is
+  a property of the model as defined, not a computation; correct.
+  Replace l.164-165: "Nothing in the model removes the wrong-sign scalars [A: one U(N), no further constraint; not
+  searched over non-commuting internal backgrounds]."
+
+SHOULD-3 [l.175-177, l.220] The five-form. Checked A3[d]: the content claim is right. The 252 real five-forms of the
+  ten internal directions contain (10,1,3) + (10bar,1,3) as one real 60-dimensional piece (and the (3,1) partner).
+  Two corrections. (a) In signature (6,4) there is no real self-dual / anti-self-dual split (*^2 = -1): the report's
+  "(anti-)self-dual five-form ... 126-type" (REPORT_M14 l.218) holds only after complexification; the conclusion
+  does not need it. (b) The composite vanishes identically for N = 2 and exists only for N >= 3; it is real.
+  "Possible carrier" is fair as [I] and no more: nothing was computed about it, it is a fifth-order composite, and
+  the lower composites (Tr X^a X^b, the three-form) contain no (10,1,3).
+  Add to l.176: "(non-zero only for N >= 3; no real self-dual split in (6,4); nothing computed about it)".
+
+MAY-1 [l.166-168, l.226] "A count in the record is reversed" is right, not a convention, given one condition.
+  A3[b]: with one eta_AB for all fourteen directions the sign of each fluctuation is eta_AA times a common operator,
+  so the internal scalars that share time's sign are the ghost-like ones once the spatial gauge-field components are
+  taken as healthy. Six, in both embeddings. Flipping the overall sign of S_B would make the other four wrong, and
+  the three spatial components with them. The record's line (fourteen_directions l.25) reads like the sigma-model
+  count, where the fibre metric multiplies (d phi)^2 and its four negative directions are the ghosts; for the
+  Yang-Mills matrix model the count is six. Suggested addition: "(Yang-Mills form with one eta; relative to the
+  spatial gauge-field components)". The record's conclusion is unchanged, as the note says.
+
+MAY-2 [l.153-158] Line citations checked against m14_qa_output.txt: l.257-264 are the (7,7) rows, l.221-228 the (9,1)
+  rows. m14_qb_output.txt l.31-37 and m14_qc_output.txt l.84, l.93: correct. "(13,1) has no Majorana spinor"
+  (l.228): the table has it and it is the standard rule (p - q = 4 mod 8).
+
+MAY-3 [l.227-228, not asked] With one eta, the compact cousins are not all healthy as matrix models: (11,3) =
+  (1,3) + (10,0) gives ten internal scalars with time's sign; the healthy assignment is (13,1) = (3,1) + (10,0),
+  which has no Majorana spinor. Sign algebra only, by the rule of A3[b]; not computed. Worth one clause if record
+  line 7 is written.
+
+MAY-4 [l.169-170] "bosons and ghosts -12 ... with the doubled 64, +64": confirmed by the mode count (128 real
+  components / 2); I did not recompute the doubled Pfaffian numerically. The phase statement of the report
+  (seven + and seven - directions cancel) was not checked and the note does not rely on it.
+
+Frozen rule applied literally (brief l.51-53): K-14a applies as worded (S_F with the commutator). K-14b applies with
+its third clause by argument. K-14c: one-loop reading only (MUST-1). K-14d: reported separately, "not done in
+general", correct. Word: CLOSED (computed) by K-14b. STANDS, with the header changed as in MUST-1 and SHOULD-2.
+
+======================================================================================================================
+C. CHECK LN - FINDINGS
+======================================================================================================================
+MUST-2 [l.189-197, l.217, l.230] The "+11 to +12 %" for the first 1/n term, and with it "the largest increase from any
+  source is +14 to +15 %", "every estimate is below 15 %" and "no correction approaches the +66 % needed", hold only
+  for the stand-in bare coupling 1e4.
+  Checked: refB_ln_arith [5]; ln_reduced_run1_output.txt [C]. The estimate is dT = 0.0347 ln(lambda_0/0.107). The
+  window is defined as the limit lambda_0 -> infinity; 1e4 stands in for it because the ONE-LOOP result has converged
+  there (GLW_REPORT l.17). The first-order 1/n term has no such limit: +16 % at 1e6, +21 % at 1e8, +30 % at 1e12,
+  25 % at 10^9.5, 66 % at 10^26.8 (response 1; half that at response 1/2). The report states the log (REPORT_LN
+  l.141-144); the note drops it. This is the two-loop term again, so it says the same thing as "not ordered above
+  lambda_N = 9": above that value the size of the strong-coupling correction is NOT BOUNDED by anything computed.
+  It is bounded only by the literature read at abstract level (triviality; lattice bounds).
+  Consequences. (a) "REACH-ROBUST without the cutoff constants" (l.195-196) is not established: it depends on 1e4.
+  (b) The first clause of REACH-OPEN ("some estimate changes L by 66 % or more") is avoided by the stand-in, not by
+  a bound. (c) REACH-UNCERTAIN is therefore the right word for a better reason than the one given.
+  Replace l.190-191: "first 1/n term +11 to +12 % at the stand-in bare coupling 1e4, growing as its logarithm
+  (+21 % at 1e8; no limit as the coupling goes to infinity); the two-loop zero taken as real +14 %."
+  Replace l.195-197: "These say which scale is called the boundary, not how the couplings run. The word does not
+  rest on them alone: above lambda_N = 9 the strong-coupling correction is not bounded by anything computed here."
+  Replace l.217: "not justified by the frozen rule: no computed correction approaches +66 %; the strong-coupling
+  1/n piece is not bounded by computation".
+  Replace in l.230: "computed upward corrections at most +15 % (at the stand-in coupling 1e4)".
+
+MUST-3 [l.201-205] "Time gained at strong coupling feeds into L with a factor 0.45-0.63" was not computed.
+  Checked: ln_step2c_output.json, all 24 rows have negative dT (time LOST, finite boundary coupling). The numbers
+  0.446-0.631 are correct for that. The balance toy, re-derived (refB_ln_arith [3]): 1/2 at zero shift, FALLING for
+  time lost (0.48 at -0.62) and RISING for time gained (0.57 at +2, 0.62-0.66 at the sizes needed). The note's own
+  3.7-4.9 e-folds use the rising branch, so "a factor about 1/2" and "3.7-4.9" are not the same statement.
+  My engine runs for gains (A5): 0.49-0.60 for small gains; at fixed M_WR, +73 % (ratio 350 from 29.4) needs 3.9
+  extra e-folds if the slow-down sits above lambda_N = 1 (12 times the one-loop 0.31; average response 0.64) and
+  2.8 if it sits above 8.889 (9 times; response 0.88). One point, one way of slowing the flow.
+  So the conclusion stands (several e-folds of walking are needed) and the toy's 3.7 is confirmed for lambda_N > 1,
+  but the factor is 0.5-0.9, not 0.45-0.63, and "12-16 times" is 9-12 at the one point run.
+  Replace l.202-205: "Time lost at strong coupling changes L by 0.45-0.63 of it (computed); for time gained a
+  balance toy gives 1/2 rising to about 0.65, and the engine at one point gives 0.5-0.9 [referee B]. So +66 % needs
+  roughly 3-4 extra e-folds at strong coupling (toy: 3.7; +97 %: 4.9), about ten times what one loop spends above
+  lambda_N = 1."
+  Proposed record line 8 (l.230): "response factor 0.5-0.9" in place of "about 1/2".
+
+SHOULD-4 [l.184] "Reproduced" is a re-run of the record's engine at 4 of the 108 stored points, compared with the
+  stored numbers (agreement 1e-12: determinism). Not a tautology (the flow is re-integrated, not re-read), not an
+  independent derivation. My LSODA re-integration with my own zero search agrees at three points (A5); the beta
+  function itself was not rebuilt by anyone. One real cross-check exists in ln_step1: the engine's pure-norm
+  coefficient 3.242277877 equals 2(n+8)/16pi^2 for n = 248 to nine digits. Replace "from the record's engine, as
+  stored" by "re-run with the record's engine at 4 of 108 points (the two extremes among them); equals the stored
+  values".
+
+SHOULD-5 [l.192-197] REACH-UNCERTAIN as the literal outcome hangs on calling the lattice cutoff 1/a.
+  Checked: REPORT_LN l.217-231 against refB_ln_arith [2]. With pi/a (the edge of the Brillouin zone) the lattice
+  row is -21 to -22 % and the converted O(4) row -5 to -10 %: every row is then below 25 % and the frozen word is
+  REACH-ROBUST. Only the 1/a rows (-54 to -56 %, -37 to -44 %) exceed 25 %. The note gives both numbers but says
+  "one class of estimate exceeds 25 %"; it is one convention within the class. Also, the cutoff constant entered
+  Step 2 through the agent's protocol (LN_PROTOCOL l.84-86, written before computing), not through the brief.
+  With MUST-2 the word is better grounded on the unbounded strong-coupling piece. Say both.
+
+SHOULD-6 [l.196] "Without them every estimate is below 15 %": true row by row at 1e4 (maximum +14.3 %, the two-loop
+  zero taken as real). The +14 % and the 1/n term are the same term at different orders and must not be added.
+  The 1/n term (+11.3 to +11.8 %) and the sharp-cutoff constant (+14.2 to +14.9 %) are independent and add to
+  25.5-26.7 %, but the cutoff constant is among "them". So the sentence survives only as "at 1e4, row by row".
+
+SHOULD-7 [l.181, l.198-200, l.217] "No functional-RG flow justified" follows from the frozen rule (only REACH-OPEN
+  justifies one) and from one inference: that "large-n control applies" because the leading order is exact. That
+  inference is the agent's [I] (REPORT_LN l.22-27). Not computed: the summed O(1/n) beta function, the 248-scalar
+  two-loop functional, 103 of 108 points. The stronger reason is in the report and not in the note: a flow in the
+  local potential approximation is exact at infinite n [L, memory, not checked], so it would return the bubble
+  chain with that regulator's constant and nothing about the 1/n piece that is actually unknown.
+  Replace l.181 title: "REACH-UNCERTAIN; a functional-RG flow is not justified by the frozen rule".
+  Add to l.200: "A local-potential flow would not supply it [L, memory]."
+
+SHOULD-8 [l.189-190] The ranges mix two models. "+0.5 to +6.8 %" joins the engine (+0.47 to +3.58 %) and the
+  one-coupling model at response 1 (+1.6 to +6.8 %); "-1.4 to -2.7 %" is the engine only (one-coupling model: -3.1
+  to -5.9 %). Checked against ln_aggregate_run1_output.txt and ln_reduced_run1_output.txt [A], [B]. Give both
+  consistently: "engine +0.5 to +3.6 % and -1.4 to -2.7 %; one-coupling model +1.6 to +6.8 % and -3.1 to -5.9 %".
+
+SHOULD-9 [l.203-204] "+66 % needs 3.7-4.9": 3.7 belongs to +66 % (350 against 34) and 4.9 to +96 % (740 against 29).
+  REPORT_LN l.30-31 has 3.6-3.8 and "twelve times" for the same thing; the two lines of the report differ.
+
+MAY-5 [l.186-188] Normalisation and coefficients: correct. g = 6 lambda_N; b_1 = 2(n+8)/16pi^2 = 3.242278;
+  b_2 = -12(3n+14)/(16pi^2)^2 = -0.364763; equal at 8.8887; n = 248 = 2(30 + 30 + 4 + 60), which is what the engine
+  reports ("n = 248 real scalars") and what its pure-norm coefficient confirms. 128 is B2 without the (15,2,2).
+
+MAY-6 [l.192-194, l.206-207] Cutoff constants and signs: correct. Sharp cutoff: the MS-bar pole lies at 0.607 of the
+  cutoff, so the reach counted to the cutoff is longer by 0.500. Lattice: the pole lies at 6.66/a, above the
+  cutoff, so the reach is shorter by 0.751 (pi/a) or 1.896 (1/a). 2.1, 6.7 and 1.65 follow. The comparison with
+  GL-C's "1.4-1.5 either way" sets a statement made for B2 (n = 128) beside a constant that does not depend on n at
+  leading order: fair, but say "at leading order in 1/n" as the note does.
+  Also correct against the outputs: 28.85-33.74; L_0 3.36-3.52; +66 % (1.665); 0.31 above 1 and 0.035 above 8.889;
+  +0.9 to +1.6 %; +14 %.
+
+======================================================================================================================
+D. SECTION 9 TABLE AND SECTION 10 RECORD LINES
+======================================================================================================================
+l.215  matrix models: change as in MUST-1. "IKKT under strict K2" is the first round's and was not refereed here.
+l.217  functional RG: change as in MUST-2. "computed" is fair for the targeted check.
+l.220-221 open ends: add "N >= 3" to the five-form item (SHOULD-3).
+Line 6 (fourteen_directions l.25-26): the record line is "no supersymmetry beyond ten directions, the four negative
+       directions give ghost scalars, and nothing separates 4 + 10". Proposed text is right after two changes:
+       "Yang-Mills fermion term" (SHOULD-1) and "by K-14b; one loop inconclusive" (MUST-1). "six, not four" stands
+       (MAY-1); add "in the Yang-Mills form".
+Line 7 (ikkt NOTE l.41-42, l.93-94, l.164): the record says the (7,7) version "keeps so(6,4), which is Trap 1" and
+       that a compact version "(3,11) or (13,1)" was not tested. M14 tested (7,7) only; for the compact signatures it
+       has the Q-a and Q-c exponents and nothing else (REPORT_M14 l.283-284). The pointer should say so. "(13,1) has
+       no Majorana spinor" is right; see MAY-3.
+Line 8 (outside_search l.41, l.150-155; gl_mechanisms s.7): the record says the pole "gives the largest hierarchy the
+       content allows", "29-34 (GL-W W-A)", and "no UV completion that only supplies B1 higher up can readmit the
+       window at one loop". Proposed text needs MUST-2 and MUST-3: "the reach is re-run and equals the stored
+       values; computed upward corrections at most +15 % at the stand-in coupling; the strong-coupling 1/n piece is
+       not bounded by computation; response 0.5-0.9; the pole-to-cutoff constant". No DISPOSITIONS file sits beside
+       GLW_REPORT or GLC_REPORT (checked: none in gl_mechanisms_2026-11-06/).
+
+======================================================================================================================
+E. VERDICT WORDS
+======================================================================================================================
+Test M14  CLOSED (computed)            STANDS, by K-14b alone (third clause argued). Header to change.
+          K-14a "applies"              STANDS for the Yang-Mills term. "No fermion coupling at all" FALLS.
+          K-14b "applies"              STANDS (two clauses computed and re-computed; one argued).
+          K-14c "also closes"          FALLS as a ground of closure; stands as "no cancellation at one loop".
+          K-14d "not done in general"  STANDS.
+          "six, not four"              STANDS.
+Check LN  REACH-UNCERTAIN              STANDS WITH CHANGES: the literal ground (1/a rows) is a convention; the
+                                       substantive ground is the unbounded strong-coupling piece (MUST-2).
+          "would be REACH-ROBUST"      FALLS as stated (depends on the stand-in 1e4).
+          "not REACH-OPEN"             STANDS as an inference [I], not as a computed bound.
+          "no FRG flow justified"      STANDS by the frozen rule; reason to be restated (SHOULD-7).
+          "response about 1/2"         STANDS WITH CHANGES: 0.5-0.9 for gains; "12-16 times" becomes about 9-12.
+
+======================================================================================================================
+F. NOT CHECKED
+======================================================================================================================
+- The record engine's beta function, Gildener-Weinberg step and matching (used as given). Only 3 window points in my
+  runs; the gain test at one point, one slow-down profile, and not for ratio 740.
+- The full two-loop functional, the summed O(1/n) beta function, any lattice or flow computation. No literature
+  was looked up; statements marked [L, memory] in the reports stay unverified, including the exactness of the
+  local potential approximation at infinite n and the Euclidean bound state.
+- M14: the doubled-spinor Pfaffian exponent (+64) numerically; its reality conditions; the phases of the one-loop
+  weight; non-commuting backgrounds; the decomposition of the 64 (2,16) + (2',16') and its (4,2,1) content (read
+  in m14_qb_output.txt l.14-25, not recomputed); the so(6,4) representation theory of the five-form beyond the
+  dimension count and the sign of *^2; any dynamics of the anticommutator or three-form couplings.
+- The ln_step2 / ln_step2b engine rows were compared with their aggregate output, not re-run.
+- Sections 1-6 of the note.

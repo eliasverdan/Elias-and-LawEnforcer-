@@ -1,0 +1,164 @@
+SCOPING SYM: A PARITY-SYMMETRIC START ON CHECK VC's SUBSPACE X (K1, one loop, x = 1, convention F)
+PROTOCOL (2 Dec 2026). Pre-registered. Everything above the marker line at the end is the frozen prefix.
+
+0. WHY
+ - Scoping EDS (notes/elliptic_de_sitter_eds_2026-12-02/: NOTE.md; DISPOSITIONS_EDS.txt M3 l.26-30 and S-f l.39-40,
+   which take precedence) argues that on elliptic de Sitter space the homogeneous VALUES of P-odd fields vanish where
+   the history begins (velocities free; P-even values free), in the P flat sector only. It argued, without
+   computing, that P then breaks within about one e-fold because the P-odd directions are tachyonic with masses of
+   order the left-right scale.
+ - Check VC (notes/vacuum_caveats_vc_2026-11-23/; DISPOSITIONS_VC.txt takes precedence) found that the deepest point
+   of K1's one-loop potential on X is a pure-Phi "doublet point" with D5 off, and that the hyperplane s = s_L, which
+   separates D5 from its mirror, contains it (DISPOSITIONS_VC F4, l.69-80). Worry: a P-symmetric start may roll into
+   the P-symmetric doublet point instead of D5 / mirror.
+
+1. RECORD POINTERS USED (file:line; read, never edited)
+ - vacuum_caveats_vc_2026-11-23/PROTOCOL_VC.txt l.12, l.31-33 (X = span(n, n_L) + 16 doublet coordinates DOUB:
+   Phi's 8 and Sigma's 8 colour-singlet real components); l.85, l.125 (control VC-C4: |V_F(mirror) - V_F(D5)| <=
+   1e-9 |V_fv|).
+ - vacuum_caveats_vc_2026-11-23/working/vc_common.py l.65-73 (E, the 248 x 18 orthonormal basis of X), l.150-302
+   (class Sub: V0, V1, conventions H / F, analytic gradients), l.322-356 (retune_joint: DEVIATIONS_VC D6, the false
+   vacuum and m_t^2 found together; the light direction exactly massless).
+ - vacuum_caveats_vc_2026-11-23/working/vc_h.py l.80-84 (inflation: V_F + H^2 |y|^2, i.e. xi = 1/6, every scalar of X
+   gets m^2 = 2 H^2), l.190-197 (the parity-symmetric line s = s_L, d = 0).
+ - vacuum_caveats_vc_2026-11-23/working/vc_t_x1_F_run2_output.txt l.46-49 and out/vc_t_x1_F.json T1 (x = 1, F: deepest
+   point V/V_fv = 3.527059 at s = s_L = 0, |d| = 4.0107, Phi weight 1.000; a second stationary Phi point at 3.4502
+   with a negative Hessian eigenvalue; D5 and mirror at 1.0000). NOTE: the brief's "about 3.8" is convention H
+   (3.791, vc_t.py header l.19); in F at x = 1 VC's number is 3.527 (l.20). The control below uses F.
+ - DISPOSITIONS_VC F4 l.69-80 (Delta V_M = 0.284 m_R^4 on the line; the doublet point lies on s = s_L), F16 l.192-199
+   (the D5 vev alone survives inflation up to H = 0.22 m_R), F1 l.18-40 (K1's history: H_inf >= 6.7e9 GeV), F13
+   l.159-163 (light doublet m^2 = -0.44 H^2 in inflation).
+ - benchmark_sextet_bs_2026-11-25/working/bs_model.py l.30-37 and gauge_loop_so77_2026-11-05/w1/fields.py l.112-120
+   (the engine's parity: D_R <-> D_L, Phi -> Phi^dag, Sigma[i,j,al,a] -> conj(Sigma)[j,i,a,al]).
+ - Units: fields in m_R, V in m_R^4, m_R = 4.518e13 GeV (VC.MR as imported).
+
+2. DEFINITIONS
+ - Potential: VC's Sub(1.0) imported read-only; convention F; Sub.retune_joint('F') exactly as VC (D6). y_fv = D5,
+   V_fv = V_F(y_fv), s0 := y_fv[0] (about 2.9834). Mirror y_mir = (y_fv[1], y_fv[0], 0, ...).
+ - P on X: Pm = the n x n matrix of the engine content's parity map (C.parity applied to unit vectors; if C has no
+   parity method, bs_model.ContentX restricted to the same field names, after checking the layouts agree).
+   P_X = E^T Pm E. X is P-closed iff |Pm E - E P_X|_max <= 1e-10. X+ / X- = the +1 / -1 eigenspaces of P_X;
+   Pi+- = (1 +- P_X)/2. "P-odd amplitude" of y: |Pi- y|.
+ - Gauge-invariant left-right order parameter on X: A(y) = (s^2 - s_L^2) / s0^2 (|Delta_R|^2 - |Delta_L|^2 in units of
+   s0^2; P-odd). Reported alongside the raw P-odd amplitude, because the raw amplitude is not gauge invariant: a
+   gauge orbit inside X can carry a P-even point into P-odd coordinates (e.g. a Hermitian Phi into an anti-Hermitian
+   one) without breaking P.
+ - Doublet point y_dp: VC's recorded deepest point (out/vc_t_x1_F.json T1 distinct[0] y), re-minimised here with
+   L-BFGS. Its P-symmetric representative y_dp+: the minimum of V restricted to X+ started from Pi+ y_dp.
+ - Inflation: V_inf(y) = V_F(y) + h^2 |y|^2, h = H / m_R; H in {3e9, 1e10, 1e12, 2e13} GeV.
+ - Endpoint classes (after a quench: L-BFGS on V_inf from the end state, gtol 1e-10, maxiter 600):
+     D5:      A >= 0.5 and |d| <= 0.25 s0;     mirror: A <= -0.5 and |d| <= 0.25 s0;
+     doublet: |A| <= 0.1, |d| >= 0.5 s0 and |V_F - V_F(y_dp)| <= 0.02 |V_F(y_dp)|;
+     origin:  |y| <= 0.05 s0;                  other:  anything else (reported with its location).
+ - N_break: the first e-fold at which |Pi- y| > 0.5 s0 (the brief's definition). N_LR: the first e-fold at which
+   |A| > 0.5 (the gauge-invariant D5-vs-mirror choice). "never" if not reached within the run.
+
+3. STATEMENTS (what is computed)
+ Q1 Parity on X: P_X, closure, dim X+ / dim X-, P_X's action on (s, s_L) and on the Phi / Sigma doublet blocks;
+    |Pi- y| for D5, mirror, origin, VC's recorded doublet point, y_dp+; V_F(y_dp+) against V_F(y_dp).
+ Q2 x = 1, F: stationary points of V restricted to X+ (coordinates z in an orthonormal basis of X+):
+    starts: the origin; Pi+ y_dp; the parity-symmetric line s = s_L, d = 0 at |y| in {0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4}
+    m_R and the line's minimum; 30 random P-even starts (seed 20261202, direction uniform in X+, amplitude uniform in
+    [0.2, 1.5] s0). Minima by L-BFGS on X+; saddles by scipy root ('hybr') on grad_z V from Pi+ y_dp, the line
+    points, the line minimum and the first 8 random starts. A point counts as stationary if the full 18-dimensional
+    |grad V|_max <= 1e-6 (so it is stationary on X, not only on X+). Distinct points (V differing by more than
+    1e-8 |V_fv|; gauge copies with equal V are merged, as in VC's T1) are reported with V/V_fv, (s, s_L, |d|, Phi
+    weight), |Pi- y|, and the eigenvalues of the full 18 x 18 X-Hessian (central differences of VC's analytic
+    gradient, step 1e-4) split into the P-even block Pi+ H Pi+ and the P-odd block Pi- H Pi- (block mixing reported),
+    in m_R^2 and as m^2 / H^2 for H = 3e9 and 1e10 GeV.
+ Q3 Dynamics from a P-symmetric start on V_inf.
+    (i) the brief's overdamped flow dy/dN = -grad V_inf / (3 h^2), integrated in tau = N / (3 h^2) with an adaptive
+        Heun-Euler scheme (tolerance OD_TOL = 1e-4 m_R per step), stopped when |grad V_inf| < OD_GSTOP = 1e-4 after
+        V has fallen by at least 1e-3 m_R^4 from its start, or at tau = TAU_MAX, or after OD_MAXEV gradient
+        evaluations; then quenched and classified (the quench displacement is reported; a large one flags a stop
+        near a saddle); N = 3 h^2 tau.
+    (ii) VALIDITY: slow roll needs |m^2| << (9/4) H^2. At the origin the doublet block has m^2 = m_t^2 ~ -0.24 m_R^2
+        (VC's tuning), i.e. |m^2| / H^2 ~ 5e7 at H = 3e9 GeV and ~500 at 1e12 GeV, so the overdamped flow is NOT
+        valid for H <= 1e12 GeV (it is roughly valid only at 2e13 GeV). It is kept as the brief's requested
+        computation and as the gradient-flow GEOMETRY of the basins; its N values are not physical for H <= 1e12.
+        It is REPLACED, as the physical computation, by the full second-order equation
+            y'' + 3 h y' + grad V_inf(y) = 0    (t in 1/m_R; N = h t),
+        integrated with a damped velocity-Verlet scheme (exact friction factor exp(-3 h dt / 2) on each half step;
+        fixed dt = DT), from zero initial velocity, to N_MAX e-folds, then quenched and classified.
+        Second-order runs at H = 1e12 GeV (h = 0.0221) and 2e13 GeV (h = 0.443). At H = 3e9 and 1e10 GeV a direct
+        run needs ~1e4 oscillation periods per e-fold and is out of budget; there, the H^2 |y|^2 term is <= 2e-8 of
+        the doublet mass, so the potential is the same as at 1e12 GeV to that accuracy, and the second-order run at
+        h = 0.0221 with the noise of the actual H (sigma = H/(2 pi)) is used as a PROXY (labelled so). The physical
+        N_break at small H is then estimated as h_phys * t_break (ESTIMATE): the break time t_break is set by the
+        tachyonic rate, not by h, when h << |m|.
+    Initial states (fields only; velocities zero): P-even part from
+        (a)  the origin (exactly zero);
+        (a') the origin plus P-even Gaussian noise sigma = H/(2 pi) per X+ coordinate (declared extra: quantum noise
+             acts in every direction);
+        (b)  Pi+ of a random point: direction uniform in X+, amplitude uniform in [0, s0] (same draws at every H);
+        (c)  y_dp+;
+      plus a P-odd part Gaussian with sigma = H/(2 pi) per X- coordinate (canonical normalisation, X's coordinates
+      are canonically normalised: PROTOCOL_VC l.31). Sample sizes (set after the selftest's timing, 41 ms per
+      gradient on a shared machine, before the freeze): overdamped K_OD = (a 1, a' 1, b 4, c 1) per H, at most
+      OD_MAXEV = 800 gradients each; second order K_SO = (a 1, a' 1, b 4, c 1) per H and per proxy, DT = 0.1,
+      N_MAX = 2.0 e-folds (excess energy over a minimum decays roughly as exp(-3N), so 2 e-folds leave ~3e-3 of it;
+      the quench then decides the basin). These samples are SMALL: fractions are quoted with their n, and the
+      verdict thresholds are applied to the pooled n of s.5.
+    Reported per (H, method, start type): endpoint-class fractions; N_break and N_LR distributions; the endpoint's
+    |Pi- y|, A, |d|, V_F / V_fv.
+    Remark on (a): V is even under y -> -y (V0 is even; every mass matrix is quadratic in y), so -P is also a symmetry
+    and X- is invariant under both flows. A start with P-even part exactly zero stays in X- for ever; whether that is
+    P-breaking must then be judged by A and by the endpoint's gauge class, not by |Pi- y|.
+
+4. CONTROLS (run by sym.py --selftest; must pass before the freeze)
+ C1 VC-C4 reproduced: |V_F(mirror) - V_F(D5)| <= 1e-9 |V_fv| after the joint re-tuning; and VC's tuning reproduced:
+    s = 2.98337552 +- 1e-6, m_t^2 = -0.2428280880 +- 1e-8 (vc_t_x1_F_run2_output.txt l.2).
+ C2 VC's doublet-point depth ratio at x = 1, F: V_F(y_dp) / V_fv = 3.5271 +- 0.0005 (VC: 3.527059), with |grad| <=
+    1e-6 after re-minimisation.
+ C3 X is P-closed (|Pm E - E P_X|_max <= 1e-10); P_X is an orthogonal involution (|P_X^2 - 1|, |P_X^T P_X - 1| <=
+    1e-12); P_X maps y_fv to y_mir (|P_X y_fv - y_mir| <= 1e-10, up to the sign of s_L, which is then reported).
+ C4 V_F is P-invariant on X: |V_F(P_X y) - V_F(y)| <= 1e-10 (1 + |V_F(y)|) at 10 random points (|y| <= 1.5 s0); and
+    even: |V_F(-y) - V_F(y)| at the same points, same tolerance.
+ C5 The gradient: VC's analytic gradient against central differences (step 1e-5) at 3 random points, relative
+    deviation <= 1e-6.
+ C6 The integrators: (i) damped Verlet at h = 0 conserves E = |y'|^2/2 + V_F to relative drift <= 1e-3 over t = 20
+    from a random start of amplitude s0 at dt = DT; (ii) the Heun-Euler flow decreases V monotonically on one test
+    trajectory.
+ C7 No file outside this folder is written: git status of the imported record folders is unchanged by the run
+    (checked by hand before and after; reported).
+
+5. REGISTERED PREDICTIONS (with confidence)
+ Q1  P1a X is P-closed (95 %).
+     P1b dim X+ = dim X- = 9: (s + s_L)/sqrt2 even, (s - s_L)/sqrt2 odd; Phi block 4 + 4; Sigma block 4 + 4 (80 %).
+     P1c D5 and the mirror are exchanged by P_X; each has |Pi- y| = s0 / sqrt2 (90 %).
+     P1d VC's recorded doublet-point representative has |Pi- y| > 0.01 (it is one point of a degenerate orbit found
+         from a random start) (55 %); but the orbit contains a P-even point: min of V on X+ reaches V_F(y_dp) to
+         relative 1e-6 (85 %).
+ Q2  P2a The origin is a stationary point with 16 negative X-Hessian eigenvalues near m_t^2 ~ -0.24 m_R^2, 8 in each
+         block (75 %).
+     P2b The line's minimum (V ~ V_fv + 0.284 m_R^4) is stationary on X and a saddle with at least one P-odd negative
+         eigenvalue (the s - s_L direction) (85 %) and at least one P-even negative doublet eigenvalue (65 %).
+     P2c On X+ the only local minimum (up to gauge copies) is y_dp+ (75 %).
+     P2d At y_dp+ the P-odd block of the X-Hessian has no eigenvalue below -1e-6 m_R^2 (zero modes allowed): the
+         doublet point is a local minimum in the P-odd directions (85 %). Its smallest nonzero P-odd eigenvalue is
+         >= 1e-3 m_R^2, i.e. m^2 / H^2 > 1e4 for H <= 1e10 GeV (70 %).
+ Q3  P3a Starts (b): at H in {3e9, 1e10, 1e12} GeV at least half end at the doublet point, in the overdamped flow
+         (80 %) and in the second-order run at h = 0.0221 (65 %).
+     P3b Starts (b): D5 + mirror fraction <= 25 % at H <= 1e12 GeV (70 %).
+     P3c Starts (a), (a'): end at the doublet point (any gauge representative) (65 %).
+     P3d Starts (c): all stay at the doublet point; N_LR never (90 %).
+     P3e Starts (b) ending at the doublet point have N_LR = never (85 %).
+     P3f H = 2e13 GeV: every start ends at the origin (h^2 term stabilises the doublets: 2 h^2 = 0.39 > 0.24, and the
+         D5 vev is lost above 0.22 m_R) (75 %).
+ Verdict (starts (a), (a'), (b) only; (c) is the P-stability test of Q2 and is reported separately):
+   SYM-BREAKS  if, in the overdamped flow at H = 3e9 and 1e10 GeV AND in the second-order run at h = 0.0221 (including
+               its proxies), at least 80 % of these starts end at D5 or mirror with N_LR <= 3;
+   SYM-TRAPS   if, in both of these, at least 30 % of these starts end at the doublet point;
+   SYM-MIXED   otherwise.
+   Expected: SYM-TRAPS 70 %, SYM-MIXED 20 %, SYM-BREAKS 10 %.
+
+6. LIMITS (declared in advance)
+ - X is 18-dimensional: it omits Sigma's other components, the full triplets and the sextet; other P-odd directions
+   are not followed. One loop at fixed couplings (mu = m_R); no thermal effects; no running of the light-direction
+   quartic (at fixed couplings the light direction at D5 is massless with a negative quartic, so D5 is only
+   marginally stable on X: the VC-H-VIOLATED issue, not re-examined here).
+ - Homogeneous fields only (no gradients, no domain structure); de Sitter background fixed (no back-reaction); the
+   noise is a single initial kick, not a stochastic (Langevin) source.
+ - Only the P flat sector (DISPOSITIONS_EDS M3); the P' = P.(i 1_4, 1, -1_R) sector is not computed.
+ - The second-order runs at H = 3e9 and 1e10 GeV are proxies at h = 0.0221 (s.3 Q3 (ii)).
+---- END OF FROZEN PREFIX ----

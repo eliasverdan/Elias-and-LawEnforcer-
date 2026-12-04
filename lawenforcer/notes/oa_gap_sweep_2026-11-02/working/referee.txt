@@ -1,0 +1,294 @@
+REFEREE REPORT -- OA GAP SWEEP (2 Nov 2026)
+Folder: spectral_route_2026-09/notes/oa_gap_sweep_2026-11-02/   N = spectral_route_2026-09/notes/
+Brief: ../REFEREE_BRIEF.txt. Independent referee; adversarial reading. No file other than this one was edited; nothing
+committed. Compute single-threaded (BLAS threads 1); N/safe_ps_full_2026-11-02/ and its processes were not touched.
+Reviewed: PROTOCOL.txt, FREEZE.txt, REPORT.txt (the version of 16:52:41, 19679 bytes, sha256 5eeb4cba...85a6f4; it
+changed while I read it, from 19583 bytes at 16:51, in its l.61-62 and l.97-99), gap1_lp.py + output, gap2_cone.py +
+output, depth_core.py, gap6_screen.txt, and the record lines cited (read at source, not from the extractions).
+Referee scripts (python -B, own code; depth_core.py and gap1_lp.py are not imported):
+  referee_checks/r2_part1_checks.py -> r2_part1_checks_output.txt   (Part 1: b_3 by branching, twist counts, LP)
+  referee_checks/r3_part2_checks.py -> r3_part2_checks_output.txt   (Part 2: own potential, global minimum)
+Tags: [R] record, [C] computed here, [A] argued here.
+
+=====================================================================================================================
+SUMMARY OF VERDICTS
+=====================================================================================================================
+  R1 integrity                      CONFIRMED (one detail CANNOT CHECK: the "one line each" pre-freeze edit)
+  R2 Part 1  (a) record claim       CORRECTION NEEDED (I3-02 is misread: fermions alone DO select W_B)
+             (b) b_3 values         CONFIRMED (independent method: 52, 52, 205.33, 188; also 188 for the 56b)
+             (c) minimax argument   CONFIRMED
+             (d) flat LP            CONFIRMED as code; CORRECTION NEEDED in reporting (scope of two statements)
+  R3 Part 2  (a) script vs protocol CONFIRMED
+             (b) closed forms       CONFIRMED (with two precision notes)
+             (c) global minimum     CONFIRMED, independently, and proved analytically on C2 and C3
+             (d) verdict, NC        verdict and grade CONFIRMED; the NC reading and the input tally need correction
+  R4 Part 3                         CONFIRMED (two optional notes on stated reasons; no grade moves)
+  R5 Part 4                         CONFIRMED
+  R6 record edits                   CORRECTION NEEDED (four wrong BP lines, wrong text in E1/E2/E4/E5, targets missing)
+  Part grades: GAP1-COVERED / MODEL-BUILDING stand; GAP2-EXTRA-INPUT-REGION / MODEL-BUILDING stand; GAP6-NO-CHANGE
+  stands; GAP3-COVERED / MODEL-BUILDING stands. No correction below changes a verdict label or a grade.
+
+=====================================================================================================================
+R1. INTEGRITY -- CONFIRMED (one detail CANNOT CHECK)
+=====================================================================================================================
+- sha256 recomputed [C] for all nine files in FREEZE.txt: every hash and byte count matches (PROTOCOL b5ea85cd...4e66,
+  gap1_lp.py 0a234ad9...af47, gap2_cone.py 05ecc520...0b63, depth_core.py 2d911ad6...61c5, both prefreeze outputs,
+  the three extractions).
+- Both test outputs print the frozen protocol hash and the frozen script hash (gap2 also depth_core's). Both scripts
+  abort the test on a protocol-hash mismatch (startup()). AMENDMENTS is empty; REPORT l.3 says so.
+- Timeline consistent: PROTOCOL 16:21:59; prefreeze runs 16:22:15/16:22:20 (they print the final protocol hash and
+  "controls only"); scripts and FREEZE 16:22:48; gap1 output 16:23:12; gap2 output 16:49:53 (1604 s test + controls);
+  gap6_screen.txt 16:25:10, after the freeze. The control blocks of the prefreeze and test outputs are identical.
+- CANNOT CHECK: FREEZE says the scripts changed "in exactly one line each" (PROTO_SHA). The prefreeze script hashes
+  (a8df682b..., 562829c7...) were not reproduced by any of ~2,000 candidate PROTO_SHA lines I tried; the pre-freeze
+  copies are not kept. Nothing suggests a larger edit (identical control output), but the claim is not checkable.
+
+=====================================================================================================================
+R2. PART 1 -- W_B ENERGETICS WITH BULK 36, 56, 84
+=====================================================================================================================
+(a) The record claim -- CORRECTION NEEDED.
+- Confirmed [R]: I4-04's menu (s4_perturbative_content.py l.129-130: sum(lab) <= 4, odd quadrality, 2jL, 2jR <= 5,
+  2jL + 2jR odd; 16 SU(4) irreps x 18 spin pairs = 288) holds the 36 (2,0,1), 36b (1,0,2), 84 (3,1,0) and 84b (0,1,3)
+  and excludes the 56 (5,0,0) and 56b (0,0,5). Feasible 248/248 at M = 3|V1| (ITER_04 l.192-194); worst-factor beta
+  52.00-128.00 over all 248 (referee_iter04_checks/ref_i404_run3_output.txt l.119; ITER_04 l.202); poles 3.40-4.74/R
+  (l.215-216); out of control 190/248 (l.183). OA's NOTE, its referee.txt and V_report do not cite I2-07, I3-02 or
+  I4-04 (grep). [Note: OA's own G_work/scripts/ledger_count_output.txt l.22, l.25, l.30 lists all three with their
+  verdicts, so the material was in the audit's hands; the omission is in the note.]
+- NOT confirmed: REPORT l.44-48 ("Fermions alone fail by the doublet lemma ... It holds for fermions alone and fails
+  once helpers are allowed"), the summary l.24-25 ("with declared SU(2)-charged helpers"), E1 ("fermions alone fail by
+  the doublet lemma"), E2 ("the prior holds for fermions alone") and PROTOCOL sec. 1.1/1.5's gloss of GAP1-COVERED
+  ("windows exist only with declared SU(2)-charged helpers").
+  The record says the opposite for fermions without a doublet. I3-02 (ITER_03 l.41-48, l.159-166, l.174-178; LEDGER
+  l.34; same day as I4-04, 17 Oct): ONE massless 7D Dirac multiplet of a B-unique K-type (the 36, 36b, or the
+  84-dimensional [3,1,0] and [0,1,3], with both SU(2)s at least 3-dimensional, e.g. (36,3,4)) makes B-I-I the global
+  minimum of NGE's full table in 248/248 cases for 14 of the 16 K-types, with no added helper; the cost is a g_R
+  Landau pole at 1.6-2.5/R (l.46, l.195). The doublet lemma (ITER_03 l.155-157) covers only K-types with an SU(2)
+  doublet, which are exactly the (36,1,2) and (56,1,2) that OA's prior names. So: OA's prior holds for doublet
+  K-types alone; it fails for the irreps OA lists, with fermions alone (I3-02) and with doublet K-types plus helpers
+  (I4-04). I4-04 found the least non-perturbative content, not the first window.
+- The 56 is not wholly outside the record either: the iteration-3 referee's larger range (a1+a2+a3 <= 6, 2j <= 9)
+  lists (5,0,0) and (0,0,5) among the B-unique fermionic SU(4) labels (referee_iter03_checks/ref_ktypes_char_output.txt
+  l.36; ITER_03 l.164-165). My own twist counts [C] confirm (56,3,4), (56,4,3) (B-I-I 540 vs 471), (56,3,6), (56,6,3)
+  (810 vs 672) and (56,4,5), (56,5,4) (900 vs 896) as B-unique, with b_3 = 1128, 1692, 1880. By I3-02's mechanism a
+  single such 56 would select W_B alone [I], far more non-perturbatively. This strengthens, not weakens, GAP1-COVERED.
+- Content shorthand: "one (36,1,2) or (36,2,1) plus 4-12 SU(2)-charged scalars" (REPORT l.41, E1; from LEDGER l.39)
+  holds in 165 of 248 cases; the other 83 add 4-plets or a second 36, 32 with both 36s (ITER_04 l.198-199), and 4-12
+  is the count under the secondary objective (l.200-201; 4-84 under minimax alone). E1 is proposed record text and
+  should say so.
+
+(b) b_3 by an independent method -- CONFIRMED [C, r2_part1_checks].
+- Method: SU(4) weights from Gelfand-Tsetlin patterns (not tableaux); U(4) -> U(3) x U(1) by interlacing; SU(3)
+  Dynkin index of each U(3) piece from its Casimir, T = dim C2/8; in B-I-I = diag(w,w,w,1) a U(3) piece mu is twisted
+  iff |mu| != 0 mod 3; I_3 = sum T(mu) N0 with I4-04's N0 (1 twisted, 2 untwisted); b = (4/3) I_3 (2jL+1)(2jR+1).
+  Cross-checks: sum of T(mu) = T_SU(4) from the SU(4) Casimir; dims = Weyl formula; I_3 also from the GT weights.
+- Results (exact): 36 and 36b: T = 33/2, untwisted 3, I_3 = 39/2, b_3(1,2) = 52. 84 and 84b: 133/2 + 21/2 = 77,
+  b_3 = 205.33. 56 and 56b: 63 + 15/2 = 141/2, b_3 = 188. SU(2)_R control (36,3,4), (36,4,3): 675, 360.
+- The 128 is I4-04's largest optimum over all 248 cases, proved optimal (ref_i404_hibeta_output.txt: status 0, dual
+  bound = primal; e.g. case 8, sigma 2.142, 128.00). 188 > 128 holds with a margin of 60.
+- By hand the protocol's sec. 1.6 is right: Sym^5 restricts to Sym^0..Sym^5 of SU(3), T = 0, 1/2, 5/2, 15/2, 35/2, 35
+  (sum 63); the untwisted pieces are k = 0 and k = 3 (c4 = 5, 2), adding 0 + 15/2.
+
+(c) The minimax argument -- CONFIRMED.
+- I4-04 minimises t subject to b_G <= t (G = SU(3), SU(2)_L, SU(2)_R) with integer y >= 0 and BETA = IDX x BCO >= 0
+  entrywise (matter-only coefficients, s4_perturbative_content.py l.140-142, l.180-183). So b_3(content) >= y_56 x
+  188 >= 188 > 128 >= t*(case) in every case; adding the 56 (or 56b, or any 56 K-type) as a column cannot lower t*.
+  Feasibility was already 248/248, so the 56 cannot rescue a case either. The LR-symmetric programme (104-128,
+  ITER_04 l.228) and the M -> 0 programme (smaller t*) are covered by the same bound. The 20-copy cap is irrelevant.
+- The 84 remark ("in the same position inside I4-04's own menu", REPORT l.56) is right: 205.33 > 128, and no optimal
+  content in ref_i404_run3 l.117 contains an 84.
+
+(d) The informational flat LP -- code CONFIRMED; reporting CORRECTION NEEDED.
+- Checked: twist rule (exponent <e_g,c> + 2m_L e_L + 2m_R e_R mod 3, as I4-04's Tcount); K-type rule 2jL + 2jR odd;
+  NGE's coefficients (NOTE l.269-270: Delta_S per real component 0.01299472, Delta_V per Lie-algebra component
+  0.02482746); signs (bosons + and fermions - in the standard orientation, all flipped otherwise); stage-1 and
+  stage-2 constraint rows (m <= E(s) - E(B-I-I)); the threshold LP. My own LP (GT weights, own rank and twist code)
+  reproduces K-A6 (-6, -6, -1.429797, -1.429797; flipped -8) and the base-3 margin 0.140407 [C].
+- Robustness [C]: capping each base-16 fermion at one massless multiplet (8|Delta_F(0)|/Delta_V = 0.8737; the
+  witnesses printed use up to 2.04) changes no window; capping the new fermion too changes none. Good.
+- Not fairly reported:
+  1. The (84,1,2) window on base 4 (REPORT l.62-63) needs the (15,2,2) counted as a complex field (2 Delta_S per
+     weight component). NGE gives Delta_S per real component; a real (15,2,2) (a real representation) has bound
+     Delta_S/Delta_V = 0.5234, and then the (84,1,2) margin is -0.109 (no window) and the (56,2,1) margin drops from
+     1 to 0.248 [C]. The REPORT and PROTOCOL sec. 1.3 should state the complex-field assumption.
+  2. "On the two smaller bases only combinations of K-types do" (l.63) holds for the 16 K-types chosen. The B-unique
+     K-types that I3-02 found ((36,3,4), (36,4,3), (84,4,3), ...) open a stage-2 window alone on the bare cone base
+     with one multiplet [C]. Say the menu stopped at spins (2,3)/(3,2) and that I3-02 already has single-K-type
+     windows. "It shows that OA's prior fails even at the flat level" (l.71) is then a restatement of I3-02/I4-04.
+  3. Minor: D (tree strength) is free in stage 2, a relaxation over the carriers; PROTOCOL l.75 prints the scalar
+     bound as 1.046793, the code (correctly) uses 2 x 0.01299472/0.02482746 = 1.046802.
+- The FLAT-WINDOW label follows from the frozen definition and is unaffected (base 3 windows survive every variant).
+
+=====================================================================================================================
+R3. PART 2 -- A (1,1,3)-ONLY EXCHANGE ON THE CONE
+=====================================================================================================================
+(a) gap2_cone.py against PROTOCOL sec. 2 -- CONFIRMED.
+- Potential: depth_core.Wmap with weights b - c_r, c_R3 = c3, c_L3 = 0 or c3, c_Sp, others 0 (choice (b1): R3
+  projects the whole P_RR, bidoublet part included). V4G's gradient (G = MW, 4 Re conj(G) dM; K from the
+  colour-diagonal blocks; phi index 2(2w + r)) re-derived by hand: correct; K-B4 passes at 3.4e-10.
+- Cones: C1 = swap(x x^T) equals TJ l.125's composite(X) entrywise (K-B2); C2 = x x^T; C3 = kron(c, r), index 2a+s;
+  D5 = e_{2*3+0} on all three; chain rules for all three re-derived: correct.
+- Tuning: V = -2Q|Y|^2 - Ku|phi|^2 + V4 with the D5 values: rho* = 1, V(D5) = -Q, up doublet massless (SU16 l.389-390
+  class: common bidoublet mass). Depth ratio Ku^2/(4 Q d_min) = k_u^2/(16Qd) (DR l.25). Correct.
+- Status logic: first failure in ORDER, BOUNDED, WINDOW, DEPTH, GLOBAL; GLOBAL evaluated only if ORDER and BOUNDED;
+  grid 6 x 4 x 3 = 72 in the frozen order with default_rng(20261102 + i). Matches sec. 2.4-2.5.
+- Scope note: the 80-field arena has no Delta_L (M's LL block is zero), so "parity on" means only the exchanged
+  triplet's (1,3,1) partner; it acts on the bidoublet part of P_LL alone. Worth one sentence in the REPORT.
+
+(b) Closed forms and sec. 2.8 -- CONFIRMED.
+- By hand at Y = h E_66 (colour 4, r = 0), phi = p e_u or p e_d: |P|^2 = h^4 + h^2 p^2/2 + p^4/8 (up) and no cross term
+  (down); |Pi_R3 P|^2 = |B_0|^2/4 with B = Tr_colour P_RR gives the -c3/8 shifts of Q, Ku and +c3/8 of Kd; Sp gives
+  (Tr P)^2/16 = (h^2 + p^2)^2/16. Hence Q = 1 - c3/8 - cSp/16, Ku = 1/2 - c3/8 - cSp/8, Kd = c3/8 - cSp/8,
+  d_u = d_d = 1/8 - (c3 + cL3)/32 - cSp/16, d_unit = (1 - cSp)/16, all as DR l.27-31 and FS l.94. My own code
+  (generator form sum_i Tr(P_RR (1 x sigma_i))^2/8, no depth_core) agrees to 6e-17 [C].
+- Parity on, cSp = 0: Kd - Ku = (c3 - 2)/4, so ordering needs c3 > 2 (and c3 < 4 for Ku > 0), and then
+  d_u = (4 - 2c3)/32 < 0: unbounded along a single up-type doublet, which lies in every arena. Correct and exact.
+  Precision: ORDER is 2 < c3 < 4 (+ s), not "c3 > 2" (sec. 2.8 and the brief); the conclusion is unaffected.
+- Parity off: R = (4 - c3)/(8 - c3) in (0, 1/3) on (2, 4). Parity on, cSp = -s: d_u = (2 - c3 + s)/16 and
+  R = (4 - c3 + s)^2/((16 - 2c3 + s)(2 - c3 + s)): correct. Exact depth edge [A]: R < 1 iff c3 < y(s) =
+  [(12 + s) - sqrt(s^2 - 16s + 80)]/2, i.e. 7 - sqrt(13) = 3.394 at s = 2 and 8 - 2 sqrt(2) = 5.172 at s = 4.
+  "Depth binds at c3 >= 3.5 for s = 2" is a grid statement of c3 > 3.394. y(s) > 2 iff s > 1/2 (see S4).
+- C1 window: v(delta) = (1 - 2 delta)^2 - c3(1/2 - 2 delta)/4 - cSp/16 is minimised at delta = 0 iff c3 >= 8 (local
+  condition at D5); c3 = 4 c_T (GO13 l.511-512), so this is TJ D2's c_T >= 2b. Correct.
+
+(c) Independent check of the tuned global minimum -- CONFIRMED [C, r3_part2_checks], plus a proof.
+- Own potential: P = M^dag M, V4 = Tr P^2 - (c3/8) sum_i Tr(P_RR S_i)^2 - (cL3/8) sum_i Tr(P_LL S_i)^2
+  - (cSp/16)(Tr P)^2, S_i = 1_4 x sigma_i; own analytic gradient (checked against central differences, 1.7e-10).
+- Structure [C, A]: for fixed directions (Yhat, Fhat), V4(t Yhat, f Fhat) = a t^4 + b t^2 f^2 + d f^4 exactly (no odd
+  powers; 1e-15), so the tuned minimum per direction is a closed-form quadrant problem.
+- Proof [A] (C2, C3; c3 >= 2; c_L3 in {0, c3}; any c_Sp): reduce x by U(4) x U(2)_R to cos(theta) e_(3,0) +
+  sin(theta) e_(2,1). Then a = Q + c3 delta/2 >= Q, b = Ku + sin^2(theta)(c3 - 2)/4 + (1 - |u|^2)cos(2 theta)(c3/4
+  - 1/2) >= Ku (u, v the r = 0, 1 columns of Fhat), and d >= d_u (d = (1 - cSp)/16 + D^2(2 - k)/32 + C(2 - k)/8
+  with D = |u|^2 - |v|^2, C = |u^dag v|^2 <= (1 - D^2)/4, k = c3 + cL3 > 2). So, with Y2 = |Y|^2 and S = |phi|^2,
+  V >= Q Y2^2 + Ku Y2 S + d_u S^2 - 2Q Y2 - Ku S on cone x bidoublet, with
+  equality along D5 and along the doublet-only ray. Its minimum over Y2, S >= 0 is -Q if R < 1 and -Ku^2/(4 d_u) if
+  R > 1. Hence on C2 and C3: GLOBAL <=> DEPTH (given ORDER and BOUNDED), for every c3 and s, not only on the grid.
+  Sampled on C2 and C3 (four coupling sets each, 60,000 random directions each): min(a - Q), min(b - Ku) and
+  min(d - d_u) are all >= -2.2e-15. On C1, a >= Q fails by up to -0.47 (its window failure).
+- Direction scan [C], all 72 configurations, 40,000 random directions each, exact quadrant minimum: statuses agree
+  with the script in 72/72 (0 differences); C1 scan minima reproduce the script's Vbest (e.g. -2.0663 vs -2.0664).
+- Full-space multi-start [C], own code, BFGS (not L-BFGS-B), 1,000 broad starts (|Y| up to 1.8, |F| up to 3.5):
+    C2 c3 2.25 parity off: -0.718750000 = -Q at |Y|^2 = 1, delta = 0, phi = 0      (script D5-GLOBAL)
+    C2 c3 3.00 parity on cSp -2: -0.750000000 = -Q at D5                          (script D5-GLOBAL)
+    C3 c3 3.75 parity off: -0.531250000 = -Q at D5                                (script D5-GLOBAL)
+    C3 c3 2.50 parity on cSp -4: -0.937500000 = -Q at D5                          (script D5-GLOBAL)
+    C2 c3 3.50 parity on cSp -2 (600 starts): -0.781250000 = -Ku^2/(4 d_u), Y = 0, |phi|^2 = 5 (DOUBLET-DEEPER)
+    C1 c3 2.25 parity off (300 starts): -2.066406250 at delta = 1/4, |Y|^2 = 2.875 (WINDOW-FAIL)
+  No configuration is graded OTHER-DEEPER, so that case does not arise; by the proof it cannot arise on C2/C3.
+
+(d) Verdict, grade, and the NC reading -- verdict and grade CONFIRMED; reading CORRECTION NEEDED.
+- GAP2-EXTRA-INPUT-REGION follows: 26 D5-GLOBAL on C2/C3, none with parity on and cSp = 0. MODEL-BUILDING follows
+  (declared (1,1,3), coupling window, parity breaking or a declared double trace, premise (a)); R5 clause 2 is
+  generic (TJ D1 on the X arena; the cone is the product form's arena, PSL l.89-93 [I there]).
+- NC l.28-29 ("loses on depth to the tuned light doublet") is wrong only in part. Exactly [A, C]:
+  (1) parity on, cSp = 0 (the record's choice): unbounded along the up-type doublet itself (d_u < 0) wherever ordered,
+      on every arena. The light doublet runs away; "boundedness, not depth" is right, but this is losing to the
+      doublet in the strongest form, not NC being wrong.
+  (2) parity on with a declared double trace s = -cSp: D5 is global for 2 < c3 < y(s); the doublet is deeper for
+      y(s) < c3 < 2 + s; for s <= 1/2 the region is EMPTY and depth binds on the whole ordered, bounded interval
+      (checked: s = 0.25, 0.5 all deeper; s = 1 region (2, 2.469)). NC's sentence is right there.
+  (3) parity partner absent (cL3 = 0, cSp = 0), on C2/C3 only: D5 global on all of (2, 4), R < 1/3. NC is wrong.
+  The REPORT's "is wrong for this exchange on the cone" (l.26-27, l.115-117) and "Depth is binding only at its upper
+  edge (s = 2, c3 >= 3.5)" (l.113-114) need these qualifiers (S4).
+- Input tally (REPORT l.27-29, l.119-121, l.129): on C3 the claim "sets input (i)" fails. C3 is DIP's V-M1, "D5 as a
+  hard constraint" (DIP protocol_v3 l.389-390; GO13 l.504-505; BP l.680-681: "This is input"); every Y on C3 is
+  PS-equivalent to D5, so input (i) is the premise, and the exchange sets (ii) only. On C2 the exchange selects
+  delta = 0 for any c3 > 0, but the rank-one premise is what removes the linear arena's rank-two and S-invertible
+  rivals. Split the tally by cone (S5).
+- Normalisation (REPORT l.124): "c3 = mu_T^2/m_T^2" is off by 4 in TJ's cone normalisation: c3 multiplies
+  |Pi_R3 P|^2 = |B_0|^2/4, while TJ l.225 has -(mu_T^2/m_T^2)|B_0|^2, so c3 = 4 mu_T^2/m_T^2 (GO13 l.511-512); the
+  window (2b, 4b) in c3 is mu_T^2/m_T^2 in (b/2, b) (S6).
+
+=====================================================================================================================
+R4. PART 3 -- R5's SECOND CLAUSE FOR I1-10, I1-12, I2-03, I2-04, I2-05 -- CONFIRMED
+=====================================================================================================================
+- All five CLAUSE2-NONE gradings follow the frozen P1-P3 rules. Spot-checked at source: CR l.69-83, l.118-122,
+  l.139-143; SPEC l.320-328; DQ l.194-200; TU l.289-295; TGT l.19-31; I03 l.52-59, l.393-396; I02 l.129-131;
+  EQ l.145-178; MRQ l.28-35; H8 l.69-71, l.545-552; PSL l.72-78, l.89-93. Quotes and numbers match.
+- Searched for a missed consequence that could pass P1-P3: neutron-antineutron oscillation from the (10,1,3)'s colour
+  sextets (masses ~ v_R, free; generic to triplet-content PS), coset-vector proton-decay branching ratios (generic to
+  SO(10)-type completions, which the record grades), J's defects and Z' (generic), I2-03's pseudo-Goldstones (at a
+  loop fraction of v_R), D-parity domain walls (generic, and inflated away). None passes all of P1-P3, and each
+  would be GENERIC under G1/G2 with the idea's extension, so GAP6-NO-CHANGE is robust.
+- Two stated reasons are incomplete (no grade moves; optional O4): I2-04 c3, "Lambda is a cutoff, not a measured
+  scale": in the record Lambda is also the spectral boundary-condition scale; the consequence fails because at
+  m_R ~ Lambda "the a2/a4 reading of f0 and f2 is only formal" (PSL l.74-75), the ratio depends on a declared
+  sign-changing cutoff (P2; 9 of 1,773 minima ghost-free, PSL l.76-78), and the cone is G1's arena. I2-05 c3 assumes
+  the X-fermion coupling equals g_p; with an independent coupling (PDA l.70-71) the coefficient is g_psi^2/(g_p^2 f^2),
+  still free, so the conclusion stands.
+
+=====================================================================================================================
+R5. PART 4 -- RELAXATION OF ETA -- CONFIRMED
+=====================================================================================================================
+- EU REPORT l.41-59 [R]: (i) eta(sigma) = eta0 + g sigma with a slope potential (l.44): met; (ii) a stopping term
+  B(sigma, H) named and checked on the PS-supplied candidate, the bidoublet mass form (equal traces -240.88; l.47-52),
+  with the referee's correction that the stop's sign is the convexity of the declared stopping term (D5's spectrum
+  majorises E's; referee_scopings.txt l.118-124; DISPOSITIONS.txt l.27-30): met; (iii) ">= 3 new inputs ... It lowers
+  nothing" (l.53-55): met; (iv) one distinct prediction, a stop near eta_eff -> 0+ with light D5 -> E directions,
+  not observable (l.56-58): met. ASR l.109: "I2 MODEL-BUILDING: AGREE". GAP3-COVERED and MODEL-BUILDING follow.
+- Optional (O5): (iv) could add the referee's S3 (ASR l.128-131; ASD l.33-34): near the relaxed stop D5 and E are
+  nearly degenerate, so walls could form, inflated away; it does not change (iv).
+- REPORT l.176-177 "The record still says otherwise in three places": undercount; see S9.
+
+=====================================================================================================================
+R6. RECORD EDITS -- CORRECTION NEEDED
+=====================================================================================================================
+Line targets checked at source (BP unchanged since 31 Oct 14:15, so the numbers are stable):
+- BP sec. 9.3: l.1336 header, l.1337 gap 1 (W_B), l.1338 gap 2 (depth), l.1339 gap 3 (relaxion), l.1340 gap 4,
+  l.1341 gap 5, l.1342 gap 6. E3 cites l.1338 (should be l.1337), E5 l.1339 (l.1338), E6 l.1343 (l.1342; l.1343 is
+  "The loop's open seams"), E8 l.1340 (l.1339; l.1340 is asymptotic safety). PROTOCOL sec. 4.3 has l.1339, correctly.
+- Correct targets: OA l.286-288 (E1), l.377-378 (E2), l.379-380 (E5), l.384 (E6); NC l.28-29 and l.77 (E4, E7);
+  SPEC l.403, C_screens l.123 (E6); START_HERE l.946 (E8).
+- Wrong text: E1 and E2 (I3-02; S1, S2); E4 (cites ITER_04 l.43-47, which is Test J's (1,1,3) + (15,1,1) pair; the
+  (1,1,3)-alone colour failure is ITER_04 l.318-327 and ITER_05's window (iii); says boundedness fails "on the cone"
+  when it fails on every arena; omits "on C2/C3" and the double-trace case); E5 ("or with a declared double trace":
+  only for s > 1/2 and c3 < y(s)); E7 (NC l.77 row 5 holds three mechanisms; only relaxation changes).
+- Missing targets (places that repeat the corrected statements):
+  - NC's depth sentence: NC l.30-31 ("strong enough to win on depth"); classicality_screen_2026-10-30/NOTE.md l.32
+    ("loses on depth (VLU)") and l.152 ("it loses on depth to the tuned top doublet (NC l.29-31; VLU)"); also
+    vacuum_paper_scoping_2026-10-31/A_inventory.txt l.359 (item C4). OA l.435 lists NC "l.28-29 and l.59-64".
+  - The five ideas "not re-screened": BP l.1316-1317 and OA l.325-326 (besides BP l.1342, OA l.384, SPEC l.403, CS5
+    l.123).
+  - Relaxation "untested" or "closed": OA l.83 (table row), l.369, l.381 (gap 3 itself has no edit); BP l.1306-1307;
+    NC l.43 and l.154-159 (OA l.439 lists "l.77 and l.154-159").
+  - The gap list: START_HERE l.1009 ("the audit's six untested gaps") with E9; A_inventory.txt l.298.
+  - safe_ps_full_2026-11-02/REPORT.txt l.256-258 lists gaps 1, 2, 5, 6 as remaining: another session's file, not to be
+    touched now; flag it to the author when SPS-F is done.
+
+=====================================================================================================================
+REQUIRED CORRECTIONS
+=====================================================================================================================
+S1. Part 1, I3-02: replace "fermions alone fail by the doublet lemma" / "the prior holds for fermions alone" (REPORT
+    l.24-25, l.44-48, E1, E2; and the GAP1-COVERED gloss) by: one B-unique fermion (36, 36b, 84', both SU(2)s >= 3-dim)
+    selects W_B alone, pole near 2/R (ITER_03 l.41-48, l.174-178); the doublet lemma covers doublet K-types only;
+    I4-04 is the least non-perturbative content. Note the B-unique 56 K-types (ref_ktypes_char_output l.36).
+S2. Part 1, content shorthand (REPORT l.41, E1): 165/248 cases are one 36 plus scalars; 83 add 4-plets or a second 36
+    (ITER_04 l.198-199); 4-12 scalars is the secondary-objective count (l.200-201).
+S3. Part 1, flat LP (REPORT l.61-71): state that the (84,1,2) window (and the (56,2,1) margin 1) assumes a complex
+    (15,2,2); as a real field (84,1,2) has no window (-0.109). State that the menu omits the B-unique K-types, which
+    open windows alone on every base, so "only combinations" is menu-scoped.
+S4. Part 2, NC reading (REPORT l.26-29, l.113-117, E4, E5): parity + cSp = 0 is unbounded along the light doublet
+    itself; with a declared double trace D5 wins only for s > 1/2 and c3 < y(s) = [(12+s) - sqrt(s^2-16s+80)]/2, depth
+    binds on (y(s), 2 + s) and everywhere for s <= 1/2; NC is wrong only without the parity partner (C2/C3).
+S5. Part 2, input tally (REPORT l.27-29, l.119-121, l.129): on C3 (V-M1, D5 as a hard constraint) input (i) is the
+    premise, so the exchange sets (ii) only; on C2 it selects delta = 0 but the rank-one premise removes the rivals.
+S6. Part 2, normalisation (REPORT l.124): c3 = 4 mu_T^2/m_T^2 in TJ's cone normalisation (TJ l.225; GO13 l.511-512);
+    the window is mu_T^2/m_T^2 in (b/2, b).
+S7. E4 and E5 text: cite ITER_04 l.318-327 / ITER_05 window (iii) for the (1,1,3)-alone colour failure (l.43-47 is
+    Test J's pair); boundedness with parity fails on every arena; add "on C2/C3"; add the s > 1/2, c3 < y(s) proviso.
+S8. BP line numbers: E3 l.1338 -> l.1337; E5 l.1339 -> l.1338; E6 l.1343 -> l.1342; E8 l.1340 -> l.1339.
+S9. Missing targets: NC l.30-31; classicality_screen NOTE l.32, l.152; BP l.1316-1317; OA l.325-326; OA l.83, l.369,
+    l.381; BP l.1306-1307; NC l.43, l.154-159; START_HERE l.1009 (with E9). Fix "three places" (REPORT l.176-177).
+S10. E7: NC l.77 row 5 groups moduli trapping, relaxation and natural selection; change the relaxation part only.
+
+OPTIONAL SUGGESTIONS
+O1. Add the lower bound of R3(c) to Part 2: it makes GLOBAL <=> DEPTH exact on C2 and C3 for every c3 and s, and
+    gives the region boundaries in closed form instead of grid statements.
+O2. Say that OA's own ledger count (G_work/scripts/ledger_count_output.txt l.22, l.25, l.30) lists I2-07, I3-02 and
+    I4-04: the omission is in OA's note, not in its material.
+O3. Name the 56b (b_3 = 188) and 84b (205.33) beside the 56 and 84.
+O4. Part 3: tighten the reasons for I2-04 c3 and I2-05 c3 as in R4 (grades unchanged).
+O5. Part 4 (iv): cite ASR S3 / ASD l.33-34 (near-degeneracy at the relaxed stop; walls inflated away).
+O6. Part 2: one sentence that the 80-field arena has no Delta_L, so "parity on" is the heavy triplet's partner only.
+O7. Freeze practice: keep the pre-freeze script copies (or quote the replaced line), so FREEZE's "one line" can be
+    checked.
+O8. PROTOCOL l.75 typo (1.046793 for 1.046802); REPORT l.62 is 127 characters long.

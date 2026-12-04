@@ -1,0 +1,186 @@
+REFEREE A - REPORT SQO sections 1-5, NOTES_SQO_algebra (A1-A7), PREDICTIONS, BRIEF, sqo_toy / sqo_beta /
+sqo_stationary / sqo_w (30 Nov 2026).  Section 6 not refereed (another referee has it).
+FINAL VERSION (all seven items of the referee brief done).
+Referee code and outputs: working/referee_a/ (ref_toy, ref_dump, ref_b84, ref_proj, ref_flow, ref_four; each with its
+_output.txt). The engine was loaded once (ref_dump.py, through wr_lib, read-only) and its arrays dumped to a file
+outside the repository (35 MB, session scratch; ref_dump.py regenerates it in 15 min). The invariants were evaluated
+at 2000 field points of my own (1300 with the five blocks R, L, X, P, S sampled independently, 700 in the author's
+design with another seed). The author's cache sqo_val_cache.npz was read only as second evidence.
+Nothing outside working/referee_a/ and this file was written.
+Tags: [V-C] verified by my own computation, [V-R] verified by reading, [NC] could not check.
+
+VERDICT: SOUND WITH CORRECTIONS. Every conclusion of sections 1-5 stands: nothing forces a square with unequal
+weights, W and ST are dead, the square is a point statement under the flow, and the count stays 7. One computed
+result is wrong and its explanation is false (M1: the wave-function row, the total row and the sextet numbers all come
+from fitting the 132-dimensional block A as one sphere). ST's closure rests on a weaker reason than the one given
+(S1), three statements of the algebra are wider than their proofs (S2, S3) or miss a drift the three-norm reading
+hides (S5), and one sentence of s.4 contradicts the note's own working file (S4). The GL-SQ discrepancy is resolved:
+it is the definition of the projection plus the range, not a contradiction.
+
+MUST
+ M1. THE SEXTET INSIDE A: three sets of numbers are artefacts of the fit. REPORT s.3 (ii) l.86-91, s.1 l.16, s.3 (iv)
+     l.105, s.4 l.128; sqo_beta.py l.42-58 and l.74-90; sqo_w.py l.28-44.
+     (a) The "wave-function" row of portal drifts (-0.0004, -0.0005, -0.0031) is sampling noise. With x = 1 the form
+         Q depends on the three norms only, so the exact sphere average of the wave-function deformation 2 Q dQ is
+         Q E[dQ | norms], a tangent of the square manifold: the three portal rates are exactly zero [V-C: ref_toy (c),
+         analytic; ref_flow (2): +0.00000 on the engine]. The sentence "the sextet's weight leaves 1, which the
+         three-norm reading sees as portal drift" (l.88-89) is false: the exact three-norm reading does not see it at
+         first order. What the fit sees is the fluctuation of n_X / n_A (0.091 +- 0.035 on the 132-sphere) over 1707
+         points. Evidence: the same fit on halves of the AUTHOR's cache gives (-0.0042, +0.0001, -0.0055) and
+         (+0.0029, -0.0012, -0.0012); on my 700 points in the same design (+0.0043, +0.0012, +0.0029), the opposite
+         sign [V-C: ref_proj]. The author's own bootstrap errors (sqo_beta.json: about 6e-4 per coefficient, +-1.5e-3
+         on d sFS/dt) already say it; they were not carried into the table.
+     (b) Hence the total row is wrong beyond its error. Correct (per e-fold towards the ultraviolet, at H_b):
+             d sAF = -0.0065 +- 0.0005,  d sAS = -0.0017 +- 0.0002,  d sFS = -0.0049 +- 0.0005
+         against the report's -0.0075, -0.0023, -0.0084 [V-C: ref_flow (2); the split fitted with 15 block-norm
+         monomials and averaged exactly; the same treatment of the author's cache gives -0.0071, -0.0019, -0.0056].
+         The author's rows scalar + g^4 + y^4 sum to -0.0071, -0.0018, -0.0053, which is right. dln(pF/lN) = +0.058,
+         dln(pS/lN) = +0.003 (report +0.061, +0.004: fine). s.1 l.16 "0.2-0.8 % per e-fold": read 0.2-0.7 %.
+         Integrated flow (l.90-91): at -0.3 e-fold 1.0023, 1.0010, 1.0017 (report 1.0026, 1.0012, 1.0031); at -1
+         e-fold 1.010, 1.007, 1.006 (report 1.012, 1.008, 1.013); at +0.2 0.9989, 0.9999, 0.9991 (report 0.9987,
+         0.9998, 0.9985) [V-C: ref_flow (3)]. "about 0.3 % over +-0.3 e-fold" becomes about 0.2 %; s.4 l.128 "at most
+         0.15 %" becomes 0.11 %. No conclusion moves.
+     (c) REPORT l.105 "sextet weight^2 0.3" (sqo_w_output: x^2 0.27-0.30, sextet portals 1.7-2.06 at T = 3.05) is an
+         artefact of an ill-conditioned fit: in the cached design n_X is a nearly fixed fraction of n_D, so n_X^2,
+         n_D n_X and n_D^2 are almost collinear, and the R/L split is left in the remainder. With the blocks sampled
+         independently: x^2 = 0.756-0.768, sextet portals 1.06-1.16 at T = 3.05 [V-C: ref_proj (4)]; the
+         wave-function term alone gives exp(-0.098 x 3.05) = 0.74. The other W numbers are confirmed (see below).
+
+SHOULD
+ S1. ST is dead, but not for the reason given. REPORT s.1 l.15 "all three portal rates have one sign", s.3 (iii) l.96-98;
+     sqo_stationary.py. (i) "All three negative" is a statement about H_b and the flag-region grid only: over the
+     solver's own search box (lambda_N 0.01-20, weights 0.03-10) d sAF/dt is positive at 26 % of the points and
+     d sFS/dt at 17 % (both at 14 %) [V-C: ref_proj (4)]. (ii) Inside the 12^3 grid the sign of d sFS/dt at the corner
+     (lambda_N 0.3, pF/lN 0.14) hangs on the F-F source, a near-cancellation of gauge +0.0024 against Yukawa -0.0025
+     whose sum is -0.0002 +- 0.0002 with my points (+0.0001 with the author's): with my sources 5 of the 1728 grid
+     points turn positive. (iii) What kills ST for every positive (lambda_N, w_F, w_S) is the A-S equation alone:
+       d sAS/dt = -(lambda_N/4 pi^2)(1 - w_S)^2 + [C_AS/w_S - C_AA/2 - C_SS/(2 w_S^2)] / lambda_N,
+     and the bracket is at most (C_AS - sqrt(C_AA C_SS)) / w_S = -0.0015 / w_S < 0 (C_AS 0.0067, sqrt(C_AA C_SS)
+     0.0082, errors 1e-4; the Yukawa source has no A-S entry) [V-C]. It holds for any gauge couplings: C_kl =
+     Tr(E[M_k^2] E[M_l^2]) and C_kk >= Tr(E[M_k^2]^2), so Cauchy-Schwarz and Jensen give C_AS^2 <= C_AA C_SS [by hand].
+     Only a Sigma Yukawa of order one could change it. The wave-function rows the solver left out are exactly zero
+     (M1), so leaving them out was right; the column "engine total for comparison" in sqo_stationary_output differs
+     from the sum only by that noise.
+ S2. NOTES A3 l.25 and REPORT s.1 l.11-12: "No symmetry of the (whole) theory can give unequal weights" is proved for
+     linear internal symmetries of the scalar sector. That class is complete for point symmetries (a renormalisable
+     scalar Lagrangian has a flat field space, and a positive quartic admits no shifts), and it covers discrete
+     symmetries and dilatations. It is not every symmetry: supersymmetry with one U(1) D-term gives exactly a square
+     with weights equal to the charges, unequal in general. Candidate g closes that on other grounds (charges
+     (1,1,1) or (1,0,0); K2), so the conclusion stands; the sentence needs the qualifier "internal, linear".
+ S3. NOTES A1 l.9-17 and REPORT s.1 l.9-10: "one statement, not two" needs Peccei-Quinn, sextet number and parity as
+     assumptions on Q. The boundary itself breaks Peccei-Quinn (b84, b86; with both present only the Z_2 Phi, Sigma
+     -> -Phi, -Sigma is left, which allows det Phi and Sigma Sigma in Q), so "Q neutral" is a separate condition, not
+     a consequence of the theory's symmetry. And the open item "which contraction b84 is" (REPORT l.166, A1 l.17) is
+     now settled [V-C: ref_b84]: entry 84 is n_R times a traceless form of signature (4,4) in Phi alone (Re det Phi,
+     fit error 2e-15), entry 125 is twice n_L times the same form, and c0[125] = c0[84]/2, so the b84 part of H_b is
+     exactly c0[84] (n_R + n_L) q(Phi). That IS the shape of a cross term of (Q + eps q)^2. It is not that square at
+     H_b: the companions n_X q, n_F q, n_S q and q^2 are absent (only entries 84, 85, 86, 93 and their parity images
+     are non-zero). Entry 86 is not n_R times any Phi-Sigma bilinear (out-of-sample error 2.5), as A1 says.
+ S4. REPORT s.4 l.117-118 "a flag band of roughly 1 - 0.025 < s <= 1 at H_b; above 1 the vacuum is lost". Not what
+     the points say. The one point above 1 that loses the vacuum is (1.015, 1, 1.05); the note's own
+     working/sqo_r1r2_output.txt puts the sign change of the order gap at about (1.014, 1, 1.048) by linear
+     interpolation and says "the square is inside it". As written the square sits on the upper EDGE of the flag band,
+     which would make it a distinguished locus (R1) and contradicts l.125-126. Read: lost a few per cent above 1 [E,
+     three points on two rays].
+ S5. REPORT s.3 (ii) l.92 "Answer to (d)": the three-norm reading averages away the largest drift of the premise.
+     With the sextet kept apart the sextet's weight leaves 1 at d ln x^2/dt = +0.091 +- 0.002 per e-fold (wave-function
+     +0.098 exactly, g^4 -0.007), i.e. 2.7 % over 0.3 e-fold, ten times the portal drifts; the sextet portals move at
+     -0.0040, -0.0062, -0.0029 per e-fold (T-X, X-F, X-S) and the triplet portals at -0.0069, -0.0019, -0.0049
+     [V-C: ref_four]. "The sextet inside the decuplets' norm" (Test BS's premise, x = 1) is therefore a point statement
+     to 9 % per e-fold. Whether the benchmark feels x at that level I did not test.
+
+MINOR
+ m1. NOTES A6 l.50 "bounded below iff s_kl > -1 (pairwise; copositivity)": the pairwise conditions are necessary, not
+     sufficient, for three norms; 1 + s12 + s13 + s23 + sqrt(2 (1+s12)(1+s13)(1+s23)) > 0 is missing (all three at
+     -0.6 is unbounded below) [V-C: ref_toy (d)]. s = +1 is interior either way. (The convexity edge of V4 in the
+     fields is at s = 3 and s = -1, also not at 1 [by hand].)
+ m2. REPORT l.57 "|det Phi|^2 is PQ-charged": it is neutral; it is the squared modulus of a charged bilinear (A7 right).
+ m3. REPORT l.116-117 "five times less than along a single portal": 115 GeV per unit against single-portal slopes
+     190-260 (DEVIATIONS_PM D1) is about a factor two.
+ m4. REPORT l.113 "six flags" against "seven flags" in l.22, the BRIEF and DEVIATIONS_PM for the same point.
+ m5. REPORT s.5 l.165 "the up-run above 3.08 e-folds", sqo_w_output "admissible to 3.083 e-folds": that limit is the
+     evaluator's fixed top scale 3e16 GeV (glhs_lib.Evaluator, Ltop), not a coupling blowing up (largest coupling
+     0.61, "blew False") [V-C: ref_dump_output]. W was not stopped by physics at 3 e-folds.
+ m6. REPORT l.93 "NP2's O(1) e-fold of scheme freedom is at the edge of that": NP2's constants are +0.75, +1.90 and
+     -0.5 e-fold (DISPOSITIONS_NP2 R1), two to six times the 0.3 e-fold window: beyond the edge. And "+-0.3": the
+     pole is at +0.30, the flow was read only to +0.2.
+ m7. REPORT l.128-129 "and moves sAS too": sAS moves five to ten times less than the Phi portals, so the flow towards
+     the ultraviolet IS roughly the (s, 1, s) direction. What separates (0.98, 1, 0.98) from "the square at a nearby
+     scale" is size alone (0.11 % before the pole against 2 %).
+ m8. REPORT s.3 (iv) l.99-101, PREDICTIONS W: r depends on what "lambda_N" means once x leaves 1. Exactly, from the
+     anomalous dimensions (no sampling): r = 0.103 with A the 132-sphere average (report 0.111, a fit with the noise
+     of M1), r = 0.157 with lambda_N the triplets' coupling (gauge alone 0.138 and 0.200). Then pS/lN at pF/lN = 0.30
+     is 0.883 or 0.828, and "on the floor of the standing strip (0.87)" does not survive the choice. With the
+     triplet reading the prediction "r in 0.15-0.30" was not wrong. The mechanism fails either way (8.2-8.7 e-folds
+     at fixed couplings) [V-C: ref_proj].
+ m9. REPORT s.5 l.162-164 (GL-SQ "not reconciled"): reconciled, see CONFIRMED. The sentence can be replaced.
+ m10. NOTES A4 l.35-36: "negative for a propagating healthy sector" should name the record's exception, the metric
+     scalaron, a propagating field whose elimination gives a POSITIVE rank-one square with weights xi_i
+     (DISPOSITIONS_LG S1; candidate l has it). The theorem's hypothesis (a positive Euclidean measure) fails there.
+ m11. REPORT s.2 row i "this is why the square is NEARLY stable": per e-fold the scalar rate has no 1/N in it, and the
+     g^4 and y^4 sources are as large at lambda_N = 1 (net -0.0014, -0.0016, -0.0009) and grow as 1/lambda_N below.
+     The 1/N statement is right per unit of ln lambda_N; "nearly stable" holds because (w_k - w_l)^2 / 4 pi^2 is
+     small and the pole leaves 0.3 e-fold.
+
+CONFIRMED INDEPENDENTLY
+ Algebra [by hand unless marked]
+ - A1: the list of invariant quadratic forms is complete. As real representations the triplets are of complex type
+   (one form each); the sextet, Phi and Sigma are two copies of a real-type irreducible (three forms each: the norm,
+   the real and imaginary parts of the bilinear); no two blocks are equivalent. b86 cannot be a term of a Q^2; entry
+   86 of the engine is the (R, R*, P, S) contraction and entry 84 the (R, R*, P, P) one [V-C: the engine's term list].
+ - A2 (O(260); Z_F = 1.83, Z_S = 1.05), A3 in its stated scope (O(K) and O(G) meet in O(132) x O(8) x O(120)), A4
+   (eliminating sigma gives lambda_N Q^2 / 4; rank = number of operators), A5 (d ln w_i/dt = 2 gamma_i / 16 pi^2:
+   the engine's wave-function term gives zero remainder and zero portal rate with the sextet apart, 1e-16), A7.
+ - No counterexample to A3 found among non-linear point symmetries, discrete symmetries, dilatations, or
+   transformations acting differently on the kinetic and potential terms; the one found is supersymmetry (S2).
+ Toy [V-C: ref_toy]
+ - (*) from a finite-difference Hessian of V itself, 1.4e-7; the normalisation V = lambda n^2 / 4 (d lambda/dt =
+   (N + 8) lambda^2 / 8 pi^2; N = 1 is the textbook value); d s_kl/dt = -(lambda_N / 4 pi^2)(w_k - w_l)^2 by hand and
+   to 7 digits for three weight sets; the drift per unit of ln lambda_N, -2 (w_k - w_l)^2 / (N_eff + 8); pole 0.315.
+ Engine [V-C: ref_proj, ref_flow]
+ - the neutral part of H_b's boundary is the square (remainder 2e-15); 8 charged entries non-zero; the charged part
+   projects to zero within errors.
+ - rows: scalar -0.0051, -0.0001, -0.0040 (exact to the b x b part); g^4 -0.0052(5), -0.0016(2), -0.0051(5) (author
+   -0.0055, -0.0018, -0.0051); y^4 +0.0038(2), 0.0000, +0.0043(2) (author +0.0035, 0.0000, +0.0038); wave-function
+   dln(pF/lN) +0.1385, dln(pS/lN) +0.0143 exactly (author +0.141, +0.016).
+ - ST: the g^4 and y^4 sources agree with the author's within errors; no stationary square (S1).
+ - W: lambda_N <= 0.976, 0.314, 0.165, 0.110 at T = 0.3, 1, 2, 3.05; pF/lN 0.96, 0.88, 0.79, 0.71-0.73; pS/lN
+   0.99, 0.98, 0.98, 0.98-0.99; Phi portals 1.001-1.002, 1.007-1.015, 1.03-1.055, 1.076-1.134. All as the report
+   has them, and the numbers quoted in the report are those of sqo_w_output.txt and sqo_stationary_output.txt [V-R].
+   "Never near (0.3, 0.9) with lambda_N >= 0.3" holds. The closure uses lambda_N >= 0.3, which the report lists as
+   not checked in the pipeline; the portals alone (7-14 % off at 3 e-folds) close it without that.
+ Item 6, the GL-SQ portals (0.994, 1.056, 0.986) [V-R and V-C: ref_flow (4)]
+ - They are at m_R, 3.4-3.5 e-folds below the start. GL-SQ's own log (glsq_controls_T1_run1_output.txt, halved for
+   its factor 2) has all three ABOVE 1 over the first e-fold: (1.0024, 1.0013, 1.0019) at 0.4 e-fold, (1.0063,
+   1.0066, 1.0050) at 1.1. That is this note's sign.
+ - GL-SQ fits the coefficient vector on the six norm columns in the basis's own Euclidean metric; this note averages
+   the function over spheres. Applied to THIS note's flow at m_R, GL-SQ's definition gives (0.988, 1.054, 0.984),
+   GL-SQ's numbers to 0.7 %, while the sphere average gives (1.035 +- 0.025, 1.072 +- 0.008, 1.007 +- 0.024). The
+   two definitions agree in sign down to 2 e-folds and part where the coefficient-space remainder passes 20 % (the
+   function-space remainder is still 0.5 % at m_R). No contradiction; a difference of definition and of range.
+ Citations, each opened at source [V-R]
+ - DISPOSITIONS_SQ (C1 "a swap"; charges (1,1,1) or (1,0,0); C2 signs; C6 scalaron) and SQ NOTE s.6 (Casimir form
+   linear in C2, w_F 0.23, i.e. pF/lambda_N 0.05; last row "featureless square run down ... TD: CLOSED");
+   DISPOSITIONS_RF_TD (SF-RF-1, -2, -3; c^2 <= 4 a lambda); DISPOSITIONS_HB (pS = lambda_N, A-S portal 1, free
+   kinetic ratio, uniform counting gives 1); b1_origin SCOPING_REPORT l.221-238 (the concavity theorem), l.240-250,
+   l.311-317; DISPOSITIONS_LG S1, S2; DISPOSITIONS_SS (single trace); gl_mechanisms NOTE l.1205-1212;
+   DISPOSITIONS_NP2 l.17-18, R1; DISPOSITIONS_WR (flag region, floor 0.87, H_b margin +0.17, the tie
+   WORKS-STANDING); entry spec S5, S7; status summary 4.2 (portals "hard (one premise), never varied"; mixing -12 %
+   to +16 %); DISPOSITIONS_BS l.8; PROTOCOL_PM s.2-3, s.6; pm_table (the six M_h values along sFS; the tie's margin
+   0.75); DEVIATIONS_PM D1 (the six valley points); auxiliary_moment_map_screen (CLOSED). All say what the report
+   says, apart from S4, m3, m4, m6.
+ Bottom line (item 7)
+ - "The count stays 7" follows: no candidate fixes a weight or removes an item, and the portals are already one hard
+   item (status summary 4.2), so merging them with the norm-only premise is a swap under the record's rule.
+ - Overstated in s.1: "No symmetry of the whole theory" (S2); "one statement, not two" (S3); "all three portal rates
+   have one sign" (S1); "0.2-0.8 %" (M1). "That favours R2, on few points" is hedged as it should be.
+
+NOT CHECKED
+ - The engine itself (beta functions, basis, anomalous dimensions) was used, not audited; one loop only.
+ - Test PM's and the valley check's numbers were read from pm_table.txt and DEVIATIONS_PM.txt, not from the worker
+   logs and not re-run; the pipeline was not run by me at any point.
+ - Whether the benchmark is sensitive to the sextet weight at the 3 % level (S5); the exact value of the F-F source
+   (S1 ii), which would need about ten times more field points.
+ - "Only RF's SF-RF-2 was of that kind" (s.2, end): not checked against the whole record.
+ - The 26 Nov notes cited by headline, REPORT_U16 and the moment-map screen beyond their verdict lines; the [L-mem]
+   item (Dev and Pilaftsis); section 6 and the release_* files.

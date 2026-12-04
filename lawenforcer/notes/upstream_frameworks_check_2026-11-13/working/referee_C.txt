@@ -1,0 +1,281 @@
+REFEREE C - Test EM (minimal entanglement in tree-level scattering and the sign of eta_eff). 13 Nov 2026.
+Adversarial referee. Read: BRIEF_EM.txt, em/EM_PROTOCOL.txt, EM_PROTOCOL_CORRECTIONS.txt, REPORT_EM.txt, em_lib.py,
+em_solve.py, em_structure.py (l.60-172), em_post.py (l.1-130), the saved outputs and json files; record context
+(ITER_05.md l.40-110, TARGET.md l.20-30, rankone NOTE l.1-12, classicality NOTE l.15-55). Line numbers "l." are
+REPORT_EM.txt unless a file is named. All referee code and outputs: working/referee_C/ (nothing in em/ was edited).
+Protocol hash: sha256sum gives 92c66afe71249be5...4e55, equal to EM_PROTOCOL.sha256; every entry of em_files.sha256
+verifies (sha256sum -c, no failure).
+
+0. BOTTOM LINE
+- The computation is right. Amplitudes, their signs, the E2 formula, the closed form for C1 and the sign table
+  were re-derived or re-computed with independent code and all agree (five gauge-only E2 values to 7 digits).
+- The word K-E2 stands, with two repairs to its stated ground (M1, M2) and one false process sentence (M3).
+- EM-D5 is excluded in every reading I could construct. No finding rescues a positive sign.
+- Count: 3 MUST, 6 SHOULD, 4 MAY. None changes the word.
+
+1. WHAT I RAN (scripts -> outputs, all in working/referee_C/)
+- ref_lib.py: own generators, own decuplet and sextet bases (from an eigen-decomposition of the two transposition
+  operators, not the product basis of em_lib.py), own two-particle projectors (spectral projectors of C4, C2 and SWAP
+  taken separately), own amplitude operators, own E2 formula, a brute-force E2 Monte Carlo.
+- ref_structure.py -> ref_structure_output.txt (first run kept as ref_structure_output_run1_signbug.txt: MY sign
+  convention for the columns -N151, -N13, -N153 was wrong in that run; the report's eta_A vector was right).
+- ref_e2.py -> ref_e2_output.txt: E2 checks, closed form, C2 with and without the bounded-below constraint.
+- ref_e1.py a -> ref_e1_output_a.txt: C1|E1|P1|cos 0 and C1|E1|P2|cos +0.6, own samples (N = 512 x 2 seeds,
+  evaluation N = 2000), L-BFGS-B, 15 starts including three starts on the OPPOSITE-sign moment-map family.
+- ref_e1_avg.py -> ref_e1_avg_5301/5302/5303.txt: the angle-averaged C1|E1|P1 variant, three samples of N = 256.
+- ref_localmin_bb_output.txt: bounded-below check of the higher local minima I found.
+- Stopped by me, outputs kept and labelled: two slow first attempts at ref_e1.py (state preparation by a 5-index
+  einsum; then a slow gradient), and ref_e1.py b (17 minutes without finishing one seed; replaced by ref_e1_avg.py).
+  ref_e1.py c (C2|E1) was never run.
+
+2. FINDINGS
+
+MUST
+
+M1. l.36-37 (statement (iv)) is false for the twelve "+" variants; l.23 and l.187 are true.
+    Checked: ref_structure_output.txt section 6 recomputes eta_A, eta_B and the five alternative complements with
+    my own vectors for all 44 definite variants of em_post.json. All 44 are sign-consistent (0 failures), so
+    "every definite sign is definition-robust" (l.23, l.187) STANDS.
+    But (iv) says the minimisers "lie on the moment-map quartics where all definitions agree". The C2|E2 minimisers
+    do not: c13 = -1.09 ... -3.14 and c5 non-zero (em_post_output.txt l.268-299), and the definitions give different
+    VALUES (cos 0, P1: eta_A +9.08, eta_B +7.25, alternatives +8.43 ... +12.00). Only the signs agree.
+    Repair: delete the "because" clause and use the definition-free statement, which I verified by global
+    optimisation on the unit sphere of the decuplet for every definite variant (same output, last columns):
+      all 32 C1 minimisers: D5 is the global MAXIMUM of V4 - gam t^2;
+      all 12 C2|E2 minimisers: D5 is the global MINIMUM of V4 - gam t^2 (and V4(D5) = 0).
+    Any definition of the form "V4(other decuplet direction) - V4(D5)" then has the reported sign.
+
+M2. l.9 and l.178-183 ("applied literally") do not address BRIEF_EM.txt l.53-54: "If ... the bounded-below region
+    cannot be characterised, answer 'not decided', not a word." Four variants (C2|E2, cos +-0.9, P1 and P2) are
+    reported as exactly that (l.154-155), and the report still gives a word.
+    Checked: (a) EM_PROTOCOL.txt section 7, frozen before the runs, applies the clause per variant and defines
+    K-E2 as "definite signs of both kinds occur"; under the frozen protocol the word is legitimate. The report
+    must say that this is the reading used. (b) The four ND entries are not a real obstacle. In ref_e2.py section D
+    my own solver (SLSQP on the exact quadratic form, starting from the single cut lam_(35,5) >= 0, global check
+    of V4 on the sphere with a RELATIVE tolerance) closes at round 0 in all four:
+        variant            min E2       eta_A     eta_B    alternatives       min V4 on sphere
+        C2|E2|P1|+0.9     5394.280     +59.05    +45.74   +54.4 ... +80.2    -1.7e-11
+        C2|E2|P1|-0.9     4479.065     +62.35    +51.13   +58.4 ... +80.2    -2.0e-11
+        C2|E2|P2|+0.9     4930.910     +56.06    +43.25   +51.6 ... +76.4    +2.6e-12
+        C2|E2|P2|-0.9     4075.533     +59.27    +48.47   +55.5 ... +76.4    -2.2e-11
+    The active boundary is the same single linear cut as at the other angles (V4(D5) >= 0); the D5 cut alone
+    reproduces the constrained minimum. A strictly feasible point (add |min V4| t^2) changes the value by 4e-9 and
+    leaves eta unchanged. So these four are "+", and "not characterised after 80 rounds" (l.155, l.246) is a
+    solver or tolerance artefact. I did not find which line of em_solve.py causes it (not reproduced with my solver).
+    With these filled, the brief's clause is discharged for the E2 rows and C2|E2 is "+" in 16 of 16.
+
+M3. l.233 "It changes no sign" is false for the sign table. The post-hoc search (added structured starts, box 100 ->
+    1e4) changed two entries from a definite "+" to "0".
+    Checked: the declared-run files, with the protocol tolerance of em_post.py applied to them:
+        em_run_declared_C2_P1.json   C2|E1|P1|+0.0: not on the box, 7/10 starts, eta_A +12.002, d_eta 0.004,
+                                     depth 3.24e-4 +- 7.7e-6  -> definite "+" under the frozen search
+        em_main_part2_results.json   C2|E1|P2|+0.0: not on the box, 3/10 starts, eta_A +11.445, d_eta 0.021,
+                                     depth 2.92e-4 +- 7.3e-6  -> definite "+" under the frozen search
+    The merged table has "0" for both (l.19-20). The change is correct in substance: at cos 0 the minimum value is
+    the pure t^2 value, and it is approached on the eta_A = 0 surface as gam grows, so the declared depth was a
+    box artefact (the report says this at l.165 and l.234). It is also conservative: it removes two "+" from C2.
+    But the sentence must read: "it changes no sign in C1; it changes C2|E1 at cos 0 from '+' to '0' at both
+    coupling points". The verdict does not depend on it (the E2 rows alone give both signs).
+    The other C2|E1 declared-run entries were on the box (ND before and after). In C1 the declared-run minima at
+    cos +0.6 and +0.9 have eta_A -5.34, -27.0 (P1) and -4.83, -70.1 (P2): negative, as l.233-234 says.
+
+SHOULD
+
+S1. l.26-27, l.184, l.189-190, l.197-199: the literature step omits that Thaler-Trifinopoulos do not treat the two
+    crossed channels as variants. They state that the entangling power is not crossing symmetric and take
+    E_min = min(E_ud, E_udbar) (their eq. 16). [Source: arXiv HTML of 2410.23343v2 through a fetch-and-summarise
+    tool, two queries; I did not read the text verbatim.] Under that rule, with the report's own numbers:
+      E1: C2 wins at every angle (0.455 against 0.578) -> the flat, not-attained case: no sign at all;
+      E2: C1 wins at every angle (13.9 < 60.5; 38.8 < 93.7; 4.87 < 82.9; 142 < 296; 1.25 < 249; 2457 < 5394;
+          0.065 < 4479; avg 926 < 1930) -> negative.
+    So "whoever counts only C1 gets K-E3" (l.189) is the brief's reading (C1 declared primary), not the cited
+    paper's; under the paper's own channel rule the primary measure gives no sign and the secondary gives the
+    wrong one. Neither is positive. Add this; it removes the one argument a reader could make that the channel
+    axis is an artefact of the brief.
+
+S2. l.31-33, l.144-146, l.185-186: "pushed to the edge of the bounded-below region" is a property of the constraint
+    and of E2's reference operator, not of the principle. The sign is the principle's.
+    Checked (ref_e2_output.txt D, E):
+    (a) Without the constraint the C2|E2 optimum is exactly -(1/4)(a_t + b_u) sum_G g_G^2 |mu_G|^2 + gam t^2
+        (c1 = (a_t + b_u) g4^2, c3 = 2 (a_t + b_u) gR^2, c13 = c5 = 0 to 1e-13), with
+        eta = +2 (3 + c^2)/(1 - c^2) (g4^2 + gR^2) in every definition (+12 at cos 0, P1; +13.58 at 0.3; +80.21 at
+        0.9). It has V4(D5) < 0 (-3.75 at cos 0): unbounded below along D5. At cos 0 the unconstrained E2 is 0.00000:
+        the contact term cancels gauge exchange completely (a_t = b_u), M = 0.
+    (b) With the constraint, the only active cut is V4(D5) >= 0. At the reported minimiser V4 vanishes identically
+        along D5. "D5 is its minimum" (l.32) is true at V4 = 0: a flat direction, not a stabilised vacuum. Say so.
+    (c) E2 measures the distance of M from the multiples of 1. For identical particles the no-scattering operator
+        at the angle pi - theta is SWAP, and E2 as implemented penalises SWAP (hence E2(c) != E2(-c), correction C3).
+        Carena-Low-Wagner-Xiao use only distinguishable particles (Phi+ Phi0), so C2|E2 is the report's extension.
+        With the exchange-symmetric reference (distance from span{1, SWAP}, section E) the t^2 direction is free,
+        the minimisers form a ray gam >= threshold, they are bounded below and interior for larger gam, and
+        eta = +2 (3 + c^2)/(1 - c^2) (g4^2 + gR^2) again (checked at cos 0, +-0.3, -0.6 (P2), +0.9).
+    So the "+" of C2 is not an edge artefact. Section 5's "the only positive ones are C2 with E2, on the boundary
+    of the bounded-below region" undersells it. This makes K-E2 firmer, not weaker.
+
+S3. l.28-31 "Particle-antiparticle exchange is attractive ... particle-particle exchange is repulsive" is an
+    abelian statement. Checked (ref_e2_output.txt A): in the D5 x D5 flavour state the gauge amplitude at cos 0.9
+    is +95.25 in C1 (attractive) and -100.26 in C2 (repulsive), so the statement holds where it is used. But
+    sum_A T^A x T^A in particle-particle scattering is negative (attractive) in the (20',5), (20',1), (45,3)
+    channels for SU(4) and in the (35,1), (20',1), (45,3) channels for SU(2)_R. The exact statement is: crossing
+    one leg replaces T by -T^T, which flips the sign of the Bose-symmetric part of the exchange; in the
+    highest-weight (D5 x D5) state that is the sign of the force.
+
+S4. l.135-138 and the two "avg" entries of rows l.15-16. The sign is right; the "definite by the tolerance" label
+    rests on one noisy replicate at a reduced sample (N = 256, d_eta 3.2 and 3.0; |eta_A| 16.54 against 16.11, and
+    15.78 against 14.98).
+    Checked (ref_e1_avg_530x.txt, three independent samples of N = 256, five starts each, including an
+    opposite-sign start and a pure t^2 start; all five converge to one minimum per sample):
+        eta_A -17.48, -15.11, -20.27; eta_B -17.58, -16.63, -18.76; all five alternatives negative in all three;
+        depth to eta_A = 0 (evaluation sample, paired) 6.5e-5 +- 4.2e-6, 6.4e-5 +- 3.8e-6, 6.4e-5 +- 5.3e-6;
+        the minimum in gam is genuine (gam 320-337; the value rises again to the t^2 ray, which lies
+        6.2e-4 +- 0.2e-4 above the minimum), so this is not the runaway of C2|E1.
+    Negative is safe (E2 gives -17.26 for the same variant). Mark the two entries as marginal in the table itself.
+
+S5. l.48-52 against BRIEF_EM.txt l.36 ("all PS-invariant quartics of the complex (10,1,3)"). There is one more
+    PS-invariant quartic, of type Delta^4 + h.c.: the polarised colour determinant contracted with the SU(2)_R
+    metric. Checked (ref_structure_output.txt section 5): invariant under random PS elements to 1e-11, non-zero
+    on a random decuplet point, charge 4 under the phase of Delta. The record's count "rank 5" is for the
+    X-neutral type RRR~R~ only (invariants_run4_output.txt l.1-2), so the report matches the record, but it does
+    not say that the phase U(1) is assumed. Consequences: none for the two amplitudes (a Delta^4 contact term feeds
+    Delta Delta -> Delta* Delta* only), none for D5 or Ehat (it vanishes at both). State the restriction.
+
+S6. l.58-69, l.249: eta on the decuplet is a stand-in, and the report says so. Two additions.
+    (a) No definition I tried flips the sign of a global minimiser: eta_A, eta_B, the five complements, eta_C :=
+        4 [V4(P_10 E) - V4(D5)] without renormalising the decuplet part of E (ref_structure_output.txt: eta_C =
+        lam . (-2.75, 0, 0, 0.25, 0.75); -1.75 on t^2), and the global max/min statement of M1. eta_C is -4.3 to
+        -704 in C1 and +3.9 to +11.7 in C2|E2.
+    (b) The "depth" is depth to eta_A = 0, and the best eta_A = 0 point is not neutral in the other definitions:
+        C1|E1 cos 0 has eta_B = -3.14 there, the averaged variant -9.3 (my runs; em_post.json has -8.2). The E1
+        depths (0.3-0.9 %, 6e-5 for the average) are therefore depths in one definition. The signs are not affected.
+    The decuplet quartics cannot decide D5 against E in any case: E has sextet weight 1/4 (confirmed: 0.750000 /
+    0.250000) and the Delta-S quartics are not in the test. The brief's "evaluate at D5 and at E" was ill-posed.
+
+MAY
+
+Y1. Six higher (non-global) C1|E1 local minima in the saved files have a positive eta under ONE alternative
+    complement (I5 := J_(35,5): +0.11 ... +5.10; values 0.807-0.904). l.141 speaks of eta_A only and is true.
+    In my unconstrained search the higher local minimum at C1|E1|P2|+0.6 (0.802, 6 of 15 starts) has eta_A +1.55,
+    eta_B +1.71, but it is outside the bounded-below region (min V4 on the sphere -2.50; ref_localmin_bb_output.txt).
+Y2. BRIEF_EM.txt l.14-16 ("gauge exchange entangles whatever the quartics are") fails at one point: C2, cos 0,
+    where M = 0 is reachable (S2a). The potential is unbounded below there, so the premise holds inside the region.
+Y3. In the backward limit c -> -1 the C1 closed form tends to V4* = (1/2) sum_G g_G^2 |mu_G|^2 + gam t^2, the
+    coefficient of a D-term, and min E2 -> 0 (0.065 at cos -0.9). A curiosity; not a check.
+Y4. The E1 optimisation-sample values depend strongly on the sample (my t^2 ray: 0.584, 0.593, 0.574, 0.571 on
+    four samples of N = 512; the report's 0.5665). Paired differences are stable. l.239-241 already says this.
+
+3. THE SEVEN QUESTIONS, ANSWERED
+
+1. Structure. (i) CONFIRMED: C^30 x C^30 has 5 Bose-symmetric PS irreps, dims 175, 35, 100, 20, 135 with
+   Casimirs (12,6), (12,0), (6,6), (6,0), (8,2), each once, and 4 antisymmetric (105, 60, 225, 45); group theory:
+   Sym^2(10 x 3) = (35 + 20') x (5 + 1) + (45,3). Five quartics of type Delta^2 Delta*^2; one more of type
+   Delta^4 (S5). (ii) CONFIRMED: D5 weight 1 in the decuplet; E 3/4 and 1/4; x(D5) = (1,0,0,0,0),
+   x(Ehat) = (5/9, 0, 0, 1/9, 1/3). (iii) The G-function vectors, |mu_4|^2 = 4 N151, |mu_R|^2 = 8 N13, eta_A and
+   eta_B vectors all reproduced. "Every definite sign agrees across all definitions": TRUE (44 of 44). A more
+   natural definition under which a sign differs: none found (S6a, M1).
+2. Amplitudes. Re-derived from |D Delta|^2 - V4 with vertex -i g (p + p')^mu T^A:
+     opposite charges, t-channel: M = -g^2 (s-u)/t = +g^2 a_t  (Coulomb limit t -> 0-: M > 0, attractive);
+     s-channel: M = g^2 (u-t)/s = -g^2 c;   like charges: M = +g^2 [(s-u)/t + (s-t)/u] = -g^2 (a_t + b_u);
+     the C1 form follows from the C2 form by crossing s <-> u; contact: M = -4 Y (a positive quartic repels,
+     same sign as like-charge exchange). Group structures: particle line T_ki; antiparticle line -T^T, the minus
+     sign being the one already in the abelian formula. No seagull (two gauge legs). Gauge-parameter independent.
+   em_lib.py l.200-219 agrees term by term; the index shuffle P.transpose(1,3,2,0) is M[k,l,i,j] = Y[j,k;i,l].
+   Numerical cross-check with my own operators: gauge-only E2 46.79393, 401.18596 (C1), 129.09990, 175.48324,
+   177.11244 (C2), equal to the report. NO SIGN ERROR. The s-channel term is included; dropping it gives
+   eta = -(3+c)/(1-c) sum g^2 (-6, -18, -2.21 at cos 0, 0.6, -0.9), still negative: it does not carry the sign.
+3. Measures. E1 as Thaler-Trifinopoulos: normalised projected amplitude at fixed angle, no forward term, linear
+   entropy with G/(G-1): yes. Departures: Haar average instead of their basis average (declared, l.84-85); all
+   angles instead of pi/2; their min over the two channels not used (S1). E2 as Carena-Low-Wagner-Xiao: S = 1 + iT
+   at first order, state not renormalised: yes; they use the concurrence and require it to vanish for every
+   product state, the report uses the Haar average of the leading-order linear entropy (declared). C2
+   bipartition: momentum labelling is meaningful and E1 is invariant under relabelling; E2 is not (S2c). The exact
+   E2 formula is CORRECT: against my brute-force Monte Carlo of the normalised state (eps 1e-4, N = 3000):
+   51.1122 / 50.874 +- 0.200; 294.1812 / 294.363 +- 0.212; 175.4832 / 175.422 +- 0.152. For PS-invariant M it
+   equals 2d/((d-1)(d+1)^2) times the squared Frobenius distance from the multiples of 1 (ratio 1.000000000000).
+4. Closed form and sign table. C1|E2 by a 5x5 linear solve at cos 0, +0.3, +0.6, -0.9, P1 and P2: eta_A equal to
+   -(3+c^2)/(1-c)(g4^2+gR^2) to 2e-14, c13 = c5 = 0, min values equal to the table (13.89085, 38.80650,
+   142.24232, 0.06503; 12.42915, 34.72299, 127.27451, 0.05819). Four sign-table entries by my own minimisation:
+     C1|E1|P1|cos 0   : eta_A -6.058, -6.007 (two samples; report -6.049); depth 2.29e-3 +- 7.0e-5 and
+                        2.28e-3 +- 7.5e-5 (report 2.27e-3 +- 6.4e-5); bounded below; all definitions negative.  "-"
+     C1|E1|P2|cos +0.6: eta_A -16.28, -16.02 (report -16.159); depth 2.09e-3 +- 6.5e-5 (report 2.08e-3).       "-"
+     C2|E2|P1|cos 0   : min 60.45189, eta_A +9.0809 (report 60.45189, +9.0809); min V4 +4.6e-12.               "+"
+     C2|E2|P2|cos -0.6: min 227.72179, eta_A +15.4151 (report 227.72179, +15.4151).                            "+"
+   Also C2|E2|P1|+0.3 (93.66892, +10.1634), the averaged C1|E1|P1 (S4) and the four ND entries (M2).
+   No start on the opposite-sign family led to a lower minimum in C1. Edge or principle: S2.
+5. Mechanism and the record. The minimising quartic IS the moment-map quartic, exactly, in C1|E2 and in
+   unconstrained C2|E2; in C1|E1 the same (c1, c3) plus a large t^2 (my runs: c1 -2.99/-3.01, c3 -6.09/-6.03
+   at cos 0, c13 and c5 within 0.04 of zero); in constrained C2|E2 it is the moment-map quartic projected onto
+   V4(D5) >= 0, with c13, c5 non-zero (M1). "D5 is its maximum, so C1 gives the anti-D5 sign" is consistent with
+   classicality_screen NOTE l.22-31: |mu_G|^2 is maximised at D5 for positive weights, -c |mu|^2 is the
+   "ferromagnetic" exchange, +|mu|^2 the D-term shape (N5). One qualification: that statement is on Sym^2(C^8);
+   here only the decuplet's moment map enters, and the minimum of +|mu|^2 on the decuplet is a mu = 0 decuplet
+   direction (min of V4 - gam t^2 is 0.0000 in all C1|E2 rows), not E. "Selects E" is by proxy.
+6. Process. Post-hoc changes that touch the table: M3 (two entries, "+" -> "0", C2|E1 cos 0). No C1 sign is
+   touched. ND and "0" entries are honestly labelled; the four C2|E2 ND can be decided (M2). The fourteen C2|E1
+   ND are a genuine non-attainment (not re-run by me). The marginal averaged entry: S4.
+7. Verdict: section 5 below.
+
+4. WHICH STATEMENTS STAND
+STAND
+- l.9-10 K-E2: the sign changes with the channel and with nothing else. (Ground to be repaired: M1, M2.)
+- l.15-18: C1 negative in all 32 variants, both measures, all angles, both coupling points.
+- l.21-22: C2|E2 positive; now 16 of 16 (M2).
+- l.48-57, l.58-66: the structure section, all vectors.
+- l.75-81: the amplitudes and their signs.
+- l.86-89: the E2 formula.
+- l.107-110: the closed form eta = -(3+c^2)/(1-c)(g4^2+gR^2), to 2e-14.
+- l.122-135: C1|E1 minimisers, eta and depths (two variants re-run; one averaged variant re-run).
+- l.144-146: the unconstrained C2 optimum and V4(D5) = 0 at the constrained one.
+- l.185-186 and l.27: EM-D5 excluded.
+- l.191-194: the output is +-|mu_G|^2, already scored in the record.
+STAND WITH CHANGES
+- l.23, l.36-37, l.187: sign-robust yes; "all definitions agree" no (M1).
+- l.28-33: mechanism, with the wording of S3 and the flat direction of S2b.
+- l.154-155, l.246: ND at cos +-0.9 -> "+" (M2).
+- l.184, l.189-190: "counting only C1 gives K-E3" is the brief's reading; add the paper's own rule (S1).
+- l.135-138: marginal entries to be marked (S4).
+- l.48-52: add the Delta^4 invariant and the assumed phase symmetry (S5).
+- l.185-186: "only on the boundary" (S2).
+FALL
+- l.233 "It changes no sign" (M3), as a sentence about the table.
+- EM_PROTOCOL.txt l.65-66 "the measures are even in c" for E2 (already withdrawn by the report's correction C3).
+
+5. THE VERDICT I WOULD GIVE
+K-E1: NO. 32 + 12 variants have a definite sign in the report (32 + 16 with M2).
+K-E2: YES, literally, and structurally: crossing one leg flips the sign of the Bose-symmetric part of gauge
+      exchange, and the minimiser follows it. C1 negative (32 of 32); C2|E2 positive (16 of 16 with M2); C2|E1
+      flat or not attained (16 of 16). The change is along the channel only.
+K-E3: NO as worded; it is what the brief's primary channel gives (C1, both measures).
+EM-D5: NO, in every reading:
+  - all declared variants: both signs;
+  - primary channel only: negative;
+  - Thaler-Trifinopoulos's own rule (minimum over the two channels): E1 no sign (flat), E2 negative;
+  - the only way to a uniform "+" is to declare, after the fact, the secondary channel with the secondary
+    measure as the test (one could argue that particle-particle scattering is the channel relevant to a
+    condensate). Nothing in the brief or the literature supports it; the primary measure is flat there; and
+    under E2 as implemented the quartic then vanishes identically along D5.
+Honest sentence for the record: "K-E2: the sign follows the channel (C1 negative, C2 positive under E2, C2 flat
+under E1). On the declared primary channel alone it is K-E3. The positive sign occurs only in the secondary
+channel with the secondary measure. Not a rule; CLOSED." Not "not decided": the E2 rows are exact, the
+bounded-below region is characterised where it binds (one linear cut), and the sign change does not rest on any
+Monte Carlo entry, on the supplementary starts, or on the definition of eta.
+
+6. WHAT I DID NOT CHECK
+- Controls (a), (b1), (b2), (c) of em_controls.py were not re-run; only (b3)-type and PS invariance of my own
+  operators (2e-14).
+- em_main.py, em_main_part2.py, em_supp.py, em_runner.py were not read line by line; em_post.py only l.1-130.
+- C2|E1 was not re-minimised by me (the fourteen "infimum not attained" and the two "0" entries rest on the
+  report's runs and on the analytic argument that E1 tends to the P_sym value as gam grows).
+- C1|E1 at the other twelve single-angle variants and the averaged P2 variant; C1|E2 and C2|E2 at the angles not
+  listed above; the constrained (eta_A = 0) E2 minima and the E2 depths; the scans of l.169-176; the percentages
+  of l.166-168 beyond a hand check of four of them.
+- The 51-extreme-point hull of em_structure.py. I used a direct global minimisation of V4 on the sphere instead
+  (8-12 random starts, L-BFGS; a missed lower minimum is possible in principle, but in C2|E2 the active minimum
+  is D5 itself, known in closed form).
+- Why em_solve.py fails to characterise the region at cos +-0.9.
+- The two papers were read through a fetch-and-summarise tool (arXiv HTML and ar5iv), not verbatim; eq. 16 of
+  2410.23343 in particular should be confirmed by eye before S1 is written into the record. The citing-paper
+  search of l.202-209 was not repeated.
+- The record values of P2 were checked by grep only (B1T_PROTOCOL.txt l.19: g4 = 0.568090, gL = gR = 0.540755;
+  family_number_scan REPORT.txt l.101).
+- "No completed result was discarded" and the hand-stopped processes (l.224-227) cannot be verified from the files.
+- Nothing outside tree level, the symmetric phase, the massless limit and the single carrier.

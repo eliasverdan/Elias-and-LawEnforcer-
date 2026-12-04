@@ -1,0 +1,122 @@
+Independent results referee, Test TSC run 1 (RESULTS_2026-11-30_testTSC_two_step_corner.md, "Results, run 1").
+30 Nov 2026. Read-only on the project; own checks run in a scratchpad (pt_engine imported, nothing written to results/).
+
+1. INTEGRITY
+- Protocol prefix sha256 (bytes up to and including the marker; tsc_common.py:227-230), current file:
+  a478fd026725b219bbdaae73b4c732adfc8838011f78c1e27d7f9efa57b7f632 = EXPECTED_SHA (tsc_common.py:40) = freeze record l.156.
+- The version committed in e416649c is a byte-for-byte prefix of the current file (12492 of 15715 bytes; the committed
+  file already ends with the freeze record, l.154-161). Its marker prefix gives the same hash. Only the results section
+  was added after the commit.
+- Script sha256s, recomputed: tsc_common 2c71c44e…, tsc_run 34a8adac…, tsc_boxes 3401791d…, pt_engine 726a5fa3…;
+  all four equal the freeze record (l.157-160). pt_engine was last changed in 18338dc8 (Test A); git diff HEAD on
+  scripts/ is empty.
+- git: e416649c (freeze) is HEAD. results/tsc_run_run1_output.txt and .json are untracked (??), and the RESULTS file is
+  modified (M) relative to HEAD only by the appended section. The order (freeze before results) is consistent.
+- MINOR (i1): the results text (l.170-171) says "the script hashes printed at start-up equal the freeze record", but
+  startup() prints to stdout only (tsc_run.py:54), before the log file is opened (l.55). So the archived output has no
+  hash lines (its line 1 gives only the prefix sha). The claim is true (I recomputed the hashes), but the archived
+  output does not show it. Reword to "recomputed hashes equal…", or note that stdout was not archived.
+Integrity: PASS.
+
+2. VERDICT LABEL
+- label() (tsc_run.py:38-44) picks the admissible root with the smallest |dMt|, with cuts 2.0/4.0 (l.12), as in
+  protocol §3. Primary: one root, n=1.732889, M_t=184.432, dM_t=+11.862, admissible (yuk/q/ls all True; JSON). The scan
+  has 1 sign change and M_h falls monotonically in n, so no tangency cell was missed. 11.86 > 4.0, so FAIL is correct.
+  The JSON "verdict" field is "FAIL"; KT2 and KT3 are True.
+- The admissibility test follows §2.3: |Yuk| <= sqrt(4pi) and |quartic| <= 4pi on the G3221 segment, and lam_s(m_R) > 0
+  (tsc_run.py:23-26).
+
+3. NUMBERS (every table row checked against the ROOT lines and the JSON)
+- All 9 rows match the output and JSON to the printed precision: n, M_t, dM_t, M_t(sc), m_R, M_C, g, y_t(m_R),
+  lam_SM(m_R), and the labels.
+- Rounding nit: V-UP1 y_t(m_R) = 0.590448 is printed as 0.5905. Python's 4-decimal rounding gives 0.5904. Immaterial.
+- Prose figures all check: 190 -> 184.4 is "about 6 GeV" (5.6); 11.86/4 is "three times the FAIL cut"; max|Yuk| 1.077
+  ("1.08"); max|quartic| 2.320 ("2.32"); lam_s(m_R) is 0.758 in the primary and 0.739-0.783 across variants
+  ("≈ 0.76" fine); one sign change in all 9 scans (confirmed from the JSON); V-TH± shift is -0.190/+0.189 GeV ("∓0.19").
+
+4. THE "READING" CLAIMS
+(a) y_t(m_R) 0.589 against 0.522 needed: VERIFIED. I ran 2-loop SM running (pt_engine.sm_rhs) from the Buttazzo
+    couplings to m_R = 3.2398e10. M_t = 170.57/172.57/174.57 gives y_t(m_R) = 0.5108/0.5216/0.5327 and
+    lam(m_R) = +0.0115/-0.0000/-0.0122, which reproduces §3 and §7.
+    Second check, running down from the model's own matched state at m_R (gauge couplings and lam_match from the JSON):
+    the model's y_t=0.58870 reproduces M_t=184.432 and M_h=125.200 exactly; y_t(m_R)=0.52196 would give 172.57.
+    Data run up with M_t=184.43 gives lam(m_R) = -0.082, against the model's -0.079, so the remark "lam negative because
+    M_t is 184" is correct.
+(b) V-TH explanation: PLAUSIBLE, AND CONFIRMED QUANTITATIVELY, but the wording is imprecise. From the JSON:
+    - V-TH+ refits n 1.7329 -> 1.7533 (dn = +0.0204).
+    - lam_match moves only +0.00145 (-0.07938 -> -0.07793). The n-refit removes about 70% of the +0.005 shift
+      (d lam_tree/dn ≈ -0.17).
+    - dM_t/dn ≈ -9.5 GeV per unit n (scan rows), so dM_t ≈ -0.19. Consistent.
+    - The imprecision: §3's 1-2 GeV estimate mapped a lam shift onto M_t through the data's lam(m_R)-M_t line
+      (-0.0059/GeV). That implicitly assumed y_t follows; it was not a "fixed n" estimate (at fixed n a lam threshold
+      moves M_h, not M_t). SHOULD (r2) below.
+    - The protocol's §3 claim that "a PASS at 1-2 GeV is not resolvable" was over-pessimistic for lam-type
+      thresholds. Worth one sentence; it does not affect a FAIL.
+(c) "~12% correction to y_t, far beyond a one-loop threshold":
+    - The arithmetic is right: 0.5887/0.5220 = 1.128, so -11.3% on the model's y_t. The model's own sensitivity
+      confirms it: -1% on y_t(m_R) gives -0.97 GeV, -3% gives -2.96 GeV. About 1 GeV per % y_t, so 12 GeV needs ~12%.
+    - "Far beyond one loop" is asserted, not computed. It is plausible: heavy states at about m_R, couplings at most
+      0.9 (f=0.89, lam_s=0.76), so one-loop matching on y_t is of order coupling²/16pi² × O(few), roughly 1-2%.
+    - But a TREE-level effect of the right size is excluded by premise, not by the computation. "y_t continuous" at
+      m_R (tsc_common.py:121) presumes the light SM doublet is pure h_u (Test A's declared bidoublet splitting).
+      An h_u-h_d admixture of the light doublet rescales the top Yukawa by cos(mixing) at tree level, and cos ≈ 0.89
+      would close the gap. This is an inherited premise, not an error, but the sentence should say it is held fixed.
+      SHOULD (r1).
+(d) V-UP trend: the numbers are right (184.80/185.18/185.57, monotone).
+    - Precision: Λ = M_C e^ρ moves only modestly (2.32e15 -> 2.75/3.25/3.85e15), while M_C drops (1.01e15 -> 1.9e14).
+      So the variant mostly inserts a PS segment below a roughly fixed Λ. It does not "raise Λ" much.
+    - The content caveat (the 'general' content is not the descendant content; no PS perturbativity check) is
+      correctly flagged as "trend only".
+    - MINOR (r4): say "inserting a PS segment (M_C below Λ)" rather than "raising Λ".
+(e) Scope and over-claim:
+    - The VERDICT line is properly scoped ("At the two-step corner (Λ = M_C)").
+    - The Conclusion bullet (l.198-199), "excluded at the two-step corner as well as at one step… the two-step line at
+      the corner is now checked, not open", drops the qualifiers. This run tests only:
+      * the (10,1,3) carrier (Test A's primary (4,1,2) carrier is not tested on the two-step line);
+      * strict-K2 minimal G3221 content;
+      * tree-level matching with h_u as the light doublet;
+      * the reduced field set (h, s only);
+      * Δ_L's f_L dropped;
+      * G3221 Yukawas and quartics at one loop.
+      The obstruction-audit item was the "two-loop sum-rule M_t on the two-step line", so "checked" holds for this
+      setup at the corner only. SHOULD (r3).
+    - Direction of the dropped f_L: it adds +1/2 f_L² to β(y_ν). That raises y_ν and, through +y_ν² in β(y_t), raises
+      y_t, which raises M_t. Dropping it is conservative for a FAIL. Worth stating, because it strengthens the result.
+
+5. CAN ANYTHING FLIP THE VERDICT (a coding bias > 8 GeV in M_t)?
+Checked line by line and found nothing:
+- G3221 Yukawa gauge terms (tsc_common.py:95-99), re-derived: quarks 3(4/3+4/3)=8 g3², 9/4 gL², 9/4 gR²,
+  3·2/24 = 1/4 gBL²; leptons 9/4 each; f: 9/2 gR² + 9/4 gBL².
+- PS→G3221 Casimir drop at M_C (45/4 -> 8+1/4) is correct: the leptoquark part is massive.
+- g1 matching 3/5 gR⁻² + 2/5 gBL⁻² is correct for the SU(4)-normalised B−L (l.119).
+- lam_SM = lh − lhs²/ls (l.120) and y_t continuity are as declared.
+- Boundary mapping g3 = gBL = g4 (l.114, l.146) is correct.
+- Read-out uses Test A's invert_pole at μ = M_t^in (protocol §1.4). V-SC differs by only 0.6 GeV.
+- The gauge fit residual tolerance is 1e-8 (l.167). K-T2 and K-T3 pass. Variants V-GL1 and V-AS± move M_t by < 0.6 GeV.
+- The two-loop gauge Yukawa feedback YUK2 (l.82-83) cannot move M_t by GeV.
+- The 12 GeV gap is about 11% of y_t(m_R). Nothing in the code path is a candidate for an error of that size. The only
+  O(10%) lever is the declared tree-level matching premise in (c).
+
+FINDINGS
+MUST: none.
+SHOULD
+ r1 l.194-195: add "with the light doublet held to h_u (Test A's declared splitting, y_t continuous at m_R)". A
+    tree-level doublet admixture is not a loop threshold and is excluded by premise, not by this run.
+ r2 l.193-194: replace "The §3 estimate (1–2 GeV per few-per-cent threshold) was for fixed n" with the actual mechanism.
+    §3 mapped Δλ onto M_t along the data line; in the model the M_h fit refits n, about 70% of Δλ is absorbed by
+    λ_tree(n), and the remainder costs about 0.2 GeV. Optionally add that §3's "PASS not resolvable" caution was
+    over-pessimistic for λ-type thresholds.
+ r3 l.198-199: scope the Conclusion to the corner, this carrier, strict-K2 content, tree-level matching, the reduced
+    field set (f_L dropped, which is conservative), and one-loop G3221 Yukawas/quartics. "Checked, not open" should read
+    "checked at the corner in this setup"; the (4,1,2)-carrier two-step line is not covered.
+MINOR
+ i1 l.170-171: the start-up hash lines are not in the archived output (tsc_run.py:54-55); say the hashes were recomputed
+    and match (they do).
+ r4 l.196-197: V-UP mainly lowers M_C below a roughly fixed Λ (2.3 -> 3.8e15); reword "raising Λ".
+ r5 Note that dropping f_L biases M_t downward, so the FAIL is conservative in that respect.
+ r6 V-UP1 y_t rounding 0.5905 vs 0.5904 (cosmetic).
+
+VERDICT: ACCEPT WITH CORRECTIONS. Integrity is clean, the FAIL label follows the frozen rules, and every number checks.
+The 0.522 claim and the V-TH mechanism are independently verified. The corrections are wording and scope only. None can
+change the verdict (ΔM_t = +11.9 GeV, about 3x the FAIL cut, with no code path that could plausibly carry an 8 GeV bias).
+(complete)

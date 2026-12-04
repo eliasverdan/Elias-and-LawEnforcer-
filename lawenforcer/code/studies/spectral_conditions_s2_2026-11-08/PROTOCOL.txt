@@ -1,0 +1,474 @@
+TEST S2 PROTOCOL - the Dabrowski-Sitarz Hodge condition and the second-order condition on the Pati-Salam finite
+spectral triple, evaluated orbit by orbit for the Majorana block (8 Nov 2026)
+Written before any decisive quantity was computed. Frozen by the sha256 of the bytes up to and including the marker
+text; witness FREEZE_WITNESS.txt. Deviations (D1, D2, ...) and results (R1, R2, ...) go below the marker.
+N = spectral_route_2026-09/notes/. Folder: N/spectral_conditions_s2_2026-11-08/; code and outputs in working/.
+Times are UTC. Labels: THEOREM / COMPUTER-ASSISTED / NUMERICAL / ESTIMATE / ARGUED; [R] record, [L] literature read.
+
+0. MANDATE, RECORD, LITERATURE, WHAT WAS RUN BEFORE THE FREEZE
+0.1 Mandate. BRIEF.txt in this folder: the author's instruction of 8 Nov, "yes, let's do your recommendations"; S2 is
+  the untested survivor of N/state_principle_scoping_2026-11-07/SCOPING_REPORT.txt (row 19, sec. 4). House rules:
+  N/gl_mechanisms_2026-11-06/working/BRIEF_COMMON.txt (pre-registration, labels, PROGRESS, computing, report).
+0.2 Record used, not redone [R]:
+  - T3A: spectral_route_2026-09/RESULTS_2026-09-25_T3A_principles_for_n.md s.1.2 and (a2); scripts dt3a_run.py,
+    dt3a_diag_hodge.py, dt_fin.py, jl_common.finite_objects(). On A_SM (the first-order equalizer of the D5 line,
+    24 real dims) the Hodge test holds at 77 of 121 grid points at f = 0 and at f = 0.7, by the corrected rule (fails
+    iff a Yukawa vanishes or both quark-lepton pairs are degenerate). On A_PS it holds at 1 of 121 at f = 0 (only
+    r_u = r_d = 0) and at 0 of 121 at f = 0.7. The Majorana block sat on the nu_R line only.
+  - N/dynamics_diagnosis_2026-09-25/DIAGNOSIS.md sec. 3 and the 25 Sep addendum (the T3A corrections).
+  - N/missing_ingredients_2026-09-22/ADDENDUM_2026-09-23b_D5.md sec. 1-2: the commutant of the Majorana field in A_PS is
+    at most 24, with equality iff H is the square of a Segre vector; SU(3) x SU(2)_L-preserving vacua with rank-two S
+    have commutant 23; "order one holds for every line's own algebra"; Boyle-Farnsworth associativity is "circular for
+    D5" (it presupposes the SM algebra).
+  - crux_paper/crux.tex l.1282-1288 (premise D5: the Majorana line maximises its first-order equaliser, 24 against
+    13; premise D6), l.2037-2049 (Assumption ass:vacuum = input (i)), Table led:tab:inputs (l.3379-3407).
+  - The orbits: heterotic gate N/heterotic_gate_2026-10-28/NOTE.md sec. 3.1 (D5, CB, KB, KB-real, rank-two colour,
+    stabilisers in su(4)+su(2)_R) and sec. 4.1 (LK = the (10,1,3) part of E, stabiliser 6); W1's special_starts
+    (N/gauge_loop_so77_2026-11-05/w1/w1_rg.py l.203-219: D5_R, Sinv_R, rank2colour_R, S8_R); GL-S's orbit tools
+    (N/gl_mechanisms_2026-11-06/gls/gls_rg.py: orbit_info_S, is_D5_S (stabiliser 12)); ITER_05
+    (N/vacuum_bit_loop_2026-10/iterations/ITER_05.md sec. 4: E, the S-invertible decuplet = CB, the rank-two colour T,
+    the colour-rank-4 decuplet I4 (x) uu^T = KB, the entangled decuplet); the classicality screen
+    (N/classicality_screen_2026-10-30/NOTE.md sec. 2: the Schmidt-angle scan D5 -> E, and S6 = the highest weight of
+    the (6,1,1)). EUS sec. 0 (N/early_universe_selection_2026-10-31/REPORT.txt) names no further orbit.
+  - Test MC (N/module_choice_2026-11-01/REPORT.txt sec. 0): Reading A, the 15 Sep check and RS use the colour-
+    chirality halves (pi_CC) with grading gamma_F; [Finite] uses the gamma_F halves (Pi_F) with chi_+.
+0.3 Literature, read in full from the arXiv PDFs on 8 Nov [L]:
+  - [DDS] L. Dabrowski, F. D'Andrea, A. Sitarz, arXiv:1703.05279, Lett. Math. Phys. 108 (2018) 1323: Defs. 1-3,
+    Remark 4, Props. 7, 9, 15, Thms. 16, 18-20, Remarks 17, 21, sec. 6.
+  - [DS] L. Dabrowski, A. Sitarz, arXiv:1806.07282, JHEP 02 (2019) 068: eq. (2.6), secs. 3-5.
+  - [FB1] S. Farnsworth, L. Boyle, arXiv:1401.5083, New J. Phys. 16 (2014) 123027: associativity of B = Omega A + H
+    implies order zero, order one and "a new constraint: [[D, L_a], [D, R_b]] = 0" (their p. 3).
+  - [FB2] S. Farnsworth, L. Boyle, arXiv:1408.5367, New J. Phys. 17 (2015) 023021 (the brief's citation): uses "the
+    four matrices D_F compatible with the associative algebra B_F" of [FB1]; it does not restate the condition. The
+    source of the second-order condition is [FB1] (DDS's ref. [10]).
+  - A. Chamseddine, A. Connes, W. van Suijlekom, arXiv:1304.7583: abstract only. Not used.
+  - A. Connes, arXiv:0810.2088 (the reconstruction axioms): unchecked.
+0.4 Run before the freeze (machinery and controls only; no Majorana orbit was combined with any condition): the
+  record reproduction K0, the controls K1, K2a, K3, K4, K6-K9, the f = 0 runs and the equalizer bases, an equivalence
+  test of the faster commutant routine, and a DRY machinery run of every part of s2_scan.py on random non-orbit
+  blocks. Details and numbers in sec. 7.1.
+
+1. THE QUESTION
+- For the record's Pati-Salam finite spectral triple (A_F = M4(C) + H_L + H_R in the CC representation pi_CC; H_F;
+  J_F; gamma_F; the programme's D_F: a Dirac block from the (1,2,2) and the (15,2,2)_{B-L} with generic Yukawas, a
+  Majorana block from Sym^2(C^8) = (10,1,3) + (6,1,1)), and for each Majorana vacuum orbit of the record:
+  does D_F with its Majorana block on that orbit satisfy (a) the Hodge condition and (b) the second-order condition,
+  for generic Yukawas? Does exactly D5's orbit pass? Does any rival pass where D5 fails?
+- The frozen reading runs on A_PS, as the brief asks. The first-order condition is not imposed by hand. Sec. 2.4
+  shows that (a) imposes it anyway; that fact is part of the answer.
+
+2. DEFINITIONS (S2-1)
+2.1 Data. One family: H_F = C^32 = S(V+) (x) S(V-); J = C o conj with C = Gam_0 Gam_2 Gam_4 Gam_7 Gam_9
+  (fst_check.real_structures; J^2 = 1, J gamma_F = -gamma_F J, KO-dimension 6); A_PS = pi_CC(Cl^0(V+) + Cl^0(V-)),
+  real dim 40. pi_CC acts on the particle sector (the "4", chi_+ = +1) by the quaternions on the weak index (H_L on
+  2_L, H_R on 2_R) and on the antiparticle sector (the "4bar") by M4(C) on colour. b^o := J b^* J^-1.
+  D_F = D_Y + f D_M(H/|H|). The frozen form is T3A's Euclidean form D_E = chi_- D_L (Hermitian); the Krein form D_L
+  is a robustness item.
+  Three families: H_F (x) C^3, J = (C (x) 1_3) o conj, A (x) 1_3 (as in [DDS] sec. 6 and [DS] sec. 3); D_Y with 3x3
+  Yukawa matrices; D_M = sum_ij H_ij |J psi_i><psi_j| (x) F + h.c., F = diag(W1's family pattern).
+2.2 Notation [DDS Def. 2]. xi^o := J xi^* J^-1; B^o := {xi^o}; B' := the commutant in End_C(H). Omega^1_D(A) := the
+  complex span of a[D, b]. Cl_D(A) := the complex *-subalgebra of End_C(H) generated by A and Omega^1_D(A). Since
+  1 is in A, Cl_D(A) is the complex *-algebra generated by A and [D, A].
+2.3 The conditions.
+  (a) Hodge property [DDS Def. 3 (ii); DS eq. (2.6)]: Cl_D(A)' = Cl_D(A)^o. For a *-algebra Cl^o = J Cl J^-1, which
+      is T3A's form.
+  (b) Second-order condition [FB1 p. 3; DDS eq. (2)]: [[D, a], J [D, b] J^-1] = 0 for all a, b in A. (With JD = DJ,
+      J [D, b] J^-1 = [D, J b J^-1].) This operator identity is the brief's "second-order condition".
+  (b') [DDS Def. 3 (i)]: Cl_D(A)^o is contained in Cl_D(A)'. Reported beside (b).
+  Choices fixed here: Cl_D is the complex algebra (DDS's definition; DS also use the complexification); the real
+  algebra is a robustness item. One family is the frozen headline; three families with W1's patterns are reported
+  beside it. Representation: pi_CC (the record's CC module, which is also Reading A's); the gamma_F-halves carrier is
+  a robustness item.
+2.4 Facts used to read the results. Short proofs; written while drafting the definitions, before any decisive run.
+  F1 (THEOREM). (a) implies (b'), and (b') implies order zero and the first-order condition [[D, a], b^o] = 0 for all
+     a, b in A. Proof: A and [D, A] lie in Cl; (a) gives Cl^o = Cl', so [x, y^o] = 0 for x, y in Cl; take x = [D, a],
+     y = b^*. ([DDS] Remark 4 shows (b') <=> (b) when order zero and order one hold; their Def. 1 assumes order one.)
+     So imposing (a) or (b') on A_PS imposes the first-order condition on A_PS.
+  F2 (THEOREM). For every nonzero Majorana block, in one family or three, D_F is not first order for A_PS, whatever
+     the Dirac block. Proof: let a = pi_CC(m, 0) (it acts on the antiparticle R sector by a colour operator alpha and is
+     zero on particles), b = pi_CC(m', 0), b^ = J b J^-1 (it acts on the particle R sector by a colour operator beta and
+     is zero on antiparticles). The Dirac block does not join particles to antiparticles, so the block
+     (antiparticle-R <- particle-R) of [[D, a], b^] is -alpha M beta, with M that block of D_M. At m = m' = 1 it is -M.
+  Consequence of F1 + F2 (THEOREM): on A_PS, (a) and (b') fail for every orbit at every f != 0, for every Dirac
+     block. The expected verdict of (a) is BLIND (all fail).
+  F3 (THEOREM; the scan checks it). For (b), take a, b in the M4 ideal as in F2. The block
+     (particle-R <- particle-R) of [[D, a], J [D, b] J^-1] receives only Majorana terms (a is zero on particles, so
+     [D_Y, a] has no particle block) and equals [M^+ alpha M, beta].
+     It vanishes for all colour operators alpha, beta only if M^+ (m (x) 1_2) M commutes with every colour operator,
+     i.e. lies in 1_4 (x) M_2(C), for every m. For m a rank-one colour projector the left side is positive of rank at
+     most 2, while a nonzero element of 1_4 (x) M_2 has rank at least 4. So (|c><c| (x) 1) M = 0 for every colour
+     vector c (alpha acts on the antiparticle-R sector, M's target), and M = 0.
+     For three families with a family-factorised block M = M_1 (x) F (W1's patterns) the same argument gives M_1 = 0.
+     (A general, non-factorised three-family block escapes the rank bound; such colour-flavour-locked blocks are not
+     among the record's orbits and are not tested.) So (b) also fails on A_PS for every orbit at every f != 0.
+  F4 (from the pre-freeze controls at f = 0, no orbit; sec. 7.1). With the colour-diagonal Dirac block, (a) and (b)
+     already fail on A_PS at f = 0 whenever the (15,2,2) admixture is nonzero (T3A: A_PS holds only at r_u = r_d = 0).
+     So for generic Yukawas no Majorana orbit can rescue (a) or (b) on A_PS. The orbit question on A_PS has content
+     only on the special locus r_u = r_d = 0 (pure (1,2,2)), where F1-F3 say every orbit fails.
+2.5 The reading V-EQ (pre-registered as a reading; it does not change the frozen verdict). Each orbit with its own
+  unbroken algebra: A_EQ(H) := the record's first-order equalizer of the Majorana block D_M(H) in A_PS
+  ({a in A_PS : [[D_M, a], b^o] = 0 for all b in A_PS}; fst_check3 / dt3a_run). This is how T3A built A_SM from the D5
+  line, and premise D5 compares these dimensions. As a rule it is D5-free.
+  F5 (THEOREM). A_EQ(H) = {a in A_PS : [D_M(H), a] = 0}. Proof: b = pi_CC(1, 0) gives b^o = the particle projector;
+     the condition's two off-diagonal blocks are then the two blocks of [D_M, a]. So in V-EQ the Majorana block drops
+     out of Cl_D, as D_R in A' does in [DDS] sec. 4, and the orbit enters only through A_EQ(H).
+  Sub-reading V-EQF: A = the equalizer of the full D_F (per draw).
+  Drafting expectation (ARGUED). A_EQ(D5) = A_SM passes for generic Yukawas ([DDS] Thm. 16; T3A). The lepton-colour
+     orbits with an invertible weak part (CB, CB(1/2)) have A_EQ = R + H_L + M3(C) (23 real dims; the record's
+     "commutant 23"); for generic Yukawas the Dirac block should generate the same 42-dim algebra
+     B = C + M3(C) + M4(C) + M4(C) as for D5, so they should pass too. Orbits whose A_EQ acts on the antiparticles by one
+     scalar on a two-colour or four-colour block (E, R1(theta), T(23), KB, S8) should fail on dimensions. Orbits whose
+     A_EQ mixes a quark colour with the lepton colour (T(01), LK, S6) break first order against the (15,2,2) admixture
+     and should fail. Expected: V-EQ (a) PARTIAL. For (b): when A_EQ's colour part commutes with B-L, [D_Y, a] lives
+     on the particles and J [D_Y, b] J^-1 on the antiparticles, so (b) holds; expected to fail only for T(01), LK, S6.
+     Expected: V-EQ (b) PARTIAL.
+2.6 How each is computed (linear algebra; working/s2_lib.py).
+  - Generators S = basis(A) + {[D, a]}; with the Krein form (not Hermitian) the adjoints are added.
+  - (b'): relative residuals on generators over the real basis of A: r0 = max|[a, J b J^-1]| / s_A^2,
+    r1 = max|[[D, a], J b J^-1]| / (s_D s_A), r2 = max|[[D, a], J [D, b] J^-1]| / s_D^2 (Frobenius norms;
+    s_A = max(1, max|a|), s_D = max|[D, a]|). (b') holds iff r0, r1, r2 < 1e-9.
+  - (b): holds iff r2 < 1e-9. Reported with the rank of the obstruction: the real dimension of the span of the
+    [[D, a], J [D, b] J^-1] (Gram eigenvalues above 1e-18 x the largest).
+  - (a): dim_C Cl' = the null space of the Gram operator of T -> ([T, s])_{s in S}, with T restricted to block-diagonal
+    form on the eigenspaces of a Hermitian element of the algebra generated by S (every T in Cl' commutes with it);
+    null eigenvalues below 1e-9 x max(1, largest), T3A's tolerance. dim_C Cl = dim (Cl')' from the isotypic structure
+    of Cl': a random Hermitian element of Cl' has, in each simple summand M_k (x) 1_m, k eigenvalues of multiplicity m;
+    the summands are found by the connectivity of a random element of Cl'; dim Cl = sum m^2, dim Cl' = sum k^2
+    (checked against the null-space count; a mismatch raises the flag struct_ok = False). (a) holds iff (b') holds and
+    dim Cl = dim Cl' (then Cl^o, contained in Cl' and of the same dimension, equals Cl').
+  - The residual of (a): (dim Cl', dim Cl), their difference, and r0, r1, r2.
+  - T3A's own implementation (double commutant and the direct span test) is run beside the structure method on every
+    tenth one-family case (RB6) and in the controls.
+  - Real variant (one family): Cl_R := the real algebra generated by S (real closure). Its commutant is Cl'.
+    Cl_R' = J Cl_R J^-1 needs Cl_R to be complex, so: real (a) holds iff (a) holds and dim_R Cl_R = 2 dim_C Cl.
+
+3. THE ORBITS (S2-2)
+- Carrier: H in Sym^2(C^8), C^8 = C^4 (colour; I = 3 the lepton) (x) C^2 (SU(2)_R; t = 0 the T3R = +1/2 slot),
+  index i = 2I + t (W1's e(i, a)). Map into D_F: D_M(H) = sum_ij H_ij |J psi_i><psi_j| + h.c., psi_i = e4[I] (x) e2R[t]
+  (fst_check3's states); D_M(D5) = fst_check3.D_maj (control K0). The block is used as f D_M(H/|H|_F).
+- Representatives (working/s2_lib.py orbit_reps); stabiliser dims in su(4)+su(2)_L+su(2)_R computed in K6:
+  D5         v v^T, v = e(3,0)                                   nu_R line, Segre; record stabiliser 12
+  E          v v^T, v = (e(3,0) + e(2,1))/sqrt2                  maximally entangled (fst_check3's rank-two line)
+  R1(theta)  v v^T, v = cos t e(3,0) + sin t e(2,1), t = pi/16, pi/8, 3pi/16   the other rank-one orbits
+  CB         e(3,0)e(3,0)^T + e(3,1)e(3,1)^T                     W1 Sinv_R = S-invertible decuplet; record 12
+  CB(1/2)    e(3,0)e(3,0)^T + (1/2) e(3,1)e(3,1)^T               between D5 and CB (Takagi ratio 1/2)
+  T(01)      e(0,0)e(0,0)^T + e(1,0)e(1,0)^T                     W1 rank2colour_R; record 8
+  T(23)      e(2,0)e(2,0)^T + e(3,0)e(3,0)^T                     the heterotic gate's placement; record 8
+  KB         sum_I e(I,0)e(I,0)^T = I4 (x) u u^T                  colour-rank-4 decuplet; record 9
+  S8         I8 = I4 (x) I2                                      W1 S8_R = KB-real (the spread); record 10
+  LK         the (10,1,3) part of E                              record 9 (6 + 3)
+  S6         (e_0 ^ e_1) (x) epsilon                             the (6,1,1) highest weight
+  ED         (v1 v1^T + v2 v2^T)/sqrt2, v1 = (e(0,0)+e(1,1))/sqrt2, v2 = (e(2,0)+e(3,1))/sqrt2   entangled decuplet
+- "Rival" = every representative other than D5. The two T placements are one G_PS orbit placed differently against
+  the Dirac block's B-L direction.
+
+4. THE SCAN (S2-3) AND ROBUSTNESS (S2-4); working/s2_scan.py, one part per process
+P (frozen headline) A_PS, one family, D_E, complex Cl. Y-SM: y_u = P1u + P15u, y_nu = P1u - 3 P15u, y_d = P1d + P15d,
+  y_e = P1d - 3 P15d, with P1u, P15u, P1d, P15d independent standard complex Gaussians (draw k: seed 20261108 + k);
+  24 draws; f in {0.1, 0.7, 5.0}; all 14 representatives; (a), (b), (b'); the f = 0 reference on the same draws.
+L Special loci on A_PS, f = 0.7: T3A's grid (r_u, r_d in {-1, -0.5, -0.3, -0.0584, 0, 0.2, 1/3, 0.6, 1, 1.2835, 2},
+  y_u = 1, y_d = 0.37; K2b is its D5 row); L1 the r = 0 line (P15 = 0, 8 draws); L2 one zero Yukawa (each of the four,
+  4 draws each); L3 both quark-lepton pairs degenerate in modulus, and one pair only (4 draws each).
+V The reading V-EQ: as P with A = A_EQ(H); its special loci on T3A's grid at f = 0.7 (all orbits).
+  V-EQF at f = 0.7 (24 draws). Alignment: 3 random G_PS rotations
+  U = exp(sum c_k X_k) of each representative's D_M (Dirac block fixed), 8 draws, f = 0.7. C-SM (control; presupposes
+  D5): A = A_SM for every orbit, 8 draws, f = 0.7; K5.
+F Three families: A_PS (x) 1_3 and A_EQ(H) (x) 1_3; Y-SM with 3x3 Gaussian matrices; W1's patterns S (0,0,1),
+  H (0.01,0.1,1), D (1,1,1); f = 0.7; 6 draws (fewer if timing forces it: a deviation).
+RB Robustness, one family, f = 0.7, 8 draws: RB1 the (6,1,1) part removed, and alone (where both are nonzero), on A_PS
+  and V-EQ; RB2 the Krein form D_L; RB3 the real Cl_R (V-EQ, 3 draws); RB4 the gamma_F-halves carrier (Pi_F, its
+  40-dim assignments; 4 draws); RB5 colour-breaking Dirac blocks (1 (x) P1 + sum_A lambda_A (x) P15_A, random; A_PS;
+  4 draws); RB6 T3A's implementation on every tenth case of P.
+
+5. DECISION RULES AND VERDICT WORDS (fixed before computing)
+5.1 Per orbit, condition and reading: at each f, the fraction of the generic draws where the condition holds.
+  PASS: at least 90 % at every f. FAIL: at most 10 % at every f. MIXED otherwise.
+5.2 Verdict words, for each condition separately:
+  SELECTS-D5    D5 PASS and every rival FAIL.
+  SELECTS-RIVAL D5 FAIL and some rival PASS.
+  PARTIAL       D5 PASS, at least one rival PASS and at least one rival FAIL (report which).
+  BLIND         all PASS, or all FAIL.
+  DEGENERATE    the generic verdict is BLIND, but on some special locus of part L the orbits split (D5 holds while a
+                rival fails, or a rival holds while D5 fails). The loci are reported.
+  UNRESOLVED    anything else (MIXED statuses); reported with details.
+5.3 The frozen verdict is part P (A_PS, one family, Y-SM generic, D_E, complex Cl), for (a) and for (b) separately;
+  (b') is reported beside them. DEGENERATE is decided from part L. Three families (part F, A_PS) are reported beside
+  the headline; if they differ, the headline names both. Then the readings V-EQ, V-EQF, C-SM, and robustness.
+5.4 If a control in sec. 7 fails, the verdict is withheld (INCONCLUSIVE) until the cause is found and recorded as a
+  deviation. If the numerics contradict F1, F2 or F3, the contradiction is investigated and recorded; the verdict is
+  the numerics' after that investigation.
+5.5 R5 (SPEC N/dynamics_blueprint_2026-10/SPEC.md; BRIEF_COMMON). Fixed now:
+  - Reported first, the strict reading. Neither (a) nor (b) is among the record's axioms (crux D1-D6; order zero and
+    the KO-six signs; the first-order condition only in the vacuum). A SELECTS-D5 in part P would replace input (i)
+    (equivalently premise D5) by a new declared condition: a trade, net 0.
+  - Reported second, the lenient reading (scoping Q6): if the condition counted as an axiom of the spectral triple,
+    net -1. By F1, (a) contains the first-order condition, which the Pati-Salam reading relaxes; if F2 holds, (a) as an
+    axiom on A_PS would exclude every Majorana vacuum, so the lenient reading cannot apply on A_PS.
+  - A verdict other than SELECTS-D5 in part P leaves the count unchanged (0) in both readings. A SELECTS-D5 in V-EQ
+    would trade premise D5 (maximal equaliser) for (a) on the reduced triple: net 0 strict, -1 lenient.
+  - R5's second branch (a prediction a generic LR-symmetric Pati-Salam model with the same fields does not make):
+    excluded by construction. The computation uses only pi_CC(A_PS), J, gamma_F and the PS Dirac and Majorana menu,
+    which every LR-symmetric PS spectral model with the CC bimodule shares (ARGUED).
+5.6 Trap 2 (the brainstorm's). (a), (b), (b') are defined for any real spectral triple. A_PS, J, the form of D_F and
+  the orbit list contain no D5-specific choice. V-EQ's algebra is computed from each orbit's own block. C-SM uses
+  A_SM, which is built from D5: a control only, expected to "select" D5 for that reason.
+
+6. PRIORS (in %, before any decisive computation; the arguments of sec. 2.4-2.5 are reflected in them)
+  P, (a) Hodge:          BLIND (all fail) 97; DEGENERATE 1; SELECTS-D5 0.5; PARTIAL 0.5; SELECTS-RIVAL 0.5; other 0.5.
+  P, (b) second order:   BLIND (all fail) 96; DEGENERATE 1; SELECTS-D5 0.5; PARTIAL 1; SELECTS-RIVAL 0.5; other 1.
+  P, (b'):               BLIND (all fail) 98; other 2.
+  F (three families), A_PS: the same verdicts as P for (a) and (b): 95.
+  V-EQ, (a):             PARTIAL (D5 and the CB family pass) 70; SELECTS-D5 10; BLIND 5; SELECTS-RIVAL 2; other 13.
+  V-EQ, (b):             PARTIAL (T(01), LK, S6 fail; the rest pass) 70; BLIND (all pass) 15; SELECTS-D5 5; other 10.
+  C-SM, (a):             SELECTS-D5 (circular) 85.
+  Any reading gives SELECTS-D5 for (a) or (b) with D5 the only passing orbit and the condition D5-free: 12.
+
+7. CONTROLS
+7.1 Before the freeze (outputs beside the scripts in working/; all PASS):
+  - K0, s2_k0_record.py. Run 1 failed on import: pt_engine puts scripts/_deps (numpy 2.5.3 / scipy 1.18.1 wheels for
+    Python 3.12) first on sys.path, and that scipy does not load under 3.11 (kept as
+    s2_k0_record_run1_output_failed_scipy_deps.txt). Run 2 imports the system scipy first: PASS. s2_lib reproduces
+    the record's objects exactly: C (max diff 0), the 40 operators of A_PS (0), the states (0), the Majorana line
+    (0 against fst_check3.D_maj, 4.8e-16 against dt_fin.D_MAJ), T3A's D_F in both forms at four points (3.4e-16), A_SM
+    (24, joint span 24), the PS generators (joint span 21); T3A's Hodge test with the record's objects at three f = 0
+    points gives (True, 42, 42), (False, 48, 26), (False, 75, 35), equal to s2_lib's.
+  - s2_controls.py run 1 (with s2_lib sha256 eb7e00be...3a5, the first commutant routine):
+    K1 A_SM, f = 0, T3A's grid: 77 of 121; the two implementations agree at 121 of 121 (dims and verdict); the
+       corrected DS rule matches at 121 of 121.
+    K2a A_PS, f = 0: 1 of 121, only (0, 0), dims (32, 32).
+    K3 equalizers 24 (D5 line), 13 (E line), 40 (fst_check3 D_dir), 40 (T3A Dirac block at r = 0); the commutants of
+       D_M(D5), D_M(E) in A_PS are 24 and 13 (F5).
+    K4 the analytic point: (a) holds with dim Cl = dim Cl' = 32 in both implementations; the hand algebra
+       (1_c (x) M4_w on particles + M4_c (x) 1_w on antiparticles, complex dim 32) commutes with the computed Cl'
+       (9.6e-15); (b) holds (residual 0, rank 0).
+    K6 stabilisers: D5 12, CB 12, T(01) 8, T(23) 8, KB 9, S8 10, LK 9, all as the record; E 9, R1(theta) 7, CB(1/2) 11,
+       S6 12, ED 7 (no record value). Takagi ranks 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 8, 4, 4, 2; (6,1,1) shares
+       0, 1/4, 0.037, 1/8, 0.213, 0, 0, 0, 0, 0, 0, 0, 1, 1/4 (order of sec. 3).
+    K7 random kinematic operators (not orbit-based): 24 of 24 agree.
+    K8 three families, f = 0, A_SM (x) 1_3, generic 3x3 Yukawas: (a) holds, dims 298/298 (3 of 3); with unmixed
+       lepton Yukawas it fails (300/202), as [DS] sec. 4.2 says. cond_orders at n = 96 takes 6.5 s.
+    K9 the carrier construction: Pi_F and Pi_C both give dims (40, 40, 165 x 4, 257 x 2) as Test MC's C2; Pi_C's 'APP'
+       assignment equals span(A_PS).
+  - s2_prefreeze_f0.py run 1 (f = 0 and bases). A_PS at f = 0 on T3A's grid: (a), (b), (b') hold at 1 of 121, only at
+    r_u = r_d = 0. On the 24 Y-SM draws: 0 of 24 for each; r2 in [0.033, 0.38] (fact F4). Equalizer dims of the
+    Majorana blocks, equal to their commutants in A_PS (F5): D5 24, E 13, R1(theta) 13, CB 23, CB(1/2) 23, T(01) 14,
+    T(23) 14, KB 6, S8 5, LK 13, S6 13, ED 5. Equalizers of the full D_F (draw 0, f = 0.7): 20, 9, 9, 9, 9, 19, 19,
+    6, 10, 2, 1, 9, 5, 1 (same order as sec. 3).
+  - s2_prefreeze_equiv.py run 1: the faster commutant routine of s2_lib (einsum assembly; Laplacian when every
+    eigenspace is one-dimensional) against the first one (commutant_basis_ref) on 22 non-orbit cases, one and three
+    families: identical dim Cl', dim Cl and flags in 22 of 22.
+  - s2_scan.py DRY runs of parts P, L, V, RB, F on two random symmetric (non-orbit) blocks, one draw: every code path
+    runs (outputs s2_scan_<part>_DRY_output.txt). A three-family case with a large commutant takes up to ~40 s with
+    the first routine.
+7.2 After the freeze (in s2_scan.py): K2b (part L, the D5 row of T3A's grid on A_PS at f = 0.7: 0 of 121, as T3A);
+  K5 (part V: A_SM with the D5 block and Y-SM draws: (b) holds, as [DDS] Prop. 15 case 1 and [FB1] solution (i), and
+  (a) holds, as [DDS] Thm. 16); K10 (part P: the first-order residual r1 > 1e-9 in every f != 0 case, as F2 says);
+  RB6 (T3A's implementation agrees with the structure method on every checked case).
+
+8. WHAT COULD GO WRONG
+- Conventions (J, the states, the Majorana map): fixed by the record; K0 reproduces the record's objects exactly.
+- The structure method's random elements could be non-generic: the flag struct_ok, the cross-checks K1, K7, RB6.
+- Rank decisions near the tolerance (f = 0.1 scales the Majorana commutators by 0.1): gaps are recorded.
+- The orbit list could miss a record orbit: sec. 3 lists every orbit named in the files of sec. 0.2.
+- V-EQ depends on how a representative sits against the Dirac block's B-L direction: the alignment runs report it.
+- The second-order condition's source: [FB1], not [FB2] as the brief cites; the operator identity is the same as
+  [DDS] eq. (2).
+- General (non-factorised) three-family Majorana blocks are not covered (F3's caveat).
+- The equalizer is the record's one-sided one; the two-sided maximal subalgebra is not computed.
+
+9. REPRODUCIBILITY
+- working/s2_lib.py (library); pre-freeze: working/s2_k0_record.py, s2_controls.py, s2_prefreeze_f0.py,
+  s2_prefreeze_equiv.py; decisive: working/s2_scan.py (asserts this prefix's sha256 at start; parts P, L, V, F, RB;
+  the argument DRY gives the machinery mode without the hash check). Outputs: s2_scan_<part>_run<N>_output.txt,
+  records s2_scan_<part>.jsonl and s2_scan_<part>_summary.json. python 3.11.9, numpy 2.3.3, scipy 1.16.2; at most two
+  processes, OMP/OPENBLAS/MKL threads = 2. The code's sha256 at the freeze is in FREEZE_WITNESS.txt.
+
+----- marker: everything above this line is frozen -----
+
+DEVIATIONS AND RESULTS (appended after the freeze; times UTC)
+
+Deviations
+- D1 (12:01, scheduling only; written before any result of parts L, V, RB was read). Parts P, L, V, RB were started
+  as one sequential loop beside part F. To use the second process slot, the loop was stopped five minutes into part L
+  (56 of ~2170 cases written). The partial run is kept as working/s2_scan_L_run1_output_stopped_for_parallel_
+  scheduling.txt and s2_scan_L_run1_stopped_for_parallel_scheduling.jsonl; its rows were not read. Part L restarted
+  as run 2 (same code, same seeds); part V starts when part F ends, part RB when part L ends (at most two processes).
+  No code, seed or rule changed.
+- D2 (12:57, after part V's output was read; concerns the sub-reading V-EQF only). The relative residuals of sec. 2.6
+  divide by s_D = max|[D, a]|. When the algebra commutes with D, s_D is at round-off and r1, r2 are ratios of
+  round-off. This happened in V-EQF: the frozen code printed MIXED for (b) at D5, CB, CB(1/2), LK (r2 up to 0.27 at
+  draws where s_D was just above the 1e-14 cut-off) and verdict UNRESOLVED for (b) and (b'). Post-freeze diagnostic
+  working/s2_diag_veqf.py (run 1, 12:53-12:56; output s2_diag_veqf_run1_output.txt): for every orbit and all 24
+  draws, A_EQF lies inside A_EQ(H) and |[D, a]| <= 4.8e-14 over its basis; the absolute second-order residual is
+  <= 3.4e-28. So on A_EQF the Dirac and Majorana blocks both commute with the algebra, and (b), (b') hold trivially.
+  V-EQF is reported both ways (R4). No other part is affected: in P, L, V-EQ, C-SM, F and RB the algebra contains H_L,
+  which does not commute with the Dirac block, so s_D is O(0.1-1) there (R1, R3 and the outputs show r1, r2 either at
+  1e-16 or at 0.03-0.9, never in between).
+- D3 (13:17, after RB3's output was read; written before the extension below was started at 13:17:24). RB3 (3 draws) separated D5
+  from CB in the real-algebra variant of V-EQ. A post-hoc extension, not pre-registered, is run to see whether this
+  is robust: working/s2_posthoc_real.py, the 14 orbits x 24 draws at f = 0.7 (and f = 0.1, 5.0 for D5, CB, CB(1/2)),
+  and an identification of what CB's real algebra lacks. It is reported as R6. It cannot change any frozen verdict;
+  any selection it shows is a post-hoc reading of a variant of a reading.
+
+R1 (part P, the frozen headline; COMPUTER-ASSISTED, with THEOREMS F1-F3 behind it). s2_scan.py P, run 1,
+  11:10:02-11:59:21, hash check PASS, output working/s2_scan_P_run1_output.txt, records s2_scan_P.jsonl.
+  A_PS, one family, D_E, complex Cl, 24 Y-SM draws x f in {0.1, 0.7, 5.0} x 14 orbits = 1008 cases.
+  - (a) Hodge holds in 0 of 1008 cases. Every orbit FAIL at every f. Verdict (a): BLIND (all fail).
+  - (b) second order holds in 0 of 1008. Every orbit FAIL. Verdict (b): BLIND (all fail).
+  - (b') holds in 0 of 1008. Verdict (b'): BLIND (all fail).
+  - The residuals. (dim Cl', dim Cl) per orbit, the same at every draw and f: D5 (12, 192); E, R1(theta), LK
+    (5, 592); CB, CB(1/2) (10, 416); T(01) (5, 320); T(23) (7, 304); KB, S6 (3, 608); S8, ED (1, 1024). First-order
+    residual r1 in [0.067, 0.39] and second-order residual r2 in [0.033, 0.92] over all cases (relative); the
+    obstruction of (b) has real rank 279-936.
+  - The f = 0 reference on the same 24 draws (no Majorana block): (a), (b), (b') hold at 0 of 24, dims (14, 96)
+    (fact F4).
+  - K10 (F2): the smallest first-order residual over all 1008 cases is 6.7e-2 > 1e-9: PASS.
+  - RB6: T3A's implementation agrees with the structure method on 101 of 101 checked cases (every tenth): PASS.
+    No genericity flag in 1008 cases; Gram gaps at the rank decisions >= 7.5e11.
+
+R2 (part L, special loci on A_PS, f = 0.7; COMPUTER-ASSISTED). s2_scan.py L, run 2, 12:01:20-13:02:04, hash check
+  PASS, output working/s2_scan_L_run2_output.txt, records s2_scan_L.jsonl (run 1 stopped, D1).
+  - T3A's grid (121 points x 14 orbits): (a), (b), (b') hold at 0 of 121 for every orbit. K2b (the D5 row = T3A's
+    A_PS result at f = 0.7 on the nu_R line, 0 of 121): PASS.
+  - L1, the r = 0 line (pure (1,2,2) Dirac block, 8 draws): every orbit 0 of 8 for (a), (b), (b'), while the same
+    Dirac blocks with f = 0 hold all three at 8 of 8. This is the one locus where the Dirac block alone passes; any
+    Majorana orbit then breaks every condition (F2, F3).
+  - L2, one Yukawa zero (16 draws), and L3, both quark-lepton pairs degenerate in modulus and one pair only (4 draws
+    each): every orbit 0 for (a), (b), (b'); the f = 0 references also 0.
+  - Orbit splits (protocol 5.2): 0 split loci for (a), (b), (b'). So no DEGENERATE: the headline verdicts stay
+    BLIND (all fail) for (a), (b), (b').
+
+R3 (part F, three families; COMPUTER-ASSISTED). s2_scan.py F 6, run 1, 11:10:02-12:32:31, hash check PASS, output
+  working/s2_scan_F_run1_output.txt, records s2_scan_F.jsonl. W1's patterns S, H, D; 6 three-family Y-SM draws
+  (3x3 Gaussian matrices); f = 0.7; 14 orbits; two algebras.
+  - A_PS (x) 1_3: (a), (b), (b') hold at 0 of 6 draws for every orbit and every pattern. Verdicts BLIND (all fail)
+    for (a), (b), (b'), in each of S, H, D. The same as the one-family headline (sec. 5.3).
+    (dim Cl', dim Cl): D5 (16, 1536); E, R1(theta), LK (5, 5328); CB, CB(1/2) (10, 3744); T(01) (9, 2688);
+    T(23) (11, 2544); KB (7, 5280); S6 (3, 5472); S8, ED (1, 9216). r1 in [0.19, 0.21], r2 in [0.12, 0.19].
+  - V-EQ (x) 1_3 (the reading, reported here because part F runs both): identical in S, H, D.
+    (a) PASS: D5, CB, CB(1/2), each with dim Cl' = dim Cl = 298 (6 of 6); FAIL: the other eleven: E, R1(theta),
+        T(23), LK (730, 293); KB, S8, ED (2314, 289); T(01), S6 (598, 337). Verdict (a): PARTIAL.
+    (b) and (b'): FAIL only for T(01) and S6 (r1 0.23-0.24, r2 0.15-0.22); the other twelve PASS. Verdict: PARTIAL.
+
+R4 (part V, the readings; COMPUTER-ASSISTED). s2_scan.py V, run 1, 12:32:40-12:51:37, hash check PASS, output
+  working/s2_scan_V_run1_output.txt, records s2_scan_V.jsonl.
+  - dim A_EQ(H) = its commutant in A_PS (F5) for all 14: D5 24, CB 23, CB(1/2) 23, T(01) 14, T(23) 14, E 13,
+    R1(theta) 13, LK 13, S6 13, KB 6, S8 5, ED 5.
+  - V-EQ, one family, 24 draws x 3 scales:
+    (a) PASS: D5, CB, CB(1/2) at 72 of 72 each, dim Cl' = dim Cl = 42. FAIL at 0 of 72: E, R1(theta), T(23), LK
+        (dims (90, 37)); T(01), S6 ((78, 49), and order one fails: r1 0.09-0.41); KB, S8, ED ((266, 33)).
+        Verdict (a): PARTIAL (D5 and the CB family pass; eleven rivals fail).
+    (b) and (b'): FAIL for T(01) and S6 only (0 of 72); the other twelve PASS (72 of 72). Verdict: PARTIAL.
+  - V-EQ on T3A's grid (f = 0.7): (a) holds at 77 of 121 for D5, CB and CB(1/2), on the same points (T3A's
+    corrected DS rule: it fails iff a Yukawa vanishes or both quark-lepton pairs are degenerate); 0 of 121 for the
+    others. (b) holds at 121 of 121 except T(01) and S6 (1 of 121, at r_u = r_d = 0, where the (15,2,2) admixture
+    vanishes).
+  - V-EQF (A = equalizer of the full D_F), f = 0.7, 24 draws. dim A_EQF: D5 20, CB 19, CB(1/2) 19, T(23) 10, E,
+    R1(theta), LK 9, T(01) 6, S6 5, KB 2, S8 1, ED 1. (a): 0 of 24 for every orbit (dims e.g. D5 (224, 11)):
+    BLIND (all fail). (b), (b') as computed by the frozen code: UNRESOLVED (MIXED at D5 0.67, CB 0.50, CB(1/2) 0.75,
+    LK 0.88). By D2 these are round-off artefacts: [D, A_EQF] = 0 for every orbit and draw, so (b) and (b') hold
+    trivially at 24 of 24: corrected verdict BLIND (all pass, trivially).
+  - Alignment (V-EQ with 3 random G_PS rotations of each block, Dirac block fixed, 8 draws): (a) holds at 0 of 24 for
+    every orbit, D5 included; (b) holds at 24 of 24 only for KB, S8, ED (whose A_EQ has scalar colour action) and at 0
+    of 24 for the others. So D5's and CB's V-EQ passes need the Majorana vacuum aligned with the Dirac block's B-L
+    direction.
+  - C-SM (control; A = A_SM for every orbit, 8 draws): (a), (b), (b') hold for D5 at 8 of 8 (dims (42, 42)) and fail
+    at 0 of 8 for every rival (first-order residual r1 0.04-0.37 w.r.t. A_SM). Verdict SELECTS-D5, as expected for an
+    algebra built from D5 (sec. 5.6).
+  - K5 (A_SM with the D5 block: (b) and (a) hold at all 8 draws): PASS.
+
+R5 (part RB, robustness, one family, f = 0.7; COMPUTER-ASSISTED). s2_scan.py RB, run 1, 13:02:12-13:14:59, hash
+  check PASS, output working/s2_scan_RB_run1_output.txt, records s2_scan_RB.jsonl.
+  - RB1, the (6,1,1) part removed ("10 only") and alone ("6 only"), for E, R1(theta), ED (8 draws each): A_PS: (a),
+    (b) 0 of 8 for every variant. V-EQ: (a) 0 of 8, (b) 8 of 8 for every variant, as for the full blocks. (S6 has no
+    (10,1,3) part and the other orbits no (6,1,1) part.)
+  - RB2, the Krein form D_L (adjoints added to the generators): A_PS: (a), (b) 0 of 8 for every orbit. V-EQ: (a) 8 of
+    8 for D5, CB, CB(1/2), 0 of 8 for the rest; (b) 0 of 8 for T(01), S6, 8 of 8 for the rest. Same as D_E.
+  - RB3, the real algebra Cl_R (V-EQ, 3 draws): D5: dim_R Cl_R = 84 = 2 x 42, so real (a) holds (3 of 3).
+    CB, CB(1/2): dim_R Cl_R = 83 < 84, so real (a) FAILS (3 of 3) although complex (a) holds. All other orbits fail
+    complex (a) and so real (a) (dim_R Cl_R = 73 against 2 dim_C Cl = 74 for E, R1(theta), LK; 98/98 T(01); 74/74
+    T(23); 66/66 KB; 65/66 S8, ED; 97/98 S6). So in this variant of the reading V-EQ, D5 is the only one of the 14
+    orbits that passes (3 draws each). Not pre-registered as a verdict; see R6.
+  - RB4, the gamma_F-halves carrier (Pi_F, assignments PAA and APP, 4 draws): (a), (b) 0 of 4 for every orbit.
+  - RB5, colour-breaking Dirac blocks on A_PS (4 draws): (a), (b), (b') 0 of 4 for every orbit.
+  - RB6: in R1 (101 of 101).
+  So the frozen verdicts (BLIND, all fail) do not change under any robustness item.
+
+R6 (POST HOC, D3; not pre-registered; COMPUTER-ASSISTED). working/s2_posthoc_real.py, two processes, 13:17:24-
+  13:41:18, outputs s2_posthoc_real_A_run1_output.txt and s2_posthoc_real_B_run1_output.txt. The real-algebra variant
+  of V-EQ, one family, the 24 Y-SM draws.
+  - D5: complex (a) and real (a) hold at 24 of 24 at each of f = 0.1, 0.7, 5.0; (dim Cl', dim Cl, dim_R Cl_R) =
+    (42, 42, 84).
+  - CB and CB(1/2): complex (a) holds at 24 of 24 at each f, real (a) at 0 of 24; (42, 42, 83).
+  - The other eleven: complex and real (a) at 0 of 24 (f = 0.7); dim_R Cl_R 73 (E, R1(theta), LK), 74 (T(23)),
+    98 (T(01)), 97 (S6), 66 (KB), 65 (S8, ED).
+  - What CB lacks (draw 0): its Cl_R contains the lepton-antiparticle projector P (distance 3.5e-14) but not i P
+    (distance 1.0); exactly one real direction of i Cl_R lies outside Cl_R. D5's Cl_R contains both (3.1e-14). So CB's
+    real Clifford algebra has a real summand R where D5's has C: CB's unbroken algebra R + H_L + M3(C) carries no
+    complex phase on the leptons, while A_SM's C does. (In A_SM, lambda acts as diag(lambda, conj lambda) on
+    (nu_R, e_R) and as lambda on the lepton antiparticles; the e_R e_R entry of CB's Majorana block forces lambda to
+    be real. Physically: CB breaks the hypercharge-like U(1) under which nu_R is neutral and e_R is charged.)
+  - Reading (ARGUED). Among the 14 representatives, "the real Clifford algebra of the vacuum's first-order-reduced
+    triple is Hodge" holds for D5 alone, at generic aligned Yukawas. This is a post-hoc variant of a reading. It needs
+    the first-order reduction of A_PS, the real instead of DDS's complex Clifford algebra, the alignment of the
+    Majorana vacuum with the Dirac block's B-L direction, and generic Yukawas. It was not run for three families, on
+    T3A's grid, or over a classification of all G_PS orbits of Sym^2(C^8) (only the record's 14 representatives).
+
+
+REFEREE CORRECTIONS (8 Nov 2026; referee_s2.txt: 0 MUST-FIX, 4 SHOULD-FIX, 9 MINOR, all accepted; applied in the main
+session). Nothing above the marker is edited, so the prefix hash is unchanged (81132438...0058). D1-D3 and R1-R6 are
+kept as written; read them with these corrections. Every verdict stands: the frozen reading BLIND (all fail) for (a),
+(b) and (b'), in one family and three; V-EQ (a) PARTIAL (D5, CB, CB(1/2) pass) and (b) PARTIAL (T(01), S6 fail);
+V-EQF as corrected by D2; rule R5 net 0 in both readings. The referee reproduced F1-F3 and F5 by derivation, and the
+V-EQ and post-hoc results with a third implementation of their own (referee_s2/, which imports only the record's
+fst_check2.py). There is no MUST-FIX, so there is nothing for the main session to re-check.
+
+- RC1 (B1; R1). DDS arXiv:1703.05279 Def. 1 includes order one in the definition of a real spectral triple. On A_PS
+  every Majorana block breaks order one (F2), so both conditions are evaluated there outside the papers' setting, and
+  the frozen outcome follows from F1-F3 (prior 97 %). The frozen reading says nothing about which orbit is selected;
+  the informative reading is V-EQ.
+- RC2 (B2, B12; R6). Within the vacua that pass the complex reading (the lepton-colour line c c^T (x) h, any SU(2)_R
+  part h), the real variant holds exactly when rank h = 1, i.e. "the right-handed Majorana mass is carried by a single
+  state per family". That is the first clause of the crux's Assumption ass:vacuum, the SM-free form of input (i).
+  - It fails for every rank-two lepton-colour vacuum (every Takagi ratio and placement) in any number of families.
+    THEOREM (referee): the antiparticle part of Cl_R is the antiparticle image of the equalizer, M3(C) + R, which does
+    not contain i.
+  - For D5 it holds in every SU(2)_R placement tried, at T3A's 77 grid points (real Yukawas, where CB fails) and for
+    three families (596 = 2 x 298, one draw).
+  - It fails for D5 wherever a weak-isospin pair is degenerate in modulus (|y_u| = |y_d| or |y_nu| = |y_e|; dim_R 68),
+    a locus on which the complex condition holds.
+  - CB's real algebra lacks exactly i P_lep_anti (one real dimension). R6's "The e_R e_R entry of CB's Majorana block
+    is what forces the phase to be real" is replaced by "Any rank-two SU(2)_R part forces the phase to be real (for CB
+    the e_R e_R entry, for the heterotic placement the nu_R e_R entry)".
+- RC3 (B3; rule R5). The post-hoc real variant restates input (i). It also uses the real algebra that DDS (Def. 2) and
+  DS (arXiv:1806.07282 p. 6: "we shall work with its complexification A_F^C") explicitly replace by a complex one; that
+  complexification discards exactly the tie between nu_R and the lepton antiparticles that separates D5 from CB here.
+  A restatement does not shorten the list, so rule R5 gives net 0 in the lenient reading too. The referee's judgement:
+  the real algebra is a natural object used in a non-standard way, promoted to a selection principle after RB3, so a
+  pre-registered follow-up is not worth running for rule R5.
+- RC4 (B4). D4, a disclosure written after the referee read; no result changes. Sec. 0.4 says that before the freeze
+  "no Majorana orbit was combined with any condition", and sec. 7.1 calls the machinery tests' blocks "non-orbit".
+  Every symmetric block lies on some G_PS orbit. Before the freeze, (a), (b) and (b') were evaluated at evaluation
+  points (Y-SM-type draws, f = 0.7) on Majorana blocks that are not among the 14 representatives:
+  - (i) the DRY runs of parts P, L, V, RB and F (10:49-11:02), on two random symmetric blocks, with earlier code
+    (s2_scan.py c00ca40b..., s2_lib.py eb7e00be...). The first block is labelled "D5" in those outputs.
+  - (ii) s2_prefreeze_equiv.py (11:02-11:03), on the sparse quark-colour block e(0,0)e(0,0)^T + 0.6 e(1,0)e(1,0)^T +
+    0.3 (e(0,1)e(1,1)^T + transpose), two perturbations of it and one three-family block, each with its own
+    equalizer. It printed the V-EQ Hodge dimensions (78, 49), (266, 33), (266, 33) and, for three families,
+    (598, 337); the first and the last equal those later found for T(01) and S6.
+  No block of the D5 or CB class was evaluated: the evaluated equalizers have dimensions 5 and 5 in the DRY runs, and
+  13, 5, 5 and 13 in the equivalence test. So the priors on D5 and the CB family did not depend on any run.
+- RC5 (B8; R4). The alignment is a colour alignment. The random rotations moved colour and SU(2)_R together.
+  Separately (referee): D5 rotated in SU(2)_R, D5 on e_R e_R, and D5 or CB under SU(3) x U(1) x U(2)_R pass as before.
+  A 0.3 rad lepton-quark colour rotation of D5 fails (a) and (b), with (14, 96).
+- RC6 (B13; D2). V-EQF under the frozen code: (a) BLIND (all fail); (b) and (b') UNRESOLVED. After D2 the UNRESOLVED is
+  a round-off artefact: A commutes with D (|[D, a]| <= 5e-14), so (b) and (b') hold trivially for every orbit, and (a)
+  fails on dimensions for every orbit.
+- RC7 (B5, B6, B7, B9, B10, B11; the report carries the wording).
+  - B5: (b) does not contain a block of the first-order condition. It is blind because of F3's particle-R block and,
+    at generic Yukawas, because its (M4 ideal, H_L ideal) part is the f = 0 obstruction, which no Majorana block can
+    reach. This also gives the right support for the non-factorised three-family blocks (B10).
+  - B6: in V-EQ the Majorana scale drops out, so "72 of 72" is 24 distinct cases.
+  - B7: Cl(CB) = Cl(CB(1/2)) = Cl(D5) = DDS's B as subspaces (checked by the referee).
+  - B9: CB is W1's Sinv_R placement; the heterotic gate's placement gives the same results.
+  - B11: the DRY outputs come from earlier code, and their "D5" label is a random block.

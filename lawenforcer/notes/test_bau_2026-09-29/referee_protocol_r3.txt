@@ -1,0 +1,169 @@
+REFEREE REPORT ROUND 3 -- implementation check, protocol and numerics referee (29 Sep 2026)
+Checked: the files installed at 15:23: SR/RESULTS_2026-09-29_testBAU_baryogenesis.md (598 lines),
+SR/scripts/bau_common.py (1925 lines), bau_controls.py, bau_run.py; NOTES/fix_log.txt sections G and H.
+Blindness: nothing was computed on T0 inputs. The scratch scripts r3_heavier*.py (session scratchpad) use generic
+two-state equations of the K11 type.
+
+==========================================================================================================================
+VERDICT: NOT READY TO FREEZE - one blocking item (X-2, overlap with HEAVIER states), with a small fix described below.
+Items (a)-(e) are implemented correctly; the ordered envelope is sound for what it covers (lighter partners).
+==========================================================================================================================
+
+BLOCKING
+--------------------------------------------------------------------------------------------------------------------------
+X-2 The overlap treatment covers only LIGHTER partners.
+    - A HEAVIER staged state N_j keeps washing out by inverse decays (W_j ~ K_ja z_j^3 K1(z_j), z_j = (M_j/M_i) z_i)
+      while N_i produces.
+    - The sequential scheme never applies that washout to stage i's product (stage j is processed before i).
+    - stage_envelope takes partners only from the lighter staged states (bau_common L1252).
+    - Nothing in sec. 3 or K11 addresses this.
+    Generic two-state equations (producer i with own washout P0 K_i; heavier j at ratio r washing the same flavour with
+    K_ja; r2/K11-type ODE; [verified: r3_heavier, r3_heavier2, r3_heavier3]) give coupled/sequential:
+    (i) Zero initial abundance, weak producer (the FAIL side of H2). The early negative part is washed away, the late
+        positive part survives, so the sequential value is far too LOW (K_ja = 10 / 100 / 1000):
+          K_i = 0.003: r = 3: 183 / 317 / 414;  r = 10: 13.5 / 31.6 / 56;  r = 30: 1.6 / 2.5 / 4.1
+          K_i = 0.01:  r = 3: 57 / 98 / 126;    r = 10: 4.9 / 10.5 / 18;   r = 30: 1.2 / 1.5 / 2.0
+          K_i = 0.1:   r = 3: 8.0 / 12 / 13;    r = 10: 1.5 / 2.3 / 3.3;   r = 30: <= 1.13
+          K_i = 0.3:   r = 3: 3.8 / 4.7 / 4.0;  r = 10: 1.2 / 1.6 / 2.1;   r = 30: <= 1.06
+        So R_hi can undershoot by far more than the factor-3 margin. A FAIL (or SEARCH-LIMITED) in H2 is not certified
+        whenever a weakly self-washed producing entry has a strongly washing heavier staged state within ratio ~30.
+        This is the mirror image of round 2's B-1.
+    (ii) Thermal initial abundance (H1; the PASS side). One-signed production, so the heavier washout only removes
+        asymmetry and the sequential value is too HIGH:
+          K_i = 1: r = 3: 0.77 / 0.47 / 0.24 (K_ja = 10 / 100 / 1000); r = 5: 0.85 / 0.69 / 0.52 (K_ja 1e2 / 1e3 / 1e4)
+          K_i = 3: r = 5 down to 0.68; K_i = 0.3: r = 5 down to 0.71.
+          r = 10: >= 0.94 in every case (K_i 0.1-3, K_ja <= 1e4); r = 20: >= 0.997.
+        Zero initial with strong producers (K_i = 10): >= 0.91 at r = 3.
+        HIERARCHICAL (ratio >= 3 to every other state) therefore admits a PASS whose R_lo is up to ~4x too high.
+        Sec. 3's "the sequential scheme never overestimates the coupled solution then" (L430-431) and "the overlap
+        envelope brackets the staging error" (L437) are true only for lighter partners.
+    Plausible on the card: the top-coupled heaviest state has K ~ 1e2-1e3, and 36-59 % of accepted T0-P branch-points
+    have an adjacent mass ratio < 10 (round-1 coverage).
+    FIX (minimal; a few lines of code plus text; no new physics machinery):
+    (1) PASS side. HIERARCHICAL requires every relevant staged N_i to have M_j/M_i >= 10 to every HEAVIER staged N_j,
+        keeping >= 3 to lighter and unstaged states. The heavier-state effect is then <= 6 %
+        [verified: r3_heavier2, thermal, K_i 0.1-3, K_ja <= 1e4].
+        In code: hier() splits by M[j] > M[i]; in the text: sec. 3 HIERARCHICAL, and correct L430-431 and L437 to
+        "lighter partners".
+    (2) FAIL side. In a zero-initial history, a producing kappa entry with own washout K_ia < 3 that has a heavier
+        staged state with M_j/M_i < max(10, 30/sqrt(K_ia)) makes that point's R_hi and R_core,hi unbounded (+inf).
+        Then FAIL is impossible and the THEORY-LIMITED reason is "overlap".
+        - The window mirrors the lighter rule and covers every case in (i) with a ratio > 1.2.
+        - R_lo is unaffected: for these producers the heavier washout raises the truth.
+        - RV-SEQ keeps the sequential values.
+        - Alternatively, extend the envelope to heavier partners: the same ordered-fraction argument applies (the
+          negative part is produced first and has more of the heavier state's washout ahead). But that needs the
+          heavier state's washout maps applied after stage i in i's regime, which is new code and new controls.
+    (3) Add K11 part (c): heavier-partner cases (both initial abundances; K_i in {0.01, 0.1, 1, 3}; K_ja in
+        {1e2, 1e3, 1e4}; r in {3, 10, 30}). Assert the thermal coupled/sequential >= 0.9 at r >= 10, and that the
+        zero-initial cases with a ratio > 1.2 all fall inside the (2) window.
+
+(a)-(e): IMPLEMENTATION CHECK -- all OK
+--------------------------------------------------------------------------------------------------------------------------
+(a) scheme_run comp= / frac= vs wash_components [verified by reading, L1121-1375]:
+    - U: P A P w^t, coherences w^(t/2), Q A Q 1.
+    - 2F uncoupled: P_t B P_t w_p^t, coherences w_p^(t/2), Q_t B Q_t 1, tau w_tau^t.
+    - 2F coupled: k = 2m + n from expm(t G2c) reshaped row-major, with a1[m] = a0[n] and a0 = (perp along t, tau);
+      k = 4 is the coherences with the uncoupled w_perp^(t/2), k = 5 is Q_t B Q_t.
+    - 3F: uncoupled w_alpha^t; coupled k = 3m + n with dn[m] = d[n].
+    - frac=f reproduces the sum of g_k(f) comp_k in every branch.
+    - comp is refused at stages with production.
+    - unit_solution zeroes every base kappa field (k2 stays indexable).
+(b) entry_washout vs stage_solutions: k2 = (tau, perp) from P0u = [Kt/Ki, Kp/Ki, 0.5 Kp/Ki]; idx 0 gives K_tau and
+    idx 1 gives K_perp; k2ph gives K_perp/2; kUph gives K_i/2; K2c is in basis (perp, tau), row a, times min(1, C2_aa);
+    K3c row a times min(1, C3_aa). The min(1, C_aa) factor makes the rule slightly more inclusive (conservative).
+(c) stage_envelope:
+    - Per-entry partners by K_ia (lighter staged states only, see X-2).
+    - The one-signed branch takes the box extremes.
+    - The two-signed branch takes the ordered extremes.
+    - The fallback is the two-end envelope, counted.
+    - The range is widened to contain c_i (exact_from_mhat L1639).
+    The ordering argument holds:
+    - dDelta/dz = -D Delta + src with src > 0 forces at most one, upward, zero crossing.
+    - The partner's remaining fraction t_j(z) is non-increasing and common to its flavours (scalar profile times
+      K_ja; a coupled block's own expm).
+    - Each part is a non-negative mixture over its instants.
+    - This includes phantom entries (same Delta source) and coupled entries (split Kc_p, Kc_n).
+    - The one-component limit [min(c, b), k_p + w k_n] checks analytically.
+    Scope note (non-blocking): "own washout inside kappa, then the partner's fraction" is exact when the two washouts
+    commute (flavour-diagonal chains, parallel U directions). For concurrent non-commuting washouts (U or 2F with
+    non-parallel directions, coupled blocks with different diag(P0)), the interleaving is not modelled. State this in
+    sec. 3 as part of the theory margin.
+(d) exact_from_mhat:
+    - It calls the envelope whenever a lighter staged state exists.
+    - The sequential core sums (R_core,seq) are correct.
+    - The DL2 fold multiplies positive lower edges and negative upper edges by exp(-I), for the sequential values too;
+      this is conservative.
+    - label_of(seq=True) uses the R_seq keys, with the 'overlap' reason when every R_seq,hi < R_thr/3.
+    - Diagnostic (c) uses c_prox and B as specified.
+    - bau_run:
+      - RV-SEQ is in the verdict line.
+      - A per-job JSON-lines checkpoint is kept, failed jobs included.
+      - A failed job gives INCOMPLETE, exit code 4, with results saved.
+(e) Text vs code: consistent. This covers sec. 3 (bracket, envelope grids 801/129 and 4001/513, the fallback
+    tolerance 1e-6, labels, diagnostics), sec. 2.3 RV-SEQ, K11 (a) 180 and (b) 108 cases, K17, rule 7, sec. 5 priors
+    and sec. 7. Exceptions: the two sentences named in X-2 (L430-431, L437).
+
+WORKING NOTES
+[verified: reading bau_common L1121-1375] scheme_run comp=/frac= agree with wash_components' order in every regime:
+ U (PAP w^t, coherences w^(t/2), QAQ 1); 2F uncoupled (P_t B P_t, coherences, Q_t B Q_t, tau w_tau^t);
+ 2F coupled (k = 2m + n: a1[m] = a0[n] from expm(t G2c) reshaped row-major; k = 4 coherences with the uncoupled
+ w_perp^(t/2); k = 5 Q_t B Q_t); 3F uncoupled (w_alpha^t); 3F coupled (k = 3m + n: dn[m] = d[n]).
+[verified: reading stage_solutions / entry_washout] k2 = (tau, perp) from P0u = [Kt/Ki, Kp/Ki, ...]; entry_washout
+ maps idx 0 -> K_tau and idx 1 -> K_perp; K2c basis (perp, tau) from the block (Kp/Ki, Kt/Ki); row a gives the own
+ washout, times min(1, C_aa) (slightly inclusive, conservative).
+[verified: r3_heavier, r3_heavier2, GENERIC inputs] HEAVIER-state washout during a lighter state's production (the
+ sequential scheme never applies it). coupled/sequential, thermal (the PASS-relevant direction; < 1 = the sequential
+ value is too high):
+ - K_i = 1: r = 3: 0.77 / 0.47 / 0.24 (K_ja = 10 / 1e2 / 1e3); r = 5: 0.85 / 0.69 / 0.52 (K_ja = 1e2 / 1e3 / 1e4);
+   r = 10: 0.99 / 0.97 / 0.94; r = 20: >= 0.997.
+ - K_i = 0.3: r = 5 down to 0.71; K_i = 3: r = 5 down to 0.68; K_i = 10: r = 3 >= 0.91.
+ Zero initial: coupled/sequential >= 0.91 for K_i = 10, and > 1 for K_i = 1 (the effect is then the other way).
+[verified: r3_heavier3, GENERIC] zero initial abundance, weak producers, heavier partner: coupled/sequential up to 414
+ (K_i 0.003, r 3, K_ja 1e3), 56 (r 10), 4.1 (r 30); K_i 0.1: 13 / 3.3 / 1.13; K_i 0.3: 4.7 / 2.1 / 1.06.
+
+==========================================================================================================================
+ADDENDUM (29 Sep 2026): targeted check of the X-2 fix installed at 15:54 (bau_common, bau_controls, bau_run, protocol)
+==========================================================================================================================
+VERDICT: NOT READY TO FREEZE - one blocking item (X-3), a two-line change. Everything else in the X-2 fix is correct.
+
+OK [verified by reading]:
+- hier() uses max(th, HIER_HEAVY = 10) for heavier staged states and th otherwise; RV-HIER10 uses 10 for all.
+- exact_from_mhat calls stage_envelope when a lighter staged state exists or, with zero_init, a heavier one;
+  heavy_overlap is counted.
+- The 'configuration' reason counts finite edges only; the 'heavier' reason is added.
+- The heavy-partner selection per entry (0 < K_ia < 3, M_j/M_i < max(10, 30/sqrt K_ia)) is as proposed.
+- The protocol text covers the "Heavier states" bullet, HIERARCHICAL, the reasons and K11 (c).
+
+X-3 (blocking): the unbounded edges are triggered by the SIGN of the entry's response, not by its size.
+    - In stage_envelope, frange = {Ls, Ln, box extremes}. These are responses to the unit kappa entry, weighted by that
+      stage's eps.
+    - "if max(frange) > 0: +inf; if min(frange) < 0: -inf" has no magnitude gate.
+    - So any stage, however negligible its asymmetry, sets R_hi = +inf or R_lo = -inf whenever one of its weakly
+      self-washed entries has a heavier staged state in the window. The sign of its eps decides which.
+    - In H2 this blocks PASS whenever such an entry has F < 0 anywhere (e.g. a negative eps_ia of a negligible N1
+      flavour under a nearby N2). It blocks FAIL whenever such an entry has F > 0.
+    - H2 then reads THEORY-LIMITED ('heavier') largely independent of the physics, and it can fix the primary label
+      (e.g. H1 FAIL + H2 artefact -> primary THEORY-LIMITED).
+    FIX: replace the two infinite appends by the finite, magnitude-aware bound. With F_min = min(frange) and
+    F_max = max(frange):
+        ends.append(vp * max(0, F_max) + vn * min(0, F_min))      # upper edge
+        ends.append(vp * min(0, F_min) + vn * max(0, F_max))      # lower edge
+    Why it holds: the heavier state's extra washout multiplies each produced piece by h in [0, 1] (commuting maps; the
+    sec. 3 scope note covers the rest), so each part lies between 0 and its own range.
+    - The bound contains the lighter-partner envelope and c_i.
+    - It flips under conjugation (F -> -F), so K8 holds.
+    - It scales with the stage's size.
+    [verified: r3_bound, generic, zero initial] kappa_n <= coupled <= kappa_p in every case, including the worst:
+    - K_i 0.003, r 3, K_ja 1e3: coupled/sequential 414, coupled 5.08e-3 <= kappa_p 6.51e-3;
+    - K_i 0.01: 126x inside; K_i 0.1: 13x inside; K_i 1, r 5: 2x inside.
+    The bound is at most ~1.3x the coupled value in these cases.
+    Adjust K16 (compare the finite edges) and the sec. 3 text ("widened to [v_p min(0, F_min) + v_n max(0, F_max),
+    v_p max(0, F_max) + v_n min(0, F_min)]"). Keep the 'heavier' reason as a report of heavy_overlap > 0.
+
+ADDENDUM 2 (X-3 fix installed 16:09): READY TO FREEZE. stage_envelope's heavier-state branch now appends the finite,
+sign-general bound [min(vp fa, vp fb) + min(vn fa, vn fb), max(vp fa, vp fb) + max(vn fa, vn fb)] with
+fa = min(0, F_min), fb = max(0, F_max). For vp >= 0 >= vn it equals the proposed pair, and it maps lo -> -hi under
+F -> -F (K8). No infinite bracket edges remain. The 'heavier' reason, the K11 (c) check k_n <= coupled <= k_p and the
+sec. 3 text agree with the code [verified by reading]. No blocking items remain. Remaining steps: set
+EXPECTED_PREFIX_SHA at the freeze, then run bau_controls.py first.
